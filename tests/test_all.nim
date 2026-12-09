@@ -57,6 +57,23 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.switch_edge(0, false)
     check eng.pending[^1].msg == cc(1, 1, 0)
 
+  test "extra message sends alongside the CC; disabled CC sends only the extra":
+    eng.config.switches[0].send_mode = SEND_MOMENTARY
+    eng.config.switches[0].cc = 5'u8
+    eng.config.switches[0].on_messages = @[program_change(2, 10)]
+    eng.config.switches[0].off_messages = @[]
+    let n = eng.pending.len
+    eng.switch_edge(0, true)           # CC 5 = 127, then PC 10
+    check eng.pending.len == n + 2
+    check eng.pending[n].msg == cc(1, 5, 127)
+    check eng.pending[n + 1].msg == program_change(2, 10)
+    # disable the standard CC: only the extra message goes out
+    eng.config.switches[0].cc_enabled = false
+    let m = eng.pending.len
+    eng.switch_edge(0, true)
+    check eng.pending.len == m + 1
+    check eng.pending[^1].msg == program_change(2, 10)
+
   test "toggle flips and auto feedback owns its LED":
     eng.config.switches[0].send_mode = SEND_TOGGLE
     eng.config.switches[0].feedback_mode = FB_AUTO
@@ -240,33 +257,52 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[0].cc == clovis_comet().switches[0].cc
     check ui.screen == SC_MAIN
 
-  test "custom-message editor: enable, edit type, derive off, revert":
+  test "extra-message editor: disabled by default, type cycle creates/clears":
     ui.open_switch_editor(0)
-    # switch items: Name, Mode, Channel, CC, Custom msg, Feedback, On/Off color
-    ui.sel = 4                         # "Custom msg" action
-    ui.click(cfg)                      # enable custom + open the editor
+    # switch items: Name, Mode, Channel, CC, Extra message, Feedback, On/Off color
+    ui.sel = 4                         # "Extra message"
+    ui.click(cfg)                      # open the editor
     check ui.screen == SC_CUSTOM
-    check cfg.switches[0].custom
-    check cfg.switches[0].on_messages.len == 1
-    # custom items: Type, Channel, Num, Val, Use plain CC
-    ui.sel = 0                         # Type
+    # starts disabled: only the Type row, no extra message stored
+    check ui.items(cfg).len == 1
+    check cfg.switches[0].on_messages.len == 0
+    # Type: Disabled -> CC -> Program -> Note
+    ui.sel = 0
     ui.click(cfg)                      # enter edit
-    ui.rotate(cfg, 1)                  # CC -> PC
-    ui.rotate(cfg, 1)                  # PC -> Note
+    ui.rotate(cfg, 1)                  # -> CC (message created)
+    check cfg.switches[0].on_messages.len == 1
+    ui.rotate(cfg, 1)                  # -> Program
+    ui.rotate(cfg, 1)                  # -> Note
     ui.click(cfg)                      # exit edit
     check cfg.switches[0].on_messages[0].kind == MIDI_NOTE_ON
-    ui.sel = 2                         # Num (note number)
-    ui.click(cfg); ui.rotate(cfg, 5); ui.click(cfg)
-    let note = cfg.switches[0].on_messages[0].data1
-    # off-message auto-derived as a matching note-off
+    # off auto-derived as a matching note-off
     check cfg.switches[0].off_messages.len == 1
     check cfg.switches[0].off_messages[0].kind == MIDI_NOTE_OFF
-    check cfg.switches[0].off_messages[0].data1 == note
-    # revert: "Use plain CC" (now at index 4: Type,Channel,Num,Val,UsePlainCC)
-    ui.sel = 4
-    ui.click(cfg)
-    check not cfg.switches[0].custom
-    check ui.screen == SC_EDIT
+    check cfg.switches[0].off_messages[0].data1 == cfg.switches[0].on_messages[0].data1
+    # Type -> Disabled (Note +1 wraps) clears the message
+    ui.sel = 0; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)
+    check cfg.switches[0].on_messages.len == 0
+
+  test "CC Channel disabled hides the CC row and relabels the message":
+    cfg.switches[0].channel = explicit_channel(16)
+    cfg.switches[0].cc_enabled = true
+    ui.open_switch_editor(0)
+    # items: Name, Mode, CC Channel(2), CC(3), Extra message(4), ...
+    check ui.items(cfg)[2].label == "CC Channel"
+    check ui.items(cfg)[4].label == "Extra message"
+    ui.sel = 2                         # CC Channel
+    ui.click(cfg)                      # enter edit
+    ui.rotate(cfg, 1)                  # ch16 -> disabled
+    check not cfg.switches[0].cc_enabled
+    ui.click(cfg)                      # exit edit
+    check ui.items(cfg)[2].value == "disabled"
+    # CC row is gone; the message row moves up to index 3 and relabels
+    check ui.items(cfg)[3].label == "Custom message"
+    # re-enable with a down-tick: disabled -> ch16
+    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    check cfg.switches[0].cc_enabled
+    check int(cfg.switches[0].channel.channel) == 16
+    check ui.items(cfg)[4].label == "Extra message"
 
   test "gear-preset submenu applies a bundled preset":
     ui.push(SC_FIRSTRUN)

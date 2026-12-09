@@ -147,7 +147,22 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
-  of AC_SW_CHANNEL: bump_channel(cfg.switches[self.edit_index].channel, dir)
+  of AC_SW_CHANNEL:
+    # CC Channel cycle: default(0), 1..16, disabled(17). Wraps.
+    let sw = addr cfg.switches[self.edit_index]
+    let cur =
+      (if not sw.cc_enabled: 17
+       elif sw.channel.is_default: 0
+       else: int(sw.channel.channel))
+    let nxt = (cur + dir + 18) mod 18
+    case nxt
+    of 17: sw.cc_enabled = false
+    of 0:
+      sw.cc_enabled = true
+      sw.channel = default_channel()
+    else:
+      sw.cc_enabled = true
+      sw.channel = explicit_channel(nxt)
   of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
   of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
   of AC_EN_MODE:
@@ -169,15 +184,25 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
   of AC_CU_TYPE:
-    cu_ensure(cfg, self.edit_index)
-    let m = addr cfg.switches[self.edit_index].on_messages[0]
-    let kinds = [MIDI_CC, MIDI_PROGRAM_CHANGE, MIDI_NOTE_ON]
-    let idx = (case m.kind
-      of MIDI_PROGRAM_CHANGE: 1
-      of MIDI_NOTE_ON, MIDI_NOTE_OFF: 2
-      else: 0)
-    m.kind = kinds[(idx + dir + 3) mod 3]
-    cu_derive_off(cfg, self.edit_index)
+    # Disabled(0) / CC(1) / Program(2) / Note(3). Disabled clears the message.
+    let ei = self.edit_index
+    let cur = (if cfg.switches[ei].on_messages.len == 0: 0
+      else: (case cfg.switches[ei].on_messages[0].kind
+        of MIDI_PROGRAM_CHANGE: 2
+        of MIDI_NOTE_ON, MIDI_NOTE_OFF: 3
+        else: 1))
+    let nxt = (cur + dir + 4) mod 4
+    if nxt == 0:
+      cfg.switches[ei].on_messages = @[]
+      cfg.switches[ei].off_messages = @[]
+    else:
+      cu_ensure(cfg, ei)   # seed from the standard CC if none yet
+      cfg.switches[ei].on_messages[0].kind =
+        (case nxt
+         of 2: MIDI_PROGRAM_CHANGE
+         of 3: MIDI_NOTE_ON
+         else: MIDI_CC)
+      cu_derive_off(cfg, ei)
   of AC_CU_CHANNEL:
     cu_ensure(cfg, self.edit_index)
     let m = addr cfg.switches[self.edit_index].on_messages[0]
@@ -242,12 +267,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
   of AC_SW_CUSTOM:
-    cfg.switches[self.edit_index].custom = true
-    cu_ensure(cfg, self.edit_index)
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
-  of AC_CU_PLAIN:
-    cfg.switches[self.edit_index].custom = false
-    self.pop()
   of AC_SW_ON_COLOR:
     self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)
   of AC_SW_OFF_COLOR:

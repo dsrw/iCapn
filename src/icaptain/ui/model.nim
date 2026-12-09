@@ -41,8 +41,8 @@ type
     # switch editor
     AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
-    # custom-message editor (cc=custom): one CC/PC/Note message, OFF auto-derived
-    AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CU_PLAIN
+    # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
+    AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL
     # encoder editor
     AC_EN_NAME, AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
     AC_EN_INIT, AC_EN_FEEDBACK
@@ -156,15 +156,16 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
     return
   if s.send_mode != SEND_DISABLED:
-    result.add value_item(AC_SW_CHANNEL, "Channel",
-      chan_str(s.channel, int(cfg.system.default_channel)))
-    if s.custom:
-      result.add value_item(AC_SW_CUSTOM, "Custom msg",
-        (if s.on_messages.len > 0: s.on_messages[0].short_token else: "-"),
-        editable = false, openable = true)
-    else:
+    result.add value_item(AC_SW_CHANNEL, "CC Channel",
+      (if s.cc_enabled: chan_str(s.channel, int(cfg.system.default_channel))
+       else: "disabled"))
+    if s.cc_enabled:
       result.add value_item(AC_SW_CC, "CC", $int(s.cc))
-      result.add action_item(AC_SW_CUSTOM, "Custom msg")
+    # With the CC disabled, the extra message IS the switch's only message.
+    let msgLabel = (if s.cc_enabled: "Extra message" else: "Custom message")
+    result.add value_item(AC_SW_CUSTOM, msgLabel,
+      (if s.on_messages.len > 0: s.on_messages[0].short_token else: "disabled"),
+      editable = false, openable = true)
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
@@ -177,11 +178,15 @@ proc cu_type_str(k: MidiKind): string =
   of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
 
 proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
-  ## The cc=custom editor: one on-message (CC/PC/Note); the off-message is
-  ## auto-derived (CC->0, Note->note-off, PC->none), so it's not edited here.
+  ## The extra-message editor: one optional message (CC/PC/Note) sent alongside
+  ## the switch's CC -- or, when the CC is disabled, the switch's only message.
+  ## Type = Disabled hides the rest; the off-message is auto-derived
+  ## (CC->0, Note->note-off, PC->none), so it isn't edited here.
   let s = cfg.switches[self.edit_index]
-  let m = if s.on_messages.len > 0: s.on_messages[0]
-          else: MidiMsg(kind: MIDI_CC, channel: 1, data1: s.cc, data2: 127)
+  if s.on_messages.len == 0:
+    result.add value_item(AC_CU_TYPE, "Type", "disabled")
+    return
+  let m = s.on_messages[0]
   result.add value_item(AC_CU_TYPE, "Type", cu_type_str(m.kind))
   result.add value_item(AC_CU_CHANNEL, "Channel", $m.channel)
   let numLabel = (case m.kind
@@ -192,7 +197,6 @@ proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
   if m.kind != MIDI_PROGRAM_CHANGE:
     let valLabel = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
     result.add value_item(AC_CU_VAL, valLabel, $int(m.data2))
-  result.add action_item(AC_CU_PLAIN, "Use plain CC")
 
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder

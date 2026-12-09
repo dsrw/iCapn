@@ -67,11 +67,10 @@ proc set_led(self: var Engine, i: int, palette_index: int) =
 proc send_switch(self: var Engine, i: int, on: bool) =
   let s = self.config.switches[i]
   let ch = self.channel_of(s.channel)
-  if s.custom:
-    for m in (if on: s.on_messages else: s.off_messages):
-      self.emit(m)
-  else:
+  if s.cc_enabled:
     self.emit(cc(ch, s.cc, if on: 127'u8 else: 0'u8))
+  for m in (if on: s.on_messages else: s.off_messages):  # optional extra message(s)
+    self.emit(m)
 
 proc apply_feedback_local(self: var Engine, i: int) =
   ## LED from feedback mode after a local state change (SPEC §4a).
@@ -202,6 +201,7 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
   for i in 0 ..< self.config.switches.len:
     let s = self.config.switches[i]
     if s.feedback_mode != FB_MIDI or s.send_mode == SEND_PAD: continue
+    if not s.cc_enabled: continue   # no standard CC to echo
     if int(s.cc) != int(m.data1): continue
     if self.channel_of(s.channel) != m.channel: continue
     let col = self.config.palette.value_to_color(v, s.on_color, s.off_color)

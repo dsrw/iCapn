@@ -54,7 +54,7 @@ proc default_switch*(name: string, cc: uint8): Switch =
     send_mode: SEND_MOMENTARY,
     channel: default_channel(),
     cc: cc,
-    custom: false,
+    cc_enabled: true,
     feedback_mode: FB_MIDI,
     on_color: 2,   # a dim palette entry by default
     off_color: 1,  # entry #1 = off/black (SPEC §15a.14)

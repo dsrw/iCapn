@@ -56,8 +56,8 @@ type
     send_mode*: SendMode
     channel*: ChannelSel
     cc*: uint8
-    custom*: bool                 ## cc == custom: use on_messages/off_messages
-    on_messages*: seq[MidiMsg]
+    cc_enabled*: bool             ## false = suppress the standard CC ("CC: disabled")
+    on_messages*: seq[MidiMsg]    ## optional extra message(s) sent alongside the CC
     off_messages*: seq[MidiMsg]
     feedback_mode*: FeedbackMode  ## auto|midi|disabled (LED control)
     on_color*: int                ## palette index (CC value 127 maps here)

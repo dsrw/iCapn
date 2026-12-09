@@ -116,8 +116,8 @@ proc switch_to_j(s: Switch): JVal =
     result["pad"] = pad
   else:
     result["cc"] = jint(int(s.cc))
-    result["custom"] = jbool(s.custom)
-    if s.custom:
+    result["cc_enabled"] = jbool(s.cc_enabled)
+    if s.on_messages.len > 0 or s.off_messages.len > 0:
       let on = jarr()
       for m in s.on_messages: on.add midi_to_j(m)
       let off = jarr()
@@ -153,7 +153,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     result.pad = pad_addr(bank_b, pi)
   else:
     result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
-    result.custom = v.get_bool("custom", false)
+    result.cc_enabled = v.get_bool("cc_enabled", true)
     let on = v.get("on_messages")
     if on != nil and on.kind == JArray:
       for m in on.items: result.on_messages.add midi_from_j(m)
