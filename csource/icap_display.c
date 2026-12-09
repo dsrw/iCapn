@@ -330,6 +330,21 @@ void *icap_lv_make_swatch(void *parent, uint8_t r, uint8_t g, uint8_t b) {
     return s;
 }
 
+// A positioned, sized colour chip (e.g. the big live preview above the color
+// settings). No built-in border — the caller adds one with icap_lv_set_border.
+void *icap_lv_make_swatch_box(void *parent, int x, int y, int w, int h,
+                              uint8_t r, uint8_t g, uint8_t b) {
+    lv_obj_t *s = lv_obj_create((lv_obj_t *)parent);
+    lv_obj_remove_style_all(s);
+    lv_obj_set_pos(s, x, y);
+    lv_obj_set_size(s, w, h);
+    lv_obj_clear_flag(s, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(s, 5, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(s, lv_color_make(r, g, b), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s, LV_OPA_COVER, LV_PART_MAIN);
+    return s;
+}
+
 // An iOS-style pill toggle (caller positions it). The theme's checked-state tint
 // wasn't rendering, so — since the tree is rebuilt every frame with the state
 // known up front — colour the TRACK (LV_PART_MAIN) directly: green when on, dark

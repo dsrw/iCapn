@@ -47,14 +47,14 @@ proc midi_from_j(v: JVal): MidiMsg =
 # --- palette ---------------------------------------------------------------
 
 proc palette_to_json*(p: Palette): string =
-  ## Each entry is {"hex": base-hue, "bright": 0..100}. (Legacy configs stored a
-  ## bare "RRGGBB" string per entry; load_palette still accepts that form.)
+  ## Each entry is {"hex": base-hue, "level": 0..10}. Older configs stored a bare
+  ## "RRGGBB" string, or {"hex","bright": 0..100}; load_palette migrates both.
   let root = jobj()
   let arr = jarr()
   for e in p.entries:
     let o = jobj()
     o["hex"] = jstr(e.base.to_hex)
-    o["bright"] = jint(int(e.bright))
+    o["level"] = jint(int(e.level))
     arr.add o
   root["colors"] = arr
   root.to_json_string
@@ -70,10 +70,15 @@ proc load_palette*(text: string): Palette =
       result.entries.add baked(parse_hex(c.sval))      # legacy baked RGB -> split
     elif c.kind == JObject:
       let h = c.get("hex")
-      let b = c.get("bright")
       let base = (if h != nil and h.kind == JString: parse_hex(h.sval) else: OFF)
-      let br = (if b != nil and b.kind == JInt: b.ival else: 100)
-      result.entries.add entry(base, br)
+      let lv = c.get("level")
+      let br = c.get("bright")
+      if lv != nil and lv.kind == JInt:
+        result.entries.add entry(base, lv.ival)                 # current format
+      elif br != nil and br.kind == JInt:
+        result.entries.add entry(base, level_from_pct(br.ival)) # old 0..100 percent
+      else:
+        result.entries.add entry(base)                          # default full
   if result.entries.len == 0: return default_palette()
 
 # --- system ----------------------------------------------------------------

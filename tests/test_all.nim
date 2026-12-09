@@ -201,21 +201,29 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     # the full-brightness hue.
     let p = load_palette("""{"colors":["FF0000","330000","000000"]}""")
     check p.count == 3
-    check p.base_of(1) == parse_hex("FF0000") and p.bright_of(1) == 100
-    check p.base_of(2) == parse_hex("FF0000") and p.bright_of(2) == 20  # dim red -> red @ 20%
-    check p.resolve(2) == parse_hex("330000")                           # LED unchanged
+    check p.base_of(1) == parse_hex("FF0000") and p.level_of(1) == 10     # full
+    check p.base_of(2) == parse_hex("FF0000") and p.level_of(2) == 4      # dim red -> red @ level 4
+    check p.level_of(3) == 0                                             # black -> off level
+    check int(p.resolve(2).r) in 30 .. 51 and p.resolve(2).g == 0        # still a dim red
 
-  test "baked color splits into base hue + brightness; LED reproduces it":
-    # A dim red baked as #330000 -> base #FF0000 at ~20%, LED reproduces ~#330000.
+  test "baked color splits into base hue + a 0..10 brightness level":
     let e = baked(parse_hex("330000"))
     check e.base == Color(r: 0xff, g: 0, b: 0)
-    check e.bright == 20
-    check scale_linear(e.base, int(e.bright)) == Color(r: 0x33, g: 0, b: 0)
+    check e.level == 4                                   # nearest 0..10 level
+    check baked(parse_hex("FF0000")).level == 10         # full stays full
+    check baked(parse_hex("040400")).level == 1          # near-black tell-tale -> level 1
+    check baked(OFF).level == 0                          # pure black -> off
+
+  test "brightness level is a gamma-2 ramp; level 1 = the old 1% dim":
+    check level_pct(0) == 0
+    check level_pct(1) == 1      # "1 means what it currently did" (base * 1%)
+    check level_pct(10) == 100   # full base
+    check level_pct(5) == 25
 
   test "swatch keeps the hue strong for dim entries; outline is the base hue":
     var p: Palette
-    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 20))   # dim red: base red @ 20%
-    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 100))  # bright red @ 100%
+    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 3))    # dim red: base red @ level 3
+    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 10))   # bright red @ level 10
     check p.append(entry(OFF))                              # off / black slot
     # dim-red swatch is clearly RED (red dominant, floored well above black)
     let s1 = p.swatch_color(1)
@@ -225,8 +233,8 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check p.swatch_color(2) == Color(r: 0xff, g: 0, b: 0)
     # black slot renders as the distinct dark slate, not pure black
     check p.swatch_color(3) == SWATCH_OFF_BG
-    # LED path: base scaled by brightness
-    check p.resolve(1) == Color(r: 0x33, g: 0, b: 0)
+    # LED path: base scaled by the level's gamma percent (3 -> 9%)
+    check p.resolve(1).r == 255 * 9 div 100 and p.resolve(1).g == 0
 
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")
@@ -447,7 +455,7 @@ suite "config persistence (SPEC §3)":
     c.system.encoder_sets_brightness = false
     c.switches[0].cc = 99
     c.switches[2].name = "ZAP"
-    c.palette.entries[3] = entry(parse_hex("123456"), 40)
+    c.palette.entries[3] = entry(parse_hex("123456"), 7)
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
@@ -456,7 +464,7 @@ suite "config persistence (SPEC §3)":
     check back.switches[0].cc == 99
     check back.switches[2].name == "ZAP"
     check back.palette.entries[3].base == parse_hex("123456")
-    check back.palette.entries[3].bright == 40      # base hue + brightness both survive
+    check back.palette.entries[3].level == 7        # base hue + brightness level both survive
 
   test "flash save/load round-trips through the HAL":
     var hal = Hal.init(STD10)

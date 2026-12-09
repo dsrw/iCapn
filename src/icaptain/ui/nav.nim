@@ -232,8 +232,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
     self.cu_derive_off(cfg)
   of AC_CD_BRIGHT:
-    cfg.palette.set_bright(self.color_detail_index,
-                           cfg.palette.bright_of(self.color_detail_index) + dir * 5)
+    cfg.palette.set_level(self.color_detail_index,
+                          cfg.palette.level_of(self.color_detail_index) + dir)   # 0..10, step 1
   else: discard
 
 # --- activate (click) ------------------------------------------------------

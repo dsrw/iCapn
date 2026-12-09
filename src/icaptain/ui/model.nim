@@ -322,7 +322,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     # correctly; Brightness dims it separately (UI punch-list #1).
     let base = cfg.palette.base_of(self.color_detail_index)
     result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
-    result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.bright_of(self.color_detail_index))
+    result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.level_of(self.color_detail_index))
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
   of SC_PROBE:

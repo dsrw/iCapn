@@ -38,6 +38,8 @@ void icap_lv_center_text(void *o, int w);
 void *icap_lv_make_list(void *parent, int x, int y, int w, int h);
 void *icap_lv_make_row(void *parent, int x, int y, int w, int h, int selected);
 void *icap_lv_make_swatch(void *parent, uint8_t r, uint8_t g, uint8_t b);
+void *icap_lv_make_swatch_box(void *parent, int x, int y, int w, int h,
+                              uint8_t r, uint8_t g, uint8_t b);
 void *icap_lv_make_button(void *parent, int x, int y, int w, int h, int selected);
 void *icap_lv_make_switch(void *parent, int on);
 

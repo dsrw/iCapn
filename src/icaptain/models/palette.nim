@@ -32,7 +32,7 @@ type
     ## dimming, so "dim red" and "bright red" share a hex and differ only in
     ## brightness (SPEC §7, UI punch-list #1).
     base*: Color
-    bright*: uint8      ## 0..100
+    level*: uint8       ## brightness level 0..10 (0 = off, 10 = full)
 
   Palette* = object
     entries*: seq[PaletteEntry] ## logical indices 1..len, len <= PALETTE_MAX_INDEX
@@ -69,29 +69,52 @@ proc to_hex*(self: Color): string =
 
 proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
 
+const MAX_LEVEL* = 10
+
 proc scale_linear*(c: Color, pct: int): Color =
-  ## Linear per-component scale by 0..100 (used for the per-entry brightness, so
-  ## base*bright reproduces an authored baked color almost exactly). The GLOBAL
-  ## display brightness still goes through the gamma curve (scale_brightness).
+  ## Linear per-component scale by 0..100. The GLOBAL display brightness goes
+  ## through the gamma curve separately (scale_brightness).
   let p = clamp(pct, 0, 100)
   Color(r: uint8(int(c.r) * p div 100),
         g: uint8(int(c.g) * p div 100),
         b: uint8(int(c.b) * p div 100))
 
-proc entry*(base: Color, bright: int = 100): PaletteEntry =
-  PaletteEntry(base: base, bright: uint8(clamp(bright, 0, 100)))
+proc level_pct*(level: int): int =
+  ## Per-entry brightness curve: a 0..10 level maps to a linear scale percent of
+  ## level^2 — i.e. a gamma-2 ramp (perceptually even steps). Level 0 = off (0%),
+  ## level 1 = 1% (what "dim" was before the split), level 10 = 100% (full base).
+  let l = clamp(level, 0, MAX_LEVEL)
+  l * l
+
+proc entry*(base: Color, level: int = MAX_LEVEL): PaletteEntry =
+  PaletteEntry(base: base, level: uint8(clamp(level, 0, MAX_LEVEL)))
 
 proc baked*(c: Color): PaletteEntry =
   ## Decompose an authored/legacy BAKED color into base hue (full brightness) +
-  ## brightness, so base*bright reproduces the original LED color. A black/grey
-  ## with max component m => base scaled up by 255/m, brightness = m/255.
+  ## the nearest 0..10 brightness level, so base scaled by that level's gamma
+  ## reproduces the original LED color as closely as 10 levels allow. Max
+  ## component m => base scaled up by 255/m; level = nearest l with l^2% of 255 ~ m.
   let m = int(max(c.r, max(c.g, c.b)))
-  if m == 0: return PaletteEntry(base: OFF, bright: 0)
-  PaletteEntry(
-    base: Color(r: uint8(int(c.r) * 255 div m),
-                g: uint8(int(c.g) * 255 div m),
-                b: uint8(int(c.b) * 255 div m)),
-    bright: uint8(m * 100 div 255))
+  if m == 0: return PaletteEntry(base: OFF, level: 0)
+  let base = Color(r: uint8(int(c.r) * 255 div m),
+                   g: uint8(int(c.g) * 255 div m),
+                   b: uint8(int(c.b) * 255 div m))
+  var best = 1
+  var bestd = 10_000
+  for l in 1 .. MAX_LEVEL:
+    let d = abs(level_pct(l) * 255 div 100 - m)
+    if d < bestd: bestd = d; best = l
+  PaletteEntry(base: base, level: uint8(best))
+
+proc level_from_pct*(pct: int): int =
+  ## Migrate an old 0..100 linear brightness percent to the nearest 0..10 level.
+  if pct <= 0: return 0
+  var best = 1
+  var bestd = 10_000
+  for l in 1 .. MAX_LEVEL:
+    let d = abs(level_pct(l) - clamp(pct, 0, 100))
+    if d < bestd: bestd = d; best = l
+  best
 
 # --- palette access --------------------------------------------------------
 
@@ -105,21 +128,22 @@ proc resolve*(self: Palette, index: int): Color =
   ## -> OFF (black).
   if self.valid_index(index):
     let e = self.entries[index - 1]
-    scale_linear(e.base, int(e.bright))
+    scale_linear(e.base, level_pct(int(e.level)))
   else: OFF
 
 proc base_of*(self: Palette, index: int): Color =
   ## The slot's base hue (full brightness) — what the hex editor shows/edits.
   if self.valid_index(index): self.entries[index - 1].base else: OFF
 
-proc bright_of*(self: Palette, index: int): int =
-  if self.valid_index(index): int(self.entries[index - 1].bright) else: 0
+proc level_of*(self: Palette, index: int): int =
+  ## The slot's 0..10 brightness level.
+  if self.valid_index(index): int(self.entries[index - 1].level) else: 0
 
 proc set_base*(self: var Palette, index: int, c: Color) =
   if self.valid_index(index): self.entries[index - 1].base = c
 
-proc set_bright*(self: var Palette, index: int, pct: int) =
-  if self.valid_index(index): self.entries[index - 1].bright = uint8(clamp(pct, 0, 100))
+proc set_level*(self: var Palette, index: int, level: int) =
+  if self.valid_index(index): self.entries[index - 1].level = uint8(clamp(level, 0, MAX_LEVEL))
 
 proc value_to_color*(self: Palette, value: int, on_color, off_color: int): Color =
   ## The unified value->color rule (SPEC §4a). `value` is an incoming CC value.
@@ -173,12 +197,13 @@ const
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
 
 proc swatch_color*(self: Palette, index: int): Color =
-  ## Screen swatch fill: base hue scaled between SWATCH_FLOOR_PCT and 100% by the
-  ## entry's brightness, so the hue stays strong at any brightness.
+  ## Screen swatch fill: level 0 => off slate; levels 1..10 => base hue scaled
+  ## between SWATCH_FLOOR_PCT and 100%, so the hue stays strong at any brightness.
   if not self.valid_index(index): return SWATCH_OFF_BG
   let e = self.entries[index - 1]
-  if e.base.is_black: return SWATCH_OFF_BG
-  scale_linear(e.base, SWATCH_FLOOR_PCT + (100 - SWATCH_FLOOR_PCT) * int(e.bright) div 100)
+  if e.base.is_black or e.level == 0: return SWATCH_OFF_BG
+  let steps = MAX_LEVEL - 1
+  scale_linear(e.base, SWATCH_FLOOR_PCT + (100 - SWATCH_FLOOR_PCT) * (int(e.level) - 1) div steps)
 
 proc swatch_edge*(self: Palette, index: int): Color =
   ## Saturated outline = the exact base hue, so the true color reads at a glance.

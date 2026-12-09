@@ -103,8 +103,18 @@ proc push_pixels(self: var App) =
      self.ui.color_pick_for in {AC_SW_ON_COLOR, AC_SW_OFF_COLOR}:
     preview_sw = self.ui.edit_index
     preview_col = self.engine.config.palette.resolve(self.ui.sel + 1)
+  # Editing a palette color: light ALL switches with it so the user sees the real
+  # color live as they change the hue/brightness.
+  var preview_all = false
+  var preview_all_col = off
+  if self.ui.screen == SC_COLOR_DETAIL:
+    preview_all = true
+    preview_all_col = self.engine.config.palette.resolve(self.ui.color_detail_index)
+                          .scale_brightness(self.engine.config.system.brightness)
   for i in 0 ..< self.engine.config.switches.len:
-    var col = (if in_setup: off else: self.engine.led_color(i))
+    var col = (if preview_all: preview_all_col
+               elif in_setup: off
+               else: self.engine.led_color(i))
     if i == preview_sw: col = preview_col
     for p in 0 ..< per:
       self.hal.set_pixel(i * per + p, col)

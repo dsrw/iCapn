@@ -58,6 +58,7 @@ when defined(useLvgl):
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj {.importc, header: "icap_display.h".}
+  proc icap_lv_make_swatch_box*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj {.importc, header: "icap_display.h".}
 
@@ -127,6 +128,7 @@ else:
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj = LvObj(nil)
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
   proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj = LvObj(nil)
+  proc icap_lv_make_swatch_box*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8): LvObj = LvObj(nil)
   proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
   proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj = LvObj(nil)
 

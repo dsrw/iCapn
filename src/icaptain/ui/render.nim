@@ -110,7 +110,19 @@ proc draw_list(ui: Ui, eng: Engine, scr: LvObj) =
   ## fill and is scrolled into view; disabled note rows are dim with a separator.
   draw_header(scr, ui.screen_title(eng.config))
   let its = ui.items(eng.config)
-  let cont = icap_lv_make_list(scr, 0, 26, W, H - 26 - 22)
+  # On the color screen, a large live preview swatch sits ABOVE the settings and
+  # tracks the hue/brightness as they change (punch-list follow-up).
+  var list_top = 26'i16
+  if ui.screen == SC_COLOR_DETAIL:
+    let sc = eng.config.palette.swatch_color(ui.color_detail_index)
+    let se = eng.config.palette.swatch_edge(ui.color_detail_index)
+    const pw = 120'i16
+    const ph = 34'i16
+    let pv = icap_lv_make_swatch_box(scr, cint((W - pw) div 2), 30, cint(pw), cint(ph),
+                                     sc.r, sc.g, sc.b)
+    icap_lv_set_border(pv, se.r, se.g, se.b, 2)
+    list_top = 30'i16 + ph + 6'i16
+  let cont = icap_lv_make_list(scr, 0, cint(list_top), W, cint(H - int(list_top) - 22))
   const RH = 26
   let ink    = Color(r: 0xe7, g: 0xea, b: 0xf1)
   let dim    = Color(r: 0x63, g: 0x6d, b: 0x82)
