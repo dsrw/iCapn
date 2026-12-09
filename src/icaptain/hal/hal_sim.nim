@@ -39,9 +39,9 @@ proc ticks_ms*(self: Hal): uint32 =
 
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 
-proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool] =
+proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =
   ## Host stub: tests drive the encoder through the engine directly.
-  (0, false)
+  (0, false, 0)
 
 proc set_pixel*(self: var Hal, index: int, color: Color) =
   if index >= 0 and index < self.pixels.len: self.pixels[index] = color
@@ -69,7 +69,7 @@ proc backlight_set*(self: var Hal, percent: int) =
   self.backlight_pct = percent
 
 proc charge_enable*(self: var Hal, on: bool) =
-  ## TBD-HW (SPEC §12a #2): charge-enable GPIO unknown; recorded only.
+  ## Host sim: the real STD10 drives GP6 (active-high); here we just record it.
   self.charge_on = on
 
 # --- config persistence ----------------------------------------------------

@@ -371,6 +371,9 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_PAD:
     cfg.switches[self.edit_index].pad = PadAddr.from_linear(self.sel)
     self.pop()
+  of SC_CONTROL_LIST:
+    if self.sel < controls_count(cfg):
+      self.open_control_at(cfg, self.sel)
   else:
     if self.editing:
       self.editing = false

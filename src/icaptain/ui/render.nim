@@ -20,6 +20,8 @@ import ./model, ./nav, ./lvgl
 const
   W = 240'i16
   H = 240'i16
+  HeaderGrey = Color(r: 0x1c, g: 0x22, b: 0x30)   # one status/header grey, every screen
+  Ink        = Color(r: 0xe7, g: 0xea, b: 0xf1)
 
 # --- small helpers ---------------------------------------------------------
 
@@ -34,17 +36,30 @@ proc label_at(parent: LvObj, text: string, x, y: int16): LvObj {.discardable.} =
   lv_label_set_text(result, text.cstring)
   lv_obj_set_pos(result, x, y)
 
+const HeaderH = 26'i16
+
+proc draw_header(scr: LvObj, title: string) =
+  ## The consistent top status bar: a full-width grey strip (same grey on every
+  ## screen, UI punch-list #6) with the title in the larger title font (#2/#3).
+  ## Drawn a few px above the top so the panel's rounded corners clip off-screen.
+  icap_lv_make_panel(scr, 0, -4, cint(W), cint(HeaderH + 4),
+                     HeaderGrey.r, HeaderGrey.g, HeaderGrey.b)
+  let t = lv_label_create(scr)
+  lv_label_set_text(t, title.cstring)
+  # Smaller title font (user preference, punch-list R4) — the grey bar carries
+  # the structure, not a big title.
+  lv_obj_align(t, LV_ALIGN_TOP_LEFT, 8, 5)
+  set_text(t, Ink)
+
 proc screen_title*(ui: Ui, cfg: Config): string =
   case ui.screen
   of SC_MAIN: cfg.system.name
   of SC_SETUP: "Setup"
-  of SC_CONTROLS: "Controls"
+  of SC_CONTROLS, SC_CONTROL_LIST: "Controls"
   of SC_EDIT:
-    case ui.edit_kind
-    of EK_SWITCH: cfg.switches[ui.edit_index].name
-    of EK_ENCODER: cfg.encoder.name
-    of EK_PUSH: cfg.push.name
-    of EK_EXP: cfg.expression[ui.edit_index].name
+    # Static control name (e.g. "Footswitch 3"), not the assigned name — so you
+    # always know which physical control you're editing (UI punch-list R3).
+    control_label(ui.edit_kind, ui.edit_index)
   of SC_PAD: cfg.switches[ui.edit_index].name & " . pad"
   of SC_MIDI: "MIDI"
   of SC_DISPLAY: "Display"
@@ -93,7 +108,7 @@ proc draw_list(ui: Ui, eng: Engine, scr: LvObj) =
   ## Setup list: clean rows with the label on the left and a right-aligned value /
   ## iOS toggle / color swatch / chevron. Selected row gets the rounded accent
   ## fill and is scrolled into view; disabled note rows are dim with a separator.
-  label_at(scr, ui.screen_title(eng.config), 6, 4)
+  draw_header(scr, ui.screen_title(eng.config))
   let its = ui.items(eng.config)
   let cont = icap_lv_make_list(scr, 0, 26, W, H - 26 - 22)
   const RH = 26
@@ -130,10 +145,14 @@ proc draw_list(ui: Ui, eng: Engine, scr: LvObj) =
       lv_label_set_text(vl, v.cstring)
       lv_obj_align(vl, LV_ALIGN_RIGHT_MID, (if it.openable: -20'i16 else: -8'i16), 0)
       set_text(vl, valCol)
+      if selected and ui.editing and it.editable:
+        icap_lv_set_font(vl, 18)   # emphasize the value being edited (punch-list R4)
       if it.openable: chevron(valCol)
     of II_COLOR:
-      let col = eng.config.palette.resolve(it.color_index)
-      let sw = icap_lv_make_swatch(row, col.r, col.g, col.b)
+      let sc = eng.config.palette.swatch_color(it.color_index)
+      let se = eng.config.palette.swatch_edge(it.color_index)
+      let sw = icap_lv_make_swatch(row, sc.r, sc.g, sc.b)
+      icap_lv_set_border(sw, se.r, se.g, se.b, 2)
       lv_obj_align(sw, LV_ALIGN_RIGHT_MID, -8, 0)
     of II_NAV, II_ACTION:
       if it.openable: chevron(valCol)
@@ -210,9 +229,12 @@ proc draw_main(ui: Ui, eng: Engine, scr: LvObj) =
       draw_state_bar(eng, scr, 5, eng.config.switches.len, int(H - 30))
     top = 48
     logBottom = 44           # clear the hint and the bottom switch row
-  elif s.show_battery:
-    label_at(scr, s.name, 6, 4)
-    icap_lv_make_battery(scr, cint(W - 34), 7, cint(eng.battery_pct))
+  else:
+    # Not in MAX-state mode: still show the consistent grey header bar (with the
+    # config name), and the battery on it when enabled (UI punch-list #6).
+    draw_header(scr, s.name)
+    if s.show_battery:
+      icap_lv_make_battery(scr, cint(W - 34), 7, cint(eng.battery_pct))
     top = 26
 
   # Event log (fills the middle, down to the hint; newest at the bottom).
@@ -233,7 +255,7 @@ proc draw_palette(ui: Ui, eng: Engine, scr: LvObj) =
   ## Swatch grid, windowed around the selection (5x4 visible), selection shown as
   ## an accent ring. Index numbers appear only in the Palette editor, not in the
   ## normal color pickers (SC_COLOR_PICK). No stray scrollbar.
-  label_at(scr, ui.screen_title(eng.config), 6, 4)
+  draw_header(scr, ui.screen_title(eng.config))
   icap_lv_hide_scrollbar(scr)
   let p = eng.config.palette
   const cols = 5
@@ -258,9 +280,11 @@ proc draw_palette(ui: Ui, eng: Engine, scr: LvObj) =
       lv_obj_set_size(sw, cell - 6, cell - 6)
       lv_obj_set_pos(sw, int16(c) * cell + 3, 28'i16 + int16(vr) * cell)
       icap_lv_no_scroll(sw)
-      set_bg(sw, p.resolve(idx))
+      set_bg(sw, p.swatch_color(idx))              # washed pastel for dim entries (#1)
+      let edge = p.swatch_edge(idx)
+      icap_lv_set_border(sw, edge.r, edge.g, edge.b, 2)   # saturated hue outline
       if gi == ui.sel:
-        icap_lv_sel_ring(sw)
+        icap_lv_sel_ring(sw)                       # selection ring overrides the edge
       if showIdx:
         let m = lv_label_create(sw)
         lv_label_set_text(m, ($idx).cstring)
@@ -279,7 +303,7 @@ proc draw_keyboard(ui: Ui, eng: Engine, scr: LvObj) =
   let white = Color(r: 0xff, g: 0xff, b: 0xff)
   let base  = Color(r: 0x1c, g: 0x22, b: 0x30)
   let wide  = Color(r: 0x2a, g: 0x32, b: 0x44)
-  label_at(scr, ui.screen_title(eng.config), 6, 4)
+  draw_header(scr, ui.screen_title(eng.config))
   # Buffer with a trailing cursor bar.
   let buf = label_at(scr, ui.kbd.buffer & "|", 8, 26)
   set_text(buf, white)
@@ -315,15 +339,45 @@ proc draw_keyboard(ui: Ui, eng: Engine, scr: LvObj) =
   key_cell(nChar + 1, int16(int(W) div 2) + 2'i16, wy, halfw, kh + 4'i16, wide)  # DONE
 
 proc draw_confirm(ui: Ui, eng: Engine, scr: LvObj) =
-  label_at(scr, ui.confirm.msg, 6, 40)
+  ## A real centered dialog (matches the prototype, punch-list R5): question +
+  ## wrapped detail + two Yes/No buttons; the selected button is accent-filled
+  ## (no more text jumping around). Rotate moves the selection, click chooses,
+  ## hold cancels.
+  let muted = Color(r: 0x8b, g: 0x93, b: 0xa7)
+  let msg = lv_label_create(scr)
+  lv_label_set_text(msg, ui.confirm.msg.cstring)
+  icap_lv_center_text(msg, W - 20)
+  icap_lv_set_font(msg, 18)
+  lv_obj_align(msg, LV_ALIGN_TOP_MID, 0, 34)
+  set_text(msg, Ink)
   if ui.confirm.detail.len > 0:
-    label_at(scr, ui.confirm.detail, 6, 70)
-  let yes = label_at(scr, (if ui.confirm_sel == 0: "> Yes" else: "  Yes"), 40, 140)
-  let no = label_at(scr, (if ui.confirm_sel == 1: "> No" else: "  No"), 140, 140)
-  discard yes; discard no
+    let det = lv_label_create(scr)
+    lv_label_set_text(det, ui.confirm.detail.cstring)
+    icap_lv_center_text(det, W - 32)        # fixed width => wraps, nothing chopped
+    lv_obj_align(det, LV_ALIGN_TOP_MID, 0, 68)
+    set_text(det, muted)
+
+  const bw = 74'i16
+  const bh = 36'i16
+  const gap = 12'i16
+  let bx = (W - (bw * 2 + gap)) div 2
+  let by = 182'i16
+  proc button(x: int16, label: string, sel: bool) =
+    let b = icap_lv_make_button(scr, x, by, bw, bh, (if sel: 1 else: 0))
+    let l = lv_label_create(b)
+    lv_label_set_text(l, label.cstring)
+    lv_obj_align(l, LV_ALIGN_CENTER, 0, 0)
+    set_text(l, (if sel: Color(r: 0xff, g: 0xff, b: 0xff) else: Ink))
+  button(bx, "Yes", ui.confirm_sel == 0)
+  button(bx + bw + gap, "No", ui.confirm_sel == 1)
+
+  let bh2 = lv_label_create(scr)
+  lv_label_set_text(bh2, "Hold to cancel")
+  lv_obj_align(bh2, LV_ALIGN_BOTTOM_MID, 0, -2)
+  set_text(bh2, Color(r: 0x63, g: 0x6d, b: 0x82))
 
 proc draw_pad(ui: Ui, eng: Engine, scr: LvObj) =
-  label_at(scr, ui.screen_title(eng.config), 6, 4)
+  draw_header(scr, ui.screen_title(eng.config))
   # Lineart MPK pad view: 2x4 grid, bank A/B (SPEC §4a). Simplified to labelled
   # cells; the assigned/used pads are tinted. TODO(P3): true lineart image.
   const cols = 4
@@ -350,6 +404,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   icap_lv_hold_ring(arc, cint(ui.hold_progress(eng.ticks_ms) * 100))
   let ic = lv_label_create(arc)
   icap_lv_set_symbol(ic, (if ui.screen == SC_MAIN: 0'i32 else: 1'i32))
+  icap_lv_set_font(ic, 28)                    # large gear / ← arrow (punch-list #2)
   lv_obj_align(ic, LV_ALIGN_CENTER, 0, 0)
 
 # --- entry point -----------------------------------------------------------
@@ -393,10 +448,24 @@ proc draw*(ui: Ui, eng: Engine) =
   of SC_CONFIRM: draw_confirm(ui, eng, scr)
   of SC_PAD: draw_pad(ui, eng, scr)
   of SC_CONTROLS:
-    label_at(scr, "Controls", 6, 4)
-    label_at(scr, "Press a switch, move a pedal,", 6, 40)
-    label_at(scr, "or turn/press the encoder.", 6, 60)
-    label_at(scr, "Hold to go back.", 6, 90)
+    draw_header(scr, "Controls")
+    # Centered glowing stomp-switch icon (punch-list #4).
+    icap_lv_stomp_icon(scr, W div 2, 92, 54)
+    let big = lv_label_create(scr)
+    lv_label_set_text(big,
+      "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
+    icap_lv_center_text(big, W - 24)
+    lv_obj_align(big, LV_ALIGN_TOP_MID, 0, 138)
+    set_text(big, Ink)
+    # Visible hint for the (non-hidden) double-click list gesture (punch-list #5).
+    let dh = lv_label_create(scr)
+    lv_label_set_text(dh, "Double-click: all controls")
+    lv_obj_align(dh, LV_ALIGN_BOTTOM_MID, 0, -20)
+    set_text(dh, Color(r: 0x8b, g: 0x93, b: 0xa7))
+    let bh = lv_label_create(scr)
+    lv_label_set_text(bh, "Hold to go back")
+    lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
+    set_text(bh, Color(r: 0x63, g: 0x6d, b: 0x82))
   else:
     # SC_SETUP / SC_MIDI / SC_DISPLAY / SC_SYSTEM / SC_EDIT / SC_FIRSTRUN /
     # SC_COLOR_DETAIL / SC_COLOR_PICK all render as item lists.

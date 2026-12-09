@@ -59,6 +59,7 @@ type App* = object
   ctrl_active: bool          ## on the Controls "touch to configure" screen last tick
   exp_lo, exp_hi: seq[int]   ## per-exp min/max swing since entering Controls (detect)
   bl_last: int               ## last backlight % applied (re-apply only on change)
+  charge_last: int           ## last charge-enable applied (-1 none, 0 off, 1 on)
   saved_cfg: Config          ## config mirror of what's in flash (for change detect)
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
   probe_sent: bool           ## Hardware-probe report already written this visit
@@ -83,7 +84,8 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   if not board.is_headless:
     init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
   result.hal.backlight_set(display_backlight(eff.system.brightness))
-  result.hal.charge_enable(eff.system.battery_charging) # no-op TBD-HW
+  result.hal.charge_enable(eff.system.battery_charging)  # STD10: GP6 active-high
+  result.charge_last = (if eff.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
 
 proc push_pixels(self: var App) =
@@ -162,6 +164,12 @@ proc tick*(self: var App) =
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
     else:
       self.ui.rotate(self.engine.config, enc.delta) # setup: move selection / edit
+  # Controls screen: feed each IRQ-latched press edge to the double-click detector
+  # (alias-proof — the level-based edge below can miss a fast second click at the
+  # slow redraw rate). controls_poll fires the delayed single once released.
+  if self.ui.screen == SC_CONTROLS:
+    for _ in 0 ..< enc.presses:
+      self.ui.controls_click(now)
   # Encoder button: press starts a hold timer; a long hold fires setup/back, a
   # short press (release before the hold fires) is a click.
   if enc.pushed and not self.enc_prev_pushed:
@@ -176,7 +184,7 @@ proc tick*(self: var App) =
       of SC_MAIN:
         self.engine.encoder_push(true)       # fire the push control (click-up)
       of SC_CONTROLS:
-        self.ui.open_push_editor()           # Controls: click detects the push
+        discard                              # handled by the press-edge detector above
       else:
         self.ui.click(self.engine.config)    # setup: normal click
   self.enc_prev_pushed = enc.pushed
@@ -197,6 +205,10 @@ proc tick*(self: var App) =
           self.ui.open_exp_editor(j)
   self.ctrl_active = in_controls
 
+  # Fire a delayed single-click on the Controls screen once the double window
+  # passes and the button is released (so a hold-to-go-back never trips it).
+  self.ui.controls_poll(now, enc.pushed)
+
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
     self.engine.on_midi_in(m.msg, m.port)
@@ -210,6 +222,11 @@ proc tick*(self: var App) =
   if bl != self.bl_last:
     self.hal.backlight_set(bl)
     self.bl_last = bl
+  # Apply battery charge-enable (STD10 GP6) live when the setting is toggled.
+  let ch = (if self.engine.config.system.battery_charging: 1 else: 0)
+  if ch != self.charge_last:
+    self.hal.charge_enable(ch == 1)
+    self.charge_last = ch
   self.engine.battery_pct = self.hal.read_battery_pct()
   self.hal.usb_task()          # pump again before the heavy full-screen flush
   self.ui.draw(self.engine)

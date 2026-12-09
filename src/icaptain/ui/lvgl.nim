@@ -42,6 +42,7 @@ when defined(useLvgl):
     ## lv_init + draw buffer + display driver + (stub) flush. Call once at boot.
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
+  proc icap_lv_set_font*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) {.importc, header: "icap_display.h".}
   proc icap_lv_hold_ring*(o: LvObj, pct: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_set_symbol*(o: LvObj, which: cint) {.importc, header: "icap_display.h".}
@@ -49,11 +50,15 @@ when defined(useLvgl):
   proc icap_lv_hide_scrollbar*(o: LvObj) {.importc, header: "icap_display.h".}
   proc icap_lv_sel_ring*(o: LvObj) {.importc, header: "icap_display.h".}
   proc icap_lv_round*(o: LvObj, radius: cint) {.importc, header: "icap_display.h".}
+  proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_battery*(parent: LvObj, x, y, pct: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) {.importc, header: "icap_display.h".}
+  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) {.importc, header: "icap_display.h".}
+  proc icap_lv_center_text*(o: LvObj, w: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj {.importc, header: "icap_display.h".}
+  proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj {.importc, header: "icap_display.h".}
 
   {.push header: "lvgl/lvgl.h".}
@@ -106,6 +111,7 @@ else:
   proc icap_display_init*() = discard
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
+  proc icap_lv_set_font*(o: LvObj, px: cint) = discard
   proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) = discard
   proc icap_lv_hold_ring*(o: LvObj, pct: cint) = discard
   proc icap_lv_set_symbol*(o: LvObj, which: cint) = discard
@@ -113,11 +119,15 @@ else:
   proc icap_lv_hide_scrollbar*(o: LvObj) = discard
   proc icap_lv_sel_ring*(o: LvObj) = discard
   proc icap_lv_round*(o: LvObj, radius: cint) = discard
+  proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) = discard
   proc icap_lv_make_battery*(parent: LvObj, x, y, pct: cint) = discard
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) = discard
+  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) = discard
+  proc icap_lv_center_text*(o: LvObj, w: cint) = discard
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj = LvObj(nil)
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
   proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj = LvObj(nil)
+  proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
   proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj = LvObj(nil)
 
   proc lv_timer_handler*(): uint32 = 0

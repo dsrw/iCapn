@@ -132,6 +132,17 @@ void icap_lv_set_text_color(void *o, uint8_t r, uint8_t g, uint8_t b,
     lv_obj_set_style_text_color((lv_obj_t *)o, lv_color_make(r, g, b), sel);
 }
 
+// Set a label's font size (px is one of 14 / 20 / 28; nearest-down wins). Used
+// for screen titles, the large-font pass, and the hold-ring icon. Montserrat has
+// no built-in bold, so size carries the emphasis (SPEC §9 / UI punch-list #2,3).
+void icap_lv_set_font(void *o, int px) {
+    const lv_font_t *f = &lv_font_montserrat_14;
+    if (px >= 28)      f = &lv_font_montserrat_28;
+    else if (px >= 20) f = &lv_font_montserrat_20;
+    else if (px >= 18) f = &lv_font_montserrat_18;
+    lv_obj_set_style_text_font((lv_obj_t *)o, f, LV_PART_MAIN);
+}
+
 void icap_lv_led_set_rgb(void *o, uint8_t r, uint8_t g, uint8_t b) {
     lv_led_set_color((lv_obj_t *)o, lv_color_make(r, g, b));
 }
@@ -162,10 +173,11 @@ void icap_lv_hold_ring(void *o, int pct) {
 }
 
 // Set a label to a built-in LVGL symbol: 0 = settings gear (enter setup),
-// 1 = left arrow (go back/up).
+// 1 = back/return (go back/up). NEW_LINE is the hooked return arrow (↵), the
+// closest built-in to the prototype's ↩ curl — nicer than the plain ← (LEFT).
 void icap_lv_set_symbol(void *o, int which) {
     lv_label_set_text((lv_obj_t *)o,
-                      which == 0 ? LV_SYMBOL_SETTINGS : LV_SYMBOL_LEFT);
+                      which == 0 ? LV_SYMBOL_SETTINGS : LV_SYMBOL_NEW_LINE);
 }
 
 // Disable both scrolling and the scrollbar on an object (grid cells / swatches).
@@ -193,6 +205,53 @@ void icap_lv_sel_ring(void *o) {
 // Set an object's corner radius on its main part (e.g. rounded selection rows).
 void icap_lv_round(void *o, int radius) {
     lv_obj_set_style_radius((lv_obj_t *)o, radius, LV_PART_MAIN);
+}
+
+// Set an object's border to a solid colour of the given width (e.g. a swatch's
+// saturated hue outline, UI punch-list #1).
+void icap_lv_set_border(void *o, uint8_t r, uint8_t g, uint8_t b, int width) {
+    lv_obj_t *obj = (lv_obj_t *)o;
+    lv_obj_set_style_border_color(obj, lv_color_make(r, g, b), LV_PART_MAIN);
+    lv_obj_set_style_border_width(obj, width, LV_PART_MAIN);
+    lv_obj_set_style_border_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
+}
+
+// A glowing stomp-switch icon for the Controls discovery screen (UI punch-list
+// #4): a centered accent-ringed disc with a soft accent glow (box-shadow) and an
+// inner "button" dot. Static — the every-frame rebuild model (render.nim) makes a
+// persistent pulse animation impractical at the panel's refresh rate.
+// Give a label a fixed width and center-align its (possibly multi-line) text.
+void icap_lv_center_text(void *o, int w) {
+    lv_obj_t *l = (lv_obj_t *)o;
+    lv_obj_set_width(l, w);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+}
+
+void icap_lv_stomp_icon(void *parent, int cx, int cy, int d) {
+    lv_color_t accent = lv_color_make(0x2f, 0x81, 0xff);
+    lv_obj_t *c = lv_obj_create((lv_obj_t *)parent);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, d, d);
+    lv_obj_set_pos(c, cx - d / 2, cy - d / 2);
+    lv_obj_clear_flag(c, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(c, lv_color_make(0x12, 0x18, 0x24), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_color(c, accent, LV_PART_MAIN);
+    lv_obj_set_style_border_width(c, 3, LV_PART_MAIN);
+    lv_obj_set_style_border_opa(c, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_shadow_color(c, accent, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(c, 18, LV_PART_MAIN);
+    lv_obj_set_style_shadow_opa(c, LV_OPA_40, LV_PART_MAIN);
+
+    lv_obj_t *dot = lv_obj_create(c);
+    lv_obj_remove_style_all(dot);
+    lv_obj_set_size(dot, d / 3, d / 3);
+    lv_obj_align(dot, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_clear_flag(dot, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(dot, accent, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, LV_PART_MAIN);
 }
 
 // A clean filled rounded panel (no theme border/padding) for background strips.
@@ -233,6 +292,28 @@ void *icap_lv_make_row(void *parent, int x, int y, int w, int h, int selected) {
         lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_PART_MAIN);
     }
     return row;
+}
+
+// A dialog push-button (caller positions it): rounded; selected => accent fill +
+// white text; unselected => dark panel + subtle border. Matches the prototype's
+// confirm buttons (UI punch-list R5).
+void *icap_lv_make_button(void *parent, int x, int y, int w, int h, int selected) {
+    lv_obj_t *b = lv_obj_create((lv_obj_t *)parent);
+    lv_obj_remove_style_all(b);
+    lv_obj_set_pos(b, x, y);
+    lv_obj_set_size(b, w, h);
+    lv_obj_clear_flag(b, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(b, 6, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, LV_PART_MAIN);
+    if (selected) {
+        lv_obj_set_style_bg_color(b, lv_color_make(0x2f, 0x81, 0xff), LV_PART_MAIN);
+    } else {
+        lv_obj_set_style_bg_color(b, lv_color_make(0x1c, 0x22, 0x30), LV_PART_MAIN);
+        lv_obj_set_style_border_color(b, lv_color_make(0x3a, 0x42, 0x54), LV_PART_MAIN);
+        lv_obj_set_style_border_width(b, 1, LV_PART_MAIN);
+        lv_obj_set_style_border_opa(b, LV_OPA_COVER, LV_PART_MAIN);
+    }
+    return b;
 }
 
 // A small rounded color swatch (caller positions it).

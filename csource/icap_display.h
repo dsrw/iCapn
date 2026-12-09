@@ -21,6 +21,7 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc);
 // lv_obj_t*; `sel` is an lv_style_selector_t (use 0 / LV_PART_MAIN).
 void icap_lv_set_bg(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
 void icap_lv_set_text_color(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
+void icap_lv_set_font(void *o, int px);
 void icap_lv_led_set_rgb(void *o, uint8_t r, uint8_t g, uint8_t b);
 void icap_lv_hold_ring(void *o, int pct);
 void icap_lv_set_symbol(void *o, int which);
@@ -28,12 +29,16 @@ void icap_lv_no_scroll(void *o);
 void icap_lv_hide_scrollbar(void *o);
 void icap_lv_sel_ring(void *o);
 void icap_lv_round(void *o, int radius);
+void icap_lv_set_border(void *o, uint8_t r, uint8_t g, uint8_t b, int width);
 void icap_lv_make_battery(void *parent, int x, int y, int pct);
 void icap_lv_make_panel(void *parent, int x, int y, int w, int h,
                         uint8_t r, uint8_t g, uint8_t b);
+void icap_lv_stomp_icon(void *parent, int cx, int cy, int d);
+void icap_lv_center_text(void *o, int w);
 void *icap_lv_make_list(void *parent, int x, int y, int w, int h);
 void *icap_lv_make_row(void *parent, int x, int y, int w, int h, int selected);
 void *icap_lv_make_swatch(void *parent, uint8_t r, uint8_t g, uint8_t b);
+void *icap_lv_make_button(void *parent, int x, int y, int w, int h, int selected);
 void *icap_lv_make_switch(void *parent, int on);
 
 #ifdef __cplusplus

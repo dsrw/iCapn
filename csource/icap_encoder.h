@@ -18,4 +18,11 @@ void icap_encoder_init(uint pin_a, uint pin_b);
 // the quarter-steps-per-detent (4 for a typical detented encoder) to get clicks.
 int icap_encoder_read(void);
 
+// Latch the encoder PUSH button's press edges in the same IRQ (the main loop is
+// too slow to catch a fast double-click by polling the level). Call once, after
+// icap_encoder_init. icap_encoder_push_take() returns the press count since the
+// last call, then clears it.
+void icap_encoder_push_init(uint push_pin);
+int icap_encoder_push_take(void);
+
 #endif // ICAP_ENCODER_H

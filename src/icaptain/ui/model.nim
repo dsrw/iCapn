@@ -13,6 +13,7 @@
 ## and MCU-friendly.
 
 import std/strutils
+import ../core
 
 import ../models/[config, controls, palette, midi]
 import ../presets
@@ -22,7 +23,8 @@ type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
     SC_PALETTE, SC_SYSTEM, SC_FIRSTRUN, SC_KEYBOARD, SC_COLOR_DETAIL,
-    SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR
+    SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR,
+    SC_CONTROL_LIST  ## scrollable list of every control (double-click on SC_CONTROLS)
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -105,6 +107,9 @@ type
     hold_active*: bool
     hold_start_ms*: uint32
     hold_dur_ms*: uint32
+    # Controls screen: single-click (encoder push editor) vs double-click (list)
+    ctrl_click_pending*: bool
+    ctrl_click_at*: uint32
     # transient "Brightness: N%" overlay: shown on the main screen until this ms
     brightness_popup_until*: uint32
 
@@ -250,6 +255,30 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
 
+# --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
+
+proc controls_count*(cfg: Config): int =
+  ## Switches, then encoder + push, then the expression pedals.
+  cfg.switches.len + 2 + cfg.expression.len
+
+proc control_label*(kind: EditKind, index: int): string =
+  ## Static, descriptive name for a control (NOT the user's assigned name, which
+  ## is only meaningful on the show-state screen). Used by the control list and
+  ## the per-control editor title so you always know which physical control it is.
+  case kind
+  of EK_SWITCH:  "Footswitch " & $(index + 1)
+  of EK_ENCODER: "Encoder rotate"
+  of EK_PUSH:    "Encoder press"
+  of EK_EXP:     "Expression " & $(index + 1)
+
+proc control_at*(cfg: Config, i: int): (EditKind, int) =
+  ## Map a SC_CONTROL_LIST row to a control (same order as its items()).
+  let ns = cfg.switches.len
+  if i < ns:        (EK_SWITCH, i)
+  elif i == ns:     (EK_ENCODER, 0)
+  elif i == ns + 1: (EK_PUSH, 0)
+  else:             (EK_EXP, i - ns - 2)
+
 proc items*(self: Ui, cfg: Config): seq[MenuItem] =
   ## The current screen's list items (SPEC §9).
   case self.screen
@@ -306,6 +335,13 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_GEAR_CLOVIS, PRESET_NAMES[PRESET_CLOVIS_COMET])
     for nm in UNVERIFIED_PRESETS:       # roadmap, not yet applyable
       result.add note_item(nm, "soon")
+  of SC_CONTROL_LIST:
+    # Every control, in the fixed order control_at() dispatches on, labelled with
+    # the STATIC control name (not the assigned name). Click opens that control's
+    # editor (SC_EDIT); the act is unused (click() handles this screen positionally).
+    for i in 0 ..< controls_count(cfg):
+      let (k, idx) = control_at(cfg, i)
+      result.add nav_item(AC_NONE, control_label(k, idx))
   else: discard
 
 # --- editors open from direct manipulation (SPEC §9c) ----------------------
@@ -323,3 +359,39 @@ proc open_push_editor*(self: var Ui) =
 proc open_exp_editor*(self: var Ui, index: int) =
   self.edit_kind = EK_EXP; self.edit_index = index
   self.push(SC_EDIT); self.editing = false
+
+proc open_control_list*(self: var Ui) =
+  self.push(SC_CONTROL_LIST)
+
+proc open_control_at*(self: var Ui, cfg: Config, i: int) =
+  ## Open the editor for the i-th control in the list (pushes SC_EDIT on top of
+  ## SC_CONTROL_LIST, so Back returns to the list).
+  let (k, idx) = control_at(cfg, i)
+  case k
+  of EK_SWITCH:  self.open_switch_editor(idx)
+  of EK_ENCODER: self.open_encoder_editor()
+  of EK_PUSH:    self.open_push_editor()
+  of EK_EXP:     self.open_exp_editor(idx)
+
+proc controls_click*(self: var Ui, now: uint32) =
+  ## A click on the Controls discovery screen. First click arms a pending single
+  ## (the encoder push editor); a second click within CTRL_DBL_MS is a double and
+  ## opens the all-controls list instead. controls_poll() fires the delayed single.
+  if self.ctrl_click_pending and (now - self.ctrl_click_at) < uint32(CTRL_DBL_MS):
+    self.ctrl_click_pending = false
+    self.open_control_list()
+  else:
+    self.ctrl_click_pending = true
+    self.ctrl_click_at = now
+
+proc controls_poll*(self: var Ui, now: uint32, pushed: bool) =
+  ## Call each loop: fire the delayed single-click (encoder push editor) once the
+  ## double-click window passes AND the button is released, and drop any pending
+  ## click if we've left the Controls screen. The `pushed` guard means a press
+  ## being HELD (hold-to-go-back) never trips the single — only a real tap does.
+  if not self.ctrl_click_pending: return
+  if self.screen != SC_CONTROLS:
+    self.ctrl_click_pending = false
+  elif (not pushed) and (now - self.ctrl_click_at) >= uint32(CTRL_DBL_MS):
+    self.ctrl_click_pending = false
+    self.open_push_editor()

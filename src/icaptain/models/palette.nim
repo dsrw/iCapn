@@ -106,6 +106,49 @@ proc scale_brightness*(self: Color, percent: int): Color =
     g: uint8((int(self.g) * g + 127) div 255),
     b: uint8((int(self.b) * g + 127) div 255))
 
+# --- swatch display: color+brightness split (UI punch-list #1) -------------
+# Dim palette entries are stored as near-black RGB, so in the picker they all
+# read as black/brown. For the SCREEN swatch we decompose each color into a base
+# hue (at full brightness) + a brightness level, then wash the swatch toward a
+# light neutral by (1 - brightness): dim entries become distinguishable pastels,
+# bright ones barely change, and a saturated outline shows the true hue. This is
+# DISPLAY-ONLY — `resolve()` (the LED color) and the stored config are untouched.
+
+const
+  SWATCH_WASH*     = Color(r: 0xd8, g: 0xdd, b: 0xe6)  # light neutral dim swatches wash toward
+  SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # the OFF/black slot's fill (a dark slate)
+  SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
+
+proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
+
+proc decompose(c: Color): tuple[base: Color, bright: int] =
+  ## base = hue at full brightness (max component scaled to 255); bright = 0..100.
+  let m = int(max(c.r, max(c.g, c.b)))
+  if m == 0: return (OFF, 0)
+  (Color(r: uint8(int(c.r) * 255 div m),
+         g: uint8(int(c.g) * 255 div m),
+         b: uint8(int(c.b) * 255 div m)), m * 100 div 255)
+
+proc mix(a, b: Color, t: int): Color =
+  ## t in 0..100: 0 => a, 100 => b.
+  let u = clamp(t, 0, 100)
+  Color(r: uint8((int(a.r) * (100 - u) + int(b.r) * u) div 100),
+        g: uint8((int(a.g) * (100 - u) + int(b.g) * u) div 100),
+        b: uint8((int(a.b) * (100 - u) + int(b.b) * u) div 100))
+
+proc swatch_color*(self: Palette, index: int): Color =
+  ## Screen swatch fill (washed pastel for dim entries). Display-only.
+  let c = self.resolve(index)
+  if c.is_black: return SWATCH_OFF_BG
+  let (base, bright) = decompose(c)
+  mix(SWATCH_WASH, base, bright)      # bright=100 => base; low => mostly wash
+
+proc swatch_edge*(self: Palette, index: int): Color =
+  ## Saturated outline so even a washed swatch shows its true hue. Display-only.
+  let c = self.resolve(index)
+  if c.is_black: return SWATCH_OFF_EDGE
+  decompose(c).base
+
 # --- editing (SPEC §9g color-detail) ---------------------------------------
 
 type RefShift* = object

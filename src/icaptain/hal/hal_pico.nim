@@ -26,6 +26,7 @@ proc time_us_64(): uint64 {.importc, cdecl, header: "pico/time.h".}
 
 proc gpio_init(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_set_dir(gpio: cuint, is_out: bool) {.importc, cdecl, header: "hardware/gpio.h".}
+proc gpio_put(gpio: cuint, value: bool) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_pull_up(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_pull_down(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_get(gpio: cuint): bool {.importc, cdecl, header: "hardware/gpio.h".}
@@ -52,6 +53,8 @@ proc icap_cdc_write(data: cstring, len: uint32) {.importc, cdecl, header: "icap_
 
 proc icap_encoder_init(pin_a, pin_b: cuint) {.importc, cdecl, header: "icap_encoder.h".}
 proc icap_encoder_read(): cint {.importc, cdecl, header: "icap_encoder.h".}
+proc icap_encoder_push_init(push_pin: cuint) {.importc, cdecl, header: "icap_encoder.h".}
+proc icap_encoder_push_take(): cint {.importc, cdecl, header: "icap_encoder.h".}
 
 proc icap_radio_init(tx, rx, cs, set_pin, midi_baud: cuint) {.importc, cdecl, header: "icap_radio.h".}
 proc icap_radio_write(data: ptr uint8, len: uint32) {.importc, cdecl, header: "icap_radio.h".}
@@ -164,6 +167,8 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     # A/B passed swapped: the panel's phase order is reversed vs the descriptor,
     # so CW reads as positive (confirmed on hardware 2026-12-08).
     icap_encoder_init(cuint(board.encoder.b), cuint(board.encoder.a))
+    if board.encoder.push.is_known:
+      icap_encoder_push_init(cuint(board.encoder.push))  # latch push edges in the IRQ
 
   # ST7789 panel on hardware SPI1 (probe-confirmed pins). Brought up here so it is
   # ready before LVGL's first flush; init_display() (called from boot) registers
@@ -265,14 +270,14 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
 
 # --- encoder (P2) ----------------------------------------------------------
 
-proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool] =
-  ## Decode the panel encoder's quadrature into detent steps and report the push
-  ## button (active-low). Returns (0, false) when the encoder is absent/unknown.
-  ## TODO(P2): confirm detents-per-click on the real unit; 4 quarter-steps per
-  ## detent is the common case and used here.
+proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =
+  ## Decode the panel encoder's quadrature into detent steps, report the push
+  ## button level (active-low, for hold), and the count of press edges latched by
+  ## the IRQ since the last read (alias-proof, for fast double-click detection).
+  ## Returns zeros when the encoder is absent/unknown.
   let e = self.board.encoder
   if not (e.present and e.a.is_known and e.b.is_known):
-    return (0, false)
+    return (0, false, 0)
   # Drain the IRQ decoder's signed quarter-steps and fold into detent clicks.
   # The STD10 encoder detents on a half quadrature cycle = 2 quarter-steps per
   # click (confirmed on hardware 2026-12-08).
@@ -282,7 +287,8 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool] =
   self.enc_accum -= steps * QUARTERS_PER_DETENT
   result.delta = steps
   if e.push.is_known:
-    result.pushed = not gpio_get(cuint(e.push)) # active-low
+    result.pushed = not gpio_get(cuint(e.push)) # active-low (level, for hold)
+    result.presses = int(icap_encoder_push_take())
 
 # --- MIDI in ---------------------------------------------------------------
 
@@ -354,7 +360,14 @@ proc backlight_set*(self: var Hal, percent: int) =
     icap_backlight_set(uint8(clamp(percent, 0, 100)))
 
 proc charge_enable*(self: var Hal, on: bool) =
-  discard # TBD-HW (SPEC §12a #2): drive the charger-enable GPIO once found
+  ## Drive the battery charge-enable GPIO. STD10: GP6, ACTIVE-HIGH — confirmed
+  ## on-device (che6 probe 2026-12-09): HIGH => ~48 mA into the 2x-NiMH pack, LOW
+  ## => off. Gated by the "Charge battery" setting; no-op on boards without the pin.
+  let p = self.board.battery_charge_en
+  if p.is_known:
+    gpio_init(cuint(p))
+    gpio_set_dir(cuint(p), true)   # output
+    gpio_put(cuint(p), on)         # active-high: on => HIGH => charging
 
 # --- config persistence (reserved flash region) ----------------------------
 # On-flash layout: "ICF1" magic (4) | payload_len u32 LE (4) | FNV-1a hash of

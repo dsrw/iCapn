@@ -195,6 +195,22 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check p2.count == c.palette.count
     check p2.resolve(1).to_hex == c.palette.resolve(1).to_hex
 
+  test "swatch display washes dim entries but leaves LED colors untouched":
+    var p: Palette
+    check p.append(Color(r: 0x33, g: 0, b: 0))   # dim red
+    check p.append(Color(r: 0xff, g: 0, b: 0))   # bright red
+    check p.append(OFF)                          # black / off slot
+    # dim red: swatch is lifted toward a light tint (distinguishable), hue edge is vivid
+    let s1 = p.swatch_color(1)
+    check (int(s1.r) + int(s1.g) + int(s1.b)) > (0x33 + 0 + 0)  # washed up from near-black
+    check p.swatch_edge(1) == Color(r: 0xff, g: 0, b: 0)        # true full-brightness hue
+    # bright red: swatch stays vivid
+    check p.swatch_color(2) == Color(r: 0xff, g: 0, b: 0)
+    # black: a distinct dark slate slot, not pure black
+    check p.swatch_color(3) == SWATCH_OFF_BG
+    # LED path (resolve) is unchanged by any of this
+    check p.resolve(1) == Color(r: 0x33, g: 0, b: 0)
+
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")
     check s.name == default_system().name
@@ -247,6 +263,55 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     let before = cfg.switches[0].cc
     ui.rotate(cfg, 1)
     check cfg.switches[0].cc == before + 1
+
+  test "controls double-click opens the all-controls list; back remembers source":
+    ui.push(SC_CONTROLS)
+    ui.controls_click(0)                     # first click: pending single
+    check ui.screen == SC_CONTROLS
+    ui.controls_click(100)                   # second within CTRL_DBL_MS -> list
+    check ui.screen == SC_CONTROL_LIST
+    check ui.items(cfg).len == controls_count(cfg)
+    ui.sel = cfg.switches.len                # the encoder row (after the switches)
+    ui.click(cfg)
+    check ui.screen == SC_EDIT
+    check ui.edit_kind == EK_ENCODER
+    ui.pop()                                 # Back -> the list (arrived via it)
+    check ui.screen == SC_CONTROL_LIST
+    ui.pop()                                 # Back -> Controls
+    check ui.screen == SC_CONTROLS
+
+  test "controls single-click opens the push editor after the double window":
+    ui.push(SC_CONTROLS)
+    ui.controls_click(0)
+    ui.controls_poll(100, false)             # within the window: nothing yet
+    check ui.screen == SC_CONTROLS
+    ui.controls_poll(CTRL_DBL_MS, false)     # window elapsed + released -> push editor
+    check ui.screen == SC_EDIT
+    check ui.edit_kind == EK_PUSH
+
+  test "controls: a held press never trips the single (hold-to-go-back safe)":
+    ui.push(SC_CONTROLS)
+    ui.controls_click(0)
+    ui.controls_poll(CTRL_DBL_MS, true)      # window passed but still held -> no fire
+    check ui.screen == SC_CONTROLS
+    ui.controls_poll(CTRL_DBL_MS + 10, false)  # released -> now fires
+    check ui.screen == SC_EDIT
+    check ui.edit_kind == EK_PUSH
+
+  test "controls: two press edges in one tick still open the list (alias-proof)":
+    ui.push(SC_CONTROLS)
+    ui.controls_click(50)
+    ui.controls_click(50)                    # same timestamp (a fast double aliased to one tick)
+    check ui.screen == SC_CONTROL_LIST
+
+  test "controls list opens the selected switch's editor":
+    ui.push(SC_CONTROLS)
+    ui.open_control_list()
+    ui.sel = 2                               # the third switch
+    ui.click(cfg)
+    check ui.screen == SC_EDIT
+    check ui.edit_kind == EK_SWITCH
+    check ui.edit_index == 2
 
   test "charge battery asks for NiMH confirm":
     ui.push(SC_SYSTEM)

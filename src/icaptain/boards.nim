@@ -28,9 +28,9 @@ const STD10* = Board(
   ##
   ## The STD10 hardware map is now essentially COMPLETE. Minor leftovers only:
   ##  * battery divider ratio is a one-point cal on old cells — recalibrate (see below).
-  ##  * GP26/ADC0 is a steady ~1.67V rail (not battery/exp) — role unknown, unused.
-  ##  * GP6 (idle-low) unidentified — likely the panel TE output; not required for v1.
-  ##  * battery_charge_en still TBD-HW (left unwired). Override via board.json if needed.
+  ##  * GP26/ADC0 is a steady ~1.67V rail (not battery/exp) — role unknown, unused
+  ##    (likely an analog charge-status/battery sense, not required to enable charging).
+  ##  * GP6 = battery charge-enable, ACTIVE-HIGH (confirmed 2026-12-09, below).
   name: "PaintAudio MIDI Captain STD10",
   switches: @[1, 25, 24, 23, 20,       # CONFIRMED: SW1..SW10, active-low direct GPIO
               9, 10, 11, 18, 19],      # (no matrix), inputs w/ pull-ups. Layout:
@@ -69,8 +69,8 @@ const STD10* = Board(
     spi_sck: 14, spi_mosi: 15, spi_cs: 13, spi_dc: 12,
     spi_rst: NO_PIN,          # CONFIRMED unneeded: panel inits fine on SWRESET alone
                               # (clean image with no reset pin driven). No free GPIO
-                              # appears to be a hardware RST; GP6 (still-unknown,
-                              # idle-low) may be the panel TE output — not required.
+                              # appears to be a hardware RST. (GP6, once suspected to be
+                              # panel TE, is actually the battery charge-enable — below.)
     backlight: 8,             # CONFIRMED (blink1 + blpwm 2026-12-08): backlight enable
                               # = GP8, ACTIVE-HIGH (HIGH=on, LOW=off; brightness tracks
                               # PWM duty, confirmed smooth dark->bright as duty rises).
@@ -83,7 +83,12 @@ const STD10* = Board(
                               # => VBAT_mV ~= adc_mV * 2.90 (~= raw * 2.33mV). APPROXIMATE:
                               # one-point cal on old cells — recalibrate with fresh cells.
                               # (GP26's steady 1675mV is a different rail, NOT the battery.)
-  battery_charge_en: TBD_PIN, # TBD-HW (SPEC §12a #2): left unwired
+  battery_charge_en: 6,       # CONFIRMED (che6 probe 2026-12-09): GP6, ACTIVE-HIGH.
+                              # HIGH => ~48 mA into the 2x-NiMH pack, LOW => ~0.2 mA
+                              # (off). Found via OEM-FW RE (BATTERY_CHARGE=[ON] does
+                              # gpio_put(6,1)) then confirmed on the series meter. This
+                              # also resolves GP6's old "maybe panel TE" guess: it is
+                              # the charge enable, not TE.
   din: DinSpec(present: false, tx: TBD_PIN, rx: TBD_PIN, baud: 31250),
   radio: RadioSpec(
     present: true,
