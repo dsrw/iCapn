@@ -1,0 +1,35 @@
+{
+  "_about": "Eval set for the iCap'n authoring spike. Each case: a plain-English prompt + a hand-authored GOLDEN tree (the reference). Golden paths are relative to dsl/. E0-E3 are the project's existing golden trees; E4 and E10 were added by this spike.",
+  "cases": [
+    {
+      "id": "E0_demo",
+      "golden": "examples/demo-pedal.json",
+      "prompt": "Please build me a pedal to control my Line6 Helix. 10 switches: 1=digital reverb (white); 2=optical tremolo (bright yellow); 3 and 4 = amp selection, Fender Champ (brownish orange) or Marshall JCM800 (dark yellow), exactly one of the two always active; 5 = a 4-state selector that controls what button 10 does, cycling clear/off, blue, purple, white; 6=tube screamer (green); 7=big muff (grey); 8=flanger (orange); 9=delay (blue); 10=activate the state set by button 5 (on applies that color's effects and turns any effect not mentioned off; toggling off turns the mentioned effects off but does not switch the amp; only on touches the amp). Scenes: clear=Champ+reverb; blue=Champ+tube screamer+delay+reverb; purple=JCM800+tube screamer+flanger; white=JCM800+big muff. Holding a switch 2s enters param-edit (blink, show param+value, encoder rotates value, click next param, press exits); at most the 3 highest-value params each; switches 5 and 10 do not go into edit mode. Exp 1 is wah on/off and Exp 2 is wah position."
+    },
+    {
+      "id": "E1_solo_boost",
+      "golden": "evals/eval-solo-boost.json",
+      "prompt": "Button A is a latching clean boost. While you HOLD button B (SELECT), A instead becomes a MOMENTARY solo lift (on while pressed, off on release) and glows amber to preview; releasing B restores A's boost behavior. Boost = ch2 CC2 (0/127 latch); solo lift = ch2 CC30 momentary."
+    },
+    {
+      "id": "E2_radio_channels",
+      "golden": "evals/eval-radio-channels.json",
+      "prompt": "Buttons 1-3 pick amp channel Clean/Crunch/Lead via Program Change 0/1/2 on channel 1, exactly one active and lit. Button 4 is an independent latching boost (ch2 CC20) that stacks on any channel and keeps its state across channel switches."
+    },
+    {
+      "id": "E3_looper",
+      "golden": "evals/eval-looper.json",
+      "prompt": "One footswitch cycles a looper empty->record->play->overdub->play->overdub...; a second stops+clears to empty. Main LED: dark=empty, red=recording, green=playing, yellow=overdubbing. Placeholder CCs on channel 1: record/overdub=CC60 (127), play=CC61 (127), stop/clear=CC62 (127)."
+    },
+    {
+      "id": "E4_tap_subdiv",
+      "golden": "authoring/evals_added/eval-tap-subdiv.json",
+      "prompt": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127). A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision."
+    },
+    {
+      "id": "E10_panic",
+      "golden": "authoring/evals_added/eval-panic.json",
+      "prompt": "A button that turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector."
+    }
+  ]
+}

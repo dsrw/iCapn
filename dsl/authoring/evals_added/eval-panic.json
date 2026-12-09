@@ -1,0 +1,39 @@
+{
+  "icapn_dsl": "0.1",
+  "device": { "name": "Line6 Helix (demo)", "default_channel": 1 },
+  "_prompt": "E10: a button that turns every effect off and resets the amp to Clean in one press (a baseline reset), without disturbing the 4-state selector.",
+  "_note": "`sel` is the independent selector state the panic button deliberately leaves untouched.",
+
+  "bindings": {
+    "reverb": { "state": "reverb_on", "bypass": { "type": "cc", "channel": 2, "cc": 40 } },
+    "drive":  { "state": "drive_on",  "bypass": { "type": "cc", "channel": 2, "cc": 41 } },
+    "delay":  { "state": "delay_on",  "bypass": { "type": "cc", "channel": 2, "cc": 42 } },
+    "amp_clean": { "bypass": { "type": "cc", "channel": 2, "cc": 50 } },
+    "amp_lead":  { "bypass": { "type": "cc", "channel": 2, "cc": 51 } }
+  },
+
+  "state": [
+    { "id": "reverb_on", "type": "bool", "default": false },
+    { "id": "drive_on",  "type": "bool", "default": false },
+    { "id": "delay_on",  "type": "bool", "default": false },
+    { "id": "amp", "type": "enum", "values": ["clean", "lead"], "default": "clean" },
+    { "id": "sel", "type": "enum", "values": ["a", "b", "c", "d"], "default": "a" }
+  ],
+
+  "groups": [
+    { "id": "amp_select", "kind": "radio", "state": "amp", "min_active": 1, "max_active": 1,
+      "members": { "clean": "amp_clean", "lead": "amp_lead" } }
+  ],
+
+  "controls": [
+    { "id": "sw1", "kind": "switch", "index": 1,
+      "on": { "press": [
+        { "op": "set", "target": "reverb_on", "value": false }, { "op": "effect", "ref": "reverb", "on": false },
+        { "op": "set", "target": "drive_on",  "value": false }, { "op": "effect", "ref": "drive",  "on": false },
+        { "op": "set", "target": "delay_on",  "value": false }, { "op": "effect", "ref": "delay",  "on": false },
+        { "op": "select", "group": "amp_select", "value": "clean" }
+      ] },
+      "color": "FF0000",
+      "label": "PANIC" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "icapn_dsl": "0.1",
+  "device": { "name": "Line6 Helix (demo)", "default_channel": 1 },
+  "_prompt": "E4: one button sends a tap-tempo CC on every press (CC64, 127). A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct CC value, and its label shows the current subdivision.",
+
+  "state": [
+    { "id": "sub", "type": "enum", "values": ["quarter", "eighth", "dotted8"], "default": "quarter" }
+  ],
+
+  "controls": [
+    { "id": "sw1", "kind": "switch", "index": 1,
+      "on": { "press": [ { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 64, "value": 127 } } ] },
+      "color": "2060FF",
+      "label": "Tap" },
+
+    { "id": "sw2", "kind": "switch", "index": 2,
+      "on": { "press": [
+        { "op": "cycle", "target": "sub" },
+        { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 31,
+          "value": { "match": { "get": "sub" }, "cases": { "quarter": 40, "eighth": 80, "dotted8": 100 } } } }
+      ] },
+      "color": { "match": { "get": "sub" }, "cases": { "quarter": "00A0FF", "eighth": "00FFA0", "dotted8": "FFA000" }, "else": "202020" },
+      "label": { "concat": [ "Sub: ", { "match": { "get": "sub" }, "cases": { "quarter": "1/4", "eighth": "1/8", "dotted8": "1/8." } } ] } }
+  ]
+}

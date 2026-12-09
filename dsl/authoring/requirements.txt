@@ -1,0 +1,4 @@
+# iCap'n authoring spike (host-side pipeline only; NOT shipped to device).
+# Python 3.11+ (tested on 3.13).
+jsonschema==4.26.0     # JSON-Schema 2020-12 structural validation
+anthropic==2.18.0      # ONLY for the Claude STAND-IN generator (gated on ANTHROPIC_API_KEY)

@@ -1,0 +1,1095 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icapn.dev/dsl/schema-0.1.json",
+  "title": "iCap'n DSL v0 \u2014 bounded reactive-rules typed-node-tree",
+  "description": "Canonical JSON IR for iCap'n scripted controllers. Bounded (non-Turing-complete): only control flow is 'if'; no loops/recursion/user-functions. Tagged-union nodes (discriminators: type/kind/op) are chosen so a GBNF grammar can be generated. See schema.md.",
+  "type": "object",
+  "required": [
+    "icapn_dsl",
+    "device",
+    "controls"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {
+      "description": "underscore-prefixed keys are free-form comments, ignored by the runtime"
+    }
+  },
+  "properties": {
+    "icapn_dsl": {
+      "const": "0.1"
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "default_channel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 1
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "description": "effectId -> MIDI map; the resolved output of a device-DB lookup.",
+      "additionalProperties": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "state": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stateDecl"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "scenes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "param_edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "enter": {
+          "enum": [
+            "hold"
+          ],
+          "default": "hold"
+        },
+        "hold_ms": {
+          "type": "integer",
+          "default": 2000
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/control"
+      }
+    },
+    "on_midi": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/inboundHandler"
+      }
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bypass": {
+          "$ref": "#/$defs/midi"
+        },
+        "select": {
+          "$ref": "#/$defs/midi"
+        },
+        "position": {
+          "$ref": "#/$defs/midi"
+        },
+        "state": {
+          "type": "string",
+          "description": "named bool state this effect's on/off mirrors; set by effect/apply_scene/clear_scene so individual buttons and scenes share one truth."
+        },
+        "on_value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "default": 127
+        },
+        "off_value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "default": 0
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/param"
+          },
+          "maxItems": 8
+        }
+      }
+    },
+    "stateDecl": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "bool",
+            "int",
+            "enum"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "required when type=enum"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "default": {
+          "type": [
+            "boolean",
+            "integer",
+            "string"
+          ]
+        },
+        "persist": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "radio"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "the enum stateDecl this group constrains"
+        },
+        "members": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "enum value -> effectId (binding). On group-state change the runtime sends each member's bypass: selected=on, others=off."
+        },
+        "min_active": {
+          "type": "integer",
+          "default": 1
+        },
+        "max_active": {
+          "type": "integer",
+          "default": 1
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amp": {
+          "type": "string",
+          "description": "effectId selected when applied with touch_amp"
+        },
+        "effects_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": [
+        "id",
+        "midi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "midi": {
+          "$ref": "#/$defs/midi"
+        },
+        "min": {
+          "type": "integer",
+          "default": 0
+        },
+        "max": {
+          "type": "integer",
+          "default": 127
+        },
+        "default": {
+          "type": "integer",
+          "default": 64
+        },
+        "step": {
+          "type": "integer",
+          "default": 1
+        }
+      }
+    },
+    "control": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/switchControl"
+        },
+        {
+          "$ref": "#/$defs/encoderControl"
+        },
+        {
+          "$ref": "#/$defs/expressionControl"
+        }
+      ]
+    },
+    "switchControl": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "switch"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "enum": [
+            "momentary",
+            "latch",
+            "custom"
+          ],
+          "default": "custom"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "press": {
+              "$ref": "#/$defs/actionList"
+            },
+            "release": {
+              "$ref": "#/$defs/actionList"
+            },
+            "hold": {
+              "$ref": "#/$defs/actionList"
+            },
+            "doubletap": {
+              "$ref": "#/$defs/actionList"
+            },
+            "cc": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/inboundCase"
+              }
+            },
+            "pc": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/inboundCase"
+              }
+            },
+            "note": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/inboundCase"
+              }
+            }
+          }
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/param"
+          },
+          "maxItems": 3
+        },
+        "color": {
+          "$ref": "#/$defs/expr"
+        },
+        "blink": {
+          "$ref": "#/$defs/expr"
+        },
+        "label": {
+          "$ref": "#/$defs/expr"
+        }
+      }
+    },
+    "encoderControl": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "encoder"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rotate": {
+              "$ref": "#/$defs/actionList"
+            },
+            "click": {
+              "$ref": "#/$defs/actionList"
+            },
+            "hold": {
+              "$ref": "#/$defs/actionList"
+            }
+          }
+        }
+      }
+    },
+    "expressionControl": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "expression"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exp_mode": {
+          "enum": [
+            "continuous",
+            "toggle",
+            "momentary"
+          ],
+          "default": "continuous"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "change": {
+              "$ref": "#/$defs/actionList"
+            },
+            "press": {
+              "$ref": "#/$defs/actionList"
+            },
+            "release": {
+              "$ref": "#/$defs/actionList"
+            }
+          }
+        }
+      }
+    },
+    "inboundHandler": {
+      "type": "object",
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "enum": [
+            "cc",
+            "pc",
+            "note"
+          ]
+        },
+        "channel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inboundCase"
+          }
+        }
+      }
+    },
+    "inboundCase": {
+      "type": "object",
+      "required": [
+        "match",
+        "do"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "as": {
+          "type": "string",
+          "description": "binds the incoming value; read via {\"input\":\"value\"}"
+        },
+        "do": {
+          "$ref": "#/$defs/actionList"
+        }
+      }
+    },
+    "midi": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "cc"
+            },
+            "channel": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 16
+            },
+            "cc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 127
+            },
+            "value": {
+              "$ref": "#/$defs/valueExpr"
+            }
+          },
+          "required": [
+            "type",
+            "cc"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "pc"
+            },
+            "channel": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 16
+            },
+            "program": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 127
+            },
+            "bank": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "msb": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                "lsb": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127
+                }
+              }
+            }
+          },
+          "required": [
+            "type",
+            "program"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "note"
+            },
+            "channel": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 16
+            },
+            "note": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 127
+            },
+            "velocity": {
+              "$ref": "#/$defs/valueExpr"
+            }
+          },
+          "required": [
+            "type",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "valueExpr": {
+      "description": "int 0-127, the strings on/off, or an expr node.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        {
+          "enum": [
+            "on",
+            "off"
+          ]
+        },
+        {
+          "$ref": "#/$defs/expr"
+        }
+      ]
+    },
+    "actionList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "op": {
+              "const": "set"
+            },
+            "target": {
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op",
+            "target",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "toggle"
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "cycle"
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "select"
+            },
+            "group": {
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op",
+            "group",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "send"
+            },
+            "midi": {
+              "$ref": "#/$defs/midi"
+            }
+          },
+          "required": [
+            "op",
+            "midi"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "effect"
+            },
+            "ref": {
+              "type": "string"
+            },
+            "on": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op",
+            "ref",
+            "on"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "apply_scene"
+            },
+            "scene": {
+              "$ref": "#/$defs/expr"
+            },
+            "touch_amp": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "op",
+            "scene"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "clear_scene"
+            },
+            "scene": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op",
+            "scene"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "if"
+            },
+            "cond": {
+              "$ref": "#/$defs/expr"
+            },
+            "then": {
+              "$ref": "#/$defs/actionList"
+            },
+            "else": {
+              "$ref": "#/$defs/actionList"
+            }
+          },
+          "required": [
+            "op",
+            "cond",
+            "then"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "script"
+            },
+            "lang": {
+              "type": "string"
+            },
+            "src": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "src"
+          ],
+          "additionalProperties": false,
+          "description": "ESCAPE HATCH \u2014 Turing-complete, OFF the required path. May be unimplemented in v0."
+        }
+      ]
+    },
+    "expr": {
+      "description": "A pure value node: a bare literal, or one tagged object. No side effects, always terminates.",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "integer",
+            "string"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "get": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "get"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ctl": {
+              "type": "string"
+            },
+            "prop": {
+              "enum": [
+                "held",
+                "pressed",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "ctl",
+            "prop"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "group": {
+              "type": "string"
+            },
+            "prop": {
+              "const": "active"
+            }
+          },
+          "required": [
+            "group",
+            "prop"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "input": {
+              "enum": [
+                "position",
+                "value",
+                "rotate"
+              ]
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eq": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "eq"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ne": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "ne"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lt": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "lt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "le": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "le"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "gt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ge": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "ge"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "and": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          },
+          "required": [
+            "and"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          },
+          "required": [
+            "or"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "concat": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          },
+          "required": [
+            "concat"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cond": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "when": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "then": {
+                    "$ref": "#/$defs/expr"
+                  }
+                }
+              }
+            },
+            "else": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "cond"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "$ref": "#/$defs/expr"
+            },
+            "cases": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/expr"
+              }
+            },
+            "else": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "match",
+            "cases"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "script": {
+              "type": "object",
+              "properties": {
+                "lang": {
+                  "type": "string"
+                },
+                "src": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "src"
+              ]
+            }
+          },
+          "required": [
+            "script"
+          ],
+          "additionalProperties": false,
+          "description": "ESCAPE HATCH expr \u2014 OFF required path."
+        }
+      ]
+    },
+    "exprPair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/expr"
+      }
+    }
+  }
+}
