@@ -59,7 +59,8 @@ when defined(useLvgl):
   proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) {.importc, header: "icap_display.h".}
   proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) {.importc, header: "icap_display.h".}
+  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint): LvObj {.importc, header: "icap_display.h".}
+  proc icap_lv_pulse_glow*(o: LvObj, min_w, max_w, period_ms: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_center_text*(o: LvObj, w: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj {.importc, header: "icap_display.h".}
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
@@ -140,7 +141,8 @@ else:
   proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) = discard
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) = discard
   proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) = discard
-  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) = discard
+  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint): LvObj = LvObj(nil)
+  proc icap_lv_pulse_glow*(o: LvObj, min_w, max_w, period_ms: cint) = discard
   proc icap_lv_center_text*(o: LvObj, w: cint) = discard
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj = LvObj(nil)
   proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)

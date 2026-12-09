@@ -578,6 +578,34 @@ proc update_main(v: var MainView, eng: Engine) =
   if v.has_log:
     v.log.text(join_lines(main_log_lines(eng, s.show_state)))
 
+proc build_controls() =
+  ## SC_CONTROLS, retained: static instruction screen with a breathing stomp icon
+  ## that reads as "listening/waiting" for the next control to configure. The glow
+  ## animation runs off core1's free-running lv_timer_handler.
+  var root = screen_root()
+  const HdrR = 8'i16
+  var ht = mk_obj(root)
+  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
+  var hb = mk_obj(root)
+  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
+  var ti = mk_label(root)
+  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5)
+  ti.text_color(InkC); ti.text("Controls")
+
+  let icon = icap_lv_stomp_icon(root.obj, W div 2, 92, 54)
+  icap_lv_pulse_glow(icon, 8, 30, 900)   # breathing glow: 8..30 px, 900 ms each way
+
+  var big = mk_label(root)
+  big.text("Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
+  big.center_text(W - 24)
+  big.align(LV_ALIGN_TOP_MID, 0, 138); big.text_color(InkC)
+  var dh = mk_label(root)
+  dh.text("Double-click: all controls")
+  dh.align(LV_ALIGN_BOTTOM_MID, 0, -20); dh.text_color(MutedC)
+  var bh = mk_label(root)
+  bh.text("Hold to go back")
+  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+
 var g_main_view: MainView
 var g_list_view: ListView
 var g_overlay: OverlayView
@@ -630,6 +658,17 @@ proc draw*(ui: Ui, eng: Engine) =
       g_built_screen = ord(ui.screen)
     update_list(g_list_view, ui, eng, its)
     update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_CONTROLS:
+    # Retained: static widgets + an animated stomp icon (built once). Only the
+    # hold-to-go-back overlay updates per frame.
+    if g_built_screen != ord(SC_CONTROLS):
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      build_controls()
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)   # back arrow: hold to go back
+      g_built_screen = ord(SC_CONTROLS)
+    update_overlay(g_overlay, ui, eng)
   else:
     # Immediate path: screens not yet ported to the scene layer rebuild their
     # tree each frame. Leaving a list screen invalidates the retained tree.
@@ -641,26 +680,7 @@ proc draw*(ui: Ui, eng: Engine) =
     of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
     of SC_CONFIRM: draw_confirm(ui, eng, scr)
     of SC_PAD: draw_pad(ui, eng, scr)
-    of SC_CONTROLS:
-      draw_header(scr, "Controls")
-      # Centered glowing stomp-switch icon (punch-list #4).
-      icap_lv_stomp_icon(scr, W div 2, 92, 54)
-      let big = lv_label_create(scr)
-      lv_label_set_text(big,
-        "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
-      icap_lv_center_text(big, W - 24)
-      lv_obj_align(big, LV_ALIGN_TOP_MID, 0, 138)
-      set_text(big, Ink)
-      # Visible hint for the (non-hidden) double-click list gesture (punch-list #5).
-      let dh = lv_label_create(scr)
-      lv_label_set_text(dh, "Double-click: all controls")
-      lv_obj_align(dh, LV_ALIGN_BOTTOM_MID, 0, -20)
-      set_text(dh, Color(r: 0x8b, g: 0x93, b: 0xa7))
-      let bh = lv_label_create(scr)
-      lv_label_set_text(bh, "Hold to go back")
-      lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
-      set_text(bh, Color(r: 0x63, g: 0x6d, b: 0x82))
-    else: discard   # list screens handled by the retained path above
+    else: discard   # main/controls/list screens handled by retained paths above
 
     if ui.hold_ring_visible(eng.ticks_ms):
       draw_hold_ring(ui, eng, scr)

@@ -37,7 +37,8 @@ void icap_lv_make_panel(void *parent, int x, int y, int w, int h,
                         uint8_t r, uint8_t g, uint8_t b);
 void icap_lv_make_panel_round(void *parent, int x, int y, int w, int h,
                               uint8_t r, uint8_t g, uint8_t b, int radius);
-void icap_lv_stomp_icon(void *parent, int cx, int cy, int d);
+void *icap_lv_stomp_icon(void *parent, int cx, int cy, int d);
+void icap_lv_pulse_glow(void *obj, int min_w, int max_w, int period_ms);
 void icap_lv_center_text(void *o, int w);
 void *icap_lv_make_list(void *parent, int x, int y, int w, int h);
 void *icap_lv_make_row(void *parent, int x, int y, int w, int h, int selected);

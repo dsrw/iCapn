@@ -251,7 +251,7 @@ void icap_lv_center_text(void *o, int w) {
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 }
 
-void icap_lv_stomp_icon(void *parent, int cx, int cy, int d) {
+void *icap_lv_stomp_icon(void *parent, int cx, int cy, int d) {
     lv_color_t accent = lv_color_make(0x2f, 0x81, 0xff);
     lv_obj_t *c = lv_obj_create((lv_obj_t *)parent);
     lv_obj_remove_style_all(c);
@@ -276,6 +276,28 @@ void icap_lv_stomp_icon(void *parent, int cx, int cy, int d) {
     lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, LV_PART_MAIN);
     lv_obj_set_style_bg_color(dot, accent, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, LV_PART_MAIN);
+    return c;
+}
+
+// Animation exec callback: drive an object's glow (shadow) width.
+static void icap_glow_cb(void *obj, int32_t v) {
+    lv_obj_set_style_shadow_width((lv_obj_t *)obj, (lv_coord_t)v, LV_PART_MAIN);
+}
+
+// Attach a looping "breathing" glow to obj: its shadow width eases between
+// min_w and max_w and back, period_ms each way — a gentle pulse that reads as
+// "listening/waiting". Relies on lv_timer_handler being pumped (core1 does).
+void icap_lv_pulse_glow(void *obj, int min_w, int max_w, int period_ms) {
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, (lv_obj_t *)obj);
+    lv_anim_set_exec_cb(&a, icap_glow_cb);
+    lv_anim_set_values(&a, min_w, max_w);
+    lv_anim_set_time(&a, period_ms);
+    lv_anim_set_playback_time(&a, period_ms);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+    lv_anim_start(&a);
 }
 
 // A clean filled rounded panel (no theme border/padding) for background strips.
