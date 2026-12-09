@@ -1,0 +1,25 @@
+{
+  "name": "E3 looper: enum state machine empty->rec->play->over->play, stop clears",
+  "tree": "../../evals/eval-looper.json",
+  "steps": [
+    { "comment": "empty -> record", "switch": "sw1", "action": "press",
+      "expect_midi": [ "cc ch1 cc60 127" ],
+      "check_state": { "loop": "rec" },
+      "check_led": { "sw1": { "color": "FF0000", "label": "Loop: REC" } } },
+    { "comment": "record -> play", "switch": "sw1", "action": "press",
+      "expect_midi": [ "cc ch1 cc61 127" ],
+      "check_state": { "loop": "play" },
+      "check_led": { "sw1": { "color": "00FF00", "label": "Loop: play" } } },
+    { "comment": "play -> overdub", "switch": "sw1", "action": "press",
+      "expect_midi": [ "cc ch1 cc60 127" ],
+      "check_state": { "loop": "over" },
+      "check_led": { "sw1": { "color": "FFEE00", "label": "Loop: dub" } } },
+    { "comment": "overdub -> play", "switch": "sw1", "action": "press",
+      "expect_midi": [ "cc ch1 cc61 127" ],
+      "check_state": { "loop": "play" } },
+    { "comment": "stop/clear -> empty", "switch": "sw2", "action": "press",
+      "expect_midi": [ "cc ch1 cc62 127" ],
+      "check_state": { "loop": "empty" },
+      "check_led": { "sw1": { "color": "0A0A0A", "label": "Loop: empty" } } }
+  ]
+}

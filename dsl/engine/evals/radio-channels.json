@@ -1,0 +1,21 @@
+{
+  "name": "E2 radio-channels: exactly-one PC channel + independent latching boost that persists",
+  "tree": "../../evals/eval-radio-channels.json",
+  "steps": [
+    { "comment": "default channel = clean, lit", "check_state": { "chan": "clean" },
+      "check_led": { "sw1": { "color": "FFFFFF" }, "sw2": { "color": "1A0C00" } } },
+    { "comment": "pick crunch via PC1, exactly-one", "switch": "sw2", "action": "press",
+      "expect_midi": [ "pc ch1 prog1" ],
+      "check_state": { "chan": "crunch" },
+      "check_led": { "sw2": { "color": "FF7000" }, "sw1": { "color": "1A1A1A" } } },
+    { "comment": "engage independent boost (CC20 latch)", "switch": "sw4", "action": "press",
+      "expect_midi": [ "cc ch2 cc20 127" ],
+      "check_state": { "boost_on": "true" },
+      "check_led": { "sw4": { "color": "00FF00" } } },
+    { "comment": "switch to lead via PC2 - boost STATE persists across channel switch",
+      "switch": "sw3", "action": "press",
+      "expect_midi": [ "pc ch1 prog2" ],
+      "check_state": { "chan": "lead", "boost_on": "true" },
+      "check_led": { "sw3": { "color": "FF0000" }, "sw4": { "color": "00FF00" } } }
+  ]
+}

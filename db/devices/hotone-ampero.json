@@ -1,0 +1,185 @@
+{
+  "icapn_device_db": "0.1",
+  "_about": "Hotone Ampero (original, MP-100). Chosen as the first fully-mapped demo device because it is the only candidate with a COMPLETE, factory-FIXED, officially-published MIDI CC map (no per-user MIDI-Learn, no custom CC assignment) that covers multiple amps + multiple effects. Every CC below is from the official User Manual 'MIDI Control Information List' (pp.80-82). See db/SCHEMA.md and db/SOURCING.md.",
+
+  "identity": {
+    "make": "Hotone",
+    "model": "Ampero",
+    "product_code": "MP-100",
+    "kind": "hardware",
+    "firmware": "User-Manual rev (English); CC map is stable across FW. Confirm unit FW via GLOBAL > About.",
+    "map_type": "static-published",
+    "map_status": "verified-doc",
+    "verified_on": "2026-12-09",
+    "notes": "Signal chain is a FIXED 9-slot order: FX1 -> FX2 -> AMP -> NR -> CAB -> EQ -> FX3 -> DLY -> RVB (manual p.~15). Each slot has a FIXED on/off CC. 242 effects / 63 amp models; 198 patches (99 user + 99 factory). One AMP slot => only one amp model active at a time (see demo_note)."
+  },
+
+  "transport": {
+    "default_channel": 1,
+    "channel_note": "Default is Omni (responds on all channels); settable Omni or 1-16 in GLOBAL > MIDI Channel. Treat ch1 as canonical for sending.",
+    "bypass_convention": {
+      "style": "range-64",
+      "on_value": 127,
+      "off_value": 0,
+      "note": "All module on/off CCs: 0-63 = off, 64-127 = on. 0 and 127 are safe canonical off/on."
+    },
+    "preset": {
+      "method": "bank_pc",
+      "bank_cc": 0,
+      "bank_values": { "0": "User Patch bank (99)", "1": "Factory Patch bank (99)" },
+      "program_min": 0,
+      "program_max": 98,
+      "note": "CC0 selects bank (0=User, 1=Factory), then PC 0-98 selects the patch. 198 patches total."
+    },
+    "param_control": {
+      "method": "quick-knobs",
+      "resolution_bits": 14,
+      "max_live_targets": 4,
+      "note": "KEY LIMIT for the param-edit demo: the ONLY continuous params reachable over MIDI are the 3 'Quick Access Knobs' (14-bit MSB/LSB pairs CC16/17, CC18/19, CC20/21) plus EXP1 (CC11). Each knob's TARGET param is assigned per-patch in the Ampero itself (not over MIDI). So the device exposes at most 3 assignable param targets + 1 expression target at once -- NOT 3 params per effect. There is no NRPN/SysEx param path on this model."
+    },
+    "tap_tempo": { "type": "cc", "channel": 1, "cc": 75 },
+    "expression": [
+      { "id": "exp1", "position": { "type": "cc", "channel": 1, "cc": 11 }, "on_off": { "type": "cc", "channel": 1, "cc": 13 }, "note": "Built-in expression pedal. CC11 = position 0-127; CC13 = on/off (0-63 off, 64-127 on)." }
+    ],
+    "inbound_feedback": {
+      "supported": false,
+      "note": "Manual documents inbound CC/PC control only; no documented device->host state echo. Controller LEDs/labels must be driven from the controller's own model. Re-verify on hardware."
+    },
+    "other_cc": [
+      { "cc": 7,  "function": "Patch Volume", "values": "0-100", "provenance": ["man"] },
+      { "cc": 22, "function": "Bank Forward", "values": "0-127", "provenance": ["man"] },
+      { "cc": 23, "function": "Bank Back", "values": "0-127", "provenance": ["man"] },
+      { "cc": 24, "function": "Patch Forward", "values": "0-127", "provenance": ["man"] },
+      { "cc": 25, "function": "Patch Back", "values": "0-127", "provenance": ["man"] },
+      { "cc": 57, "function": "Tuner on/off", "values": "0-63: off, 64-127: on", "provenance": ["man"] },
+      { "cc": 58, "function": "Drum Machine Menu on/off", "values": "0-63: off, 64-127: on", "provenance": ["man"] },
+      { "cc": 59, "function": "Drum Machine Play/Stop", "values": "0-63: Stop, 64-127: Play", "provenance": ["man"] },
+      { "cc": 60, "function": "Drum Machine Rhythm Type", "values": "0-99", "provenance": ["man"] },
+      { "cc": 61, "function": "Drum Machine Volume", "values": "0-100", "provenance": ["man"] },
+      { "cc": 62, "function": "Looper on/off", "values": "0-63: off, 64-127: on", "provenance": ["man"] },
+      { "cc": 63, "function": "Looper Record", "values": "0-127", "provenance": ["man"] },
+      { "cc": 64, "function": "Looper Play/Stop", "values": "0-63: Stop, 64-127: Play", "provenance": ["man"] },
+      { "cc": 65, "function": "Looper Tempo (half/normal speed)", "values": "0-63: Half-speed, 64-127: Normal", "provenance": ["man"] },
+      { "cc": 66, "function": "Looper Playback Status (reverse/normal)", "values": "0-63: Reverse, 64-127: Normal", "provenance": ["man"] },
+      { "cc": 68, "function": "Delete Loop", "values": "0-127", "provenance": ["man"] },
+      { "cc": 69, "function": "Looper Recording Volume", "values": "0-99", "provenance": ["man"] },
+      { "cc": 70, "function": "Looper Playback Volume", "values": "0-99", "provenance": ["man"] },
+      { "cc": 71, "function": "Looper Placement (rear/front)", "values": "0-63: Rear, 64-127: Front", "provenance": ["man"] },
+      { "cc": 72, "function": "CTRL Footswitch Status", "values": "0-63: off (red LED), 64-127: on (green LED)", "provenance": ["man"] },
+      { "cc": 73, "function": "Tempo MSB", "values": "0-1 (0 => CC74 40-127=40-127BPM; 1 => CC74 0-122=128-250BPM)", "provenance": ["man"] },
+      { "cc": 74, "function": "Tempo LSB", "values": "see CC73", "provenance": ["man"] },
+      { "cc": 76, "function": "Screen lock/unlock", "values": "0-63: lock, 64-127: unlock", "provenance": ["man"] }
+    ]
+  },
+
+  "effects": [
+    {
+      "id": "fx1", "slot": "FX1", "category": "drive", "label": "FX1 (pre, select-one)",
+      "binding": {
+        "state": "fx1_on", "bypass": { "type": "cc", "channel": 1, "cc": 48 }, "on_value": 127, "off_value": 0,
+        "params": [ { "id": "drive", "label": "Drive/Gain (via Quick Access Knob 1, 14-bit)", "midi": { "type": "cc", "channel": 1, "cc": 16, "cc_lsb": 17 }, "min": 0, "max": 127, "default": 64 } ]
+      },
+      "models": [
+        { "name": "Green Drive", "based_on": "Ibanez TS-808 Tube Screamer", "params": [ { "name": "Gain", "range": "0~100", "desc": "overdrive gain" }, { "name": "Tone", "range": "0~100", "desc": "tone brightness" }, { "name": "Level", "range": "0~100", "desc": "output level" } ], "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    },
+    {
+      "id": "fx2", "slot": "FX2", "category": "fuzz", "label": "FX2 (pre, select-one)",
+      "binding": {
+        "state": "fx2_on", "bypass": { "type": "cc", "channel": 1, "cc": 49 }, "on_value": 127, "off_value": 0,
+        "params": [ { "id": "sustain", "label": "Fuzz/Sustain (via Quick Access Knob 1, 14-bit)", "midi": { "type": "cc", "channel": 1, "cc": 16, "cc_lsb": 17 }, "min": 0, "max": 127, "default": 80 } ]
+      },
+      "models": [
+        { "name": "Big Pie", "based_on": "Electro-Harmonix Big Muff Pi", "params": [ { "name": "Fuzz", "range": "0~100", "desc": "gain/sustain amount" }, { "name": "Tone", "range": "0~100", "desc": "tone brightness" }, { "name": "Volume", "range": "0~100", "desc": "output volume" } ], "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    },
+    {
+      "id": "amp", "slot": "AMP", "category": "amp", "label": "AMP (amp simulator, one at a time)",
+      "binding": { "state": "amp_on", "bypass": { "type": "cc", "channel": 1, "cc": 50 }, "on_value": 127, "off_value": 0 },
+      "models": [
+        { "name": "Tweed Lux", "based_on": "Fender Tweed Deluxe 5E3 (bright channel)", "params": [ { "name": "Volume", "range": "0~100", "desc": "pre gain" }, { "name": "Tone", "range": "0~100" }, { "name": "Output", "range": "0~100", "desc": "amp output volume" } ], "provenance": ["man"] },
+        { "name": "Marshell 800", "based_on": "Marshall JCM800", "params": [ { "name": "Gain", "range": "0~100", "desc": "pre gain" }, { "name": "Bass", "range": "0~100" }, { "name": "Middle", "range": "0~100" }, { "name": "Treble", "range": "0~100" }, { "name": "Presence", "range": "0~100" }, { "name": "Master", "range": "0~100" } ], "provenance": ["man"] },
+        { "name": "Black Twin", "based_on": "Fender '65 Twin Reverb", "provenance": ["man"] },
+        { "name": "Marshell 900", "based_on": "Marshall JCM900 (4100, ch B)", "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    },
+    { "id": "nr",  "slot": "NR",  "category": "noise-reduction", "label": "Noise Reduction",
+      "binding": { "state": "nr_on", "bypass": { "type": "cc", "channel": 1, "cc": 51 }, "on_value": 127, "off_value": 0 }, "provenance": ["man"] },
+    { "id": "cab", "slot": "CAB", "category": "cab", "label": "Cabinet / IR",
+      "binding": { "state": "cab_on", "bypass": { "type": "cc", "channel": 1, "cc": 52 }, "on_value": 127, "off_value": 0 }, "provenance": ["man"] },
+    { "id": "eq",  "slot": "EQ",  "category": "eq", "label": "EQ",
+      "binding": { "state": "eq_on", "bypass": { "type": "cc", "channel": 1, "cc": 53 }, "on_value": 127, "off_value": 0 }, "provenance": ["man"] },
+    {
+      "id": "fx3", "slot": "FX3", "category": "flanger", "label": "FX3 (post, select-one)",
+      "binding": {
+        "state": "fx3_on", "bypass": { "type": "cc", "channel": 1, "cc": 54 }, "on_value": 127, "off_value": 0,
+        "params": [ { "id": "rate", "label": "Rate (via Quick Access Knob 2, 14-bit)", "midi": { "type": "cc", "channel": 1, "cc": 18, "cc_lsb": 19 }, "min": 0, "max": 127, "default": 40 } ]
+      },
+      "models": [
+        { "name": "Jetter", "based_on": "classic analog flanger", "params": [ { "name": "Rate", "range": "0~100", "desc": "flanger speed" }, { "name": "Depth", "range": "0~100" }, { "name": "Feedback", "range": "0~100" } ], "provenance": ["man"] },
+        { "name": "Helicopter", "based_on": "Demeter TRM-1 Tremulator (optical tremolo)", "params": [ { "name": "Depth", "range": "0~100", "desc": "tremolo depth" }, { "name": "Rate", "range": "0~100", "desc": "tremolo speed" } ], "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    },
+    {
+      "id": "dly", "slot": "DLY", "category": "delay", "label": "Delay",
+      "binding": {
+        "state": "dly_on", "bypass": { "type": "cc", "channel": 1, "cc": 55 }, "on_value": 127, "off_value": 0,
+        "params": [ { "id": "mix", "label": "Mix (via Quick Access Knob 2, 14-bit)", "midi": { "type": "cc", "channel": 1, "cc": 18, "cc_lsb": 19 }, "min": 0, "max": 127, "default": 40 } ]
+      },
+      "models": [
+        { "name": "(DLY module)", "based_on": "various delay models", "params": [ { "name": "Time", "range": "0~100" }, { "name": "F.Back", "range": "0~100", "desc": "feedback / repeats" }, { "name": "Mix", "range": "0~100", "desc": "wet/dry" } ], "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    },
+    {
+      "id": "rvb", "slot": "RVB", "category": "reverb", "label": "Reverb",
+      "binding": {
+        "state": "rvb_on", "bypass": { "type": "cc", "channel": 1, "cc": 56 }, "on_value": 127, "off_value": 0,
+        "params": [ { "id": "decay", "label": "Decay (via Quick Access Knob 3, 14-bit)", "midi": { "type": "cc", "channel": 1, "cc": 20, "cc_lsb": 21 }, "min": 0, "max": 127, "default": 64 } ]
+      },
+      "models": [
+        { "name": "(RVB module)", "based_on": "various reverb models", "params": [ { "name": "Decay", "range": "0~100" }, { "name": "Mix", "range": "0~100", "desc": "wet/dry" }, { "name": "Tone", "range": "0~100" } ], "provenance": ["man"] }
+      ],
+      "provenance": ["man"]
+    }
+  ],
+
+  "presets": [
+    { "program": 0, "bank": 0, "name": "iCap'n Champ (demo)", "note": "Owner-built demo patch: AMP=Tweed Lux; FX1=Green Drive, FX2=Big Pie, FX3=Jetter (or Helicopter), DLY+RVB loaded. Quick Access Knobs assigned per demo_note.", "provenance": ["demo"] },
+    { "program": 1, "bank": 0, "name": "iCap'n JCM (demo)", "note": "Identical module layout to program 0 except AMP=Marshell 800. Keeping both patches' FX/DLY/RVB layout identical makes the module on/off CCs behave the same across the amp 'radio'.", "provenance": ["demo"] }
+  ],
+
+  "taxonomy_map": {
+    "digital reverb":  { "effect": "rvb", "match": "close",  "note": "RVB module; pick a clean digital/hall model.", "provenance": ["man"] },
+    "optical tremolo": { "effect": "fx3", "model": "Helicopter", "based_on": "Demeter TRM-1 Tremulator (opto)", "match": "exact", "note": "Occupies an FX slot (no dedicated tremolo module). See demo_note re: slot contention.", "provenance": ["man"] },
+    "tube screamer":   { "effect": "fx1", "model": "Green Drive", "based_on": "Ibanez TS-808", "match": "exact", "provenance": ["man"] },
+    "big muff":        { "effect": "fx2", "model": "Big Pie", "based_on": "Electro-Harmonix Big Muff Pi", "match": "exact", "provenance": ["man"] },
+    "flanger":         { "effect": "fx3", "model": "Jetter", "based_on": "classic analog flanger", "match": "close", "provenance": ["man"] },
+    "delay":           { "effect": "dly", "match": "close", "note": "DLY module; pick analog/digital model per taste.", "provenance": ["man"] },
+    "marshall jcm800": { "effect": "amp", "model": "Marshell 800", "based_on": "Marshall JCM800", "match": "exact", "note": "Selected by loading the JCM demo patch (PC), not a simultaneous block.", "provenance": ["man"] },
+    "fender champ":    { "effect": "amp", "model": "Tweed Lux", "based_on": "Fender Tweed Deluxe 5E3", "match": "substitute", "note": "Ampero has no exact Champ (5F1) model; see substitutions.", "provenance": ["man"] }
+  },
+
+  "substitutions": [
+    { "canonical": "fender champ", "device_model": "Tweed Lux", "effect": "amp", "subjective": true, "confidence": "medium", "note": "SUGGESTED SUBSTITUTE, not fact. A '65 Champ is a 5F1; Tweed Lux models a 5E3 Tweed Deluxe -- both small single-ended tweed Fenders with similar breakup, but not the same amp. Closest small-Fender voice the Ampero offers. Alternative: 'Black Twin' (65 Twin Reverb) for a cleaner American voice.", "provenance": ["man"] }
+  ],
+
+  "provenance": {
+    "sources": [
+      { "id": "man", "url": "https://www.musicalstore2005.com/strumenti_accessori/hotone-ampero.pdf", "type": "manufacturer-manual", "trust": "corroborating", "retrieved": "2026-12-09", "note": "Hotone Ampero User Manual (English). All CC/PC facts and effect/amp model names come from this PDF ('MIDI Control Information List' pp.80-82; signal chain p.~15; Effects/Amp lists). Third-party mirror of Hotone's manual -- treat as corroborating until confirmed against the OFFICIAL copy (see blocked)." },
+      { "id": "hotone", "url": "https://www.hotoneaudio.com/support", "type": "manufacturer-site", "trust": "authoritative", "retrieved": "2026-12-09", "note": "Official Hotone support/download page for the canonical, firmware-pinned manual + Ampero editor software. Not fetched this pass." },
+      { "id": "research", "url": "research/target-device-midi.md", "type": "prior-research", "trust": "corroborating", "retrieved": "2026-12-09", "note": "Prior iCap'n demo-target survey." },
+      { "id": "demo", "url": "db/devices/hotone-ampero.json#demo_note", "type": "other", "trust": "weak", "note": "Owner-built demo patches; not a device fact." }
+    ],
+    "blocked": [
+      { "url": "https://www.hotoneaudio.com/support", "reason": "Official manual download not retrieved this pass (used a third-party mirror). No login known to be required -- owner should grab the official, firmware-matched PDF to confirm the CC table verbatim.", "wanted": "Authoritative confirmation of the MIDI Control Information List and the exact FW the chart applies to." },
+      { "url": "https://www.allaccess.co.jp/hotone/ampero2stage/doc/Ampero%20II%20Stage_MIDI%20Control%20Information%20List.pdf", "reason": "Now redirects to a distribution-ended notice (Japanese distributor changed Jan 2026). Was a useful Ampero II Stage chart.", "wanted": "Ampero II Stage / Ampero II Stomp CC map, if a II-series device is mapped later (it has more slots incl. possibly a 2nd amp)." }
+    ]
+  },
+
+  "demo_note": "How the north-star demo (SCRIPTING-DRAFT.md §4i) maps to the Ampero, and what was tweaked. KEPT: multiple amps + multiple effects + tweakable params. TWEAKS (all forced by real hardware, all static/published): (1) AMPS AS PATCHES. The Ampero has ONE amp slot, so 'Champ vs JCM800, exactly one active' is a radio over two demo patches: champ = PC program 0, jcm800 = PC program 1 (bank CC0=0, User). In the DSL, model the amp bindings with `select` = the PC message (not a bypass CC). apply_scene with touch_amp sends the scene's amp PC FIRST, then asserts module on/off CCs. (2) FIVE SIMULTANEOUS EFFECTS. There are only 3 general FX slots (FX1/FX2/FX3) plus dedicated DLY + RVB. Demo loadout: FX1=Green Drive (tube screamer, CC48), FX2=Big Pie (big muff, CC49), FX3=Jetter (flanger, CC54), DLY=delay (CC55), RVB=reverb (CC56). This covers every scene (clear/blue/purple/white). The demo's 6th effect, optical tremolo (Helicopter), shares the FX3 slot with the flanger, so it cannot run at the same time as the flanger; offer it as an alternate FX3 load, or drop button 2 for the Ampero cut. Build BOTH demo patches with the SAME FX/DLY/RVB layout so the module CCs mean the same thing regardless of amp. (3) PARAMS = 3 KNOBS, NOT 3-PER-EFFECT. Over MIDI the Ampero exposes only the 3 Quick Access Knobs (14-bit: CC16/17, CC18/19, CC20/21) + EXP1 (CC11) as live param targets, each assigned per-patch on the device. So param-edit exposes ONE headline param per effect, mapped so co-active effects don't collide: Drive/Sustain -> QAK1 (TS and Muff never co-active), Rate/Mix -> QAK2 (flanger/delay), Reverb Decay -> QAK3. (4) WAH / EXP. Exp2-as-wah-position maps to EXP1 position (CC11); 'wah on/off' maps to EXP1 on/off (CC13) -- the Ampero's own built-in expression, or assign a wah model (Cry Wah / Voxy Wah) to an FX slot and toggle it. This loadout satisfies the demo's intent (2 amps, 5 effects, live params, scenes, radio, context button 10, param-edit) entirely on fixed, published CCs."
+}

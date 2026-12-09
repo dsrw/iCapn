@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icapn.dev/db/device-record-0.1.json",
+  "title": "iCap'n Device DB — device record v0.1",
+  "description": "One controllable device (hardware pedal/modeler or plugin). The record is the source of a device-DB lookup: its effects[].binding objects mirror dsl/schema.json#/$defs/binding exactly, so a resolved lookup drops straight into a DSL program's `bindings` map. Every CC/PC/channel here is a FACT and MUST carry a provenance id; `substitutions` are curated/subjective and MUST be flagged. See db/SCHEMA.md.",
+  "type": "object",
+  "required": ["icapn_device_db", "identity", "transport", "effects", "provenance"],
+  "additionalProperties": false,
+  "patternProperties": { "^_": { "description": "underscore-prefixed keys are free-form comments, ignored by tooling" } },
+  "properties": {
+    "icapn_device_db": { "const": "0.1" },
+
+    "identity": {
+      "type": "object",
+      "required": ["make", "model", "kind", "map_status"],
+      "additionalProperties": false,
+      "properties": {
+        "make": { "type": "string" },
+        "model": { "type": "string" },
+        "product_code": { "type": "string" },
+        "kind": { "enum": ["hardware", "plugin", "app"] },
+        "firmware": { "type": "string", "description": "firmware (hardware) or plugin/app version the map was captured against" },
+        "map_type": { "enum": ["static-published", "static-community", "midi-learn", "mixed"], "description": "static-published = fixed factory CC/PC map in official docs (the preferred kind); midi-learn = user must assign CCs; mixed = some fixed, some assignable" },
+        "map_status": { "enum": ["verified-doc", "verified-hardware", "unverified", "blocked"], "description": "verified-doc = confirmed against an official manual/chart; verified-hardware = confirmed on a real unit; blocked = source paywalled/unreadable, needs owner login" },
+        "verified_on": { "type": "string", "description": "ISO date the facts were captured/verified" },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "transport": {
+      "type": "object",
+      "required": ["default_channel", "bypass_convention", "param_control"],
+      "additionalProperties": false,
+      "properties": {
+        "default_channel": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "channel_note": { "type": "string", "description": "e.g. 'Omni by default; settable 1-16'" },
+        "bypass_convention": {
+          "type": "object",
+          "required": ["style", "on_value", "off_value"],
+          "additionalProperties": false,
+          "properties": {
+            "style": { "enum": ["toggle-0-127", "range-64", "range-custom", "each-value-toggles"], "description": "range-64 = 0-63 off / 64-127 on (the Helix/Ampero convention)" },
+            "on_value": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "off_value": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "note": { "type": "string" }
+          }
+        },
+        "preset": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": { "enum": ["none", "pc", "bank_pc"] },
+            "bank_cc": { "type": "integer", "minimum": 0, "maximum": 127, "description": "CC that selects the bank/bank-MSB before the PC" },
+            "bank_values": { "type": "object", "additionalProperties": { "type": "string" }, "description": "bank CC value -> bank name" },
+            "program_min": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "program_max": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "note": { "type": "string" }
+          }
+        },
+        "param_control": {
+          "type": "object",
+          "required": ["method"],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "enum": ["fixed-cc", "assignable-cc", "quick-knobs", "nrpn", "sysex", "midi-learn", "none"], "description": "how continuous params are reached over MIDI. 'quick-knobs' = a small fixed set of CC pairs whose TARGET is assigned per-patch on the device." },
+            "resolution_bits": { "enum": [7, 14] },
+            "max_live_targets": { "type": "integer", "description": "how many distinct params can be addressed over MIDI at once (e.g. Ampero = 3 Quick Access Knobs + 1 expression)" },
+            "note": { "type": "string", "description": "state plainly any limitation that bears on the per-effect param-edit demo" }
+          }
+        },
+        "tap_tempo": { "$ref": "#/$defs/midi" },
+        "expression": { "type": "array", "items": { "$ref": "#/$defs/exprPedal" } },
+        "inbound_feedback": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "supported": { "type": "boolean" },
+            "note": { "type": "string" }
+          }
+        },
+        "other_cc": { "type": "array", "items": { "$ref": "#/$defs/ccFact" }, "description": "documented global CCs not tied to an effect (tuner, looper, drum, screen lock, bank/patch nav, patch volume, tempo...)" }
+      }
+    },
+
+    "effects": {
+      "type": "array",
+      "description": "the device's controllable blocks/slots. effectId (the array item's `id`) is what a DSL program's bindings key on.",
+      "items": { "$ref": "#/$defs/effect" }
+    },
+
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["program"],
+        "additionalProperties": false,
+        "properties": {
+          "program": { "type": "integer", "minimum": 0, "maximum": 127 },
+          "bank": { "type": "integer", "minimum": 0, "maximum": 127 },
+          "name": { "type": "string" },
+          "note": { "type": "string" },
+          "provenance": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "taxonomy_map": {
+      "type": "object",
+      "description": "canonical effect name (from research/midi-pedal-taxonomy.md) -> how THIS device provides it. An exact/branded model match lives here; genuinely subjective swaps go in `substitutions`.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "effect": { "type": "string", "description": "effectId in this record's effects[]" },
+          "model": { "type": "string", "description": "the device model/algorithm to load into that slot, if applicable" },
+          "based_on": { "type": "string", "description": "the real-world unit the model emulates, per the manual" },
+          "match": { "enum": ["exact", "close", "substitute"], "description": "exact/close = a real model match (objective); substitute = see substitutions[] (subjective)" },
+          "note": { "type": "string" },
+          "provenance": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "substitutions": {
+      "type": "array",
+      "description": "CURATED / SUBJECTIVE 'sounds-like' swaps for effects this device has no exact model of. NOT fact. Every entry MUST set subjective:true; UX MUST present these as 'suggested substitute'.",
+      "items": {
+        "type": "object",
+        "required": ["canonical", "device_model", "subjective", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "canonical": { "type": "string" },
+          "device_model": { "type": "string" },
+          "effect": { "type": "string" },
+          "subjective": { "const": true },
+          "confidence": { "enum": ["low", "medium", "high"] },
+          "note": { "type": "string" },
+          "provenance": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "provenance": {
+      "type": "object",
+      "required": ["sources"],
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "url", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "short id referenced by provenance[] arrays throughout the record" },
+              "url": { "type": "string" },
+              "type": { "enum": ["manufacturer-manual", "manufacturer-midi-chart", "manufacturer-site", "github", "forum", "retailer", "prior-research", "hardware-capture", "other"] },
+              "trust": { "enum": ["authoritative", "corroborating", "weak"] },
+              "retrieved": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "blocked": {
+          "type": "array",
+          "description": "resources that were paywalled/login-walled/unreadable this pass; the owner will log in later.",
+          "items": {
+            "type": "object",
+            "required": ["url", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "url": { "type": "string" },
+              "reason": { "type": "string" },
+              "wanted": { "type": "string", "description": "what fact this resource would confirm" }
+            }
+          }
+        }
+      }
+    },
+
+    "demo_note": { "type": "string", "description": "how the north-star demo prompt maps to this device and what was tweaked (kept: multiple amps + effects + params)." }
+  },
+
+  "$defs": {
+    "effect": {
+      "type": "object",
+      "required": ["id", "category", "binding", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "effectId — DSL bindings key on this" },
+        "slot": { "type": "string", "description": "the device's fixed slot name, if slot-based (e.g. FX1, AMP, DLY)" },
+        "category": { "enum": ["amp", "cab", "drive", "fuzz", "distortion", "boost", "eq", "comp", "mod", "tremolo", "flanger", "phaser", "chorus", "delay", "reverb", "pitch", "wah", "filter", "noise-reduction", "utility", "tuner", "looper", "other"] },
+        "label": { "type": "string" },
+        "binding": { "$ref": "#/$defs/binding" },
+        "models": {
+          "type": "array",
+          "description": "models/algorithms loadable into this slot (optional catalog). Param names/CCs here document what a Quick-Knob/assignable target could address.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "based_on": { "type": "string" },
+              "params": { "type": "array", "items": { "$ref": "#/$defs/paramDoc" } },
+              "provenance": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "provenance": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+
+    "binding": {
+      "type": "object",
+      "description": "MIRRORS dsl/schema.json#/$defs/binding so a lookup resolves directly into a DSL `bindings` entry.",
+      "additionalProperties": false,
+      "properties": {
+        "bypass": { "$ref": "#/$defs/midi" },
+        "select": { "$ref": "#/$defs/midi" },
+        "position": { "$ref": "#/$defs/midi" },
+        "state": { "type": "string" },
+        "on_value": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "off_value": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" }, "maxItems": 8 }
+      }
+    },
+
+    "param": {
+      "type": "object",
+      "required": ["id", "midi"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "midi": { "$ref": "#/$defs/midi" },
+        "min": { "type": "integer", "default": 0 },
+        "max": { "type": "integer", "default": 127 },
+        "default": { "type": "integer", "default": 64 },
+        "step": { "type": "integer", "default": 1 }
+      }
+    },
+
+    "paramDoc": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "range": { "type": "string", "description": "e.g. '0~100'" },
+        "desc": { "type": "string" }
+      }
+    },
+
+    "exprPedal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "position": { "$ref": "#/$defs/midi" },
+        "on_off": { "$ref": "#/$defs/midi" },
+        "note": { "type": "string" }
+      }
+    },
+
+    "ccFact": {
+      "type": "object",
+      "required": ["cc", "function"],
+      "additionalProperties": false,
+      "properties": {
+        "cc": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "function": { "type": "string" },
+        "values": { "type": "string", "description": "value-range semantics, e.g. '0-63: off, 64-127: on'" },
+        "provenance": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "midi": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "cc" },
+            "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "cc": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "cc_lsb": { "type": "integer", "minimum": 0, "maximum": 127, "description": "for 14-bit params: the LSB CC (MSB is `cc`)" },
+            "value": { "type": "integer", "minimum": 0, "maximum": 127 }
+          },
+          "required": ["type", "cc"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "pc" },
+            "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "program": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "bank": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "msb": { "type": "integer", "minimum": 0, "maximum": 127 },
+                "lsb": { "type": "integer", "minimum": 0, "maximum": 127 }
+              }
+            }
+          },
+          "required": ["type", "program"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "note" },
+            "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "note": { "type": "integer", "minimum": 0, "maximum": 127 },
+            "velocity": { "type": "integer", "minimum": 0, "maximum": 127 }
+          },
+          "required": ["type", "note"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

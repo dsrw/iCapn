@@ -1,0 +1,29 @@
+{
+  "name": "E-inbound: host feedback sync (on_midi + input:value) + outbound snapshot jump",
+  "tree": {
+    "icapn_dsl": "0.1",
+    "device": { "name": "inbound demo", "default_channel": 1 },
+    "_note": "inline tree: exercises inbound cc dispatch, input:value binding, and reactive int label.",
+    "state": [ { "id": "snap", "type": "int", "min": 0, "max": 127, "default": 0 } ],
+    "on_midi": [
+      { "event": "cc", "channel": 1,
+        "cases": [ { "match": 69, "as": "v", "do": [ { "op": "set", "target": "snap", "value": { "input": "value" } } ] } ] }
+    ],
+    "controls": [
+      { "id": "sw1", "kind": "switch", "index": 1,
+        "on": { "press": [ { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 69, "value": 3 } } ] },
+        "color": "202020",
+        "label": { "concat": [ "Snap ", { "get": "snap" } ] } }
+    ]
+  },
+  "steps": [
+    { "comment": "initial snapshot 0", "check_led": { "sw1": { "label": "Snap 0" } } },
+    { "comment": "inbound CC69 val 2 syncs snapshot from host",
+      "inbound": { "event": "cc", "channel": 1, "number": 69, "value": 2 },
+      "check_state": { "snap": 2 },
+      "check_led": { "sw1": { "label": "Snap 2" } } },
+    { "comment": "pressing sw1 sends outbound jump to snapshot 3",
+      "switch": "sw1", "action": "press",
+      "expect_midi": [ "cc ch1 cc69 3" ] }
+  ]
+}

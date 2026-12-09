@@ -1,0 +1,30 @@
+{
+  "name": "E1 solo-boost: latching boost vs momentary solo-lift while SELECT held",
+  "tree": "../../evals/eval-solo-boost.json",
+  "steps": [
+    { "comment": "press A (B up) = latch boost ON", "switch": "swA", "action": "press",
+      "expect_midi": [ "cc ch2 cc2 127" ],
+      "check_state": { "boost_on": "true" },
+      "check_led": { "swA": { "color": "00FF00", "label": "Boost" } } },
+    { "comment": "press A again = latch boost OFF", "switch": "swA", "action": "press",
+      "expect_midi": [ "cc ch2 cc2 0" ],
+      "check_state": { "boost_on": "false" } },
+
+    { "comment": "hold B down (SELECT) - preview turns A amber", "switch": "swB", "action": "press",
+      "expect_midi": [],
+      "check_led": { "swA": { "color": "FFA000", "label": "Solo Lift" },
+                     "swB": { "color": "0040FF" } } },
+    { "comment": "press A while B down = momentary solo lift ON (no latch change)",
+      "switch": "swA", "action": "press",
+      "expect_midi": [ "cc ch2 cc30 127" ],
+      "check_state": { "boost_on": "false" } },
+    { "comment": "release A while B down = momentary solo lift OFF",
+      "switch": "swA", "action": "release",
+      "expect_midi": [ "cc ch2 cc30 0" ] },
+    { "comment": "release B restores boost behaviour", "switch": "swB", "action": "release",
+      "check_led": { "swA": { "color": "002800", "label": "Boost" } } },
+    { "comment": "press A = latch boost again (context restored)", "switch": "swA", "action": "press",
+      "expect_midi": [ "cc ch2 cc2 127" ],
+      "check_state": { "boost_on": "true" } }
+  ]
+}
