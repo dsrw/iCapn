@@ -15,7 +15,7 @@
 import ../core
 import ../models/[config, board, palette]
 import ../engine
-import ./model, ./nav, ./lvgl
+import ./model, ./nav, ./lvgl, ./scene
 
 const
   W = 240'i16
@@ -108,90 +108,6 @@ proc item_text(it: MenuItem, editing = false): string =
   of II_NOTE: it.label & (if it.value.len > 0: "   " & it.value else: "")
 
 # --- per-screen builders ---------------------------------------------------
-
-proc draw_list(ui: Ui, eng: Engine, scr: LvObj) =
-  ## Setup list: clean rows with the label on the left and a right-aligned value /
-  ## iOS toggle / color swatch / chevron. Selected row gets the rounded accent
-  ## fill and is scrolled into view; disabled note rows are dim with a separator.
-  draw_header(scr, ui.screen_title(eng.config))
-  let its = ui.items(eng.config)
-  # On the color screen, a large live preview swatch sits ABOVE the settings and
-  # tracks the hue/brightness as they change (punch-list follow-up).
-  var list_top = 26'i16
-  if ui.screen == SC_COLOR_DETAIL:
-    let sc = eng.config.palette.swatch_color(ui.color_detail_index)
-    let se = eng.config.palette.swatch_edge(ui.color_detail_index)
-    const pw = 120'i16
-    const ph = 34'i16
-    let pv = icap_lv_make_swatch_box(scr, cint((W - pw) div 2), 30, cint(pw), cint(ph),
-                                     sc.r, sc.g, sc.b)
-    icap_lv_set_border(pv, se.r, se.g, se.b, 2)
-    list_top = 30'i16 + ph + 6'i16
-  let cont = icap_lv_make_list(scr, 0, cint(list_top), W, cint(H - int(list_top) - 22))
-  const RH = 26
-  let ink    = Color(r: 0xe7, g: 0xea, b: 0xf1)
-  let dim    = Color(r: 0x63, g: 0x6d, b: 0x82)
-  let muted  = Color(r: 0x8b, g: 0x93, b: 0xa7)
-  let white  = Color(r: 0xff, g: 0xff, b: 0xff)
-  var sel_row: LvObj
-  var has_sel = false
-  for i, it in its:
-    let selected = (i == ui.sel) and it.kind != II_NOTE
-    let row = icap_lv_make_row(cont, 2, cint(i * RH), cint(W - 4), cint(RH - 2),
-                               (if selected: 1 else: 0))
-    let lbl = lv_label_create(row)
-    lv_label_set_text(lbl, it.label.cstring)
-    lv_obj_align(lbl, LV_ALIGN_LEFT_MID, 8, 0)
-    set_text(lbl, (if selected: white elif it.kind == II_NOTE: dim else: ink))
-    let valCol = (if selected: white else: muted)
-
-    proc chevron(col: Color) =
-      let ch = lv_label_create(row)
-      lv_label_set_text(ch, ">")
-      lv_obj_align(ch, LV_ALIGN_RIGHT_MID, -8, 0)
-      set_text(ch, col)
-
-    case it.kind
-    of II_TOGGLE:
-      let sw = icap_lv_make_switch(row, (if it.toggle_on: 1 else: 0))
-      lv_obj_align(sw, LV_ALIGN_RIGHT_MID, -8, 0)
-    of II_VALUE:
-      let v = (if selected and ui.editing and it.editable: "< " & it.value & " >"
-               else: it.value)
-      let vl = lv_label_create(row)
-      lv_label_set_text(vl, v.cstring)
-      lv_obj_align(vl, LV_ALIGN_RIGHT_MID, (if it.openable: -20'i16 else: -8'i16), 0)
-      set_text(vl, valCol)
-      if selected and ui.editing and it.editable:
-        icap_lv_set_font_bold(vl, 18)   # bold + larger for the value being edited (R4 + fonts)
-      if it.openable: chevron(valCol)
-    of II_COLOR:
-      let sc = eng.config.palette.swatch_color(it.color_index)
-      let se = eng.config.palette.swatch_edge(it.color_index)
-      let sw = icap_lv_make_swatch(row, sc.r, sc.g, sc.b)
-      icap_lv_set_border(sw, se.r, se.g, se.b, 2)
-      lv_obj_align(sw, LV_ALIGN_RIGHT_MID, -8, 0)
-    of II_NAV, II_ACTION:
-      if it.openable: chevron(valCol)
-    of II_NOTE:
-      icap_lv_make_panel(cont, 8, cint(i * RH + RH - 1), cint(W - 16), 1,
-                         0x26, 0x2c, 0x3a)   # separator under the note row
-      if it.value.len > 0:
-        let vl = lv_label_create(row)
-        lv_label_set_text(vl, it.value.cstring)
-        lv_obj_align(vl, LV_ALIGN_RIGHT_MID, -8, 0)
-        set_text(vl, dim)
-
-    if selected:
-      sel_row = row
-      has_sel = true
-  if has_sel:
-    lv_obj_scroll_to_view(sel_row, 0)   # keep the selection visible
-
-  let bh = lv_label_create(scr)
-  lv_label_set_text(bh, "Hold to go back")
-  lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
-  set_text(bh, dim)
 
 proc draw_state_bar(eng: Engine, scr: LvObj, fromI, toI, y: int) =
   ## One MAX-style switch row: cells [fromI, toI) at vertical position y.
@@ -449,54 +365,249 @@ proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
   lv_obj_align(lbl, LV_ALIGN_CENTER, 0, 0)
   set_text(lbl, Color(r: 0xff, g: 0xff, b: 0xff))
 
+# === retained scene ports (SPEC §14, binding layers) =======================
+# These screens hold persistent LVGL objects (scene.Widget) and update them in
+# place each frame, so LVGL reflushes only what changed. Unported screens still
+# use the immediate `lv_obj_clean` + rebuild path below. See [[icaptain-binding-layers]].
+
+const
+  AccentC = Color(r: 0x2f, g: 0x81, b: 0xff)
+  InkC    = Color(r: 0xe7, g: 0xea, b: 0xf1)
+  DimC    = Color(r: 0x63, g: 0x6d, b: 0x82)
+  MutedC  = Color(r: 0x8b, g: 0x93, b: 0xa7)
+  WhiteC  = Color(r: 0xff, g: 0xff, b: 0xff)
+  SepC    = Color(r: 0x26, g: 0x2c, b: 0x3a)
+  GreenC  = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill
+
+type
+  ListRow = object
+    box, label, right, chev, sep: Widget
+    r_toggle, r_value, r_color, is_note, has_note_val, has_chev, has_sep, openable: bool
+
+  ListView = object
+    hdr_top, hdr_bot, title, preview, cont, hint: Widget
+    has_preview: bool
+    rows: seq[ListRow]
+    n_rows: int
+    last_sel: int
+
+  OverlayView = object
+    ring, ring_icon, popup, popup_label: Widget
+
+proc list_screen(s: Screen): bool =
+  s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN, SC_COLOR_DETAIL}
+
+proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
+  ## Create the persistent widgets for the current list screen. Static geometry
+  ## is set here; state-dependent properties are set every frame in `update_list`.
+  var root = screen_root()
+  const HdrR = 8'i16
+  v.hdr_top = mk_obj(root)
+  v.hdr_top.pos(0, 0); v.hdr_top.size(W, HeaderH); v.hdr_top.radius(HdrR)
+  v.hdr_top.bg(HeaderGrey); v.hdr_top.no_scroll()
+  v.hdr_bot = mk_obj(root)
+  v.hdr_bot.pos(0, HdrR); v.hdr_bot.size(W, HeaderH - HdrR); v.hdr_bot.radius(0)
+  v.hdr_bot.bg(HeaderGrey); v.hdr_bot.no_scroll()
+  v.title = mk_label(root)
+  v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
+  v.title.text_color(InkC)
+
+  var listTop = 26'i16
+  v.has_preview = ui.screen == SC_COLOR_DETAIL
+  if v.has_preview:
+    const pw = 120'i16
+    const ph = 34'i16
+    v.preview = mk_obj(root)
+    v.preview.pos((W - pw) div 2, 30); v.preview.size(pw, ph)
+    v.preview.radius(5); v.preview.no_scroll()
+    listTop = 30'i16 + ph + 6'i16
+
+  v.cont = mk_obj(root)
+  v.cont.pos(0, listTop); v.cont.size(W, H - listTop - 22)
+  v.cont.hide_scrollbar()
+
+  const RH = 26
+  v.rows = @[]
+  for i, it in its:
+    var r: ListRow
+    r.is_note = it.kind == II_NOTE
+    r.openable = it.openable
+    r.box = mk_obj(v.cont)
+    r.box.pos(2, int16(i * RH)); r.box.size(W - 4, RH - 2)
+    r.box.radius(6); r.box.no_scroll()
+    r.label = mk_label(r.box)
+    r.label.align(LV_ALIGN_LEFT_MID, 8, 0)
+    case it.kind
+    of II_TOGGLE:
+      r.r_toggle = true
+      r.right = mk_switch(r.box)
+      r.right.size(32, 16); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0); r.right.no_scroll()
+      r.right.switch_on_color(GreenC)
+    of II_VALUE:
+      r.r_value = true
+      r.right = mk_label(r.box)
+      r.right.align(LV_ALIGN_RIGHT_MID, (if it.openable: -20'i16 else: -8'i16), 0)
+      if it.openable:
+        r.has_chev = true
+        r.chev = mk_label(r.box); r.chev.text(">"); r.chev.align(LV_ALIGN_RIGHT_MID, -8, 0)
+    of II_COLOR:
+      r.r_color = true
+      r.right = mk_obj(r.box)
+      r.right.size(16, 16); r.right.radius(3); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0)
+      r.right.no_scroll()
+    of II_NAV, II_ACTION:
+      if it.openable:
+        r.has_chev = true
+        r.chev = mk_label(r.box); r.chev.text(">"); r.chev.align(LV_ALIGN_RIGHT_MID, -8, 0)
+    of II_NOTE:
+      r.has_sep = true
+      r.sep = mk_obj(v.cont)
+      r.sep.pos(8, int16(i * RH + RH - 1)); r.sep.size(W - 16, 1)
+      r.sep.bg(SepC); r.sep.no_scroll()
+      if it.value.len > 0:
+        r.has_note_val = true
+        r.right = mk_label(r.box); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0)
+    v.rows.add r
+
+  v.hint = mk_label(root)
+  v.hint.text("Hold to go back"); v.hint.align(LV_ALIGN_BOTTOM_MID, 0, -2)
+  v.hint.text_color(DimC)
+  v.n_rows = its.len
+  v.last_sel = -1
+
+proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
+  ## Set every state-dependent property; change-detecting setters make unchanged
+  ## rows cost nothing, so a moved selection reflushes only the two rows involved.
+  v.title.text(ui.screen_title(eng.config))
+  if v.has_preview:
+    let sc = eng.config.palette.swatch_color(ui.color_detail_index)
+    let se = eng.config.palette.swatch_edge(ui.color_detail_index)
+    v.preview.bg(sc); v.preview.border(se, 2)
+  for i in 0 ..< v.rows.len:
+    let it = its[i]
+    let sel = (i == ui.sel) and not v.rows[i].is_note
+    v.rows[i].box.fill(AccentC, sel)
+    v.rows[i].label.text(it.label)
+    v.rows[i].label.text_color(if sel: WhiteC elif v.rows[i].is_note: DimC else: InkC)
+    if v.rows[i].r_toggle:
+      v.rows[i].right.switch_state(it.toggle_on)
+    elif v.rows[i].r_value:
+      let editing = sel and ui.editing and it.editable
+      v.rows[i].right.text(if editing: "< " & it.value & " >" else: it.value)
+      v.rows[i].right.text_color(if sel: WhiteC else: MutedC)
+      v.rows[i].right.font(if editing: 18 else: 14, bold = editing)
+    elif v.rows[i].r_color:
+      v.rows[i].right.bg(eng.config.palette.swatch_color(it.color_index))
+      v.rows[i].right.border(eng.config.palette.swatch_edge(it.color_index), 2)
+    elif v.rows[i].has_note_val:
+      v.rows[i].right.text(it.value); v.rows[i].right.text_color(DimC)
+    if v.rows[i].has_chev:
+      v.rows[i].chev.text_color(if sel: WhiteC else: MutedC)
+  if ui.sel != v.last_sel:
+    v.last_sel = ui.sel
+    if ui.sel >= 0 and ui.sel < v.rows.len and not v.rows[ui.sel].is_note:
+      v.rows[ui.sel].box.scroll_to_view()
+
+proc build_overlay(v: var OverlayView) =
+  ## Persistent hold-ring + brightness popup, built once per screen, hidden until
+  ## needed. Because they persist, the hold ring animates by updating one arc
+  ## value per frame — LVGL reflushes only the ring, so it's smooth.
+  var root = screen_root()
+  v.ring = mk_arc(root)
+  v.ring.size(108, 108); v.ring.align(LV_ALIGN_CENTER, 0, 0)
+  v.ring.hold_ring_style(); v.ring.hidden(true)
+  v.ring_icon = mk_label(v.ring)
+  v.ring_icon.font(28); v.ring_icon.align(LV_ALIGN_CENTER, 0, 0)
+  v.ring_icon.symbol(1)   # back/return arrow (list screens always go back)
+
+  v.popup = mk_obj(root)
+  v.popup.size(160, 46); v.popup.align(LV_ALIGN_CENTER, 0, 0)
+  v.popup.bg(Color(r: 0x2a, g: 0x32, b: 0x44)); v.popup.radius(4)
+  v.popup.no_scroll(); v.popup.hidden(true)
+  v.popup_label = mk_label(v.popup)
+  v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WhiteC)
+
+proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
+  let ringVisible = ui.hold_ring_visible(eng.ticks_ms)
+  v.ring.hidden(not ringVisible)
+  if ringVisible:
+    v.ring.arc_value(int(ui.hold_progress(eng.ticks_ms) * 100))
+  let popupVisible = eng.ticks_ms < ui.brightness_popup_until
+  v.popup.hidden(not popupVisible)
+  if popupVisible:
+    v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
+
+var g_list_view: ListView
+var g_overlay: OverlayView
+var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
+
 proc draw*(ui: Ui, eng: Engine) =
-  ## Called each loop. Headless boards render nothing. On device this rebuilds
-  ## the active screen; on host the LVGL calls are the shim.
-  # Advance LVGL's tick from the engine clock, then let it process timers.
-  let now = eng.ticks_ms
-  if last_tick_ms != 0 and now > last_tick_ms:
-    lv_tick_inc(now - last_tick_ms)
-  last_tick_ms = now
+  ## Build/update the active screen's widgets from state. On pico this runs on
+  ## core1 whenever the frame signature changes; core1's loop separately drives
+  ## LVGL's clock (lv_tick_inc) and pump (lv_timer_handler) EVERY iteration, so
+  ## animations advance and invalidations flush even between signature changes.
+  when not defined(pico):
+    # Host/single-core: feed LVGL its clock + run its timers here, since there is
+    # no separate render loop.
+    let now = eng.ticks_ms
+    if last_tick_ms != 0 and now > last_tick_ms:
+      lv_tick_inc(now - last_tick_ms)
+    last_tick_ms = now
 
   if eng.board.is_headless: return
-  let scr = lv_scr_act()
-  lv_obj_clean(scr)
-  icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)   # true black background
 
-  case ui.screen
-  of SC_MAIN: draw_main(ui, eng, scr)
-  of SC_PALETTE, SC_COLOR_PICK: draw_palette(ui, eng, scr)
-  of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
-  of SC_CONFIRM: draw_confirm(ui, eng, scr)
-  of SC_PAD: draw_pad(ui, eng, scr)
-  of SC_CONTROLS:
-    draw_header(scr, "Controls")
-    # Centered glowing stomp-switch icon (punch-list #4).
-    icap_lv_stomp_icon(scr, W div 2, 92, 54)
-    let big = lv_label_create(scr)
-    lv_label_set_text(big,
-      "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
-    icap_lv_center_text(big, W - 24)
-    lv_obj_align(big, LV_ALIGN_TOP_MID, 0, 138)
-    set_text(big, Ink)
-    # Visible hint for the (non-hidden) double-click list gesture (punch-list #5).
-    let dh = lv_label_create(scr)
-    lv_label_set_text(dh, "Double-click: all controls")
-    lv_obj_align(dh, LV_ALIGN_BOTTOM_MID, 0, -20)
-    set_text(dh, Color(r: 0x8b, g: 0x93, b: 0xa7))
-    let bh = lv_label_create(scr)
-    lv_label_set_text(bh, "Hold to go back")
-    lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
-    set_text(bh, Color(r: 0x63, g: 0x6d, b: 0x82))
+  if list_screen(ui.screen):
+    # Retained path: persistent widgets, updated in place (see the scene ports).
+    let its = ui.items(eng.config)
+    if g_built_screen != ord(ui.screen) or g_list_view.n_rows != its.len:
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      g_list_view = ListView()
+      build_list(g_list_view, ui, eng, its)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay)
+      g_built_screen = ord(ui.screen)
+    update_list(g_list_view, ui, eng, its)
+    update_overlay(g_overlay, ui, eng)
   else:
-    # SC_SETUP / SC_MIDI / SC_DISPLAY / SC_SYSTEM / SC_EDIT / SC_FIRSTRUN /
-    # SC_COLOR_DETAIL / SC_COLOR_PICK all render as item lists.
-    draw_list(ui, eng, scr)
+    # Immediate path: screens not yet ported to the scene layer rebuild their
+    # tree each frame. Leaving a list screen invalidates the retained tree.
+    let scr = lv_scr_act()
+    lv_obj_clean(scr)
+    icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)   # true black background
+    case ui.screen
+    of SC_MAIN: draw_main(ui, eng, scr)
+    of SC_PALETTE, SC_COLOR_PICK: draw_palette(ui, eng, scr)
+    of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
+    of SC_CONFIRM: draw_confirm(ui, eng, scr)
+    of SC_PAD: draw_pad(ui, eng, scr)
+    of SC_CONTROLS:
+      draw_header(scr, "Controls")
+      # Centered glowing stomp-switch icon (punch-list #4).
+      icap_lv_stomp_icon(scr, W div 2, 92, 54)
+      let big = lv_label_create(scr)
+      lv_label_set_text(big,
+        "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
+      icap_lv_center_text(big, W - 24)
+      lv_obj_align(big, LV_ALIGN_TOP_MID, 0, 138)
+      set_text(big, Ink)
+      # Visible hint for the (non-hidden) double-click list gesture (punch-list #5).
+      let dh = lv_label_create(scr)
+      lv_label_set_text(dh, "Double-click: all controls")
+      lv_obj_align(dh, LV_ALIGN_BOTTOM_MID, 0, -20)
+      set_text(dh, Color(r: 0x8b, g: 0x93, b: 0xa7))
+      let bh = lv_label_create(scr)
+      lv_label_set_text(bh, "Hold to go back")
+      lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
+      set_text(bh, Color(r: 0x63, g: 0x6d, b: 0x82))
+    else: discard   # list screens handled by the retained path above
 
-  if ui.hold_ring_visible(eng.ticks_ms):
-    draw_hold_ring(ui, eng, scr)
+    if ui.hold_ring_visible(eng.ticks_ms):
+      draw_hold_ring(ui, eng, scr)
+    if eng.ticks_ms < ui.brightness_popup_until:
+      draw_brightness_popup(ui, eng, scr)
+    g_built_screen = -1   # force a rebuild when we next return to a list screen
 
-  if eng.ticks_ms < ui.brightness_popup_until:
-    draw_brightness_popup(ui, eng, scr)
-
-  discard lv_timer_handler()
+  when not defined(pico):
+    # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
+    discard lv_timer_handler()

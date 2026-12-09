@@ -20,6 +20,7 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc);
 // Style helpers (avoid passing lv_color_t by value through Nim). `o` is an
 // lv_obj_t*; `sel` is an lv_style_selector_t (use 0 / LV_PART_MAIN).
 void icap_lv_set_bg(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
+void icap_lv_clear_bg(void *o);
 void icap_lv_set_text_color(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
 void icap_lv_set_font(void *o, int px);
 void icap_lv_set_font_bold(void *o, int px);

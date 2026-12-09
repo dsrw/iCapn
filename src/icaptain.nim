@@ -47,7 +47,7 @@ proc display_backlight(brightness: int): int =
   if brightness < BACKLIGHT_CUT: return 0
   let x = (brightness - BACKLIGHT_CUT) * 100 div (100 - BACKLIGHT_CUT)  # 0..100
   max(1, (gamma8(x) * 100 + 127) div 255)   # never fully 0 above the cut
-import icaptain/ui/[model, nav, render]
+import icaptain/ui/[model, nav, render, lvgl]
 
 type App* = object
   hal*: Hal
@@ -391,15 +391,37 @@ when defined(pico):
     ## concurrent setup edit on core0 can't realloc a seq mid-iteration.
     init_display()
     var last_drawn = not 0'u32            # sentinel: force the first frame
+    var last_tick = 0'u32
     while true:
+      # Feed LVGL its clock and pump its timer loop EVERY iteration. LVGL doesn't
+      # own the main loop, so (like most such frameworks) it relies on a regular
+      # lv_tick_inc + lv_timer_handler to advance animations and flush pending
+      # invalidations. Doing this unconditionally — not only on a signature change
+      # — is what makes the switch on-animation complete and a cancelled hold ring
+      # actually disappear. It's cheap when idle: lv_timer_handler flushes only
+      # invalidated areas, so a still screen costs almost nothing.
+      let t = gApp.engine.ticks_ms
+      if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
+      last_tick = t
       let epoch = icap_render_epoch()
       if epoch != last_drawn:
         last_drawn = epoch
         icap_render_frame_begin()
+        # Snapshot the shared state under the lock (sub-ms), then paint from the
+        # COPY unlocked. Core0 takes the render lock on setup screens to route
+        # input; holding it only for the copy (not the whole ~120 ms paint) keeps
+        # core0 — and menu scrolling — responsive. The copy is consistent because
+        # core0 mutates under the same lock; on the main screen the only live
+        # writes are POD/int (log, switch state), so a torn copy is at worst one
+        # garbled frame, never a UAF.
         icap_render_lock()
-        gApp.ui.draw(gApp.engine)
+        var uSnap = gApp.ui
+        var eSnap = gApp.engine
         icap_render_unlock()
-        icap_render_frame_done()
+        uSnap.draw(eSnap)
+        discard lv_timer_handler()   # flush this frame BEFORE marking it ready,
+        icap_render_frame_done()     # so the backlight only lights post-flush
+      discard lv_timer_handler()     # pump anims / pending invalidations each loop
 
 proc main() =
   # Boot the Clovis Comet rig as the first-run default; boot() overlays the

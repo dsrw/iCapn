@@ -32,6 +32,9 @@ const
   LV_ALIGN_CENTER* = 9'u8
   LV_ANIM_OFF* = 0'u8
   LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
+  LV_PART_INDICATOR* = 0x20000'u32 ## style selector: the indicator (e.g. switch fill)
+  LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn
+  LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
 
 when defined(useLvgl):
   {.passC: "-DLV_CONF_INCLUDE_SIMPLE".}
@@ -41,6 +44,7 @@ when defined(useLvgl):
   proc icap_display_init*() {.importc, header: "icap_display.h".}
     ## lv_init + draw buffer + display driver + (stub) flush. Call once at boot.
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
+  proc icap_lv_clear_bg*(o: LvObj) {.importc, header: "icap_display.h".}
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
   proc icap_lv_set_font*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_set_font_bold*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
@@ -74,10 +78,15 @@ when defined(useLvgl):
   proc lv_obj_create*(parent: LvObj): LvObj {.importc.}
   proc lv_obj_clean*(obj: LvObj) {.importc.}
   proc lv_obj_del*(obj: LvObj) {.importc.}
+  proc lv_obj_remove_style_all*(obj: LvObj) {.importc.}
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) {.importc.}
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) {.importc.}
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) {.importc.}
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) {.importc.}
+  proc lv_obj_add_flag*(obj: LvObj, f: uint32) {.importc.}
+  proc lv_obj_clear_flag*(obj: LvObj, f: uint32) {.importc.}
+  proc lv_obj_add_state*(obj: LvObj, s: uint16) {.importc.}
+  proc lv_obj_clear_state*(obj: LvObj, s: uint16) {.importc.}
 
   # Label.
   proc lv_label_create*(parent: LvObj): LvObj {.importc.}
@@ -105,6 +114,9 @@ when defined(useLvgl):
 
   # Image (pad lineart placeholder).
   proc lv_img_create*(parent: LvObj): LvObj {.importc.}
+
+  # Switch (iOS pill toggle; styled by icap_lv_make_switch today, by scene.nim next).
+  proc lv_switch_create*(parent: LvObj): LvObj {.importc.}
   {.pop.}
   {.pop.}
 
@@ -113,6 +125,7 @@ else:
   # headless and `nimble test` stays green.
   proc icap_display_init*() = discard
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
+  proc icap_lv_clear_bg*(o: LvObj) = discard
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
   proc icap_lv_set_font*(o: LvObj, px: cint) = discard
   proc icap_lv_set_font_bold*(o: LvObj, px: cint) = discard
@@ -143,10 +156,15 @@ else:
   proc lv_obj_create*(parent: LvObj): LvObj = LvObj(nil)
   proc lv_obj_clean*(obj: LvObj) = discard
   proc lv_obj_del*(obj: LvObj) = discard
+  proc lv_obj_remove_style_all*(obj: LvObj) = discard
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) = discard
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) = discard
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) = discard
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) = discard
+  proc lv_obj_add_flag*(obj: LvObj, f: uint32) = discard
+  proc lv_obj_clear_flag*(obj: LvObj, f: uint32) = discard
+  proc lv_obj_add_state*(obj: LvObj, s: uint16) = discard
+  proc lv_obj_clear_state*(obj: LvObj, s: uint16) = discard
 
   proc lv_label_create*(parent: LvObj): LvObj = LvObj(nil)
   proc lv_label_set_text*(obj: LvObj, text: cstring) = discard
@@ -168,3 +186,5 @@ else:
   proc lv_led_on*(obj: LvObj) = discard
 
   proc lv_img_create*(parent: LvObj): LvObj = LvObj(nil)
+
+  proc lv_switch_create*(parent: LvObj): LvObj = LvObj(nil)

@@ -129,6 +129,12 @@ void icap_lv_set_bg(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel) {
     lv_obj_set_style_bg_opa((lv_obj_t *)o, LV_OPA_COVER, sel);
 }
 
+// Make an object's main-part background transparent again (e.g. a setup-list row
+// that just lost the selection fill). Pairs with icap_lv_set_bg.
+void icap_lv_clear_bg(void *o) {
+    lv_obj_set_style_bg_opa((lv_obj_t *)o, LV_OPA_TRANSP, LV_PART_MAIN);
+}
+
 void icap_lv_set_text_color(void *o, uint8_t r, uint8_t g, uint8_t b,
                             uint32_t sel) {
     lv_obj_set_style_text_color((lv_obj_t *)o, lv_color_make(r, g, b), sel);
