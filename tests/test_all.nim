@@ -237,8 +237,9 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check p.swatch_color(3).r > p.swatch_color(2).r
     check p.swatch_color(3).r < p.swatch_color(4).r
     check p.swatch_color(4) == red            # level 10 = full vivid hue
-    # genuinely empty slot (black base) = the dark slate, not pure black
-    check p.swatch_color(5) == SWATCH_OFF_BG
+    # a black entry (#000000) renders as true black with a grey outline ring
+    check p.swatch_color(5) == OFF
+    check p.swatch_edge(5) == SWATCH_OFF_EDGE
     # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
     check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
 

@@ -198,15 +198,15 @@ const
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
 
 proc swatch_color*(self: Palette, index: int): Color =
-  ## Screen swatch fill. A genuinely empty slot (black base) shows the off slate.
-  ## A colored slot at level 0 shows FULL BLACK (the hue stays in the outline).
-  ## Levels 1..9 ramp across SWATCH_FLOOR_PCT..SWATCH_TOP_PCT; level 10 jumps to
-  ## full base, so full brightness reads distinctly from level 9.
+  ## Screen swatch fill. A black entry (#000000) and any slot at level 0 both
+  ## render as FULL BLACK; the outline distinguishes them (grey ring = a truly
+  ## black color, colored ring = a color turned off). Levels 1..9 ramp across
+  ## SWATCH_FLOOR_PCT..SWATCH_TOP_PCT; level 10 jumps to full base, so full
+  ## brightness reads distinctly from level 9.
   if not self.valid_index(index): return SWATCH_OFF_BG
   let e = self.entries[index - 1]
-  if e.base.is_black: return SWATCH_OFF_BG
-  if e.level == 0: return OFF                   # black fill, colored outline
-  if int(e.level) >= MAX_LEVEL: return e.base   # full
+  if e.base.is_black or e.level == 0: return OFF  # true black fill
+  if int(e.level) >= MAX_LEVEL: return e.base     # full
   scale_linear(e.base,
     SWATCH_FLOOR_PCT + (SWATCH_TOP_PCT - SWATCH_FLOOR_PCT) * (int(e.level) - 1) div (MAX_LEVEL - 2))
 
