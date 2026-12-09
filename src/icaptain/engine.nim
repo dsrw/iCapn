@@ -239,8 +239,12 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
 proc led_color*(self: Engine, i: int): Color =
   ## The actual RGB for switch `i`'s current LED, with the off-floor and global
   ## brightness applied (SPEC §7).
-  let raw = self.config.palette.resolve(self.sw[i].led)
-  raw.with_floor.scale_brightness(self.config.system.brightness)
+  # resolve_led gamma-corrects the base hue then applies the per-entry level
+  # linearly; global display brightness on top. No off-floor: the 0..10 level is
+  # the single source of truth (0 = off, 1 = dimmest), so the main screen matches
+  # the palette exactly (WYSIWYG).
+  self.config.palette.resolve_led(self.sw[i].led)
+      .scale_brightness(self.config.system.brightness)
 
 proc send_ready_ping*(self: var Engine) =
   ## Emit the configured boot message(s) once at startup (SPEC §10). The base

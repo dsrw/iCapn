@@ -30,6 +30,8 @@ if(EXISTS "../${Imports}")
     icap_usb.c
     icap_radio.c
     icap_display.c
+    icap_font_bold_14.c
+    icap_font_bold_18.c
     icap_backlight.c
     icap_encoder.c
     icap_flash.c

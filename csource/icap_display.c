@@ -143,6 +143,16 @@ void icap_lv_set_font(void *o, int px) {
     lv_obj_set_style_text_font((lv_obj_t *)o, f, LV_PART_MAIN);
 }
 
+// Generated Montserrat-Bold faces (icap_font_bold_*.c). ASCII 0x20-0x7E only —
+// symbols still come from the regular fonts, which is all titles / <value> need.
+extern const lv_font_t montserrat_bold_14;
+extern const lv_font_t montserrat_bold_18;
+
+void icap_lv_set_font_bold(void *o, int px) {
+    const lv_font_t *f = (px >= 18) ? &montserrat_bold_18 : &montserrat_bold_14;
+    lv_obj_set_style_text_font((lv_obj_t *)o, f, LV_PART_MAIN);
+}
+
 void icap_lv_led_set_rgb(void *o, uint8_t r, uint8_t g, uint8_t b) {
     lv_led_set_color((lv_obj_t *)o, lv_color_make(r, g, b));
 }

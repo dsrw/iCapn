@@ -151,18 +151,6 @@ proc value_to_color*(self: Palette, value: int, on_color, off_color: int): Color
   elif value >= CC_ON_SENTINEL: self.resolve(on_color)
   else: self.resolve(value)
 
-proc with_floor*(self: Color): Color =
-  ## An "off" color still wants a visible component (SPEC §7, hardware floor).
-  ## Lifts a fully-black color to the minimum visible gray; leaves lit colors
-  ## alone.
-  if self.r == 0 and self.g == 0 and self.b == 0:
-    self
-  elif int(self.r) < OFF_COMPONENT_FLOOR and int(self.g) < OFF_COMPONENT_FLOOR and
-      int(self.b) < OFF_COMPONENT_FLOOR:
-    Color(r: OFF_COMPONENT_FLOOR, g: OFF_COMPONENT_FLOOR, b: OFF_COMPONENT_FLOOR)
-  else:
-    self
-
 const GAMMA28* = [0'u8, 0, 0, 1, 3, 5, 9, 13, 20, 27, 37,
                   48, 61, 76, 94, 114, 137, 162, 190, 221, 255]
   ## 2.8-gamma LUT (matches the MAX firmware's LED curve). Indexed by the 5%
@@ -183,6 +171,46 @@ proc scale_brightness*(self: Color, percent: int): Color =
     r: uint8((int(self.r) * g + 127) div 255),
     g: uint8((int(self.g) * g + 127) div 255),
     b: uint8((int(self.b) * g + 127) div 255))
+
+const LedGamma = block:
+  ## Per-channel gamma (~2.3, a 7:3 blend of v^2 and v^3) applied to the WS2812
+  ## output. The strip is LINEAR PWM, but hex colors are sRGB, so sending raw
+  ## values drives mid-level channels far too bright — e.g. #00FF6B's blue (107 ->
+  ## 42% duty) read like #00FFEE on the LEDs. This pulls mids down (107 -> ~36) to
+  ## match the intended color, while 0 and 255 stay put (pure colors + white
+  ## unchanged). The exponent is the knob: more blend toward v^3 = stronger cut.
+  var t: array[256, uint8]
+  for v in 0 .. 255:
+    let g2 = v * v div 255             # gamma 2.0
+    let g3 = v * v * v div (255 * 255) # gamma 3.0
+    t[v] = uint8((7 * g2 + 3 * g3) div 10)  # ~gamma 2.3
+  t
+
+const LED_BLUE_TRIM = 3   # 0..10: saturation-aware blue trim strength (3 = 30%)
+
+proc led_correct*(self: Color): Color =
+  ## WS2812 output correction (output-only; stored colors / `resolve()` stay sRGB):
+  ##  1. per-channel gamma (LedGamma) to undo the strip's linear PWM, and
+  ##  2. a saturation-aware blue trim — pull blue toward the pixel's MIN channel by
+  ##     LED_BLUE_TRIM. That's zero when blue ~= the other channels (greys, white
+  ##     stay neutral) but tames blue on blue-forward colors (e.g. the #00FF6B
+  ##     teal still read a touch too blue even after gamma). Knob: LED_BLUE_TRIM.
+  let r = int(LedGamma[int(self.r)])
+  let g = int(LedGamma[int(self.g)])
+  var b = int(LedGamma[int(self.b)])
+  let m = min(r, min(g, b))
+  b = m + (b - m) * (10 - LED_BLUE_TRIM) div 10
+  Color(r: uint8(r), g: uint8(g), b: uint8(b))
+
+proc resolve_led*(self: Palette, index: int): Color =
+  ## LED output color: gamma-correct the FULL base hue, then apply the per-entry
+  ## brightness level as a LINEAR dim. Doing it in this order keeps low levels
+  ## proportional (level 3 of a bright hue stays visible) instead of the gamma
+  ## squaring the already-tiny dimmed channels to 0. Global display brightness is
+  ## applied on top by the engine. Output-only; `resolve` stays sRGB for the LCD.
+  if not self.valid_index(index): return OFF
+  let e = self.entries[index - 1]
+  scale_linear(e.base.led_correct, level_pct(int(e.level)))
 
 # --- swatch display (UI punch-list #1) -------------------------------------
 # The picker swatch is drawn from the entry's base hue, dimmed only modestly by
@@ -208,15 +236,14 @@ proc int_sqrt(n: int): int =
   x
 
 const BlueLift = block:
-  ## DISPLAY-ONLY blue-channel lift for swatches (~gamma 0.65, approximated as
-  ## 0.6*sqrt(b)+0.4*b). This little TFT under-drives mid-level blue, so a teal
-  ## like #00FF6B reads as flat green on screen though the LEDs show it true;
-  ## lifting the swatch's blue (107 -> ~141, 0 stays 0, 255 stays 255) makes the
-  ## hue legible. Applied only to hue swatch colors, never to the LEDs or config.
+  ## DISPLAY-ONLY gentle blue-channel lift for swatches (~gamma 0.85, as
+  ## (sqrt(b)+3*b)/4). The LCD under-shows blue only a little, so this is a small
+  ## nudge (107 -> ~121; 0 stays 0, 255 stays 255) — the heavy lifting for color
+  ## accuracy is now the LED gamma correction (led_correct), not this. Swatches
+  ## only — never the LEDs or stored config.
   var t: array[256, uint8]
   for b in 0 .. 255:
-    let s = int_sqrt(b * 255)
-    t[b] = uint8(clamp((6 * s + 4 * b) div 10, 0, 255))
+    t[b] = uint8(clamp((int_sqrt(b * 255) + 3 * b) div 4, 0, 255))  # ~ b^0.85
   t
 
 proc lift_blue(c: Color): Color =

@@ -22,6 +22,7 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc);
 void icap_lv_set_bg(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
 void icap_lv_set_text_color(void *o, uint8_t r, uint8_t g, uint8_t b, uint32_t sel);
 void icap_lv_set_font(void *o, int px);
+void icap_lv_set_font_bold(void *o, int px);
 void icap_lv_led_set_rgb(void *o, uint8_t r, uint8_t g, uint8_t b);
 void icap_lv_hold_ring(void *o, int pct);
 void icap_lv_set_symbol(void *o, int which);

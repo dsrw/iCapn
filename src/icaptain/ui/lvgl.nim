@@ -43,6 +43,7 @@ when defined(useLvgl):
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
   proc icap_lv_set_font*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
+  proc icap_lv_set_font_bold*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) {.importc, header: "icap_display.h".}
   proc icap_lv_hold_ring*(o: LvObj, pct: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_set_symbol*(o: LvObj, which: cint) {.importc, header: "icap_display.h".}
@@ -114,6 +115,7 @@ else:
   proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
   proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
   proc icap_lv_set_font*(o: LvObj, px: cint) = discard
+  proc icap_lv_set_font_bold*(o: LvObj, px: cint) = discard
   proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) = discard
   proc icap_lv_hold_ring*(o: LvObj, pct: cint) = discard
   proc icap_lv_set_symbol*(o: LvObj, which: cint) = discard

@@ -103,14 +103,18 @@ proc push_pixels(self: var App) =
   if self.ui.screen == SC_COLOR_PICK and
      self.ui.color_pick_for in {AC_SW_ON_COLOR, AC_SW_OFF_COLOR}:
     preview_sw = self.ui.edit_index
-    preview_col = self.engine.config.palette.resolve(self.ui.sel + 1)
-  # Editing a palette color: light ALL switches with it so the user sees the real
-  # color live as they change the hue/brightness.
+    preview_col = self.engine.config.palette.resolve_led(self.ui.sel + 1)
+  # Palette screens: light ALL switches with the color under focus so the user
+  # sees the real color live — the edited color on SC_COLOR_DETAIL, the
+  # highlighted swatch while scrolling the SC_PALETTE grid.
   var preview_all = false
   var preview_all_col = off
-  if self.ui.screen == SC_COLOR_DETAIL:
+  let pal_idx = (if self.ui.screen == SC_COLOR_DETAIL: self.ui.color_detail_index
+                 elif self.ui.screen == SC_PALETTE: self.ui.sel + 1
+                 else: 0)
+  if pal_idx > 0:
     preview_all = true
-    preview_all_col = self.engine.config.palette.resolve(self.ui.color_detail_index)
+    preview_all_col = self.engine.config.palette.resolve_led(pal_idx)
                           .scale_brightness(self.engine.config.system.brightness)
   for i in 0 ..< self.engine.config.switches.len:
     var col = (if preview_all: preview_all_col

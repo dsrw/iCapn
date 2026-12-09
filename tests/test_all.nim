@@ -25,10 +25,6 @@ suite "palette + value->color rule (SPEC §7, §4a)":
     check parse_hex("FF7A00").to_hex == "FF7A00"
     check parse_hex("#1fe04a").to_hex == "1FE04A"
 
-  test "off-floor lifts near-black but not true black":
-    check Color(r: 0, g: 0, b: 0).with_floor == OFF
-    check Color(r: 1, g: 1, b: 1).with_floor.r.int >= OFF_COMPONENT_FLOOR
-
   test "insert/delete shift references":
     var c = clovis_comet()
     let before = c.switches[0].on_color
@@ -242,6 +238,29 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check p.swatch_edge(5) == SWATCH_OFF_EDGE
     # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
     check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
+
+  test "LED gamma correction pulls mid channels down, pins 0 and 255":
+    # #00FF6B: blue 107 (42% linear) was driving the WS2812 far too bright; gamma
+    # (v*v/255) brings it to ~44 while green/red endpoints stay put.
+    let c = led_correct(Color(r: 0, g: 0xFF, b: 0x6B))
+    check c.r == 0
+    check c.g == 0xFF
+    check int(c.b) in 18 .. 40                    # mid blue pulled well down (gamma + trim)
+    check int(c.b) < 0x6B                          # a real cut
+    check led_correct(Color(r: 0xFF, g: 0xFF, b: 0xFF)) == Color(r: 0xFF, g: 0xFF, b: 0xFF)
+    check led_correct(OFF) == OFF
+    # neutrals stay neutral: grey in -> equal-channel grey out (blue trim is a no-op)
+    let grey = led_correct(Color(r: 0x80, g: 0x80, b: 0x80))
+    check grey.r == grey.g and grey.g == grey.b
+
+  test "resolve_led keeps low brightness levels visible (no gamma crush)":
+    var p: Palette
+    check p.append(entry(Color(r: 0, g: 0xFF, b: 0x6B), 3))   # teal at level 3
+    check p.append(entry(Color(r: 0, g: 0xFF, b: 0), 10))     # full green
+    # level 3 of a bright hue must stay clearly lit (was crushed to ~0 before)
+    check int(p.resolve_led(1).g) >= 15
+    # full level = full channel (gamma pins 255)
+    check p.resolve_led(2).g == 0xFF
 
   test "swatch blue-lift brightens mid blue (display only; LED untouched)":
     let teal = Color(r: 0, g: 0xFF, b: 0x6B)   # 107 of blue

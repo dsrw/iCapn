@@ -50,8 +50,9 @@ proc draw_header(scr: LvObj, title: string) =
                            HeaderGrey.r, HeaderGrey.g, HeaderGrey.b, 0)
   let t = lv_label_create(scr)
   lv_label_set_text(t, title.cstring)
-  # Smaller title font (user preference, punch-list R4) — the grey bar carries
-  # the structure, not a big title.
+  # Small but BOLD title (Montserrat-Bold 14) — the grey bar carries the
+  # structure; bold gives the title weight without making it large (R4 + fonts).
+  icap_lv_set_font_bold(t, 14)
   lv_obj_align(t, LV_ALIGN_TOP_LEFT, 8, 5)
   set_text(t, Ink)
 
@@ -162,7 +163,7 @@ proc draw_list(ui: Ui, eng: Engine, scr: LvObj) =
       lv_obj_align(vl, LV_ALIGN_RIGHT_MID, (if it.openable: -20'i16 else: -8'i16), 0)
       set_text(vl, valCol)
       if selected and ui.editing and it.editable:
-        icap_lv_set_font(vl, 18)   # emphasize the value being edited (punch-list R4)
+        icap_lv_set_font_bold(vl, 18)   # bold + larger for the value being edited (R4 + fonts)
       if it.openable: chevron(valCol)
     of II_COLOR:
       let sc = eng.config.palette.swatch_color(it.color_index)
@@ -212,7 +213,10 @@ proc draw_state_bar(eng: Engine, scr: LvObj, fromI, toI, y: int) =
     let offCol = cfg.palette.resolve(swc.off_color)
     set_bg(cell, if onState: onCol else: Color(r: 0x1c, g: 0x22, b: 0x30))
     let nm = lv_label_create(cell)
-    lv_label_set_text(nm, swc.name.cstring)
+    # Truncate to 4 chars so the name fits the cell (a 5th char gets clipped at
+    # both ends by the centered layout; better to cut cleanly).
+    let shown = (if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
+    lv_label_set_text(nm, shown.cstring)
     set_text(nm, if onState: offCol else: onCol)
     lv_obj_align(nm, LV_ALIGN_CENTER, 0, 0)
 
