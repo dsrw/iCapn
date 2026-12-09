@@ -191,11 +191,13 @@ void icap_lv_hold_ring(void *o, int pct) {
 }
 
 // Set a label to a built-in LVGL symbol: 0 = settings gear (enter setup),
-// 1 = back/return (go back/up). NEW_LINE is the hooked return arrow (↵), the
-// closest built-in to the prototype's ↩ curl — nicer than the plain ← (LEFT).
+// 1 = back/return (go back/up), 2 = charging bolt. NEW_LINE is the hooked return
+// arrow (↵), the closest built-in to the prototype's ↩ curl — nicer than ← (LEFT).
 void icap_lv_set_symbol(void *o, int which) {
-    lv_label_set_text((lv_obj_t *)o,
-                      which == 0 ? LV_SYMBOL_SETTINGS : LV_SYMBOL_NEW_LINE);
+    const char *sym = LV_SYMBOL_NEW_LINE;
+    if (which == 0)      sym = LV_SYMBOL_SETTINGS;
+    else if (which == 2) sym = LV_SYMBOL_CHARGE;
+    lv_label_set_text((lv_obj_t *)o, sym);
 }
 
 // Disable both scrolling and the scrollbar on an object (grid cells / swatches).

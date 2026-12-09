@@ -109,85 +109,6 @@ proc item_text(it: MenuItem, editing = false): string =
 
 # --- per-screen builders ---------------------------------------------------
 
-proc draw_state_bar(eng: Engine, scr: LvObj, fromI, toI, y: int) =
-  ## One MAX-style switch row: cells [fromI, toI) at vertical position y.
-  ## off cell = dark panel + on-color text; on cell = on-color fill + off-color
-  ## text (SPEC §9a / prototype stateBar).
-  let cfg = eng.config
-  let n = toI - fromI
-  if n <= 0: return
-  let cellw = int16(W div int16(max(1, n)))
-  for k in 0 ..< n:
-    let i = fromI + k
-    let swc = cfg.switches[i]
-    let onState = eng.sw[i].is_on
-    let cell = lv_obj_create(scr)
-    lv_obj_set_size(cell, cellw - 2, 28)
-    lv_obj_set_pos(cell, int16(k) * cellw + 1, int16(y))
-    icap_lv_no_scroll(cell)
-    let onCol = cfg.palette.resolve(swc.on_color)
-    let offCol = cfg.palette.resolve(swc.off_color)
-    set_bg(cell, if onState: onCol else: Color(r: 0x1c, g: 0x22, b: 0x30))
-    let nm = lv_label_create(cell)
-    # Truncate to 4 chars so the name fits the cell (a 5th char gets clipped at
-    # both ends by the centered layout; better to cut cleanly).
-    let shown = (if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
-    lv_label_set_text(nm, shown.cstring)
-    set_text(nm, if onState: offCol else: onCol)
-    lv_obj_align(nm, LV_ALIGN_CENTER, 0, 0)
-
-proc draw_enc_exp_bar(eng: Engine, scr: LvObj, y: int) =
-  ## Status strip under the top switch row: encoder + expression values on the
-  ## left, the battery meter on the right.
-  let cfg = eng.config
-  # Brighter panel strip so the status bar stands out from the black log.
-  icap_lv_make_panel(scr, 4, cint(y - 2), cint(W - 8), 18, 0x1c, 0x22, 0x30)
-  var txt = cfg.encoder.name & " " & $eng.enc_value
-  for j, x in cfg.expression:
-    txt.add "  " & x.name & " " & $eng.exp[j].last_sent
-  let lbl = lv_label_create(scr)
-  lv_label_set_text(lbl, txt.cstring)
-  lv_obj_set_pos(lbl, 8, int16(y))
-  set_text(lbl, Color(r: 0xc6, g: 0xcc, b: 0xd8))
-  if cfg.system.show_battery:
-    icap_lv_make_battery(scr, cint(W - 30), cint(y), cint(eng.battery_pct),
-                         cint(ord(cfg.system.battery_charging)))
-
-proc draw_main(ui: Ui, eng: Engine, scr: LvObj) =
-  let s = eng.config.system
-  var top = 0'i16
-  var logBottom = 24'i16   # bottom space reserved for the hint
-
-  if s.show_state:
-    # MAX-style: top switch row, enc/exp+battery strip, log, hint, bottom row.
-    draw_state_bar(eng, scr, 0, min(5, eng.config.switches.len), 0)
-    draw_enc_exp_bar(eng, scr, 30)
-    if eng.config.switches.len > 5:
-      draw_state_bar(eng, scr, 5, eng.config.switches.len, int(H - 30))
-    top = 48
-    logBottom = 44           # clear the hint and the bottom switch row
-  else:
-    # Not in MAX-state mode: still show the consistent grey header bar (with the
-    # config name), and the battery on it when enabled (UI punch-list #6).
-    draw_header(scr, s.name)
-    if s.show_battery:
-      icap_lv_make_battery(scr, cint(W - 34), 7, cint(eng.battery_pct),
-                           cint(ord(s.battery_charging)))
-    top = 26
-
-  # Event log (fills the middle, down to the hint; newest at the bottom).
-  if s.show_event_log:
-    let lines = main_log_lines(eng, s.show_state)
-    let log = lv_label_create(scr)
-    lv_obj_set_pos(log, 6, top + 2)
-    lv_obj_set_size(log, W - 12, H - top - logBottom)
-    lv_label_set_text(log, join_lines(lines).cstring)
-
-  # Hint (centered); above the bottom switch row when show_state is on.
-  let hint = lv_label_create(scr)
-  lv_label_set_text(hint, "Hold for setup")
-  lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
-  set_text(hint, Color(r: 0x63, g: 0x6d, b: 0x82))
 
 proc draw_palette(ui: Ui, eng: Engine, scr: LvObj) =
   ## Swatch grid, windowed around the selection (5x4 visible), selection shown as
@@ -377,7 +298,11 @@ const
   MutedC  = Color(r: 0x8b, g: 0x93, b: 0xa7)
   WhiteC  = Color(r: 0xff, g: 0xff, b: 0xff)
   SepC    = Color(r: 0x26, g: 0x2c, b: 0x3a)
-  GreenC  = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill
+  GreenC  = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill / battery good
+  EncC    = Color(r: 0xc6, g: 0xcc, b: 0xd8)   # enc/exp strip text
+  BatRed  = Color(r: 0xd6, g: 0x45, b: 0x3d)
+  BatAmber = Color(r: 0xe4, g: 0xa0, b: 0x08)
+  BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
 
 type
   ListRow = object
@@ -508,7 +433,7 @@ proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
     if ui.sel >= 0 and ui.sel < v.rows.len and not v.rows[ui.sel].is_note:
       v.rows[ui.sel].box.scroll_to_view()
 
-proc build_overlay(v: var OverlayView) =
+proc build_overlay(v: var OverlayView, icon: int) =
   ## Persistent hold-ring + brightness popup, built once per screen, hidden until
   ## needed. Because they persist, the hold ring animates by updating one arc
   ## value per frame — LVGL reflushes only the ring, so it's smooth.
@@ -518,7 +443,7 @@ proc build_overlay(v: var OverlayView) =
   v.ring.hold_ring_style(); v.ring.hidden(true)
   v.ring_icon = mk_label(v.ring)
   v.ring_icon.font(28); v.ring_icon.align(LV_ALIGN_CENTER, 0, 0)
-  v.ring_icon.symbol(1)   # back/return arrow (list screens always go back)
+  v.ring_icon.symbol(icon)   # 0 = gear (enter setup, main), 1 = back arrow (lists)
 
   v.popup = mk_obj(root)
   v.popup.size(160, 46); v.popup.align(LV_ALIGN_CENTER, 0, 0)
@@ -537,6 +462,123 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   if popupVisible:
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
 
+# --- main screen (retained; battery/enc/exp strip on TOP, punch-list R3) ----
+
+type
+  Battery = object
+    cell, fill, nub, bolt: Widget
+
+  SwCell = object
+    box, label: Widget
+
+  MainView = object
+    show_state, has_bat, has_log: bool
+    n_sw: int
+    strip, strip_label: Widget         # show_state: top strip (enc/exp text)
+    hdr_top, hdr_bot, title: Widget    # non-show_state: grey header + name
+    cells: seq[SwCell]
+    bat: Battery
+    log, hint: Widget
+
+proc build_battery(b: var Battery, root: Widget, x, y: int16) =
+  ## Phone-style battery as persistent Nim widgets (was the C icap_lv_make_battery
+  ## composite): bordered cell + level fill + terminal nub + charging bolt.
+  b.cell = mk_obj(root)
+  b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
+  b.cell.border(MutedC, 1); b.cell.bg(HeaderGrey); b.cell.no_scroll()
+  b.fill = mk_obj(b.cell)
+  b.fill.size(0, 6); b.fill.align(LV_ALIGN_LEFT_MID, 2, 0)
+  b.fill.radius(1); b.fill.no_scroll()
+  b.nub = mk_obj(root)
+  b.nub.pos(x + 24, y + 3); b.nub.size(2, 5); b.nub.bg(MutedC); b.nub.no_scroll()
+  b.bolt = mk_label(b.cell)
+  b.bolt.symbol(2); b.bolt.text_color(BoltAmber); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
+  b.bolt.hidden(true)
+
+proc update_battery(b: var Battery, pct: int, charging: bool) =
+  let w = clamp(pct, 0, 100)
+  b.fill.size(int16((18 * w) div 100), 6)
+  b.fill.bg(if w < 20: BatRed elif w < 50: BatAmber else: GreenC)
+  b.bolt.hidden(not charging)
+
+proc build_main(v: var MainView, eng: Engine) =
+  var root = screen_root()
+  let s = eng.config.system
+  v.show_state = s.show_state
+  v.n_sw = eng.config.switches.len
+  v.has_bat = s.show_battery
+  v.has_log = s.show_event_log
+  v.cells = @[]
+  var top = 26'i16
+  var logBottom = 24'i16
+
+  if s.show_state:
+    v.strip = mk_obj(root)
+    v.strip.pos(4, 0); v.strip.size(W - 8, 18); v.strip.bg(HeaderGrey)
+    v.strip.radius(4); v.strip.no_scroll()
+    v.strip_label = mk_label(root)
+    v.strip_label.pos(8, 2); v.strip_label.text_color(EncC)
+    let n_top = min(5, v.n_sw)
+    let n_bot = v.n_sw - n_top
+    for i in 0 ..< v.n_sw:
+      var c: SwCell
+      c.box = mk_obj(root)
+      var cw, cx, cy: int16
+      if i < 5:
+        cw = int16(W div int16(max(1, n_top)))
+        cx = int16(i) * cw + 1; cy = 20'i16
+      else:
+        cw = int16(W div int16(max(1, n_bot)))
+        cx = int16(i - 5) * cw + 1; cy = int16(H - 30)
+      c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
+      c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
+      v.cells.add c
+    if v.has_bat: build_battery(v.bat, root, W - 30, 2)
+    top = 50'i16; logBottom = 44'i16
+  else:
+    const HdrR = 8'i16
+    v.hdr_top = mk_obj(root)
+    v.hdr_top.pos(0, 0); v.hdr_top.size(W, HeaderH); v.hdr_top.radius(HdrR)
+    v.hdr_top.bg(HeaderGrey); v.hdr_top.no_scroll()
+    v.hdr_bot = mk_obj(root)
+    v.hdr_bot.pos(0, HdrR); v.hdr_bot.size(W, HeaderH - HdrR); v.hdr_bot.radius(0)
+    v.hdr_bot.bg(HeaderGrey); v.hdr_bot.no_scroll()
+    v.title = mk_label(root)
+    v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
+    v.title.text_color(InkC)
+    if v.has_bat: build_battery(v.bat, root, W - 34, 7)
+
+  if v.has_log:
+    v.log = mk_label(root)
+    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
+  v.hint = mk_label(root)
+  v.hint.text("Hold for setup")
+  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
+  v.hint.text_color(DimC)
+
+proc update_main(v: var MainView, eng: Engine) =
+  let s = eng.config.system
+  if v.show_state:
+    var txt = eng.config.encoder.name & " " & $eng.enc_value
+    for j, x in eng.config.expression:
+      txt.add "  " & x.name & " " & $eng.exp[j].last_sent
+    v.strip_label.text(txt)
+    for i in 0 ..< v.cells.len:
+      let swc = eng.config.switches[i]
+      let on = eng.sw[i].is_on
+      let on_col = eng.config.palette.resolve(swc.on_color)
+      let off_col = eng.config.palette.resolve(swc.off_color)
+      v.cells[i].box.bg(if on: on_col else: HeaderGrey)
+      v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
+      v.cells[i].label.text_color(if on: off_col else: on_col)
+    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging)
+  else:
+    v.title.text(s.name)
+    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging)
+  if v.has_log:
+    v.log.text(join_lines(main_log_lines(eng, s.show_state)))
+
+var g_main_view: MainView
 var g_list_view: ListView
 var g_overlay: OverlayView
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
@@ -556,7 +598,26 @@ proc draw*(ui: Ui, eng: Engine) =
 
   if eng.board.is_headless: return
 
-  if list_screen(ui.screen):
+  if ui.screen == SC_MAIN:
+    # Retained main screen. Rebuild only on a layout-structural change
+    # (show_state / switch count / battery / log toggles); otherwise update in
+    # place. The overlay's ring icon is the gear (enter setup) here.
+    let s = eng.config.system
+    if g_built_screen != ord(SC_MAIN) or
+       g_main_view.show_state != s.show_state or
+       g_main_view.n_sw != eng.config.switches.len or
+       g_main_view.has_bat != s.show_battery or
+       g_main_view.has_log != s.show_event_log:
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      g_main_view = MainView()
+      build_main(g_main_view, eng)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 0)   # gear: hold to enter setup
+      g_built_screen = ord(SC_MAIN)
+    update_main(g_main_view, eng)
+    update_overlay(g_overlay, ui, eng)
+  elif list_screen(ui.screen):
     # Retained path: persistent widgets, updated in place (see the scene ports).
     let its = ui.items(eng.config)
     if g_built_screen != ord(ui.screen) or g_list_view.n_rows != its.len:
@@ -565,7 +626,7 @@ proc draw*(ui: Ui, eng: Engine) =
       g_list_view = ListView()
       build_list(g_list_view, ui, eng, its)
       g_overlay = OverlayView()
-      build_overlay(g_overlay)
+      build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(ui.screen)
     update_list(g_list_view, ui, eng, its)
     update_overlay(g_overlay, ui, eng)
@@ -576,7 +637,6 @@ proc draw*(ui: Ui, eng: Engine) =
     lv_obj_clean(scr)
     icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)   # true black background
     case ui.screen
-    of SC_MAIN: draw_main(ui, eng, scr)
     of SC_PALETTE, SC_COLOR_PICK: draw_palette(ui, eng, scr)
     of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
     of SC_CONFIRM: draw_confirm(ui, eng, scr)
