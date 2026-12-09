@@ -1,0 +1,25 @@
+; iCap'n WS2812 ("NeoPixel") PIO driver.
+;
+; Clean-room implementation of the WS2812 one-wire protocol timing (SPEC §7):
+; each bit is one ~1.25 us slot; a 1 is a long high pulse, a 0 a short high
+; pulse. We run the state machine at 10 PIO cycles per bit (T1+T2+T3) and set
+; the clock divider for an 800 kHz bit rate (see icap_ws2812.c). One side-set
+; pin drives the data line. Data is shifted out MSB-first, 24 bits per pixel
+; (GRB), auto-pulled.
+
+.program ws2812
+.side_set 1
+
+.define public T1 2   ; high time before the data-dependent portion
+.define public T2 5   ; extra high time for a '1'
+.define public T3 3   ; low tail
+
+.wrap_target
+bitloop:
+    out x, 1       side 0 [T3 - 1]  ; shift out next bit; line low for the tail
+    jmp !x do_zero side 1 [T1 - 1]  ; go high; branch on the bit value
+do_one:
+    jmp bitloop    side 1 [T2 - 1]  ; '1': stay high for the long pulse
+do_zero:
+    nop            side 0 [T2 - 1]  ; '0': drop low early for the short pulse
+.wrap

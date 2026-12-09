@@ -1,0 +1,688 @@
+# demo-pedal.yaml - human-readable rendering of demo-pedal.json (generated from it).
+# Canonical form is JSON; this YAML is a view only (no round-trip promise). See dsl/schema.md.
+
+icapn_dsl: '0.1'
+device:
+  name: Line6 Helix (demo preset)
+  default_channel: 1
+_note: CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these
+  CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). Bypass/params
+  on ch2 per Helix convention. Colors are RRGGBB per SPEC §7.
+bindings:
+  reverb:
+    state: reverb_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 40
+    params:
+    - id: mix
+      label: Mix
+      midi:
+        type: cc
+        channel: 2
+        cc: 70
+      default: 40
+    - id: decay
+      label: Decay
+      midi:
+        type: cc
+        channel: 2
+        cc: 71
+      default: 64
+    - id: tone
+      label: Tone
+      midi:
+        type: cc
+        channel: 2
+        cc: 72
+      default: 64
+  tremolo:
+    state: trem_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 41
+    params:
+    - id: rate
+      label: Rate
+      midi:
+        type: cc
+        channel: 2
+        cc: 73
+      default: 64
+    - id: depth
+      label: Depth
+      midi:
+        type: cc
+        channel: 2
+        cc: 74
+      default: 80
+  tube_screamer:
+    state: ts_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 42
+    params:
+    - id: drive
+      label: Drive
+      midi:
+        type: cc
+        channel: 2
+        cc: 75
+      default: 50
+    - id: tone
+      label: Tone
+      midi:
+        type: cc
+        channel: 2
+        cc: 76
+      default: 64
+    - id: level
+      label: Level
+      midi:
+        type: cc
+        channel: 2
+        cc: 77
+      default: 80
+  big_muff:
+    state: muff_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 43
+    params:
+    - id: sustain
+      label: Sustain
+      midi:
+        type: cc
+        channel: 2
+        cc: 78
+      default: 80
+    - id: tone
+      label: Tone
+      midi:
+        type: cc
+        channel: 2
+        cc: 79
+      default: 50
+    - id: volume
+      label: Volume
+      midi:
+        type: cc
+        channel: 2
+        cc: 80
+      default: 70
+  flanger:
+    state: flanger_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 44
+    params:
+    - id: rate
+      label: Rate
+      midi:
+        type: cc
+        channel: 2
+        cc: 81
+      default: 40
+    - id: depth
+      label: Depth
+      midi:
+        type: cc
+        channel: 2
+        cc: 82
+      default: 70
+    - id: feedback
+      label: Feedback
+      midi:
+        type: cc
+        channel: 2
+        cc: 83
+      default: 60
+  delay:
+    state: delay_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 45
+    params:
+    - id: time
+      label: Time
+      midi:
+        type: cc
+        channel: 2
+        cc: 84
+      default: 64
+    - id: mix
+      label: Mix
+      midi:
+        type: cc
+        channel: 2
+        cc: 85
+      default: 40
+    - id: feedback
+      label: Feedback
+      midi:
+        type: cc
+        channel: 2
+        cc: 86
+      default: 45
+  amp_champ:
+    bypass:
+      type: cc
+      channel: 2
+      cc: 50
+    params:
+    - id: gain
+      label: Gain
+      midi:
+        type: cc
+        channel: 2
+        cc: 90
+      default: 50
+    - id: volume
+      label: Volume
+      midi:
+        type: cc
+        channel: 2
+        cc: 91
+      default: 70
+  amp_jcm800:
+    bypass:
+      type: cc
+      channel: 2
+      cc: 51
+    params:
+    - id: gain
+      label: Gain
+      midi:
+        type: cc
+        channel: 2
+        cc: 92
+      default: 70
+    - id: presence
+      label: Presence
+      midi:
+        type: cc
+        channel: 2
+        cc: 93
+      default: 55
+    - id: master
+      label: Master
+      midi:
+        type: cc
+        channel: 2
+        cc: 94
+      default: 60
+  wah:
+    state: wah_on
+    bypass:
+      type: cc
+      channel: 2
+      cc: 48
+    position:
+      type: cc
+      channel: 2
+      cc: 1
+state:
+- id: reverb_on
+  type: bool
+  default: false
+- id: trem_on
+  type: bool
+  default: false
+- id: ts_on
+  type: bool
+  default: false
+- id: muff_on
+  type: bool
+  default: false
+- id: flanger_on
+  type: bool
+  default: false
+- id: delay_on
+  type: bool
+  default: false
+- id: wah_on
+  type: bool
+  default: false
+- id: amp
+  type: enum
+  values:
+  - champ
+  - jcm800
+  default: champ
+- id: sel
+  type: enum
+  values:
+  - clear
+  - blue
+  - purple
+  - white
+  default: clear
+- id: b10_on
+  type: bool
+  default: false
+groups:
+- id: amp_select
+  kind: radio
+  state: amp
+  min_active: 1
+  max_active: 1
+  members:
+    champ: amp_champ
+    jcm800: amp_jcm800
+scenes:
+  clear:
+    amp: champ
+    effects_on:
+    - reverb
+  blue:
+    amp: champ
+    effects_on:
+    - tube_screamer
+    - delay
+    - reverb
+  purple:
+    amp: jcm800
+    effects_on:
+    - tube_screamer
+    - flanger
+  white:
+    amp: jcm800
+    effects_on:
+    - big_muff
+param_edit:
+  enabled: true
+  enter: hold
+  hold_ms: 2000
+controls:
+- id: sw1
+  kind: switch
+  index: 1
+  'on':
+    press:
+    - op: toggle
+      target: reverb_on
+    - op: effect
+      ref: reverb
+      'on':
+        get: reverb_on
+  params:
+  - id: mix
+    label: Mix
+    midi:
+      type: cc
+      channel: 2
+      cc: 70
+  - id: decay
+    label: Decay
+    midi:
+      type: cc
+      channel: 2
+      cc: 71
+  - id: tone
+    label: Tone
+    midi:
+      type: cc
+      channel: 2
+      cc: 72
+  color:
+    cond:
+    - when:
+        get: reverb_on
+      then: FFFFFF
+    else: '202020'
+  label: Reverb
+- id: sw2
+  kind: switch
+  index: 2
+  'on':
+    press:
+    - op: toggle
+      target: trem_on
+    - op: effect
+      ref: tremolo
+      'on':
+        get: trem_on
+  params:
+  - id: rate
+    label: Rate
+    midi:
+      type: cc
+      channel: 2
+      cc: 73
+  - id: depth
+    label: Depth
+    midi:
+      type: cc
+      channel: 2
+      cc: 74
+  color:
+    cond:
+    - when:
+        get: trem_on
+      then: FFEE33
+    else: 201E08
+  label: Tremolo
+- id: sw3
+  kind: switch
+  index: 3
+  'on':
+    press:
+    - op: select
+      group: amp_select
+      value: champ
+  params:
+  - id: gain
+    label: Gain
+    midi:
+      type: cc
+      channel: 2
+      cc: 90
+  - id: volume
+    label: Volume
+    midi:
+      type: cc
+      channel: 2
+      cc: 91
+  color:
+    cond:
+    - when:
+        eq:
+        - group: amp_select
+          prop: active
+        - champ
+      then: CC5500
+    else: 1A0E00
+  label: Fender Champ
+- id: sw4
+  kind: switch
+  index: 4
+  'on':
+    press:
+    - op: select
+      group: amp_select
+      value: jcm800
+  params:
+  - id: gain
+    label: Gain
+    midi:
+      type: cc
+      channel: 2
+      cc: 92
+  - id: presence
+    label: Presence
+    midi:
+      type: cc
+      channel: 2
+      cc: 93
+  - id: master
+    label: Master
+    midi:
+      type: cc
+      channel: 2
+      cc: 94
+  color:
+    cond:
+    - when:
+        eq:
+        - group: amp_select
+          prop: active
+        - jcm800
+      then: 9A8000
+    else: '151100'
+  label: JCM800
+- id: sw5
+  kind: switch
+  index: 5
+  'on':
+    press:
+    - op: cycle
+      target: sel
+  color:
+    match:
+      get: sel
+    cases:
+      clear: '000000'
+      blue: 0000FF
+      purple: '800080'
+      white: FFFFFF
+    else: '000000'
+  label:
+    match:
+      get: sel
+    cases:
+      clear: 'SEL: off'
+      blue: 'SEL: blue'
+      purple: 'SEL: purple'
+      white: 'SEL: white'
+- id: sw6
+  kind: switch
+  index: 6
+  'on':
+    press:
+    - op: toggle
+      target: ts_on
+    - op: effect
+      ref: tube_screamer
+      'on':
+        get: ts_on
+  params:
+  - id: drive
+    label: Drive
+    midi:
+      type: cc
+      channel: 2
+      cc: 75
+  - id: tone
+    label: Tone
+    midi:
+      type: cc
+      channel: 2
+      cc: 76
+  - id: level
+    label: Level
+    midi:
+      type: cc
+      channel: 2
+      cc: 77
+  color:
+    cond:
+    - when:
+        get: ts_on
+      then: 00FF00
+    else: 002800
+  label: Tube Screamer
+- id: sw7
+  kind: switch
+  index: 7
+  'on':
+    press:
+    - op: toggle
+      target: muff_on
+    - op: effect
+      ref: big_muff
+      'on':
+        get: muff_on
+  params:
+  - id: sustain
+    label: Sustain
+    midi:
+      type: cc
+      channel: 2
+      cc: 78
+  - id: tone
+    label: Tone
+    midi:
+      type: cc
+      channel: 2
+      cc: 79
+  - id: volume
+    label: Volume
+    midi:
+      type: cc
+      channel: 2
+      cc: 80
+  color:
+    cond:
+    - when:
+        get: muff_on
+      then: '808080'
+    else: '161616'
+  label: Big Muff
+- id: sw8
+  kind: switch
+  index: 8
+  'on':
+    press:
+    - op: toggle
+      target: flanger_on
+    - op: effect
+      ref: flanger
+      'on':
+        get: flanger_on
+  params:
+  - id: rate
+    label: Rate
+    midi:
+      type: cc
+      channel: 2
+      cc: 81
+  - id: depth
+    label: Depth
+    midi:
+      type: cc
+      channel: 2
+      cc: 82
+  - id: feedback
+    label: Feedback
+    midi:
+      type: cc
+      channel: 2
+      cc: 83
+  color:
+    cond:
+    - when:
+        get: flanger_on
+      then: FF8000
+    else: '201000'
+  label: Flanger
+- id: sw9
+  kind: switch
+  index: 9
+  'on':
+    press:
+    - op: toggle
+      target: delay_on
+    - op: effect
+      ref: delay
+      'on':
+        get: delay_on
+  params:
+  - id: time
+    label: Time
+    midi:
+      type: cc
+      channel: 2
+      cc: 84
+  - id: mix
+    label: Mix
+    midi:
+      type: cc
+      channel: 2
+      cc: 85
+  - id: feedback
+    label: Feedback
+    midi:
+      type: cc
+      channel: 2
+      cc: 86
+  color:
+    cond:
+    - when:
+        get: delay_on
+      then: 0000FF
+    else: '000020'
+  label: Delay
+- id: sw10
+  kind: switch
+  index: 10
+  'on':
+    press:
+    - op: toggle
+      target: b10_on
+    - op: if
+      cond:
+        get: b10_on
+      then:
+      - op: apply_scene
+        scene:
+          get: sel
+        touch_amp: true
+      else:
+      - op: clear_scene
+        scene:
+          get: sel
+  color:
+    cond:
+    - when:
+        get: b10_on
+      then:
+        match:
+          get: sel
+        cases:
+          clear: '303030'
+          blue: 0000FF
+          purple: '800080'
+          white: FFFFFF
+        else: '303030'
+    else:
+      match:
+        get: sel
+      cases:
+        clear: 080808
+        blue: '000033'
+        purple: '180018'
+        white: '333333'
+      else: 080808
+  label:
+    concat:
+    - 'Scene: '
+    - match:
+        get: sel
+      cases:
+        clear: 'off'
+        blue: blue
+        purple: purple
+        white: white
+- id: enc
+  kind: encoder
+- id: exp1
+  kind: expression
+  index: 1
+  exp_mode: toggle
+  'on':
+    press:
+    - op: toggle
+      target: wah_on
+    - op: effect
+      ref: wah
+      'on':
+        get: wah_on
+- id: exp2
+  kind: expression
+  index: 2
+  exp_mode: continuous
+  'on':
+    change:
+    - op: send
+      midi:
+        type: cc
+        channel: 2
+        cc: 1
+        value:
+          input: position

@@ -1,0 +1,333 @@
+## JSON (de)serialization for the config files (SPEC §3a) using `json_min`.
+##
+## Files on the drive: `system.json`, `controls.json`, `palette.json`,
+## `board.json` (optional). `snake_case` keys, colors as "RRGGBB" strings,
+## unknown keys are ignored on load (forward-compat). Loaders are total: a
+## missing/garbage field falls back to the default rather than raising, so a
+## hand-edited file can never brick boot.
+
+import std/strutils
+import ./json_min, ./core
+import ./models/[config, controls, palette, midi, board]
+
+# --- small helpers ---------------------------------------------------------
+
+proc chan_to_j(c: ChannelSel): JVal =
+  if c.is_default: jstr("default") else: jint(int(c.channel))
+
+proc chan_from_j(v: JVal, fallback = default_channel()): ChannelSel =
+  if v == nil: return fallback
+  case v.kind
+  of JString: (if v.sval == "default": default_channel() else: fallback)
+  of JInt:
+    if v.ival in 1 .. 16: explicit_channel(v.ival) else: fallback
+  else: fallback
+
+proc midi_to_j(m: MidiMsg): JVal =
+  result = jobj()
+  result["type"] = jstr(case m.kind
+    of MIDI_CC: "cc"
+    of MIDI_PROGRAM_CHANGE: "pc"
+    of MIDI_NOTE_ON: "note_on"
+    of MIDI_NOTE_OFF: "note_off")
+  result["channel"] = jint(int(m.channel))
+  result["data1"] = jint(int(m.data1))
+  result["data2"] = jint(int(m.data2))
+
+proc midi_from_j(v: JVal): MidiMsg =
+  let ch = v.get_int("channel", 1).clamp(1, 16)
+  let d1 = uint8(v.get_int("data1", 0).clamp(0, 127))
+  let d2 = uint8(v.get_int("data2", 0).clamp(0, 127))
+  case v.get_str("type", "cc")
+  of "pc": program_change(ch, d1)
+  of "note_on": note_on(ch, d1, d2)
+  of "note_off": note_off(ch, d1, d2)
+  else: cc(ch, d1, d2)
+
+# --- palette ---------------------------------------------------------------
+
+proc palette_to_json*(p: Palette): string =
+  let root = jobj()
+  let arr = jarr()
+  for c in p.colors:
+    arr.add jstr(c.to_hex)
+  root["colors"] = arr
+  root.to_json_string
+
+proc load_palette*(text: string): Palette =
+  let parsed = parse_json(text)
+  if parsed.is_err: return default_palette()
+  let arr = parsed.value.get("colors")
+  if arr == nil or arr.kind != JArray: return default_palette()
+  for c in arr.items:
+    if c.kind == JString and result.colors.len < PALETTE_MAX_INDEX:
+      result.colors.add parse_hex(c.sval)
+  if result.colors.len == 0: return default_palette()
+
+# --- system ----------------------------------------------------------------
+
+proc system_to_json*(s: SystemConfig): string =
+  let o = jobj()
+  o["name"] = jstr(s.name)
+  o["default_channel"] = jint(int(s.default_channel))
+  o["show_state"] = jbool(s.show_state)
+  o["show_battery"] = jbool(s.show_battery)
+  o["show_event_log"] = jbool(s.show_event_log)
+  o["battery_charging"] = jbool(s.battery_charging)
+  o["encoder_sets_brightness"] = jbool(s.encoder_sets_brightness)
+  o["brightness"] = jint(s.brightness)
+  o["max_brightness"] = jint(s.max_brightness)
+  o["min_brightness"] = jint(s.min_brightness)
+  o["thru_usb"] = jbool(s.thru_usb)
+  o["thru_din"] = jbool(s.thru_din)
+  o.to_json_string
+
+proc load_system*(text: string): SystemConfig =
+  result = default_system()
+  let parsed = parse_json(text)
+  if parsed.is_err: return
+  let o = parsed.value
+  result.name = o.get_str("name", result.name)
+  result.default_channel = o.get_int("default_channel",
+      result.default_channel).clamp(1, 16)
+  result.show_state = o.get_bool("show_state", result.show_state)
+  result.show_battery = o.get_bool("show_battery", result.show_battery)
+  result.show_event_log = o.get_bool("show_event_log", result.show_event_log)
+  result.battery_charging = o.get_bool("battery_charging", result.battery_charging)
+  result.encoder_sets_brightness = o.get_bool("encoder_sets_brightness",
+      result.encoder_sets_brightness)
+  result.brightness = o.get_int("brightness", result.brightness).clamp(0, 100)
+  result.max_brightness = o.get_int("max_brightness", result.max_brightness).clamp(0, 100)
+  result.min_brightness = o.get_int("min_brightness", result.min_brightness).clamp(0, 100)
+  result.thru_usb = o.get_bool("thru_usb", result.thru_usb)
+  result.thru_din = o.get_bool("thru_din", result.thru_din)
+
+# --- controls --------------------------------------------------------------
+
+proc switch_to_j(s: Switch): JVal =
+  result = jobj()
+  result["name"] = jstr(s.name)
+  result["send_mode"] = jstr(($s.send_mode)[5 .. ^1].toLowerAscii)
+  result["channel"] = chan_to_j(s.channel)
+  if s.send_mode == SEND_PAD:
+    let pad = jobj()
+    pad["bank"] = jstr(if s.pad.bank_b: "B" else: "A")
+    pad["index"] = jint(int(s.pad.index))
+    result["pad"] = pad
+  else:
+    result["cc"] = jint(int(s.cc))
+    result["custom"] = jbool(s.custom)
+    if s.custom:
+      let on = jarr()
+      for m in s.on_messages: on.add midi_to_j(m)
+      let off = jarr()
+      for m in s.off_messages: off.add midi_to_j(m)
+      result["on_messages"] = on
+      result["off_messages"] = off
+    result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].toLowerAscii)
+    result["on_color"] = jint(s.on_color)
+    result["off_color"] = jint(s.off_color)
+
+proc parse_send_mode(s: string): SendMode =
+  case s
+  of "toggle": SEND_TOGGLE
+  of "pad": SEND_PAD
+  of "disabled": SEND_DISABLED
+  else: SEND_MOMENTARY
+
+proc parse_feedback(s: string): FeedbackMode =
+  case s
+  of "auto": FB_AUTO
+  of "disabled": FB_DISABLED
+  else: FB_MIDI
+
+proc switch_from_j(v: JVal, idx: int): Switch =
+  result = default_switch($(idx + 1), uint8((idx + 1) and 0x7F))
+  result.name = v.get_str("name", result.name)
+  result.send_mode = parse_send_mode(v.get_str("send_mode", "momentary"))
+  result.channel = chan_from_j(v.get("channel"))
+  if result.send_mode == SEND_PAD:
+    let pad = v.get("pad")
+    let bank_b = (pad != nil) and pad.get_str("bank", "A") == "B"
+    let pi = (if pad != nil: pad.get_int("index", 1) else: 1).clamp(1, 8)
+    result.pad = pad_addr(bank_b, pi)
+  else:
+    result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
+    result.custom = v.get_bool("custom", false)
+    let on = v.get("on_messages")
+    if on != nil and on.kind == JArray:
+      for m in on.items: result.on_messages.add midi_from_j(m)
+    let off = v.get("off_messages")
+    if off != nil and off.kind == JArray:
+      for m in off.items: result.off_messages.add midi_from_j(m)
+    result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "midi"))
+    result.on_color = v.get_int("on_color", result.on_color)
+    result.off_color = v.get_int("off_color", result.off_color)
+
+proc encoder_to_j(e: Encoder): JVal =
+  result = jobj()
+  result["name"] = jstr(e.name)
+  result["mode"] = jstr(if e.mode == ENC_RELATIVE: "relative" else: "absolute")
+  result["channel"] = chan_to_j(e.channel)
+  result["cc"] = jint(int(e.cc))
+  result["min"] = jint(e.min)
+  result["max"] = jint(e.max)
+  result["init"] = jint(e.init)
+  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].toLowerAscii)
+
+proc encoder_from_j(v: JVal): Encoder =
+  result = default_encoder()
+  if v == nil: return
+  result.name = v.get_str("name", result.name)
+  result.mode = (if v.get_str("mode", "absolute") == "relative": ENC_RELATIVE else: ENC_ABSOLUTE)
+  result.channel = chan_from_j(v.get("channel"))
+  result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
+  result.min = v.get_int("min", result.min).clamp(0, 127)
+  result.max = v.get_int("max", result.max).clamp(0, 127)
+  result.init = v.get_int("init", result.init).clamp(0, 127)
+  result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+
+proc push_to_j(p: Push): JVal =
+  result = jobj()
+  result["name"] = jstr(p.name)
+  result["send_mode"] = jstr(case p.send_mode
+    of PUSH_TOGGLE: "toggle"
+    of PUSH_DISABLED: "disabled"
+    else: "momentary")
+  result["channel"] = chan_to_j(p.channel)
+  result["cc"] = jint(int(p.cc))
+  result["feedback_mode"] = jstr(($p.feedback_mode)[3 .. ^1].toLowerAscii)
+
+proc push_from_j(v: JVal): Push =
+  result = default_push()
+  if v == nil: return
+  result.name = v.get_str("name", result.name)
+  result.send_mode = (case v.get_str("send_mode", "momentary")
+    of "toggle": PUSH_TOGGLE
+    of "disabled": PUSH_DISABLED
+    else: PUSH_MOMENTARY)
+  result.channel = chan_from_j(v.get("channel"))
+  result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
+  result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+
+proc exp_to_j(e: Expression): JVal =
+  result = jobj()
+  result["name"] = jstr(e.name)
+  result["mode"] = jstr(case e.mode
+    of EXP_MOMENTARY: "momentary"
+    of EXP_TOGGLE: "toggle"
+    else: "continuous")
+  result["channel"] = chan_to_j(e.channel)
+  result["cc"] = jint(int(e.cc))
+  result["cal_min"] = jint(e.cal_min)
+  result["cal_max"] = jint(e.cal_max)
+  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].toLowerAscii)
+
+proc exp_from_j(v: JVal, idx: int): Expression =
+  result = default_expression("Exp " & $(idx + 1), uint8(25 + idx), EXP_CONTINUOUS)
+  result.name = v.get_str("name", result.name)
+  result.mode = (case v.get_str("mode", "continuous")
+    of "momentary": EXP_MOMENTARY
+    of "toggle": EXP_TOGGLE
+    else: EXP_CONTINUOUS)
+  result.channel = chan_from_j(v.get("channel"))
+  result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
+  result.cal_min = v.get_int("cal_min", result.cal_min)
+  result.cal_max = v.get_int("cal_max", result.cal_max)
+  result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+
+proc controls_to_json*(c: Config): string =
+  let root = jobj()
+  let sw = jarr()
+  for s in c.switches: sw.add switch_to_j(s)
+  root["switches"] = sw
+  root["encoder"] = encoder_to_j(c.encoder)
+  root["push"] = push_to_j(c.push)
+  let ex = jarr()
+  for e in c.expression: ex.add exp_to_j(e)
+  root["expression"] = ex
+  root.to_json_string
+
+proc load_controls*(text: string, into: var Config) =
+  ## Populate switches/encoder/push/expression from `controls.json`. Leaves the
+  ## existing defaults in place for anything missing.
+  let parsed = parse_json(text)
+  if parsed.is_err: return
+  let root = parsed.value
+  let sw = root.get("switches")
+  if sw != nil and sw.kind == JArray:
+    into.switches = @[]
+    for i, s in sw.items: into.switches.add switch_from_j(s, i)
+  into.encoder = encoder_from_j(root.get("encoder"))
+  into.push = push_from_j(root.get("push"))
+  let ex = root.get("expression")
+  if ex != nil and ex.kind == JArray:
+    into.expression = @[]
+    for i, e in ex.items: into.expression.add exp_from_j(e, i)
+
+# --- whole-config blob (for flash persistence, SPEC §3) --------------------
+#
+# A single opaque payload = the three config JSONs, each length-prefixed with a
+# 4-hex-digit byte count. The HAL wraps this in a magic+len+hash header when it
+# writes to flash; here we only (de)frame it, reusing the per-file loaders so a
+# missing/short section safely leaves defaults in place.
+
+proc frame(s: string): string = toHex(uint16(s.len)) & s
+
+proc config_blob*(c: Config): string =
+  ## Serialize the full user config (system + controls + palette) to one blob.
+  frame(system_to_json(c.system)) & frame(controls_to_json(c)) &
+    frame(palette_to_json(c.palette))
+
+proc load_config_blob*(text: string, into: var Config) =
+  ## Apply a `config_blob` onto `into`. On any framing error it returns having
+  ## applied whatever parsed so far (caller passes a defaults/preset config in).
+  var i = 0
+  proc take(): string =
+    if i + 4 > text.len: return ""
+    let n = parseHexInt(text[i ..< i + 4])
+    i += 4
+    if n == 0 or i + n > text.len:
+      i = text.len            # force subsequent takes to no-op
+      return ""
+    result = text[i ..< i + n]
+    i += n
+  let sysj = take()
+  let ctlj = take()
+  let palj = take()
+  if sysj.len > 0: into.system = load_system(sysj)
+  if ctlj.len > 0: load_controls(ctlj, into)
+  if palj.len > 0: into.palette = load_palette(palj)
+
+# --- board.json ------------------------------------------------------------
+
+proc pin_from_j(v: JVal, fallback: Pin): Pin =
+  if v != nil and v.kind == JInt: v.ival else: fallback
+
+proc load_board_override*(text: string, base: Board): Board =
+  ## Overlay a `board.json` onto a base descriptor (SPEC §2b). Only the keys
+  ## present are overridden; the rest keep the shipped values. Minimal but
+  ## enough for the DIY path to redefine switches/leds/display without a rebuild.
+  result = base
+  let parsed = parse_json(text)
+  if parsed.is_err: return
+  let o = parsed.value
+  result.name = o.get_str("name", result.name)
+  let sw = o.get("switches")
+  if sw != nil and sw.kind == JArray:
+    result.switches = @[]
+    for p in sw.items:
+      if p.kind == JInt: result.switches.add p.ival
+  let leds = o.get("leds")
+  if leds != nil:
+    result.leds.pin = pin_from_j(leds.get("pin"), result.leds.pin)
+    result.leds.per_switch = leds.get_int("per_switch", result.leds.per_switch)
+  let disp = o.get("display")
+  if disp != nil:
+    result.display.present = disp.get_bool("present", result.display.present)
+    result.display.driver = disp.get_str("driver", result.display.driver)
+    result.display.width = disp.get_int("width", result.display.width)
+    result.display.height = disp.get_int("height", result.display.height)
+    result.display.backlight = pin_from_j(disp.get("backlight"), result.display.backlight)
+  let bat = o.get("battery_adc")
+  if bat != nil and bat.kind == JInt: result.battery_adc = bat.ival

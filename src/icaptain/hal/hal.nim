@@ -1,0 +1,24 @@
+## Hardware-abstraction layer (SPEC §2b, §2c).
+##
+## The firmware talks only to these procs; the concrete backend is chosen at
+## compile time. `-d:pico` selects the RP2040 backend (picostdlib FFI); the
+## default host build selects the in-memory sim so every layer above compiles
+## and the headless logic runs on a laptop and under `nim test`.
+##
+## Backends expose an identical proc set operating on a `Hal` value:
+##   init, deinit, ticks_ms, read_switches, pixel/show, read_adc,
+##   read_battery_pct, midi_send, midi_poll, serial_write,
+##   backlight_set (TBD-HW no-op), charge_enable (TBD-HW no-op).
+
+import ../models/[board, palette, midi]
+export board, palette, midi
+
+type
+  HalMidiIn* = object
+    msg*: MidiMsg
+    port*: MidiPort
+
+when defined(pico):
+  include ./hal_pico
+else:
+  include ./hal_sim

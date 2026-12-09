@@ -1,0 +1,84 @@
+## Host/sim HAL backend (included by hal.nim on non-pico builds).
+##
+## Keeps hardware state in memory so the firmware runs on a laptop: switches are
+## driven programmatically (tests, a future serial console), pixels and the
+## backlight are recorded, MIDI out is captured, MIDI in is a feed queue. This
+## is also the substrate for the headless DIY path during development.
+
+import std/[times, monotimes]
+
+type
+  Hal* = object
+    board*: Board
+    sw_down*: seq[bool]           ## current switch states (driven by tests)
+    pixels*: seq[Color]           ## per-pixel color, len = switches*per_switch
+    adc*: seq[int]                ## last raw ADC per expression channel (0..127)
+    battery_pct*: int
+    backlight_pct*: int           ## TBD-HW: recorded only
+    charge_on*: bool              ## TBD-HW: recorded only
+    midi_out*: seq[seq[uint8]]    ## captured outgoing MIDI frames
+    midi_in_queue*: seq[HalMidiIn]
+    serial*: string               ## captured serial (probe output)
+    start*: MonoTime
+
+proc init*(_: typedesc[Hal], board: Board): Hal =
+  result.board = board
+  result.sw_down = newSeq[bool](board.switch_count)
+  result.pixels = newSeq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+  result.adc = newSeq[int](board.expression.len)
+  result.battery_pct = 82
+  result.backlight_pct = 100
+  result.start = getMonoTime()
+
+proc deinit*(self: var Hal) = discard
+
+proc usb_task*(self: var Hal) = discard ## no USB stack to pump on the host
+
+proc ticks_ms*(self: Hal): uint32 =
+  uint32((getMonoTime() - self.start).inMilliseconds)
+
+proc read_switches*(self: Hal): seq[bool] = self.sw_down
+
+proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool] =
+  ## Host stub: tests drive the encoder through the engine directly.
+  (0, false)
+
+proc set_pixel*(self: var Hal, index: int, color: Color) =
+  if index >= 0 and index < self.pixels.len: self.pixels[index] = color
+
+proc show_pixels*(self: var Hal) = discard ## no-op on host
+
+proc read_adc*(self: Hal, channel: int): int =
+  if channel >= 0 and channel < self.adc.len: self.adc[channel] else: 0
+
+proc read_battery_pct*(self: Hal): int = self.battery_pct
+
+proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
+  self.midi_out.add bytes
+
+proc midi_poll*(self: var Hal): seq[HalMidiIn] =
+  result = self.midi_in_queue
+  self.midi_in_queue = @[]
+
+proc serial_write*(self: var Hal, text: string) =
+  self.serial.add text
+
+proc backlight_set*(self: var Hal, percent: int) =
+  ## TBD-HW (SPEC §12a #1): the backlight GPIO is unknown, so this only records
+  ## the request. Wire it once the probe finds the pin.
+  self.backlight_pct = percent
+
+proc charge_enable*(self: var Hal, on: bool) =
+  ## TBD-HW (SPEC §12a #2): charge-enable GPIO unknown; recorded only.
+  self.charge_on = on
+
+# --- config persistence ----------------------------------------------------
+# A module-global stands in for NVM so it survives repeated boot() calls within
+# one process (lets the persistence round-trip be unit-tested). Stores the bare
+# payload; the device backend adds a magic/hash header on real flash.
+
+var sim_flash = ""
+
+proc flash_save*(self: Hal, payload: string) = sim_flash = payload
+proc flash_load*(self: Hal): string = sim_flash
+proc flash_clear*(self: Hal) = sim_flash = ""

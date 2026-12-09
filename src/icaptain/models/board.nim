@@ -1,0 +1,70 @@
+## Board abstraction / descriptor (SPEC §2b) — central to v1.
+##
+## The firmware must not hardcode the STD10. A `Board` describes the hardware:
+## switch GPIOs, the NeoPixel chain layout, encoder, expression ADCs, display,
+## battery ADC, DIN, and the LC12S radio. A compile-time `const` ships per known
+## model; an optional `board.json` on the drive overrides it so a DIY builder
+## can describe their wiring without recompiling (SPEC §2b CALL).
+##
+## `display == none` means **headless** (SPEC §2b): no LVGL UI, JSON-config only;
+## everything else still works. That is the DIY "RP2040 + switches" path.
+##
+## Pins marked **TBD-HW** in the SPEC (screen backlight, battery charge-enable,
+## and the exact non-primary GPIOs) are carried as `TBD_PIN` here and left
+## unwired behind the HAL until the joint hardware probe fills them in (§12).
+
+type
+  Pin* = int
+    ## An RP2040 GPIO number, or `TBD_PIN` when not yet known.
+
+  LedOrder* = seq[int]
+
+  LedLayout* = object
+    pin*: Pin
+    per_switch*: int        ## NeoPixels per switch (STD10 = 3)
+    order*: LedOrder        ## switch -> first pixel index (len = switch count)
+
+  EncoderPins* = object
+    present*: bool
+    a*, b*, push*: Pin
+
+  DisplaySpec* = object
+    present*: bool          ## false => HEADLESS
+    driver*: string         ## e.g. "st7789"
+    spi_sck*, spi_mosi*, spi_cs*, spi_dc*, spi_rst*: Pin
+    backlight*: Pin         ## TBD-HW (SPEC §12): declared, left unwired
+    width*, height*: int
+
+  DinSpec* = object
+    present*: bool
+    tx*, rx*: Pin
+    baud*: int
+
+  RadioSpec* = object
+    present*: bool          ## LC12S 2.4 GHz -> the user's current Mate
+    uart_tx*, uart_rx*: Pin
+    cs*, set_pin*: Pin
+    config_baud*: int       ## config-frame baud (9600) then run at midi_baud
+    midi_baud*: int         ## 31250
+
+  Board* = object
+    name*: string
+    switches*: seq[Pin]       ## count defines switch count
+    leds*: LedLayout
+    encoder*: EncoderPins
+    expression*: seq[Pin]     ## ADC-capable GPIOs
+    display*: DisplaySpec
+    battery_adc*: Pin
+    battery_charge_en*: Pin   ## TBD-HW (SPEC §12): declared, left unwired
+    din*: DinSpec
+    radio*: RadioSpec
+
+const
+  TBD_PIN* = -1 ## a hardware pin the probe has yet to confirm (SPEC §12)
+  NO_PIN* = -2  ## feature intentionally absent on this board
+
+proc switch_count*(self: Board): int = self.switches.len
+
+proc is_headless*(self: Board): bool = not self.display.present
+
+proc is_known*(self: Pin): bool = self >= 0

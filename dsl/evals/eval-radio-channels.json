@@ -1,0 +1,45 @@
+{
+  "icapn_dsl": "0.1",
+  "device": { "name": "Line6 Helix (demo)", "default_channel": 1 },
+  "_prompt": "E2: Buttons 1-3 pick amp channel Clean/Crunch/Lead via Program Change 0/1/2, exactly one active and lit. Button 4 is an independent latching boost (CC20) that stacks on any channel and keeps its state across channel switches.",
+  "_radio_note": "PC-recall channels have no 'off' message, so this uses a plain radio group (no members map) for the exactly-one LED invariant + explicit send pc in each button (see evals/README gap 4).",
+
+  "bindings": {
+    "boost": { "state": "boost_on", "bypass": { "type": "cc", "channel": 2, "cc": 20 } }
+  },
+
+  "state": [
+    { "id": "chan", "type": "enum", "values": ["clean", "crunch", "lead"], "default": "clean", "persist": true },
+    { "id": "boost_on", "type": "bool", "default": false, "persist": true }
+  ],
+
+  "groups": [
+    { "id": "chan_select", "kind": "radio", "state": "chan", "min_active": 1, "max_active": 1 }
+  ],
+
+  "controls": [
+    { "id": "sw1", "kind": "switch", "index": 1,
+      "on": { "press": [ { "op": "select", "group": "chan_select", "value": "clean" },
+                         { "op": "send", "midi": { "type": "pc", "channel": 1, "program": 0 } } ] },
+      "color": { "cond": [ { "when": { "eq": [ { "group": "chan_select", "prop": "active" }, "clean" ] }, "then": "FFFFFF" } ], "else": "1A1A1A" },
+      "label": "Clean" },
+
+    { "id": "sw2", "kind": "switch", "index": 2,
+      "on": { "press": [ { "op": "select", "group": "chan_select", "value": "crunch" },
+                         { "op": "send", "midi": { "type": "pc", "channel": 1, "program": 1 } } ] },
+      "color": { "cond": [ { "when": { "eq": [ { "group": "chan_select", "prop": "active" }, "crunch" ] }, "then": "FF7000" } ], "else": "1A0C00" },
+      "label": "Crunch" },
+
+    { "id": "sw3", "kind": "switch", "index": 3,
+      "on": { "press": [ { "op": "select", "group": "chan_select", "value": "lead" },
+                         { "op": "send", "midi": { "type": "pc", "channel": 1, "program": 2 } } ] },
+      "color": { "cond": [ { "when": { "eq": [ { "group": "chan_select", "prop": "active" }, "lead" ] }, "then": "FF0000" } ], "else": "1A0000" },
+      "label": "Lead" },
+
+    { "id": "sw4", "kind": "switch", "index": 4,
+      "on": { "press": [ { "op": "toggle", "target": "boost_on" },
+                         { "op": "effect", "ref": "boost", "on": { "get": "boost_on" } } ] },
+      "color": { "cond": [ { "when": { "get": "boost_on" }, "then": "00FF00" } ], "else": "002800" },
+      "label": "Boost" }
+  ]
+}

@@ -1,0 +1,315 @@
+## UI dispatch: rotate / click / hold and the per-field edits (SPEC §8–§9g).
+##
+## Operates on `var Ui` + `var Config`. All value edits go through `apply_edit`
+## and all activations through `activate`, both switching on the item's `act`
+## tag — no closures, so this compiles small for the MCU and is fully testable.
+
+
+import ../core
+import ../models/[config, controls, palette]
+import ../presets
+import ./model
+
+const KBD_FULL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_. "
+const KBD_HEX = "0123456789ABCDEF"
+
+proc kbd_keys*(self: Ui): seq[string] =
+  let base = if self.kbd.hex: KBD_HEX else: KBD_FULL
+  for c in base: result.add $c
+  result.add "BKSP"
+  result.add "DONE"
+
+proc palette_count(cfg: Config): int =
+  cfg.palette.count + (if cfg.palette.count < PALETTE_MAX_INDEX: 1 else: 0)
+
+# --- helpers to mutate the current edit target -----------------------------
+
+proc cycle_send(s: var SendMode, dir: int) =
+  s = SendMode((int(s) + dir + 4) mod 4)
+proc cycle_fb_led(f: var FeedbackMode, dir: int) =
+  f = FeedbackMode((int(f) + dir + 3) mod 3)
+proc cycle_fb_noled(f: var FeedbackMode, dir: int) =
+  ## no-LED controls allow only midi|disabled (SPEC §4a).
+  f = if f == FB_MIDI: FB_DISABLED else: FB_MIDI
+
+proc bump_channel(c: var ChannelSel, dir: int) =
+  if c.is_default:
+    c = explicit_channel(if dir > 0: 1 else: 16)
+  else:
+    c.channel = clamp(c.channel + (if dir == 0: 1 else: dir), 1, 16)
+
+# --- confirm ---------------------------------------------------------------
+
+proc ask_confirm(self: var Ui, msg, detail: string, on_yes: ItemAct,
+    on_no = AC_NONE) =
+  self.confirm = Confirm(msg: msg, detail: detail, on_yes: on_yes, on_no: on_no)
+  self.confirm_sel = 0
+  self.stack.add NavEntry(screen: SC_CONFIRM, sel: 0)
+
+proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
+  case op
+  of AC_DO_CHARGE_ON:
+    cfg.system.battery_charging = true
+  of AC_DO_FACTORY_RESET:
+    # Reset live config to the shipped defaults; the app's debounced auto-save
+    # then rewrites flash, so the reset survives the next power cycle too.
+    cfg = clovis_comet()
+    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_DO_INSERT_COLOR:
+    let shift = cfg.palette.insert_after(self.color_detail_index)
+    if shift.delta != 0:
+      for s in cfg.switches.mitems:
+        if s.on_color > shift.pivot: s.on_color += shift.delta
+        if s.off_color > shift.pivot: s.off_color += shift.delta
+      self.color_detail_index = shift.pivot + 1
+  of AC_DO_DELETE_ASK:
+    self.ask_confirm("Renumber colors after it?",
+      "Yes: shift down one. No: this slot becomes OFF.",
+      AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE)
+    return
+  of AC_DO_DELETE_RENUMBER:
+    let shift = cfg.palette.delete_renumber(self.color_detail_index)
+    for s in cfg.switches.mitems:
+      for ref_field in [addr s.on_color, addr s.off_color]:
+        if ref_field[] == shift.clear_at: ref_field[] = shift.cleared
+        elif ref_field[] > shift.pivot: ref_field[] += shift.delta
+    self.pop()
+  of AC_DO_DELETE_REPLACE:
+    cfg.palette.delete_replace(self.color_detail_index)
+    self.pop()
+  else: discard
+
+proc confirm_choose(self: var Ui, cfg: var Config) =
+  let c = self.confirm
+  let yes = self.confirm_sel == 0
+  self.pop()
+  self.run_confirm_op(cfg, if yes: c.on_yes else: c.on_no)
+
+# --- keyboard / color pick -------------------------------------------------
+
+proc open_keyboard(self: var Ui, hex: bool, initial: string) =
+  self.kbd = Keyboard(hex: hex, buffer: initial, sel: 0)
+  self.stack.add NavEntry(screen: SC_KEYBOARD, sel: 0)
+
+proc kbd_commit(self: var Ui, cfg: var Config) =
+  ## Write the keyboard buffer back to whatever opened it (name or hex color).
+  let buf = self.kbd.buffer
+  if self.kbd.hex:
+    cfg.palette.colors[self.color_detail_index - 1] = parse_hex(buf)
+  else:
+    case self.edit_kind
+    of EK_SWITCH: (if buf.len > 0: cfg.switches[self.edit_index].name = buf)
+    of EK_ENCODER: (if buf.len > 0: cfg.encoder.name = buf)
+    of EK_PUSH: (if buf.len > 0: cfg.push.name = buf)
+    of EK_EXP: (if buf.len > 0: cfg.expression[self.edit_index].name = buf)
+
+proc kbd_activate(self: var Ui, cfg: var Config) =
+  let keys = self.kbd_keys()
+  let k = keys[self.kbd.sel]
+  if k == "DONE":
+    self.kbd_commit(cfg); self.pop()
+  elif k == "BKSP":
+    if self.kbd.buffer.len > 0: self.kbd.buffer.setLen(self.kbd.buffer.len - 1)
+  else:
+    let maxlen = if self.kbd.hex: 6 else: 16
+    if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
+
+proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
+  self.color_pick_for = forAct
+  self.stack.add NavEntry(screen: SC_COLOR_PICK, sel: max(0, cur - 1))
+
+# --- value edit (rotate while editing) -------------------------------------
+
+proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
+  template clampcc(v: untyped) = v = uint8(clamp(int(v) + dir, 0, 127))
+  case act
+  of AC_MIDI_DEFAULT_CHAN:
+    cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
+  of AC_DISP_BRIGHT:
+    cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
+  of AC_SW_CHANNEL: bump_channel(cfg.switches[self.edit_index].channel, dir)
+  of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
+  of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
+  of AC_EN_MODE:
+    cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
+  of AC_EN_CHANNEL: bump_channel(cfg.encoder.channel, dir)
+  of AC_EN_CC: clampcc(cfg.encoder.cc)
+  of AC_EN_MIN: cfg.encoder.min = clamp(cfg.encoder.min + dir, 0, cfg.encoder.max)
+  of AC_EN_MAX: cfg.encoder.max = clamp(cfg.encoder.max + dir, cfg.encoder.min, 127)
+  of AC_EN_INIT: cfg.encoder.init = clamp(cfg.encoder.init + dir, cfg.encoder.min, cfg.encoder.max)
+  of AC_EN_FEEDBACK: cycle_fb_noled(cfg.encoder.feedback_mode, dir)
+  of AC_PU_MODE:
+    cfg.push.send_mode = PushMode((int(cfg.push.send_mode) + dir + 3) mod 3)
+  of AC_PU_CC: clampcc(cfg.push.cc)
+  of AC_PU_FEEDBACK: cycle_fb_noled(cfg.push.feedback_mode, dir)
+  of AC_EX_MODE:
+    cfg.expression[self.edit_index].mode =
+      ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 3) mod 3)
+  of AC_EX_CHANNEL: bump_channel(cfg.expression[self.edit_index].channel, dir)
+  of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
+  of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
+  else: discard
+
+# --- activate (click) ------------------------------------------------------
+
+proc skip_leading_notes(self: var Ui, cfg: Config) =
+  ## After entering a list, move the selection off any leading disabled note rows
+  ## (e.g. the About header at the top of System) onto the first real item.
+  let its = self.items(cfg)
+  var i = 0
+  while i < its.len and its[i].kind == II_NOTE: inc i
+  if i < its.len: self.sel = i
+
+proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
+  case it.act
+  of AC_NAV_CONTROLS: self.stack.add NavEntry(screen: SC_CONTROLS, sel: 0)
+  of AC_NAV_MIDI: self.stack.add NavEntry(screen: SC_MIDI, sel: 0)
+  of AC_NAV_DISPLAY: self.stack.add NavEntry(screen: SC_DISPLAY, sel: 0)
+  of AC_NAV_PALETTE: self.stack.add NavEntry(screen: SC_PALETTE, sel: 0)
+  of AC_NAV_SYSTEM:
+    self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
+    self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row
+  of AC_MIDI_THRU_USB: cfg.system.thru_usb = not cfg.system.thru_usb
+  of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
+  of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
+  of AC_DISP_LOG: cfg.system.show_event_log = not cfg.system.show_event_log
+  of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
+  of AC_DISP_ENC_BRIGHT:
+    cfg.system.encoder_sets_brightness = not cfg.system.encoder_sets_brightness
+  of AC_SYS_CHARGE:
+    if cfg.system.battery_charging: cfg.system.battery_charging = false
+    else: self.ask_confirm("Charge battery?",
+      "Enable ONLY with NiMH rechargeable cells. Charging non-rechargeable can leak or rupture.",
+      AC_DO_CHARGE_ON)
+  of AC_SYS_LOAD_PRESET: self.stack.add NavEntry(screen: SC_FIRSTRUN, sel: 0)
+  of AC_SYS_FACTORY:
+    self.ask_confirm("Factory reset?",
+      "Restore the Clovis Comet defaults. Your saved settings will be overwritten.",
+      AC_DO_FACTORY_RESET)
+  of AC_SW_NAME, AC_EN_NAME, AC_PU_NAME, AC_EX_NAME:
+    let cur = case self.edit_kind
+      of EK_SWITCH: cfg.switches[self.edit_index].name
+      of EK_ENCODER: cfg.encoder.name
+      of EK_PUSH: cfg.push.name
+      of EK_EXP: cfg.expression[self.edit_index].name
+    self.open_keyboard(false, cur)
+  of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
+      sel: cfg.switches[self.edit_index].pad.linear)
+  of AC_SW_ON_COLOR:
+    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)
+  of AC_SW_OFF_COLOR:
+    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].off_color)
+  of AC_FR_PALETTE:
+    apply_palette_host(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_FR_SIMPLE:
+    apply_simple_local(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_FR_PAD:
+    apply_pad_mpk(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_CD_HEX:
+    self.open_keyboard(true, cfg.palette.resolve(self.color_detail_index).to_hex)
+  of AC_CD_INSERT:
+    self.ask_confirm("Insert a color after #" & $self.color_detail_index & "?",
+      "Colors after it move up one index.", AC_DO_INSERT_COLOR)
+  of AC_CD_DELETE:
+    self.ask_confirm("Delete this color?", "", AC_DO_DELETE_ASK)
+  of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_FEEDBACK,
+     AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
+     AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
+     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
+     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT:
+    self.editing = true  # enter value-edit
+  else: discard ## AC_SYS_PROBE / AC_FR_GEAR scaffolded (M6)
+
+# --- public gesture handlers -----------------------------------------------
+
+proc rotate*(self: var Ui, cfg: var Config, dir: int) =
+  case self.screen
+  of SC_KEYBOARD:
+    let n = self.kbd_keys().len
+    self.kbd.sel = (self.kbd.sel + dir + n) mod n
+  of SC_PALETTE:
+    let n = palette_count(cfg)
+    self.sel = (self.sel + dir + n) mod n
+  of SC_COLOR_PICK:
+    let n = cfg.palette.count
+    self.sel = (self.sel + dir + n) mod n
+  of SC_PAD:
+    self.sel = (self.sel + dir + 16) mod 16
+  of SC_CONFIRM:
+    self.confirm_sel = self.confirm_sel xor 1
+  else:
+    if self.editing:
+      let its = self.items(cfg)
+      if self.sel < its.len: self.apply_edit(cfg, its[self.sel].act, dir)
+    else:
+      let its = self.items(cfg)
+      if its.len == 0: return
+      var i = self.sel
+      for _ in 0 ..< its.len:
+        i = (i + dir + its.len) mod its.len
+        if its[i].kind != II_NOTE: break
+      self.sel = i
+
+proc click*(self: var Ui, cfg: var Config) =
+  case self.screen
+  of SC_KEYBOARD: self.kbd_activate(cfg)
+  of SC_CONFIRM: self.confirm_choose(cfg)
+  of SC_PALETTE:
+    let n = cfg.palette.count
+    if self.sel == n:  # the '+' tile
+      if cfg.palette.append(OFF):
+        self.color_detail_index = cfg.palette.count
+        self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
+    else:
+      self.color_detail_index = self.sel + 1
+      self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
+  of SC_COLOR_PICK:
+    let picked = self.sel + 1
+    case self.color_pick_for
+    of AC_SW_ON_COLOR: cfg.switches[self.edit_index].on_color = picked
+    of AC_SW_OFF_COLOR: cfg.switches[self.edit_index].off_color = picked
+    else: discard
+    self.pop()
+  of SC_PAD:
+    cfg.switches[self.edit_index].pad = PadAddr.from_linear(self.sel)
+    self.pop()
+  else:
+    if self.editing:
+      self.editing = false
+    else:
+      let its = self.items(cfg)
+      if self.sel < its.len and its[self.sel].kind != II_NOTE:
+        self.activate(cfg, its[self.sel])
+
+# --- hold gesture (SPEC §8, §10) -------------------------------------------
+
+proc begin_hold*(self: var Ui, now_ms: uint32) =
+  self.hold_active = true
+  self.hold_start_ms = now_ms
+  self.hold_dur_ms = if self.screen == SC_MAIN: HOLD_MS else: HOLD_BACK_MS
+
+proc cancel_hold*(self: var Ui) = self.hold_active = false
+
+proc hold_progress*(self: Ui, now_ms: uint32): float =
+  ## 0..1 for the countdown ring; the ring shows after HOLD_SHOW_DELAY (§9g).
+  if not self.hold_active: return 0
+  clamp(float(now_ms - self.hold_start_ms) / float(self.hold_dur_ms), 0, 1)
+
+proc hold_ring_visible*(self: Ui, now_ms: uint32): bool =
+  self.hold_active and (now_ms - self.hold_start_ms) >= uint32(HOLD_SHOW_DELAY)
+
+proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
+  ## Call each loop. Returns true when a hold fired (so the caller can suppress
+  ## the click that would otherwise follow the release).
+  if not self.hold_active: return false
+  if (now_ms - self.hold_start_ms) < self.hold_dur_ms: return false
+  self.hold_active = false
+  # Fire: keyboard/confirm cancel; value-edit cancels; main enters setup; else back.
+  case self.screen
+  of SC_KEYBOARD, SC_CONFIRM: self.pop()
+  of SC_MAIN: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
+  else:
+    if self.editing: self.editing = false
+    else: self.pop()
+  true

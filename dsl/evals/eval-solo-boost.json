@@ -1,0 +1,40 @@
+{
+  "icapn_dsl": "0.1",
+  "device": { "name": "Line6 Helix (demo)", "default_channel": 1 },
+  "_prompt": "E1: Button A is a latching clean boost. While you HOLD button B (SELECT), A becomes a MOMENTARY solo lift (on while pressed, off on release) and glows amber to preview. Releasing B restores A's boost behavior.",
+  "_cc_note": "Placeholder CCs: boost = ch2 CC2 (0/127 latch); solo lift = ch2 CC30 momentary.",
+
+  "bindings": {
+    "boost": { "state": "boost_on", "bypass": { "type": "cc", "channel": 2, "cc": 2 } }
+  },
+
+  "state": [
+    { "id": "boost_on", "type": "bool", "default": false }
+  ],
+
+  "controls": [
+    { "id": "swB", "kind": "switch", "index": 1,
+      "color": { "cond": [ { "when": { "ctl": "swB", "prop": "down" }, "then": "0040FF" } ], "else": "000820" },
+      "label": "SELECT" },
+
+    { "id": "swA", "kind": "switch", "index": 2,
+      "on": {
+        "press": [
+          { "op": "if", "cond": { "ctl": "swB", "prop": "down" },
+            "then": [ { "op": "send", "midi": { "type": "cc", "channel": 2, "cc": 30, "value": "on" } } ],
+            "else": [ { "op": "toggle", "target": "boost_on" },
+                      { "op": "effect", "ref": "boost", "on": { "get": "boost_on" } } ] }
+        ],
+        "release": [
+          { "op": "if", "cond": { "ctl": "swB", "prop": "down" },
+            "then": [ { "op": "send", "midi": { "type": "cc", "channel": 2, "cc": 30, "value": "off" } } ] }
+        ]
+      },
+      "color": { "cond": [
+          { "when": { "ctl": "swB", "prop": "down" }, "then": "FFA000" },
+          { "when": { "get": "boost_on" }, "then": "00FF00" }
+        ],
+        "else": "002800" },
+      "label": { "cond": [ { "when": { "ctl": "swB", "prop": "down" }, "then": "Solo Lift" } ], "else": "Boost" } }
+  ]
+}

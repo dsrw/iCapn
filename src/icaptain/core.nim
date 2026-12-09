@@ -1,0 +1,79 @@
+## Shared constants, the event log, and common imports for iCap'n.
+##
+## Timing constants mirror SPEC §10. The event log backs the main-screen
+## scrolling MIDI/event display (§9a) and the hardware-probe serial output.
+
+import std/strformat
+export strformat
+
+import ./results
+export results
+
+const
+  # --- Timing & behaviour (SPEC §10) ---------------------------------------
+  HOLD_MS* = 1000          ## hold to enter setup (main screen) — 1s, matches back
+  HOLD_BACK_MS* = 1000     ## hold to go back / up (in setup)
+  HOLD_SHOW_DELAY* = 200   ## delay before the countdown ring appears
+  EXP_ON_PCT* = 90         ## expression de-chunk: on at >= 90%
+  EXP_OFF_PCT* = 10        ## expression de-chunk: off at <= 10%
+  SWITCH_SEND_BUDGET_MS* = 10 ## target: switch edge -> MIDI out in < 10 ms
+
+  # --- Palette limits (SPEC §7) --------------------------------------------
+  PALETTE_MIN_INDEX* = 1   ## CC values 1..126 index the palette directly
+  PALETTE_MAX_INDEX* = 126 ## hard cap: 126 entries
+  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> off_color
+  CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> on_color
+  OFF_COMPONENT_FLOOR* = 0x04 ## off colors need a component >= this to be visible
+
+  # --- Resync ping (SPEC §10) ----------------------------------------------
+  RESYNC_CC* = 119         ## "ready" ping so Loopy resync fires
+  RESYNC_CHANNEL* = 16
+  RESYNC_VALUE* = 127
+
+  EVENT_LOG_CAP* = 64      ## ring-buffer size of the on-screen event log
+
+type
+  EventKind* = enum
+    ## Categorises a log line so the UI can tint it (SPEC §9a colours the event
+    ## column) and the probe action can filter.
+    EV_READY
+    EV_MIDI_OUT
+    EV_MIDI_IN
+    EV_SYSTEM
+    EV_PROBE
+    EV_INFO
+
+  LogEntry* = object
+    kind*: EventKind
+    ticks_ms*: uint32 ## monotonic timestamp from the HAL (0 on host unless set)
+    event*: string    ## short event token, e.g. "CC5=127"
+    label*: string    ## human label, e.g. the control name
+
+  EventLog* = object
+    ## Fixed-capacity ring buffer. Newest entries render at the bottom (§9a).
+    entries*: array[EVENT_LOG_CAP, LogEntry]
+    head*: int  ## index of the oldest entry
+    len*: int   ## number of valid entries (<= EVENT_LOG_CAP)
+
+proc push*(self: var EventLog, kind: EventKind, event: string, label = "",
+    ticks_ms: uint32 = 0) =
+  ## Append a line, dropping the oldest when full.
+  let slot = (self.head + self.len) mod EVENT_LOG_CAP
+  self.entries[slot] = LogEntry(kind: kind, ticks_ms: ticks_ms, event: event,
+      label: label)
+  if self.len < EVENT_LOG_CAP:
+    inc self.len
+  else:
+    self.head = (self.head + 1) mod EVENT_LOG_CAP
+
+iterator items*(self: EventLog): LogEntry =
+  ## Oldest first.
+  for i in 0 ..< self.len:
+    yield self.entries[(self.head + i) mod EVENT_LOG_CAP]
+
+proc newest*(self: EventLog, count: int): seq[LogEntry] =
+  ## The last `count` entries, oldest-first within that window (for the main
+  ## screen, which shows a tail of the log).
+  let start = max(0, self.len - count)
+  for i in start ..< self.len:
+    result.add self.entries[(self.head + i) mod EVENT_LOG_CAP]

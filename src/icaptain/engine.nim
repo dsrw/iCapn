@@ -1,0 +1,248 @@
+## The runtime MIDI engine (SPEC §4, §5, §7) — the heart of M2 and M4.
+##
+## Holds the live `Config` plus runtime state that is NOT persisted (switch
+## on/off, current LED color index, encoder value, expression de-chunk latches).
+## Pure logic: it produces outgoing `MidiMsg`s into `pending` and updates LED
+## indices; the HAL/USB layer flushes `pending` and pushes the pixels. This
+## keeps the whole engine host-testable with no hardware.
+
+
+import ./core
+import ./models/[config, controls, palette, midi, board]
+
+type
+  SwitchRuntime* = object
+    is_on*: bool
+    led*: int        ## palette index currently displayed (0 = off)
+
+  ExpRuntime* = object
+    latched_on*: bool  ## de-chunk hysteresis latch
+    toggle_on*: bool
+    last_sent*: int
+
+  OutMsg* = object
+    msg*: MidiMsg
+    ports*: set[MidiPort]
+
+  Engine* = object
+    config*: Config
+    board*: Board
+    sw*: seq[SwitchRuntime]
+    exp*: seq[ExpRuntime]
+    enc_value*: int
+    push_on*: bool
+    pending*: seq[OutMsg]   ## drained by the HAL each loop
+    log*: EventLog
+    ticks_ms*: uint32       ## set by the caller from the HAL clock
+    battery_pct*: int       ## last battery reading, set by the app from the HAL
+
+const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
+const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
+
+proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
+  result.config = config
+  result.board = board
+  result.battery_pct = 100
+  result.sw = newSeq[SwitchRuntime](config.switches.len)
+  result.exp = newSeq[ExpRuntime](config.expression.len)
+  result.enc_value = config.encoder.init
+  # Seed LEDs from each switch's off-state (SPEC §9a init).
+  for i in 0 ..< config.switches.len:
+    result.sw[i].led = config.switches[i].off_color
+
+# --- helpers ---------------------------------------------------------------
+
+proc channel_of(self: Engine, c: ChannelSel): MidiChannel =
+  c.resolve(self.config.system.default_channel)
+
+proc emit(self: var Engine, m: MidiMsg, ports = ALL_OUT) =
+  self.pending.add OutMsg(msg: m, ports: ports)
+  self.log.push(EV_MIDI_OUT, m.short_token, "", self.ticks_ms)
+
+proc set_led(self: var Engine, i: int, palette_index: int) =
+  self.sw[i].led = palette_index
+
+# --- outgoing: switches (SPEC §4a) -----------------------------------------
+
+proc send_switch(self: var Engine, i: int, on: bool) =
+  let s = self.config.switches[i]
+  let ch = self.channel_of(s.channel)
+  if s.custom:
+    for m in (if on: s.on_messages else: s.off_messages):
+      self.emit(m)
+  else:
+    self.emit(cc(ch, s.cc, if on: 127'u8 else: 0'u8))
+
+proc apply_feedback_local(self: var Engine, i: int) =
+  ## LED from feedback mode after a local state change (SPEC §4a).
+  let s = self.config.switches[i]
+  case s.feedback_mode
+  of FB_AUTO:
+    self.set_led(i, if self.sw[i].is_on: s.on_color else: s.off_color)
+  of FB_DISABLED:
+    self.set_led(i, 0)
+  of FB_MIDI:
+    discard ## LED waits for the host echo (on_midi_in)
+
+proc switch_edge*(self: var Engine, i: int, pressed: bool) =
+  ## A physical switch edge on the main screen. Returns nothing; inspect
+  ## `pending`/`sw` for results.
+  if i < 0 or i >= self.config.switches.len: return
+  let s = self.config.switches[i]
+  case s.send_mode
+  of SEND_DISABLED:
+    self.log.push(EV_INFO, "--", s.name & " (disabled)", self.ticks_ms)
+  of SEND_PAD:
+    # Basic pad trigger; the full MPK color handshake lives in pad.nim (M5).
+    if pressed:
+      self.sw[i].is_on = not self.sw[i].is_on
+      let ch = self.channel_of(s.channel)
+      let note = uint8(36 + s.pad.linear) # placeholder GM pad note range
+      if self.sw[i].is_on: self.emit(note_on(ch, note, 127))
+      else: self.emit(note_off(ch, note))
+      self.log.push(EV_MIDI_OUT, "pad " & s.pad.label, s.name, self.ticks_ms)
+  of SEND_TOGGLE:
+    if pressed:
+      self.sw[i].is_on = not self.sw[i].is_on
+      self.send_switch(i, self.sw[i].is_on)
+      self.apply_feedback_local(i)
+  of SEND_MOMENTARY:
+    self.sw[i].is_on = pressed
+    self.send_switch(i, pressed)
+    self.apply_feedback_local(i)
+
+# --- outgoing: encoder (SPEC §4b) ------------------------------------------
+
+proc rel_byte(delta: int): uint8 =
+  ## Two's-complement relative encoding placeholder (SPEC §4b CALL): +1 = 0x01,
+  ## -1 = 0x7F. Replaced once the MPK Mini 4 convention is captured (Q8).
+  if delta >= 0: uint8(delta and 0x7F)
+  else: uint8((128 + delta) and 0x7F)
+
+proc encoder_rotate*(self: var Engine, delta: int) =
+  let e = self.config.encoder
+  let ch = self.channel_of(e.channel)
+  case e.mode
+  of ENC_ABSOLUTE:
+    self.enc_value = clamp(self.enc_value + delta, e.min, e.max)
+    self.emit(cc(ch, e.cc, uint8(self.enc_value)))
+  of ENC_RELATIVE:
+    self.emit(cc(ch, e.cc, rel_byte(delta)))
+
+proc encoder_push*(self: var Engine, pressed: bool) =
+  ## Encoder push fires on release (click-up) for momentary so a hold-to-setup
+  ## never emits MIDI (SPEC §4c, §9c). Caller distinguishes a click from a hold;
+  ## this handles the click case.
+  let p = self.config.push
+  let ch = self.channel_of(p.channel)
+  case p.send_mode
+  of PUSH_DISABLED: discard
+  of PUSH_TOGGLE:
+    if pressed:
+      self.push_on = not self.push_on
+      self.emit(cc(ch, p.cc, if self.push_on: 127'u8 else: 0'u8))
+  of PUSH_MOMENTARY:
+    # Click-up: ON then OFF (SPEC §9c).
+    self.emit(cc(ch, p.cc, 127'u8))
+    self.emit(cc(ch, p.cc, 0'u8))
+
+# --- outgoing: expression + de-chunk (SPEC §4d) ----------------------------
+
+proc calibrated(e: Expression, raw: int): int =
+  ## Map a raw 0..127 reading through calibration to 0..127.
+  if e.cal_max <= e.cal_min: return clamp(raw, 0, 127)
+  let span = e.cal_max - e.cal_min
+  clamp(((raw - e.cal_min) * 127) div span, 0, 127)
+
+proc expression_input*(self: var Engine, jack, raw: int) =
+  ## `raw` is a 0..127 position (ADC already scaled). Continuous sends on change;
+  ## momentary/toggle de-chunk with hysteresis into a single clean 0/127 edge.
+  if jack < 0 or jack >= self.config.expression.len: return
+  let e = self.config.expression[jack]
+  let ch = self.channel_of(e.channel)
+  let on_t = (127 * EXP_ON_PCT) div 100
+  let off_t = (127 * EXP_OFF_PCT) div 100
+  case e.mode
+  of EXP_CONTINUOUS:
+    let v = calibrated(e, raw)
+    # Deadband: only emit past a minimum change (plus always honor the 0/127 ends)
+    # so ADC jitter doesn't flood the bus / log.
+    if abs(v - self.exp[jack].last_sent) >= EXP_DEADBAND or
+       (v in [0, 127] and v != self.exp[jack].last_sent):
+      self.exp[jack].last_sent = v
+      self.emit(cc(ch, e.cc, uint8(v)))
+  of EXP_MOMENTARY:
+    if not self.exp[jack].latched_on and raw >= on_t:
+      self.exp[jack].latched_on = true
+      self.exp[jack].last_sent = 127
+      self.emit(cc(ch, e.cc, 127'u8))
+    elif self.exp[jack].latched_on and raw <= off_t:
+      self.exp[jack].latched_on = false
+      self.exp[jack].last_sent = 0
+      self.emit(cc(ch, e.cc, 0'u8))
+  of EXP_TOGGLE:
+    if not self.exp[jack].latched_on and raw >= on_t:
+      self.exp[jack].latched_on = true
+      self.exp[jack].toggle_on = not self.exp[jack].toggle_on
+      self.exp[jack].last_sent = (if self.exp[jack].toggle_on: 127 else: 0)
+      self.emit(cc(ch, e.cc, if self.exp[jack].toggle_on: 127'u8 else: 0'u8))
+    elif self.exp[jack].latched_on and raw <= off_t:
+      self.exp[jack].latched_on = false
+
+# --- incoming MIDI feedback (SPEC §4a value->color rule) -------------------
+
+proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
+  ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
+  self.log.push(EV_MIDI_IN, m.short_token, "", self.ticks_ms)
+  if self.config.system.thru_usb and port == PORT_USB:
+    self.emit(m, {PORT_USB})
+  if m.kind != MIDI_CC: return
+  let v = int(m.data2)
+  # Switches with midi feedback on this cc+channel.
+  for i in 0 ..< self.config.switches.len:
+    let s = self.config.switches[i]
+    if s.feedback_mode != FB_MIDI or s.send_mode == SEND_PAD: continue
+    if int(s.cc) != int(m.data1): continue
+    if self.channel_of(s.channel) != m.channel: continue
+    let col = self.config.palette.value_to_color(v, s.on_color, s.off_color)
+    # 0/127 set LED + state; 1..126 set only the LED color (SPEC §4a).
+    if v == CC_OFF_SENTINEL:
+      self.sw[i].is_on = false
+      self.set_led(i, s.off_color)
+    elif v == CC_ON_SENTINEL:
+      self.sw[i].is_on = true
+      self.set_led(i, s.on_color)
+    else:
+      self.set_led(i, v)
+    discard col
+  # Absolute encoder tracking the host.
+  let e = self.config.encoder
+  if e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and
+      int(e.cc) == int(m.data1) and self.channel_of(e.channel) == m.channel:
+    if v in [CC_OFF_SENTINEL, CC_ON_SENTINEL] or v in 1 .. 126:
+      self.enc_value = clamp(v, e.min, e.max)
+  # Toggle push / toggle expression state sync (0/127 only).
+  let p = self.config.push
+  if p.send_mode == PUSH_TOGGLE and p.feedback_mode == FB_MIDI and
+      int(p.cc) == int(m.data1) and self.channel_of(p.channel) == m.channel:
+    if v == CC_ON_SENTINEL: self.push_on = true
+    elif v == CC_OFF_SENTINEL: self.push_on = false
+  for j in 0 ..< self.config.expression.len:
+    let ex = self.config.expression[j]
+    if ex.mode == EXP_TOGGLE and ex.feedback_mode == FB_MIDI and
+        int(ex.cc) == int(m.data1) and self.channel_of(ex.channel) == m.channel:
+      if v == CC_ON_SENTINEL: self.exp[j].toggle_on = true
+      elif v == CC_OFF_SENTINEL: self.exp[j].toggle_on = false
+
+# --- misc ------------------------------------------------------------------
+
+proc led_color*(self: Engine, i: int): Color =
+  ## The actual RGB for switch `i`'s current LED, with the off-floor and global
+  ## brightness applied (SPEC §7).
+  let raw = self.config.palette.resolve(self.sw[i].led)
+  raw.with_floor.scale_brightness(self.config.system.brightness)
+
+proc send_ready_ping*(self: var Engine) =
+  ## Resync "ready" ping (SPEC §10): CC119 ch16 val 127 so Loopy resync fires.
+  self.emit(cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE))
+  self.log.push(EV_READY, "ready", "iCap'n v1", self.ticks_ms)

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCap'n UI Prototype</title>
+<meta name="claude:search" content="Interactive prototype of the iCap'n foot-controller firmware UI on a simulated 240x240 LVGL screen. Drive a virtual rotary encoder (rotate, click, hold) and ten footswitches through the main event-log screen and setup menus: controls, MIDI, display, palette (swatch grid with an on-screen keyboard, hex color editor, insert and delete), power, system, a per-switch editor, and an Akai MPK pad picker. Resembles a MIDI Captain pedal running custom Nim firmware.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --ink:#1b2130; --muted:#5b6478;
+    --line:#e2e6ee; --accent:#2f6bff; --accent-ink:#ffffff;
+    --chip:#eef1f7; --good:#1f9d57; --warn:#e4a008; --crit:#d6453d;
+    --font-ui:'Montserrat',system-ui,sans-serif;
+    --scr-bg:#11141c; --scr-panel:#1c2230; --scr-head:#262e40;
+    --scr-ink:#e7eaf1; --scr-muted:#8b93a7; --scr-accent:#2f81ff;
+    --scr-line:#2b3346; --scr-sel:#2f81ff; --scr-sel-ink:#ffffff; --scr-dim:#636d82;
+    --scale:1.9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e1017; --panel:#161a24; --ink:#e7eaf1; --muted:#9aa3b7;
+      --line:#262c3a; --accent:#5b8bff; --accent-ink:#0e1017; --chip:#1d2330;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0e1017; --panel:#161a24; --ink:#e7eaf1; --muted:#9aa3b7;
+    --line:#262c3a; --accent:#5b8bff; --accent-ink:#0e1017; --chip:#1d2330;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font-ui); background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.45}
+  .wrap{max-width:1040px; margin:0 auto; padding:24px 16px 64px}
+  header.top{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; margin-bottom:6px}
+  header.top h1{font-size:20px; font-weight:700; margin:0; letter-spacing:-.01em}
+  header.top .tag{font-size:12px; color:var(--muted)}
+  header.top .spacer{flex:1}
+  .themebtn{font:inherit; font-size:12px; color:var(--muted); background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer}
+  p.lede{color:var(--muted); font-size:13.5px; margin:4px 0 20px; max-width:70ch}
+  .stage{display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap}
+  .device{flex:0 0 auto}
+  .inspector{flex:1 1 300px; min-width:280px}
+
+  /* device screen */
+  .screen-mount{position:relative; width:calc(240px * var(--scale)); height:calc(240px * var(--scale));
+    border-radius:14px; background:#05070c; box-shadow:0 10px 40px rgba(0,0,0,.28), inset 0 0 0 10px #0b0e15, inset 0 0 0 11px #222a3a; overflow:hidden}
+  .screen{width:240px; height:240px; transform:scale(var(--scale)); transform-origin:top left;
+    background:var(--scr-bg); color:var(--scr-ink); position:relative; overflow:hidden; font-size:13px}
+  .s-head{display:flex; align-items:center; gap:6px; height:26px; padding:0 8px; background:var(--scr-head); border-bottom:1px solid var(--scr-line)}
+  .s-title{font-size:12px; font-weight:600; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .s-head .grow{flex:1}
+  .batt{display:flex; align-items:center; gap:3px; font-size:10px; color:var(--scr-muted)}
+  .batt .cell{width:22px; height:11px; border:1px solid var(--scr-muted); border-radius:2px; position:relative; padding:1px}
+  .batt .cell::after{content:""; position:absolute; right:-3px; top:3px; width:2px; height:5px; background:var(--scr-muted); border-radius:0 1px 1px 0}
+  .batt .fill{height:100%; border-radius:1px}
+  .batt .bolt{color:var(--warn); font-size:11px}
+  .s-body{position:absolute; top:26px; left:0; right:0; bottom:0; padding:6px 8px; overflow:hidden}
+
+  /* event log — fills from the top */
+  .mainflex{display:flex; flex-direction:column; height:100%; gap:3px}
+  .mhint{flex:0 0 auto; text-align:center; font-size:10px; color:var(--scr-dim); padding:1px 0}
+  .log{display:flex; flex-direction:column; justify-content:flex-start; flex:1 1 auto; min-height:0; gap:1px; overflow:hidden}
+  .statebar{display:grid; grid-template-columns:repeat(5,1fr); gap:3px; flex:0 0 auto}
+  .stcell{background:var(--scr-panel); border-radius:4px; padding:4px 2px 3px; text-align:center; overflow:hidden}
+  .stnm{font-size:9px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; color:inherit}
+  .encexp{display:flex; align-items:center; gap:10px; font-size:9px; color:var(--scr-muted); background:var(--scr-panel); border-radius:4px; padding:3px 6px; flex:0 0 auto}
+  .encexp .batt-wrap{margin-left:auto; display:flex; align-items:center}
+  .encexp b{color:var(--scr-ink); font-weight:600}
+  .encexp .exi{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .log .row{font-size:11px; line-height:1.25; display:flex; gap:6px; white-space:nowrap}
+  .log .row .t{color:var(--scr-dim); font-variant-numeric:tabular-nums}
+  .log .row .ev{color:var(--scr-accent)}
+  .log .row .lbl{color:var(--scr-muted); overflow:hidden; text-overflow:ellipsis}
+  .hint{position:absolute; left:0; right:0; bottom:0; height:18px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--scr-dim); background:linear-gradient(transparent,var(--scr-bg) 55%)}
+
+  /* menus */
+  .menu{display:flex; flex-direction:column; gap:3px}
+  .mi{display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:6px; font-size:12px; color:var(--scr-ink); min-height:22px}
+  .mi .chev{color:var(--scr-dim)}
+  .mi .val{margin-left:auto; color:var(--scr-muted); font-variant-numeric:tabular-nums}
+  .mi .val + .chev{margin-left:0}
+  .mi .chev:only-of-type{margin-left:auto}
+  .mi .note{color:var(--scr-dim); font-size:11px}
+  .mi.sel{background:var(--scr-sel); color:var(--scr-sel-ink)}
+  .mi.sel .chev,.mi.sel .val{color:rgba(255,255,255,.85)}
+  .mi.sel.editing{background:transparent; box-shadow:inset 0 0 0 2px var(--scr-accent)}
+  .mi.sel.editing .val{color:var(--scr-accent)}
+  .mi .rgrp{margin-left:auto; display:inline-flex; align-items:center; gap:5px}
+  .mi .vtext{color:var(--scr-muted); font-variant-numeric:tabular-nums}
+  .mi.sel .vtext{color:rgba(255,255,255,.85)}
+  .mi.sel.editing .vtext{color:var(--scr-accent); font-weight:600}
+  .mi .sw{margin-left:auto; width:16px; height:16px; border-radius:4px; border:1px solid rgba(255,255,255,.22)}
+  .mi .tog{margin-left:auto; width:26px; height:14px; border-radius:999px; background:var(--scr-line); position:relative}
+  .mi .tog.on{background:var(--good)}
+  .mi .tog i{position:absolute; top:1px; left:1px; width:12px; height:12px; border-radius:50%; background:#fff; transition:left .12s}
+  .mi .tog.on i{left:13px}
+  .scrollind{text-align:center; color:var(--scr-dim); font-size:9px; height:10px; line-height:10px}
+
+  /* direct-manip */
+  .dm{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; gap:10px; padding:0 10px}
+  .dm .big{font-size:13px; color:var(--scr-ink); line-height:1.4}
+  .dm .sub{font-size:10px; color:var(--scr-dim)}
+  .dm .pulse{width:46px;height:46px;border-radius:50%;border:2px solid var(--scr-accent);display:flex;align-items:center;justify-content:center;color:var(--scr-accent);font-size:20px;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,129,255,.35)}50%{box-shadow:0 0 0 7px rgba(47,129,255,0)}}
+
+  /* pad picker */
+  .padwrap{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:center}
+  .padbank{font-size:11px;color:var(--scr-muted)}
+  .padgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:150px}
+  .pad{aspect-ratio:1;border-radius:4px;background:#2a3245;border:1px solid var(--scr-line);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--scr-dim)}
+  .pad.sel{box-shadow:inset 0 0 0 2px var(--scr-accent)}
+  .pad.used{background:var(--scr-accent);color:#fff}
+  .pad.assign{background:#1fe04a;color:#07220f;font-weight:600}
+
+  /* palette / swatch grids */
+  .palgrid{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; padding:2px}
+  .swatchtile{position:relative; aspect-ratio:1; border-radius:6px; border:1px solid rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center}
+  .swatchtile.sel{box-shadow:0 0 0 2px var(--scr-bg),0 0 0 4px var(--scr-accent)}
+  .swatchtile.plus{background:var(--scr-panel); color:var(--scr-muted); font-size:20px; border-style:dashed}
+  .swidx{position:absolute; left:3px; top:2px; font-size:8px; color:rgba(255,255,255,.75); text-shadow:0 1px 2px rgba(0,0,0,.8); font-variant-numeric:tabular-nums}
+
+  /* color detail */
+  .coldet{display:flex; flex-direction:column; gap:8px; height:100%}
+  .colbig{height:52px; border-radius:8px; border:1px solid rgba(255,255,255,.2)}
+
+  /* keyboard */
+  .kbwrap{display:flex; flex-direction:column; gap:7px; height:100%}
+  .kbbuf{background:var(--scr-panel); border:1px solid var(--scr-line); border-radius:6px; padding:6px 8px; font-size:14px; min-height:28px; display:flex; align-items:center; gap:0; letter-spacing:.04em}
+  .kbbuf .cursor{width:1px; height:15px; background:var(--scr-accent); animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .kbsw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.2);margin-left:auto}
+  .kb{display:grid; gap:3px}
+  .kbkey{background:var(--scr-panel); border:1px solid var(--scr-line); border-radius:4px; text-align:center; font-size:11px; padding:4px 0; color:var(--scr-ink)}
+  .kbkey.sel{background:var(--scr-accent); color:#fff; border-color:transparent}
+  .kbkey.wide{grid-column:span 2}
+
+  /* confirm */
+  .confirm{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:12px; text-align:center; padding:0 12px}
+  .cmsg{font-size:13px; color:var(--scr-ink)}
+  .cdet{font-size:10px; color:var(--scr-muted); line-height:1.4}
+  .cbtns{display:flex; gap:10px; margin-top:4px}
+  .cbtn{min-width:56px; padding:6px 0; border-radius:6px; background:var(--scr-panel); border:1px solid var(--scr-line); font-size:12px}
+  .cbtn.sel{background:var(--scr-accent); color:#fff; border-color:transparent}
+
+  .titlewrap{text-align:center;padding:10px 8px}
+
+  /* hold ring overlay (lives in the mount so render() doesn't wipe it) */
+  .holdring{position:absolute; inset:0; margin:auto; width:108px; height:108px; border-radius:50%; z-index:5;
+    display:none; align-items:center; justify-content:center;
+    background:conic-gradient(var(--scr-accent) calc(var(--p,0) * 1turn), rgba(255,255,255,.14) 0);
+    box-shadow:0 0 0 9999px rgba(0,0,0,.34)}
+  .holdring.show{display:flex}
+  .holdring::before{content:""; position:absolute; inset:7px; border-radius:50%; background:rgba(10,13,20,.95)}
+  .hr-ic{position:relative; z-index:1; font-size:40px; color:var(--scr-ink)}
+
+  /* hardware controls */
+  .hw{margin-top:20px;display:flex;flex-direction:column;gap:14px;width:calc(240px * var(--scale))}
+  .encoder-ctl{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .encoder-ctl .lab{font-size:11px;color:var(--muted);width:58px}
+  .ebtns{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:7px 11px;cursor:pointer;user-select:none;transition:transform .04s,background .1s}
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+  .btn.hold{position:relative;overflow:hidden}
+  .btn.hold .fillbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent)}
+  .switches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .swbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;user-select:none;transition:transform .04s}
+  .swbtn:active{transform:translateY(1px)}
+  .swbtn .led{width:20px;height:20px;border-radius:50%;background:#000;box-shadow:0 0 0 1px var(--line) inset;transition:background .1s,box-shadow .1s}
+  .swbtn.on .led{box-shadow:0 0 10px 1px currentColor}
+  .swbtn .nm{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.1;height:1.1em;overflow:hidden}
+  .swbtn .cc{font-size:8.5px;color:var(--muted);opacity:.7}
+  .exprow{display:flex;gap:12px}
+  .expctl{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .expctl .lab{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  .expctl input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent)}
+  .expctl .mode{font-size:10px;color:var(--muted);opacity:.8}
+  .miscrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .miscrow .battctl{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .miscrow .battctl .lab{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+
+  .inspector h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .legend{display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+  .legend .g{display:flex;gap:9px;align-items:baseline}
+  .legend .k{flex:0 0 76px;font-weight:600;color:var(--ink)}
+  .legend .d{color:var(--muted)}
+  .stateline{font-size:12.5px;color:var(--muted);margin:2px 0}
+  .stateline b{color:var(--ink);font-weight:600}
+  .pathbar{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .pathbar .seg{color:var(--ink);font-weight:600}
+  .hintcard{font-size:12px;color:var(--muted);line-height:1.5}
+  .hintcard code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:11.5px}
+  .foot{font-size:11.5px;color:var(--muted);margin-top:18px;line-height:1.6}
+  kbd{background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:inherit;font-size:11px}
+  @media (max-width:560px){:root{--scale:1.2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>iCap'n UI Prototype</h1>
+    <span class="tag">v0.2 · 240×240 LVGL · interactive</span>
+    <span class="spacer"></span>
+    <button class="themebtn" id="themeBtn">Theme</button>
+  </header>
+  <p class="lede">Drive the encoder (rotate / click / hold) and the ten switches to move through every screen. The
+  screen is rendered at true 240×240 pixels and scaled up, so judge legibility as real. Nothing here is final — it's
+  the thing we iterate.</p>
+
+  <div class="stage">
+    <div class="device">
+      <div class="screen-mount">
+        <div class="screen" id="screen"></div>
+        <div class="holdring" id="holdring"><div class="hr-ic" id="hrIcon">⚙</div></div>
+      </div>
+
+      <div class="hw">
+        <div class="encoder-ctl">
+          <div class="lab">Encoder</div>
+          <div class="ebtns">
+            <button class="btn" data-enc="ccw">⟲ Rotate</button>
+            <button class="btn" data-enc="cw">Rotate ⟳</button>
+            <button class="btn" data-enc="click">Click</button>
+            <button class="btn hold" data-enc="hold">Hold <span class="fillbar"></span></button>
+          </div>
+        </div>
+        <div class="switches" id="switches"></div>
+        <div class="exprow">
+          <div class="expctl">
+            <div class="lab"><span id="exp0name">Exp 1</span><span id="exp0val">0</span></div>
+            <input type="range" min="0" max="127" value="0" data-exp="0">
+            <div class="mode" id="exp0mode">continuous · CC25</div>
+          </div>
+          <div class="expctl">
+            <div class="lab"><span id="exp1name">Coconut</span><span id="exp1val">0</span></div>
+            <input type="range" min="0" max="127" value="0" data-exp="1">
+            <div class="mode" id="exp1mode">momentary · CC26 · de-chunk</div>
+          </div>
+        </div>
+        <div class="miscrow">
+          <div class="battctl">
+            <div class="lab"><span>Battery</span><span id="battPct">82%</span></div>
+            <input type="range" min="0" max="100" value="82" id="battRange">
+          </div>
+          <button class="btn" id="firstRunBtn">First-run reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector">
+      <h2>Where you are</h2>
+      <div class="card">
+        <div class="pathbar" id="pathbar"></div>
+        <div class="stateline" id="stateMode"></div>
+        <div class="stateline" id="stateHint"></div>
+      </div>
+      <h2>Controls</h2>
+      <div class="card legend">
+        <div class="g"><div class="k">Rotate</div><div class="d">move the highlight, or change a value / pick a key when editing</div></div>
+        <div class="g"><div class="k">Click</div><div class="d">enter, toggle, type a key, or start/finish editing a value</div></div>
+        <div class="g"><div class="k">Hold</div><div class="d">1s to go back / up; 2s on the main screen to enter Setup. A ring shows the countdown (after ~200ms).</div></div>
+        <div class="g"><div class="k">Switches</div><div class="d">on the main screen they send MIDI &amp; show LED feedback; in <b>Controls</b> setup, pressing one opens its editor</div></div>
+      </div>
+      <h2>What to try</h2>
+      <div class="card hintcard" id="tryCard"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Keyboard: <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>Enter</kbd> click · <kbd>Esc</kbd>/<kbd>Backspace</kbd> hold-back · <kbd>1</kbd>–<kbd>0</kbd> press switches.
+    LED feedback is simulated: <b>midi</b> switches wait for a faked host echo; <b>auto</b>/local light instantly; <b>pad</b> switches show a host-sent color.
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================ model ============================ */
+let palette = [
+  {c:'#000000'},{c:'#360000'},{c:'#361C00'},{c:'#303000'},{c:'#00330C'},{c:'#002E29'},
+  {c:'#001838'},{c:'#20002F'},{c:'#FF2B2B'},{c:'#FF7A00'},{c:'#FFD400'},{c:'#1FE04A'},
+  {c:'#00E0C0'},{c:'#2F81FF'},{c:'#9B3CFF'},{c:'#F2F4FF'},
+];
+const SEND_MODES=['momentary','toggle','pad','disabled'];
+const FB_LED=['auto','midi','disabled'];  // feedback for LED controls (switches)
+const FB_NOLED=['midi','disabled'];        // no-LED: absolute encoder / toggle push / toggle expression (state/value sync only)
+const COLOR_SRC=['on_off','value_to_palette'];
+
+function sw(name,cc,on,off,opts={}){
+  return Object.assign({kind:'switch',name,cc,channel:'default',send_mode:'momentary',feedback_mode:'midi',
+    color_source:'on_off',on_color:on,off_color:off,state:false,led:off,pad:null},opts);
+}
+const config={
+  system:{name:'Clovis',default_channel:1,show_state:false,
+    show_battery:true,show_event_log:true,battery_charging:false,encoder_sets_brightness:false,
+    brightness:70,thru_usb:false,thru_din:false},
+  switches:[sw('VERB',1,12,5),sw('TREM',2,10,3),sw('ECHO',3,11,4),sw('BST',4,8,1),sw('SEL',5,9,0),
+    sw('MUFF',20,11,4),sw('BMUF',21,9,2),sw('GTR',22,14,7),sw('BASS',23,13,6),sw('NUT',24,15,0)],
+  encoder:{kind:'encoder',name:'Encoder',mode:'absolute',channel:'default',cc:43,min:0,max:127,init:64,value:64,feedback_mode:'disabled'},
+  encoderPush:{kind:'push',name:'Enc Push',send_mode:'momentary',channel:'default',cc:40,feedback_mode:'disabled',state:false},
+  expression:[
+    {kind:'exp',name:'Exp 1',mode:'continuous',channel:'default',cc:25,value:0,feedback_mode:'disabled',_lastSent:0,_on:false},
+    {kind:'exp',name:'Coconut',mode:'momentary',channel:'default',cc:26,value:0,feedback_mode:'disabled',_lastSent:0,_on:false,_tog:false},
+  ],
+};
+
+/* ============================ ui state ============================ */
+const HOLD_MS=2000, HOLD_BACK_MS=1000, HOLD_SHOW_DELAY=200;
+const S={MAIN:'MAIN',SETUP:'SETUP',CONTROLS:'CONTROLS',EDIT:'EDIT',PAD:'PAD',MIDI:'MIDI',DISPLAY:'DISPLAY',
+  PALETTE:'PALETTE',SYSTEM:'SYSTEM',FIRSTRUN:'FIRSTRUN',KEYBOARD:'KEYBOARD',
+  COLOR_DETAIL:'COLOR_DETAIL',COLOR_PICK:'COLOR_PICK',CONFIRM:'CONFIRM'};
+let nav=[{screen:S.MAIN,sel:0}];
+let editing=false, editTarget=null;
+let battery=82, log=[];
+let kbd=null, colorDetailIndex=0, colorPickTarget=null, confirmObj=null, confirmSel=0;
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour12:false});
+const topNav=()=>nav[nav.length-1];
+function pushLog(ev,lbl){ log.push({t:now(),ev,lbl:lbl||''}); if(log.length>60)log.shift(); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function cycle(obj,key,arr,dir){ let i=arr.indexOf(obj[key]); i=(i+dir+arr.length)%arr.length; obj[key]=arr[i]; }
+function normHex(v){ v=(v||'').replace(/[^0-9a-fA-F]/g,'').slice(0,6).toUpperCase(); while(v.length<6)v+='0'; return v; }
+
+/* ============================ midi sim ============================ */
+function chOf(c){ return c.channel==='default'?config.system.default_channel:c.channel; }
+function hostEcho(s){
+  setTimeout(()=>{ if(s.feedback_mode==='midi') s.led=s.state?s.on_color:s.off_color; renderSwitches(); }, 130+Math.random()*90);
+}
+function pressSwitch(i){
+  const s=config.switches[i];
+  if(topNav().screen===S.CONTROLS){ openEditor(s); return; }
+  if(s.send_mode==='disabled'){ pushLog('—',s.name+' (disabled)'); render(); return; }
+  if(s.send_mode==='pad'){ s.state=!s.state; const p=s.pad||{bank:'A',index:i+1};
+    pushLog(`note ${p.bank}${p.index} ${s.state?'on':'off'}`,s.name+' (pad)');
+    setTimeout(()=>{ s.led=s.state?11:0; renderSwitches(); }, 130+Math.random()*90);  // host pad-color feedback
+    render(); return; }
+  if(s.send_mode==='toggle'){ s.state=!s.state; pushLog(`ch${chOf(s)} CC${s.cc}=${s.state?127:0}`,s.name); }
+  else { s.state=true; pushLog(`ch${chOf(s)} CC${s.cc}=127`,s.name);
+    setTimeout(()=>{ s.state=false; if(s.feedback_mode==='auto'){s.led=s.off_color;renderSwitches();}
+      pushLog(`ch${chOf(s)} CC${s.cc}=0`,s.name); if(topNav().screen===S.MAIN) render(); },320); }
+  if(s.feedback_mode==='auto') s.led=s.state?s.on_color:s.off_color;
+  else if(s.feedback_mode==='midi') hostEcho(s);
+  else s.led=0;
+  render();
+}
+
+/* ============================ encoder ============================ */
+function encRotate(dir){
+  const t=topNav();
+  if(t.screen===S.MAIN){ if(config.encoder.mode!=='disabled'){ const e=config.encoder; e.value=clamp(e.value+dir,e.min,e.max);
+    pushLog(`ch${chOf(e)} CC${e.cc}=${e.value}`,e.name); render(); } return; }
+  if(t.screen===S.CONTROLS){ openEditor(config.encoder); return; }   // rotating a control in setup opens its editor
+  if(t.screen===S.KEYBOARD){ const n=kbdKeys().length; kbd.sel=(kbd.sel+dir+n)%n; render(); return; }
+  if(t.screen===S.PALETTE){ const n=paletteCount(); t.sel=(t.sel+dir+n)%n; render(); return; }
+  if(t.screen===S.COLOR_PICK){ const n=palette.length; t.sel=(t.sel+dir+n)%n; render(); return; }
+  if(t.screen===S.PAD){ t.sel=(t.sel+dir+16)%16; render(); return; }
+  if(t.screen===S.CONFIRM){ confirmSel^=1; render(); return; }
+  if(editing){ changeValue(dir); render(); return; }
+  const items=currentItems(); if(!items.length) return;
+  t.sel=stepSel(items,t.sel,dir); render();
+}
+function stepSel(items,sel,dir){ const n=items.length; let i=sel;   // skip non-selectable note rows, wrap
+  for(let k=0;k<n;k++){ i=(i+dir+n)%n; if(!items[i].note) return i; }
+  return sel;
+}
+function encClick(){
+  const t=topNav();
+  if(t.screen===S.MAIN){ const p=config.encoderPush;
+    if(p.send_mode==='toggle'){ p.state=!p.state; pushLog(`ch${chOf(p)} CC${p.cc}=${p.state?127:0}`,p.name); }
+    else if(p.send_mode==='momentary'){ pushLog(`ch${chOf(p)} CC${p.cc}=127`,p.name+' (click↑)'); setTimeout(()=>{ pushLog(`ch${chOf(p)} CC${p.cc}=0`,p.name); if(topNav().screen===S.MAIN) render(); },120); }
+    render(); return; }
+  if(t.screen===S.CONTROLS){ openEditor(config.encoderPush); return; }   // click on a control in setup opens its editor (encoder opens on click, not hold)
+  if(t.screen===S.KEYBOARD){ kbActivate(); return; }
+  if(t.screen===S.PALETTE){ paletteClick(); return; }
+  if(t.screen===S.COLOR_PICK){ colorPickTarget.set(t.sel); nav.pop(); render(); return; }
+  if(t.screen===S.PAD){ assignPad(); return; }
+  if(t.screen===S.CONFIRM){ confirmChoose(); return; }
+  if(editing){ editing=false; render(); return; }
+  activateItem();
+}
+
+/* hold */
+let holdTimer=null, holdShowTimer=null, holdRingRAF=null, holdStartT=0, holdDur=HOLD_MS;
+function encHoldStart(btn){
+  holdStartT=performance.now();
+  holdDur = topNav().screen===S.MAIN ? HOLD_MS : HOLD_BACK_MS;   // enter-setup = 2s, back/up = 1s
+  const bar=btn&&btn.querySelector('.fillbar');
+  const barStep=()=>{ const p=Math.min(1,(performance.now()-holdStartT)/holdDur); if(bar)bar.style.width=(p*100)+'%'; if(p<1&&holdTimer)requestAnimationFrame(barStep); };
+  requestAnimationFrame(barStep);
+  holdTimer=setTimeout(()=>{ if(bar)bar.style.width='0'; encHoldFire(); },holdDur);
+  holdShowTimer=setTimeout(showHoldRing,HOLD_SHOW_DELAY);
+}
+function showHoldRing(){
+  const ov=document.getElementById('holdring'); if(!ov)return;
+  document.getElementById('hrIcon').textContent = topNav().screen===S.MAIN?'⚙':'↩';
+  ov.classList.add('show');
+  const t0=performance.now(), dur=holdDur-HOLD_SHOW_DELAY;
+  const step=()=>{ const p=Math.min(1,(performance.now()-t0)/dur); ov.style.setProperty('--p',p.toFixed(3)); if(p<1&&holdTimer) holdRingRAF=requestAnimationFrame(step); };
+  holdRingRAF=requestAnimationFrame(step);
+}
+function hideHoldRing(){ const ov=document.getElementById('holdring'); if(ov){ov.classList.remove('show');ov.style.setProperty('--p',0);} if(holdRingRAF)cancelAnimationFrame(holdRingRAF); }
+function encHoldCancel(btn){ clearTimeout(holdTimer); clearTimeout(holdShowTimer); holdTimer=null; hideHoldRing(); const bar=btn&&btn.querySelector('.fillbar'); if(bar)bar.style.width='0'; }
+function encHoldFire(){
+  clearTimeout(holdShowTimer); hideHoldRing(); holdTimer=null;
+  const t=topNav();
+  if(t.screen===S.KEYBOARD){ nav.pop(); kbd=null; render(); return; }
+  if(t.screen===S.CONFIRM){ nav.pop(); confirmObj=null; render(); return; }
+  if(editing){ editing=false; render(); return; }
+  if(t.screen===S.MAIN){ nav.push({screen:S.SETUP,sel:0}); render(); return; }
+  if(nav.length>1) nav.pop();
+  render();
+}
+
+/* ============================ items ============================ */
+const SETUP_ITEMS=[{label:'Controls',go:S.CONTROLS},{label:'MIDI',go:S.MIDI},{label:'Display',go:S.DISPLAY},
+  {label:'Palette',go:S.PALETTE},{label:'System',go:S.SYSTEM}];
+function currentItems(){
+  const t=topNav();
+  switch(t.screen){
+    case S.SETUP: return SETUP_ITEMS;
+    case S.MIDI: return midiItems();
+    case S.DISPLAY: return displayItems();
+    case S.SYSTEM: return systemItems();
+    case S.EDIT: return editItems();
+    case S.COLOR_DETAIL: return colorDetailItems();
+    case S.FIRSTRUN: return FIRSTRUN_ITEMS;
+    default: return [];
+  }
+}
+function activateItem(){
+  const t=topNav(); const it=currentItems()[t.sel]; if(!it||it.note) return;
+  if(it.go){ nav.push({screen:it.go,sel:0}); render(); return; }
+  if(it.toggle){ it.toggle(); render(); return; }
+  if(it.sub==='pad'){ nav.push({screen:S.PAD,sel:padIndexOf(editTarget)}); render(); return; }
+  if(it.kbd){ openKeyboard(it.kbd); return; }
+  if(it.colorpick){ openColorPick(it.colorpick,it.colorval||0); return; }
+  if(it.action){ it.action(); return; }
+  if(it.edit){ editing=true; render(); return; }
+}
+function changeValue(dir){ const it=currentItems()[topNav().sel]; if(it&&it.edit) it.edit(dir); }
+
+function openEditor(c){ editTarget=c; nav.push({screen:S.EDIT,sel:0}); editing=false; render(); }
+function editItems(){ const c=editTarget; if(!c)return[];
+  if(c.kind==='switch')return switchEditItems(c); if(c.kind==='encoder')return encoderEditItems(c);
+  if(c.kind==='exp')return expEditItems(c); if(c.kind==='push')return pushEditItems(c); return []; }
+function nameItem(c){ return {label:'Name',value:c.name,kbd:{charset:'full',get:()=>c.name,set:v=>{c.name=v||c.name;}}}; }
+function chanItem(c){ return {label:'Channel',value:c.channel==='default'?`default (${config.system.default_channel})`:c.channel,
+  edit:d=>{ if(c.channel==='default')c.channel=d>0?1:16; else c.channel=clamp(c.channel+(d||1),1,16); }}; }
+function ccItem(c){ return {label:'CC',value:c.cc,edit:d=>c.cc=clamp(c.cc+(d||1),0,127)}; }
+function switchEditItems(c){
+  const items=[nameItem(c),{label:'Mode',value:c.send_mode,edit:d=>{cycle(c,'send_mode',SEND_MODES,d||1); if(c.send_mode==='pad'&&!c.pad) c.pad=defaultPadFor(config.switches.indexOf(c));}}];
+  if(c.send_mode==='pad'){ items.push({label:'Pad',value:c.pad?`${c.pad.bank}${c.pad.index}`:'(pick)',sub:'pad'}); return items; }
+  if(c.send_mode!=='disabled'){ items.push(chanItem(c)); items.push(ccItem(c)); }
+  items.push({label:'Feedback',value:c.feedback_mode,edit:d=>cycle(c,'feedback_mode',FB_LED,d||1)});
+  if(c.feedback_mode!=='disabled'&&c.feedback_mode!=='pad'){
+    items.push({label:'On color',colorval:c.on_color,colorpick:{set:i=>c.on_color=i}});
+    items.push({label:'Off color',colorval:c.off_color,colorpick:{set:i=>c.off_color=i}});
+  }
+  return items;
+}
+function encoderEditItems(c){ const items=[nameItem(c),{label:'Mode',value:c.mode,edit:d=>cycle(c,'mode',['absolute','relative'],d||1)},chanItem(c),ccItem(c)];
+  if(c.mode==='absolute') items.push({label:'Min',value:c.min,edit:d=>c.min=clamp(c.min+(d||1),0,c.max)},
+    {label:'Max',value:c.max,edit:d=>c.max=clamp(c.max+(d||1),c.min,127)},
+    {label:'Init',value:c.init,edit:d=>c.init=clamp(c.init+(d||1),c.min,c.max)},
+    {label:'Feedback',value:c.feedback_mode,edit:d=>cycle(c,'feedback_mode',FB_NOLED,d||1)});
+  return items; }
+function pushEditItems(c){ const items=[nameItem(c),{label:'Mode',value:c.send_mode,edit:d=>cycle(c,'send_mode',['momentary','toggle','disabled'],d||1)}];
+  if(c.send_mode!=='disabled') items.push(ccItem(c));
+  if(c.send_mode==='toggle') items.push({label:'Feedback',value:c.feedback_mode,edit:d=>cycle(c,'feedback_mode',FB_NOLED,d||1)});
+  items.push({label:'holding always enters setup',note:true}); return items; }
+function expEditItems(c){ const items=[nameItem(c),{label:'Mode',value:c.mode,edit:d=>cycle(c,'mode',['continuous','momentary','toggle'],d||1)},chanItem(c),ccItem(c)];
+  if(c.mode==='toggle') items.push({label:'Feedback',value:c.feedback_mode,edit:d=>cycle(c,'feedback_mode',FB_NOLED,d||1)});
+  return items; }
+
+function midiItems(){ const s=config.system; return [
+  {label:'Default channel',value:s.default_channel,edit:d=>s.default_channel=clamp(s.default_channel+(d||1),1,16)},
+  {label:'Thru: USB→USB',toggleVal:s.thru_usb,toggle:()=>s.thru_usb=!s.thru_usb},
+  {label:'Thru: DIN↔USB',toggleVal:s.thru_din,toggle:()=>s.thru_din=!s.thru_din}]; }
+function displayItems(){ const s=config.system; const T=(k,l)=>({label:l,toggleVal:s[k],toggle:()=>s[k]=!s[k]});
+  return [T('show_battery','Battery meter'),T('show_event_log','Event log'),T('show_state','Show state'),
+    {label:'Encoder sets bright',toggleVal:s.encoder_sets_brightness,toggle:()=>s.encoder_sets_brightness=!s.encoder_sets_brightness},
+    {label:s.encoder_sets_brightness?'Max brightness':'Brightness',value:s.brightness,edit:d=>s.brightness=clamp(s.brightness+(d||1)*5,0,100)}]; }
+const FIRSTRUN_ITEMS=[
+  {label:'Palette (host-driven)',action:()=>{pushLog('seed','Palette profile');nav=[{screen:S.MAIN,sel:0}];render();}},
+  {label:'Simple / local',action:()=>{config.switches.forEach(s=>{s.send_mode='toggle';s.feedback_mode='auto';});pushLog('seed','Simple/local');nav=[{screen:S.MAIN,sel:0}];render();}},
+  {label:'Pad (MPK)',action:()=>{config.switches.forEach(s=>{s.send_mode='pad';s.pad=null;s.state=false;s.led=0;});
+    [0,1,2,3,5,6,7,8,4,9].forEach(i=>{config.switches[i].pad=defaultPadFor(i);});
+    pushLog('seed','Pad / MPK');nav=[{screen:S.MAIN,sel:0}];render();}},
+  {label:'Gear preset ▸',action:()=>{pushLog('—','(preset submenu TBD)');}},
+];
+function systemItems(){ const s=config.system; return [
+  {label:'Charge battery',toggleVal:s.battery_charging,toggle:()=>{
+    if(s.battery_charging){ s.battery_charging=false; pushLog('sys','charge battery OFF'); render(); return; }
+    askConfirm('Charge battery?','Enable ONLY with NiMH rechargeable cells installed. Charging alkaline / non-rechargeable batteries can leak or rupture.',
+      ()=>{ s.battery_charging=true; pushLog('sys','charge battery ON'); render(); }, null);
+  }},
+  {label:'Load preset ▸',action:()=>{nav.push({screen:S.FIRSTRUN,sel:0});render();}},
+  {label:'Factory reset',action:()=>{pushLog('—','(reset TBD)');}},
+  {label:'Hardware probe',action:()=>{pushLog('probe','board.json → USB serial');}},
+  {label:"About iCap'n",value:'v1 · Nim',note:true}]; }
+
+/* pad */
+function padIndexOf(c){ if(c&&c.pad)return (c.pad.bank==='B'?8:0)+(c.pad.index-1); return 0; }
+function defaultPadFor(i){
+  if(i>=0&&i<=3) return {bank:'A',index:i+1};   // sw 1-4 -> pad 1-4 (matching)
+  if(i>=5&&i<=8) return {bank:'A',index:i};      // sw 6-9 -> pad 5-8
+  const used=new Set(config.switches.filter((x,j)=>j!==i&&x.send_mode==='pad'&&x.pad&&x.pad.bank==='A').map(x=>x.pad.index));
+  for(let p=1;p<=8;p++) if(!used.has(p)) return {bank:'A',index:p};  // sw 5 / sw 10 -> first free pad
+  return {bank:'A',index:i===4?4:8};             // none free -> physically closest (4 / 8)
+}
+function assignPad(){ const idx=topNav().sel; editTarget.pad={bank:idx<8?'A':'B',index:(idx%8)+1};
+  pushLog('pad',`${editTarget.name} → ${editTarget.pad.bank}${editTarget.pad.index}`); nav.pop(); render(); }
+
+/* keyboard */
+function kbdKeys(){ if(kbd.charset==='hex') return [...'0123456789ABCDEF','BKSP','DONE'];
+  return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','0','1','2','3','4','5','6','7','8','9','-','_','.',' ','BKSP','DONE']; }
+function openKeyboard(cfg){ kbd={set:cfg.set,charset:cfg.charset||'full',buffer:(cfg.get?cfg.get():'')||'',sel:0}; nav.push({screen:S.KEYBOARD,sel:0}); render(); }
+function kbActivate(){ const keys=kbdKeys(), k=keys[kbd.sel];
+  if(k==='DONE'){ kbd.set(kbd.buffer); nav.pop(); kbd=null; render(); return; }
+  if(k==='BKSP'){ kbd.buffer=kbd.buffer.slice(0,-1); render(); return; }
+  const max=kbd.charset==='hex'?6:16; if(kbd.buffer.length<max) kbd.buffer+=k; render(); }
+
+/* palette / colors */
+function openColorPick(cfg,cur){ colorPickTarget=cfg; nav.push({screen:S.COLOR_PICK,sel:cur}); render(); }
+function paletteClick(){ const sel=topNav().sel;
+  if(sel===palette.length){ if(palette.length>=126){render();return;} palette.push({c:'#000000'}); colorDetailIndex=palette.length-1; nav.push({screen:S.COLOR_DETAIL,sel:0}); render(); return; }
+  colorDetailIndex=sel; nav.push({screen:S.COLOR_DETAIL,sel:0}); render(); }
+function colorDetailItems(){ const i=colorDetailIndex, col=palette[i]; return [
+  {label:'Hex',value:'#'+normHex(col.c),kbd:{charset:'hex',get:()=>col.c.replace('#',''),set:v=>col.c='#'+normHex(v)}},
+  {label:'Insert color after',action:insertColorAfter},
+  {label:'Delete color',action:deleteColorStart}]; }
+function bumpRefs(threshold,delta){ config.switches.forEach(s=>['on_color','off_color'].forEach(k=>{ if(s[k]>threshold)s[k]+=delta; })); }
+function insertColorAfter(){ const i=colorDetailIndex;
+  if(palette.length>=126){ pushLog('—','palette full (126)'); return; }
+  askConfirm('Insert a new color after #'+(i+1)+'?','Colors after it move up one index.',()=>{
+    palette.splice(i+1,0,{c:palette[i].c}); bumpRefs(i,+1); colorDetailIndex=i+1; render(); },null); }
+function deleteColorStart(){ askConfirm('Delete this color?','',()=>{
+    askConfirm('Renumber the colors after it?','Yes: colors after it shift down one index. No: this slot becomes OFF (black).',
+      doDeleteRenumber, doDeleteReplace); }, null); }
+function doDeleteRenumber(){ const i=colorDetailIndex; palette.splice(i,1);
+  config.switches.forEach(s=>['on_color','off_color'].forEach(k=>{ if(s[k]===i)s[k]=0; else if(s[k]>i)s[k]-=1; }));
+  nav.pop(); render(); }
+function doDeleteReplace(){ palette[colorDetailIndex]={c:'#000000'}; nav.pop(); render(); }
+
+/* confirm */
+function askConfirm(msg,detail,onYes,onNo){ confirmObj={msg,detail,onYes,onNo}; confirmSel=0; nav.push({screen:S.CONFIRM,sel:0}); render(); }
+function confirmChoose(){ const c=confirmObj; const yes=confirmSel===0; nav.pop(); confirmObj=null;
+  if(yes){ if(c.onYes)c.onYes(); else render(); } else { if(c.onNo)c.onNo(); else render(); } }
+
+/* ============================ rendering ============================ */
+const elScreen=document.getElementById('screen');
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function battHTML(){ if(!config.system.show_battery) return '';
+  const col=battery<20?'var(--crit)':battery<50?'var(--warn)':'var(--good)';
+  return `<div class="batt"><div class="cell"><div class="fill" style="width:${battery}%;background:${col}"></div></div>${config.system.battery_charging?'<span class="bolt">⚡</span>':''}</div>`; }
+function headBar(title){ return `<div class="s-head"><div class="s-title">${esc(title)}</div><div class="grow"></div>${battHTML()}</div>`; }
+
+function itemHTML(it,on){
+  if(it.note) return `<div class="mi"><span class="note">${esc(it.label)}</span>${('value'in it)?`<span class="val">${esc(it.value)}</span>`:''}</div>`;
+  let right='';
+  if('toggleVal'in it) right=`<div class="tog ${it.toggleVal?'on':''}"><i></i></div>`;
+  else if('colorval'in it) right=`<span class="sw" style="background:${palette[it.colorval]?palette[it.colorval].c:'#000'}"></span><span class="chev">›</span>`;
+  else if('value'in it){ const openable=it.go||it.sub||it.kbd;
+    const vtxt=(on&&editing&&it.edit)?('‹ '+esc(it.value)+' ›'):esc(it.value);
+    right=`<span class="rgrp"><span class="vtext">${vtxt}</span>${openable?'<span class="chev">›</span>':''}</span>`; }
+  else if(it.go||it.sub||it.action||it.colorpick) right=`<span class="chev">›</span>`;
+  const cls='mi'+(on?' sel':'')+(on&&editing&&it.edit?' editing':'');
+  return `<div class="${cls}">${esc(it.label)}${right}</div>`;
+}
+const LIST_V=6; // rows per list window — kept so the bottom row clears the "hold to go back" hint
+function renderList(items,sel){
+  const n=items.length; let start=0; if(n>LIST_V) start=clamp(sel-Math.floor(LIST_V/2),0,n-LIST_V);
+  const end=Math.min(n,start+LIST_V); let h='<div class="menu">';
+  h+= start>0?'<div class="scrollind">▲</div>':'';
+  for(let i=start;i<end;i++) h+=itemHTML(items[i],i===sel);
+  h+= end<n?'<div class="scrollind">▼</div>':'';
+  return h+'</div>';
+}
+function gridHTML(count,sel,fn){
+  const cols=5, rows=Math.ceil(count/cols), visRows=4;
+  let startRow=0; if(rows>visRows) startRow=clamp(Math.floor(sel/cols)-1,0,rows-visRows);
+  const from=startRow*cols, to=Math.min(count,(startRow+visRows)*cols);
+  let h = startRow>0?'<div class="scrollind">▲</div>':'';
+  h+='<div class="palgrid">';
+  for(let i=from;i<to;i++){ const it=fn(i), on=i===sel;
+    if(it.plus) h+=`<div class="swatchtile plus${on?' sel':''}">+</div>`;
+    else h+=`<div class="swatchtile${on?' sel':''}" style="background:${it.color}">${it.idx!==undefined?`<span class="swidx">${it.idx}</span>`:''}</div>`; }
+  h+='</div>';
+  h+= (startRow+visRows<rows)?'<div class="scrollind">▼</div>':'';
+  return h;
+}
+function paletteCount(){ return palette.length + (palette.length<126?1:0); } // +1 for the ＋ tile; palette = CC values 1–126, so ＋ gone at 126
+function backHint(){ return `<div class="hint">Hold to go back</div>`; }
+function stateBar(from,to){ let c='';
+  for(let i=from;i<to;i++){ const sw=config.switches[i];
+    const onCol=palette[sw.on_color]?palette[sw.on_color].c:'#888', offCol=palette[sw.off_color]?palette[sw.off_color].c:'#000';
+    // off: name in the bright on-color on a dark cell; on: fill with on-color, text = off-color (trying off-color before black)
+    const style=sw.state?`background:${onCol};color:${offCol}`:`color:${onCol}`;
+    c+=`<div class="stcell" style="${style}"><span class="stnm">${esc(sw.name)}</span></div>`; }
+  return `<div class="statebar">${c}</div>`; }
+function encExpRow(){ const e=config.encoder; const p=[];
+  if(e.mode!=='disabled') p.push(`<span class="exi"><b>${esc(e.name)}</b> ${e.value}</span>`);
+  config.expression.forEach(x=>p.push(`<span class="exi"><b>${esc(x.name)}</b> ${x.value}</span>`));
+  const b=battHTML();
+  return `<div class="encexp">${p.join('')}${b?`<span class="batt-wrap">${b}</span>`:''}</div>`; }
+
+function render(){
+  const t=topNav(); let body='',title=''; const s=config.system;
+  switch(t.screen){
+    case S.MAIN:{ title=s.name;
+      const bars=s.show_state, cap=bars?8:14;
+      const rows=log.slice(-cap).map(r=>`<div class="row"><span class="t">${r.t.slice(3)}</span><span class="ev">${esc(r.ev)}</span><span class="lbl">${esc(r.lbl)}</span></div>`).join('');
+      const mid=s.show_event_log
+        ? `<div class="log">${rows||'<div class="row"><span class="lbl" style="color:var(--scr-dim)">press a switch…</span></div>'}</div>`
+        : `<div class="log"><div style="margin:auto;color:var(--scr-dim);font-size:11px">event log off</div></div>`;
+      const hint=`<div class="mhint">Hold for setup</div>`;
+      const inner=bars ? stateBar(0,5)+encExpRow()+mid+hint+stateBar(5,10) : mid+hint;
+      body=`<div class="mainflex">${inner}</div>`; break; }
+    case S.SETUP: title='Setup'; body=renderList(SETUP_ITEMS,t.sel)+backHint(); break;
+    case S.CONTROLS: title='Controls';
+      body=`<div class="dm"><div class="pulse">⍜</div><div class="big">Press a switch, move a pedal,<br>or turn/press the encoder<br>to set it up.</div><div class="sub">Hold to go back</div></div>`; break;
+    case S.EDIT: title=editTarget?editTarget.name:'Edit'; body=renderList(editItems(),t.sel)+backHint(); break;
+    case S.PAD:{ title=(editTarget?editTarget.name:'')+' · pad';
+      const used=new Set(config.switches.filter(x=>x!==editTarget&&x.send_mode==='pad'&&x.pad).map(x=>(x.pad.bank==='B'?8:0)+(x.pad.index-1)));
+      const base=t.sel>=8?8:0; let grid='';
+      for(let i=0;i<8;i++){ const gi=base+i, bank=base?'B':'A';
+        const cls='pad'+(gi===t.sel?' sel':'')+(used.has(gi)?' used':'');
+        grid+=`<div class="${cls}">${bank}${i+1}</div>`; }
+      body=`<div class="padwrap"><div class="padbank">Bank ${base?'B':'A'}</div><div class="padgrid">${grid}</div></div>`; break; }
+    case S.MIDI: title='MIDI'; body=renderList(midiItems(),t.sel)+backHint(); break;
+    case S.DISPLAY: title='Display'; body=renderList(displayItems(),t.sel)+backHint(); break;
+    case S.SYSTEM: title='System'; body=renderList(systemItems(),t.sel)+backHint(); break;
+    case S.FIRSTRUN: title='Pick a starting point'; body=renderList(FIRSTRUN_ITEMS,t.sel)+backHint(); break;
+    case S.PALETTE: title='Palette'; body=gridHTML(paletteCount(),t.sel,i=> i===palette.length?{plus:true}:{color:palette[i].c,idx:i+1})+backHint(); break;
+    case S.COLOR_PICK: title='Pick color'; body=gridHTML(palette.length,t.sel,i=>({color:palette[i].c})); break;
+    case S.COLOR_DETAIL:{ const i=colorDetailIndex; title='Color #'+(i+1);
+      body=`<div class="coldet"><div class="colbig" style="background:${palette[i].c}"></div>${renderList(colorDetailItems(),t.sel)}</div>`+backHint(); break; }
+    case S.KEYBOARD:{ title=kbd.charset==='hex'?'Edit color':'Edit name';
+      const keys=kbdKeys(); let g='';
+      keys.forEach((k,i)=>{ const lab=k==='BKSP'?'⌫':k==='DONE'?'✓':k===' '?'␣':k; const wide=(k==='BKSP'||k==='DONE')?' wide':'';
+        g+=`<div class="kbkey${i===kbd.sel?' sel':''}${wide}">${lab}</div>`; });
+      const cols=kbd.charset==='hex'?6:10;
+      const disp = kbd.charset==='hex' ? ('#'+esc(kbd.buffer.toUpperCase())) : esc(kbd.buffer);
+      const sw = kbd.charset==='hex' ? `<span class="kbsw" style="background:#${normHex(kbd.buffer)}"></span>` : '';
+      body=`<div class="kbwrap"><div class="kbbuf">${disp}<span class="cursor"></span>${sw}</div><div class="kb" style="grid-template-columns:repeat(${cols},1fr)">${g}</div></div>`; break; }
+    case S.CONFIRM: title='Confirm';
+      body=`<div class="confirm"><div class="cmsg">${esc(confirmObj.msg)}</div>${confirmObj.detail?`<div class="cdet">${esc(confirmObj.detail)}</div>`:''}<div class="cbtns"><div class="cbtn${confirmSel===0?' sel':''}">Yes</div><div class="cbtn${confirmSel===1?' sel':''}">No</div></div></div>`; break;
+  }
+  const showHeader = t.screen===S.MAIN ? (!s.show_state && s.show_battery) : true;
+  elScreen.innerHTML=(showHeader?headBar(title):'')+`<div class="s-body" style="top:${showHeader?26:0}px">${body}</div>`;
+  renderSwitches(); renderInspector();
+}
+
+function renderSwitches(){
+  document.getElementById('switches').innerHTML=config.switches.map((s,i)=>{
+    const col=palette[s.led]?palette[s.led].c:'#000'; const lit=s.led!==0;
+    return `<div class="swbtn ${lit?'on':''}" data-sw="${i}" style="color:${col}"><div class="led" style="background:${col}"></div><div class="nm">${esc(s.name)}</div><div class="cc">${s.send_mode==='pad'?(s.pad?s.pad.bank+s.pad.index:'pad'):'CC'+s.cc}</div></div>`;
+  }).join('');
+}
+function renderInspector(){
+  const t=topNav();
+  const names={MAIN:'Main',SETUP:'Setup',CONTROLS:'Setup › Controls',EDIT:'Setup › Controls › '+(editTarget?editTarget.name:''),
+    PAD:'… › Pad picker',MIDI:'Setup › MIDI',DISPLAY:'Setup › Display',PALETTE:'Setup › Palette',POWER:'Setup › Power',
+    SYSTEM:'Setup › System',FIRSTRUN:'First-run picker',KEYBOARD:'… › Keyboard',COLOR_DETAIL:'Palette › Color',COLOR_PICK:'… › Pick color',CONFIRM:'Confirm'};
+  delete names.POWER;
+  document.getElementById('pathbar').innerHTML='<span class="seg">'+esc(names[t.screen]||t.screen)+'</span>';
+  let mode='';
+  if(t.screen===S.MAIN) mode='Rotate = encoder CC'+config.encoder.cc+' · Click = push · Hold = enter Setup';
+  else if(t.screen===S.CONTROLS) mode='Press any switch / pedal / the encoder to edit it';
+  else if(t.screen===S.PAD) mode='Rotate across both banks (A1–B8), click to assign';
+  else if(t.screen===S.KEYBOARD) mode='Rotate to a key · Click types · ✓ Done commits · Hold cancels';
+  else if(t.screen===S.CONFIRM) mode='Rotate = Yes/No · Click chooses · Hold cancels';
+  else if(t.screen===S.PALETTE) mode='Rotate over swatches · Click a color to edit · ＋ adds one';
+  else if(t.screen===S.COLOR_PICK) mode='Rotate to a swatch · Click to choose';
+  else if(editing) mode='Editing a value — Rotate changes it, Click confirms';
+  else mode='Rotate = move highlight · Click = enter/toggle · Hold = back';
+  document.getElementById('stateMode').innerHTML='<b>'+esc(mode)+'</b>';
+  document.getElementById('stateHint').textContent=editing?'(value-edit mode active)':'';
+  renderTry();
+}
+const TRY=[
+  'Hold the encoder on the main screen — a ring counts down, then Setup opens.',
+  'In <b>Setup → Controls</b>, act on any control to edit it — press a switch, rotate or click the encoder, or move a pedal. (Name → on-screen keyboard.)',
+  'In a switch editor set <code>Feedback</code> to <code>auto</code>, then press it on the main screen: the LED lights instantly (local).',
+  'Open <b>Palette</b>: swatches with index numbers + a ＋ tile. Click a color to edit its hex, insert one after it, or delete it (with the renumber choice).',
+  'In a switch editor click <code>On color</code> → a swatch picker (no numbers), just colors.',
+  'Drag the <b>Coconut</b> slider slowly: momentary mode emits one clean 0/127, not the chunky in-betweens.',
+  'Try a long list (<b>Display</b> or a switch editor) — the selection scrolls to stay on screen with ▲/▼.',
+  'Turn on <b>Display → Show state</b> for MAX-style top/bottom switch-name bars + an encoder/pedal row.',
+];
+function renderTry(){ document.getElementById('tryCard').innerHTML='<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+TRY.map(x=>`<li>${x}</li>`).join('')+'</ul>'; }
+
+/* expression */
+function expInput(i,raw){ const e=config.expression[i]; e.value=raw; const nm=document.getElementById('exp'+i+'val'); if(nm)nm.textContent=raw;
+  if(topNav().screen===S.CONTROLS){ openEditor(e); return; }   // moving a pedal in setup opens its editor
+  if(e.mode==='continuous'){ if(raw!==e._lastSent){ e._lastSent=raw; pushLog(`ch${chOf(e)} CC${e.cc}=${raw}`,e.name); } }
+  else { const onT=0.90*127, offT=0.10*127;
+    if(!e._on&&raw>=onT){ e._on=true; if(e.mode==='momentary') pushLog(`ch${chOf(e)} CC${e.cc}=127`,e.name+' ↑clean'); else { e._tog=!e._tog; pushLog(`ch${chOf(e)} CC${e.cc}=${e._tog?127:0}`,e.name+' toggle'); } }
+    else if(e._on&&raw<=offT){ e._on=false; if(e.mode==='momentary') pushLog(`ch${chOf(e)} CC${e.cc}=0`,e.name+' ↓clean'); } }
+  if(topNav().screen===S.MAIN) render(); }
+function syncExpLabels(){ config.expression.forEach((e,i)=>{ const nm=document.getElementById('exp'+i+'name'); if(nm)nm.textContent=e.name;
+  const md=document.getElementById('exp'+i+'mode'); if(md)md.textContent=`${e.mode} · CC${e.cc}${e.mode!=='continuous'?' · de-chunk':''}`; }); }
+
+/* hardware wiring */
+function syncHW(){ document.getElementById('battPct').textContent=battery+'%'; document.getElementById('battRange').value=battery; }
+document.querySelectorAll('[data-enc]').forEach(b=>{ const act=b.dataset.enc;
+  if(act==='hold'){ const start=e=>{e.preventDefault();encHoldStart(b);}; const end=()=>encHoldCancel(b);
+    b.addEventListener('mousedown',start); b.addEventListener('touchstart',start,{passive:false});
+    b.addEventListener('mouseup',end); b.addEventListener('mouseleave',end); b.addEventListener('touchend',end); b.addEventListener('touchcancel',end); }
+  else b.addEventListener('click',()=>{ if(act==='ccw')encRotate(-1); else if(act==='cw')encRotate(1); else encClick(); }); });
+document.getElementById('switches').addEventListener('click',e=>{ const el=e.target.closest('[data-sw]'); if(el)pressSwitch(+el.dataset.sw); });
+document.querySelectorAll('[data-exp]').forEach(r=>r.addEventListener('input',()=>expInput(+r.dataset.exp,+r.value)));
+document.getElementById('battRange').addEventListener('input',e=>{ battery=+e.target.value; syncHW(); render(); });
+document.getElementById('firstRunBtn').addEventListener('click',()=>{ nav=[{screen:S.FIRSTRUN,sel:0}]; editing=false; kbd=null; confirmObj=null; render(); });
+window.addEventListener('keydown',e=>{
+  const scr=topNav().screen;
+  if(e.key==='ArrowLeft'){encRotate(-1);e.preventDefault();}
+  else if(e.key==='ArrowRight'){encRotate(1);e.preventDefault();}
+  else if(e.key==='Enter'){encClick();e.preventDefault();}
+  else if(e.key==='Escape'||e.key==='Backspace'){encHoldFire();e.preventDefault();}
+  else if(/^[0-9]$/.test(e.key) && scr!==S.KEYBOARD && scr!==S.CONFIRM){ const i=e.key==='0'?9:(+e.key-1); if(i<config.switches.length) pressSwitch(i); }
+});
+document.getElementById('themeBtn').addEventListener('click',()=>{ const cur=document.documentElement.getAttribute('data-theme');
+  const isDark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.setAttribute('data-theme',isDark?'light':'dark'); });
+
+/* init */
+config.switches.forEach(s=>s.led=s.off_color);
+syncHW(); syncExpLabels(); pushLog('ready',"iCap'n v1"); render();
+</script>
+</body>
+</html>

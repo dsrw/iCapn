@@ -1,0 +1,42 @@
+{
+  "icapn_dsl": "0.1",
+  "device": { "name": "Line6 Helix (demo looper)", "default_channel": 1 },
+  "_prompt": "E3: One footswitch cycles a looper empty->record->play->overdub->play->overdub...; a second stops+clears to empty. Main LED: dark=empty, red=recording, green=playing, yellow=overdubbing.",
+  "_cc_note": "Placeholder Helix-style looper CCs: record/overdub=CC60 (64-127), play=CC61 (64-127), stop/clear=CC62 (64-127). Nested if/else guarantees exactly one branch runs so the mutated-state cascade (README gap 1) can't occur.",
+
+  "state": [
+    { "id": "loop", "type": "enum", "values": ["empty", "rec", "play", "over"], "default": "empty" }
+  ],
+
+  "controls": [
+    { "id": "sw1", "kind": "switch", "index": 1,
+      "on": { "press": [
+        { "op": "if", "cond": { "eq": [ { "get": "loop" }, "empty" ] },
+          "then": [ { "op": "set", "target": "loop", "value": "rec" },
+                    { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 60, "value": 127 } } ],
+          "else": [
+            { "op": "if", "cond": { "eq": [ { "get": "loop" }, "rec" ] },
+              "then": [ { "op": "set", "target": "loop", "value": "play" },
+                        { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 61, "value": 127 } } ],
+              "else": [
+                { "op": "if", "cond": { "eq": [ { "get": "loop" }, "play" ] },
+                  "then": [ { "op": "set", "target": "loop", "value": "over" },
+                            { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 60, "value": 127 } } ],
+                  "else": [ { "op": "set", "target": "loop", "value": "play" },
+                            { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 61, "value": 127 } } ] }
+              ] }
+          ] }
+      ] },
+      "color": { "match": { "get": "loop" },
+                 "cases": { "empty": "0A0A0A", "rec": "FF0000", "play": "00FF00", "over": "FFEE00" },
+                 "else": "0A0A0A" },
+      "label": { "match": { "get": "loop" },
+                 "cases": { "empty": "Loop: empty", "rec": "Loop: REC", "play": "Loop: play", "over": "Loop: dub" } } },
+
+    { "id": "sw2", "kind": "switch", "index": 2,
+      "on": { "press": [ { "op": "set", "target": "loop", "value": "empty" },
+                         { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 62, "value": 127 } } ] },
+      "color": "303030",
+      "label": "Stop/Clear" }
+  ]
+}

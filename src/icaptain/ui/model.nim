@@ -1,0 +1,258 @@
+## UI navigation + screen state machine (SPEC §8–§9) — the behavioral half of
+## M3, ported from the frozen `ui-prototype.html` (our clean-room UI spec).
+##
+## This module is pure logic: it owns the nav stack, the current selection, the
+## value-edit flag, the hold-gesture timer, and it builds the `MenuItem` list
+## for the current screen. It mutates a `var Config` directly. The LVGL layer
+## (`ui/render.nim`) reads this state and draws it; keeping them apart means the
+## whole interaction model runs and is tested on the host without a display.
+##
+## Encoder gestures map exactly as the prototype: rotate = move/change,
+## click = enter/toggle/confirm-edit, hold = back (1 s) / enter-setup (2 s on
+## main). Items carry an `act` tag (not a closure) so dispatch is allocation-free
+## and MCU-friendly.
+
+import std/strutils
+
+import ../models/[config, controls, palette]
+
+
+type
+  Screen* = enum
+    SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
+    SC_PALETTE, SC_SYSTEM, SC_FIRSTRUN, SC_KEYBOARD, SC_COLOR_DETAIL,
+    SC_COLOR_PICK, SC_CONFIRM
+
+  EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
+
+  ItemAct* = enum
+    ## Every selectable/editable element, so click/rotate dispatch without
+    ## closures. Grouped by screen.
+    AC_NONE
+    # setup top level
+    AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM
+    # midi
+    AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN
+    # display
+    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_ENC_BRIGHT, AC_DISP_BRIGHT
+    # system
+    AC_SYS_CHARGE, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY, AC_SYS_PROBE, AC_SYS_ABOUT
+    # switch editor
+    AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_FEEDBACK,
+    AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    # encoder editor
+    AC_EN_NAME, AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
+    AC_EN_INIT, AC_EN_FEEDBACK
+    # push editor
+    AC_PU_NAME, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
+    # expression editor
+    AC_EX_NAME, AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
+    # first-run / presets
+    AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
+    # color detail
+    AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
+    # confirm outcomes / nested ops (not shown as list items)
+    AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
+    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET
+
+  ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
+
+  MenuItem* = object
+    label*: string
+    kind*: ItemKind
+    act*: ItemAct
+    value*: string         ## rendered value text (II_VALUE)
+    toggle_on*: bool       ## II_TOGGLE
+    color_index*: int      ## II_COLOR
+    editable*: bool        ## II_VALUE that enters value-edit on click
+    openable*: bool        ## shows a '>' chevron
+
+  NavEntry* = object
+    screen*: Screen
+    sel*: int
+
+  Confirm* = object
+    msg*, detail*: string
+    on_yes*, on_no*: ItemAct  ## reused act tags as callbacks; AC_NONE = nothing
+
+  Keyboard* = object
+    hex*: bool
+    buffer*: string
+    sel*: int
+
+  Ui* = object
+    stack*: seq[NavEntry]
+    editing*: bool             ## value-edit active
+    edit_kind*: EditKind
+    edit_index*: int
+    color_detail_index*: int   ## 1-based palette index being edited
+    color_pick_for*: ItemAct   ## which field a color pick writes back to
+    confirm*: Confirm
+    confirm_sel*: int          ## 0 = Yes, 1 = No
+    kbd*: Keyboard
+    # hold gesture
+    hold_active*: bool
+    hold_start_ms*: uint32
+    hold_dur_ms*: uint32
+    # transient "Brightness: N%" overlay: shown on the main screen until this ms
+    brightness_popup_until*: uint32
+
+proc init*(_: typedesc[Ui]): Ui =
+  result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+
+proc top*(self: Ui): NavEntry = self.stack[^1]
+proc screen*(self: Ui): Screen = self.stack[^1].screen
+proc `sel=`*(self: var Ui, v: int) = self.stack[^1].sel = v
+proc sel*(self: Ui): int = self.stack[^1].sel
+
+proc push*(self: var Ui, s: Screen) = self.stack.add NavEntry(screen: s, sel: 0)
+proc pop*(self: var Ui) =
+  if self.stack.len > 1: discard self.stack.pop()
+
+# --- item builders ---------------------------------------------------------
+
+const SETUP_ITEMS = [
+  (AC_NAV_CONTROLS, "Controls"), (AC_NAV_MIDI, "MIDI"),
+  (AC_NAV_DISPLAY, "Display"), (AC_NAV_PALETTE, "Palette"),
+  (AC_NAV_SYSTEM, "System")]
+
+proc nav_item(act: ItemAct, label: string): MenuItem =
+  MenuItem(label: label, kind: II_NAV, act: act, openable: true)
+
+proc toggle_item(act: ItemAct, label: string, on: bool): MenuItem =
+  MenuItem(label: label, kind: II_TOGGLE, act: act, toggle_on: on)
+
+proc value_item(act: ItemAct, label, value: string, editable = true,
+    openable = false): MenuItem =
+  MenuItem(label: label, kind: II_VALUE, act: act, value: value,
+    editable: editable, openable: openable)
+
+proc color_item(act: ItemAct, label: string, idx: int): MenuItem =
+  MenuItem(label: label, kind: II_COLOR, act: act, color_index: idx,
+    openable: true)
+
+proc action_item(act: ItemAct, label: string): MenuItem =
+  MenuItem(label: label, kind: II_ACTION, act: act, openable: true)
+
+proc note_item(label: string, value = ""): MenuItem =
+  MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
+
+proc chan_str(c: ChannelSel, sys: int): string =
+  if c.is_default: "default (" & $sys & ")" else: $int(c.channel)
+
+proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
+proc send_str(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
+
+proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
+  let s = cfg.switches[self.edit_index]
+  result.add value_item(AC_SW_NAME, "Name", s.name, editable = false, openable = true)
+  result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
+  if s.send_mode == SEND_PAD:
+    result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
+    return
+  if s.send_mode != SEND_DISABLED:
+    result.add value_item(AC_SW_CHANNEL, "Channel",
+      chan_str(s.channel, int(cfg.system.default_channel)))
+    result.add value_item(AC_SW_CC, "CC", $int(s.cc))
+  result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
+  if s.feedback_mode != FB_DISABLED:
+    result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
+    result.add color_item(AC_SW_OFF_COLOR, "Off color", s.off_color)
+
+proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
+  let e = cfg.encoder
+  result.add value_item(AC_EN_NAME, "Name", e.name, editable = false, openable = true)
+  result.add value_item(AC_EN_MODE, "Mode",
+    if e.mode == ENC_RELATIVE: "relative" else: "absolute")
+  result.add value_item(AC_EN_CHANNEL, "Channel",
+    chan_str(e.channel, int(cfg.system.default_channel)))
+  result.add value_item(AC_EN_CC, "CC", $int(e.cc))
+  if e.mode == ENC_ABSOLUTE:
+    result.add value_item(AC_EN_MIN, "Min", $e.min)
+    result.add value_item(AC_EN_MAX, "Max", $e.max)
+    result.add value_item(AC_EN_INIT, "Init", $e.init)
+    result.add value_item(AC_EN_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+
+proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
+  let p = cfg.push
+  result.add value_item(AC_PU_NAME, "Name", p.name, editable = false, openable = true)
+  result.add value_item(AC_PU_MODE, "Mode", (case p.send_mode
+    of PUSH_TOGGLE: "toggle"
+    of PUSH_DISABLED: "disabled"
+    else: "momentary"))
+  if p.send_mode != PUSH_DISABLED:
+    result.add value_item(AC_PU_CC, "CC", $int(p.cc))
+  if p.send_mode == PUSH_TOGGLE:
+    result.add value_item(AC_PU_FEEDBACK, "Feedback", fb_str(p.feedback_mode))
+  result.add note_item("holding always enters setup")
+
+proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
+  let e = cfg.expression[self.edit_index]
+  result.add value_item(AC_EX_NAME, "Name", e.name, editable = false, openable = true)
+  result.add value_item(AC_EX_MODE, "Mode", (case e.mode
+    of EXP_MOMENTARY: "momentary"
+    of EXP_TOGGLE: "toggle"
+    else: "continuous"))
+  result.add value_item(AC_EX_CHANNEL, "Channel",
+    chan_str(e.channel, int(cfg.system.default_channel)))
+  result.add value_item(AC_EX_CC, "CC", $int(e.cc))
+  if e.mode == EXP_TOGGLE:
+    result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+
+proc items*(self: Ui, cfg: Config): seq[MenuItem] =
+  ## The current screen's list items (SPEC §9).
+  case self.screen
+  of SC_SETUP:
+    for (a, l) in SETUP_ITEMS: result.add nav_item(a, l)
+  of SC_MIDI:
+    let s = cfg.system
+    result.add value_item(AC_MIDI_DEFAULT_CHAN, "Default channel", $int(s.default_channel))
+    result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
+    result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
+  of SC_DISPLAY:
+    let s = cfg.system
+    result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
+    result.add toggle_item(AC_DISP_LOG, "Event log", s.show_event_log)
+    result.add toggle_item(AC_DISP_STATE, "Show state", s.show_state)
+    result.add toggle_item(AC_DISP_ENC_BRIGHT, "Brightness control", s.encoder_sets_brightness)
+    result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
+  of SC_SYSTEM:
+    let s = cfg.system
+    result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
+    result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
+    result.add action_item(AC_SYS_LOAD_PRESET, "Load preset")
+    result.add action_item(AC_SYS_FACTORY, "Factory reset")
+    result.add action_item(AC_SYS_PROBE, "Hardware probe")
+  of SC_EDIT:
+    case self.edit_kind
+    of EK_SWITCH: result = self.switch_items(cfg)
+    of EK_ENCODER: result = self.encoder_items(cfg)
+    of EK_PUSH: result = self.push_items(cfg)
+    of EK_EXP: result = self.exp_items(cfg)
+  of SC_FIRSTRUN:
+    result.add action_item(AC_FR_PALETTE, "Palette (host-driven)")
+    result.add action_item(AC_FR_SIMPLE, "Simple / local")
+    result.add action_item(AC_FR_PAD, "Pad (MPK)")
+    result.add action_item(AC_FR_GEAR, "Gear preset")
+  of SC_COLOR_DETAIL:
+    let col = cfg.palette.resolve(self.color_detail_index)
+    result.add value_item(AC_CD_HEX, "Hex", "#" & col.to_hex, editable = false, openable = true)
+    result.add action_item(AC_CD_INSERT, "Insert color after")
+    result.add action_item(AC_CD_DELETE, "Delete color")
+  else: discard
+
+# --- editors open from direct manipulation (SPEC §9c) ----------------------
+
+proc open_switch_editor*(self: var Ui, index: int) =
+  self.edit_kind = EK_SWITCH; self.edit_index = index
+  self.push(SC_EDIT); self.editing = false
+
+proc open_encoder_editor*(self: var Ui) =
+  self.edit_kind = EK_ENCODER; self.push(SC_EDIT); self.editing = false
+
+proc open_push_editor*(self: var Ui) =
+  self.edit_kind = EK_PUSH; self.push(SC_EDIT); self.editing = false
+
+proc open_exp_editor*(self: var Ui, index: int) =
+  self.edit_kind = EK_EXP; self.edit_index = index
+  self.push(SC_EDIT); self.editing = false

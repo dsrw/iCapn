@@ -1,0 +1,4 @@
+csource/build/
+csource/imports.cmake
+*.uf2
+*.elf

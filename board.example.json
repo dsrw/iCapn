@@ -1,0 +1,7 @@
+{
+  "name": "iCap'n DIY demo (8-switch headless)",
+  "switches": [2, 3, 4, 5, 6, 7, 8, 9],
+  "leds": { "pin": 28, "per_switch": 1 },
+  "display": { "present": false, "width": 240, "height": 240 },
+  "battery_adc": -2
+}
