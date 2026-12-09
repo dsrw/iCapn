@@ -40,10 +40,14 @@ const HeaderH = 26'i16
 
 proc draw_header(scr: LvObj, title: string) =
   ## The consistent top status bar: a full-width grey strip (same grey on every
-  ## screen, UI punch-list #6) with the title in the larger title font (#2/#3).
-  ## Drawn a few px above the top so the panel's rounded corners clip off-screen.
-  icap_lv_make_panel(scr, 0, -4, cint(W), cint(HeaderH + 4),
-                     HeaderGrey.r, HeaderGrey.g, HeaderGrey.b)
+  ## screen, UI punch-list #6) with the title. The TOP corners are rounded and
+  ## the bottom edge stays square — a rounded panel for the top, with a square
+  ## panel painted over the lower part (LVGL 8.3 has no per-corner radius).
+  const HdrR = 8'i16
+  icap_lv_make_panel_round(scr, 0, 0, cint(W), cint(HeaderH),
+                           HeaderGrey.r, HeaderGrey.g, HeaderGrey.b, cint(HdrR))
+  icap_lv_make_panel_round(scr, 0, cint(HdrR), cint(W), cint(HeaderH - HdrR),
+                           HeaderGrey.r, HeaderGrey.g, HeaderGrey.b, 0)
   let t = lv_label_create(scr)
   lv_label_set_text(t, title.cstring)
   # Smaller title font (user preference, punch-list R4) — the grey bar carries
@@ -226,7 +230,8 @@ proc draw_enc_exp_bar(eng: Engine, scr: LvObj, y: int) =
   lv_obj_set_pos(lbl, 8, int16(y))
   set_text(lbl, Color(r: 0xc6, g: 0xcc, b: 0xd8))
   if cfg.system.show_battery:
-    icap_lv_make_battery(scr, cint(W - 30), cint(y), cint(eng.battery_pct))
+    icap_lv_make_battery(scr, cint(W - 30), cint(y), cint(eng.battery_pct),
+                         cint(ord(cfg.system.battery_charging)))
 
 proc draw_main(ui: Ui, eng: Engine, scr: LvObj) =
   let s = eng.config.system
@@ -246,7 +251,8 @@ proc draw_main(ui: Ui, eng: Engine, scr: LvObj) =
     # config name), and the battery on it when enabled (UI punch-list #6).
     draw_header(scr, s.name)
     if s.show_battery:
-      icap_lv_make_battery(scr, cint(W - 34), 7, cint(eng.battery_pct))
+      icap_lv_make_battery(scr, cint(W - 34), 7, cint(eng.battery_pct),
+                           cint(ord(s.battery_charging)))
     top = 26
 
   # Event log (fills the middle, down to the hint; newest at the bottom).

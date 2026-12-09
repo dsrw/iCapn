@@ -19,7 +19,9 @@ void icap_backlight_init(uint pin) {
     pwm_config_set_wrap(&cfg, 999);        // / 1000 counts => ~1 kHz PWM
     pwm_init(s_slice, &cfg, true);
 
-    pwm_set_chan_level(s_slice, s_chan, 1000); // full on (active-high)
+    pwm_set_chan_level(s_slice, s_chan, 0);  // start OFF; the app lights it after
+                                             // the first frame so boot shows no
+                                             // pre-render panel garbage
     s_ready = true;
 }
 

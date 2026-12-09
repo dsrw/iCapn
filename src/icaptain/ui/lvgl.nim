@@ -51,8 +51,9 @@ when defined(useLvgl):
   proc icap_lv_sel_ring*(o: LvObj) {.importc, header: "icap_display.h".}
   proc icap_lv_round*(o: LvObj, radius: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_make_battery*(parent: LvObj, x, y, pct: cint) {.importc, header: "icap_display.h".}
+  proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) {.importc, header: "icap_display.h".}
+  proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_center_text*(o: LvObj, w: cint) {.importc, header: "icap_display.h".}
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj {.importc, header: "icap_display.h".}
@@ -121,8 +122,9 @@ else:
   proc icap_lv_sel_ring*(o: LvObj) = discard
   proc icap_lv_round*(o: LvObj, radius: cint) = discard
   proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) = discard
-  proc icap_lv_make_battery*(parent: LvObj, x, y, pct: cint) = discard
+  proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) = discard
   proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) = discard
+  proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) = discard
   proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint) = discard
   proc icap_lv_center_text*(o: LvObj, w: cint) = discard
   proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj = LvObj(nil)

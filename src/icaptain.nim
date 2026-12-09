@@ -83,7 +83,8 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   result.cfg_save_at = 0
   if not board.is_headless:
     init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
-  result.hal.backlight_set(display_backlight(eff.system.brightness))
+  # NB: the backlight stays OFF here (HAL inits it off). The main loop lights it
+  # right after the first frame is flushed, so boot never shows panel RAM garbage.
   result.hal.charge_enable(eff.system.battery_charging)  # STD10: GP6 active-high
   result.charge_last = (if eff.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
@@ -225,13 +226,6 @@ proc tick*(self: var App) =
 
   self.flush_midi()
   self.push_pixels()
-  # Apply the display backlight live when brightness changes (encoder or settings).
-  # It follows brightness directly — the screen dimming (and going dark below the
-  # cutoff) IS the feedback; the popup just names the value while it's readable.
-  let bl = display_backlight(self.engine.config.system.brightness)
-  if bl != self.bl_last:
-    self.hal.backlight_set(bl)
-    self.bl_last = bl
   # Apply battery charge-enable (STD10 GP6) live when the setting is toggled.
   let ch = (if self.engine.config.system.battery_charging: 1 else: 0)
   if ch != self.charge_last:
@@ -240,6 +234,14 @@ proc tick*(self: var App) =
   self.engine.battery_pct = self.hal.read_battery_pct()
   self.hal.usb_task()          # pump again before the heavy full-screen flush
   self.ui.draw(self.engine)
+  # Apply the display backlight AFTER the frame is flushed, so the very first boot
+  # frame is already painted before the panel lights (no pre-render static). It
+  # then follows brightness directly — the screen dimming (and going dark below
+  # the cutoff) IS the feedback; the popup just names the value while readable.
+  let bl = display_backlight(self.engine.config.system.brightness)
+  if bl != self.bl_last:
+    self.hal.backlight_set(bl)
+    self.bl_last = bl
 
   # Debounced config persistence (SPEC §3). Config-only: live switch on/off is
   # engine state, not Config, so performance never writes flash — only edits,

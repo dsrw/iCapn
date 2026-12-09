@@ -179,8 +179,9 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     icap_panel_init(cuint(board.display.spi_sck), cuint(board.display.spi_mosi),
                     cuint(board.display.spi_cs), cuint(board.display.spi_dc))
 
-  # Display backlight PWM (STD10: GP8, active-high — confirmed by probe). Start at
-  # full; boot() calls backlight_set() with the configured brightness right after.
+  # Display backlight PWM (STD10: GP8, active-high — confirmed by probe). Starts
+  # OFF; the main loop lights it only after the first frame is flushed, so boot
+  # shows no pre-render panel garbage.
   if board.display.present and board.display.backlight.is_known:
     icap_backlight_init(cuint(board.display.backlight))
 

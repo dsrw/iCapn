@@ -271,6 +271,22 @@ void icap_lv_make_panel(void *parent, int x, int y, int w, int h,
     lv_obj_set_style_bg_opa(p, LV_OPA_COVER, LV_PART_MAIN);
 }
 
+// Like icap_lv_make_panel but with a caller-chosen corner radius. Used to build
+// the top status bar: a rounded panel for the top corners, with a square panel
+// painted over the lower part to keep the bottom edge square (LVGL 8.3 has no
+// per-corner radius).
+void icap_lv_make_panel_round(void *parent, int x, int y, int w, int h,
+                              uint8_t r, uint8_t g, uint8_t b, int radius) {
+    lv_obj_t *p = lv_obj_create((lv_obj_t *)parent);
+    lv_obj_remove_style_all(p);
+    lv_obj_set_pos(p, x, y);
+    lv_obj_set_size(p, w, h);
+    lv_obj_clear_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(p, radius, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(p, lv_color_make(r, g, b), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(p, LV_OPA_COVER, LV_PART_MAIN);
+}
+
 // --- custom setup-list rows ------------------------------------------------
 // A clean scrollable container (no theme chrome, hidden scrollbar) to hold rows.
 void *icap_lv_make_list(void *parent, int x, int y, int w, int h) {
@@ -372,7 +388,7 @@ void *icap_lv_make_switch(void *parent, int on) {
 
 // Phone-style battery: a bordered cell with a level fill and a terminal nub.
 // Colour follows the level (crit/warn/good), matching the prototype.
-void icap_lv_make_battery(void *parent, int x, int y, int pct) {
+void icap_lv_make_battery(void *parent, int x, int y, int pct, int charging) {
     lv_obj_t *p = (lv_obj_t *)parent;
     int w = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
 
@@ -410,4 +426,12 @@ void icap_lv_make_battery(void *parent, int x, int y, int pct) {
     lv_obj_set_pos(nub, x + 24, y + 3);
     lv_obj_set_style_bg_color(nub, lv_color_make(0x8b, 0x93, 0xa7), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(nub, LV_OPA_COVER, LV_PART_MAIN);
+
+    // Charging: a lightning bolt overlaid on the battery, in a bright amber.
+    if (charging) {
+        lv_obj_t *bolt = lv_label_create(p);
+        lv_label_set_text(bolt, LV_SYMBOL_CHARGE);
+        lv_obj_set_style_text_color(bolt, lv_color_make(0xff, 0xd4, 0x00), LV_PART_MAIN);
+        lv_obj_align_to(bolt, cell, LV_ALIGN_CENTER, 0, 0);
+    }
 }

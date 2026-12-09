@@ -243,6 +243,17 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
     check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
 
+  test "swatch blue-lift brightens mid blue (display only; LED untouched)":
+    let teal = Color(r: 0, g: 0xFF, b: 0x6B)   # 107 of blue
+    var p: Palette
+    check p.append(entry(teal, 10))            # full brightness
+    let s = p.swatch_color(1)
+    check s.g == 0xFF
+    check int(s.b) > 0x6B and int(s.b) < 255   # blue lifted up off the panel's weak zone
+    check p.swatch_edge(1).b == s.b            # outline lifted the same way
+    # LED output is the true stored teal, unlifted
+    check p.resolve(1) == teal
+
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")
     check s.name == default_system().name

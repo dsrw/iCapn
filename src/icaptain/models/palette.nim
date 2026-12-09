@@ -197,6 +197,31 @@ const
   SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # the OFF/black slot's fill (a dark slate)
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
 
+proc int_sqrt(n: int): int =
+  ## Integer square root (VM-safe, so the LUT below is a compile-time const).
+  if n <= 0: return 0
+  var x = n
+  var y = (x + 1) div 2
+  while y < x:
+    x = y
+    y = (x + n div x) div 2
+  x
+
+const BlueLift = block:
+  ## DISPLAY-ONLY blue-channel lift for swatches (~gamma 0.65, approximated as
+  ## 0.6*sqrt(b)+0.4*b). This little TFT under-drives mid-level blue, so a teal
+  ## like #00FF6B reads as flat green on screen though the LEDs show it true;
+  ## lifting the swatch's blue (107 -> ~141, 0 stays 0, 255 stays 255) makes the
+  ## hue legible. Applied only to hue swatch colors, never to the LEDs or config.
+  var t: array[256, uint8]
+  for b in 0 .. 255:
+    let s = int_sqrt(b * 255)
+    t[b] = uint8(clamp((6 * s + 4 * b) div 10, 0, 255))
+  t
+
+proc lift_blue(c: Color): Color =
+  Color(r: c.r, g: c.g, b: BlueLift[int(c.b)])
+
 proc swatch_color*(self: Palette, index: int): Color =
   ## Screen swatch fill. A black entry (#000000) and any slot at level 0 both
   ## render as FULL BLACK; the outline distinguishes them (grey ring = a truly
@@ -205,17 +230,17 @@ proc swatch_color*(self: Palette, index: int): Color =
   ## brightness reads distinctly from level 9.
   if not self.valid_index(index): return SWATCH_OFF_BG
   let e = self.entries[index - 1]
-  if e.base.is_black or e.level == 0: return OFF  # true black fill
-  if int(e.level) >= MAX_LEVEL: return e.base     # full
-  scale_linear(e.base,
-    SWATCH_FLOOR_PCT + (SWATCH_TOP_PCT - SWATCH_FLOOR_PCT) * (int(e.level) - 1) div (MAX_LEVEL - 2))
+  if e.base.is_black or e.level == 0: return OFF      # true black fill
+  if int(e.level) >= MAX_LEVEL: return lift_blue(e.base)  # full
+  lift_blue(scale_linear(e.base,
+    SWATCH_FLOOR_PCT + (SWATCH_TOP_PCT - SWATCH_FLOOR_PCT) * (int(e.level) - 1) div (MAX_LEVEL - 2)))
 
 proc swatch_edge*(self: Palette, index: int): Color =
   ## Saturated outline = the exact base hue, so the true color reads at a glance.
   if not self.valid_index(index): return SWATCH_OFF_EDGE
   let e = self.entries[index - 1]
   if e.base.is_black: return SWATCH_OFF_EDGE
-  e.base
+  lift_blue(e.base)
 
 # --- editing (SPEC §9g color-detail) ---------------------------------------
 

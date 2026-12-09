@@ -30,9 +30,11 @@ void icap_lv_hide_scrollbar(void *o);
 void icap_lv_sel_ring(void *o);
 void icap_lv_round(void *o, int radius);
 void icap_lv_set_border(void *o, uint8_t r, uint8_t g, uint8_t b, int width);
-void icap_lv_make_battery(void *parent, int x, int y, int pct);
+void icap_lv_make_battery(void *parent, int x, int y, int pct, int charging);
 void icap_lv_make_panel(void *parent, int x, int y, int w, int h,
                         uint8_t r, uint8_t g, uint8_t b);
+void icap_lv_make_panel_round(void *parent, int x, int y, int w, int h,
+                              uint8_t r, uint8_t g, uint8_t b, int radius);
 void icap_lv_stomp_icon(void *parent, int cx, int cy, int d);
 void icap_lv_center_text(void *o, int w);
 void *icap_lv_make_list(void *parent, int x, int y, int w, int h);
