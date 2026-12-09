@@ -32,7 +32,7 @@ nim c -c \
   -d:pico \
   -d:useLvgl \
   --cpu:arm --os:any \
-  --mm:orc -d:useMalloc -d:checkAbi -d:checks:off \
+  --mm:atomicArc -d:useMalloc -d:checkAbi -d:checks:off \
   --threads:off --opt:size -d:release \
   --nimcache:"$NIMCACHE" \
   --hints:off \

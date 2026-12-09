@@ -13,7 +13,6 @@
 ##   through picostdlib's own build; this file only flips the feature switches so
 ##   the right `when defined(pico)` branches compile.
 
-switch("mm", "orc")
 switch("define", "nimPreviewFloatRoundtrip")
 switch("styleCheck", "off") # we deliberately mix snake_case with PascalCase stdlib types
 
@@ -25,6 +24,13 @@ when defined(pico):
   switch("define", "release")
   switch("cpu", "arm")
   switch("os", "any")
+  # Dual-core: the display render loop runs on core1 and the real-time I/O loop
+  # on core0, both touching the shared App/engine/config. atomicArc makes ARC
+  # refcounts atomic so sharing ref-counted objects across cores is safe (ORC's
+  # cycle collector isn't core-safe and its refcounts aren't atomic). A pico
+  # mutex guards structural seq mutations vs the draw; -d:useMalloc routes allocs
+  # to the pico-sdk malloc (its multicore mutex is enabled in CMakeLists).
+  switch("mm", "atomicArc")
   switch("threads", "off")
   switch("define", "useMalloc")
   switch("define", "checkAbi")
@@ -36,5 +42,7 @@ when defined(pico):
   # (TBD-HW, SPEC §12a) — the display won't light until that one callback lands.
   switch("define", "useLvgl")
 else:
-  # Host/sim build: keep it strict and fast to iterate on.
+  # Host/sim build: keep it strict and fast to iterate on. orc (with its cycle
+  # collector) is fine here — the host build is single-threaded.
+  switch("mm", "orc")
   switch("define", "ssl:off")

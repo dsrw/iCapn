@@ -32,8 +32,19 @@ const
   RESYNC_VALUE* = 127
 
   EVENT_LOG_CAP* = 64      ## ring-buffer size of the on-screen event log
+  LOG_STR_MAX* = 32        ## max chars stored per log token (POD, truncated)
 
 type
+  LogText* = object
+    ## A small FIXED-capacity inline string for log entries. Deliberately NOT a
+    ## Nim `string`: the event log is read by the core1 render loop while core0
+    ## appends to it, and a heap string's buffer could be freed by core0's
+    ## reassignment mid-read on core1 (a use-after-free that atomicArc's atomic
+    ## refcounts can't prevent). As plain inline bytes the worst case is a torn
+    ## read — one cosmetically garbled frame — never a crash.
+    data*: array[LOG_STR_MAX, char]
+    n*: uint8   ## number of valid chars (<= LOG_STR_MAX)
+
   EventKind* = enum
     ## Categorises a log line so the UI can tint it (SPEC §9a colours the event
     ## column) and the probe action can filter.
@@ -47,21 +58,39 @@ type
   LogEntry* = object
     kind*: EventKind
     ticks_ms*: uint32 ## monotonic timestamp from the HAL (0 on host unless set)
-    event*: string    ## short event token, e.g. "CC5=127"
-    label*: string    ## human label, e.g. the control name
+    event*: LogText   ## short event token, e.g. "CC5=127"
+    label*: LogText   ## human label, e.g. the control name
 
   EventLog* = object
     ## Fixed-capacity ring buffer. Newest entries render at the bottom (§9a).
     entries*: array[EVENT_LOG_CAP, LogEntry]
-    head*: int  ## index of the oldest entry
-    len*: int   ## number of valid entries (<= EVENT_LOG_CAP)
+    head*: int     ## index of the oldest entry
+    len*: int      ## number of valid entries (<= EVENT_LOG_CAP)
+    writes*: uint32  ## monotonic push count — lets the render loop cheaply detect
+                     ## new entries (head+len alone can repeat when the ring is full)
+
+proc len*(t: LogText): int = int(t.n)
+
+proc `$`*(t: LogText): string =
+  result = newStringOfCap(int(t.n))
+  for i in 0 ..< int(t.n): result.add t.data[i]
+
+proc set_text*(t: var LogText, s: string) =
+  let m = min(s.len, LOG_STR_MAX)
+  for i in 0 ..< m: t.data[i] = s[i]
+  t.n = uint8(m)
 
 proc push*(self: var EventLog, kind: EventKind, event: string, label = "",
     ticks_ms: uint32 = 0) =
   ## Append a line, dropping the oldest when full.
   let slot = (self.head + self.len) mod EVENT_LOG_CAP
-  self.entries[slot] = LogEntry(kind: kind, ticks_ms: ticks_ms, event: event,
-      label: label)
+  var e: LogEntry
+  e.kind = kind
+  e.ticks_ms = ticks_ms
+  e.event.set_text(event)
+  e.label.set_text(label)
+  self.entries[slot] = e
+  inc self.writes
   if self.len < EVENT_LOG_CAP:
     inc self.len
   else:

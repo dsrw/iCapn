@@ -2,14 +2,16 @@
 // above the (tens-of-KB) program image, holds the serialized user config so it
 // survives power cycles. Clean-room: SDK hardware_flash API only.
 //
-// The firmware is single-core (no multicore_launch), so disabling interrupts
-// around erase/program is sufficient — the SDK pauses XIP for the duration.
+// The firmware is dual-core (core1 runs the display), so around erase/program we
+// both disable core0's interrupts AND park core1 (icap_lockout_*): neither core
+// may execute from XIP while flash is busy.
 
 #include "pico/stdlib.h"     // XIP_BASE, PICO_FLASH_SIZE_BYTES
 #include "hardware/flash.h"  // FLASH_SECTOR_SIZE, FLASH_PAGE_SIZE, flash_range_*
 #include "hardware/sync.h"   // save_and_disable_interrupts / restore_interrupts
 #include <string.h>
 #include "icap_flash.h"
+#include "icap_core.h"       // icap_lockout_* — park core1 during flash ops
 
 #define ICAP_FLASH_REGION (16u * 1024u)                       // 4 x 4 KB sectors
 
@@ -43,8 +45,13 @@ void icap_flash_write(const uint8_t *src, uint32_t len) {
     uint32_t prog = (len + (FLASH_PAGE_SIZE - 1)) & ~(uint32_t)(FLASH_PAGE_SIZE - 1);
     if (prog > erase) prog = erase;
 
+    // Dual-core: core1 must not execute from XIP while flash is busy, so park it
+    // for the duration (no-op until core1 has armed its lockout victim handler).
+    // save_and_disable_interrupts only stops core0's own interrupts.
+    icap_lockout_start();
     uint32_t ints = save_and_disable_interrupts();
     flash_range_erase(ICAP_FLASH_OFFSET, erase);
     flash_range_program(ICAP_FLASH_OFFSET, s_buf, prog);
     restore_interrupts(ints);
+    icap_lockout_end();
 }

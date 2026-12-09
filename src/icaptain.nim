@@ -64,6 +64,32 @@ type App* = object
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
   probe_sent: bool           ## Hardware-probe report already written this visit
 
+when defined(pico):
+  # Dual-core support (csource/icap_core.c). The display render loop runs on
+  # core1; this (core0) runs the real-time I/O loop. See icap_core.c for the
+  # concurrency model (atomicArc refcounts + render mutex + flash lockout).
+  proc icap_core_init() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_core1_launch() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_lock() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_unlock() {.importc, cdecl, header: "icap_core.h".}
+  # Cross-core render signalling lives in C as volatile (icap_core.c); a plain
+  # Nim global would be hoisted into a register and never seen across cores.
+  proc icap_render_mark_dirty() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_epoch(): uint32 {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_marks(): uint32 {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_first_frame(): bool {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_frame_begin() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_frame_done() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_frames(): uint32 {.importc, cdecl, header: "icap_core.h".}
+  proc icap_render_last_draw_us(): uint32 {.importc, cdecl, header: "icap_core.h".}
+
+  var gApp: App                 ## the single shared App; core1 reads it to draw
+  var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
+  var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
+else:
+  template icap_render_lock() = discard
+  template icap_render_unlock() = discard
+
 proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   ## Bring the firmware up to the main screen. `board`/`cfg` are injectable so
   ## tests and the headless path can boot any descriptor without hardware.
@@ -81,8 +107,12 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   result.bl_last = -1          ## force the first tick to apply the backlight
   result.saved_cfg = eff       ## mirror flash — no save until the user changes it
   result.cfg_save_at = 0
-  if not board.is_headless:
-    init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
+  when defined(pico):
+    discard  # LVGL is brought up on core1 (icap_core1_entry), not here — all
+             # LVGL calls must stay on the render core.
+  else:
+    if not board.is_headless:
+      init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
   # NB: the backlight stays OFF here (HAL inits it off). The main loop lights it
   # right after the first frame is flushed, so boot never shows panel RAM garbage.
   result.hal.charge_enable(eff.system.battery_charging)  # STD10: GP6 active-high
@@ -131,6 +161,49 @@ proc flush_midi(self: var App) =
       self.hal.midi_send(outm.msg.to_bytes, port)
   self.engine.pending.setLen(0)
 
+when defined(pico):
+  proc render_sig(self: App, now: uint32): uint32 =
+    ## A cheap hash of everything the current frame draws, so core1 is told to
+    ## redraw ONLY when the picture would actually differ (SPEC §9: the display is
+    ## secondary to the real-time path). Time-based overlays fold their VISIBLE
+    ## derived state (ring fill %, popup-active) rather than raw ticks, so a
+    ## static screen produces a stable signature and no redraw. Setup-screen value
+    ## edits that this doesn't track are covered by an input flag in tick().
+    var h = 2166136261'u32
+    template mix(x: uint32) =
+      h = (h xor (x)) * 16777619'u32
+    let ui = self.ui
+    let eng = self.engine
+    let s = eng.config.system
+    mix(uint32(ord(ui.screen)))
+    mix(uint32(ui.sel))
+    mix(uint32(ord(ui.editing)) or (uint32(ui.edit_index) shl 1))
+    mix(uint32(ord(ui.edit_kind)))
+    mix(uint32(ui.color_detail_index))
+    mix(uint32(ord(ui.color_pick_for)))
+    mix(uint32(ord(ui.msg_target)))
+    mix(uint32(ui.confirm_sel))
+    mix(uint32(eng.battery_pct))
+    mix(uint32(s.brightness))
+    mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
+        (uint32(ord(s.show_event_log)) shl 2) or (uint32(ord(s.battery_charging)) shl 3))
+    mix(eng.log.writes)
+    mix(uint32(eng.enc_value))
+    mix(uint32(ord(eng.push_on)))
+    var swbits = 0'u32
+    for i in 0 ..< eng.sw.len:
+      if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
+      mix(uint32(eng.sw[i].led))
+    mix(swbits)
+    for e in eng.exp:
+      mix((uint32(ord(e.latched_on))) or (uint32(ord(e.toggle_on)) shl 1) or
+          (uint32(e.last_sent) shl 2))
+    if ui.hold_ring_visible(now):
+      mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+    if now < ui.brightness_popup_until:
+      mix(0x8000_0000'u32)
+    result = h
+
 proc tick*(self: var App) =
   ## One main-loop iteration.
   self.hal.usb_task()          # pump the USB device stack (no-op on host)
@@ -148,11 +221,22 @@ proc tick*(self: var App) =
   else:
     self.probe_sent = false
 
+  # On setup screens, input routing can structurally mutate shared seqs
+  # (palette/control add or delete) that core1's draw iterates, so hold the
+  # render lock across routing. On the main screen nothing structural changes, so
+  # we never lock here — switch->MIDI stays lock-free and fast (SPEC §4).
+  let route_guard = self.ui.screen != SC_MAIN
+  if route_guard: icap_render_lock()
+  when defined(pico):
+    var dirty = false
+
   # Switch edges -> engine (only when on the main screen; in Controls setup the
   # UI consumes presses to open editors — handled by the input router below).
   let switches = self.hal.read_switches()
   for i in 0 ..< switches.len:
     if i < self.prev_switches.len and switches[i] != self.prev_switches[i]:
+      when defined(pico):
+        if route_guard: dirty = true   # setup-screen input the signature can't see
       if self.ui.screen == SC_CONTROLS and switches[i]:
         self.ui.open_switch_editor(i)
       elif self.ui.screen == SC_MAIN:
@@ -164,6 +248,10 @@ proc tick*(self: var App) =
 
   # Encoder + push/hold -> UI input router (M3/M4; enabled now the display is up).
   let enc = self.hal.read_encoder()
+  when defined(pico):
+    if route_guard and (enc.delta != 0 or enc.presses > 0 or
+        enc.pushed != self.enc_prev_pushed):
+      dirty = true                       # setup-screen input the signature can't see
   if enc.delta != 0:
     if self.ui.screen == SC_MAIN:
       if self.engine.config.system.encoder_sets_brightness:
@@ -227,6 +315,11 @@ proc tick*(self: var App) =
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
     self.engine.on_midi_in(m.msg, m.port)
+    # No explicit dirty here: the signature captures any VISIBLE effect (switch
+    # state, event-log writes), so MIDI that changes nothing on screen (e.g.
+    # clock) won't force a needless redraw.
+
+  if route_guard: icap_render_unlock()
 
   self.flush_midi()
   self.push_pixels()
@@ -236,16 +329,22 @@ proc tick*(self: var App) =
     self.hal.charge_enable(ch == 1)
     self.charge_last = ch
   self.engine.battery_pct = self.hal.read_battery_pct()
-  self.hal.usb_task()          # pump again before the heavy full-screen flush
-  self.ui.draw(self.engine)
-  # Apply the display backlight AFTER the frame is flushed, so the very first boot
-  # frame is already painted before the panel lights (no pre-render static). It
-  # then follows brightness directly — the screen dimming (and going dark below
-  # the cutoff) IS the feedback; the popup just names the value while readable.
-  let bl = display_backlight(self.engine.config.system.brightness)
-  if bl != self.bl_last:
-    self.hal.backlight_set(bl)
-    self.bl_last = bl
+  self.hal.usb_task()          # pump the USB stack again
+  when defined(pico):
+    # The draw runs on core1. Only light the backlight once core1 has flushed its
+    # first frame, so boot never shows a pre-render panel (no static).
+    let frame_ready = icap_render_first_frame()
+  else:
+    # Host/single-core: draw inline, then light the backlight.
+    self.ui.draw(self.engine)
+    const frame_ready = true
+  if frame_ready:
+    # Backlight follows brightness directly — the screen dimming (and going dark
+    # below the cutoff) IS the feedback; the popup just names the value.
+    let bl = display_backlight(self.engine.config.system.brightness)
+    if bl != self.bl_last:
+      self.hal.backlight_set(bl)
+      self.bl_last = bl
 
   # Debounced config persistence (SPEC §3). Config-only: live switch on/off is
   # engine state, not Config, so performance never writes flash — only edits,
@@ -261,14 +360,58 @@ proc tick*(self: var App) =
   else:
     self.cfg_save_at = 0
 
+  when defined(pico):
+    # Redraw ONLY when the rendered content actually changes: hash the frame and
+    # compare to last. (Setup-screen value edits the hash can't see already set
+    # `dirty` above.) This is what keeps core1 — and the render lock — idle when
+    # nothing is moving, so core0's I/O and menu routing stay snappy.
+    let sig = self.render_sig(now)
+    if sig != gRenderSig:
+      gRenderSig = sig
+      dirty = true
+    if dirty:
+      icap_render_mark_dirty()
+
+    when defined(icapDrawDebug):
+      # Build with -d:icapDrawDebug to stream render diagnostics over CDC serial:
+      # whenever core1 finishes a frame, report cumulative draw count, that draw's
+      # duration, and the mark (redraw-request) count. `marks - draws` shows
+      # coalescing; `dur_us` is the real panel cost. OFF in shipping builds.
+      let frames = icap_render_frames()
+      if frames != gReportedFrames:
+        gReportedFrames = frames
+        self.hal.serial_write("draws=" & $frames & " dur_us=" &
+          $icap_render_last_draw_us() & " marks=" & $icap_render_marks() & "\n")
+
+when defined(pico):
+  proc icap_core1_entry() {.exportc: "icap_core1_entry", cdecl.} =
+    ## CORE1: owns LVGL + the ST7789 panel. All LVGL calls must stay on one core,
+    ## so the display is brought up HERE (not in boot), then redrawn whenever
+    ## core0 advances gRenderEpoch. The render lock is held for each draw so a
+    ## concurrent setup edit on core0 can't realloc a seq mid-iteration.
+    init_display()
+    var last_drawn = not 0'u32            # sentinel: force the first frame
+    while true:
+      let epoch = icap_render_epoch()
+      if epoch != last_drawn:
+        last_drawn = epoch
+        icap_render_frame_begin()
+        icap_render_lock()
+        gApp.ui.draw(gApp.engine)
+        icap_render_unlock()
+        icap_render_frame_done()
+
 proc main() =
   # Boot the Clovis Comet rig as the first-run default; boot() overlays the
   # persisted config from flash on top if the user has saved any changes.
-  var app = boot(cfg = clovis_comet())
   when defined(pico):
+    gApp = boot(cfg = clovis_comet())
+    icap_core_init()        # render mutex
+    icap_core1_launch()     # start the core1 display loop (and arm flash lockout)
     while true:
-      app.tick()
+      gApp.tick()
   else:
+    var app = boot(cfg = clovis_comet())
     # Host smoke run: prove the boot path + a few events, then exit.
     app.tick()
     app.engine.switch_edge(0, true)

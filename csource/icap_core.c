@@ -1,0 +1,83 @@
+// iCap'n dual-core support. The display render loop (LVGL + ST7789 SPI) runs on
+// core1; core0 runs the real-time I/O loop (switch/encoder scan, engine, USB
+// MIDI, LEDs, config). Keeping the ~100 ms full-screen redraw off core0 means a
+// switch press is scanned and turned into MIDI within one fast core0 iteration,
+// regardless of what the display is doing.
+//
+// Shared state (the Nim App/engine/config) is read by core1 and written by
+// core0. The Nim build uses --mm:atomicArc so ref-count ops are atomic; the only
+// remaining hazard is a shared seq being REALLOCATED (palette/control add or
+// delete) while core1 iterates it. Those edits happen on setup screens only, so
+// core0 takes s_render_mtx around setup-screen input routing and core1 holds it
+// for each draw — on the main screen core0 never locks, so performance is
+// lock-free. -d:useMalloc routes allocations to the pico-sdk malloc, whose
+// multicore mutex is enabled in CMakeLists (PICO_USE_MALLOC_MUTEX).
+//
+// Clean-room: SDK pico_multicore + pico_sync only.
+
+#include "pico/multicore.h"
+#include "pico/mutex.h"
+#include "pico/stdlib.h"
+#include "icap_core.h"
+
+extern void icap_core1_entry(void);   // Nim {.exportc.} — the render loop.
+
+static mutex_t s_render_mtx;
+static volatile bool s_core1_ready = false;
+
+// Core1 runs LVGL rendering, which is stack-hungry (recursive widget draw, text
+// and gradient rasterization). The SDK's default core1 stack (~2 KB) overflows
+// and hardfaults; give it a generous dedicated stack. 8-byte aligned for AAPCS.
+static uint32_t s_core1_stack[4096] __attribute__((aligned(8)));  // 16 KB
+
+static void core1_trampoline(void) {
+    // Arm the flash-lockout victim handler FIRST so core0 can safely pause this
+    // core for flash erase/program before we start executing heavy XIP code.
+    multicore_lockout_victim_init();
+    s_core1_ready = true;
+    icap_core1_entry();               // never returns
+}
+
+void icap_core_init(void) {
+    mutex_init(&s_render_mtx);
+}
+
+void icap_core1_launch(void) {
+    multicore_launch_core1_with_stack(core1_trampoline, s_core1_stack,
+                                      sizeof(s_core1_stack));
+    // Don't return until core1's victim handler is armed, so a config save that
+    // lands early can't call icap_lockout_start() before it would take effect.
+    while (!s_core1_ready) tight_loop_contents();
+}
+
+void icap_render_lock(void)   { mutex_enter_blocking(&s_render_mtx); }
+void icap_render_unlock(void) { mutex_exit(&s_render_mtx); }
+
+// Cross-core render signalling. These MUST be volatile: core1 reads s_epoch in a
+// tight loop and core0 reads s_first_frame; without volatile the compiler hoists
+// the read into a register and the reader never sees the other core's write.
+// Each has a single writer (core0 bumps the epoch, core1 sets first-frame), so a
+// plain volatile ++/= is sufficient — no atomics needed.
+static volatile uint32_t s_epoch = 0;          // redraw requests ("marks")
+static volatile bool s_first_frame = false;
+static volatile uint32_t s_frames = 0;         // completed draws
+static volatile uint32_t s_last_draw_us = 0;   // wall time of the last draw
+static uint64_t s_draw_t0 = 0;                 // core1-local scratch
+
+void icap_render_mark_dirty(void)       { s_epoch++; }        // core0: request a redraw
+uint32_t icap_render_epoch(void)        { return s_epoch; }   // core1: has it changed?
+uint32_t icap_render_marks(void)        { return s_epoch; }   // core0: diagnostics
+bool icap_render_first_frame(void)      { return s_first_frame; }  // core0: backlight gate
+
+// Core1 brackets each draw with these so we can report draw count + duration.
+void icap_render_frame_begin(void) { s_draw_t0 = time_us_64(); }
+void icap_render_frame_done(void) {
+    s_last_draw_us = (uint32_t)(time_us_64() - s_draw_t0);
+    s_frames++;
+    s_first_frame = true;
+}
+uint32_t icap_render_frames(void)       { return s_frames; }
+uint32_t icap_render_last_draw_us(void) { return s_last_draw_us; }
+
+void icap_lockout_start(void) { if (s_core1_ready) multicore_lockout_start_blocking(); }
+void icap_lockout_end(void)   { if (s_core1_ready) multicore_lockout_end_blocking(); }

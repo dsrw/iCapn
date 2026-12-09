@@ -111,6 +111,12 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 
   stdio_init_all()
 
+  # Backlight FIRST (STD10: GP8, active-high — confirmed by probe). icap_backlight_init
+  # starts it at 0 (off), so the panel's power-on RAM is never lit during ST7789
+  # bring-up below. The main loop lights it only after core1 flushes frame one.
+  if board.display.present and board.display.backlight.is_known:
+    icap_backlight_init(cuint(board.display.backlight))
+
   # Switch inputs: active-low with internal pull-ups (SPEC §4a / §12c).
   for p in board.switches:
     if p.is_known:
@@ -179,11 +185,8 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     icap_panel_init(cuint(board.display.spi_sck), cuint(board.display.spi_mosi),
                     cuint(board.display.spi_cs), cuint(board.display.spi_dc))
 
-  # Display backlight PWM (STD10: GP8, active-high — confirmed by probe). Starts
-  # OFF; the main loop lights it only after the first frame is flushed, so boot
-  # shows no pre-render panel garbage.
-  if board.display.present and board.display.backlight.is_known:
-    icap_backlight_init(cuint(board.display.backlight))
+  # (Backlight is initialized FIRST, up top, so the panel is never lit during
+  # bring-up — see the start of this proc.)
 
   # TODO: DIN UART if present.
 

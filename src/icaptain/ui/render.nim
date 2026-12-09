@@ -89,7 +89,7 @@ proc main_log_lines*(eng: Engine, show_state: bool): seq[string] =
   ## the state bars are shown.
   let cap = if show_state: 9 else: 12
   for e in eng.log.newest(cap):
-    result.add e.event & (if e.label.len > 0: "  " & e.label else: "")
+    result.add $e.event & (if e.label.len > 0: "  " & $e.label else: "")
 
 proc join_lines(xs: seq[string]): string =
   for i, x in xs:

@@ -65,7 +65,7 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc) {
     s_cs = cs;
     s_dc = dc;
 
-    spi_init(spi1, 24 * 1000 * 1000);                               // 24 MHz
+    spi_init(spi1, 62500 * 1000);                                   // 62.5 MHz (clk_peri/2, RP2040 max)
     spi_set_format(spi1, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST); // mode 3
     gpio_set_function(sck, GPIO_FUNC_SPI);
     gpio_set_function(mosi, GPIO_FUNC_SPI);
@@ -80,9 +80,9 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc) {
     wr_cmd(0x36); wr_data1(0x00);       // MADCTL
     wr_cmd(0x21);                       // INVON
     wr_cmd(0x13);                       // NORON
-    wr_cmd(0x29); sleep_ms(50);         // DISPON
 
-    // Clear to black so we don't show RAM garbage before LVGL's first flush.
+    // Clear VRAM to black BEFORE turning the display on, so the panel never
+    // shows power-on RAM garbage (the "boot static"). DISPON comes after.
     set_addr(0, 0, ICAP_LCD_W - 1, ICAP_LCD_H - 1);
     gpio_put(s_dc, 1);
     cs_sel(true);
@@ -90,6 +90,8 @@ void icap_panel_init(uint sck, uint mosi, uint cs, uint dc) {
     for (int i = 0; i < ICAP_LCD_W * ICAP_LCD_H; i++)
         spi_write_blocking(s_spi, black, 2);
     cs_sel(false);
+
+    wr_cmd(0x29); sleep_ms(50);         // DISPON (panel already cleared to black)
 }
 
 static void icap_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area,

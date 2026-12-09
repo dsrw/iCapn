@@ -35,6 +35,7 @@ if(EXISTS "../${Imports}")
     icap_backlight.c
     icap_encoder.c
     icap_flash.c
+    icap_core.c
     usb_descriptors.c
   )
 
@@ -58,6 +59,14 @@ if(EXISTS "../${Imports}")
 
   # Config persistence writes a reserved flash region (icap_flash.c).
   target_link_libraries(icaptain hardware_flash)
+
+  # Dual-core: display render loop on core1 (icap_core.c), I/O on core0.
+  # pico_malloc provides the --wrap of malloc/free; with pico_multicore present
+  # it guards them with a mutex (PICO_USE_MALLOC_MUTEX auto-1). Both cores
+  # allocate through the Nim -d:useMalloc path, so this wrap MUST be linked or the
+  # shared heap corrupts.
+  target_link_libraries(icaptain pico_multicore pico_sync pico_malloc)
+  target_compile_definitions(icaptain PUBLIC PICO_USE_MALLOC_MUTEX=1)
 
   # iCap'n owns the USB stack (CDC + MIDI) via tusb_config.h + usb_descriptors.c,
   # so disable the SDK's own stdio-USB/UART descriptors.
