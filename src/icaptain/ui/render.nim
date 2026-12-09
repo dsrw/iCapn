@@ -336,7 +336,14 @@ proc build_battery(b: var Battery, root: Widget, x, y: int16) =
   b.bolt.symbol(2); b.bolt.text_color(BoltAmber); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
   b.bolt.hidden(true)
 
-proc update_battery(b: var Battery, pct: int, charging: bool) =
+proc update_battery(b: var Battery, pct: int, charging, present: bool) =
+  if not present:
+    # No pack installed (USB power): neutral grey icon, no charge bolt — the
+    # voltage reads as "full" with no battery, which would be misleading.
+    b.fill.size(18, 6)
+    b.fill.bg(MutedC)
+    b.bolt.hidden(true)
+    return
   let w = clamp(pct, 0, 100)
   b.fill.size(int16((18 * w) div 100), 6)
   b.fill.bg(if w < 20: BatRed elif w < 50: BatAmber else: GreenC)
@@ -412,10 +419,10 @@ proc update_main(v: var MainView, eng: Engine) =
       v.cells[i].box.bg(if on: on_col else: HeaderGrey)
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if on: off_col else: on_col)
-    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging)
+    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging, eng.battery_present)
   else:
     v.title.text(s.name)
-    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging)
+    if v.has_bat: update_battery(v.bat, eng.battery_pct, s.battery_charging, eng.battery_present)
   if v.has_log:
     v.log.text(join_lines(main_log_lines(eng, s.show_state)))
 

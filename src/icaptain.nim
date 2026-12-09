@@ -86,6 +86,7 @@ when defined(pico):
   var gApp: App                 ## the single shared App; core1 reads it to draw
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
+  var gBattLastMs: uint32       ## last battery-voltage debug report time (diagnostics)
 else:
   template icap_render_lock() = discard
   template icap_render_unlock() = discard
@@ -184,6 +185,7 @@ when defined(pico):
     mix(uint32(ord(ui.msg_target)))
     mix(uint32(ui.confirm_sel))
     mix(uint32(eng.battery_pct))
+    mix(uint32(ord(eng.battery_present)))
     mix(uint32(s.brightness))
     mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
         (uint32(ord(s.show_event_log)) shl 2) or (uint32(ord(s.battery_charging)) shl 3))
@@ -329,6 +331,15 @@ proc tick*(self: var App) =
     self.hal.charge_enable(ch == 1)
     self.charge_last = ch
   self.engine.battery_pct = self.hal.read_battery_pct()
+  self.engine.battery_present = self.hal.battery_present()
+  when defined(pico) and defined(icapBattDebug):
+    # Build with -d:icapBattDebug to stream the raw pack voltage over CDC serial
+    # ~2x/sec, to characterize battery-present vs battery-absent (USB-only).
+    if self.engine.ticks_ms - gBattLastMs >= 500'u32:
+      gBattLastMs = self.engine.ticks_ms
+      self.hal.serial_write("batt_mv=" & $self.hal.read_battery_mv() &
+        " present=" & $(if self.engine.battery_present: 1 else: 0) &
+        " charge=" & $(if self.engine.config.system.battery_charging: 1 else: 0) & "\n")
   self.hal.usb_task()          # pump the USB stack again
   when defined(pico):
     # The draw runs on core1. Only light the backlight once core1 has flushed its

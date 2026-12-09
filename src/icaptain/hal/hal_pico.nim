@@ -74,6 +74,12 @@ const
   BATT_DIV_NUM = 345     ## adc_mv = vbat_mv * 0.345  (ratio x1000)
   BATT_EMPTY_MV = 2000
   BATT_FULL_MV = 2900
+  # Battery-absent detection: with no pack and the charger enabled, the open
+  # sense node floats to the charger's ceiling (measured 2026-12-09: ~3057 mV,
+  # rock-steady) — above a 2x-NiMH full pack (~2900 mV). So a reading at/above
+  # this threshold means no battery is installed (USB-only). TODO: validate with
+  # a pack IN while charging near end-of-charge, in case it climbs past this.
+  BATT_PRESENT_MAX_MV = 3000
 
 type
   MidiParser = object
@@ -258,6 +264,13 @@ proc read_battery_pct*(self: Hal): int =
   if adc_input_of(self.board.battery_adc) < 0: return 100
   let vbat = self.read_battery_mv()
   clamp((vbat - BATT_EMPTY_MV) * 100 div (BATT_FULL_MV - BATT_EMPTY_MV), 0, 100)
+
+proc battery_present*(self: Hal): bool =
+  ## True when a pack is installed. With no pack and the charger on, the sense
+  ## node floats above a full pack's voltage, so a reading below the ceiling means
+  ## a real battery is present. If the sense pin is unwired, assume present.
+  if adc_input_of(self.board.battery_adc) < 0: return true
+  self.read_battery_mv() < BATT_PRESENT_MAX_MV
 
 # --- MIDI out --------------------------------------------------------------
 
