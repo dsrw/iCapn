@@ -197,60 +197,6 @@ proc draw_keyboard(ui: Ui, eng: Engine, scr: LvObj) =
   key_cell(nChar,     4'i16,            wy, halfw, kh + 4'i16, wide)  # BKSP
   key_cell(nChar + 1, int16(int(W) div 2) + 2'i16, wy, halfw, kh + 4'i16, wide)  # DONE
 
-proc draw_confirm(ui: Ui, eng: Engine, scr: LvObj) =
-  ## A real centered dialog (matches the prototype, punch-list R5): question +
-  ## wrapped detail + two Yes/No buttons; the selected button is accent-filled
-  ## (no more text jumping around). Rotate moves the selection, click chooses,
-  ## hold cancels.
-  let muted = Color(r: 0x8b, g: 0x93, b: 0xa7)
-  let msg = lv_label_create(scr)
-  lv_label_set_text(msg, ui.confirm.msg.cstring)
-  icap_lv_center_text(msg, W - 20)
-  icap_lv_set_font(msg, 18)
-  lv_obj_align(msg, LV_ALIGN_TOP_MID, 0, 34)
-  set_text(msg, Ink)
-  if ui.confirm.detail.len > 0:
-    let det = lv_label_create(scr)
-    lv_label_set_text(det, ui.confirm.detail.cstring)
-    icap_lv_center_text(det, W - 32)        # fixed width => wraps, nothing chopped
-    lv_obj_align(det, LV_ALIGN_TOP_MID, 0, 68)
-    set_text(det, muted)
-
-  const bw = 74'i16
-  const bh = 36'i16
-  const gap = 12'i16
-  let bx = (W - (bw * 2 + gap)) div 2
-  let by = 182'i16
-  proc button(x: int16, label: string, sel: bool) =
-    let b = icap_lv_make_button(scr, x, by, bw, bh, (if sel: 1 else: 0))
-    let l = lv_label_create(b)
-    lv_label_set_text(l, label.cstring)
-    lv_obj_align(l, LV_ALIGN_CENTER, 0, 0)
-    set_text(l, (if sel: Color(r: 0xff, g: 0xff, b: 0xff) else: Ink))
-  button(bx, "Yes", ui.confirm_sel == 0)
-  button(bx + bw + gap, "No", ui.confirm_sel == 1)
-
-  let bh2 = lv_label_create(scr)
-  lv_label_set_text(bh2, "Hold to cancel")
-  lv_obj_align(bh2, LV_ALIGN_BOTTOM_MID, 0, -2)
-  set_text(bh2, Color(r: 0x63, g: 0x6d, b: 0x82))
-
-proc draw_pad(ui: Ui, eng: Engine, scr: LvObj) =
-  draw_header(scr, ui.screen_title(eng.config))
-  # Lineart MPK pad view: 2x4 grid, bank A/B (SPEC §4a). Simplified to labelled
-  # cells; the assigned/used pads are tinted. TODO(P3): true lineart image.
-  const cols = 4
-  let cell = int16(W div cols)
-  for pad in 0 ..< 8:
-    let b = lv_obj_create(scr)
-    lv_obj_set_size(b, cell - 6, cell - 6)
-    lv_obj_set_pos(b, int16(pad mod cols) * cell + 3,
-                      40'i16 + int16(pad div cols) * cell)
-    set_bg(b, Color(r: 0x22, g: 0x22, b: 0x22))
-    let n = lv_label_create(b)
-    lv_label_set_text(n, ($(pad + 1)).cstring)
-    lv_obj_align(n, LV_ALIGN_CENTER, 0, 0)
-
 # --- hold-countdown ring overlay (SPEC §9g) --------------------------------
 
 proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
@@ -302,6 +248,8 @@ const
   EncC    = Color(r: 0xc6, g: 0xcc, b: 0xd8)   # enc/exp strip text
   BatRed  = Color(r: 0xd6, g: 0x45, b: 0x3d)
   BatAmber = Color(r: 0xe4, g: 0xa0, b: 0x08)
+  BtnBorderC = Color(r: 0x3a, g: 0x42, b: 0x54)   # unselected confirm button edge
+  PadCellC = Color(r: 0x22, g: 0x22, b: 0x22)
   BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
 
 type
@@ -606,8 +554,83 @@ proc build_controls() =
   bh.text("Hold to go back")
   bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
 
+# --- confirm dialog (retained) ---------------------------------------------
+
+type
+  ConfirmBtn = object
+    box, label: Widget
+  ConfirmView = object
+    msg, det: Widget
+    yes, no: ConfirmBtn
+
+proc style_confirm_btn(b: var ConfirmBtn, sel: bool) =
+  b.box.bg(if sel: AccentC else: HeaderGrey)
+  b.box.border(BtnBorderC, if sel: 0 else: 1)
+  b.label.text_color(if sel: WhiteC else: InkC)
+
+proc build_confirm(v: var ConfirmView) =
+  var root = screen_root()
+  v.msg = mk_label(root)
+  v.msg.center_text(W - 20); v.msg.font(18); v.msg.align(LV_ALIGN_TOP_MID, 0, 34)
+  v.msg.text_color(InkC)
+  v.det = mk_label(root)
+  v.det.center_text(W - 32); v.det.align(LV_ALIGN_TOP_MID, 0, 68)
+  v.det.text_color(MutedC)
+  const bw = 74'i16
+  const bh = 36'i16
+  const gap = 12'i16
+  let bx = (W - (bw * 2 + gap)) div 2
+  const by = 182'i16
+  v.yes.box = mk_obj(root)
+  v.yes.box.pos(bx, by); v.yes.box.size(bw, bh); v.yes.box.radius(6); v.yes.box.no_scroll()
+  v.yes.label = mk_label(v.yes.box); v.yes.label.align(LV_ALIGN_CENTER, 0, 0)
+  v.yes.label.text("Yes")
+  v.no.box = mk_obj(root)
+  v.no.box.pos(bx + bw + gap, by); v.no.box.size(bw, bh); v.no.box.radius(6)
+  v.no.box.no_scroll()
+  v.no.label = mk_label(v.no.box); v.no.label.align(LV_ALIGN_CENTER, 0, 0)
+  v.no.label.text("No")
+  var hint = mk_label(root)
+  hint.text("Hold to cancel")
+  hint.align(LV_ALIGN_BOTTOM_MID, 0, -2); hint.text_color(DimC)
+
+proc update_confirm(v: var ConfirmView, ui: Ui) =
+  v.msg.text(ui.confirm.msg)
+  v.det.hidden(ui.confirm.detail.len == 0)
+  if ui.confirm.detail.len > 0: v.det.text(ui.confirm.detail)
+  style_confirm_btn(v.yes, ui.confirm_sel == 0)
+  style_confirm_btn(v.no, ui.confirm_sel == 1)
+
+# --- pad grid (retained, static) -------------------------------------------
+
+type PadView = object
+  title: Widget
+
+proc build_pad(v: var PadView) =
+  ## 2x4 MPK pad grid (SPEC §4a); simplified labelled cells. Static layout.
+  var root = screen_root()
+  const HdrR = 8'i16
+  var ht = mk_obj(root)
+  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
+  var hb = mk_obj(root)
+  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
+  v.title = mk_label(root)
+  v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
+  v.title.text_color(InkC)
+  const cols = 4
+  let cell = int16(W div cols)
+  for pad in 0 ..< 8:
+    var b = mk_obj(root)
+    b.size(cell - 6, cell - 6)
+    b.pos(int16(pad mod cols) * cell + 3, 40'i16 + int16(pad div cols) * cell)
+    b.bg(PadCellC); b.no_scroll()
+    var n = mk_label(b)
+    n.text($(pad + 1)); n.align(LV_ALIGN_CENTER, 0, 0); n.text_color(InkC)
+
 var g_main_view: MainView
 var g_list_view: ListView
+var g_confirm_view: ConfirmView
+var g_pad_view: PadView
 var g_overlay: OverlayView
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
 
@@ -669,6 +692,28 @@ proc draw*(ui: Ui, eng: Engine) =
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(SC_CONTROLS)
     update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_CONFIRM:
+    if g_built_screen != ord(SC_CONFIRM):
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      g_confirm_view = ConfirmView()
+      build_confirm(g_confirm_view)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)
+      g_built_screen = ord(SC_CONFIRM)
+    update_confirm(g_confirm_view, ui)
+    update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_PAD:
+    if g_built_screen != ord(SC_PAD):
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      g_pad_view = PadView()
+      build_pad(g_pad_view)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)
+      g_built_screen = ord(SC_PAD)
+    g_pad_view.title.text(ui.screen_title(eng.config))
+    update_overlay(g_overlay, ui, eng)
   else:
     # Immediate path: screens not yet ported to the scene layer rebuild their
     # tree each frame. Leaving a list screen invalidates the retained tree.
@@ -678,9 +723,7 @@ proc draw*(ui: Ui, eng: Engine) =
     case ui.screen
     of SC_PALETTE, SC_COLOR_PICK: draw_palette(ui, eng, scr)
     of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
-    of SC_CONFIRM: draw_confirm(ui, eng, scr)
-    of SC_PAD: draw_pad(ui, eng, scr)
-    else: discard   # main/controls/list screens handled by retained paths above
+    else: discard   # main/controls/confirm/pad/list handled by retained paths above
 
     if ui.hold_ring_visible(eng.ticks_ms):
       draw_hold_ring(ui, eng, scr)
