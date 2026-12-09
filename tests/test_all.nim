@@ -220,21 +220,27 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check level_pct(10) == 100   # full base
     check level_pct(5) == 25
 
-  test "swatch keeps the hue strong for dim entries; outline is the base hue":
+  test "swatch ramp: 0=black+hue outline, dim stays colored, 9 and 10 differ":
+    let red = Color(r: 0xff, g: 0, b: 0)
     var p: Palette
-    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 3))    # dim red: base red @ level 3
-    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 10))   # bright red @ level 10
-    check p.append(entry(OFF))                              # off / black slot
-    # dim-red swatch is clearly RED (red dominant, floored well above black)
-    let s1 = p.swatch_color(1)
-    check s1.r >= 150 and s1.g == 0 and s1.b == 0
-    check p.swatch_edge(1) == Color(r: 0xff, g: 0, b: 0)    # true hue outline
-    # bright-red swatch is the full vivid hue
-    check p.swatch_color(2) == Color(r: 0xff, g: 0, b: 0)
-    # black slot renders as the distinct dark slate, not pure black
-    check p.swatch_color(3) == SWATCH_OFF_BG
-    # LED path: base scaled by the level's gamma percent (3 -> 9%)
-    check p.resolve(1).r == 255 * 9 div 100 and p.resolve(1).g == 0
+    check p.append(entry(red, 0))    # 1: colored but off
+    check p.append(entry(red, 3))    # 2: dim
+    check p.append(entry(red, 9))    # 3: near-full
+    check p.append(entry(red, 10))   # 4: full
+    check p.append(entry(OFF))       # 5: empty slot
+    # level 0: full black fill, but the hue is kept in the outline
+    check p.swatch_color(1) == OFF
+    check p.swatch_edge(1) == red
+    # dim swatch is clearly RED (red dominant, well above black) ...
+    check p.swatch_color(2).r >= 100 and p.swatch_color(2).g == 0 and p.swatch_color(2).b == 0
+    # ... and level 9 is clearly lighter than 3 but still below the full level 10
+    check p.swatch_color(3).r > p.swatch_color(2).r
+    check p.swatch_color(3).r < p.swatch_color(4).r
+    check p.swatch_color(4) == red            # level 10 = full vivid hue
+    # genuinely empty slot (black base) = the dark slate, not pure black
+    check p.swatch_color(5) == SWATCH_OFF_BG
+    # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
+    check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
 
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")

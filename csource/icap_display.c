@@ -195,11 +195,15 @@ void icap_lv_hide_scrollbar(void *o) {
 
 // Accent selection ring around a swatch/cell (inset border, no fill change).
 void icap_lv_sel_ring(void *o) {
+    // Selection ring as an OUTLINE (drawn OUTSIDE the box) so it wraps around the
+    // swatch's hue border instead of replacing it — otherwise a selected blue
+    // swatch is indistinguishable from the accent ring. Size is unchanged; the
+    // ring + small pad extend into the inter-swatch gap.
     lv_obj_t *obj = (lv_obj_t *)o;
-    lv_obj_set_style_border_color(obj, lv_color_make(0x2f, 0x81, 0xff),
-                                  LV_PART_MAIN);
-    lv_obj_set_style_border_width(obj, 3, LV_PART_MAIN);
-    lv_obj_set_style_border_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_outline_color(obj, lv_color_make(0x2f, 0x81, 0xff), LV_PART_MAIN);
+    lv_obj_set_style_outline_width(obj, 3, LV_PART_MAIN);
+    lv_obj_set_style_outline_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_outline_pad(obj, 1, LV_PART_MAIN);
 }
 
 // Set an object's corner radius on its main part (e.g. rounded selection rows).

@@ -296,7 +296,7 @@ proc draw_palette(ui: Ui, eng: Engine, scr: LvObj) =
       let edge = p.swatch_edge(idx)
       icap_lv_set_border(sw, edge.r, edge.g, edge.b, 2)   # saturated hue outline
       if gi == ui.sel:
-        icap_lv_sel_ring(sw)                       # selection ring overrides the edge
+        icap_lv_sel_ring(sw)                       # outline ring AROUND the hue edge
       if showIdx:
         let m = lv_label_create(sw)
         lv_label_set_text(m, ($idx).cstring)
