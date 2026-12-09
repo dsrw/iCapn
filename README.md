@@ -127,10 +127,10 @@ flash or reset hardware). See `PICO_BUILD.md` for the proven `picotool` flow.
 |---|---|---|
 | **M1** boot + display + log + board abstraction | **implemented** (display bring-up deferred to P3) | board descriptors, `board.json` override, event-log ring buffer, boot sequence, headless-aware. ST7789 bring-up is probe-gated (SPEC §12a). |
 | **M2** switches→USB-MIDI + palette + feedback | **implemented + tested; real HAL wired** | momentary/toggle/disabled, value→color rule, auto/midi/disabled feedback, Clovis preset parity. On device: real GPIO reads + WS2812 + TinyUSB MIDI out. |
-| **M3** LVGL setup UI + JSON persistence | **behavior implemented + tested; LVGL rendering real (flush pending)** | full nav state machine runs/tested headless; JSON load/save complete. `ui/lvgl.nim` is a real hand-written LVGL 8.3.11 binding and `ui/render.nim` builds every screen (main/log/show_state bars, setup lists, editors, palette grid, color detail, keyboard, confirm, pad picker) — compiles + links into the device `.uf2` with `useLvgl`. Only the ST7789 SPI flush remains (pins TBD-HW). |
-| **M4** encoder + expression + de-chunk | **implemented + tested** | absolute/relative encoder, click-up push, coconut de-chunk hysteresis, unified `feedback_mode`. |
+| **M3** LVGL setup UI + config persistence | **implemented + tested; panel lit** | full nav state machine runs/tested headless; the LVGL UI renders live on the ST7789 (confirmed on hardware). **Config persistence is done**: the full config (system + controls + palette) is written to a reserved flash sector with a magic/length/FNV header, debounced auto-save, and preset fallback on a bad/empty blob; a "Factory reset" restores defaults. |
+| **M4** encoder + expression + de-chunk | **implemented + tested** | absolute/relative encoder, click-up push, coconut de-chunk hysteresis, unified `feedback_mode`. 2.8-gamma LED brightness + linear backlight dim (off below 40%). |
 | **M5** pad / Launchpad emulation | **scaffolded** | `pad.nim`: pad trigger + addressing exist; color velocity map + full MPK handshake are TODO (needs the capture in SPEC Q-pad-colors). |
-| **M6** first-run picker + presets + probe | **partial / scaffolded** | first-run profiles + Clovis/Loopy presets implemented; gear-preset submenu, factory reset, and the read-only probe loop are scaffolded. |
+| **M6** first-run picker + presets + probe | **implemented** | first-run profiles + Clovis/Loopy presets, the gear-preset submenu, factory reset, the custom-message editor (cc=custom), and the in-app hardware-probe action (serial report + candidate `board.json`, live GPIO echo) are all wired. Other gear presets (Helix/Kemper/Sonicake/…) are picker-visible but content-pending. |
 | **M7** headless / DIY path | **implemented** | `display.present=false` disables the UI; DIY demo board descriptor + `board.example.json` provided. |
 
 ### On-device bring-up status (P1–P4)
@@ -140,7 +140,7 @@ flash or reset hardware). See `PICO_BUILD.md` for the proven `picotool` flow.
 | **P1 — headless MIDI foot controller (flashable)** | **done — builds to `icaptain.uf2` and links** | `stdio`/USB init, switch GPIOs (active-low + pull-ups), WS2812 via PIO (GRB), USB-MIDI out via a composite CDC+MIDI TinyUSB device, SDK-timer `ticks_ms`. Pressing a switch emits its CC on USB-MIDI and sets its LED per the value→color rule. |
 | **P2 — encoder / ADC / radio** | **mostly done** | quadrature encoder read (rotate→MIDI wired on main screen), expression ADC + coconut de-chunk wired into the loop, battery ADC (placeholder divider scaling), **LC12S radio UART MIDI** in/out at 31250 on PORT_AIR. The module's RF **config-frame write** is a documented stub (`icap_radio.c`) — the exact LC12S frame layout needs datasheet/probe confirmation; the user's module is already configured, so MIDI-over-air works without it. |
 | **P3 — display UI (LVGL)** | **compiles + links into `icaptain.uf2`; flush stub only** | `-d:useLvgl` on. Hand-written `src/icaptain/ui/lvgl.nim` binds the LVGL 8.3.11 surface v1 uses (obj/label/list/bar/arc/led/img + display driver); `ui/render.nim` builds every screen from the nav/model state; `vendor/lvgl` is compiled into the firmware with `vendor/lv_conf.h` (RGB565, 19 KB partial draw buffer). **Remaining to light the panel: the ST7789 SPI `flush_cb` in `csource/icap_display.c` + the screen SPI pins (TBD-HW, SPEC §12a).** (futhark was tried first and rejected — see `lvgl_explore/`: it binds all of LVGL but Nim can't compile the result because LVGL's macro-conditional `lv_color_t` union gets two hashes and futhark's dedup drops one.) |
-| **P4 — flash persistence / MPK pad / probe action** | **partial** | config load/save logic + pad + probe exist as host-tested modules. The **read-only pin-discovery probe** is now a standalone flashable firmware (`probe/`, builds to `probe.uf2`) for the joint hardware session. Flash-FS persistence / USB-MSC drive and MPK pad handshake are still not wired on-device. |
+| **P4 — flash persistence / MPK pad / probe action** | **persistence + probe done; MPK pad pending** | **Config now persists to flash on-device**: a reserved 16 KB sector (absolute offset `0x1FC000`) holds an `ICF1` magic + length + FNV-1a header and the three config JSONs; `boot` loads it over the preset, and `tick` auto-saves (2.5 s debounce) whenever the config changes. The **in-app hardware-probe action** emits a serial report + candidate `board.json` and live-echoes GPIO/encoder events. The standalone pin-discovery firmware (`probe/` → `probe.uf2`) remains for the joint hardware session. MPK pad handshake is still not wired on-device. |
 
 ---
 
@@ -167,12 +167,9 @@ See `presets/*.json` for real, generated examples.
 
 ## TODO / TBD-HW (every open hardware item)
 
-The two pins gated on the joint hardware probe (SPEC §12) are **declared in the
+The pin gated on the joint hardware probe (SPEC §12) is **declared in the
 board descriptor but left unwired (no-op) behind the HAL**:
 
-- **`display.backlight`** (SPEC §12a #1) — screen backlight / PWM dim pin unknown.
-  `hal.backlight_set` records the request only. `src/icaptain/hal/hal_pico.nim`,
-  `boards.nim` (`STD10.display.backlight = TBD_PIN`).
 - **`battery_charge_en`** (SPEC §12a #2) — charger-enable GPIO unknown.
   `hal.charge_enable` records only; the "Charge battery" UI + NiMH confirm work,
   but drive nothing yet. `boards.nim` (`STD10.battery_charge_en = TBD_PIN`).
@@ -185,10 +182,11 @@ marked inline:
   SPI, encoder, LC12S config frame + 31250 UART, TinyUSB MIDI, CDC serial).
 - `ui/lvgl.nim`, `ui/render.nim` — flesh out the LVGL bindings + per-screen draw.
 - `pad.nim` — the MPK color↔velocity map (SPEC Q-pad-colors) and the handshake.
-- `probe.nim` — the interactive read-only GPIO scan loop (SPEC §12b).
-- Config persistence to the FAT drive / flash is a HAL filesystem TODO (the
-  model and (de)serialization are done; `icaptain.nim boot` currently takes
-  defaults).
+- `probe.nim` — the interactive read-only GPIO scan loop (SPEC §12b). (The
+  in-app probe *action*, SPEC §12b, is done; this standalone scanner is extra.)
+- Config persistence is **done** (flash-backed, see `csource/icap_flash.c` +
+  `hal_pico.flash_save/flash_load`); the MPK pad handshake is the remaining
+  on-device TODO (`pad.nim`).
 
 ---
 

@@ -14,14 +14,15 @@
 
 import std/strutils
 
-import ../models/[config, controls, palette]
+import ../models/[config, controls, palette, midi]
+import ../presets
 
 
 type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
     SC_PALETTE, SC_SYSTEM, SC_FIRSTRUN, SC_KEYBOARD, SC_COLOR_DETAIL,
-    SC_COLOR_PICK, SC_CONFIRM
+    SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -38,8 +39,10 @@ type
     # system
     AC_SYS_CHARGE, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY, AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
-    AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_FEEDBACK,
-    AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
+    AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    # custom-message editor (cc=custom): one CC/PC/Note message, OFF auto-derived
+    AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CU_PLAIN
     # encoder editor
     AC_EN_NAME, AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
     AC_EN_INIT, AC_EN_FEEDBACK
@@ -49,6 +52,8 @@ type
     AC_EX_NAME, AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
     # first-run / presets
     AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
+    # gear-preset submenu
+    AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
     AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
@@ -153,11 +158,41 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if s.send_mode != SEND_DISABLED:
     result.add value_item(AC_SW_CHANNEL, "Channel",
       chan_str(s.channel, int(cfg.system.default_channel)))
-    result.add value_item(AC_SW_CC, "CC", $int(s.cc))
+    if s.custom:
+      result.add value_item(AC_SW_CUSTOM, "Custom msg",
+        (if s.on_messages.len > 0: s.on_messages[0].short_token else: "-"),
+        editable = false, openable = true)
+    else:
+      result.add value_item(AC_SW_CC, "CC", $int(s.cc))
+      result.add action_item(AC_SW_CUSTOM, "Custom msg")
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
     result.add color_item(AC_SW_OFF_COLOR, "Off color", s.off_color)
+
+proc cu_type_str(k: MidiKind): string =
+  case k
+  of MIDI_CC: "CC"
+  of MIDI_PROGRAM_CHANGE: "Program"
+  of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
+
+proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
+  ## The cc=custom editor: one on-message (CC/PC/Note); the off-message is
+  ## auto-derived (CC->0, Note->note-off, PC->none), so it's not edited here.
+  let s = cfg.switches[self.edit_index]
+  let m = if s.on_messages.len > 0: s.on_messages[0]
+          else: MidiMsg(kind: MIDI_CC, channel: 1, data1: s.cc, data2: 127)
+  result.add value_item(AC_CU_TYPE, "Type", cu_type_str(m.kind))
+  result.add value_item(AC_CU_CHANNEL, "Channel", $m.channel)
+  let numLabel = (case m.kind
+    of MIDI_PROGRAM_CHANGE: "Program"
+    of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
+    else: "CC #")
+  result.add value_item(AC_CU_NUM, numLabel, $int(m.data1))
+  if m.kind != MIDI_PROGRAM_CHANGE:
+    let valLabel = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
+    result.add value_item(AC_CU_VAL, valLabel, $int(m.data2))
+  result.add action_item(AC_CU_PLAIN, "Use plain CC")
 
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder
@@ -239,6 +274,19 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_CD_HEX, "Hex", "#" & col.to_hex, editable = false, openable = true)
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
+  of SC_PROBE:
+    # The real report + live GPIO echo go out the USB serial (SPEC §12b); these
+    # rows just tell the user where to look.
+    result.add note_item("Hardware probe", "")
+    result.add note_item("Report -> USB serial", "connect & read")
+    result.add note_item("Press controls", "live echo to serial")
+  of SC_CUSTOM:
+    result = self.custom_items(cfg)
+  of SC_GEAR:
+    result.add action_item(AC_GEAR_LOOPY, PRESET_NAMES[PRESET_LOOPY_GENERIC])
+    result.add action_item(AC_GEAR_CLOVIS, PRESET_NAMES[PRESET_CLOVIS_COMET])
+    for nm in UNVERIFIED_PRESETS:       # roadmap, not yet applyable
+      result.add note_item(nm, "soon")
   else: discard
 
 # --- editors open from direct manipulation (SPEC §9c) ----------------------

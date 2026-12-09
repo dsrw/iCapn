@@ -240,6 +240,44 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[0].cc == clovis_comet().switches[0].cc
     check ui.screen == SC_MAIN
 
+  test "custom-message editor: enable, edit type, derive off, revert":
+    ui.open_switch_editor(0)
+    # switch items: Name, Mode, Channel, CC, Custom msg, Feedback, On/Off color
+    ui.sel = 4                         # "Custom msg" action
+    ui.click(cfg)                      # enable custom + open the editor
+    check ui.screen == SC_CUSTOM
+    check cfg.switches[0].custom
+    check cfg.switches[0].on_messages.len == 1
+    # custom items: Type, Channel, Num, Val, Use plain CC
+    ui.sel = 0                         # Type
+    ui.click(cfg)                      # enter edit
+    ui.rotate(cfg, 1)                  # CC -> PC
+    ui.rotate(cfg, 1)                  # PC -> Note
+    ui.click(cfg)                      # exit edit
+    check cfg.switches[0].on_messages[0].kind == MIDI_NOTE_ON
+    ui.sel = 2                         # Num (note number)
+    ui.click(cfg); ui.rotate(cfg, 5); ui.click(cfg)
+    let note = cfg.switches[0].on_messages[0].data1
+    # off-message auto-derived as a matching note-off
+    check cfg.switches[0].off_messages.len == 1
+    check cfg.switches[0].off_messages[0].kind == MIDI_NOTE_OFF
+    check cfg.switches[0].off_messages[0].data1 == note
+    # revert: "Use plain CC" (now at index 4: Type,Channel,Num,Val,UsePlainCC)
+    ui.sel = 4
+    ui.click(cfg)
+    check not cfg.switches[0].custom
+    check ui.screen == SC_EDIT
+
+  test "gear-preset submenu applies a bundled preset":
+    ui.push(SC_FIRSTRUN)
+    ui.sel = 3                         # Palette, Simple, Pad, [Gear preset]
+    ui.click(cfg)
+    check ui.screen == SC_GEAR
+    ui.sel = 0                         # Loopy generic (Clovis is index 1)
+    ui.click(cfg)
+    check ui.screen == SC_MAIN
+    check cfg.system.name == "Loopy"
+
   test "palette grid: + tile appends a color":
     ui.push(SC_PALETTE)
     let n = cfg.palette.count
@@ -285,3 +323,23 @@ suite "config persistence (SPEC §3)":
     check back.system.brightness == 22
     check back.switches[1].name == "ZAP"
     hal.flash_clear()                     # don't leak into other tests
+
+suite "hardware probe (SPEC §12b)":
+  test "board_to_json round-trips through load_board_override":
+    var base: Board                       # blank base proves the json carries the data
+    base.name = "blank"
+    let b2 = load_board_override(board_to_json(STD10), base)
+    check b2.name == STD10.name
+    check b2.switches == STD10.switches
+    check b2.leds.pin == STD10.leds.pin
+    check b2.leds.per_switch == STD10.leds.per_switch
+    check b2.display.present == STD10.display.present
+    check b2.display.width == STD10.display.width
+    check b2.battery_adc == STD10.battery_adc
+
+  test "probe_report includes the board summary and candidate json":
+    let r = probe_report(STD10)
+    check "iCap'n hardware probe" in r
+    check STD10.name in r
+    check "switches:" in r
+    check "board.json" in r

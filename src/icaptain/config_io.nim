@@ -331,3 +331,72 @@ proc load_board_override*(text: string, base: Board): Board =
     result.display.backlight = pin_from_j(disp.get("backlight"), result.display.backlight)
   let bat = o.get("battery_adc")
   if bat != nil and bat.kind == JInt: result.battery_adc = bat.ival
+
+# --- board serialization + hardware-probe report (SPEC §12b) ---------------
+
+proc board_to_json*(b: Board): string =
+  ## Serialize a board descriptor to a candidate `board.json` — the inverse of
+  ## `load_board_override` (and a superset: extra keys are ignored on reload).
+  ## This is what the Hardware-probe action emits so another model / a DIY build
+  ## can be described without a recompile.
+  let o = jobj()
+  o["name"] = jstr(b.name)
+  let sw = jarr()
+  for p in b.switches: sw.add jint(p)
+  o["switches"] = sw
+  let leds = jobj()
+  leds["pin"] = jint(b.leds.pin)
+  leds["per_switch"] = jint(b.leds.per_switch)
+  o["leds"] = leds
+  let ex = jarr()
+  for p in b.expression: ex.add jint(p)
+  o["expression"] = ex
+  let enc = jobj()
+  enc["present"] = jbool(b.encoder.present)
+  enc["a"] = jint(b.encoder.a); enc["b"] = jint(b.encoder.b)
+  enc["push"] = jint(b.encoder.push)
+  o["encoder"] = enc
+  let disp = jobj()
+  disp["present"] = jbool(b.display.present)
+  disp["driver"] = jstr(b.display.driver)
+  disp["width"] = jint(b.display.width)
+  disp["height"] = jint(b.display.height)
+  disp["backlight"] = jint(b.display.backlight)
+  o["display"] = disp
+  o["battery_adc"] = jint(b.battery_adc)
+  o.to_json_string
+
+proc probe_report*(b: Board): string =
+  ## A human-readable hardware summary followed by the candidate board.json,
+  ## written to the USB serial by the Hardware-probe action (SPEC §12b). Pins
+  ## that are still unknown read as TBD; intentionally-absent ones as NONE.
+  proc pin(p: Pin): string =
+    if p == TBD_PIN: "TBD" elif p == NO_PIN: "NONE" else: $p
+  var s = "=== iCap'n hardware probe ===\n"
+  s.add "board: " & b.name & (if b.is_headless: " (headless)" else: "") & "\n"
+  s.add "switches: " & $b.switch_count & "  pins: ["
+  for i, p in b.switches:
+    if i > 0: s.add ", "
+    s.add pin(p)
+  s.add "]\n"
+  s.add "leds: pin " & pin(b.leds.pin) & ", " & $b.leds.per_switch & "/switch\n"
+  s.add "encoder: " & (if b.encoder.present:
+    "a " & pin(b.encoder.a) & " b " & pin(b.encoder.b) & " push " & pin(b.encoder.push)
+    else: "none") & "\n"
+  s.add "expression: ["
+  for i, p in b.expression:
+    if i > 0: s.add ", "
+    s.add pin(p)
+  s.add "]\n"
+  s.add "display: " & (if b.display.present:
+    b.display.driver & " " & $b.display.width & "x" & $b.display.height &
+    " bl " & pin(b.display.backlight) else: "none") & "\n"
+  s.add "battery_adc: " & pin(b.battery_adc) &
+    "  charge_en: " & pin(b.battery_charge_en) & "\n"
+  s.add "din: " & (if b.din.present: "tx " & pin(b.din.tx) & " rx " & pin(b.din.rx) else: "none") & "\n"
+  s.add "radio: " & (if b.radio.present: "LC12S tx " & pin(b.radio.uart_tx) &
+    " rx " & pin(b.radio.uart_rx) & " cs " & pin(b.radio.cs) &
+    " set " & pin(b.radio.set_pin) else: "none") & "\n"
+  s.add "--- candidate board.json ---\n"
+  s.add board_to_json(b) & "\n"
+  s

@@ -61,6 +61,7 @@ type App* = object
   bl_last: int               ## last backlight % applied (re-apply only on change)
   saved_cfg: Config          ## config mirror of what's in flash (for change detect)
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
+  probe_sent: bool           ## Hardware-probe report already written this visit
 
 proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   ## Bring the firmware up to the main screen. `board`/`cfg` are injectable so
@@ -119,6 +120,17 @@ proc tick*(self: var App) =
   let now = self.hal.ticks_ms
   self.engine.ticks_ms = now
 
+  # Hardware-probe action (SPEC §12b): on entering the screen, dump the board
+  # report + candidate board.json to the USB serial once; switch/encoder input
+  # is then echoed live (below) until the user leaves.
+  if self.ui.screen == SC_PROBE:
+    if not self.probe_sent:
+      self.hal.serial_write(probe_report(self.hal.board))
+      self.engine.log.push(EV_PROBE, "probe", "report -> serial", now)
+      self.probe_sent = true
+  else:
+    self.probe_sent = false
+
   # Switch edges -> engine (only when on the main screen; in Controls setup the
   # UI consumes presses to open editors — handled by the input router below).
   let switches = self.hal.read_switches()
@@ -128,6 +140,9 @@ proc tick*(self: var App) =
         self.ui.open_switch_editor(i)
       elif self.ui.screen == SC_MAIN:
         self.engine.switch_edge(i, switches[i])
+      elif self.ui.screen == SC_PROBE:        # live GPIO echo (SPEC §12b)
+        self.hal.serial_write("probe SW" & $(i + 1) &
+          (if switches[i]: " DOWN\n" else: " up\n"))
       self.prev_switches[i] = switches[i]
 
   # Encoder + push/hold -> UI input router (M3/M4; enabled now the display is up).
@@ -142,6 +157,9 @@ proc tick*(self: var App) =
         self.engine.encoder_rotate(enc.delta)          # brightness, not a CC
     elif self.ui.screen == SC_CONTROLS:
       self.ui.open_encoder_editor()                # Controls: turn detects the encoder
+    elif self.ui.screen == SC_PROBE:               # live echo (SPEC §12b)
+      self.hal.serial_write("probe ENC " &
+        (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
     else:
       self.ui.rotate(self.engine.config, enc.delta) # setup: move selection / edit
   # Encoder button: press starts a hold timer; a long hold fires setup/back, a

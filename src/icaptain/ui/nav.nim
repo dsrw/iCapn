@@ -6,7 +6,7 @@
 
 
 import ../core
-import ../models/[config, controls, palette]
+import ../models/[config, controls, palette, midi]
 import ../presets
 import ./model
 
@@ -118,6 +118,25 @@ proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
   self.color_pick_for = forAct
   self.stack.add NavEntry(screen: SC_COLOR_PICK, sel: max(0, cur - 1))
 
+# --- custom-message editor helpers (cc=custom) -----------------------------
+
+proc cu_derive_off(cfg: var Config, ei: int) =
+  ## Re-derive the off-message from the on-message type (SPEC §4a custom).
+  if cfg.switches[ei].on_messages.len == 0: return
+  let m = cfg.switches[ei].on_messages[0]
+  cfg.switches[ei].off_messages =
+    case m.kind
+    of MIDI_CC: @[cc(m.channel, m.data1, 0)]
+    of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
+    of MIDI_PROGRAM_CHANGE: @[]
+
+proc cu_ensure(cfg: var Config, ei: int) =
+  ## Guarantee there is one on-message to edit, seeded from the plain CC.
+  if cfg.switches[ei].on_messages.len == 0:
+    cfg.switches[ei].on_messages = @[cc(
+      max(1, int(cfg.system.default_channel)), cfg.switches[ei].cc, 127)]
+    cu_derive_off(cfg, ei)
+
 # --- value edit (rotate while editing) -------------------------------------
 
 proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
@@ -149,6 +168,31 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_EX_CHANNEL: bump_channel(cfg.expression[self.edit_index].channel, dir)
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
+  of AC_CU_TYPE:
+    cu_ensure(cfg, self.edit_index)
+    let m = addr cfg.switches[self.edit_index].on_messages[0]
+    let kinds = [MIDI_CC, MIDI_PROGRAM_CHANGE, MIDI_NOTE_ON]
+    let idx = (case m.kind
+      of MIDI_PROGRAM_CHANGE: 1
+      of MIDI_NOTE_ON, MIDI_NOTE_OFF: 2
+      else: 0)
+    m.kind = kinds[(idx + dir + 3) mod 3]
+    cu_derive_off(cfg, self.edit_index)
+  of AC_CU_CHANNEL:
+    cu_ensure(cfg, self.edit_index)
+    let m = addr cfg.switches[self.edit_index].on_messages[0]
+    m.channel = clamp(m.channel + dir, 1, 16)
+    cu_derive_off(cfg, self.edit_index)
+  of AC_CU_NUM:
+    cu_ensure(cfg, self.edit_index)
+    let m = addr cfg.switches[self.edit_index].on_messages[0]
+    m.data1 = uint8(clamp(int(m.data1) + dir, 0, 127))
+    cu_derive_off(cfg, self.edit_index)
+  of AC_CU_VAL:
+    cu_ensure(cfg, self.edit_index)
+    let m = addr cfg.switches[self.edit_index].on_messages[0]
+    m.data2 = uint8(clamp(int(m.data2) + dir, 0, 127))
+    cu_derive_off(cfg, self.edit_index)
   else: discard
 
 # --- activate (click) ------------------------------------------------------
@@ -183,6 +227,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       "Enable ONLY with NiMH rechargeable cells. Charging non-rechargeable can leak or rupture.",
       AC_DO_CHARGE_ON)
   of AC_SYS_LOAD_PRESET: self.stack.add NavEntry(screen: SC_FIRSTRUN, sel: 0)
+  of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",
       "Restore the Clovis Comet defaults. Your saved settings will be overwritten.",
@@ -196,6 +241,13 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.open_keyboard(false, cur)
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
+  of AC_SW_CUSTOM:
+    cfg.switches[self.edit_index].custom = true
+    cu_ensure(cfg, self.edit_index)
+    self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
+  of AC_CU_PLAIN:
+    cfg.switches[self.edit_index].custom = false
+    self.pop()
   of AC_SW_ON_COLOR:
     self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)
   of AC_SW_OFF_COLOR:
@@ -206,6 +258,13 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     apply_simple_local(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_FR_PAD:
     apply_pad_mpk(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_FR_GEAR: self.stack.add NavEntry(screen: SC_GEAR, sel: 0)
+  of AC_GEAR_LOOPY:
+    apply_preset(cfg, PRESET_LOOPY_GENERIC)
+    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_GEAR_CLOVIS:
+    apply_preset(cfg, PRESET_CLOVIS_COMET)
+    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.resolve(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
@@ -217,9 +276,10 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
+     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL,
      AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT:
     self.editing = true  # enter value-edit
-  else: discard ## AC_SYS_PROBE / AC_FR_GEAR scaffolded (M6)
+  else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 
 # --- public gesture handlers -----------------------------------------------
 

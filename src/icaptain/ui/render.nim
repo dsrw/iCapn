@@ -55,6 +55,9 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
+  of SC_PROBE: "Hardware probe"
+  of SC_CUSTOM: "Custom message"
+  of SC_GEAR: "Gear preset"
 
 proc main_log_lines*(eng: Engine, show_state: bool): seq[string] =
   ## The main-screen event-log tail, newest last (SPEC §9a). Cap differs when

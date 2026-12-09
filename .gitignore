@@ -33,3 +33,6 @@ nimcache/
 *.bin
 *.hex
 *.map
+
+# compiled host test binary
+tests/test_all
