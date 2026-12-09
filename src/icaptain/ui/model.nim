@@ -58,7 +58,7 @@ type
     # gear-preset submenu
     AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
-    AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
+    AC_CD_HEX, AC_CD_BRIGHT, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
     AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
     AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET
@@ -318,8 +318,11 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_FR_PAD, "Pad (MPK)")
     result.add action_item(AC_FR_GEAR, "Gear preset")
   of SC_COLOR_DETAIL:
-    let col = cfg.palette.resolve(self.color_detail_index)
-    result.add value_item(AC_CD_HEX, "Hex", "#" & col.to_hex, editable = false, openable = true)
+    # Hex is the BASE hue (full brightness) — a color-picker value drops in here
+    # correctly; Brightness dims it separately (UI punch-list #1).
+    let base = cfg.palette.base_of(self.color_detail_index)
+    result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
+    result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.bright_of(self.color_detail_index))
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
   of SC_PROBE:

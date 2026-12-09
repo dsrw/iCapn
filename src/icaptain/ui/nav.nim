@@ -95,7 +95,7 @@ proc kbd_commit(self: var Ui, cfg: var Config) =
   ## Write the keyboard buffer back to whatever opened it (name or hex color).
   let buf = self.kbd.buffer
   if self.kbd.hex:
-    cfg.palette.colors[self.color_detail_index - 1] = parse_hex(buf)
+    cfg.palette.set_base(self.color_detail_index, parse_hex(buf))  # edits the base hue
   else:
     case self.edit_kind
     of EK_SWITCH: (if buf.len > 0: cfg.switches[self.edit_index].name = buf)
@@ -231,6 +231,9 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     self.cu_ensure(cfg)
     cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
     self.cu_derive_off(cfg)
+  of AC_CD_BRIGHT:
+    cfg.palette.set_bright(self.color_detail_index,
+                           cfg.palette.bright_of(self.color_detail_index) + dir * 5)
   else: discard
 
 # --- activate (click) ------------------------------------------------------
@@ -303,7 +306,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     apply_preset(cfg, PRESET_CLOVIS_COMET)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_CD_HEX:
-    self.open_keyboard(true, cfg.palette.resolve(self.color_detail_index).to_hex)
+    self.open_keyboard(true, cfg.palette.base_of(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
     self.ask_confirm("Insert a color after #" & $self.color_detail_index & "?",
       "Colors after it move up one index.", AC_DO_INSERT_COLOR)
@@ -313,7 +316,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
-     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL,
+     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
      AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT:
     self.editing = true  # enter value-edit
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
@@ -355,7 +358,7 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_PALETTE:
     let n = cfg.palette.count
     if self.sel == n:  # the '+' tile
-      if cfg.palette.append(OFF):
+      if cfg.palette.append(entry(OFF)):
         self.color_detail_index = cfg.palette.count
         self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
     else:

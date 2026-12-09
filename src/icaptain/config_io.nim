@@ -47,10 +47,15 @@ proc midi_from_j(v: JVal): MidiMsg =
 # --- palette ---------------------------------------------------------------
 
 proc palette_to_json*(p: Palette): string =
+  ## Each entry is {"hex": base-hue, "bright": 0..100}. (Legacy configs stored a
+  ## bare "RRGGBB" string per entry; load_palette still accepts that form.)
   let root = jobj()
   let arr = jarr()
-  for c in p.colors:
-    arr.add jstr(c.to_hex)
+  for e in p.entries:
+    let o = jobj()
+    o["hex"] = jstr(e.base.to_hex)
+    o["bright"] = jint(int(e.bright))
+    arr.add o
   root["colors"] = arr
   root.to_json_string
 
@@ -60,9 +65,16 @@ proc load_palette*(text: string): Palette =
   let arr = parsed.value.get("colors")
   if arr == nil or arr.kind != JArray: return default_palette()
   for c in arr.items:
-    if c.kind == JString and result.colors.len < PALETTE_MAX_INDEX:
-      result.colors.add parse_hex(c.sval)
-  if result.colors.len == 0: return default_palette()
+    if result.entries.len >= PALETTE_MAX_INDEX: break
+    if c.kind == JString:
+      result.entries.add baked(parse_hex(c.sval))      # legacy baked RGB -> split
+    elif c.kind == JObject:
+      let h = c.get("hex")
+      let b = c.get("bright")
+      let base = (if h != nil and h.kind == JString: parse_hex(h.sval) else: OFF)
+      let br = (if b != nil and b.kind == JInt: b.ival else: 100)
+      result.entries.add entry(base, br)
+  if result.entries.len == 0: return default_palette()
 
 # --- system ----------------------------------------------------------------
 

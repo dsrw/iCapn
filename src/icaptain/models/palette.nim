@@ -25,8 +25,17 @@ type
     ## 24-bit RGB. Serialized as an "RRGGBB" hex string (SPEC §3a).
     r*, g*, b*: uint8
 
+  PaletteEntry* = object
+    ## A palette slot = a base hue at FULL brightness (what the hex editor shows
+    ## and a color picker produces) plus a per-entry brightness 0..100. The LED
+    ## color is the base scaled by brightness; the stored hex never bakes in the
+    ## dimming, so "dim red" and "bright red" share a hex and differ only in
+    ## brightness (SPEC §7, UI punch-list #1).
+    base*: Color
+    bright*: uint8      ## 0..100
+
   Palette* = object
-    colors*: seq[Color] ## logical indices 1..len, len <= PALETTE_MAX_INDEX
+    entries*: seq[PaletteEntry] ## logical indices 1..len, len <= PALETTE_MAX_INDEX
 
 const OFF* = Color(r: 0, g: 0, b: 0)
 
@@ -56,16 +65,61 @@ proc to_hex*(self: Color): string =
     result.add digits[int(comp shr 4)]
     result.add digits[int(comp and 0x0F)]
 
+# --- entries: base hue + brightness ----------------------------------------
+
+proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
+
+proc scale_linear*(c: Color, pct: int): Color =
+  ## Linear per-component scale by 0..100 (used for the per-entry brightness, so
+  ## base*bright reproduces an authored baked color almost exactly). The GLOBAL
+  ## display brightness still goes through the gamma curve (scale_brightness).
+  let p = clamp(pct, 0, 100)
+  Color(r: uint8(int(c.r) * p div 100),
+        g: uint8(int(c.g) * p div 100),
+        b: uint8(int(c.b) * p div 100))
+
+proc entry*(base: Color, bright: int = 100): PaletteEntry =
+  PaletteEntry(base: base, bright: uint8(clamp(bright, 0, 100)))
+
+proc baked*(c: Color): PaletteEntry =
+  ## Decompose an authored/legacy BAKED color into base hue (full brightness) +
+  ## brightness, so base*bright reproduces the original LED color. A black/grey
+  ## with max component m => base scaled up by 255/m, brightness = m/255.
+  let m = int(max(c.r, max(c.g, c.b)))
+  if m == 0: return PaletteEntry(base: OFF, bright: 0)
+  PaletteEntry(
+    base: Color(r: uint8(int(c.r) * 255 div m),
+                g: uint8(int(c.g) * 255 div m),
+                b: uint8(int(c.b) * 255 div m)),
+    bright: uint8(m * 100 div 255))
+
 # --- palette access --------------------------------------------------------
 
-proc count*(self: Palette): int = self.colors.len
+proc count*(self: Palette): int = self.entries.len
 
 proc valid_index*(self: Palette, index: int): bool =
-  index >= PALETTE_MIN_INDEX and index <= self.colors.len
+  index >= PALETTE_MIN_INDEX and index <= self.entries.len
 
 proc resolve*(self: Palette, index: int): Color =
-  ## Palette index (1-based) -> Color; out-of-range -> OFF (black).
-  if self.valid_index(index): self.colors[index - 1] else: OFF
+  ## Palette index (1-based) -> LED Color (base scaled by brightness); out-of-range
+  ## -> OFF (black).
+  if self.valid_index(index):
+    let e = self.entries[index - 1]
+    scale_linear(e.base, int(e.bright))
+  else: OFF
+
+proc base_of*(self: Palette, index: int): Color =
+  ## The slot's base hue (full brightness) — what the hex editor shows/edits.
+  if self.valid_index(index): self.entries[index - 1].base else: OFF
+
+proc bright_of*(self: Palette, index: int): int =
+  if self.valid_index(index): int(self.entries[index - 1].bright) else: 0
+
+proc set_base*(self: var Palette, index: int, c: Color) =
+  if self.valid_index(index): self.entries[index - 1].base = c
+
+proc set_bright*(self: var Palette, index: int, pct: int) =
+  if self.valid_index(index): self.entries[index - 1].bright = uint8(clamp(pct, 0, 100))
 
 proc value_to_color*(self: Palette, value: int, on_color, off_color: int): Color =
   ## The unified value->color rule (SPEC §4a). `value` is an incoming CC value.
@@ -106,48 +160,32 @@ proc scale_brightness*(self: Color, percent: int): Color =
     g: uint8((int(self.g) * g + 127) div 255),
     b: uint8((int(self.b) * g + 127) div 255))
 
-# --- swatch display: color+brightness split (UI punch-list #1) -------------
-# Dim palette entries are stored as near-black RGB, so in the picker they all
-# read as black/brown. For the SCREEN swatch we decompose each color into a base
-# hue (at full brightness) + a brightness level, then wash the swatch toward a
-# light neutral by (1 - brightness): dim entries become distinguishable pastels,
-# bright ones barely change, and a saturated outline shows the true hue. This is
-# DISPLAY-ONLY — `resolve()` (the LED color) and the stored config are untouched.
+# --- swatch display (UI punch-list #1) -------------------------------------
+# The picker swatch is drawn from the entry's base hue, dimmed only modestly by
+# brightness (floored well above black) so dim entries stay clearly COLORED and
+# distinguishable from bright ones — not near-black (the original problem) and
+# not washed-out white (the first attempt). A saturated outline shows the exact
+# base hue on every swatch. Display-only; LED output (resolve) is separate.
 
 const
-  SWATCH_WASH*     = Color(r: 0xd8, g: 0xdd, b: 0xe6)  # light neutral dim swatches wash toward
+  SWATCH_FLOOR_PCT = 55   # dim swatches render at >= this % of the base hue
   SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # the OFF/black slot's fill (a dark slate)
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
 
-proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
-
-proc decompose(c: Color): tuple[base: Color, bright: int] =
-  ## base = hue at full brightness (max component scaled to 255); bright = 0..100.
-  let m = int(max(c.r, max(c.g, c.b)))
-  if m == 0: return (OFF, 0)
-  (Color(r: uint8(int(c.r) * 255 div m),
-         g: uint8(int(c.g) * 255 div m),
-         b: uint8(int(c.b) * 255 div m)), m * 100 div 255)
-
-proc mix(a, b: Color, t: int): Color =
-  ## t in 0..100: 0 => a, 100 => b.
-  let u = clamp(t, 0, 100)
-  Color(r: uint8((int(a.r) * (100 - u) + int(b.r) * u) div 100),
-        g: uint8((int(a.g) * (100 - u) + int(b.g) * u) div 100),
-        b: uint8((int(a.b) * (100 - u) + int(b.b) * u) div 100))
-
 proc swatch_color*(self: Palette, index: int): Color =
-  ## Screen swatch fill (washed pastel for dim entries). Display-only.
-  let c = self.resolve(index)
-  if c.is_black: return SWATCH_OFF_BG
-  let (base, bright) = decompose(c)
-  mix(SWATCH_WASH, base, bright)      # bright=100 => base; low => mostly wash
+  ## Screen swatch fill: base hue scaled between SWATCH_FLOOR_PCT and 100% by the
+  ## entry's brightness, so the hue stays strong at any brightness.
+  if not self.valid_index(index): return SWATCH_OFF_BG
+  let e = self.entries[index - 1]
+  if e.base.is_black: return SWATCH_OFF_BG
+  scale_linear(e.base, SWATCH_FLOOR_PCT + (100 - SWATCH_FLOOR_PCT) * int(e.bright) div 100)
 
 proc swatch_edge*(self: Palette, index: int): Color =
-  ## Saturated outline so even a washed swatch shows its true hue. Display-only.
-  let c = self.resolve(index)
-  if c.is_black: return SWATCH_OFF_EDGE
-  decompose(c).base
+  ## Saturated outline = the exact base hue, so the true color reads at a glance.
+  if not self.valid_index(index): return SWATCH_OFF_EDGE
+  let e = self.entries[index - 1]
+  if e.base.is_black: return SWATCH_OFF_EDGE
+  e.base
 
 # --- editing (SPEC §9g color-detail) ---------------------------------------
 
@@ -161,30 +199,30 @@ type RefShift* = object
   clear_at*: int  ## ref value that should be reset to `cleared` (or 0 = none)
   cleared*: int
 
-proc append*(self: var Palette, color: Color): bool =
-  ## Append a color (the "+" tile). Returns false at the 126 cap.
-  if self.colors.len >= PALETTE_MAX_INDEX: return false
-  self.colors.add color
+proc append*(self: var Palette, e: PaletteEntry): bool =
+  ## Append an entry (the "+" tile). Returns false at the 126 cap.
+  if self.entries.len >= PALETTE_MAX_INDEX: return false
+  self.entries.add e
   true
 
 proc insert_after*(self: var Palette, index: int): RefShift =
-  ## Insert a copy of color `index` right after it; colors after shift up one
+  ## Insert a copy of entry `index` right after it; entries after shift up one
   ## (SPEC §9g "Insert color after"). Returns the ref shift to apply, or a
   ## no-op shift (delta 0) when at the cap or index invalid.
-  if self.colors.len >= PALETTE_MAX_INDEX or not self.valid_index(index):
+  if self.entries.len >= PALETTE_MAX_INDEX or not self.valid_index(index):
     return RefShift(pivot: index, delta: 0)
-  self.colors.insert(self.colors[index - 1], index) # insert at 0-based `index`
+  self.entries.insert(self.entries[index - 1], index) # insert at 0-based `index`
   RefShift(pivot: index, delta: 1)
 
 proc delete_renumber*(self: var Palette, index: int): RefShift =
-  ## Delete color `index`; colors after shift down one. Refs == index -> OFF
+  ## Delete entry `index`; entries after shift down one. Refs == index -> OFF
   ## (index 0 / cleared), refs > index -> -1 (SPEC §9g delete + renumber yes).
   if not self.valid_index(index):
     return RefShift(pivot: index, delta: 0)
-  self.colors.delete(index - 1)
+  self.entries.delete(index - 1)
   RefShift(pivot: index, delta: -1, clear_at: index, cleared: 0)
 
 proc delete_replace*(self: var Palette, index: int) =
   ## Delete without renumber: the slot just becomes OFF (SPEC §9g delete No).
   if self.valid_index(index):
-    self.colors[index - 1] = OFF
+    self.entries[index - 1] = entry(OFF)

@@ -195,20 +195,37 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check p2.count == c.palette.count
     check p2.resolve(1).to_hex == c.palette.resolve(1).to_hex
 
-  test "swatch display washes dim entries but leaves LED colors untouched":
+  test "legacy palette (bare RRGGBB strings) migrates to base hue + brightness":
+    # Configs saved before the brightness split store each entry as a plain hex
+    # string. Loading one must split it so the LED stays the same but the hex is
+    # the full-brightness hue.
+    let p = load_palette("""{"colors":["FF0000","330000","000000"]}""")
+    check p.count == 3
+    check p.base_of(1) == parse_hex("FF0000") and p.bright_of(1) == 100
+    check p.base_of(2) == parse_hex("FF0000") and p.bright_of(2) == 20  # dim red -> red @ 20%
+    check p.resolve(2) == parse_hex("330000")                           # LED unchanged
+
+  test "baked color splits into base hue + brightness; LED reproduces it":
+    # A dim red baked as #330000 -> base #FF0000 at ~20%, LED reproduces ~#330000.
+    let e = baked(parse_hex("330000"))
+    check e.base == Color(r: 0xff, g: 0, b: 0)
+    check e.bright == 20
+    check scale_linear(e.base, int(e.bright)) == Color(r: 0x33, g: 0, b: 0)
+
+  test "swatch keeps the hue strong for dim entries; outline is the base hue":
     var p: Palette
-    check p.append(Color(r: 0x33, g: 0, b: 0))   # dim red
-    check p.append(Color(r: 0xff, g: 0, b: 0))   # bright red
-    check p.append(OFF)                          # black / off slot
-    # dim red: swatch is lifted toward a light tint (distinguishable), hue edge is vivid
+    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 20))   # dim red: base red @ 20%
+    check p.append(entry(Color(r: 0xff, g: 0, b: 0), 100))  # bright red @ 100%
+    check p.append(entry(OFF))                              # off / black slot
+    # dim-red swatch is clearly RED (red dominant, floored well above black)
     let s1 = p.swatch_color(1)
-    check (int(s1.r) + int(s1.g) + int(s1.b)) > (0x33 + 0 + 0)  # washed up from near-black
-    check p.swatch_edge(1) == Color(r: 0xff, g: 0, b: 0)        # true full-brightness hue
-    # bright red: swatch stays vivid
+    check s1.r >= 150 and s1.g == 0 and s1.b == 0
+    check p.swatch_edge(1) == Color(r: 0xff, g: 0, b: 0)    # true hue outline
+    # bright-red swatch is the full vivid hue
     check p.swatch_color(2) == Color(r: 0xff, g: 0, b: 0)
-    # black: a distinct dark slate slot, not pure black
+    # black slot renders as the distinct dark slate, not pure black
     check p.swatch_color(3) == SWATCH_OFF_BG
-    # LED path (resolve) is unchanged by any of this
+    # LED path: base scaled by brightness
     check p.resolve(1) == Color(r: 0x33, g: 0, b: 0)
 
   test "garbage config falls back to defaults, never raises":
@@ -430,7 +447,7 @@ suite "config persistence (SPEC §3)":
     c.system.encoder_sets_brightness = false
     c.switches[0].cc = 99
     c.switches[2].name = "ZAP"
-    c.palette.colors[3] = parse_hex("123456")
+    c.palette.entries[3] = entry(parse_hex("123456"), 40)
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
@@ -438,7 +455,8 @@ suite "config persistence (SPEC §3)":
     check back.system.encoder_sets_brightness == false
     check back.switches[0].cc == 99
     check back.switches[2].name == "ZAP"
-    check back.palette.colors[3] == parse_hex("123456")
+    check back.palette.entries[3].base == parse_hex("123456")
+    check back.palette.entries[3].bright == 40      # base hue + brightness both survive
 
   test "flash save/load round-trips through the HAL":
     var hal = Hal.init(STD10)

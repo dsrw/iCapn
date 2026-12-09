@@ -81,27 +81,24 @@ proc clovis_palette(): Palette =
   ## Index 1 = off/black (SPEC §7 convention); 2-12 = the per-effect BRIGHT
   ## (effect-on) colors + the orange/blue selector; 13-21 = the faint DIM
   ## (effect-off) tell-tales. Each switch's on_color/off_color points here.
-  result.colors = @[
-    parse_hex("000000"),                      # 1  off / black
-    parse_hex("FF2000"), parse_hex("0030FF"),  # 2  selector orange, 3 selector blue
-    parse_hex("C0C0C0"),                      # 4  VERB  on (silver)
-    parse_hex("FFD000"),                      # 5  TREM  on (amber)
-    parse_hex("00FF6B"),                      # 6  ECHO  on (green)
-    parse_hex("FF0000"),                      # 7  BST   on (red)
-    parse_hex("20FF00"),                      # 8  MUFF  on (green)
-    parse_hex("FF6400"),                      # 9  BMUF  on (orange)
-    parse_hex("9E2CFF"),                      # 10 GTR   on (purple)
-    parse_hex("002BFF"),                      # 11 BASS  on (blue)
-    parse_hex("FFFFFF"),                      # 12 NUT   on (white)
-    parse_hex("040404"),                      # 13 VERB  off (dim)
-    parse_hex("040400"),                      # 14 TREM  off (dim)
-    parse_hex("000404"),                      # 15 ECHO  off (dim)
-    parse_hex("040000"),                      # 16 BST   off (dim)
-    parse_hex("000400"),                      # 17 MUFF  off (dim)
-    parse_hex("060400"),                      # 18 BMUF  off (dim)
-    parse_hex("040004"),                      # 19 GTR   off (dim)
-    parse_hex("000004"),                      # 20 BASS  off (dim)
-    parse_hex("040404")]                      # 21 NUT   off (dim)
+  # Authored as baked RGB; each is split into base hue + brightness by baked()
+  # (so the LED stays the same, but the hex editor shows the full-brightness hue
+  # and the brightness slider is separate). The dim tell-tales (13-21) therefore
+  # become their hue at a very low brightness.
+  for hex in ["000000",                        # 1  off / black
+              "FF2000", "0030FF",               # 2  selector orange, 3 selector blue
+              "C0C0C0",                         # 4  VERB  on (silver)
+              "FFD000",                         # 5  TREM  on (amber)
+              "00FF6B",                         # 6  ECHO  on (green)
+              "FF0000",                         # 7  BST   on (red)
+              "20FF00",                         # 8  MUFF  on (green)
+              "FF6400",                         # 9  BMUF  on (orange)
+              "9E2CFF",                         # 10 GTR   on (purple)
+              "002BFF",                         # 11 BASS  on (blue)
+              "FFFFFF",                         # 12 NUT   on (white)
+              "040404", "040400", "000404", "040000", "000400",  # 13-17 off (dim)
+              "060400", "040004", "000004", "040404"]:           # 18-21 off (dim)
+    result.entries.add baked(parse_hex(hex))
 
 proc clovis_comet*(): Config =
   ## The user's live rig (SPEC §3c): top CC1-5 / bottom CC20-24 on ch1, the

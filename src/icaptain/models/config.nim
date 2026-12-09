@@ -79,13 +79,10 @@ proc default_expression*(name: string, cc: uint8, mode: ExpressionMode): Express
 proc default_palette*(): Palette =
   ## Reversed order (SPEC §7): 0=off-adjacent black at #1, dim colors, then
   ## bright. Mirrors the prototype's seed palette (translated to 1-based).
-  result.colors = @[
-    parse_hex("000000"), parse_hex("360000"), parse_hex("361C00"),
-    parse_hex("303000"), parse_hex("00330C"), parse_hex("002E29"),
-    parse_hex("001838"), parse_hex("20002F"), parse_hex("FF2B2B"),
-    parse_hex("FF7A00"), parse_hex("FFD400"), parse_hex("1FE04A"),
-    parse_hex("00E0C0"), parse_hex("2F81FF"), parse_hex("9B3CFF"),
-    parse_hex("F2F4FF")]
+  for hex in ["000000", "360000", "361C00", "303000", "00330C", "002E29",
+              "001838", "20002F", "FF2B2B", "FF7A00", "FFD400", "1FE04A",
+              "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]:
+    result.entries.add baked(parse_hex(hex))   # split baked -> base hue + brightness
 
 proc default_config*(switch_count = 10): Config =
   ## A blank-slate config sized to the board: the "Palette (host-driven)"
