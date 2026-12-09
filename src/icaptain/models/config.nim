@@ -24,6 +24,8 @@ type
     min_brightness*: int
     thru_usb*: bool            ## echo USB->USB (def off) (SPEC §5)
     thru_din*: bool            ## DIN<->USB (def off)
+    boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
+                                ## (def none; Clovis = the CC119 Loopy resync ping)
 
   Config* = object
     system*: SystemConfig

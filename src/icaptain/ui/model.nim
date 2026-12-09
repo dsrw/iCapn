@@ -37,7 +37,8 @@ type
     # display
     AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_ENC_BRIGHT, AC_DISP_BRIGHT
     # system
-    AC_SYS_CHARGE, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY, AC_SYS_PROBE, AC_SYS_ABOUT
+    AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
+    AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
     AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
@@ -85,11 +86,16 @@ type
     buffer*: string
     sel*: int
 
+  MsgTarget* = enum
+    MT_SWITCH   ## the message editor is editing a switch's extra/custom message
+    MT_BOOT     ## ... the system boot message
+
   Ui* = object
     stack*: seq[NavEntry]
     editing*: bool             ## value-edit active
     edit_kind*: EditKind
     edit_index*: int
+    msg_target*: MsgTarget     ## what SC_CUSTOM is currently editing
     color_detail_index*: int   ## 1-based palette index being edited
     color_pick_for*: ItemAct   ## which field a color pick writes back to
     confirm*: Confirm
@@ -177,16 +183,22 @@ proc cu_type_str(k: MidiKind): string =
   of MIDI_PROGRAM_CHANGE: "Program"
   of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
 
+proc cur_on_msgs*(self: Ui, cfg: Config): seq[MidiMsg] =
+  ## The message seq SC_CUSTOM is currently editing (switch extra msg or boot).
+  case self.msg_target
+  of MT_SWITCH: cfg.switches[self.edit_index].on_messages
+  of MT_BOOT: cfg.system.boot_message
+
 proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
-  ## The extra-message editor: one optional message (CC/PC/Note) sent alongside
-  ## the switch's CC -- or, when the CC is disabled, the switch's only message.
-  ## Type = Disabled hides the rest; the off-message is auto-derived
-  ## (CC->0, Note->note-off, PC->none), so it isn't edited here.
-  let s = cfg.switches[self.edit_index]
-  if s.on_messages.len == 0:
+  ## The message editor, shared by a switch's extra/custom message and the
+  ## system boot message: one optional message (CC/PC/Note). Type = Disabled
+  ## hides the rest; for a switch the off-message is auto-derived (CC->0,
+  ## Note->note-off, PC->none), so it isn't edited here.
+  let msgs = self.cur_on_msgs(cfg)
+  if msgs.len == 0:
     result.add value_item(AC_CU_TYPE, "Type", "disabled")
     return
-  let m = s.on_messages[0]
+  let m = msgs[0]
   result.add value_item(AC_CU_TYPE, "Type", cu_type_str(m.kind))
   result.add value_item(AC_CU_CHANNEL, "Channel", $m.channel)
   let numLabel = (case m.kind
@@ -259,6 +271,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
     result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
+    result.add value_item(AC_SYS_BOOTMSG, "Boot message",
+      (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
+      editable = false, openable = true)
     result.add action_item(AC_SYS_LOAD_PRESET, "Load preset")
     result.add action_item(AC_SYS_FACTORY, "Factory reset")
     result.add action_item(AC_SYS_PROBE, "Hardware probe")

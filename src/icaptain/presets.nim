@@ -11,7 +11,8 @@
 ## not representable; Clovis switches here send and listen on ch1. Flagged as a
 ## queued tweak (a per-control `feedback_channel`) for hardware testing.
 
-import ./models/[config, controls, palette]
+import ./models/[config, controls, palette, midi]
+import ./core
 
 type PresetId* = enum
   PRESET_PALETTE_HOST   ## first-run "Palette (host-driven)" default
@@ -108,6 +109,7 @@ proc clovis_comet*(): Config =
   result = default_config(10)
   result.system.name = "Clovis"
   result.system.default_channel = 1
+  result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
   # name, cc, on_color index, off_color index  (into clovis_palette above)
   const specs = [

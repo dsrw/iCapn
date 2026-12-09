@@ -57,8 +57,11 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_CONFIRM: "Confirm"
   of SC_PROBE: "Hardware probe"
   of SC_CUSTOM:
-    (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
-      "Extra message" else: "Custom message")
+    (case ui.msg_target
+     of MT_BOOT: "Boot message"
+     of MT_SWITCH:
+       (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
+         "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
 
 proc main_log_lines*(eng: Engine, show_state: bool): seq[string] =

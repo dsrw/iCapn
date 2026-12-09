@@ -74,6 +74,17 @@ suite "engine: switches -> MIDI + feedback (M2)":
     check eng.pending.len == m + 1
     check eng.pending[^1].msg == program_change(2, 10)
 
+  test "boot message: none by default, Clovis emits the CC119 resync ping":
+    var e1 = Engine.init(default_config(10), STD10)
+    let n1 = e1.pending.len
+    e1.send_ready_ping()
+    check e1.pending.len == n1                 # base config sends nothing
+    var e2 = Engine.init(clovis_comet(), STD10)
+    let n2 = e2.pending.len
+    e2.send_ready_ping()
+    check e2.pending.len == n2 + 1
+    check e2.pending[^1].msg == cc(16, 119, 127)
+
   test "toggle flips and auto feedback owns its LED":
     eng.config.switches[0].send_mode = SEND_TOGGLE
     eng.config.switches[0].feedback_mode = FB_AUTO
@@ -249,7 +260,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.push(SC_SYSTEM)
     cfg.system.brightness = 5          # diverge from the shipped defaults
     cfg.switches[0].cc = 120
-    ui.sel = 3                         # About, Charge, Load preset, [Factory reset]
+    ui.sel = 4                         # About, Charge, Boot msg, Load preset, [Factory reset]
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)                      # default sel = Yes
@@ -303,6 +314,24 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[0].cc_enabled
     check int(cfg.switches[0].channel.channel) == 16
     check ui.items(cfg)[4].label == "Extra message"
+
+  test "boot message editor (System) edits system.boot_message":
+    # cfg starts as Clovis -> boot message is the CC119 ping
+    ui.push(SC_SYSTEM)
+    # items: About(0), Charge battery(1), Boot message(2), Load preset(3), ...
+    check ui.items(cfg)[2].label == "Boot message"
+    ui.sel = 2
+    ui.click(cfg)
+    check ui.screen == SC_CUSTOM
+    check ui.msg_target == MT_BOOT
+    check cfg.system.boot_message.len == 1
+    # Type: CC(1) -> Disabled(0) with a down-tick clears it
+    ui.sel = 0; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    check cfg.system.boot_message.len == 0
+    # ...and back on: Disabled -> CC re-seeds the resync ping
+    ui.sel = 0; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)
+    check cfg.system.boot_message.len == 1
+    check cfg.system.boot_message[0] == cc(16, 119, 127)
 
   test "gear-preset submenu applies a bundled preset":
     ui.push(SC_FIRSTRUN)

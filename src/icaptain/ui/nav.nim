@@ -118,10 +118,18 @@ proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
   self.color_pick_for = forAct
   self.stack.add NavEntry(screen: SC_COLOR_PICK, sel: max(0, cur - 1))
 
-# --- custom-message editor helpers (cc=custom) -----------------------------
+# --- message editor helpers (switch extra msg + system boot msg) -----------
 
-proc cu_derive_off(cfg: var Config, ei: int) =
-  ## Re-derive the off-message from the on-message type (SPEC §4a custom).
+proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
+  ## The on-message seq the editor is targeting (lvalue into cfg).
+  if self.msg_target == MT_BOOT: return cfg.system.boot_message
+  return cfg.switches[self.edit_index].on_messages
+
+proc cu_derive_off(self: Ui, cfg: var Config) =
+  ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
+  ## The boot message is one-shot, so it has no off-message.
+  if self.msg_target != MT_SWITCH: return
+  let ei = self.edit_index
   if cfg.switches[ei].on_messages.len == 0: return
   let m = cfg.switches[ei].on_messages[0]
   cfg.switches[ei].off_messages =
@@ -130,12 +138,22 @@ proc cu_derive_off(cfg: var Config, ei: int) =
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
     of MIDI_PROGRAM_CHANGE: @[]
 
-proc cu_ensure(cfg: var Config, ei: int) =
-  ## Guarantee there is one on-message to edit, seeded from the plain CC.
-  if cfg.switches[ei].on_messages.len == 0:
-    cfg.switches[ei].on_messages = @[cc(
-      max(1, int(cfg.system.default_channel)), cfg.switches[ei].cc, 127)]
-    cu_derive_off(cfg, ei)
+proc cu_clear(self: Ui, cfg: var Config) =
+  ## Remove the targeted message (Type = Disabled).
+  cfg.msg_on_seq(self) = @[]
+  if self.msg_target == MT_SWITCH: cfg.switches[self.edit_index].off_messages = @[]
+
+proc cu_ensure(self: Ui, cfg: var Config) =
+  ## Guarantee one on-message to edit. A switch seeds from its CC; the boot
+  ## message seeds from the Loopy resync ping.
+  if cfg.msg_on_seq(self).len == 0:
+    let seed =
+      case self.msg_target
+      of MT_SWITCH: cc(max(1, int(cfg.system.default_channel)),
+                       cfg.switches[self.edit_index].cc, 127)
+      of MT_BOOT: cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)
+    cfg.msg_on_seq(self) = @[seed]
+    self.cu_derive_off(cfg)
 
 # --- value edit (rotate while editing) -------------------------------------
 
@@ -185,39 +203,34 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
   of AC_CU_TYPE:
     # Disabled(0) / CC(1) / Program(2) / Note(3). Disabled clears the message.
-    let ei = self.edit_index
-    let cur = (if cfg.switches[ei].on_messages.len == 0: 0
-      else: (case cfg.switches[ei].on_messages[0].kind
+    let cur = (if cfg.msg_on_seq(self).len == 0: 0
+      else: (case cfg.msg_on_seq(self)[0].kind
         of MIDI_PROGRAM_CHANGE: 2
         of MIDI_NOTE_ON, MIDI_NOTE_OFF: 3
         else: 1))
     let nxt = (cur + dir + 4) mod 4
     if nxt == 0:
-      cfg.switches[ei].on_messages = @[]
-      cfg.switches[ei].off_messages = @[]
+      self.cu_clear(cfg)
     else:
-      cu_ensure(cfg, ei)   # seed from the standard CC if none yet
-      cfg.switches[ei].on_messages[0].kind =
+      self.cu_ensure(cfg)   # seed if none yet
+      cfg.msg_on_seq(self)[0].kind =
         (case nxt
          of 2: MIDI_PROGRAM_CHANGE
          of 3: MIDI_NOTE_ON
          else: MIDI_CC)
-      cu_derive_off(cfg, ei)
+      self.cu_derive_off(cfg)
   of AC_CU_CHANNEL:
-    cu_ensure(cfg, self.edit_index)
-    let m = addr cfg.switches[self.edit_index].on_messages[0]
-    m.channel = clamp(m.channel + dir, 1, 16)
-    cu_derive_off(cfg, self.edit_index)
+    self.cu_ensure(cfg)
+    cfg.msg_on_seq(self)[0].channel = clamp(cfg.msg_on_seq(self)[0].channel + dir, 1, 16)
+    self.cu_derive_off(cfg)
   of AC_CU_NUM:
-    cu_ensure(cfg, self.edit_index)
-    let m = addr cfg.switches[self.edit_index].on_messages[0]
-    m.data1 = uint8(clamp(int(m.data1) + dir, 0, 127))
-    cu_derive_off(cfg, self.edit_index)
+    self.cu_ensure(cfg)
+    cfg.msg_on_seq(self)[0].data1 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data1) + dir, 0, 127))
+    self.cu_derive_off(cfg)
   of AC_CU_VAL:
-    cu_ensure(cfg, self.edit_index)
-    let m = addr cfg.switches[self.edit_index].on_messages[0]
-    m.data2 = uint8(clamp(int(m.data2) + dir, 0, 127))
-    cu_derive_off(cfg, self.edit_index)
+    self.cu_ensure(cfg)
+    cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
+    self.cu_derive_off(cfg)
   else: discard
 
 # --- activate (click) ------------------------------------------------------
@@ -267,6 +280,10 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
   of AC_SW_CUSTOM:
+    self.msg_target = MT_SWITCH
+    self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
+  of AC_SYS_BOOTMSG:
+    self.msg_target = MT_BOOT
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
   of AC_SW_ON_COLOR:
     self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)

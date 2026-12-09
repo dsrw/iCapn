@@ -243,6 +243,8 @@ proc led_color*(self: Engine, i: int): Color =
   raw.with_floor.scale_brightness(self.config.system.brightness)
 
 proc send_ready_ping*(self: var Engine) =
-  ## Resync "ready" ping (SPEC §10): CC119 ch16 val 127 so Loopy resync fires.
-  self.emit(cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE))
+  ## Emit the configured boot message(s) once at startup (SPEC §10). The base
+  ## config sends none; Clovis defaults to the CC119 ch16 Loopy resync ping.
+  for m in self.config.system.boot_message:
+    self.emit(m)
   self.log.push(EV_READY, "ready", "iCap'n v1", self.ticks_ms)
