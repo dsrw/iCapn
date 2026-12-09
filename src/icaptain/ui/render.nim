@@ -31,30 +31,7 @@ proc set_bg(o: LvObj, c: Color) =
 proc set_text(o: LvObj, c: Color) =
   icap_lv_set_text_color(o, c.r, c.g, c.b, LV_PART_MAIN)
 
-proc label_at(parent: LvObj, text: string, x, y: int16): LvObj {.discardable.} =
-  result = lv_label_create(parent)
-  lv_label_set_text(result, text.cstring)
-  lv_obj_set_pos(result, x, y)
-
 const HeaderH = 26'i16
-
-proc draw_header(scr: LvObj, title: string) =
-  ## The consistent top status bar: a full-width grey strip (same grey on every
-  ## screen, UI punch-list #6) with the title. The TOP corners are rounded and
-  ## the bottom edge stays square — a rounded panel for the top, with a square
-  ## panel painted over the lower part (LVGL 8.3 has no per-corner radius).
-  const HdrR = 8'i16
-  icap_lv_make_panel_round(scr, 0, 0, cint(W), cint(HeaderH),
-                           HeaderGrey.r, HeaderGrey.g, HeaderGrey.b, cint(HdrR))
-  icap_lv_make_panel_round(scr, 0, cint(HdrR), cint(W), cint(HeaderH - HdrR),
-                           HeaderGrey.r, HeaderGrey.g, HeaderGrey.b, 0)
-  let t = lv_label_create(scr)
-  lv_label_set_text(t, title.cstring)
-  # Small but BOLD title (Montserrat-Bold 14) — the grey bar carries the
-  # structure; bold gives the title weight without making it large (R4 + fonts).
-  icap_lv_set_font_bold(t, 14)
-  lv_obj_align(t, LV_ALIGN_TOP_LEFT, 8, 5)
-  set_text(t, Ink)
 
 proc screen_title*(ui: Ui, cfg: Config): string =
   case ui.screen
@@ -109,94 +86,6 @@ proc item_text(it: MenuItem, editing = false): string =
 
 # --- per-screen builders ---------------------------------------------------
 
-
-proc draw_palette(ui: Ui, eng: Engine, scr: LvObj) =
-  ## Swatch grid, windowed around the selection (5x4 visible), selection shown as
-  ## an accent ring. Index numbers appear only in the Palette editor, not in the
-  ## normal color pickers (SC_COLOR_PICK). No stray scrollbar.
-  draw_header(scr, ui.screen_title(eng.config))
-  icap_lv_hide_scrollbar(scr)
-  let p = eng.config.palette
-  const cols = 5
-  const visRows = 4
-  let cell = int16(W div cols)
-  let total = p.count
-  let rows = (total + cols - 1) div cols
-  let selRow = ui.sel div cols
-  let maxStart = max(0, rows - visRows)
-  var startRow = selRow - 1
-  if startRow < 0: startRow = 0
-  if startRow > maxStart: startRow = maxStart
-  let showIdx = ui.screen == SC_PALETTE
-  for vr in 0 ..< visRows:
-    let r = startRow + vr
-    if r >= rows: break
-    for c in 0 ..< cols:
-      let gi = r * cols + c            # 0-based swatch index
-      if gi >= total: break
-      let idx = gi + 1                 # palette index 1..count
-      let sw = lv_obj_create(scr)
-      lv_obj_set_size(sw, cell - 6, cell - 6)
-      lv_obj_set_pos(sw, int16(c) * cell + 3, 28'i16 + int16(vr) * cell)
-      icap_lv_no_scroll(sw)
-      set_bg(sw, p.swatch_color(idx))              # washed pastel for dim entries (#1)
-      let edge = p.swatch_edge(idx)
-      icap_lv_set_border(sw, edge.r, edge.g, edge.b, 2)   # saturated hue outline
-      if gi == ui.sel:
-        icap_lv_sel_ring(sw)                       # outline ring AROUND the hue edge
-      if showIdx:
-        let m = lv_label_create(sw)
-        lv_label_set_text(m, ($idx).cstring)
-        lv_obj_align(m, LV_ALIGN_TOP_LEFT, 2, 1)
-  if ui.screen == SC_PALETTE:
-    let bh = lv_label_create(scr)
-    lv_label_set_text(bh, "Hold to go back")
-    lv_obj_align(bh, LV_ALIGN_BOTTOM_MID, 0, -2)
-    set_text(bh, Color(r: 0x63, g: 0x6d, b: 0x82))
-
-proc draw_keyboard(ui: Ui, eng: Engine, scr: LvObj) =
-  ## On-screen grid keyboard: character keys in a grid, wide BKSP/DONE on the
-  ## last row, the selected key filled with the accent, and the edit buffer shown
-  ## with a cursor bar.
-  let ink   = Color(r: 0xe7, g: 0xea, b: 0xf1)
-  let white = Color(r: 0xff, g: 0xff, b: 0xff)
-  let base  = Color(r: 0x1c, g: 0x22, b: 0x30)
-  let wide  = Color(r: 0x2a, g: 0x32, b: 0x44)
-  draw_header(scr, ui.screen_title(eng.config))
-  # Buffer with a trailing cursor bar.
-  let buf = label_at(scr, ui.kbd.buffer & "|", 8, 26)
-  set_text(buf, white)
-
-  let keys = ui.kbd_keys()
-  let nChar = keys.len - 2                       # last two are BKSP, DONE
-  let cols = (if ui.kbd.hex: 8 else: 10)
-  let cw = int16(int(W) div cols)
-  const kh = 24'i16
-  const gap = 3'i16
-  const top = 52'i16
-
-  proc key_cell(idx: int, x, y, w, h: int16, bg: Color) =
-    let selected = idx == ui.kbd.sel
-    let cell = icap_lv_make_row(scr, x, y, w, h, (if selected: 1 else: 0))
-    if not selected:
-      set_bg(cell, bg)
-      icap_lv_round(cell, 4)
-    let lb = lv_label_create(cell)
-    lv_label_set_text(lb, keys[idx].cstring)
-    lv_obj_align(lb, LV_ALIGN_CENTER, 0, 0)
-    set_text(lb, (if selected: white else: ink))
-
-  for i in 0 ..< nChar:
-    let r = int16(i div cols)
-    let c = int16(i mod cols)
-    key_cell(i, c * cw + 2'i16, top + r * (kh + gap), cw - gap, kh, base)
-
-  let rows = int16((nChar + cols - 1) div cols)
-  let wy = top + rows * (kh + gap) + 6'i16
-  let halfw = int16(int(W) div 2) - 6'i16
-  key_cell(nChar,     4'i16,            wy, halfw, kh + 4'i16, wide)  # BKSP
-  key_cell(nChar + 1, int16(int(W) div 2) + 2'i16, wy, halfw, kh + 4'i16, wide)  # DONE
-
 # --- hold-countdown ring overlay (SPEC §9g) --------------------------------
 
 proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
@@ -250,6 +139,7 @@ const
   BatAmber = Color(r: 0xe4, g: 0xa0, b: 0x08)
   BtnBorderC = Color(r: 0x3a, g: 0x42, b: 0x54)   # unselected confirm button edge
   PadCellC = Color(r: 0x22, g: 0x22, b: 0x22)
+  WideC    = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
   BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
 
 type
@@ -268,7 +158,10 @@ type
     ring, ring_icon, popup, popup_label: Widget
 
 proc list_screen(s: Screen): bool =
-  s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN, SC_COLOR_DETAIL}
+  ## Screens whose body is a scrollable menu (everything items() builds a list
+  ## for). Must match model.items(): omitting one renders it blank.
+  s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN,
+        SC_COLOR_DETAIL, SC_PROBE, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry
@@ -601,6 +494,155 @@ proc update_confirm(v: var ConfirmView, ui: Ui) =
   style_confirm_btn(v.yes, ui.confirm_sel == 0)
   style_confirm_btn(v.no, ui.confirm_sel == 1)
 
+# --- keyboard (retained) ---------------------------------------------------
+
+type
+  KeyCell = object
+    box, label: Widget
+  KeyboardView = object
+    buf: Widget
+    keys: seq[KeyCell]
+    n_keys, n_char: int
+    hex: bool
+
+proc build_keyboard(v: var KeyboardView, ui: Ui, eng: Engine) =
+  ## Grid keyboard: character keys in a grid, wide BKSP/DONE on the last row, the
+  ## selected key accent-filled, the edit buffer shown with a cursor bar. Key
+  ## labels are fixed per layout; only selection + buffer change per frame.
+  var root = screen_root()
+  const HdrR = 8'i16
+  var ht = mk_obj(root)
+  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
+  var hb = mk_obj(root)
+  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
+  var ti = mk_label(root)
+  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5); ti.text_color(InkC)
+  ti.text(ui.screen_title(eng.config))
+
+  v.buf = mk_label(root)
+  v.buf.pos(8, 26); v.buf.text_color(WhiteC)
+
+  let keys = ui.kbd_keys()
+  v.keys = @[]
+  v.n_keys = keys.len
+  v.n_char = keys.len - 2                         # last two are BKSP, DONE
+  v.hex = ui.kbd.hex
+  let cols = (if ui.kbd.hex: 8 else: 10)
+  let cw = int16(int(W) div cols)
+  const kh = 24'i16
+  const gap = 3'i16
+  const top = 52'i16
+  let g_rows = int16((v.n_char + cols - 1) div cols)
+  let wy = top + g_rows * (kh + gap) + 6'i16
+  let halfw = int16(int(W) div 2) - 6'i16
+  for i in 0 ..< keys.len:
+    var k: KeyCell
+    k.box = mk_obj(root)
+    if i < v.n_char:
+      let r = int16(i div cols)
+      let c = int16(i mod cols)
+      k.box.pos(c * cw + 2'i16, top + r * (kh + gap)); k.box.size(cw - gap, kh)
+    elif i == v.n_char:
+      k.box.pos(4'i16, wy); k.box.size(halfw, kh + 4'i16)               # BKSP
+    else:
+      k.box.pos(int16(int(W) div 2) + 2'i16, wy); k.box.size(halfw, kh + 4'i16)  # DONE
+    k.box.radius(4); k.box.no_scroll()
+    k.label = mk_label(k.box); k.label.align(LV_ALIGN_CENTER, 0, 0)
+    k.label.text(keys[i])
+    v.keys.add k
+
+proc update_keyboard(v: var KeyboardView, ui: Ui) =
+  v.buf.text(ui.kbd.buffer & "|")
+  for i in 0 ..< v.keys.len:
+    let selected = i == ui.kbd.sel
+    v.keys[i].box.bg(
+      if selected: AccentC elif i >= v.n_char: WideC else: HeaderGrey)
+    v.keys[i].label.text_color(if selected: WhiteC else: InkC)
+
+# --- palette / color picker (retained) -------------------------------------
+
+type
+  SwatchCell = object
+    box, idx: Widget
+    has_idx: bool
+  PaletteView = object
+    cells: seq[SwatchCell]   # 5x4 fixed-position screen cells (windowed content)
+    ring: Widget             # single accent outline, moved over the selection
+    show_idx: bool
+
+proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
+  ## Swatch grid windowed around the selection (5x4 visible); the selection is a
+  ## single accent ring repositioned over the selected cell. Index numbers only
+  ## in the Palette editor (SC_PALETTE), not the color pickers (SC_COLOR_PICK).
+  var root = screen_root()
+  const HdrR = 8'i16
+  var ht = mk_obj(root)
+  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
+  var hb = mk_obj(root)
+  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
+  var ti = mk_label(root)
+  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5); ti.text_color(InkC)
+  ti.text(ui.screen_title(eng.config))
+  hide_scrollbar(root)
+
+  v.show_idx = ui.screen == SC_PALETTE
+  const cols = 5
+  const visRows = 4
+  let cell = int16(W div cols)
+  v.cells = @[]
+  for vr in 0 ..< visRows:
+    for c in 0 ..< cols:
+      var s: SwatchCell
+      s.box = mk_obj(root)
+      s.box.pos(int16(c) * cell + 3, 28'i16 + int16(vr) * cell)
+      s.box.size(cell - 6, cell - 6); s.box.no_scroll()
+      if v.show_idx:
+        s.idx = mk_label(s.box)
+        s.idx.align(LV_ALIGN_TOP_LEFT, 2, 1); s.idx.text_color(InkC)
+        s.has_idx = true
+      v.cells.add s
+  v.ring = mk_obj(root)
+  v.ring.size(cell - 2, cell - 2); v.ring.no_scroll()
+  v.ring.border(AccentC, 2); v.ring.radius(4); v.ring.hidden(true)
+  if v.show_idx:
+    var bh = mk_label(root)
+    bh.text("Hold to go back")
+    bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+
+proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
+  let p = eng.config.palette
+  const cols = 5
+  const visRows = 4
+  let cell = int16(W div cols)
+  let total = p.count
+  let rows = (total + cols - 1) div cols
+  let selRow = ui.sel div cols
+  let maxStart = max(0, rows - visRows)
+  var startRow = selRow - 1
+  if startRow < 0: startRow = 0
+  if startRow > maxStart: startRow = maxStart
+  for vr in 0 ..< visRows:
+    for c in 0 ..< cols:
+      let ci = vr * cols + c
+      let r = startRow + vr
+      let gi = r * cols + c
+      if r >= rows or gi >= total:
+        v.cells[ci].box.hidden(true)
+      else:
+        v.cells[ci].box.hidden(false)
+        let idx = gi + 1
+        v.cells[ci].box.bg(p.swatch_color(idx))
+        v.cells[ci].box.border(p.swatch_edge(idx), 2)
+        if v.show_idx and v.cells[ci].has_idx:
+          v.cells[ci].idx.text($idx)
+  let selVr = selRow - startRow
+  let selC = ui.sel mod cols
+  if selVr >= 0 and selVr < visRows and ui.sel < total:
+    v.ring.hidden(false)
+    v.ring.pos(int16(selC) * cell + 2, 28'i16 + int16(selVr) * cell - 1)
+  else:
+    v.ring.hidden(true)
+
 # --- pad grid (retained, static) -------------------------------------------
 
 type PadView = object
@@ -631,6 +673,8 @@ var g_main_view: MainView
 var g_list_view: ListView
 var g_confirm_view: ConfirmView
 var g_pad_view: PadView
+var g_keyboard_view: KeyboardView
+var g_palette_view: PaletteView
 var g_overlay: OverlayView
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
 
@@ -714,22 +758,42 @@ proc draw*(ui: Ui, eng: Engine) =
       g_built_screen = ord(SC_PAD)
     g_pad_view.title.text(ui.screen_title(eng.config))
     update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_KEYBOARD:
+    # Rebuild on a layout change (hex mode / key count); update selection + buffer.
+    if g_built_screen != ord(SC_KEYBOARD) or
+       g_keyboard_view.hex != ui.kbd.hex or
+       g_keyboard_view.n_keys != ui.kbd_keys().len:
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      g_keyboard_view = KeyboardView()
+      build_keyboard(g_keyboard_view, ui, eng)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)
+      g_built_screen = ord(SC_KEYBOARD)
+    update_keyboard(g_keyboard_view, ui)
+    update_overlay(g_overlay, ui, eng)
+  elif ui.screen in {SC_PALETTE, SC_COLOR_PICK}:
+    if g_built_screen != ord(ui.screen):
+      clear_screen()
+      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      g_palette_view = PaletteView()
+      build_palette(g_palette_view, ui, eng)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)
+      g_built_screen = ord(ui.screen)
+    update_palette(g_palette_view, ui, eng)
+    update_overlay(g_overlay, ui, eng)
   else:
-    # Immediate path: screens not yet ported to the scene layer rebuild their
-    # tree each frame. Leaving a list screen invalidates the retained tree.
+    # Defensive fallback: every real screen has a retained path above. An unknown
+    # screen gets a clean black frame + the hold overlay rather than stale pixels.
     let scr = lv_scr_act()
     lv_obj_clean(scr)
-    icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)   # true black background
-    case ui.screen
-    of SC_PALETTE, SC_COLOR_PICK: draw_palette(ui, eng, scr)
-    of SC_KEYBOARD: draw_keyboard(ui, eng, scr)
-    else: discard   # main/controls/confirm/pad/list handled by retained paths above
-
+    icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)
     if ui.hold_ring_visible(eng.ticks_ms):
       draw_hold_ring(ui, eng, scr)
     if eng.ticks_ms < ui.brightness_popup_until:
       draw_brightness_popup(ui, eng, scr)
-    g_built_screen = -1   # force a rebuild when we next return to a list screen
+    g_built_screen = -1   # force a rebuild when we next return to a retained screen
 
   when not defined(pico):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
