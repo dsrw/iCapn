@@ -80,29 +80,10 @@ type App* = object
   probe_sent: bool           ## Hardware-probe report already written this visit
 
 when defined(pico):
-  # Dual-core support (csource/icap_core.c). The display render loop runs on
-  # core1; this (core0) runs the real-time I/O loop. See icap_core.c for the
+  # Dual-core support (hal/pico/cores.nim): the display render loop runs on
+  # core1; this (core0) runs the real-time I/O loop. See cores.nim for the
   # concurrency model (atomicArc refcounts + render mutex + flash lockout).
-  proc icap_core_init() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_core1_launch() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_core1_try_launch(): bool {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_lock() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_unlock() {.importc, cdecl, header: "icap_core.h".}
-  # Cross-core render signalling lives in C as volatile (icap_core.c); a plain
-  # Nim global would be hoisted into a register and never seen across cores.
-  proc icap_render_mark_dirty() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_epoch(): uint32 {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_marks(): uint32 {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_first_frame(): bool {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_frame_begin() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_frame_done() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_frames(): uint32 {.importc, cdecl, header: "icap_core.h".}
-  proc icap_render_last_draw_us(): uint32 {.importc, cdecl, header: "icap_core.h".}
-  # Idle pacing: park each core between passes instead of spinning (icap_core.c).
-  proc icap_idle_init(period_us: uint32) {.importc, cdecl, header: "icap_core.h".}
-  proc icap_idle_wait() {.importc, cdecl, header: "icap_core.h".}
-  proc icap_core1_wait(ms: uint32, seen_epoch: uint32) {.importc, cdecl, header: "icap_core.h".}
-  proc icap_idle_wake_on_pins(mask: uint32) {.importc, cdecl, header: "icap_core.h".}
+  import icaptain/hal/pico/cores
 
   var gApp: App                 ## the single shared App; core1 reads it to draw
   const PACE_US = 4000'u32
@@ -118,8 +99,8 @@ when defined(pico):
   var gDualCore: bool           ## runtime: did core1 launch? (false on a 1-core emulator)
                                 ## set once in main(); selects the render path in tick().
 else:
-  template icap_render_lock() = discard
-  template icap_render_unlock() = discard
+  template render_lock() = discard
+  template render_unlock() = discard
 
 proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   ## Bring the firmware up to the main screen. `board`/`cfg` are injectable so
@@ -140,7 +121,7 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   result.cfg_save_at = 0
   when defined(pico):
     discard  # Display bring-up is deferred until main() knows whether core1 came
-             # up: dual-core brings up LVGL on core1 (icap_core1_entry); single-core
+             # up: dual-core brings up LVGL on core1 (core1_entry); single-core
              # brings it up on core0. All LVGL calls must stay on the render core.
   else:
     if not board.is_headless:
@@ -262,7 +243,7 @@ proc tick*(self: var App) =
   # render lock across routing. On the main screen nothing structural changes, so
   # we never lock here — switch->MIDI stays lock-free and fast (SPEC §4).
   let route_guard = self.ui.screen != SC_MAIN
-  if route_guard: icap_render_lock()
+  if route_guard: render_lock()
   when defined(pico):
     var dirty = false
 
@@ -371,7 +352,7 @@ proc tick*(self: var App) =
   # scrolled-back event log to the bottom; incoming MIDI alone doesn't.
   self.ui.sync_log(self.engine.log)
 
-  if route_guard: icap_render_unlock()
+  if route_guard: render_unlock()
 
   self.flush_midi()
   self.push_pixels()
@@ -437,7 +418,7 @@ proc tick*(self: var App) =
     if gDualCore:
       # The draw runs on core1. Only light the backlight once core1 has flushed
       # its first frame, so boot never shows a pre-render panel (no static).
-      frame_ready = icap_render_first_frame()
+      frame_ready = render_first_frame()
     else:
       # Single core (a 1-core emulator like rp2040js, or a device with no second
       # core): no render core to signal, so tick LVGL and draw inline on core0.
@@ -500,21 +481,21 @@ proc tick*(self: var App) =
         gRenderSig = sig
         dirty = true
       if dirty:
-        icap_render_mark_dirty()
+        render_mark_dirty()
 
     when defined(icapDrawDebug):
       # Build with -d:icapDrawDebug to stream render diagnostics over CDC serial:
       # whenever core1 finishes a frame, report cumulative draw count, that draw's
       # duration, and the mark (redraw-request) count. `marks - draws` shows
       # coalescing; `dur_us` is the real panel cost. OFF in shipping builds.
-      let frames = icap_render_frames()
+      let frames = render_frames()
       if frames != gReportedFrames:
         gReportedFrames = frames
         self.hal.serial_write("draws=" & $frames & " dur_us=" &
-          $icap_render_last_draw_us() & " marks=" & $icap_render_marks() & "\n")
+          $render_last_draw_us() & " marks=" & $render_epoch() & "\n")
 
 when defined(pico):
-  proc icap_core1_entry() {.exportc: "icap_core1_entry", cdecl.} =
+  proc core1_entry() =
     ## CORE1: owns LVGL + the ST7789 panel. All LVGL calls must stay on one core,
     ## so the display is brought up HERE (not in boot), then redrawn whenever
     ## core0 advances gRenderEpoch. The render lock is held for each draw so a
@@ -528,16 +509,16 @@ when defined(pico):
       # lv_tick_inc + lv_timer_handler to advance animations and flush pending
       # invalidations. Doing this unconditionally — not only on a signature change
       # — is what makes the switch on-animation complete and a cancelled hold ring
-      # actually disappear. Between wakes core1 parks (icap_core1_wait) until
+      # actually disappear. Between wakes core1 parks (core1_wait) until
       # core0 requests a redraw or LVGL's next timer is due, so a still screen
       # costs almost nothing.
       let t = gApp.engine.ticks_ms
       if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
       last_tick = t
-      let epoch = icap_render_epoch()
+      let epoch = render_epoch()
       if epoch != last_drawn:
         last_drawn = epoch
-        icap_render_frame_begin()
+        render_frame_begin()
         # Snapshot the shared state under the lock (sub-ms), then paint from the
         # COPY unlocked. Core0 takes the render lock on setup screens to route
         # input; holding it only for the copy (not the whole ~120 ms paint) keeps
@@ -545,40 +526,40 @@ when defined(pico):
         # core0 mutates under the same lock; on the main screen the only live
         # writes are POD/int (log, switch state), so a torn copy is at worst one
         # garbled frame, never a UAF.
-        icap_render_lock()
+        render_lock()
         var uSnap = gApp.ui
         var eSnap = gApp.engine
-        icap_render_unlock()
+        render_unlock()
         uSnap.draw(eSnap)
         discard lv_timer_handler()   # flush this frame BEFORE marking it ready,
-        icap_render_frame_done()     # so the backlight only lights post-flush
+        render_frame_done()     # so the backlight only lights post-flush
       # Pump anims / pending invalidations, then park until the next LVGL timer
       # is due (LV_NO_TIMER_READY = none; capped so lv_tick stays fresh) or
       # core0 requests a redraw.
       let due_ms = lv_timer_handler()
-      icap_core1_wait(min(due_ms, CORE1_MAX_PARK_MS), last_drawn)
+      core1_wait(min(due_ms, CORE1_MAX_PARK_MS), last_drawn)
 
 proc main() =
   # Boot the Clovis Comet rig as the first-run default; boot() overlays the
   # persisted config from flash on top if the user has saved any changes.
   when defined(pico):
     gApp = boot(cfg = clovis_comet())
-    icap_core_init()                      # render mutex
+    cores_init()                      # render mutex
     # One image, two targets: launch the display loop on core1 if there IS a
     # core1 (real hardware), else fall back to rendering inline on core0 (a
     # single-core emulator like rp2040js). The probe is safe on both — see
-    # icap_core1_try_launch / core1_present in csource/icap_core.c.
-    gDualCore = icap_core1_try_launch()
+    # core1_try_launch / core1_present in hal/pico/cores.nim.
+    gDualCore = core1_try_launch(core1_entry)
     if not gDualCore:
       init_display()                      # single core: bring up LVGL here on core0
-    icap_idle_init(PACE_US)
+    idle_init(PACE_US)
     var wake_mask = 0'u32                 # footswitch edges end the WFI at once
     for p in gApp.hal.board.switches:
       if p.is_known and p < 32: wake_mask = wake_mask or (1'u32 shl uint32(p))
-    icap_idle_wake_on_pins(wake_mask)
+    idle_wake_on_pins(wake_mask)
     while true:
       gApp.tick()
-      icap_idle_wait()                    # park until the next pace tick or any IRQ
+      idle_wait()                    # park until the next pace tick or any IRQ
   else:
     var app = boot(cfg = clovis_comet())
     # Host smoke run: prove the boot path + a few events, then exit.

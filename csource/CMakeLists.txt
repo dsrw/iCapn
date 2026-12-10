@@ -26,16 +26,9 @@ if(EXISTS "../${Imports}")
   add_executable(icaptain
     ${NimSources}
     ${LvglSources}
-    icap_ws2812.c
-    icap_usb.c
-    icap_radio.c
     icap_display.c
     icap_font_bold_14.c
     icap_font_bold_18.c
-    icap_backlight.c
-    icap_encoder.c
-    icap_flash.c
-    icap_core.c
     usb_descriptors.c
   )
 

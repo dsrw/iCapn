@@ -15,54 +15,9 @@
 ## IMPORTANT: never reset the MCU from firmware, and verify boots-with-VBUS is
 ## clean (SPEC §2c) before trusting USB.
 
-# The pico stdlib include is needed in-module for stdio_init_all (PICO_BUILD.md).
-{.emit: """/*INCLUDESECTION*/
-#include "pico/stdlib.h"
-""".}
-
-# --- SDK + glue FFI --------------------------------------------------------
-proc stdio_init_all() {.importc, cdecl, header: "pico/stdlib.h".}
-proc time_us_64(): uint64 {.importc, cdecl, header: "pico/time.h".}
-
-proc gpio_init(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
-proc gpio_set_dir(gpio: cuint, is_out: bool) {.importc, cdecl, header: "hardware/gpio.h".}
-proc gpio_put(gpio: cuint, value: bool) {.importc, cdecl, header: "hardware/gpio.h".}
-proc gpio_pull_up(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
-proc gpio_pull_down(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
-proc gpio_get(gpio: cuint): bool {.importc, cdecl, header: "hardware/gpio.h".}
-
-proc adc_init() {.importc, cdecl, header: "hardware/adc.h".}
-proc adc_gpio_init(gpio: cuint) {.importc, cdecl, header: "hardware/adc.h".}
-proc adc_select_input(input: cuint) {.importc, cdecl, header: "hardware/adc.h".}
-proc adc_read(): cushort {.importc, cdecl, header: "hardware/adc.h".}
-
-proc icap_ws2812_init(pin: cuint) {.importc, cdecl, header: "icap_ws2812.h".}
-proc icap_ws2812_put(grb: uint32) {.importc, cdecl, header: "icap_ws2812.h".}
-
-proc icap_backlight_init(pin: cuint) {.importc, cdecl, header: "icap_backlight.h".}
-proc icap_backlight_set(percent: uint8) {.importc, cdecl, header: "icap_backlight.h".}
+import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb]
 
 proc icap_panel_init(sck, mosi, cs, dc: cuint) {.importc, cdecl, header: "icap_display.h".}
-
-proc icap_usb_init() {.importc, cdecl, header: "icap_usb.h".}
-proc icap_usb_task() {.importc, cdecl, header: "icap_usb.h".}
-proc icap_usb_mounted(): bool {.importc, cdecl, header: "icap_usb.h".}
-proc icap_midi_write(data: ptr uint8, len: uint32) {.importc, cdecl, header: "icap_usb.h".}
-proc icap_midi_read(buf: ptr uint8, bufsize: uint32): uint32 {.importc, cdecl, header: "icap_usb.h".}
-proc icap_cdc_write(data: cstring, len: uint32) {.importc, cdecl, header: "icap_usb.h".}
-
-proc icap_encoder_init(pin_a, pin_b: cuint) {.importc, cdecl, header: "icap_encoder.h".}
-proc icap_encoder_read(): cint {.importc, cdecl, header: "icap_encoder.h".}
-proc icap_encoder_push_init(push_pin: cuint) {.importc, cdecl, header: "icap_encoder.h".}
-proc icap_encoder_push_take(): cint {.importc, cdecl, header: "icap_encoder.h".}
-
-proc icap_radio_init(tx, rx, cs, set_pin, midi_baud: cuint) {.importc, cdecl, header: "icap_radio.h".}
-proc icap_radio_write(data: ptr uint8, len: uint32) {.importc, cdecl, header: "icap_radio.h".}
-proc icap_radio_read(buf: ptr uint8, bufsize: uint32): uint32 {.importc, cdecl, header: "icap_radio.h".}
-
-proc icap_flash_region_size(): uint32 {.importc, cdecl, header: "icap_flash.h".}
-proc icap_flash_read(dst: ptr uint8, len: uint32) {.importc, cdecl, header: "icap_flash.h".}
-proc icap_flash_write(src: ptr uint8, len: uint32) {.importc, cdecl, header: "icap_flash.h".}
 
 const
   ADC_BASE_GPIO = 26   ## GP26..29 are ADC inputs 0..3
@@ -138,7 +93,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # starts it at 0 (off), so the panel's power-on RAM is never lit during ST7789
   # bring-up below. The main loop lights it only after core1 flushes frame one.
   if board.display.present and board.display.backlight.is_known:
-    icap_backlight_init(cuint(board.display.backlight))
+    backlight_init(cuint(board.display.backlight))
 
   # Switch inputs: active-low with internal pull-ups (SPEC §4a / §12c).
   for p in board.switches:
@@ -157,7 +112,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 
   # NeoPixel chain on the WS2812 PIO driver.
   if board.leds.pin.is_known:
-    icap_ws2812_init(cuint(board.leds.pin))
+    ws2812_init(cuint(board.leds.pin))
 
   # ADC for expression + battery (readings scaled in read_adc / read_battery).
   var adc_up = false
@@ -185,7 +140,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # RF config frame is left to a probe-confirmed step (see icap_radio.c).
   if board.radio.present and board.radio.uart_tx.is_known and
       board.radio.uart_rx.is_known:
-    icap_radio_init(cuint(board.radio.uart_tx), cuint(board.radio.uart_rx),
+    radio_init(cuint(board.radio.uart_tx), cuint(board.radio.uart_rx),
       cuint(board.radio.cs), cuint(board.radio.set_pin),
       cuint(board.radio.midi_baud))
 
@@ -195,9 +150,9 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   if board.encoder.present and board.encoder.a.is_known and board.encoder.b.is_known:
     # A/B passed swapped: the panel's phase order is reversed vs the descriptor,
     # so CW reads as positive (confirmed on hardware 2026-12-08).
-    icap_encoder_init(cuint(board.encoder.b), cuint(board.encoder.a))
+    encoder_init(cuint(board.encoder.b), cuint(board.encoder.a))
     if board.encoder.push.is_known:
-      icap_encoder_push_init(cuint(board.encoder.push))  # latch push edges in the IRQ
+      encoder_push_init(cuint(board.encoder.push))  # latch push edges in the IRQ
 
   # ST7789 panel on hardware SPI1 (probe-confirmed pins). Brought up here so it is
   # ready before LVGL's first flush; init_display() (called from boot) registers
@@ -216,7 +171,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # USB comes up LAST, once the slow one-time init (radio, ST7789 panel) is done,
   # so the host's enumeration isn't starved while that runs. icap_usb_init() pumps
   # the stack until the host mounts us (short cap) before the main loop takes over.
-  icap_usb_init()
+  usb_init()
 
   result.start_us = time_us_64()
 
@@ -224,7 +179,7 @@ proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) =
   ## Pump the TinyUSB device stack; call every main-loop iteration.
-  icap_usb_task()
+  usb.usb_task()
 
 proc ticks_ms*(self: Hal): uint32 =
   uint32((time_us_64() - self.start_us) div 1000'u64)
@@ -254,7 +209,7 @@ proc show_pixels*(self: var Hal) =
   let now = self.ticks_ms
   if not self.pixels_dirty and now - self.pixels_shown_ms < LED_REFRESH_MS: return
   for c in self.pixels:
-    icap_ws2812_put(grb_word(c))
+    ws2812_put(grb_word(c))
   self.pixels_dirty = false
   self.pixels_shown_ms = now
 
@@ -319,12 +274,11 @@ proc battery_present_slope*(early_mv, late_mv: int): bool =
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   if bytes.len == 0: return
-  let p = cast[ptr uint8](unsafeAddr bytes[0])
   case port
   of PORT_USB:
-    icap_midi_write(p, uint32(bytes.len))
+    midi_write(bytes)
   of PORT_AIR:
-    if self.board.radio.present: icap_radio_write(p, uint32(bytes.len))
+    if self.board.radio.present: radio_write(bytes)
   of PORT_DIN:
     discard # TODO(P2): 5-pin DIN UART at 31250 baud, if the board has it
 
@@ -342,13 +296,13 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int]
   # The STD10 encoder detents on a half quadrature cycle = 2 quarter-steps per
   # click (confirmed on hardware 2026-12-08).
   const QUARTERS_PER_DETENT = 2
-  self.enc_accum += int(icap_encoder_read())
+  self.enc_accum += encoder_read()
   let steps = self.enc_accum div QUARTERS_PER_DETENT
   self.enc_accum -= steps * QUARTERS_PER_DETENT
   result.delta = steps
   if e.push.is_known:
     result.pushed = not gpio_get(cuint(e.push)) # active-low (level, for hold)
-    result.presses = int(icap_encoder_push_take())
+    result.presses = encoder_push_take()
 
 # --- MIDI in ---------------------------------------------------------------
 
@@ -395,13 +349,13 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   var buf: array[64, uint8]
   # USB-MIDI in.
-  let nu = icap_midi_read(cast[ptr uint8](addr buf[0]), uint32(buf.len))
-  for i in 0 ..< int(nu):
+  let nu = midi_read(buf)
+  for i in 0 ..< nu:
     self.feed(self.usb_parser, buf[i], PORT_USB)
   # Radio (air) MIDI in.
   if self.board.radio.present:
-    let na = icap_radio_read(cast[ptr uint8](addr buf[0]), uint32(buf.len))
-    for i in 0 ..< int(na):
+    let na = radio_read(buf)
+    for i in 0 ..< na:
       self.feed(self.air_parser, buf[i], PORT_AIR)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
@@ -409,15 +363,14 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
 # --- serial / probe --------------------------------------------------------
 
 proc serial_write*(self: var Hal, text: string) =
-  if text.len > 0:
-    icap_cdc_write(text.cstring, uint32(text.len))
+  cdc_write(text)
 
 # --- TBD-HW no-ops (SPEC §12) ----------------------------------------------
 
 proc backlight_set*(self: var Hal, percent: int) =
   ## PWM-dim the LCD backlight (STD10: GP8, active-high).
   if self.board.display.present and self.board.display.backlight.is_known:
-    icap_backlight_set(uint8(clamp(percent, 0, 100)))
+    backlight.backlight_set(percent)
 
 proc charge_enable*(self: var Hal, on: bool) =
   ## Drive the battery charge-enable GPIO. STD10: GP6, ACTIVE-HIGH — confirmed
@@ -442,7 +395,7 @@ proc fnv1a(s: string): uint32 =
     result = (result xor uint32(ord(c))) * 16777619'u32
 
 proc flash_save*(self: Hal, payload: string) =
-  let region = int(icap_flash_region_size())
+  let region = FLASH_REGION
   let total = 12 + payload.len
   if total > region: return            # oversized config; refuse rather than corrupt
   var buf = newSeq[uint8](total)
@@ -454,12 +407,12 @@ proc flash_save*(self: Hal, payload: string) =
   buf[8] = uint8(h); buf[9] = uint8(h shr 8)
   buf[10] = uint8(h shr 16); buf[11] = uint8(h shr 24)
   for i in 0 ..< payload.len: buf[12 + i] = uint8(payload[i])
-  icap_flash_write(addr buf[0], uint32(total))
+  flash_write(buf)
 
 proc flash_load*(self: Hal): string =
-  let region = int(icap_flash_region_size())
+  let region = FLASH_REGION
   var buf = newSeq[uint8](region)
-  icap_flash_read(addr buf[0], uint32(region))
+  flash_read(buf)
   for i in 0 .. 3:
     if buf[i] != uint8(FLASH_MAGIC[i]): return ""
   let n = int(buf[4]) or (int(buf[5]) shl 8) or
@@ -473,5 +426,4 @@ proc flash_load*(self: Hal): string =
   payload
 
 proc flash_clear*(self: Hal) =
-  var zero = [uint8(0)]                # break the magic => next load returns ""
-  icap_flash_write(addr zero[0], 1)
+  flash_write([uint8(0)])               # break the magic => next load returns ""
