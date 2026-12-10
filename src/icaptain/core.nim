@@ -126,22 +126,16 @@ iterator window_items*(self: EventLog, bottom: uint32, count: int): LogEntry =
 proc window*(self: EventLog, bottom: uint32, count: int): seq[LogEntry] =
   for e in self.window_items(bottom, count): result.add e
 
-proc age_key*(age_ms: uint32): uint32 =
-  ## What the log's age column shows for an entry this old, packed as
-  ## unit (top bits: s, m, h, d) + count, so a frame signature can tell when the
-  ## visible text would change: every second under a minute, then every minute,
-  ## hour, day.
-  let s = age_ms div 1000
-  if s < 60: s
-  elif s < 3600: (1'u32 shl 28) or (s div 60)
-  elif s < 86400: (2'u32 shl 28) or (s div 3600)
-  else: (3'u32 shl 28) or (s div 86400)
-
-proc age_text*(age_ms: uint32): string =
-  ## "12s", "3m", "2h", "1d".
-  const units = ['s', 'm', 'h', 'd']
-  let k = age_key(age_ms)
-  $(k and 0x0FFF_FFFF'u32) & units[k shr 28]
+proc stamp_text*(ticks_ms: uint32): string =
+  ## Log timestamp: time since boot as mm:ss, always 5 characters, wrapping
+  ## from 99:59 back to 00:00.
+  let s = (ticks_ms div 1000) mod 6000
+  let m = s div 60
+  let sec = s mod 60
+  result = newStringOfCap(5)
+  result.add char(ord('0') + int(m div 10)); result.add char(ord('0') + int(m mod 10))
+  result.add ':'
+  result.add char(ord('0') + int(sec div 10)); result.add char(ord('0') + int(sec mod 10))
 
 proc newest*(self: EventLog, count: int): seq[LogEntry] =
   ## The last `count` entries, oldest-first within that window (for the main

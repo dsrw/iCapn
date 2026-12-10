@@ -691,12 +691,12 @@ suite "log contents":
     check note_off(1, 0).short_token == "C-2 off"
     check note_on(1, 127, 127).short_token == "G8=127"
 
-  test "ages: seconds, then minutes, hours, days":
-    check age_text(0) == "0s"
-    check age_text(59_999) == "59s"
-    check age_text(60_000) == "1m"
-    check age_text(3_600_000) == "1h"
-    check age_text(90_000_000) == "1d"
+  test "timestamps: mm:ss since boot, wrapping after 99:59":
+    check stamp_text(0) == "00:00"
+    check stamp_text(61_999) == "01:01"
+    check stamp_text(5_999_999) == "99:59"
+    check stamp_text(6_000_000) == "00:00"
+    check stamp_text(6_065_000) == "01:05"
 
   test "ready is logged first; disabled switches log nothing":
     var cfg = clovis_comet()          # has a boot message

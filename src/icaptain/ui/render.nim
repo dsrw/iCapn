@@ -66,10 +66,9 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string) =
   ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
   ## between the top cells, which sit below the full-height title bar, and the
   ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
-  ## Returns (lines, ages): the ages go in their own right-aligned column, one
-  ## per line.
+  ## Returns (lines, stamps): the mm:ss-since-boot stamps go in their own
+  ## right-aligned column, one per line.
   let rows = log_rows(show_state)
-  let now = eng.ticks_ms
   for e in eng.log.window_items(ui.log_view_bottom(eng.log, rows), rows):
     let mark = case e.kind
       of EV_MIDI_IN: LV_SYMBOL_LEFT & " "
@@ -78,7 +77,7 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string) =
     if result[0].len > 0:
       result[0].add '\n'; result[1].add '\n'
     result[0].add mark & $e.event & (if e.label.len > 0: "  " & $e.label else: "")
-    result[1].add age_text(now - min(now, e.ticks_ms))
+    result[1].add stamp_text(e.ticks_ms)
 
 proc main_hint(ui: Ui, eng: Engine): string =
   ## "Hold for setup", or while scrolled back, how many newer lines are below.
@@ -434,7 +433,7 @@ proc build_main(v: var MainView, eng: Engine) =
   if v.has_log:
     v.log = mk_label(root)
     v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
-    v.ages = mk_label(root)                          # same rows, right-aligned
+    v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
     v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - logBottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
   v.hint = mk_label(root)
