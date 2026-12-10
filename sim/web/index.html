@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iCap'n Simulator</title>
-<meta name="claude:search" content="An interactive simulator of a ten-switch MIDI foot controller running its real firmware in an in-browser RP2040 emulator. Click or hold the footswitches and the encoder knob, turn the encoder with arrows, and move two expression pedal sliders; the 240x240 display and LED rings respond live. Looks like a brushed-metal guitar pedal board.">
+<meta name="claude:search" content="An interactive simulator of a ten-switch MIDI foot controller running its real firmware in an in-browser RP2040 emulator. Click or hold the footswitches and the encoder knob, turn the encoder with arrows, and move two expression pedal sliders; the 240x240 display and LED rings respond live. Looks like a black guitar pedal board.">
 <style>
   /* Layout is authored in a fixed 1500x560 "device space" (proportions taken
      from the STD10 top panel), then scaled to fit the window. The screen is
      drawn larger than on the real unit so the 240x240 panel shows 1:1. */
   :root {
-    --page: #202226; --txt: #e6e8ec; --dim: #9aa0aa;
-    --metal-hi: #74777d; --metal: #62656b; --metal-lo: #53565c;   /* space grey */
-    --silk: #d9dbdf;
+    --page: #eceef1; --txt: #1d2024; --dim: #5d636c;
+    --metal-hi: #3a3b3f; --metal: #2f3034; --metal-lo: #262629;   /* black anodised */
+    --silk: #e4e5e8;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--page); color: var(--txt);
@@ -27,21 +27,23 @@
 
   .chassis { position: absolute; left: 0; top: 0; width: 1500px; height: 560px; border-radius: 12px;
     background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, rgba(0,0,0,.018) 1px 3px),
-      radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.12), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, rgba(0,0,0,.03) 1px 3px),
+      radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.07), transparent 60%),
       linear-gradient(180deg, var(--metal-hi) 0%, var(--metal) 55%, var(--metal-lo) 100%);
-    box-shadow: 0 34px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.2);
+    box-shadow: 0 22px 44px rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 3px rgba(0,0,0,.3);
     user-select: none; -webkit-user-select: none; touch-action: none; }
 
   /* footswitch: frosted LED ring + chrome nut + black cap */
   .fs { position: absolute; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; cursor: pointer;
-    --led: #000; --lvl: 0; }
+    --led: #000; --lvl: 0; --hot: 0; }
   .fs .ring { position: absolute; inset: 0; border-radius: 50%;
     background:
-      radial-gradient(circle, transparent 42%, color-mix(in srgb, var(--led) calc(var(--lvl) * 100%), transparent) 56%, color-mix(in srgb, var(--led) calc(var(--lvl) * 70%), transparent) 68%, transparent 78%),
-      radial-gradient(circle at 40% 35%, rgba(170,172,176,.9), rgba(142,144,149,.9) 45%, rgba(124,126,131,.9) 70%, rgba(150,152,157,.85) 100%);
+      radial-gradient(circle, transparent 46%, color-mix(in srgb, color-mix(in srgb, var(--led), #fff 55%) calc(var(--hot) * 100%), transparent) 58%, transparent 68%),
+      radial-gradient(circle, transparent 42%, color-mix(in srgb, var(--led) calc(var(--lvl) * 100%), transparent) 56%, color-mix(in srgb, var(--led) calc(var(--lvl) * 80%), transparent) 70%, transparent 80%),
+      radial-gradient(circle at 40% 35%, rgba(150,152,156,.9), rgba(120,122,127,.9) 45%, rgba(100,102,107,.9) 70%, rgba(130,132,137,.85) 100%);
     box-shadow:
-      0 0 calc(var(--lvl) * 34px) calc(var(--lvl) * 8px) color-mix(in srgb, var(--led) calc(var(--lvl) * 90%), transparent),
+      0 0 calc(var(--lvl) * 30px) calc(var(--lvl) * 6px) color-mix(in srgb, var(--led) calc(var(--lvl) * 95%), transparent),
+      0 0 calc(var(--hot) * 70px) calc(var(--hot) * 14px) color-mix(in srgb, var(--led) calc(var(--hot) * 55%), transparent),
       inset 0 0 0 1px rgba(0,0,0,.06), inset 0 -3px 6px rgba(0,0,0,.08), 0 2px 3px rgba(0,0,0,.12);
     transition: box-shadow .06s linear; }
   .fs .nut { position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%;
@@ -57,14 +59,14 @@
 
   /* display: black glass in a raised light bezel */
   .bezel { position: absolute; left: 458px; top: 152px; width: 256px; height: 256px; border-radius: 9px; padding: 8px;
-    background: linear-gradient(160deg, #8a8d93 0%, #6c6f75 50%, #55585e 100%);
-    box-shadow: 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+    background: linear-gradient(160deg, #4a4b50 0%, #333438 50%, #222326 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15); }
   #screen { display: block; width: 240px; height: 240px; border-radius: 3px; background: #000; image-rendering: pixelated;
     box-shadow: 0 0 0 1px #000; }
 
   /* encoder: dark knurled knob; click = press, hold = hold */
   .knob { position: absolute; left: 914px; top: 280px; width: 166px; height: 166px; margin: -83px 0 0 -83px; border-radius: 50%; cursor: pointer;
-    background: radial-gradient(circle at 44% 38%, #434951 0%, #2a2f36 52%, #1d2126 78%, #15181c 100%);
+    background: radial-gradient(circle at 44% 38%, #2c2e32 0%, #1a1b1e 52%, #111214 78%, #0a0a0c 100%);
     box-shadow: 0 8px 16px rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 2px rgba(0,0,0,.35); transition: transform .05s, filter .05s; }
   /* 16 notches round the rim, like the real knob; one detent turns it half a
      notch (11.25deg), animated so the direction of each turn is visible */
@@ -77,21 +79,21 @@
 
   /* rotate arrows (the one indirect control on the device) */
   .arrow { position: absolute; left: 1080px; width: 58px; height: 46px; margin-left: -29px; border-radius: 10px; cursor: pointer;
-    background: linear-gradient(180deg, #7c7f85, #5e6167); border: 1px solid rgba(0,0,0,.3);
-    box-shadow: 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
+    background: linear-gradient(180deg, #4a4b50, #36373b); border: 1px solid rgba(0,0,0,.45);
+    box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
     display: flex; align-items: center; justify-content: center; color: var(--silk); }
   .arrow svg { width: 22px; height: 22px; }
-  .arrow:active, .arrow.down { background: linear-gradient(180deg, #55585e, #686b71); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+  .arrow:active, .arrow.down { background: linear-gradient(180deg, #2c2d31, #3c3d42); box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }
   #up { top: 226px; } #dn { top: 288px; }
 
   .bar { position: absolute; left: 1244px; top: 196px; width: 4px; height: 168px; margin-left: -2px; border-radius: 2px;
-    background: linear-gradient(180deg, #33455e, #24344a); box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+    background: linear-gradient(90deg, #8d9096, #d4d6da 50%, #8d9096); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
 
   /* under the device: expression pedals + status */
   .below { width: 100%; max-width: 1500px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px 36px; align-items: center; justify-content: center; }
-  .pedal { display: flex; align-items: center; gap: 12px; background: #2a2d33; border: 1px solid #353943; border-radius: 10px; padding: 10px 14px; }
+  .pedal { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #d5d8dd; box-shadow: 0 1px 2px rgba(0,0,0,.05); border-radius: 10px; padding: 10px 14px; }
   .pedal label { font-size: 12px; color: var(--dim); font-weight: 600; letter-spacing: .4px; width: 44px; }
-  .pedal input[type=range] { width: 260px; accent-color: #4ea1ff; }
+  .pedal input[type=range] { width: 260px; accent-color: #2f6fd6; }
   .pedal output { font: 600 13px/1 ui-monospace, Menlo, monospace; width: 32px; text-align: right; color: var(--txt); }
   .status { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 300px; text-align: center; }
   .hint { color: var(--dim); font-size: 12px; text-align: center; max-width: 900px; margin-top: 12px; }
@@ -164,12 +166,15 @@
       const c = parseInt(cols[i].slice(1), 16), r = c >> 16, g = (c >> 8) & 255, b = c & 255;
       const m = Math.max(r, g, b);
       const f = fsEls[i];
-      if (m === 0) { f.style.setProperty('--lvl', 0); continue; }
+      if (m === 0) { f.style.setProperty('--lvl', 0); f.style.setProperty('--hot', 0); continue; }
       // full-saturation hue + an intensity that undoes the LED gamma (~2.3), so
       // the firmware's dim tell-tales (#010101) read as a faint glow, not black
       const hue = `rgb(${Math.round(r * 255 / m)},${Math.round(g * 255 / m)},${Math.round(b * 255 / m)})`;
       f.style.setProperty('--led', hue);
-      f.style.setProperty('--lvl', Math.min(1, 0.12 + 0.88 * Math.pow(m / 255, 1 / 2.3)).toFixed(3));
+      const lvl = Math.min(1, 0.12 + 0.88 * Math.pow(m / 255, 1 / 2.3));
+      f.style.setProperty('--lvl', lvl.toFixed(3));
+      // 'on' brightness: a hot core + wide bloom that only the upper range gets
+      f.style.setProperty('--hot', Math.max(0, (lvl - 0.35) / 0.65).toFixed(3));
     }
   }
 
