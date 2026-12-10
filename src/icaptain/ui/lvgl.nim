@@ -33,6 +33,7 @@ const
   LV_ANIM_OFF* = 0'u8
   LV_LABEL_LONG_DOT* = 1'u8       ## lv_label_long_mode_t: fixed width, "..." on overflow
   LV_ARC_MODE_REVERSE* = 2'u8   ## lv_arc_mode_t: fill from the end angle backwards
+  LV_TEXT_ALIGN_RIGHT* = 3'u8   ## lv_text_align_t
   # Built-in symbol glyphs (UTF-8; present in the stock Montserrat fonts, not in
   # our ASCII-only bold ones).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"
@@ -90,6 +91,7 @@ when defined(useLvgl):
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) {.importc.}
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) {.importc.}
   proc lv_obj_set_width*(obj: LvObj, w: int16) {.importc.}
+  proc lv_obj_set_style_text_align*(obj: LvObj, value: uint8, selector: uint32) {.importc.}
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) {.importc.}
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) {.importc.}
   proc lv_obj_add_flag*(obj: LvObj, f: uint32) {.importc.}
@@ -172,6 +174,7 @@ else:
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) = discard
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) = discard
   proc lv_obj_set_width*(obj: LvObj, w: int16) = discard
+  proc lv_obj_set_style_text_align*(obj: LvObj, value: uint8, selector: uint32) = discard
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) = discard
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) = discard
   proc lv_obj_add_flag*(obj: LvObj, f: uint32) = discard

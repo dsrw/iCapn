@@ -61,29 +61,30 @@ proc screen_title*(ui: Ui, cfg: Config): string =
          "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
 
-proc main_log_lines*(ui: Ui, eng: Engine, show_state: bool): seq[string] =
+proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string) =
   ## The main-screen event-log window, newest last (SPEC §9a): the tail, or the
   ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
   ## between the top cells, which sit below the full-height title bar, and the
   ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
+  ## Returns (lines, ages): the ages go in their own right-aligned column, one
+  ## per line.
   let rows = log_rows(show_state)
-  for e in eng.log.window(ui.log_view_bottom(eng.log, rows), rows):
+  let now = eng.ticks_ms
+  for e in eng.log.window_items(ui.log_view_bottom(eng.log, rows), rows):
     let mark = case e.kind
       of EV_MIDI_IN: LV_SYMBOL_LEFT & " "
       of EV_MIDI_OUT: LV_SYMBOL_RIGHT & " "
       else: ""
-    result.add mark & $e.event & (if e.label.len > 0: "  " & $e.label else: "")
+    if result[0].len > 0:
+      result[0].add '\n'; result[1].add '\n'
+    result[0].add mark & $e.event & (if e.label.len > 0: "  " & $e.label else: "")
+    result[1].add age_text(now - min(now, e.ticks_ms))
 
 proc main_hint(ui: Ui, eng: Engine): string =
   ## "Hold for setup", or while scrolled back, how many newer lines are below.
   let rows = log_rows(eng.config.system.show_state)
   let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
   if newer == 0: "Hold for setup" else: $newer & " newer " & LV_SYMBOL_DOWN
-
-proc join_lines(xs: seq[string]): string =
-  for i, x in xs:
-    if i > 0: result.add '\n'
-    result.add x
 
 proc item_text(it: MenuItem, editing = false): string =
   case it.kind
@@ -253,7 +254,7 @@ proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN,
-        SC_COLOR_DETAIL, SC_PROBE, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST}
+        SC_COLOR_DETAIL, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry
@@ -397,7 +398,7 @@ type
     show_state, has_log: bool
     n_sw: int
     cells: seq[SwCell]                 # show_state: switch state cells
-    log, hint: Widget
+    log, ages, hint: Widget
 
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
@@ -433,6 +434,9 @@ proc build_main(v: var MainView, eng: Engine) =
   if v.has_log:
     v.log = mk_label(root)
     v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
+    v.ages = mk_label(root)                          # same rows, right-aligned
+    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - logBottom)
+    v.ages.right_text(W - 12); v.ages.text_color(DimC)
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
   v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
@@ -450,7 +454,9 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if on: off_col else: on_col)
   if v.has_log:
-    v.log.text(join_lines(main_log_lines(ui, eng, s.show_state)))
+    let (lines, ages) = main_log_text(ui, eng, s.show_state)
+    v.log.text(lines)
+    v.ages.text(ages)
   v.hint.text(main_hint(ui, eng))
 
 proc build_controls(enc_sends_midi: bool) =
@@ -473,6 +479,23 @@ proc build_controls(enc_sends_midi: bool) =
   var dh = mk_label(root)
   dh.text("Double-click: all controls")
   dh.align(LV_ALIGN_BOTTOM_MID, 0, -20); dh.text_color(MutedC)
+  var bh = mk_label(root)
+  bh.text("Hold to go back")
+  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+
+proc build_probe() =
+  ## SC_PROBE: static instructions. The report and the live input echo go out
+  ## the USB serial port (SPEC §12b); this screen just says so.
+  var root = screen_root()
+  build_header(g_header, root)
+  var big = mk_label(root)
+  big.text("A hardware report was sent\nto the USB serial port.")
+  big.center_text(W - 24)
+  big.align(LV_ALIGN_TOP_MID, 0, 56); big.text_color(InkC)
+  var more = mk_label(root)
+  more.text("While this screen is open,\nswitches and the encoder\nare echoed there too.")
+  more.center_text(W - 24)
+  more.align(LV_ALIGN_TOP_MID, 0, 118); more.text_color(MutedC)
   var bh = mk_label(root)
   bh.text("Hold to go back")
   bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
@@ -757,6 +780,14 @@ proc draw*(ui: Ui, eng: Engine) =
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(SC_CONTROLS)
+    update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_PROBE:
+    if g_built_screen != ord(SC_PROBE):
+      fresh_screen()
+      build_probe()
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)   # back arrow: hold to go back
+      g_built_screen = ord(SC_PROBE)
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_CONFIRM:
     if g_built_screen != ord(SC_CONFIRM):

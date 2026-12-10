@@ -61,10 +61,18 @@ proc to_bytes*(self: MidiMsg): seq[uint8] =
   if self.byte_count == 3:
     result.add (self.data2 and 0x7F'u8)
 
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+proc note_name*(n: uint8): string =
+  ## "C#3" etc., with middle C (60) = C3 (Ableton/Logic/Yamaha numbering).
+  NOTE_NAMES[int(n) mod 12] & $(int(n) div 12 - 2)
+
 proc short_token*(self: MidiMsg): string =
-  ## Compact token for the event log, e.g. "CC5=127" / "PC3" / "n60v100".
+  ## Compact token for the event log, e.g. "CC5=127" / "PC3" / "C3=100".
   case self.kind
   of MIDI_CC: "CC" & $self.data1 & "=" & $self.data2
   of MIDI_PROGRAM_CHANGE: "PC" & $self.data1
-  of MIDI_NOTE_ON: "n" & $self.data1 & "v" & $self.data2
-  of MIDI_NOTE_OFF: "n" & $self.data1 & "off"
+  of MIDI_NOTE_ON:
+    if self.data2 == 0: note_name(self.data1) & " off"   # running-status note off
+    else: note_name(self.data1) & "=" & $self.data2
+  of MIDI_NOTE_OFF: note_name(self.data1) & " off"

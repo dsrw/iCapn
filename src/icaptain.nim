@@ -224,7 +224,12 @@ when defined(pico):
     mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
         (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4))
     mix(eng.log.writes)
-    mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
+    if ui.screen == SC_MAIN and s.log_midi != LM_NONE:
+      let rows = log_rows(s.show_state)
+      let bottom = ui.log_view_bottom(eng.log, rows)
+      mix(bottom)
+      for e in eng.log.window_items(bottom, rows):   # the age column's text
+        mix(age_key(now - min(now, e.ticks_ms)))
     mix(uint32(eng.enc_value))
     mix(uint32(ord(eng.push_on)))
     var swbits = 0'u32
@@ -253,7 +258,6 @@ proc tick*(self: var App) =
   if self.ui.screen == SC_PROBE:
     if not self.probe_sent:
       self.hal.serial_write(probe_report(self.hal.board))
-      self.engine.log.push(EV_PROBE, "probe", "report -> serial", now)
       self.probe_sent = true
   else:
     self.probe_sent = false

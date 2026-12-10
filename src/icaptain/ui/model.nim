@@ -343,12 +343,6 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.level_of(self.color_detail_index))
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
-  of SC_PROBE:
-    # The real report + live GPIO echo go out the USB serial (SPEC §12b); these
-    # rows just tell the user where to look.
-    result.add note_item("Hardware probe", "")
-    result.add note_item("Report -> USB serial", "connect & read")
-    result.add note_item("Press controls", "live echo to serial")
   of SC_CUSTOM:
     result = self.custom_items(cfg)
   of SC_GEAR:

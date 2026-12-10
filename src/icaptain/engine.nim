@@ -103,7 +103,7 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   let s = self.config.switches[i]
   case s.send_mode
   of SEND_DISABLED:
-    self.log.push(EV_INFO, "--", s.name & " (disabled)", self.ticks_ms)
+    discard
   of SEND_PAD:
     # Basic pad trigger; the full MPK color handshake lives in pad.nim (M5).
     if pressed:
@@ -112,7 +112,6 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
       let note = uint8(36 + s.pad.linear) # placeholder GM pad note range
       if self.sw[i].is_on: self.emit(note_on(ch, note, 127))
       else: self.emit(note_off(ch, note))
-      self.log_out("pad " & s.pad.label, s.name)
   of SEND_TOGGLE:
     if pressed:
       self.sw[i].is_on = not self.sw[i].is_on
@@ -264,6 +263,6 @@ proc led_color*(self: Engine, i: int): Color =
 proc send_ready_ping*(self: var Engine) =
   ## Emit the configured boot message(s) once at startup (SPEC §10). The base
   ## config sends none; Clovis defaults to the CC119 ch16 Loopy resync ping.
+  self.log.push(EV_READY, "ready", "iCap'n v1", self.ticks_ms)  # always first
   for m in self.config.system.boot_message:
     self.emit(m)
-  self.log.push(EV_READY, "ready", "iCap'n v1", self.ticks_ms)

@@ -683,3 +683,31 @@ suite "log MIDI setting":
     check cfg.system.log_midi == LM_NONE
     ui.rotate(cfg, 1)
     check cfg.system.log_midi == LM_IN
+
+suite "log contents":
+  test "note names, middle C = C3":
+    check note_on(1, 60, 100).short_token == "C3=100"
+    check note_on(1, 61, 0).short_token == "C#3 off"
+    check note_off(1, 0).short_token == "C-2 off"
+    check note_on(1, 127, 127).short_token == "G8=127"
+
+  test "ages: seconds, then minutes, hours, days":
+    check age_text(0) == "0s"
+    check age_text(59_999) == "59s"
+    check age_text(60_000) == "1m"
+    check age_text(3_600_000) == "1h"
+    check age_text(90_000_000) == "1d"
+
+  test "ready is logged first; disabled switches log nothing":
+    var cfg = clovis_comet()          # has a boot message
+    cfg.switches[1].send_mode = SEND_DISABLED
+    var eng = Engine.init(cfg, STD10)
+    eng.send_ready_ping()
+    var first = ""
+    for e in eng.log.items:
+      first = $e.event
+      break
+    check first == "ready"
+    let before = eng.log.writes
+    eng.switch_edge(1, true); eng.switch_edge(1, false)
+    check eng.log.writes == before

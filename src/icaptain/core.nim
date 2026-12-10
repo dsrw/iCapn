@@ -115,13 +115,33 @@ proc oldest_write*(self: EventLog): uint32 =
   ## Entry number of the oldest entry still held (== writes + 1 when empty).
   self.writes - uint32(self.len) + 1
 
-proc window*(self: EventLog, bottom: uint32, count: int): seq[LogEntry] =
+iterator window_items*(self: EventLog, bottom: uint32, count: int): LogEntry =
   ## Up to `count` entries ending at entry number `bottom`, oldest first.
-  if self.len == 0: return
-  let b = clamp(int64(bottom), int64(self.oldest_write), int64(self.writes))
-  let last = int(b - int64(self.oldest_write))       # offset from head
-  for i in max(0, last - count + 1) .. last:
-    result.add self.entries[(self.head + i) mod EVENT_LOG_CAP]
+  if self.len > 0:
+    let b = clamp(int64(bottom), int64(self.oldest_write), int64(self.writes))
+    let last = int(b - int64(self.oldest_write))       # offset from head
+    for i in max(0, last - count + 1) .. last:
+      yield self.entries[(self.head + i) mod EVENT_LOG_CAP]
+
+proc window*(self: EventLog, bottom: uint32, count: int): seq[LogEntry] =
+  for e in self.window_items(bottom, count): result.add e
+
+proc age_key*(age_ms: uint32): uint32 =
+  ## What the log's age column shows for an entry this old, packed as
+  ## unit (top bits: s, m, h, d) + count, so a frame signature can tell when the
+  ## visible text would change: every second under a minute, then every minute,
+  ## hour, day.
+  let s = age_ms div 1000
+  if s < 60: s
+  elif s < 3600: (1'u32 shl 28) or (s div 60)
+  elif s < 86400: (2'u32 shl 28) or (s div 3600)
+  else: (3'u32 shl 28) or (s div 86400)
+
+proc age_text*(age_ms: uint32): string =
+  ## "12s", "3m", "2h", "1d".
+  const units = ['s', 'm', 'h', 'd']
+  let k = age_key(age_ms)
+  $(k and 0x0FFF_FFFF'u32) & units[k shr 28]
 
 proc newest*(self: EventLog, count: int): seq[LogEntry] =
   ## The last `count` entries, oldest-first within that window (for the main

@@ -170,6 +170,11 @@ proc symbol*(w: Widget, which: int)       = icap_lv_set_symbol(w.obj, cint(which
 proc hold_ring_style*(w: Widget)  = icap_lv_hold_ring(w.obj, 0)  # style only; value via arc_value
 proc arc_reverse*(w: Widget)      = lv_arc_set_mode(w.obj, LV_ARC_MODE_REVERSE)  # fill counter-clockwise
 proc scroll_to_view*(w: Widget)   = lv_obj_scroll_to_view(w.obj, 0)
+proc right_text*(w: Widget, width: int16) =
+  ## Fix a label's width and right-align its lines within it.
+  lv_obj_set_width(w.obj, width)
+  lv_obj_set_style_text_align(w.obj, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN)
+
 proc ellipsize*(w: Widget, width: int16) =
   ## Fix a label's width; text that doesn't fit ends in "...".
   lv_obj_set_width(w.obj, width)
