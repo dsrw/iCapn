@@ -32,6 +32,35 @@ Two layers (see memory `icaptain-binding-layers`):
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.
 
+## Design notes (moved from the old README)
+
+- `SPEC.md` is the original design spec and `ui-prototype.html` the original
+  interactive UI spec. Both predate much of the implementation: useful for
+  intent, but check the code before trusting a detail. Don't cite `SPEC §n` in
+  human-facing docs.
+- **Palette indexing:** an index is the displayed number *and* the CC value
+  (1..126); entry #1 defaults to off/black. (The UI prototype used a 0-based
+  array displaying `i+1`; its values were translated +1.) See `models/palette.nim`.
+- **Off colours:** dim/off colours are floored so they stay visibly coloured,
+  except true black (all zero), which is a deliberate "LED off".
+- **Board pins:** in a board descriptor, `-1` = `TBD_PIN` (not yet probed, treated
+  as unwired) and `-2` = `NO_PIN` (feature absent); the HAL no-ops both.
+  `config_io.load_board_override` parses a `board.json`, but nothing loads one on
+  the device yet (part of the home-built-controller work).
+- **Config persistence:** the three config JSONs live in a reserved 16 KB flash
+  sector at `0x1FC000` (`ICF1` magic + length + FNV-1a header,
+  `csource/icap_flash.c`); `tick` auto-saves 2.5 s after a change. rp2040js
+  doesn't emulate flash erase/program, so saves don't persist in the sim.
+- **Known gaps / TODOs:**
+  - `pad.nim`: the MPK colour <-> velocity map and handshake need capturing from
+    a real unit (M5).
+  - `csource/icap_radio.c`: the LC12S config-frame write is a stub (the stock
+    module setup works without it).
+  - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
+    imitate another product's identity.
+  - Gear presets other than the shipped ones (Helix, Kemper, Sonicake, …) are
+    listed in the picker but have no content (`presets.nim`).
+
 ## Git
 
 - **No AI attribution in commits or PRs**: never add `Co-Authored-By: Claude …`
