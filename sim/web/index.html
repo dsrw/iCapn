@@ -11,8 +11,8 @@
      drawn larger than on the real unit so the 240x240 panel shows 1:1. */
   :root {
     --page: #202226; --txt: #e6e8ec; --dim: #9aa0aa;
-    --metal-hi: #e2ddd1; --metal: #d3cdbf; --metal-lo: #c3bcac;
-    --silk: #4a4e55;
+    --metal-hi: #74777d; --metal: #62656b; --metal-lo: #53565c;   /* space grey */
+    --silk: #d9dbdf;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--page); color: var(--txt);
@@ -28,9 +28,9 @@
   .chassis { position: absolute; left: 0; top: 0; width: 1500px; height: 560px; border-radius: 12px;
     background:
       repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, rgba(0,0,0,.018) 1px 3px),
-      radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.28), transparent 60%),
+      radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.12), transparent 60%),
       linear-gradient(180deg, var(--metal-hi) 0%, var(--metal) 55%, var(--metal-lo) 100%);
-    box-shadow: 0 34px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.12);
+    box-shadow: 0 34px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.2);
     user-select: none; -webkit-user-select: none; touch-action: none; }
 
   /* footswitch: frosted LED ring + chrome nut + black cap */
@@ -38,8 +38,8 @@
     --led: #000; --lvl: 0; }
   .fs .ring { position: absolute; inset: 0; border-radius: 50%;
     background:
-      radial-gradient(circle, transparent 46%, color-mix(in srgb, var(--led) calc(var(--lvl) * 100%), rgba(255,255,255,.0)) 58%, transparent 74%),
-      radial-gradient(circle at 40% 35%, rgba(255,255,255,.95), rgba(244,244,242,.8) 45%, rgba(226,228,228,.7) 70%, rgba(255,255,255,.55) 100%);
+      radial-gradient(circle, transparent 42%, color-mix(in srgb, var(--led) calc(var(--lvl) * 100%), transparent) 56%, color-mix(in srgb, var(--led) calc(var(--lvl) * 70%), transparent) 68%, transparent 78%),
+      radial-gradient(circle at 40% 35%, rgba(170,172,176,.9), rgba(142,144,149,.9) 45%, rgba(124,126,131,.9) 70%, rgba(150,152,157,.85) 100%);
     box-shadow:
       0 0 calc(var(--lvl) * 34px) calc(var(--lvl) * 8px) color-mix(in srgb, var(--led) calc(var(--lvl) * 90%), transparent),
       inset 0 0 0 1px rgba(0,0,0,.06), inset 0 -3px 6px rgba(0,0,0,.08), 0 2px 3px rgba(0,0,0,.12);
@@ -57,8 +57,8 @@
 
   /* display: black glass in a raised light bezel */
   .bezel { position: absolute; left: 458px; top: 152px; width: 256px; height: 256px; border-radius: 9px; padding: 8px;
-    background: linear-gradient(160deg, #f6f3ec 0%, #d9d4c8 50%, #b8b2a3 100%);
-    box-shadow: 0 2px 4px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.8); }
+    background: linear-gradient(160deg, #8a8d93 0%, #6c6f75 50%, #55585e 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3); }
   #screen { display: block; width: 240px; height: 240px; border-radius: 3px; background: #000; image-rendering: pixelated;
     box-shadow: 0 0 0 1px #000; }
 
@@ -77,15 +77,15 @@
 
   /* rotate arrows (the one indirect control on the device) */
   .arrow { position: absolute; left: 1080px; width: 58px; height: 46px; margin-left: -29px; border-radius: 10px; cursor: pointer;
-    background: linear-gradient(180deg, #f2efe8, #cfc9bc); border: 1px solid rgba(0,0,0,.18);
-    box-shadow: 0 2px 3px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8);
+    background: linear-gradient(180deg, #7c7f85, #5e6167); border: 1px solid rgba(0,0,0,.3);
+    box-shadow: 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
     display: flex; align-items: center; justify-content: center; color: var(--silk); }
   .arrow svg { width: 22px; height: 22px; }
-  .arrow:active, .arrow.down { background: linear-gradient(180deg, #d8d2c5, #e8e4db); box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
+  .arrow:active, .arrow.down { background: linear-gradient(180deg, #55585e, #686b71); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
   #up { top: 226px; } #dn { top: 288px; }
 
   .bar { position: absolute; left: 1244px; top: 196px; width: 4px; height: 168px; margin-left: -2px; border-radius: 2px;
-    background: linear-gradient(180deg, #33455e, #24344a); box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+    background: linear-gradient(180deg, #33455e, #24344a); box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
 
   /* under the device: expression pedals + status */
   .below { width: 100%; max-width: 1500px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px 36px; align-items: center; justify-content: center; }
