@@ -29,6 +29,7 @@ const mvToRaw = (mv) => Math.max(0, Math.min(4095, Math.round(mv * 4095 / 3300))
 const ENC_GRAY = [3, 1, 0, 2];
 const ENC_PHASE_NS = 300_000;     // spacing between quadrature edges (emulated)
 const MIN_PRESS_NS = 30_000_000;  // a click is held at least this long (emulated)
+const LONG_RUN_NS = 2_000_000;    // a run of execution this long between parks = real work
 
 export function uf2ToFlash(bytes, mcu) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -93,7 +94,18 @@ export class IcapCore {
     this._pending = [];      // {at: ns, fn} actions scheduled in EMULATED time
     this._downNs = {};       // per-input press timestamp
     this.lastInputNs = 0;
+    // Work tracking: the firmware parks its core (WFI) between main-loop passes;
+    // an idle pass is ~0.1 ms of execution, so a longer stretch without parking
+    // is real work (a redraw, a screen build). `lastBusyNs` is when the last such
+    // stretch ended; `everParked` is false for old images that never park.
+    this._runStartNs = 0;
+    this._running = false;
+    this.lastBusyNs = 0;
+    this.everParked = false;
   }
+
+  // True while the core is in the middle of a long (non-idle) run.
+  get working() { return this._running && this.clock.nanos - this._runStartNs > LONG_RUN_NS; }
 
   // ---- running -------------------------------------------------------------
   // Execute until the emulated clock reaches `untilNs`, or `maxWallMs` of wall
@@ -113,11 +125,16 @@ export class IcapCore {
         }
         try {
           if (core.waiting) {
+            if (this._running) {
+              this._running = false; this.everParked = true;
+              if (clock.nanos - this._runStartNs > LONG_RUN_NS) this.lastBusyNs = clock.nanos;
+            }
             const na = clock.nanosToNextAlarm;
             let dt = Number.isFinite(na) && na > 0 ? na : 1000;
             if (clock.nanos + dt > untilNs) dt = Math.max(1, untilNs - clock.nanos);
             clock.tick(dt);
           } else {
+            if (!this._running) { this._running = true; this._runStartNs = clock.nanos; }
             clock.tick(core.executeInstruction() * CYC_NS);
           }
         } catch (e) { this.faulted = e.message; return; }

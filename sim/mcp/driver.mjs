@@ -46,7 +46,10 @@ export class IcapSimHeadless {
   get faulted() { return this.core.faulted; }
 
   // Run until settled: nothing scheduled, >= reactMs emulated since the last
-  // input event, and the panel quiet for >= quietMs. Bounded by maxWallMs.
+  // input event, the panel quiet for >= quietMs, and the firmware back to idle
+  // passes (no CPU-bound stretch — a screen build, a redraw — for >= quietMs;
+  // a build can run well past quietMs before its first pixel goes out).
+  // Bounded by maxWallMs.
   settle({ maxWallMs = 15_000, reactMs = 60, quietMs = 40 } = {}) {
     const c = this.core, clock = c.clock;
     const startNs = clock.nanos;
@@ -54,7 +57,8 @@ export class IcapSimHeadless {
       maxWallMs,
       stop: () => !c.busy &&
         clock.nanos - Math.max(startNs, c.lastInputNs) >= reactMs * 1e6 &&
-        clock.nanos - c.lastSpiNs >= quietMs * 1e6,
+        clock.nanos - c.lastSpiNs >= quietMs * 1e6 &&
+        (!c.everParked || (!c.working && clock.nanos - c.lastBusyNs >= quietMs * 1e6)),
     });
   }
   // Run a fixed span of emulated time (e.g. to watch an animation or a timeout).
