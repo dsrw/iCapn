@@ -265,3 +265,31 @@ Piece C then adds the two `_pico` backends (the logic already calls the seam), t
 bootloader, the build split, and CDC wiring, and does the silicon bring-up. The
 seam means neither piece blocks the other, and the whole logic half is proven on
 host before any flash is touched.
+
+## Simulator testability (finding, 2026-12-10)
+
+The new `sim/` rp2040js harness runs the real firmware and can drive input, so it
+is a natural place to test the bootloader before silicon — BUT two gaps stand in
+the way of an end-to-end DFU trial on the sim today:
+
+1. **rp2040js does not emulate flash erase/program.** Its SSI peripheral
+   (`peripherals/ssi.js`) only answers the `READ_STATUS` (0x05) poll with
+   "write-complete"; it never modifies the flash array (the array is read-only
+   XIP). Verified empirically (`sim/flash_test.mjs`): changing brightness in the
+   sim triggers the config auto-save, no fault occurs, but the reserved region at
+   `0x1FC000` stays `0xFF`. So config persistence AND a real DFU slot-write /
+   metadata-flip are no-ops under the stock emulator. **Path:** add a flash-chip
+   SSI model (WREN 0x06, sector-erase 0x20, page-program 0x02, status 0x05) as a
+   harness-level monkeypatch on the SSI peripheral (~100 lines; the fiddly part is
+   CS/transaction framing from the bootrom flash routines) — reusable for config
+   testing too. Alternatively intercept `flash_range_erase/program` by PC/symbol
+   and emulate them against `mcu.flash` directly.
+2. **No USB in rp2040js**, so the real SysEx/CDC transport can't deliver the image
+   in-sim; the receive FSM is already host-tested (Piece S), so a sim trial would
+   inject the image bytes directly into the `rx_*` path rather than over USB.
+
+Once (1) lands and Piece C's bootloader exists, a sim trial is: seed slot A as the
+running image, inject a new image into slot B via the receive FSM, flip metadata,
+`watchdog_reboot`, and assert the bootloader's `decide_boot` runs the new slot (and
+reverts after `TrialLimit` forced-bad boots). The decision logic itself is already
+green on host; the sim would prove the VTOR jump + warm-reset wiring.
