@@ -446,13 +446,25 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
   if v.show_state:
     for i in 0 ..< v.cells.len:
+      # The cell mirrors the switch's LED, not its on/off flag: MIDI feedback
+      # values 1..126 (e.g. Loopy's per-state colours) change only the LED, and
+      # a momentary switch's LED follows the host echo. Showing the off colour =
+      # off: off-colour fill with on-colour text. Anything else = that colour's
+      # fill with off-colour text.
       let swc = eng.config.switches[i]
-      let on = eng.sw[i].is_on
-      let on_col = eng.config.palette.resolve(swc.on_color)
-      let off_col = eng.config.palette.resolve(swc.off_color)
-      v.cells[i].box.bg(if on: on_col else: HeaderGrey)
+      let pal = eng.config.palette
+      let led = eng.sw[i].led
+      let off = led == swc.off_color or not pal.valid_index(led)
+      # Fills use the palette's screen swatch colour: dim entries (the usual
+      # level-1 off colours) stay visibly coloured, as in the palette grid,
+      # instead of drawing near-black. Text uses the literal colours.
+      let on_col = pal.resolve(swc.on_color)
+      let off_col = pal.resolve(swc.off_color)
+      let off_sw = pal.swatch_color(swc.off_color)
+      let off_fill = if off_sw == OFF: HeaderGrey else: off_sw  # true black: keep the cell visible
+      v.cells[i].box.bg(if off: off_fill else: pal.swatch_color(led))
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
-      v.cells[i].label.text_color(if on: off_col else: on_col)
+      v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
     let (lines, ages) = main_log_text(ui, eng, s.show_state)
     v.log.text(lines)
