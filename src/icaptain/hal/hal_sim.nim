@@ -52,7 +52,7 @@ proc read_adc*(self: Hal, channel: int): int =
   if channel >= 0 and channel < self.adc.len: self.adc[channel] else: 0
 
 proc read_battery_pct*(self: Hal): int = self.battery_pct
-proc battery_present*(self: Hal): bool = true
+proc usb_powered*(self: Hal): bool = false
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes

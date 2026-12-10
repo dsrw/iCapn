@@ -36,6 +36,7 @@ type
     ticks_ms*: uint32       ## set by the caller from the HAL clock
     battery_pct*: int       ## last battery reading, set by the app from the HAL
     battery_present*: bool   ## a pack is installed (vs USB-only), set by the app
+    on_usb*: bool            ## connected to USB power (charging possible), from HAL
 
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)

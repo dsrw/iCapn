@@ -60,6 +60,9 @@ type App* = object
   exp_lo, exp_hi: seq[int]   ## per-exp min/max swing since entering Controls (detect)
   bl_last: int               ## last backlight % applied (re-apply only on change)
   charge_last: int           ## last charge-enable applied (-1 none, 0 off, 1 on)
+  batt_probe_at: uint32      ## next time (ticks_ms) to start a battery-presence probe
+  batt_settling: bool        ## a presence probe is mid-settle (charger held off)
+  batt_settle_at: uint32     ## ticks_ms at which the settle completes and we read
   saved_cfg: Config          ## config mirror of what's in flash (for change detect)
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
   probe_sent: bool           ## Hardware-probe report already written this visit
@@ -86,7 +89,6 @@ when defined(pico):
   var gApp: App                 ## the single shared App; core1 reads it to draw
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
-  var gBattLastMs: uint32       ## last battery-voltage debug report time (diagnostics)
 else:
   template icap_render_lock() = discard
   template icap_render_unlock() = discard
@@ -186,6 +188,7 @@ when defined(pico):
     mix(uint32(ui.confirm_sel))
     mix(uint32(eng.battery_pct))
     mix(uint32(ord(eng.battery_present)))
+    mix(uint32(ord(eng.on_usb)))
     mix(uint32(s.brightness))
     mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
         (uint32(ord(s.show_event_log)) shl 2) or (uint32(ord(s.battery_charging)) shl 3))
@@ -326,20 +329,43 @@ proc tick*(self: var App) =
   self.flush_midi()
   self.push_pixels()
   # Apply battery charge-enable (STD10 GP6) live when the setting is toggled.
-  let ch = (if self.engine.config.system.battery_charging: 1 else: 0)
-  if ch != self.charge_last:
-    self.hal.charge_enable(ch == 1)
-    self.charge_last = ch
+  # Skipped while a presence probe is settling — the probe holds GP6 low for the
+  # measurement and restores it when done, so we must not re-assert it here.
+  if not self.batt_settling:
+    let ch = (if self.engine.config.system.battery_charging: 1 else: 0)
+    if ch != self.charge_last:
+      self.hal.charge_enable(ch == 1)
+      self.charge_last = ch
   self.engine.battery_pct = self.hal.read_battery_pct()
-  self.engine.battery_present = self.hal.battery_present()
-  when defined(pico) and defined(icapBattDebug):
-    # Build with -d:icapBattDebug to stream the raw pack voltage over CDC serial
-    # ~2x/sec, to characterize battery-present vs battery-absent (USB-only).
-    if self.engine.ticks_ms - gBattLastMs >= 500'u32:
-      gBattLastMs = self.engine.ticks_ms
-      self.hal.serial_write("batt_mv=" & $self.hal.read_battery_mv() &
-        " present=" & $(if self.engine.battery_present: 1 else: 0) &
-        " charge=" & $(if self.engine.config.system.battery_charging: 1 else: 0) & "\n")
+  self.engine.on_usb = self.hal.usb_powered()
+  when defined(pico):
+    # Battery-presence active probe, NON-BLOCKING. A full pack being charged reads
+    # the same high voltage as an empty socket (the charger pins the sense node to
+    # its ceiling), so presence is read with charge-enable momentarily OFF: a real
+    # pack holds its voltage, an empty socket collapses. The settle is spread
+    # across ticks (never a busy sleep) so core0's loop — and ticks_ms, which
+    # drives the hold ring — is never parked. Cycle: ~1.5 s idle, then drop charge,
+    # wait BATT_SETTLE_MS, read + restore.
+    if not self.batt_settling:
+      if self.batt_probe_at == 0 or self.engine.ticks_ms >= self.batt_probe_at:
+        self.hal.charge_enable(false)             # charger off for the measurement
+        self.batt_settling = true
+        self.batt_settle_at = self.engine.ticks_ms + BATT_SETTLE_MS
+    elif self.engine.ticks_ms >= self.batt_settle_at:
+      let mv = self.hal.read_battery_mv()
+      self.engine.battery_present = battery_present_mv(mv)
+      self.batt_settling = false
+      # Restore the charger to the configured state (read fresh, in case the user
+      # toggled it during the settle window) and keep charge_last in sync.
+      let want = self.engine.config.system.battery_charging
+      self.hal.charge_enable(want)
+      self.charge_last = (if want: 1 else: 0)
+      self.batt_probe_at = self.engine.ticks_ms + BATT_PROBE_MS
+      when defined(icapBattDebug):
+        self.hal.serial_write("on_usb=" & $(if self.engine.on_usb: 1 else: 0) &
+          " present=" & $(if self.engine.battery_present: 1 else: 0) &
+          " charge=" & $(if self.engine.config.system.battery_charging: 1 else: 0) &
+          " pct=" & $self.engine.battery_pct & " mv=" & $mv & "\n")
   self.hal.usb_task()          # pump the USB stack again
   when defined(pico):
     # The draw runs on core1. Only light the backlight once core1 has flushed its
