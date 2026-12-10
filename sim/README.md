@@ -70,6 +70,26 @@ firmware's 1s threshold).
 `node web/selftest.mjs` runs the browser driver headlessly (fake canvas) and
 asserts boot + input.
 
+## Driving it from Claude (MCP server)
+
+`mcp/server.mjs` is a stdio MCP server that holds one or more **warm** rp2040js
+instances and exposes tools so Claude can poke the same booted chip across calls
+and get screenshots back inline — no browser. Registered in the repo's
+`.mcp.json` as `icap-sim` (Claude Code loads it on session start; approve it when
+prompted).
+
+Tools: `sim_boot`, `sim_reload` (re-read the uf2 after `./build_pico.sh`),
+`sim_screenshot`, `sim_tap {sw:1..10}`, `sim_switch {sw,action}` (chords/long
+holds), `sim_press`, `sim_hold {ms}`, `sim_turn {dir,steps}`, `sim_leds`,
+`sim_list`. Every call takes an optional `instance` id — distinct ids run several
+sims at once (compare two builds, or a two-"device" DFU test); each Claude session
+also gets its own server process. `sim_hold` takes a few seconds of wall time (the
+busy main loop advances emulated time slowly), the rest are sub-second.
+
+```sh
+node mcp/selftest.mjs    # spawns the server, asserts boot + input + two instances
+```
+
 ## What's faithful / what isn't
 
 Faithful: the exact ARM firmware, boot path, LVGL UI, ST7789 output, WS2812 LED

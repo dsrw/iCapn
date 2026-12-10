@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "icap-sim": {
+      "command": "node",
+      "args": ["sim/mcp/server.mjs"],
+      "description": "Headless iCap'n hardware simulator (rp2040js). Drives the real firmware uf2: tap/hold switches, turn/press the encoder, read the display + LEDs. Rebuild firmware with ./build_pico.sh, then sim_reload."
+    }
+  }
+}
