@@ -91,6 +91,7 @@ when defined(pico):
   var gApp: App                 ## the single shared App; core1 reads it to draw
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
+  var gLastTick {.used.}: uint32 ## single-core sim (-d:simCore): last ms fed to lv_tick_inc
 else:
   template icap_render_lock() = discard
   template icap_render_unlock() = discard
@@ -113,8 +114,12 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   result.saved_cfg = eff       ## mirror flash — no save until the user changes it
   result.cfg_save_at = 0
   when defined(pico):
-    discard  # LVGL is brought up on core1 (icap_core1_entry), not here — all
-             # LVGL calls must stay on the render core.
+    when defined(simCore):
+      init_display()  # single-core sim (-d:simCore): no core1, so bring up LVGL
+                      # and the panel here on core0; the main loop draws inline.
+    else:
+      discard  # LVGL is brought up on core1 (icap_core1_entry), not here — all
+               # LVGL calls must stay on the render core.
   else:
     if not board.is_headless:
       init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
@@ -388,12 +393,21 @@ proc tick*(self: var App) =
             " early=" & $self.batt_v_early & " late=" & $v_late &
             " drop=" & $(self.batt_v_early - v_late) & "\n")
   self.hal.usb_task()          # pump the USB stack again
-  when defined(pico):
+  when defined(pico) and not defined(simCore):
     # The draw runs on core1. Only light the backlight once core1 has flushed its
     # first frame, so boot never shows a pre-render panel (no static).
     let frame_ready = icap_render_first_frame()
+  elif defined(pico) and defined(simCore):
+    # Single-core sim: no core1, so tick LVGL and draw inline on core0 each loop
+    # (rp2040js emulates one core; launching core1 would hang the boot handshake).
+    let t = self.engine.ticks_ms
+    if gLastTick != 0 and t > gLastTick: lv_tick_inc(t - gLastTick)
+    gLastTick = t
+    self.ui.draw(self.engine)
+    discard lv_timer_handler()
+    const frame_ready = true
   else:
-    # Host/single-core: draw inline, then light the backlight.
+    # Host: draw inline (LVGL shim no-ops), then light the backlight.
     self.ui.draw(self.engine)
     const frame_ready = true
   if frame_ready:
@@ -487,7 +501,8 @@ proc main() =
   when defined(pico):
     gApp = boot(cfg = clovis_comet())
     icap_core_init()        # render mutex
-    icap_core1_launch()     # start the core1 display loop (and arm flash lockout)
+    when not defined(simCore):
+      icap_core1_launch()   # start the core1 display loop (and arm flash lockout)
     while true:
       gApp.tick()
   else:

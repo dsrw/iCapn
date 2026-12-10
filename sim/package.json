@@ -1,0 +1,17 @@
+{
+  "name": "sim",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "rp2040js": "^1.4.3",
+    "uf2": "^2.0.0"
+  }
+}
