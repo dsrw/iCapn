@@ -8,7 +8,7 @@ csource/*.pio.h
 # Native host build output.
 build/
 
-# Nested device build dirs (probe/, lvgl_explore/, etc.)
+# Nested device build dirs (probe/, etc.)
 **/build/
 **/csource/imports.cmake
 **/csource/*.pio.h

@@ -115,8 +115,8 @@ the C glue that has no picostdlib wrapper: the WS2812 PIO driver
 
 The first run compiles the whole SDK (~2–4 min); later runs are incremental.
 
-**Flashing is intentionally left to the user** (this environment must never
-flash or reset hardware). See `PICO_BUILD.md` for the proven `picotool` flow.
+**Flashing:** open the CDC serial port at 1200 baud to reboot into the bootloader,
+then `picotool load -x csource/build/icaptain.uf2`. See `PICO_BUILD.md`.
 
 > The firmware never calls any MCU-reset equivalent, and must be verified to
 > boot cleanly with VBUS present (SPEC §2c) before USB is trusted.
@@ -145,7 +145,7 @@ flash or reset hardware). See `PICO_BUILD.md` for the proven `picotool` flow.
 |---|---|---|
 | **P1 — headless MIDI foot controller (flashable)** | **done — builds to `icaptain.uf2` and links** | `stdio`/USB init, switch GPIOs (active-low + pull-ups), WS2812 via PIO (GRB), USB-MIDI out via a composite CDC+MIDI TinyUSB device, SDK-timer `ticks_ms`. Pressing a switch emits its CC on USB-MIDI and sets its LED per the value→color rule. |
 | **P2 — encoder / ADC / radio** | **mostly done** | quadrature encoder read (rotate→MIDI wired on main screen), expression ADC + coconut de-chunk wired into the loop, battery ADC (placeholder divider scaling), **LC12S radio UART MIDI** in/out at 31250 on PORT_AIR. The module's RF **config-frame write** is a documented stub (`icap_radio.c`) — the exact LC12S frame layout needs datasheet/probe confirmation; the user's module is already configured, so MIDI-over-air works without it. |
-| **P3 — display UI (LVGL)** | **compiles + links into `icaptain.uf2`; flush stub only** | `-d:useLvgl` on. Hand-written `src/icaptain/ui/lvgl.nim` binds the LVGL 8.3.11 surface v1 uses (obj/label/list/bar/arc/led/img + display driver); `ui/render.nim` builds every screen from the nav/model state; `vendor/lvgl` is compiled into the firmware with `vendor/lv_conf.h` (RGB565, 19 KB partial draw buffer). **Remaining to light the panel: the ST7789 SPI `flush_cb` in `csource/icap_display.c` + the screen SPI pins (TBD-HW, SPEC §12a).** (futhark was tried first and rejected — see `lvgl_explore/`: it binds all of LVGL but Nim can't compile the result because LVGL's macro-conditional `lv_color_t` union gets two hashes and futhark's dedup drops one.) |
+| **P3 — display UI (LVGL)** | **compiles + links into `icaptain.uf2`; flush stub only** | `-d:useLvgl` on. Hand-written `src/icaptain/ui/lvgl.nim` binds the LVGL 8.3.11 surface v1 uses (obj/label/list/bar/arc/led/img + display driver); `ui/render.nim` builds every screen from the nav/model state; `vendor/lvgl` is compiled into the firmware with `vendor/lv_conf.h` (RGB565, 19 KB partial draw buffer). **Remaining to light the panel: the ST7789 SPI `flush_cb` in `csource/icap_display.c` + the screen SPI pins (TBD-HW, SPEC §12a).** (futhark was tried first and rejected — the exploration is in git history, commit 47ef028 `lvgl_explore/`: it binds all of LVGL but Nim can't compile the result because LVGL's macro-conditional `lv_color_t` union gets two hashes and futhark's dedup drops one.) |
 | **P4 — flash persistence / MPK pad / probe action** | **persistence + probe done; MPK pad pending** | **Config now persists to flash on-device**: a reserved 16 KB sector (absolute offset `0x1FC000`) holds an `ICF1` magic + length + FNV-1a header and the three config JSONs; `boot` loads it over the preset, and `tick` auto-saves (2.5 s debounce) whenever the config changes. The **in-app hardware-probe action** emits a serial report + candidate `board.json` and live-echoes GPIO/encoder events. The standalone pin-discovery firmware (`probe/` → `probe.uf2`) remains for the joint hardware session. MPK pad handshake is still not wired on-device. |
 
 ---
