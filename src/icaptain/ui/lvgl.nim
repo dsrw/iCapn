@@ -32,6 +32,7 @@ const
   LV_ALIGN_CENTER* = 9'u8
   LV_ANIM_OFF* = 0'u8
   LV_LABEL_LONG_DOT* = 1'u8       ## lv_label_long_mode_t: fixed width, "..." on overflow
+  LV_ARC_MODE_REVERSE* = 2'u8   ## lv_arc_mode_t: fill from the end angle backwards
   LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
   LV_PART_INDICATOR* = 0x20000'u32 ## style selector: the indicator (e.g. switch fill)
   LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn
@@ -111,6 +112,7 @@ when defined(useLvgl):
   proc lv_arc_set_range*(obj: LvObj, min, max: int16) {.importc.}
   proc lv_arc_set_value*(obj: LvObj, value: int16) {.importc.}
   proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) {.importc.}
+  proc lv_arc_set_mode*(obj: LvObj, mode: uint8) {.importc.}
 
   # LED.
   proc lv_led_create*(parent: LvObj): LvObj {.importc.}
@@ -188,6 +190,7 @@ else:
   proc lv_arc_set_range*(obj: LvObj, min, max: int16) = discard
   proc lv_arc_set_value*(obj: LvObj, value: int16) = discard
   proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) = discard
+  proc lv_arc_set_mode*(obj: LvObj, mode: uint8) = discard
 
   proc lv_led_create*(parent: LvObj): LvObj = LvObj(nil)
   proc lv_led_on*(obj: LvObj) = discard

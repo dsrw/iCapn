@@ -96,6 +96,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   let arc = lv_arc_create(scr)
   lv_obj_set_size(arc, 108, 108)
   lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0)
+  if ui.screen != SC_MAIN: lv_arc_set_mode(arc, LV_ARC_MODE_REVERSE)  # back: counter-clockwise
   icap_lv_hold_ring(arc, cint(ui.hold_progress(eng.ticks_ms) * 100))
   let ic = lv_label_create(arc)
   icap_lv_set_symbol(ic, (if ui.screen == SC_MAIN: 0'i32 else: 1'i32))
@@ -352,6 +353,8 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.ring = mk_arc(root)
   v.ring.size(108, 108); v.ring.align(LV_ALIGN_CENTER, 0, 0)
   v.ring.hold_ring_style(); v.ring.hidden(true)
+  # Forward (gear: enter setup) fills clockwise; back fills counter-clockwise.
+  if icon == 1: v.ring.arc_reverse()
   v.ring_icon = mk_label(v.ring)
   v.ring_icon.font(28); v.ring_icon.align(LV_ALIGN_CENTER, 0, 0)
   v.ring_icon.symbol(icon)   # 0 = gear (enter setup, main), 1 = back arrow (lists)
