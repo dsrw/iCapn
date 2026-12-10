@@ -15,13 +15,18 @@ type
     EU_LOG         ## scroll back through the event log
     EU_MIDI        ## send the encoder's MIDI CC
 
+  LogMidi* = enum
+    ## Which MIDI the main-screen event log records ("Log MIDI", Display).
+    ## LM_NONE hides the log.
+    LM_IN, LM_OUT, LM_BOTH, LM_NONE
+
   SystemConfig* = object
     ## `system.json` (SPEC §6). `default_channel` lives under MIDI.
     name*: string
     default_channel*: MidiChannel ## 1..16
     show_state*: bool          ## MAX-style switch bars on main (def on)
     show_battery*: bool        ## battery meter (Display) (def on)
-    show_event_log*: bool      ## (def on)
+    log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
     encoder_use*: EncoderUse   ## main-screen encoder turn (System, def brightness)
     brightness*: int           ## 0..100
@@ -46,7 +51,7 @@ proc default_system*(): SystemConfig =
     default_channel: 1,
     show_state: true,
     show_battery: true,
-    show_event_log: true,
+    log_midi: LM_BOTH,
     battery_charging: false,
     encoder_use: EU_BRIGHTNESS,
     brightness: 70,

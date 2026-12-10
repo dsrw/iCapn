@@ -404,7 +404,7 @@ proc build_main(v: var MainView, eng: Engine) =
   let s = eng.config.system
   v.show_state = s.show_state
   v.n_sw = eng.config.switches.len
-  v.has_log = s.show_event_log
+  v.has_log = s.log_midi != LM_NONE
   v.cells = @[]
   var top = 26'i16
   var logBottom = 24'i16
@@ -727,7 +727,7 @@ proc draw*(ui: Ui, eng: Engine) =
     if g_built_screen != ord(SC_MAIN) or
        g_main_view.show_state != s.show_state or
        g_main_view.n_sw != eng.config.switches.len or
-       g_main_view.has_log != s.show_event_log:
+       g_main_view.has_log != (s.log_midi != LM_NONE):
       fresh_screen()
       g_main_view = MainView()
       build_main(g_main_view, eng)

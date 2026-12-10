@@ -60,9 +60,17 @@ proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
 proc channel_of(self: Engine, c: ChannelSel): MidiChannel =
   c.resolve(self.config.system.default_channel)
 
+proc log_out(self: var Engine, event: string, label = "") =
+  ## Log outgoing MIDI if "Log MIDI" includes it; either way it counts as
+  ## something the player did (snaps a scrolled-back log to the bottom).
+  if self.config.system.log_midi in {LM_OUT, LM_BOTH}:
+    self.log.push(EV_MIDI_OUT, event, label, self.ticks_ms)
+  else:
+    self.log.mark_local()
+
 proc emit(self: var Engine, m: MidiMsg, ports = ALL_OUT) =
   self.pending.add OutMsg(msg: m, ports: ports)
-  self.log.push(EV_MIDI_OUT, m.short_token, "", self.ticks_ms)
+  self.log_out(m.short_token)
 
 proc set_led(self: var Engine, i: int, palette_index: int) =
   self.sw[i].led = palette_index
@@ -104,7 +112,7 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
       let note = uint8(36 + s.pad.linear) # placeholder GM pad note range
       if self.sw[i].is_on: self.emit(note_on(ch, note, 127))
       else: self.emit(note_off(ch, note))
-      self.log.push(EV_MIDI_OUT, "pad " & s.pad.label, s.name, self.ticks_ms)
+      self.log_out("pad " & s.pad.label, s.name)
   of SEND_TOGGLE:
     if pressed:
       self.sw[i].is_on = not self.sw[i].is_on
@@ -197,9 +205,11 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
   ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
-  self.log.push(EV_MIDI_IN, m.short_token, "", self.ticks_ms)
+  if self.config.system.log_midi in {LM_IN, LM_BOTH}:
+    self.log.push(EV_MIDI_IN, m.short_token, "", self.ticks_ms)
   if self.config.system.thru_usb and port == PORT_USB:
-    self.emit(m, {PORT_USB})
+    # Echo only: not logged and not a player action (it mustn't snap the log).
+    self.pending.add OutMsg(msg: m, ports: {PORT_USB})
   if m.kind != MIDI_CC: return
   let v = int(m.data2)
   # Switches with midi feedback on this cc+channel.

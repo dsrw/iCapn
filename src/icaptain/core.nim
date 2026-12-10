@@ -69,9 +69,10 @@ type
     writes*: uint32  ## monotonic push count — lets the render loop cheaply detect
                      ## new entries (head+len alone can repeat when the ring is full).
                      ## Entry number `w` (1-based) is the w-th push ever made.
-    local_writes*: uint32  ## `writes` as of the last entry that is NOT incoming
-                           ## MIDI (something the player did), so a scrolled-back
-                           ## log can jump to the bottom on it
+    local_seq*: uint32  ## bumped by anything the player did (a logged entry that
+                        ## isn't incoming MIDI, or `mark_local` when outgoing MIDI
+                        ## isn't logged), so a scrolled-back log can jump to the
+                        ## bottom on it
 
 proc len*(t: LogText): int = int(t.n)
 
@@ -95,7 +96,7 @@ proc push*(self: var EventLog, kind: EventKind, event: string, label = "",
   e.label.set_text(label)
   self.entries[slot] = e
   inc self.writes
-  if kind != EV_MIDI_IN: self.local_writes = self.writes
+  if kind != EV_MIDI_IN: inc self.local_seq
   if self.len < EVENT_LOG_CAP:
     inc self.len
   else:
@@ -105,6 +106,10 @@ iterator items*(self: EventLog): LogEntry =
   ## Oldest first.
   for i in 0 ..< self.len:
     yield self.entries[(self.head + i) mod EVENT_LOG_CAP]
+
+proc mark_local*(self: var EventLog) =
+  ## The player did something that wasn't logged (outgoing MIDI logging off).
+  inc self.local_seq
 
 proc oldest_write*(self: EventLog): uint32 =
   ## Entry number of the oldest entry still held (== writes + 1 when empty).

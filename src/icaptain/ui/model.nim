@@ -115,7 +115,7 @@ type
     # main-screen event log scroll ("Encoder scroll: log")
     log_follow*: bool          ## pinned to the newest entry (auto-scrolls)
     log_bottom*: uint32        ## when not following: entry number of the bottom line
-    log_seen_local*: uint32    ## EventLog.local_writes last seen (see sync_log)
+    log_seen_local*: uint32    ## EventLog.local_seq last seen (see sync_log)
 
 proc init*(_: typedesc[Ui]): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
@@ -160,6 +160,13 @@ proc note_item(label: string, value = ""): MenuItem =
 
 proc chan_str(c: ChannelSel, sys: int): string =
   if c.is_default: "default (" & $sys & ")" else: $int(c.channel)
+
+proc log_midi_str*(l: LogMidi): string =
+  case l
+  of LM_IN: "incoming"
+  of LM_OUT: "outgoing"
+  of LM_BOTH: "both"
+  of LM_NONE: "none"
 
 proc enc_use_str*(u: EncoderUse): string =
   case u
@@ -303,7 +310,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
   of SC_DISPLAY:
     let s = cfg.system
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
-    result.add toggle_item(AC_DISP_LOG, "Event log", s.show_event_log)
+    result.add value_item(AC_DISP_LOG, "Log MIDI", log_midi_str(s.log_midi))
     result.add toggle_item(AC_DISP_STATE, "Show state", s.show_state)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
   of SC_SYSTEM:

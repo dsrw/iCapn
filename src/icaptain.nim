@@ -222,7 +222,7 @@ when defined(pico):
     mix(uint32(ord(eng.on_usb)))
     mix(uint32(s.brightness))
     mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
-        (uint32(ord(s.show_event_log)) shl 2) or (uint32(ord(s.battery_charging)) shl 3))
+        (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4))
     mix(eng.log.writes)
     mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
     mix(uint32(eng.enc_value))

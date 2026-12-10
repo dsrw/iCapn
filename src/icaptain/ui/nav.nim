@@ -164,6 +164,9 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_DISP_LOG:
+    let n = ord(high(LogMidi)) + 1
+    cfg.system.log_midi = LogMidi((ord(cfg.system.log_midi) + dir + n) mod n)
   of AC_SYS_ENC_USE:
     let n = ord(high(EncoderUse)) + 1
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
@@ -261,7 +264,6 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_MIDI_THRU_USB: cfg.system.thru_usb = not cfg.system.thru_usb
   of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
-  of AC_DISP_LOG: cfg.system.show_event_log = not cfg.system.show_event_log
   of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
   of AC_SYS_CHARGE:
     if cfg.system.battery_charging: cfg.system.battery_charging = false
@@ -318,7 +320,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT, AC_SYS_ENC_USE:
+     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT, AC_SYS_ENC_USE, AC_DISP_LOG:
     self.editing = true  # enter value-edit
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 
@@ -451,6 +453,6 @@ proc sync_log*(self: var Ui, log: EventLog) =
   ## Something the player did (switch, pedal, encoder MIDI) logged a new entry:
   ## jump back to the bottom and follow. Incoming MIDI alone never moves a
   ## scrolled-back view.
-  if log.local_writes != self.log_seen_local:
-    self.log_seen_local = log.local_writes
+  if log.local_seq != self.log_seen_local:
+    self.log_seen_local = log.local_seq
     self.log_follow = true

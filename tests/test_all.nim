@@ -623,3 +623,63 @@ suite "encoder scrolls setting":
     check cfg.system.encoder_use == EU_LOG
     ui.rotate(cfg, 1)
     check cfg.system.encoder_use == EU_MIDI
+
+suite "log MIDI setting":
+  proc kinds(e: Engine): seq[EventKind] =
+    for x in e.log.items: result.add x.kind
+
+  test "incoming only: switch MIDI isn't logged but still snaps the log":
+    var cfg = default_config(10)
+    cfg.system.log_midi = LM_IN
+    var eng = Engine.init(cfg, STD10)
+    var ui = Ui.init()
+    for i in 1 .. 20: eng.on_midi_in(cc(1, uint8(i), 1))
+    ui.sync_log(eng.log)
+    ui.scroll_log(eng.log, 8, -4)
+    check not ui.log_follow
+    eng.switch_edge(0, true); eng.switch_edge(0, false)
+    check EV_MIDI_OUT notin eng.kinds
+    ui.sync_log(eng.log)
+    check ui.log_follow
+
+  test "outgoing only: incoming isn't logged":
+    var cfg = default_config(10)
+    cfg.system.log_midi = LM_OUT
+    var eng = Engine.init(cfg, STD10)
+    eng.on_midi_in(cc(1, 5, 127))
+    eng.switch_edge(0, true)
+    check EV_MIDI_IN notin eng.kinds
+    check EV_MIDI_OUT in eng.kinds
+
+  test "USB thru echo doesn't snap a scrolled-back log":
+    var cfg = default_config(10)
+    cfg.system.thru_usb = true
+    var eng = Engine.init(cfg, STD10)
+    var ui = Ui.init()
+    for i in 1 .. 20: eng.on_midi_in(cc(1, uint8(i), 1))
+    ui.sync_log(eng.log)
+    ui.scroll_log(eng.log, 8, -4)
+    eng.on_midi_in(cc(1, 99, 1))
+    ui.sync_log(eng.log)
+    check not ui.log_follow
+    check eng.pending.len > 0              # the echo still goes out
+
+  test "legacy show_event_log=false loads as none; new key round-trips":
+    check load_system("""{"show_event_log": false}""").log_midi == LM_NONE
+    check load_system("""{"show_event_log": true}""").log_midi == LM_BOTH
+    var s = default_system()
+    s.log_midi = LM_IN
+    check load_system(system_to_json(s)).log_midi == LM_IN
+
+  test "Display row cycles incoming -> outgoing -> both -> none":
+    var cfg = default_config()
+    var ui = Ui.init()
+    ui.push(SC_DISPLAY)
+    let its = ui.items(cfg)
+    check its[1].label == "Log MIDI" and its[1].value == "both"
+    ui.sel = 1
+    ui.click(cfg)
+    ui.rotate(cfg, 1)
+    check cfg.system.log_midi == LM_NONE
+    ui.rotate(cfg, 1)
+    check cfg.system.log_midi == LM_IN

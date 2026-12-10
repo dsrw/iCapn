@@ -83,6 +83,13 @@ proc load_palette*(text: string): Palette =
 
 # --- system ----------------------------------------------------------------
 
+proc log_midi_key(l: LogMidi): string =
+  case l
+  of LM_IN: "in"
+  of LM_OUT: "out"
+  of LM_BOTH: "both"
+  of LM_NONE: "none"
+
 proc encoder_use_key(u: EncoderUse): string =
   case u
   of EU_BRIGHTNESS: "brightness"
@@ -95,7 +102,7 @@ proc system_to_json*(s: SystemConfig): string =
   o["default_channel"] = jint(int(s.default_channel))
   o["show_state"] = jbool(s.show_state)
   o["show_battery"] = jbool(s.show_battery)
-  o["show_event_log"] = jbool(s.show_event_log)
+  o["log_midi"] = jstr(log_midi_key(s.log_midi))
   o["battery_charging"] = jbool(s.battery_charging)
   o["encoder_use"] = jstr(encoder_use_key(s.encoder_use))
   o["brightness"] = jint(s.brightness)
@@ -119,7 +126,11 @@ proc load_system*(text: string): SystemConfig =
       result.default_channel).clamp(1, 16)
   result.show_state = o.get_bool("show_state", result.show_state)
   result.show_battery = o.get_bool("show_battery", result.show_battery)
-  result.show_event_log = o.get_bool("show_event_log", result.show_event_log)
+  # Older configs stored a show/hide bool.
+  if not o.get_bool("show_event_log", true): result.log_midi = LM_NONE
+  let lm = o.get_str("log_midi", "")
+  for k in LogMidi:
+    if lm == log_midi_key(k): result.log_midi = k
   result.battery_charging = o.get_bool("battery_charging", result.battery_charging)
   # Older configs stored a bool: true = brightness, false = MIDI.
   if o.get("encoder_sets_brightness") != nil:
