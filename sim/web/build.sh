@@ -2,7 +2,7 @@
 # Build the browser simulator bundle (web/sim.bundle.js) from the sim firmware.
 #
 # Prereq: sim/icaptain-sim.uf2 must exist — build it from the icaptain root with:
-#   source /Volumes/Data/scott/opt/picoenv.sh && ICAP_SIM=1 ./build_pico.sh
+#   ./build_pico.sh
 #
 # This embeds that uf2 as base64 (web/uf2-data.mjs) and bundles the driver +
 # rp2040js into a single self-contained IIFE the page loads. Both generated

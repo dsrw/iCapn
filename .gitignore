@@ -39,3 +39,6 @@ tests/test_all
 
 # compiled nim eval binaries (dsl spikes)
 dsl/engine/eval_runner
+
+# Machine-specific toolchain env, sourced by build_pico.sh (see PICO_BUILD.md).
+local.env

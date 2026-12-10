@@ -25,7 +25,8 @@ Two layers (see memory `icaptain-binding-layers`):
 
 ## Build / flash / test
 
-- Build firmware: `source /Volumes/Data/scott/opt/picoenv.sh && ./build_pico.sh`
+- Build firmware: `./build_pico.sh` (toolchain paths come from the gitignored
+  `local.env`, which it sources)
   (watch for `>> built:` — a stale `.uf2` otherwise flashes silently).
 - Host tests: `nim c -r --hints:off tests/test_all.nim`.
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then

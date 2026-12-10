@@ -253,7 +253,7 @@ is a *future* optimization, not a dependency. With one shared page it is unneces
 ## Appendix — repro steps
 
 All work under `/private/tmp/.../scratchpad`; wasm3 cloned to `wasm3-src/wasm3` (untrusted; paths
-passed as args). Env: `source /Volumes/Data/scott/opt/picoenv.sh` (sets `PICO_SDK_PATH` and puts
+passed as args). Env: `local.env` (sets `PICO_SDK_PATH` and puts
 `arm-none-eabi-*` on PATH). Clang/lld: `/opt/homebrew/opt/llvm@22/bin`,
 `/opt/homebrew/Cellar/lld@22/22.1.8/bin/wasm-ld`.
 

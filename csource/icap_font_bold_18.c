@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 18 px
  * Bpp: 4
- * Opts: --font /Volumes/Data/scott/src/github.com/gdquest-demos/godot-3d-mannequin/godot/assets/theme/fonts/montserrat/Montserrat-Bold.ttf --size 18 --bpp 4 --format lvgl --lv-font-name montserrat_bold_18 --no-compress -r 0x20-0x7E -o csource/icap_font_bold_18.c
+ * Opts: --font Montserrat-Bold.ttf --size 18 --bpp 4 --format lvgl --lv-font-name montserrat_bold_18 --no-compress -r 0x20-0x7E -o csource/icap_font_bold_18.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE

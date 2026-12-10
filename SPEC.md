@@ -428,7 +428,7 @@ resync "ready" ping kept (**CC119 ch16 val 127**) so Loopy resync still fires.
 ---
 
 ## 11. Coding conventions (mirror enu, not its deps)
-Reference `/Volumes/Data/scott/src/github.com/dsrw/enu` (`CLAUDE.md`, `src/models/`).
+Reference [enu](https://github.com/dsrw/enu) (`CLAUDE.md`, `src/models/`).
 - `snake_case` procs/vars/fields (even over camelCase stdlib), `SCREAMING_SNAKE_CASE`
   consts/enums, `PascalCase` types; `self`-receiver procs; `*` exports; `##` docs.
 - `results`-style `Result[T,E]`; avoid exceptions on the hot path.

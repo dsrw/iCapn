@@ -12,8 +12,7 @@ firmware never resets the MCU.
 ## Build
 
 ```sh
-source /Volumes/Data/scott/opt/picoenv.sh
-cd probe
+cd probe   # toolchain env from ../local.env
 ./build_pico.sh          # -> csource/build/probe.uf2
 ```
 

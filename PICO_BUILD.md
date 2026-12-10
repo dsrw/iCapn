@@ -4,16 +4,16 @@ This records the **proven** toolchain + flash workflow (validated 2026-12-07 by 
 Nim test firmware on the real MIDI Captain and restoring MAX). Host/sim build is unchanged
 (`nimble test` / `nimble host`).
 
-## Toolchain (already installed on this machine)
+## Toolchain
 
-- **Arm GNU Toolchain 15.3.rel2** at `/Volumes/Data/scott/opt/arm-gnu-toolchain-15.3.rel2/`
-  (Homebrew's `arm-none-eabi-gcc` lacks newlib/`nosys.specs`; this one has it. Brew's arm
+- **Arm GNU Toolchain** 15.x (15.3.rel2 locally; CI uses 15.2.rel1), from
+  developer.arm.com (Homebrew's `arm-none-eabi-gcc` lacks newlib/`nosys.specs`; this one has it. Brew's arm
   gcc/binutils are `brew unlink`ed to avoid shadowing.)
-- **Pico SDK 2.1.1** at `/Volumes/Data/scott/src/github.com/raspberrypi/pico-sdk` (submodules init'd).
+- **Pico SDK 2.1.1** (at least the `lib/tinyusb` submodule initialised).
 - **picostdlib 0.3.4** + `~/.nimble/bin/piconim` (Nim RP2040 bindings + build tool).
 - **picotool 2.3.1** (`brew install picotool`).
-- Env file: **`source /Volumes/Data/scott/opt/picoenv.sh`** before any device build
-  (sets `PATH` to the Arm toolchain + `PICO_SDK_PATH`).
+- Env file: **`local.env`** in the repo root (gitignored), sourced by `build_pico.sh`:
+  `export PICO_SDK_PATH=...` and `export PATH=<arm toolchain>/bin:$PATH`.
 
 ## Building a `.uf2`
 
@@ -21,7 +21,7 @@ piconim drives a CMake/Pico-SDK build. Project name, `src/<name>.nim`, and the C
 target name **must all match**.
 
 ```sh
-source /Volumes/Data/scott/opt/picoenv.sh
+source local.env
 piconim init <name> --sdk:$PICO_SDK_PATH    # scaffolds <name>/ (csource + config.nims + src/<name>.nim)
 # ... put your Nim in <name>/src/<name>.nim ...
 cd <name>
@@ -37,8 +37,6 @@ build with **`icaptain/build_pico.sh`**, which replicates piconim's three steps
 but adds `-d:pico` and the ARM cross switches:
 
 ```sh
-source /Volumes/Data/scott/opt/picoenv.sh
-cd /Volumes/Data/scott/src/blueboard/icaptain
 ./build_pico.sh                 # -> csource/build/icaptain.uf2
 ```
 
@@ -87,7 +85,7 @@ Gotchas found:
 
 Flash the CircuitPython image from the restore kit, then reboot:
 ```sh
-picotool load /Volumes/Data/scott/src/blueboard/max-backup-*/RESTORE-circuitpython-7.3.1-*.uf2
+picotool load <backup-dir>/RESTORE-circuitpython-7.3.1-*.uf2
 picotool reboot
 ```
 The CIRCUITPY filesystem (MAX's `code.py` etc.) survives a runtime reflash, so MAX runs again.

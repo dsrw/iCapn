@@ -9,11 +9,17 @@
 #   2. generate csource/imports.cmake     ->  Nim lib include path + SDK libs
 #   3. cmake configure (first run) + make  ->  csource/build/icaptain.uf2
 #
-# Requires:  source /Volumes/Data/scott/opt/picoenv.sh   (Arm toolchain + SDK)
+# Requires:  PICO_SDK_PATH set (Pico SDK 2.1.1) and arm-none-eabi-gcc on PATH.
+#            Put machine-specific setup in ./local.env (gitignored); it is
+#            sourced automatically if present, e.g.
+#              export PICO_SDK_PATH=$HOME/src/pico-sdk
+#              export PATH=$HOME/opt/arm-gnu-toolchain/bin:$PATH
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
+# shellcheck disable=SC1091
+[[ -f local.env ]] && source local.env
 
 MAIN=icaptain
 NIMCACHE="csource/build/nimcache"
@@ -25,7 +31,7 @@ BUILD="csource/build"
 # no separate sim build — the device .uf2 is copied to sim/icaptain-sim.uf2 at the
 # end for the sim tooling to load.
 if [[ -z "${PICO_SDK_PATH:-}" ]]; then
-  echo "error: PICO_SDK_PATH not set. Run: source /Volumes/Data/scott/opt/picoenv.sh" >&2
+  echo "error: PICO_SDK_PATH not set (export it, or put it in ./local.env)" >&2
   exit 1
 fi
 
@@ -86,7 +92,7 @@ fi
 touch csource/CMakeLists.txt
 
 echo ">> make"
-make -C "$BUILD" -j"$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+make -C "$BUILD" -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 echo ""
 echo ">> built: $BUILD/$MAIN.uf2"

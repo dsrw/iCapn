@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # iCap'n pin-probe device build (standalone, read-only GPIO discovery).
-# Same mechanism as icaptain/build_pico.sh. Requires:
-#   source /Volumes/Data/scott/opt/picoenv.sh
+# Same mechanism as icaptain/build_pico.sh (and the same ../local.env).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
+# shellcheck disable=SC1091
+[[ -f ../local.env ]] && source ../local.env
 
 MAIN="${1:-probe}"
 NIMCACHE="csource/build/nimcache"
 BUILD="csource/build"
 
 if [[ -z "${PICO_SDK_PATH:-}" ]]; then
-  echo "error: PICO_SDK_PATH not set. Run: source /Volumes/Data/scott/opt/picoenv.sh" >&2
+  echo "error: PICO_SDK_PATH not set (export it, or put it in ../local.env)" >&2
   exit 1
 fi
 

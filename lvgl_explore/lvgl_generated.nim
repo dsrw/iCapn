@@ -2844,27 +2844,27 @@ else:
     hint("Declaration of " & "struct_lv_event_dsc_t" &
         " already exists, not redeclaring")
 type
-  lv_color_t_570426401 = lv_color16_t_570426509 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:235:50
-  lv_res_t_570426406 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_types.h:47:17
-  lv_uintptr_t_570426408 = uintptr_t_570426411 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_types.h:51:19
+  lv_color_t_570426401 = lv_color16_t_570426509 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:235:50
+  lv_res_t_570426406 = uint8 ## Generated based on vendor/lvgl/src/misc/lv_types.h:47:17
+  lv_uintptr_t_570426408 = uintptr_t_570426411 ## Generated based on vendor/lvgl/src/misc/lv_types.h:51:19
   uintptr_t_570426410 = culong ## Generated based on /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_uintptr_t.h:34:33
-  lv_log_level_t_570426412 = int8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:42:16
+  lv_log_level_t_570426412 = int8 ## Generated based on vendor/lvgl/src/misc/lv_log.h:42:16
   lv_timer_cb_t_570426414 = proc (a0: ptr struct_lv_timer_t_570426417): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_timer.h:39:16
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_timer.h:39:16
   struct_lv_timer_t_570426416 {.pure, inheritable, bycopy.} = object
-    period*: uint32          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_timer.h:44:16
+    period*: uint32          ## Generated based on vendor/lvgl/src/misc/lv_timer.h:44:16
     last_run*: uint32
     timer_cb*: lv_timer_cb_t_570426415
     user_data*: pointer
     repeat_count*: int32
     paused* {.bitsize: 1'i64.}: uint32
-  lv_timer_t_570426418 = struct_lv_timer_t_570426417 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_timer.h:51:3
+  lv_timer_t_570426418 = struct_lv_timer_t_570426417 ## Generated based on vendor/lvgl/src/misc/lv_timer.h:51:3
   struct_lv_sqrt_res_t_570426420 {.pure, inheritable, bycopy.} = object
-    i*: uint16               ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:32:9
+    i*: uint16               ## Generated based on vendor/lvgl/src/misc/lv_math.h:32:9
     f*: uint16
-  lv_sqrt_res_t_570426422 = struct_lv_sqrt_res_t_570426421 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:35:3
+  lv_sqrt_res_t_570426422 = struct_lv_sqrt_res_t_570426421 ## Generated based on vendor/lvgl/src/misc/lv_math.h:35:3
   struct_lv_mem_monitor_t_570426424 {.pure, inheritable, bycopy.} = object
-    total_size*: uint32      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_mem.h:35:9
+    total_size*: uint32      ## Generated based on vendor/lvgl/src/misc/lv_mem.h:35:9
     free_cnt*: uint32
     free_size*: uint32
     free_biggest_size*: uint32
@@ -2872,19 +2872,19 @@ type
     max_used*: uint32
     used_pct*: uint8
     frag_pct*: uint8
-  lv_mem_monitor_t_570426426 = struct_lv_mem_monitor_t_570426425 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_mem.h:44:3
+  lv_mem_monitor_t_570426426 = struct_lv_mem_monitor_t_570426425 ## Generated based on vendor/lvgl/src/misc/lv_mem.h:44:3
   struct_lv_mem_buf_t_570426428 {.pure, inheritable, bycopy.} = object
-    p*: pointer              ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_mem.h:46:9
+    p*: pointer              ## Generated based on vendor/lvgl/src/misc/lv_mem.h:46:9
     size*: uint16
     used* {.bitsize: 1'i64.}: uint8
-  lv_mem_buf_t_570426430 = struct_lv_mem_buf_t_570426429 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_mem.h:50:3
-  lv_mem_buf_arr_t_570426432 = array[16'i64, lv_mem_buf_t_570426431] ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_mem.h:52:22
-  lv_async_cb_t_570426434 = proc (a0: pointer): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_async.h:30:16
-  lv_anim_enable_t_570426438 = enum_lv_anim_enable_t_570426437 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:40:3
+  lv_mem_buf_t_570426430 = struct_lv_mem_buf_t_570426429 ## Generated based on vendor/lvgl/src/misc/lv_mem.h:50:3
+  lv_mem_buf_arr_t_570426432 = array[16'i64, lv_mem_buf_t_570426431] ## Generated based on vendor/lvgl/src/misc/lv_mem.h:52:22
+  lv_async_cb_t_570426434 = proc (a0: pointer): void {.cdecl.} ## Generated based on vendor/lvgl/src/misc/lv_async.h:30:16
+  lv_anim_enable_t_570426438 = enum_lv_anim_enable_t_570426437 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:40:3
   lv_anim_path_cb_t_570426440 = proc (a0: ptr struct_lv_anim_t_570426443): int32 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:46:19
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_anim.h:46:19
   struct_lv_anim_t_570426442 {.pure, inheritable, bycopy.} = object
-    var_field*: pointer      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:73:16
+    var_field*: pointer      ## Generated based on vendor/lvgl/src/misc/lv_anim.h:73:16
     exec_cb*: lv_anim_exec_xcb_t_570426445
     start_cb*: lv_anim_start_cb_t_570426451
     ready_cb*: lv_anim_ready_cb_t_570426449
@@ -2905,39 +2905,39 @@ type
     playback_now* {.bitsize: 1'i64.}: uint8
     run_round* {.bitsize: 1'i64.}: uint8
     start_cb_called* {.bitsize: 1'i64.}: uint8
-  lv_anim_exec_xcb_t_570426444 = proc (a0: pointer; a1: int32): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:54:16
+  lv_anim_exec_xcb_t_570426444 = proc (a0: pointer; a1: int32): void {.cdecl.} ## Generated based on vendor/lvgl/src/misc/lv_anim.h:54:16
   lv_anim_custom_exec_cb_t_570426446 = proc (a0: ptr struct_lv_anim_t_570426443;
-      a1: int32): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:58:16
+      a1: int32): void {.cdecl.} ## Generated based on vendor/lvgl/src/misc/lv_anim.h:58:16
   lv_anim_ready_cb_t_570426448 = proc (a0: ptr struct_lv_anim_t_570426443): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:61:16
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_anim.h:61:16
   lv_anim_start_cb_t_570426450 = proc (a0: ptr struct_lv_anim_t_570426443): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:64:16
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_anim.h:64:16
   lv_anim_get_value_cb_t_570426452 = proc (a0: ptr struct_lv_anim_t_570426443): int32 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:67:19
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_anim.h:67:19
   lv_anim_deleted_cb_t_570426454 = proc (a0: ptr struct_lv_anim_t_570426443): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:70:16
-  lv_anim_t_570426456 = struct_lv_anim_t_570426443 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:99:3
-  lv_anim_timeline_t_570426458 = struct_lv_anim_timeline_t ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim_timeline.h:28:36
+      cdecl.}                ## Generated based on vendor/lvgl/src/misc/lv_anim.h:70:16
+  lv_anim_t_570426456 = struct_lv_anim_t_570426443 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:99:3
+  lv_anim_timeline_t_570426458 = struct_lv_anim_timeline_t ## Generated based on vendor/lvgl/src/misc/lv_anim_timeline.h:28:36
   struct_lv_vaformat_t_570426460 {.pure, inheritable, bycopy.} = object
-    fmt*: cstring            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_printf.h:72:9
+    fmt*: cstring            ## Generated based on vendor/lvgl/src/misc/lv_printf.h:72:9
     va*: ptr va_list_570426463
   va_list_570426462 = compiler_builtin_va_list ## Generated based on /Library/Developer/CommandLineTools/usr/lib/clang/17/include/__stdarg_va_list.h:12:27
-  lv_vaformat_t_570426464 = struct_lv_vaformat_t_570426461 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_printf.h:75:3
-  lv_coord_t_570426466 = int16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:27:17
+  lv_vaformat_t_570426464 = struct_lv_vaformat_t_570426461 ## Generated based on vendor/lvgl/src/misc/lv_printf.h:75:3
+  lv_coord_t_570426466 = int16 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:27:17
   struct_lv_point_t_570426468 {.pure, inheritable, bycopy.} = object
-    x*: lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:37:9
+    x*: lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:37:9
     y*: lv_coord_t_570426467
-  lv_point_t_570426470 = struct_lv_point_t_570426469 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:40:3
+  lv_point_t_570426470 = struct_lv_point_t_570426469 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:40:3
   struct_lv_area_t_570426472 {.pure, inheritable, bycopy.} = object
-    x1*: lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:43:9
+    x1*: lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:43:9
     y1*: lv_coord_t_570426467
     x2*: lv_coord_t_570426467
     y2*: lv_coord_t_570426467
-  lv_area_t_570426474 = struct_lv_area_t_570426473 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:48:3
-  lv_align_t_570426476 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:76:17
-  lv_dir_t_570426478 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:89:17
+  lv_area_t_570426474 = struct_lv_area_t_570426473 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:48:3
+  lv_align_t_570426476 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:76:17
+  lv_dir_t_570426478 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:89:17
   struct_lv_font_glyph_dsc_t_570426488 {.pure, inheritable, bycopy.} = object
-    resolved_font*: ptr struct_lv_font_t_570426491 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:41:9
+    resolved_font*: ptr struct_lv_font_t_570426491 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:41:9
     adv_w*: uint16
     box_w*: uint16
     box_h*: uint16
@@ -2948,7 +2948,7 @@ type
   struct_lv_font_t_570426490 {.pure, inheritable, bycopy.} = object
     get_glyph_dsc*: proc (a0: ptr struct_lv_font_t_570426491;
                           a1: ptr lv_font_glyph_dsc_t_570426493; a2: uint32;
-                          a3: uint32): bool {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:64:16
+                          a3: uint32): bool {.cdecl.} ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:64:16
     get_glyph_bitmap*: proc (a0: ptr struct_lv_font_t_570426491; a1: uint32): ptr uint8 {.
         cdecl.}
     line_height*: lv_coord_t_570426467
@@ -2959,123 +2959,123 @@ type
     dsc*: pointer
     fallback*: ptr struct_lv_font_t_570426491
     user_data*: pointer
-  lv_font_glyph_dsc_t_570426492 = struct_lv_font_glyph_dsc_t_570426489 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:51:3
-  lv_font_subpx_t_570426494 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:61:17
-  lv_font_t_570426496 = struct_lv_font_t_570426491 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:84:3
+  lv_font_glyph_dsc_t_570426492 = struct_lv_font_glyph_dsc_t_570426489 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:51:3
+  lv_font_subpx_t_570426494 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:61:17
+  lv_font_t_570426496 = struct_lv_font_t_570426491 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:84:3
   union_lv_color1_t_ch_t {.union, bycopy.} = object
     blue* {.bitsize: 1'i64.}: uint8
     green* {.bitsize: 1'i64.}: uint8
     red* {.bitsize: 1'i64.}: uint8
   union_lv_color1_t_570426498 {.union, bycopy.} = object
-    full*: uint8             ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:190:9
+    full*: uint8             ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:190:9
     ch*: union_lv_color1_t_ch_t
-  lv_color1_t_570426500 = union_lv_color1_t_570426499 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:197:3
+  lv_color1_t_570426500 = union_lv_color1_t_570426499 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:197:3
   union_lv_color8_t_ch_t {.pure, inheritable, bycopy.} = object
     blue* {.bitsize: 2'i64.}: uint8
     green* {.bitsize: 3'i64.}: uint8
     red* {.bitsize: 3'i64.}: uint8
   union_lv_color8_t_570426502 {.union, bycopy.} = object
-    ch*: union_lv_color8_t_ch_t ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:199:9
+    ch*: union_lv_color8_t_ch_t ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:199:9
     full*: uint8
-  lv_color8_t_570426504 = union_lv_color8_t_570426503 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:206:3
+  lv_color8_t_570426504 = union_lv_color8_t_570426503 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:206:3
   union_lv_color16_t_ch_t {.pure, inheritable, bycopy.} = object
     green_h* {.bitsize: 3'i64.}: uint16
     red* {.bitsize: 5'i64.}: uint16
     blue* {.bitsize: 5'i64.}: uint16
     green_l* {.bitsize: 3'i64.}: uint16
   union_lv_color16_t_570426506 {.union, bycopy.} = object
-    ch*: union_lv_color16_t_ch_t ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:208:9
+    ch*: union_lv_color16_t_ch_t ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:208:9
     full*: uint16
-  lv_color16_t_570426508 = union_lv_color16_t_570426507 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:222:3
+  lv_color16_t_570426508 = union_lv_color16_t_570426507 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:222:3
   union_lv_color32_t_ch_t {.pure, inheritable, bycopy.} = object
     blue*: uint8
     green*: uint8
     red*: uint8
     alpha*: uint8
   union_lv_color32_t_570426510 {.union, bycopy.} = object
-    ch*: union_lv_color32_t_ch_t ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:224:9
+    ch*: union_lv_color32_t_ch_t ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:224:9
     full*: uint32
-  lv_color32_t_570426512 = union_lv_color32_t_570426511 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:232:3
-  lv_color_int_t_570426514 = uint16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:234:45
+  lv_color32_t_570426512 = union_lv_color32_t_570426511 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:232:3
+  lv_color_int_t_570426514 = uint16 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:234:45
   struct_lv_color_hsv_t_570426516 {.pure, inheritable, bycopy.} = object
-    h*: uint16               ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:237:9
+    h*: uint16               ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:237:9
     s*: uint8
     v*: uint8
-  lv_color_hsv_t_570426518 = struct_lv_color_hsv_t_570426517 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:241:3
-  lv_opa_t_570426520 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:245:17
+  lv_color_hsv_t_570426518 = struct_lv_color_hsv_t_570426517 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:241:3
+  lv_opa_t_570426520 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:245:17
   lv_color_filter_cb_t_570426522 = proc (a0: ptr struct_lv_color_filter_dsc_t_570426525;
       a1: lv_color_t_570426405; a2: lv_opa_t_570426521): lv_color_t_570426405 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:250:22
+      cdecl.}                ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:250:22
   struct_lv_color_filter_dsc_t_570426524 {.pure, inheritable, bycopy.} = object
-    filter_cb*: lv_color_filter_cb_t_570426523 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:252:16
+    filter_cb*: lv_color_filter_cb_t_570426523 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:252:16
     user_data*: pointer
-  lv_color_filter_dsc_t_570426526 = struct_lv_color_filter_dsc_t_570426525 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:255:3
-  lv_palette_t_570426530 = enum_lv_palette_t_570426529 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:280:3
-  lv_text_flag_t_570426532 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:48:17
-  lv_text_cmd_state_t_570426534 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:57:17
-  lv_text_align_t_570426536 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:66:17
-  lv_base_dir_t_570426538 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:42:17
-  lv_blend_mode_t_570426540 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:94:17
-  lv_text_decor_t_570426542 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:106:17
-  lv_border_side_t_570426544 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:121:17
-  lv_grad_dir_t_570426546 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:132:17
-  lv_dither_mode_t_570426548 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:144:17
+  lv_color_filter_dsc_t_570426526 = struct_lv_color_filter_dsc_t_570426525 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:255:3
+  lv_palette_t_570426530 = enum_lv_palette_t_570426529 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:280:3
+  lv_text_flag_t_570426532 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:48:17
+  lv_text_cmd_state_t_570426534 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:57:17
+  lv_text_align_t_570426536 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:66:17
+  lv_base_dir_t_570426538 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:42:17
+  lv_blend_mode_t_570426540 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:94:17
+  lv_text_decor_t_570426542 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:106:17
+  lv_border_side_t_570426544 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:121:17
+  lv_grad_dir_t_570426546 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:132:17
+  lv_dither_mode_t_570426548 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:144:17
   struct_lv_gradient_stop_t_570426550 {.pure, inheritable, bycopy.} = object
-    color*: lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:149:9
+    color*: lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:149:9
     frac*: uint8
-  lv_gradient_stop_t_570426552 = struct_lv_gradient_stop_t_570426551 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:152:3
+  lv_gradient_stop_t_570426552 = struct_lv_gradient_stop_t_570426551 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:152:3
   struct_lv_grad_dsc_t_570426554 {.pure, inheritable, bycopy.} = object
-    stops*: array[2'i64, lv_gradient_stop_t_570426553] ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:155:9
+    stops*: array[2'i64, lv_gradient_stop_t_570426553] ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:155:9
     stops_count*: uint8
     dir* {.bitsize: 3'i64.}: lv_grad_dir_t_570426547
     dither* {.bitsize: 3'i64.}: lv_dither_mode_t_570426549
-  lv_grad_dsc_t_570426556 = struct_lv_grad_dsc_t_570426555 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:162:3
+  lv_grad_dsc_t_570426556 = struct_lv_grad_dsc_t_570426555 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:162:3
   union_lv_style_value_t_570426558 {.union, bycopy.} = object
-    num*: int32              ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:167:9
+    num*: int32              ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:167:9
     ptr_field*: pointer
     color*: lv_color_t_570426405
-  lv_style_value_t_570426560 = union_lv_style_value_t_570426559 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:171:3
-  lv_style_prop_t_570426564 = enum_lv_style_prop_t_570426563 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:285:3
-  lv_style_res_t_570426566 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:293:17
+  lv_style_value_t_570426560 = union_lv_style_value_t_570426559 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:171:3
+  lv_style_prop_t_570426564 = enum_lv_style_prop_t_570426563 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:285:3
+  lv_style_res_t_570426566 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:293:17
   struct_lv_style_transition_dsc_t_570426568 {.pure, inheritable, bycopy.} = object
-    props*: ptr lv_style_prop_t_570426565 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:298:9
+    props*: ptr lv_style_prop_t_570426565 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:298:9
     user_data*: pointer
     path_xcb*: lv_anim_path_cb_t_570426441
     time*: uint32
     delay*: uint32
-  lv_style_transition_dsc_t_570426570 = struct_lv_style_transition_dsc_t_570426569 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:306:3
+  lv_style_transition_dsc_t_570426570 = struct_lv_style_transition_dsc_t_570426569 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:306:3
   struct_lv_style_const_prop_t_570426572 {.pure, inheritable, bycopy.} = object
-    prop*: lv_style_prop_t_570426565 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:311:9
+    prop*: lv_style_prop_t_570426565 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:311:9
     value*: lv_style_value_t_570426561
-  lv_style_const_prop_t_570426574 = struct_lv_style_const_prop_t_570426573 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:314:3
+  lv_style_const_prop_t_570426574 = struct_lv_style_const_prop_t_570426573 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:314:3
   struct_lv_style_t_v_p_t {.union, bycopy.} = object
     value1*: lv_style_value_t_570426561
     values_and_props*: ptr uint8
     const_props*: ptr lv_style_const_prop_t_570426575
   struct_lv_style_t_570426576 {.pure, inheritable, bycopy.} = object
-    v_p*: struct_lv_style_t_v_p_t ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:319:9
+    v_p*: struct_lv_style_t_v_p_t ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:319:9
     prop1*: uint16
     has_group*: uint8
     prop_cnt*: uint8
-  lv_style_t_570426578 = struct_lv_style_t_570426577 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:336:3
-  lv_img_cf_t_570426580 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:105:17
+  lv_style_t_570426578 = struct_lv_style_t_570426577 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:336:3
+  lv_img_cf_t_570426580 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:105:17
   struct_lv_img_header_t_570426582 {.pure, inheritable, bycopy.} = object
-    cf* {.bitsize: 5'i64.}: uint32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:126:9
+    cf* {.bitsize: 5'i64.}: uint32 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:126:9
     always_zero* {.bitsize: 3'i64.}: uint32
     reserved* {.bitsize: 2'i64.}: uint32
     w* {.bitsize: 11'i64.}: uint32
     h* {.bitsize: 11'i64.}: uint32
-  lv_img_header_t_570426584 = struct_lv_img_header_t_570426583 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:136:3
+  lv_img_header_t_570426584 = struct_lv_img_header_t_570426583 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:136:3
   struct_lv_img_dsc_t_570426586 {.pure, inheritable, bycopy.} = object
-    header*: lv_img_header_t_570426585 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:141:9
+    header*: lv_img_header_t_570426585 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:141:9
     data_size*: uint32
     data*: ptr uint8
-  lv_img_dsc_t_570426588 = struct_lv_img_dsc_t_570426587 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:145:3
-  lv_fs_res_t_570426590 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:49:17
-  lv_fs_mode_t_570426592 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:58:17
-  lv_fs_whence_t_570426596 = enum_lv_fs_whence_t_570426595 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:67:3
+  lv_img_dsc_t_570426588 = struct_lv_img_dsc_t_570426587 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:145:3
+  lv_fs_res_t_570426590 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:49:17
+  lv_fs_mode_t_570426592 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:58:17
+  lv_fs_whence_t_570426596 = enum_lv_fs_whence_t_570426595 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:67:3
   struct_lv_fs_drv_t_570426598 {.pure, inheritable, bycopy.} = object
-    letter*: cschar          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:69:16
+    letter*: cschar          ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:69:16
     cache_size*: uint16
     ready_cb*: proc (a0: ptr struct_lv_fs_drv_t_570426599): bool {.cdecl.}
     open_cb*: proc (a0: ptr struct_lv_fs_drv_t_570426599; a1: cstring;
@@ -3100,36 +3100,36 @@ type
     dir_close_cb*: proc (a0: ptr struct_lv_fs_drv_t_570426599; a1: pointer): lv_fs_res_t_570426591 {.
         cdecl.}
     user_data*: pointer
-  lv_fs_drv_t_570426600 = struct_lv_fs_drv_t_570426599 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:88:3
+  lv_fs_drv_t_570426600 = struct_lv_fs_drv_t_570426599 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:88:3
   struct_lv_fs_file_cache_t_570426602 {.pure, inheritable, bycopy.} = object
-    start*: uint32           ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:90:9
+    start*: uint32           ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:90:9
     end_field*: uint32
     file_position*: uint32
     buffer*: pointer
-  lv_fs_file_cache_t_570426604 = struct_lv_fs_file_cache_t_570426603 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:95:3
+  lv_fs_file_cache_t_570426604 = struct_lv_fs_file_cache_t_570426603 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:95:3
   struct_lv_fs_file_t_570426606 {.pure, inheritable, bycopy.} = object
-    file_d*: pointer         ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:97:9
+    file_d*: pointer         ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:97:9
     drv*: ptr lv_fs_drv_t_570426601
     cache*: ptr lv_fs_file_cache_t_570426605
-  lv_fs_file_t_570426608 = struct_lv_fs_file_t_570426607 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:101:3
+  lv_fs_file_t_570426608 = struct_lv_fs_file_t_570426607 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:101:3
   struct_lv_fs_dir_t_570426610 {.pure, inheritable, bycopy.} = object
-    dir_d*: pointer          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:103:9
+    dir_d*: pointer          ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:103:9
     drv*: ptr lv_fs_drv_t_570426601
-  lv_fs_dir_t_570426612 = struct_lv_fs_dir_t_570426611 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:106:3
-  lv_img_src_t_570426614 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:41:17
+  lv_fs_dir_t_570426612 = struct_lv_fs_dir_t_570426611 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:106:3
+  lv_img_src_t_570426614 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:41:17
   lv_img_decoder_info_f_t_570426616 = proc (a0: ptr struct_lv_img_decoder_t_570426619;
       a1: pointer; a2: ptr lv_img_header_t_570426585): lv_res_t_570426407 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:54:20
+      cdecl.}                ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:54:20
   struct_lv_img_decoder_t_570426618 {.pure, inheritable, bycopy.} = object
-    info_cb*: lv_img_decoder_info_f_t_570426617 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:86:16
+    info_cb*: lv_img_decoder_info_f_t_570426617 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:86:16
     open_cb*: lv_img_decoder_open_f_t_570426621
     read_line_cb*: lv_img_decoder_read_line_f_t_570426625
     close_cb*: lv_img_decoder_close_f_t_570426627
     user_data*: pointer
   lv_img_decoder_open_f_t_570426620 = proc (a0: ptr struct_lv_img_decoder_t_570426619;
-      a1: ptr struct_lv_img_decoder_dsc_t_570426623): lv_res_t_570426407 {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:62:20
+      a1: ptr struct_lv_img_decoder_dsc_t_570426623): lv_res_t_570426407 {.cdecl.} ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:62:20
   struct_lv_img_decoder_dsc_t_570426622 {.pure, inheritable, bycopy.} = object
-    decoder*: ptr lv_img_decoder_t_570426629 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:99:16
+    decoder*: ptr lv_img_decoder_t_570426629 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:99:16
     src*: pointer
     color*: lv_color_t_570426405
     frame_id*: int32
@@ -3143,19 +3143,19 @@ type
       a0: ptr struct_lv_img_decoder_t_570426619;
       a1: ptr struct_lv_img_decoder_dsc_t_570426623; a2: lv_coord_t_570426467;
       a3: lv_coord_t_570426467; a4: lv_coord_t_570426467; a5: ptr uint8): lv_res_t_570426407 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:75:20
+      cdecl.}                ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:75:20
   lv_img_decoder_close_f_t_570426626 = proc (a0: ptr struct_lv_img_decoder_t_570426619;
-      a1: ptr struct_lv_img_decoder_dsc_t_570426623): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:83:16
-  lv_img_decoder_t_570426628 = struct_lv_img_decoder_t_570426619 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:95:3
-  lv_img_decoder_dsc_t_570426630 = struct_lv_img_decoder_dsc_t_570426623 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_decoder.h:132:3
+      a1: ptr struct_lv_img_decoder_dsc_t_570426623): void {.cdecl.} ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:83:16
+  lv_img_decoder_t_570426628 = struct_lv_img_decoder_t_570426619 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:95:3
+  lv_img_decoder_dsc_t_570426630 = struct_lv_img_decoder_dsc_t_570426623 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_decoder.h:132:3
   struct_lv_img_cache_entry_t_570426632 {.pure, inheritable, bycopy.} = object
-    dec_dsc*: lv_img_decoder_dsc_t_570426631 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_cache.h:31:9
+    dec_dsc*: lv_img_decoder_dsc_t_570426631 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_cache.h:31:9
     life*: int32
-  internal_lv_img_cache_entry_t_570426634 = struct_lv_img_cache_entry_t_570426633 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_cache.h:38:3
+  internal_lv_img_cache_entry_t_570426634 = struct_lv_img_cache_entry_t_570426633 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_cache.h:38:3
   lv_layout_update_cb_t_570426636 = proc (a0: ptr struct_lv_obj_t_570426639;
-      a1: pointer): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:27:16
+      a1: pointer): void {.cdecl.} ## Generated based on vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:27:16
   struct_lv_obj_t_570426638 {.pure, inheritable, bycopy.} = object
-    class_p*: ptr lv_obj_class_t_570426849 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:174:16
+    class_p*: ptr lv_obj_class_t_570426849 ## Generated based on vendor/lvgl/src/core/lv_obj.h:174:16
     parent*: ptr struct_lv_obj_t_570426639
     spec_attr*: ptr internal_lv_obj_spec_attr_t_570426881
     styles*: ptr internal_lv_obj_style_t_570426817
@@ -3172,21 +3172,21 @@ type
     w_layout* {.bitsize: 1'i64.}: uint16
     being_deleted* {.bitsize: 1'i64.}: uint16
   struct_lv_layout_dsc_t_570426640 {.pure, inheritable, bycopy.} = object
-    cb*: lv_layout_update_cb_t_570426637 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:28:9
+    cb*: lv_layout_update_cb_t_570426637 ## Generated based on vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:28:9
     user_data*: pointer
-  lv_layout_dsc_t_570426642 = struct_lv_layout_dsc_t_570426641 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:31:3
-  lv_grad_color_t_570426644 = lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:34:20
+  lv_layout_dsc_t_570426642 = struct_lv_layout_dsc_t_570426641 ## Generated based on vendor/lvgl/src/hal/../draw/sw/../../core/lv_obj_pos.h:31:3
+  lv_grad_color_t_570426644 = lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:34:20
   struct_lv_gradient_cache_t_570426646 {.pure, inheritable, bycopy.} = object
-    key*: uint32             ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:40:16
+    key*: uint32             ## Generated based on vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:40:16
     life* {.bitsize: 30'i64.}: uint32
     filled* {.bitsize: 1'i64.}: uint32
     not_cached* {.bitsize: 1'i64.}: uint32
     map*: ptr lv_color_t_570426405
     alloc_size*: lv_coord_t_570426467
     size*: lv_coord_t_570426467
-  lv_grad_t_570426648 = struct_lv_gradient_cache_t_570426647 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:60:3
+  lv_grad_t_570426648 = struct_lv_gradient_cache_t_570426647 ## Generated based on vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_gradient.h:60:3
   struct_lv_draw_rect_dsc_t_570426650 {.pure, inheritable, bycopy.} = object
-    radius*: lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_rect.h:32:9
+    radius*: lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_rect.h:32:9
     blend_mode*: lv_blend_mode_t_570426541
     bg_opa*: lv_opa_t_570426521
     bg_color*: lv_color_t_570426405
@@ -3212,9 +3212,9 @@ type
     shadow_ofs_y*: lv_coord_t_570426467
     shadow_spread*: lv_coord_t_570426467
     shadow_opa*: lv_opa_t_570426521
-  lv_draw_rect_dsc_t_570426652 = struct_lv_draw_rect_dsc_t_570426651 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_rect.h:69:3
+  lv_draw_rect_dsc_t_570426652 = struct_lv_draw_rect_dsc_t_570426651 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_rect.h:69:3
   struct_lv_draw_ctx_t_570426654 {.pure, inheritable, bycopy.} = object
-    buf*: pointer            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:59:16
+    buf*: pointer            ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:59:16
     buf_area*: ptr lv_area_t_570426475
     clip_area*: ptr lv_area_t_570426475
     init_buf*: proc (a0: ptr struct_lv_draw_ctx_t_570426655): void {.cdecl.}
@@ -3270,7 +3270,7 @@ type
     layer_instance_size*: csize_t
     user_data*: pointer
   struct_lv_draw_label_dsc_t_570426656 {.pure, inheritable, bycopy.} = object
-    font*: ptr lv_font_t_570426497 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:30:9
+    font*: ptr lv_font_t_570426497 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:30:9
     sel_start*: uint32
     sel_end*: uint32
     color*: lv_color_t_570426405
@@ -3286,14 +3286,14 @@ type
     flag*: lv_text_flag_t_570426533
     decor* {.bitsize: 3'i64.}: lv_text_decor_t_570426543
     blend_mode* {.bitsize: 3'i64.}: lv_blend_mode_t_570426541
-  lv_draw_label_dsc_t_570426658 = struct_lv_draw_label_dsc_t_570426657 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:47:3
+  lv_draw_label_dsc_t_570426658 = struct_lv_draw_label_dsc_t_570426657 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:47:3
   struct_lv_draw_label_hint_t_570426660 {.pure, inheritable, bycopy.} = object
-    line_start*: int32       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:54:16
+    line_start*: int32       ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:54:16
     y*: int32
     coord_y*: int32
-  lv_draw_label_hint_t_570426662 = struct_lv_draw_label_hint_t_570426661 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:64:3
+  lv_draw_label_hint_t_570426662 = struct_lv_draw_label_hint_t_570426661 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:64:3
   struct_lv_draw_img_dsc_t_570426664 {.pure, inheritable, bycopy.} = object
-    angle*: int16            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_img.h:32:9
+    angle*: int16            ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_img.h:32:9
     zoom*: uint16
     pivot*: lv_point_t_570426471
     recolor*: lv_color_t_570426405
@@ -3302,9 +3302,9 @@ type
     blend_mode* {.bitsize: 4'i64.}: lv_blend_mode_t_570426541
     frame_id*: int32
     antialias* {.bitsize: 1'i64.}: uint8
-  lv_draw_img_dsc_t_570426666 = struct_lv_draw_img_dsc_t_570426665 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_img.h:46:3
+  lv_draw_img_dsc_t_570426666 = struct_lv_draw_img_dsc_t_570426665 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_img.h:46:3
   struct_lv_draw_line_dsc_t_570426668 {.pure, inheritable, bycopy.} = object
-    color*: lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_line.h:28:9
+    color*: lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_line.h:28:9
     width*: lv_coord_t_570426467
     dash_width*: lv_coord_t_570426467
     dash_gap*: lv_coord_t_570426467
@@ -3313,9 +3313,9 @@ type
     round_start* {.bitsize: 1'i64.}: uint8
     round_end* {.bitsize: 1'i64.}: uint8
     raw_end* {.bitsize: 1'i64.}: uint8
-  lv_draw_line_dsc_t_570426670 = struct_lv_draw_line_dsc_t_570426669 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_line.h:38:3
+  lv_draw_line_dsc_t_570426670 = struct_lv_draw_line_dsc_t_570426669 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_line.h:38:3
   struct_lv_draw_arc_dsc_t_570426672 {.pure, inheritable, bycopy.} = object
-    color*: lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_arc.h:28:9
+    color*: lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_arc.h:28:9
     width*: lv_coord_t_570426467
     start_angle*: uint16
     end_angle*: uint16
@@ -3323,30 +3323,30 @@ type
     opa*: lv_opa_t_570426521
     blend_mode* {.bitsize: 2'i64.}: lv_blend_mode_t_570426541
     rounded* {.bitsize: 1'i64.}: uint8
-  lv_draw_arc_dsc_t_570426674 = struct_lv_draw_arc_dsc_t_570426673 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_arc.h:37:3
-  lv_draw_mask_res_t_570426676 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:43:17
+  lv_draw_arc_dsc_t_570426674 = struct_lv_draw_arc_dsc_t_570426673 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_arc.h:37:3
+  lv_draw_mask_res_t_570426676 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:43:17
   struct_lv_draw_mask_saved_t_570426678 {.pure, inheritable, bycopy.} = object
-    param*: pointer          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:45:9
+    param*: pointer          ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:45:9
     custom_id*: pointer
-  internal_lv_draw_mask_saved_t_570426680 = struct_lv_draw_mask_saved_t_570426679 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:48:3
+  internal_lv_draw_mask_saved_t_570426680 = struct_lv_draw_mask_saved_t_570426679 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:48:3
   internal_lv_draw_mask_saved_arr_t_570426682 = array[16'i64,
-      internal_lv_draw_mask_saved_t_570426681] ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:50:31
-  lv_draw_mask_type_t_570426684 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:79:17
+      internal_lv_draw_mask_saved_t_570426681] ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:50:31
+  lv_draw_mask_type_t_570426684 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:79:17
   lv_draw_mask_xcb_t_570426686 = proc (a0: ptr lv_opa_t_570426521;
                                        a1: lv_coord_t_570426467; a2: lv_coord_t_570426467;
                                        a3: lv_coord_t_570426467; a4: pointer): lv_draw_mask_res_t_570426677 {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:92:30
-  lv_draw_mask_line_side_t_570426688 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:96:17
+      cdecl.}                ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:92:30
+  lv_draw_mask_line_side_t_570426688 = uint8 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:96:17
   struct_lv_draw_mask_common_dsc_t_570426690 {.pure, inheritable, bycopy.} = object
-    cb*: lv_draw_mask_xcb_t_570426687 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:98:9
+    cb*: lv_draw_mask_xcb_t_570426687 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:98:9
     type_field*: lv_draw_mask_type_t_570426685
-  internal_lv_draw_mask_common_dsc_t_570426692 = struct_lv_draw_mask_common_dsc_t_570426691 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:101:3
+  internal_lv_draw_mask_common_dsc_t_570426692 = struct_lv_draw_mask_common_dsc_t_570426691 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:101:3
   struct_lv_draw_mask_line_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     p1*: lv_point_t_570426471
     p2*: lv_point_t_570426471
     side* {.bitsize: 2'i64.}: lv_draw_mask_line_side_t_570426689
   struct_lv_draw_mask_line_param_t_570426694 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:103:9
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:103:9
     cfg*: struct_lv_draw_mask_line_param_t_cfg_t
     origo*: lv_point_t_570426471
     xy_steep*: int32
@@ -3355,38 +3355,38 @@ type
     spx*: int32
     flat* {.bitsize: 1'i64.}: uint8
     inv* {.bitsize: 1'i64.}: uint8
-  lv_draw_mask_line_param_t_570426696 = struct_lv_draw_mask_line_param_t_570426695 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:139:3
+  lv_draw_mask_line_param_t_570426696 = struct_lv_draw_mask_line_param_t_570426695 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:139:3
   struct_lv_draw_mask_angle_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     vertex_p*: lv_point_t_570426471
     start_angle*: lv_coord_t_570426467
     end_angle*: lv_coord_t_570426467
   struct_lv_draw_mask_angle_param_t_570426698 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:141:9
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:141:9
     cfg*: struct_lv_draw_mask_angle_param_t_cfg_t
     start_line*: lv_draw_mask_line_param_t_570426697
     end_line*: lv_draw_mask_line_param_t_570426697
     delta_deg*: uint16
-  lv_draw_mask_angle_param_t_570426700 = struct_lv_draw_mask_angle_param_t_570426699 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:154:3
+  lv_draw_mask_angle_param_t_570426700 = struct_lv_draw_mask_angle_param_t_570426699 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:154:3
   struct_lv_draw_mask_radius_circle_dsc_t_570426702 {.pure, inheritable, bycopy.} = object
-    buf*: ptr uint8          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:156:9
+    buf*: ptr uint8          ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:156:9
     cir_opa*: ptr lv_opa_t_570426521
     x_start_on_y*: ptr uint16
     opa_start_on_y*: ptr uint16
     life*: int32
     used_cnt*: uint32
     radius*: lv_coord_t_570426467
-  internal_lv_draw_mask_radius_circle_dsc_t_570426704 = struct_lv_draw_mask_radius_circle_dsc_t_570426703 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:164:3
+  internal_lv_draw_mask_radius_circle_dsc_t_570426704 = struct_lv_draw_mask_radius_circle_dsc_t_570426703 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:164:3
   internal_lv_draw_mask_radius_circle_dsc_arr_t_570426706 = array[4'i64,
-      internal_lv_draw_mask_radius_circle_dsc_t_570426705] ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:166:43
+      internal_lv_draw_mask_radius_circle_dsc_t_570426705] ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:166:43
   struct_lv_draw_mask_radius_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     rect*: lv_area_t_570426475
     radius*: lv_coord_t_570426467
     outer* {.bitsize: 1'i64.}: uint8
   struct_lv_draw_mask_radius_param_t_570426708 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:168:9
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:168:9
     cfg*: struct_lv_draw_mask_radius_param_t_cfg_t
     circle*: ptr internal_lv_draw_mask_radius_circle_dsc_t_570426705
-  lv_draw_mask_radius_param_t_570426710 = struct_lv_draw_mask_radius_param_t_570426709 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:180:3
+  lv_draw_mask_radius_param_t_570426710 = struct_lv_draw_mask_radius_param_t_570426709 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:180:3
   struct_lv_draw_mask_fade_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     coords*: lv_area_t_570426475
     y_top*: lv_coord_t_570426467
@@ -3394,49 +3394,49 @@ type
     opa_top*: lv_opa_t_570426521
     opa_bottom*: lv_opa_t_570426521
   struct_lv_draw_mask_fade_param_t_570426712 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:183:9
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:183:9
     cfg*: struct_lv_draw_mask_fade_param_t_cfg_t
-  lv_draw_mask_fade_param_t_570426714 = struct_lv_draw_mask_fade_param_t_570426713 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:195:3
+  lv_draw_mask_fade_param_t_570426714 = struct_lv_draw_mask_fade_param_t_570426713 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:195:3
   struct_lv_draw_mask_map_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     coords*: lv_area_t_570426475
     map*: ptr lv_opa_t_570426521
   struct_lv_draw_mask_map_param_t_570426716 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:198:16
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:198:16
     cfg*: struct_lv_draw_mask_map_param_t_cfg_t
-  lv_draw_mask_map_param_t_570426718 = struct_lv_draw_mask_map_param_t_570426717 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:206:3
+  lv_draw_mask_map_param_t_570426718 = struct_lv_draw_mask_map_param_t_570426717 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:206:3
   struct_lv_draw_mask_polygon_param_t_cfg_t {.pure, inheritable, bycopy.} = object
     points*: ptr lv_point_t_570426471
     point_cnt*: uint16
   struct_lv_draw_mask_polygon_param_t_570426720 {.pure, inheritable, bycopy.} = object
-    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:208:9
+    dsc*: internal_lv_draw_mask_common_dsc_t_570426693 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:208:9
     cfg*: struct_lv_draw_mask_polygon_param_t_cfg_t
-  lv_draw_mask_polygon_param_t_570426722 = struct_lv_draw_mask_polygon_param_t_570426721 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:216:3
-  lv_draw_layer_flags_t_570426726 = enum_lv_draw_layer_flags_t_570426725 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_layer.h:32:3
+  lv_draw_mask_polygon_param_t_570426722 = struct_lv_draw_mask_polygon_param_t_570426721 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:216:3
+  lv_draw_layer_flags_t_570426726 = enum_lv_draw_layer_flags_t_570426725 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_layer.h:32:3
   struct_lv_draw_layer_ctx_t_original_t {.pure, inheritable, bycopy.} = object
     clip_area*: ptr lv_area_t_570426475
     buf_area*: ptr lv_area_t_570426475
     buf*: pointer
     screen_transp*: bool
   struct_lv_draw_layer_ctx_t_570426728 {.pure, inheritable, bycopy.} = object
-    area_full*: lv_area_t_570426475 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:45:16
+    area_full*: lv_area_t_570426475 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:45:16
     area_act*: lv_area_t_570426475
     max_row_with_alpha*: lv_coord_t_570426467
     max_row_with_no_alpha*: lv_coord_t_570426467
     buf*: pointer
     original*: struct_lv_draw_layer_ctx_t_original_t
   struct_lv_draw_mask_t_570426730 {.pure, inheritable, bycopy.} = object
-    user_data*: pointer      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:41:9
-  lv_draw_mask_t_570426732 = struct_lv_draw_mask_t_570426731 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:43:3
-  lv_draw_layer_ctx_t_570426734 = struct_lv_draw_layer_ctx_t_570426729 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:57:3
-  lv_draw_ctx_t_570426736 = struct_lv_draw_ctx_t_570426655 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw.h:192:3
-  lv_ll_node_t_570426738 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../misc/lv_ll.h:29:17
+    user_data*: pointer      ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:41:9
+  lv_draw_mask_t_570426732 = struct_lv_draw_mask_t_570426731 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:43:3
+  lv_draw_layer_ctx_t_570426734 = struct_lv_draw_layer_ctx_t_570426729 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:57:3
+  lv_draw_ctx_t_570426736 = struct_lv_draw_ctx_t_570426655 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw.h:192:3
+  lv_ll_node_t_570426738 = uint8 ## Generated based on vendor/lvgl/src/hal/../misc/lv_ll.h:29:17
   struct_lv_ll_t_570426740 {.pure, inheritable, bycopy.} = object
-    n_size*: uint32          ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../misc/lv_ll.h:32:9
+    n_size*: uint32          ## Generated based on vendor/lvgl/src/hal/../misc/lv_ll.h:32:9
     head*: ptr lv_ll_node_t_570426739
     tail*: ptr lv_ll_node_t_570426739
-  lv_ll_t_570426742 = struct_lv_ll_t_570426741 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../misc/lv_ll.h:36:3
+  lv_ll_t_570426742 = struct_lv_ll_t_570426741 ## Generated based on vendor/lvgl/src/hal/../misc/lv_ll.h:36:3
   struct_lv_disp_draw_buf_t_570426744 {.pure, inheritable, bycopy.} = object
-    buf1*: pointer           ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:51:16
+    buf1*: pointer           ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:51:16
     buf2*: pointer
     buf_act*: pointer
     size*: uint32
@@ -3444,10 +3444,10 @@ type
     flushing_last*: cint
     last_area* {.bitsize: 1'i64.}: uint32
     last_part* {.bitsize: 1'i64.}: uint32
-  lv_disp_draw_buf_t_570426746 = struct_lv_disp_draw_buf_t_570426745 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:64:3
-  lv_disp_rot_t_570426750 = enum_lv_disp_rot_t_570426749 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:71:3
+  lv_disp_draw_buf_t_570426746 = struct_lv_disp_draw_buf_t_570426745 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:64:3
+  lv_disp_rot_t_570426750 = enum_lv_disp_rot_t_570426749 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:71:3
   struct_lv_disp_drv_t_570426752 {.pure, inheritable, bycopy.} = object
-    hor_res*: lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:78:16
+    hor_res*: lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:78:16
     ver_res*: lv_coord_t_570426467
     physical_hor_res*: lv_coord_t_570426467
     physical_ver_res*: lv_coord_t_570426467
@@ -3487,9 +3487,9 @@ type
                             a1: ptr lv_draw_ctx_t_570426737): void {.cdecl.}
     draw_ctx_size*: csize_t
     user_data*: pointer
-  lv_disp_drv_t_570426754 = struct_lv_disp_drv_t_570426753 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:153:3
+  lv_disp_drv_t_570426754 = struct_lv_disp_drv_t_570426753 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:153:3
   struct_lv_disp_t_570426756 {.pure, inheritable, bycopy.} = object
-    driver*: ptr struct_lv_disp_drv_t_570426753 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:159:16
+    driver*: ptr struct_lv_disp_drv_t_570426753 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:159:16
     refr_timer*: ptr lv_timer_t_570426419
     theme*: ptr struct_lv_theme_t_570426759
     screens*: ptr ptr struct_lv_obj_t_570426639
@@ -3512,7 +3512,7 @@ type
     sync_areas*: lv_ll_t_570426743
     last_activity_time*: uint32
   struct_lv_theme_t_570426758 {.pure, inheritable, bycopy.} = object
-    apply_cb*: lv_theme_apply_cb_t_570426885 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_theme.h:31:16
+    apply_cb*: lv_theme_apply_cb_t_570426885 ## Generated based on vendor/lvgl/src/core/lv_theme.h:31:16
     parent*: ptr struct_lv_theme_t_570426759
     user_data*: pointer
     disp*: ptr struct_lv_disp_t_570426757
@@ -3522,19 +3522,19 @@ type
     font_normal*: ptr lv_font_t_570426497
     font_large*: ptr lv_font_t_570426497
     flags*: uint32
-  lv_disp_t_570426760 = struct_lv_disp_t_570426757 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:196:3
-  lv_indev_type_t_570426764 = enum_lv_indev_type_t_570426763 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:68:3
-  lv_indev_state_t_570426768 = enum_lv_indev_state_t_570426767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:74:3
+  lv_disp_t_570426760 = struct_lv_disp_t_570426757 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:196:3
+  lv_indev_type_t_570426764 = enum_lv_indev_type_t_570426763 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:68:3
+  lv_indev_state_t_570426768 = enum_lv_indev_state_t_570426767 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:74:3
   struct_lv_indev_data_t_570426770 {.pure, inheritable, bycopy.} = object
-    point*: lv_point_t_570426471 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:77:9
+    point*: lv_point_t_570426471 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:77:9
     key*: uint32
     btn_id*: uint32
     enc_diff*: int16
     state*: lv_indev_state_t_570426769
     continue_reading*: bool
-  lv_indev_data_t_570426772 = struct_lv_indev_data_t_570426771 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:85:3
+  lv_indev_data_t_570426772 = struct_lv_indev_data_t_570426771 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:85:3
   struct_lv_indev_drv_t_570426774 {.pure, inheritable, bycopy.} = object
-    type_field*: lv_indev_type_t_570426765 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:88:16
+    type_field*: lv_indev_type_t_570426765 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:88:16
     read_cb*: proc (a0: ptr struct_lv_indev_drv_t_570426775;
                     a1: ptr lv_indev_data_t_570426773): void {.cdecl.}
     feedback_cb*: proc (a0: ptr struct_lv_indev_drv_t_570426775; a1: uint8): void {.
@@ -3548,7 +3548,7 @@ type
     gesture_limit*: uint8
     long_press_time*: uint16
     long_press_repeat_time*: uint16
-  lv_indev_drv_t_570426776 = struct_lv_indev_drv_t_570426775 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:127:3
+  lv_indev_drv_t_570426776 = struct_lv_indev_drv_t_570426775 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:127:3
   struct_lv_indev_proc_t_types_t_pointer_t {.pure, inheritable, bycopy.} = object
     act_point*: lv_point_t_570426471
     indev_point*: lv_point_t_570426471
@@ -3574,7 +3574,7 @@ type
     pointer*: struct_lv_indev_proc_t_types_t_pointer_t
     keypad*: struct_lv_indev_proc_t_types_t_keypad_t
   struct_lv_indev_proc_t_570426778 {.pure, inheritable, bycopy.} = object
-    state*: lv_indev_state_t_570426769 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:132:16
+    state*: lv_indev_state_t_570426769 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:132:16
     long_pr_sent* {.bitsize: 1'i64.}: uint8
     reset_query* {.bitsize: 1'i64.}: uint8
     disabled* {.bitsize: 1'i64.}: uint8
@@ -3582,15 +3582,15 @@ type
     types*: struct_lv_indev_proc_t_types_t
     pr_timestamp*: uint32
     longpr_rep_timestamp*: uint32
-  internal_lv_indev_proc_t_570426780 = struct_lv_indev_proc_t_570426779 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:172:3
+  internal_lv_indev_proc_t_570426780 = struct_lv_indev_proc_t_570426779 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:172:3
   struct_lv_indev_t_570426782 {.pure, inheritable, bycopy.} = object
-    driver*: ptr struct_lv_indev_drv_t_570426775 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:176:16
+    driver*: ptr struct_lv_indev_drv_t_570426775 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:176:16
     proc_field*: internal_lv_indev_proc_t_570426781
     cursor*: ptr struct_lv_obj_t_570426639
     group*: ptr struct_lv_group_t_570426785
     btn_points*: ptr lv_point_t_570426471
   struct_lv_group_t_570426784 {.pure, inheritable, bycopy.} = object
-    obj_ll*: lv_ll_t_570426743 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:59:16
+    obj_ll*: lv_ll_t_570426743 ## Generated based on vendor/lvgl/src/core/lv_group.h:59:16
     obj_focus*: ptr ptr struct_lv_obj_t_570426639
     focus_cb*: lv_group_focus_cb_t_570426869
     edge_cb*: lv_group_edge_cb_t_570426871
@@ -3599,36 +3599,36 @@ type
     editing* {.bitsize: 1'i64.}: uint8
     refocus_policy* {.bitsize: 1'i64.}: uint8
     wrap* {.bitsize: 1'i64.}: uint8
-  lv_indev_t_570426786 = struct_lv_indev_t_570426783 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:183:3
-  lv_state_t_570426788 = uint16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:60:18
-  lv_part_t_570426790 = uint32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:83:18
-  lv_obj_flag_t_570426792 = uint32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:125:18
-  lv_obj_draw_part_type_t_570426796 = enum_lv_obj_draw_part_type_t_570426795 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:135:3
-  lv_obj_tree_walk_res_t_570426800 = enum_lv_obj_tree_walk_res_t_570426799 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_tree.h:35:3
+  lv_indev_t_570426786 = struct_lv_indev_t_570426783 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:183:3
+  lv_state_t_570426788 = uint16 ## Generated based on vendor/lvgl/src/core/lv_obj.h:60:18
+  lv_part_t_570426790 = uint32 ## Generated based on vendor/lvgl/src/core/lv_obj.h:83:18
+  lv_obj_flag_t_570426792 = uint32 ## Generated based on vendor/lvgl/src/core/lv_obj.h:125:18
+  lv_obj_draw_part_type_t_570426796 = enum_lv_obj_draw_part_type_t_570426795 ## Generated based on vendor/lvgl/src/core/lv_obj.h:135:3
+  lv_obj_tree_walk_res_t_570426800 = enum_lv_obj_tree_walk_res_t_570426799 ## Generated based on vendor/lvgl/src/core/lv_obj_tree.h:35:3
   lv_obj_tree_walk_cb_t_570426802 = proc (a0: ptr struct_lv_obj_t_570426639;
-      a1: pointer): lv_obj_tree_walk_res_t_570426801 {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_tree.h:37:34
-  lv_scrollbar_mode_t_570426804 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_scroll.h:38:17
-  lv_scroll_snap_t_570426806 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_scroll.h:48:17
-  internal_lv_style_state_cmp_t_570426810 = enum_lv_style_state_cmp_t_570426809 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:35:3
-  lv_style_selector_t_570426812 = uint32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:37:18
+      a1: pointer): lv_obj_tree_walk_res_t_570426801 {.cdecl.} ## Generated based on vendor/lvgl/src/core/lv_obj_tree.h:37:34
+  lv_scrollbar_mode_t_570426804 = uint8 ## Generated based on vendor/lvgl/src/core/lv_obj_scroll.h:38:17
+  lv_scroll_snap_t_570426806 = uint8 ## Generated based on vendor/lvgl/src/core/lv_obj_scroll.h:48:17
+  internal_lv_style_state_cmp_t_570426810 = enum_lv_style_state_cmp_t_570426809 ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:35:3
+  lv_style_selector_t_570426812 = uint32 ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:37:18
   struct_lv_obj_style_t_570426814 {.pure, inheritable, bycopy.} = object
-    style*: ptr lv_style_t_570426579 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:39:9
+    style*: ptr lv_style_t_570426579 ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:39:9
     selector* {.bitsize: 24'i64.}: uint32
     is_local* {.bitsize: 1'i64.}: uint32
     is_trans* {.bitsize: 1'i64.}: uint32
-  internal_lv_obj_style_t_570426816 = struct_lv_obj_style_t_570426815 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:44:3
+  internal_lv_obj_style_t_570426816 = struct_lv_obj_style_t_570426815 ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:44:3
   struct_lv_obj_style_transition_dsc_t_570426818 {.pure, inheritable, bycopy.} = object
-    time*: uint16            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:46:9
+    time*: uint16            ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:46:9
     delay*: uint16
     selector*: lv_style_selector_t_570426813
     prop*: lv_style_prop_t_570426565
     path_cb*: lv_anim_path_cb_t_570426441
     user_data*: pointer
-  internal_lv_obj_style_transition_dsc_t_570426820 = struct_lv_obj_style_transition_dsc_t_570426819 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_style.h:55:3
-  lv_cover_res_t_570426824 = enum_lv_cover_res_t_570426823 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_draw.h:34:3
-  lv_layer_type_t_570426828 = enum_lv_layer_type_t_570426827 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_draw.h:40:3
+  internal_lv_obj_style_transition_dsc_t_570426820 = struct_lv_obj_style_transition_dsc_t_570426819 ## Generated based on vendor/lvgl/src/core/lv_obj_style.h:55:3
+  lv_cover_res_t_570426824 = enum_lv_cover_res_t_570426823 ## Generated based on vendor/lvgl/src/core/lv_obj_draw.h:34:3
+  lv_layer_type_t_570426828 = enum_lv_layer_type_t_570426827 ## Generated based on vendor/lvgl/src/core/lv_obj_draw.h:40:3
   struct_lv_obj_draw_part_dsc_t_570426830 {.pure, inheritable, bycopy.} = object
-    draw_ctx*: ptr lv_draw_ctx_t_570426737 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_draw.h:42:9
+    draw_ctx*: ptr lv_draw_ctx_t_570426737 ## Generated based on vendor/lvgl/src/core/lv_obj_draw.h:42:9
     class_p*: ptr struct_lv_obj_class_t_570426833
     type_field*: uint32
     draw_area*: ptr lv_area_t_570426475
@@ -3647,7 +3647,7 @@ type
     value*: int32
     sub_part_ptr*: pointer
   struct_lv_obj_class_t_570426832 {.pure, inheritable, bycopy.} = object
-    base_class*: ptr struct_lv_obj_class_t_570426833 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_class.h:49:16
+    base_class*: ptr struct_lv_obj_class_t_570426833 ## Generated based on vendor/lvgl/src/core/lv_obj_class.h:49:16
     constructor_cb*: proc (a0: ptr struct_lv_obj_class_t_570426833;
                            a1: ptr struct_lv_obj_t_570426639): void {.cdecl.}
     destructor_cb*: proc (a0: ptr struct_lv_obj_class_t_570426833;
@@ -3660,13 +3660,13 @@ type
     editable* {.bitsize: 2'i64.}: uint32
     group_def* {.bitsize: 2'i64.}: uint32
     instance_size* {.bitsize: 16'i64.}: uint32
-  lv_obj_draw_part_dsc_t_570426834 = struct_lv_obj_draw_part_dsc_t_570426831 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_draw.h:67:3
-  lv_obj_class_editable_t_570426838 = enum_lv_obj_class_editable_t_570426837 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_class.h:36:3
-  lv_obj_class_group_def_t_570426842 = enum_lv_obj_class_group_def_t_570426841 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_class.h:42:3
+  lv_obj_draw_part_dsc_t_570426834 = struct_lv_obj_draw_part_dsc_t_570426831 ## Generated based on vendor/lvgl/src/core/lv_obj_draw.h:67:3
+  lv_obj_class_editable_t_570426838 = enum_lv_obj_class_editable_t_570426837 ## Generated based on vendor/lvgl/src/core/lv_obj_class.h:36:3
+  lv_obj_class_group_def_t_570426842 = enum_lv_obj_class_group_def_t_570426841 ## Generated based on vendor/lvgl/src/core/lv_obj_class.h:42:3
   lv_obj_class_event_cb_t_570426844 = proc (a0: ptr struct_lv_obj_class_t_570426833;
-      a1: ptr struct_lv_event_t_570426847): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_class.h:44:16
+      a1: ptr struct_lv_event_t_570426847): void {.cdecl.} ## Generated based on vendor/lvgl/src/core/lv_obj_class.h:44:16
   struct_lv_event_t_570426846 {.pure, inheritable, bycopy.} = object
-    target*: ptr struct_lv_obj_t_570426639 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:94:16
+    target*: ptr struct_lv_obj_t_570426639 ## Generated based on vendor/lvgl/src/core/lv_event.h:94:16
     current_target*: ptr struct_lv_obj_t_570426639
     code*: lv_event_code_t_570426853
     user_data*: pointer
@@ -3675,27 +3675,27 @@ type
     deleted* {.bitsize: 1'i64.}: uint8
     stop_processing* {.bitsize: 1'i64.}: uint8
     stop_bubbling* {.bitsize: 1'i64.}: uint8
-  lv_obj_class_t_570426848 = struct_lv_obj_class_t_570426833 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj_class.h:63:3
-  lv_event_code_t_570426852 = enum_lv_event_code_t_570426851 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:92:3
-  lv_event_t_570426854 = struct_lv_event_t_570426847 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:104:3
-  lv_event_cb_t_570426856 = proc (a0: ptr lv_event_t_570426855): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:111:16
+  lv_obj_class_t_570426848 = struct_lv_obj_class_t_570426833 ## Generated based on vendor/lvgl/src/core/lv_obj_class.h:63:3
+  lv_event_code_t_570426852 = enum_lv_event_code_t_570426851 ## Generated based on vendor/lvgl/src/core/lv_event.h:92:3
+  lv_event_t_570426854 = struct_lv_event_t_570426847 ## Generated based on vendor/lvgl/src/core/lv_event.h:104:3
+  lv_event_cb_t_570426856 = proc (a0: ptr lv_event_t_570426855): void {.cdecl.} ## Generated based on vendor/lvgl/src/core/lv_event.h:111:16
   struct_lv_hit_test_info_t_570426858 {.pure, inheritable, bycopy.} = object
-    point*: ptr lv_point_t_570426471 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:120:9
+    point*: ptr lv_point_t_570426471 ## Generated based on vendor/lvgl/src/core/lv_event.h:120:9
     res*: bool
-  lv_hit_test_info_t_570426860 = struct_lv_hit_test_info_t_570426859 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:123:3
+  lv_hit_test_info_t_570426860 = struct_lv_hit_test_info_t_570426859 ## Generated based on vendor/lvgl/src/core/lv_event.h:123:3
   struct_lv_cover_check_info_t_570426862 {.pure, inheritable, bycopy.} = object
-    res*: lv_cover_res_t_570426825 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:130:9
+    res*: lv_cover_res_t_570426825 ## Generated based on vendor/lvgl/src/core/lv_event.h:130:9
     area*: ptr lv_area_t_570426475
-  lv_cover_check_info_t_570426864 = struct_lv_cover_check_info_t_570426863 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_event.h:133:3
-  lv_key_t_570426866 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:43:17
+  lv_cover_check_info_t_570426864 = struct_lv_cover_check_info_t_570426863 ## Generated based on vendor/lvgl/src/core/lv_event.h:133:3
+  lv_key_t_570426866 = uint8 ## Generated based on vendor/lvgl/src/core/lv_group.h:43:17
   lv_group_focus_cb_t_570426868 = proc (a0: ptr struct_lv_group_t_570426785): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:52:16
+      cdecl.}                ## Generated based on vendor/lvgl/src/core/lv_group.h:52:16
   lv_group_edge_cb_t_570426870 = proc (a0: ptr struct_lv_group_t_570426785;
-                                       a1: bool): void {.cdecl.} ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:53:16
-  lv_group_t_570426872 = struct_lv_group_t_570426785 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:78:3
-  lv_group_refocus_policy_t_570426876 = enum_lv_group_refocus_policy_t_570426875 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_group.h:84:3
+                                       a1: bool): void {.cdecl.} ## Generated based on vendor/lvgl/src/core/lv_group.h:53:16
+  lv_group_t_570426872 = struct_lv_group_t_570426785 ## Generated based on vendor/lvgl/src/core/lv_group.h:78:3
+  lv_group_refocus_policy_t_570426876 = enum_lv_group_refocus_policy_t_570426875 ## Generated based on vendor/lvgl/src/core/lv_group.h:84:3
   struct_lv_obj_spec_attr_t_570426878 {.pure, inheritable, bycopy.} = object
-    children*: ptr ptr struct_lv_obj_t_570426639 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:155:9
+    children*: ptr ptr struct_lv_obj_t_570426639 ## Generated based on vendor/lvgl/src/core/lv_obj.h:155:9
     child_cnt*: uint32
     group_p*: ptr lv_group_t_570426873
     event_dsc*: ptr struct_lv_event_dsc_t
@@ -3708,51 +3708,51 @@ type
     scroll_dir* {.bitsize: 4'i64.}: lv_dir_t_570426479
     event_dsc_cnt* {.bitsize: 6'i64.}: uint8
     layer_type* {.bitsize: 2'i64.}: uint8
-  internal_lv_obj_spec_attr_t_570426880 = struct_lv_obj_spec_attr_t_570426879 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:172:3
-  lv_obj_t_570426882 = struct_lv_obj_t_570426639 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_obj.h:193:3
+  internal_lv_obj_spec_attr_t_570426880 = struct_lv_obj_spec_attr_t_570426879 ## Generated based on vendor/lvgl/src/core/lv_obj.h:172:3
+  lv_obj_t_570426882 = struct_lv_obj_t_570426639 ## Generated based on vendor/lvgl/src/core/lv_obj.h:193:3
   lv_theme_apply_cb_t_570426884 = proc (a0: ptr struct_lv_theme_t_570426759;
                                         a1: ptr lv_obj_t_570426883): void {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_theme.h:29:16
-  lv_theme_t_570426886 = struct_lv_theme_t_570426759 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_theme.h:42:3
-  lv_scr_load_anim_t_570426890 = enum_lv_scr_load_anim_t_570426889 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_disp.h:45:3
+      cdecl.}                ## Generated based on vendor/lvgl/src/core/lv_theme.h:29:16
+  lv_theme_t_570426886 = struct_lv_theme_t_570426759 ## Generated based on vendor/lvgl/src/core/lv_theme.h:42:3
+  lv_scr_load_anim_t_570426890 = enum_lv_scr_load_anim_t_570426889 ## Generated based on vendor/lvgl/src/core/lv_disp.h:45:3
   struct_lv_font_fmt_txt_glyph_dsc_t_570426892 {.pure, inheritable, bycopy.} = object
-    bitmap_index* {.bitsize: 20'i64.}: uint32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:30:9
+    bitmap_index* {.bitsize: 20'i64.}: uint32 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:30:9
     adv_w* {.bitsize: 12'i64.}: uint32
     box_w*: uint8
     box_h*: uint8
     ofs_x*: int8
     ofs_y*: int8
-  lv_font_fmt_txt_glyph_dsc_t_570426894 = struct_lv_font_fmt_txt_glyph_dsc_t_570426893 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:46:3
-  lv_font_fmt_txt_cmap_type_t_570426896 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:56:17
+  lv_font_fmt_txt_glyph_dsc_t_570426894 = struct_lv_font_fmt_txt_glyph_dsc_t_570426893 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:46:3
+  lv_font_fmt_txt_cmap_type_t_570426896 = uint8 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:56:17
   struct_lv_font_fmt_txt_cmap_t_570426898 {.pure, inheritable, bycopy.} = object
-    range_start*: uint32     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:63:9
+    range_start*: uint32     ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:63:9
     range_length*: uint16
     glyph_id_start*: uint16
     unicode_list*: ptr uint16
     glyph_id_ofs_list*: pointer
     list_length*: uint16
     type_field*: lv_font_fmt_txt_cmap_type_t_570426897
-  lv_font_fmt_txt_cmap_t_570426900 = struct_lv_font_fmt_txt_cmap_t_570426899 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:113:3
+  lv_font_fmt_txt_cmap_t_570426900 = struct_lv_font_fmt_txt_cmap_t_570426899 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:113:3
   struct_lv_font_fmt_txt_kern_pair_t_570426902 {.pure, inheritable, bycopy.} = object
-    glyph_ids*: pointer      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:116:9
+    glyph_ids*: pointer      ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:116:9
     values*: cstring
     pair_cnt* {.bitsize: 30'i64.}: uint32
     glyph_ids_size* {.bitsize: 2'i64.}: uint32
-  lv_font_fmt_txt_kern_pair_t_570426904 = struct_lv_font_fmt_txt_kern_pair_t_570426903 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:128:3
+  lv_font_fmt_txt_kern_pair_t_570426904 = struct_lv_font_fmt_txt_kern_pair_t_570426903 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:128:3
   struct_lv_font_fmt_txt_kern_classes_t_570426906 {.pure, inheritable, bycopy.} = object
-    class_pair_values*: cstring ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:131:9
+    class_pair_values*: cstring ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:131:9
     left_class_mapping*: ptr uint8
     right_class_mapping*: ptr uint8
     left_class_cnt*: uint8
     right_class_cnt*: uint8
-  lv_font_fmt_txt_kern_classes_t_570426908 = struct_lv_font_fmt_txt_kern_classes_t_570426907 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:145:3
-  lv_font_fmt_txt_bitmap_format_t_570426912 = enum_lv_font_fmt_txt_bitmap_format_t_570426911 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:152:3
+  lv_font_fmt_txt_kern_classes_t_570426908 = struct_lv_font_fmt_txt_kern_classes_t_570426907 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:145:3
+  lv_font_fmt_txt_bitmap_format_t_570426912 = enum_lv_font_fmt_txt_bitmap_format_t_570426911 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:152:3
   struct_lv_font_fmt_txt_glyph_cache_t_570426914 {.pure, inheritable, bycopy.} = object
-    last_letter*: uint32     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:154:9
+    last_letter*: uint32     ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:154:9
     last_glyph_id*: uint32
-  lv_font_fmt_txt_glyph_cache_t_570426916 = struct_lv_font_fmt_txt_glyph_cache_t_570426915 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:157:3
+  lv_font_fmt_txt_glyph_cache_t_570426916 = struct_lv_font_fmt_txt_glyph_cache_t_570426915 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:157:3
   struct_lv_font_fmt_txt_dsc_t_570426918 {.pure, inheritable, bycopy.} = object
-    glyph_bitmap*: ptr uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:160:9
+    glyph_bitmap*: ptr uint8 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:160:9
     glyph_dsc*: ptr lv_font_fmt_txt_glyph_dsc_t_570426895
     cmaps*: ptr lv_font_fmt_txt_cmap_t_570426901
     kern_dsc*: pointer
@@ -3762,10 +3762,10 @@ type
     kern_classes* {.bitsize: 1'i64.}: uint16
     bitmap_format* {.bitsize: 2'i64.}: uint16
     cache*: ptr lv_font_fmt_txt_glyph_cache_t_570426917
-  lv_font_fmt_txt_dsc_t_570426920 = struct_lv_font_fmt_txt_dsc_t_570426919 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/font/lv_font_fmt_txt.h:198:3
-  lv_arc_mode_t_570426922 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_arc.h:35:17
+  lv_font_fmt_txt_dsc_t_570426920 = struct_lv_font_fmt_txt_dsc_t_570426919 ## Generated based on vendor/lvgl/src/font/lv_font_fmt_txt.h:198:3
+  lv_arc_mode_t_570426922 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_arc.h:35:17
   struct_lv_arc_t_570426924 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_arc.h:37:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_arc.h:37:9
     rotation*: uint16
     indic_angle_start*: uint16
     indic_angle_end*: uint16
@@ -3781,13 +3781,13 @@ type
     chg_rate*: uint32
     last_tick*: uint32
     last_angle*: int16
-  lv_arc_t_570426926 = struct_lv_arc_t_570426925 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_arc.h:54:3
-  lv_arc_draw_part_type_t_570426930 = enum_lv_arc_draw_part_type_t_570426929 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_arc.h:66:3
+  lv_arc_t_570426926 = struct_lv_arc_t_570426925 ## Generated based on vendor/lvgl/src/widgets/lv_arc.h:54:3
+  lv_arc_draw_part_type_t_570426930 = enum_lv_arc_draw_part_type_t_570426929 ## Generated based on vendor/lvgl/src/widgets/lv_arc.h:66:3
   struct_lv_btn_t_570426932 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btn.h:29:9
-  lv_btn_t_570426934 = struct_lv_btn_t_570426933 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btn.h:31:3
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_btn.h:29:9
+  lv_btn_t_570426934 = struct_lv_btn_t_570426933 ## Generated based on vendor/lvgl/src/widgets/lv_btn.h:31:3
   struct_lv_img_t_570426936 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_img.h:40:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_img.h:40:9
     src*: pointer
     offset*: lv_point_t_570426471
     w*: lv_coord_t_570426467
@@ -3799,14 +3799,14 @@ type
     cf* {.bitsize: 5'i64.}: uint8
     antialias* {.bitsize: 1'i64.}: uint8
     obj_size_mode* {.bitsize: 2'i64.}: uint8
-  lv_img_t_570426938 = struct_lv_img_t_570426937 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_img.h:53:3
-  lv_img_size_mode_t_570426940 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_img.h:72:17
-  lv_label_long_mode_t_570426942 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:51:17
+  lv_img_t_570426938 = struct_lv_img_t_570426937 ## Generated based on vendor/lvgl/src/widgets/lv_img.h:53:3
+  lv_img_size_mode_t_570426940 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_img.h:72:17
+  lv_label_long_mode_t_570426942 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:51:17
   struct_lv_label_t_dot_t {.union, bycopy.} = object
     tmp_ptr*: cstring
     tmp*: array[4'i64, cschar]
   struct_lv_label_t_570426944 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:53:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:53:9
     text*: cstring
     dot*: struct_lv_label_t_dot_t
     dot_end*: uint32
@@ -3819,21 +3819,21 @@ type
     recolor* {.bitsize: 1'i64.}: uint8
     expand* {.bitsize: 1'i64.}: uint8
     dot_tmp_alloc* {.bitsize: 1'i64.}: uint8
-  lv_label_t_570426946 = struct_lv_label_t_570426945 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:77:3
+  lv_label_t_570426946 = struct_lv_label_t_570426945 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:77:3
   struct_lv_line_t_570426948 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_line.h:31:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_line.h:31:9
     point_array*: ptr lv_point_t_570426471
     point_num*: uint16
     y_inv* {.bitsize: 1'i64.}: uint8
-  lv_line_t_570426950 = struct_lv_line_t_570426949 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_line.h:36:3
-  lv_table_cell_ctrl_t_570426952 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:47:18
+  lv_line_t_570426950 = struct_lv_line_t_570426949 ## Generated based on vendor/lvgl/src/widgets/lv_line.h:36:3
+  lv_table_cell_ctrl_t_570426952 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:47:18
   struct_lv_table_cell_t_570426954 {.pure, inheritable, bycopy.} = object
-    ctrl*: lv_table_cell_ctrl_t_570426953 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:50:9
+    ctrl*: lv_table_cell_ctrl_t_570426953 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:50:9
     user_data*: pointer
     txt*: ptr UncheckedArray[cschar]
-  lv_table_cell_t_570426956 = struct_lv_table_cell_t_570426955 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:56:3
+  lv_table_cell_t_570426956 = struct_lv_table_cell_t_570426955 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:56:3
   struct_lv_table_t_570426958 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:59:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:59:9
     col_cnt*: uint16
     row_cnt*: uint16
     cell_data*: ptr ptr lv_table_cell_t_570426957
@@ -3841,23 +3841,23 @@ type
     col_w*: ptr lv_coord_t_570426467
     col_act*: uint16
     row_act*: uint16
-  lv_table_t_570426960 = struct_lv_table_t_570426959 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:68:3
-  lv_table_draw_part_type_t_570426964 = enum_lv_table_draw_part_type_t_570426963 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:78:3
+  lv_table_t_570426960 = struct_lv_table_t_570426959 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:68:3
+  lv_table_draw_part_type_t_570426964 = enum_lv_table_draw_part_type_t_570426963 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:78:3
   struct_lv_checkbox_t_570426966 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_checkbox.h:29:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_checkbox.h:29:9
     txt*: cstring
     static_txt* {.bitsize: 1'i64.}: uint32
-  lv_checkbox_t_570426968 = struct_lv_checkbox_t_570426967 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_checkbox.h:33:3
-  lv_checkbox_draw_part_type_t_570426972 = enum_lv_checkbox_draw_part_type_t_570426971 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_checkbox.h:43:3
-  lv_bar_mode_t_570426974 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:38:17
+  lv_checkbox_t_570426968 = struct_lv_checkbox_t_570426967 ## Generated based on vendor/lvgl/src/widgets/lv_checkbox.h:33:3
+  lv_checkbox_draw_part_type_t_570426972 = enum_lv_checkbox_draw_part_type_t_570426971 ## Generated based on vendor/lvgl/src/widgets/lv_checkbox.h:43:3
+  lv_bar_mode_t_570426974 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:38:17
   struct_lv_bar_anim_t_570426976 {.pure, inheritable, bycopy.} = object
-    bar*: ptr lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:40:9
+    bar*: ptr lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:40:9
     anim_start*: int32
     anim_end*: int32
     anim_state*: int32
-  internal_lv_bar_anim_t_570426978 = struct_lv_bar_anim_t_570426977 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:45:3
+  internal_lv_bar_anim_t_570426978 = struct_lv_bar_anim_t_570426977 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:45:3
   struct_lv_bar_t_570426980 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:47:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:47:9
     cur_value*: int32
     min_value*: int32
     max_value*: int32
@@ -3866,24 +3866,24 @@ type
     cur_value_anim*: internal_lv_bar_anim_t_570426979
     start_value_anim*: internal_lv_bar_anim_t_570426979
     mode* {.bitsize: 2'i64.}: lv_bar_mode_t_570426975
-  lv_bar_t_570426982 = struct_lv_bar_t_570426981 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:57:3
-  lv_bar_draw_part_type_t_570426986 = enum_lv_bar_draw_part_type_t_570426985 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_bar.h:67:3
-  lv_slider_mode_t_570426988 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_slider.h:41:17
+  lv_bar_t_570426982 = struct_lv_bar_t_570426981 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:57:3
+  lv_bar_draw_part_type_t_570426986 = enum_lv_bar_draw_part_type_t_570426985 ## Generated based on vendor/lvgl/src/widgets/lv_bar.h:67:3
+  lv_slider_mode_t_570426988 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_slider.h:41:17
   struct_lv_slider_t_570426990 {.pure, inheritable, bycopy.} = object
-    bar*: lv_bar_t_570426983 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_slider.h:43:9
+    bar*: lv_bar_t_570426983 ## Generated based on vendor/lvgl/src/widgets/lv_slider.h:43:9
     left_knob_area*: lv_area_t_570426475
     right_knob_area*: lv_area_t_570426475
     value_to_set*: ptr int32
     dragging* {.bitsize: 1'i64.}: uint8
     left_knob_focus* {.bitsize: 1'i64.}: uint8
-  lv_slider_t_570426992 = struct_lv_slider_t_570426991 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_slider.h:50:3
-  lv_slider_draw_part_type_t_570426996 = enum_lv_slider_draw_part_type_t_570426995 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_slider.h:61:3
-  lv_btnmatrix_ctrl_t_570426998 = uint16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:50:18
+  lv_slider_t_570426992 = struct_lv_slider_t_570426991 ## Generated based on vendor/lvgl/src/widgets/lv_slider.h:50:3
+  lv_slider_draw_part_type_t_570426996 = enum_lv_slider_draw_part_type_t_570426995 ## Generated based on vendor/lvgl/src/widgets/lv_slider.h:61:3
+  lv_btnmatrix_ctrl_t_570426998 = uint16 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:50:18
   lv_btnmatrix_btn_draw_cb_t_570427000 = proc (a0: ptr lv_obj_t_570426883;
       a1: uint32; a2: ptr lv_area_t_570426475; a3: ptr lv_area_t_570426475): bool {.
-      cdecl.}                ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:52:16
+      cdecl.}                ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:52:16
   struct_lv_btnmatrix_t_570427002 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:56:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:56:9
     map_p*: ptr cstring
     button_areas*: ptr lv_area_t_570426475
     ctrl_bits*: ptr lv_btnmatrix_ctrl_t_570426999
@@ -3891,10 +3891,10 @@ type
     row_cnt*: uint16
     btn_id_sel*: uint16
     one_check* {.bitsize: 1'i64.}: uint8
-  lv_btnmatrix_t_570427004 = struct_lv_btnmatrix_t_570427003 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:65:3
-  lv_btnmatrix_draw_part_type_t_570427008 = enum_lv_btnmatrix_draw_part_type_t_570427007 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:75:3
+  lv_btnmatrix_t_570427004 = struct_lv_btnmatrix_t_570427003 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:65:3
+  lv_btnmatrix_draw_part_type_t_570427008 = enum_lv_btnmatrix_draw_part_type_t_570427007 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:75:3
   struct_lv_dropdown_t_570427010 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:38:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:38:9
     list*: ptr lv_obj_t_570426883
     text*: cstring
     symbol*: pointer
@@ -3906,20 +3906,20 @@ type
     dir* {.bitsize: 4'i64.}: lv_dir_t_570426479
     static_txt* {.bitsize: 1'i64.}: uint8
     selected_highlight* {.bitsize: 1'i64.}: uint8
-  lv_dropdown_t_570427012 = struct_lv_dropdown_t_570427011 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:51:3
+  lv_dropdown_t_570427012 = struct_lv_dropdown_t_570427011 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:51:3
   struct_lv_dropdown_list_t_570427014 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:53:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:53:9
     dropdown*: ptr lv_obj_t_570426883
-  lv_dropdown_list_t_570427016 = struct_lv_dropdown_list_t_570427015 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:56:3
-  lv_roller_mode_t_570427018 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_roller.h:42:17
+  lv_dropdown_list_t_570427016 = struct_lv_dropdown_list_t_570427015 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:56:3
+  lv_roller_mode_t_570427018 = uint8 ## Generated based on vendor/lvgl/src/widgets/lv_roller.h:42:17
   struct_lv_roller_t_570427020 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_roller.h:44:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_roller.h:44:9
     option_cnt*: uint16
     sel_opt_id*: uint16
     sel_opt_id_ori*: uint16
     mode* {.bitsize: 1'i64.}: lv_roller_mode_t_570427019
     moved* {.bitsize: 1'i64.}: uint32
-  lv_roller_t_570427022 = struct_lv_roller_t_570427021 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_roller.h:51:3
+  lv_roller_t_570427022 = struct_lv_roller_t_570427021 ## Generated based on vendor/lvgl/src/widgets/lv_roller.h:51:3
   struct_lv_textarea_t_cursor_t {.pure, inheritable, bycopy.} = object
     valid_x*: lv_coord_t_570426467
     pos*: uint32
@@ -3928,7 +3928,7 @@ type
     show* {.bitsize: 1'i64.}: uint8
     click_pos* {.bitsize: 1'i64.}: uint8
   struct_lv_textarea_t_570427024 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_textarea.h:40:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_textarea.h:40:9
     label*: ptr lv_obj_t_570426883
     placeholder_txt*: cstring
     pwd_tmp*: cstring
@@ -3943,33 +3943,33 @@ type
     text_sel_en* {.bitsize: 1'i64.}: uint8
     pwd_mode* {.bitsize: 1'i64.}: uint8
     one_line* {.bitsize: 1'i64.}: uint8
-  lv_textarea_t_570427026 = struct_lv_textarea_t_570427025 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_textarea.h:67:3
+  lv_textarea_t_570427026 = struct_lv_textarea_t_570427025 ## Generated based on vendor/lvgl/src/widgets/lv_textarea.h:67:3
   struct_lv_canvas_t_570427028 {.pure, inheritable, bycopy.} = object
-    img*: lv_img_t_570426939 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_canvas.h:34:9
+    img*: lv_img_t_570426939 ## Generated based on vendor/lvgl/src/widgets/lv_canvas.h:34:9
     dsc*: lv_img_dsc_t_570426589
-  lv_canvas_t_570427030 = struct_lv_canvas_t_570427029 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_canvas.h:37:3
+  lv_canvas_t_570427030 = struct_lv_canvas_t_570427029 ## Generated based on vendor/lvgl/src/widgets/lv_canvas.h:37:3
   struct_lv_switch_t_570427032 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_switch.h:33:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/widgets/lv_switch.h:33:9
     anim_state*: int32
-  lv_switch_t_570427034 = struct_lv_switch_t_570427033 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_switch.h:36:3
-  lv_flex_align_t_570427038 = enum_lv_flex_align_t_570427037 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/flex/lv_flex.h:44:3
-  lv_flex_flow_t_570427042 = enum_lv_flex_flow_t_570427041 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/flex/lv_flex.h:55:3
-  lv_grid_align_t_570427046 = enum_lv_grid_align_t_570427045 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/grid/lv_grid.h:50:3
-  internal_keep_pedantic_happy_570427048 = cint ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/others/gridnav/lv_gridnav.h:20:13
+  lv_switch_t_570427034 = struct_lv_switch_t_570427033 ## Generated based on vendor/lvgl/src/widgets/lv_switch.h:36:3
+  lv_flex_align_t_570427038 = enum_lv_flex_align_t_570427037 ## Generated based on vendor/lvgl/src/extra/layouts/flex/lv_flex.h:44:3
+  lv_flex_flow_t_570427042 = enum_lv_flex_flow_t_570427041 ## Generated based on vendor/lvgl/src/extra/layouts/flex/lv_flex.h:55:3
+  lv_grid_align_t_570427046 = enum_lv_grid_align_t_570427045 ## Generated based on vendor/lvgl/src/extra/layouts/grid/lv_grid.h:50:3
+  internal_keep_pedantic_happy_570427048 = cint ## Generated based on vendor/lvgl/src/extra/others/gridnav/lv_gridnav.h:20:13
   struct_lv_animimg_t_570427050 {.pure, inheritable, bycopy.} = object
-    img*: lv_img_t_570426939 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:36:9
+    img*: lv_img_t_570426939 ## Generated based on vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:36:9
     anim*: lv_anim_t_570426457
     dsc*: ptr pointer
     pic_count*: int8
-  lv_animimg_t_570427052 = struct_lv_animimg_t_570427051 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:42:3
-  lv_animimg_part_t_570427054 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:49:17
+  lv_animimg_t_570427052 = struct_lv_animimg_t_570427051 ## Generated based on vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:42:3
+  lv_animimg_part_t_570427054 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/animimg/lv_animimg.h:49:17
   struct_lv_calendar_date_t_570427056 {.pure, inheritable, bycopy.} = object
-    year*: uint16            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:31:9
+    year*: uint16            ## Generated based on vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:31:9
     month*: int8
     day*: int8
-  lv_calendar_date_t_570427058 = struct_lv_calendar_date_t_570427057 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:35:3
+  lv_calendar_date_t_570427058 = struct_lv_calendar_date_t_570427057 ## Generated based on vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:35:3
   struct_lv_calendar_t_570427060 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:38:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:38:9
     btnm*: ptr lv_obj_t_570426883
     today*: lv_calendar_date_t_570427059
     showed_date*: lv_calendar_date_t_570427059
@@ -3977,12 +3977,12 @@ type
     highlighted_dates_num*: uint16
     map*: array[56'i64, cstring]
     nums*: array[42'i64, array[4'i64, cschar]]
-  lv_calendar_t_570427062 = struct_lv_calendar_t_570427061 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:49:3
-  lv_chart_type_t_570427064 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:45:17
-  lv_chart_update_mode_t_570427066 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:54:17
-  lv_chart_axis_t_570427068 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:66:17
+  lv_calendar_t_570427062 = struct_lv_calendar_t_570427061 ## Generated based on vendor/lvgl/src/extra/widgets/calendar/lv_calendar.h:49:3
+  lv_chart_type_t_570427064 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:45:17
+  lv_chart_update_mode_t_570427066 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:54:17
+  lv_chart_axis_t_570427068 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:66:17
   struct_lv_chart_series_t_570427070 {.pure, inheritable, bycopy.} = object
-    x_points*: ptr lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:71:9
+    x_points*: ptr lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:71:9
     y_points*: ptr lv_coord_t_570426467
     color*: lv_color_t_570426405
     start_point*: uint16
@@ -3991,25 +3991,25 @@ type
     y_ext_buf_assigned* {.bitsize: 1'i64.}: uint8
     x_axis_sec* {.bitsize: 1'i64.}: uint8
     y_axis_sec* {.bitsize: 1'i64.}: uint8
-  lv_chart_series_t_570427072 = struct_lv_chart_series_t_570427071 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:81:3
+  lv_chart_series_t_570427072 = struct_lv_chart_series_t_570427071 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:81:3
   struct_lv_chart_cursor_t_570427074 {.pure, inheritable, bycopy.} = object
-    pos*: lv_point_t_570426471 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:83:9
+    pos*: lv_point_t_570426471 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:83:9
     point_id*: lv_coord_t_570426467
     color*: lv_color_t_570426405
     ser*: ptr lv_chart_series_t_570427073
     dir*: lv_dir_t_570426479
     pos_set* {.bitsize: 1'i64.}: uint8
-  lv_chart_cursor_t_570427076 = struct_lv_chart_cursor_t_570427075 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:90:3
+  lv_chart_cursor_t_570427076 = struct_lv_chart_cursor_t_570427075 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:90:3
   struct_lv_chart_tick_dsc_t_570427078 {.pure, inheritable, bycopy.} = object
-    major_len*: lv_coord_t_570426467 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:92:9
+    major_len*: lv_coord_t_570426467 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:92:9
     minor_len*: lv_coord_t_570426467
     draw_size*: lv_coord_t_570426467
     minor_cnt* {.bitsize: 15'i64.}: uint32
     major_cnt* {.bitsize: 15'i64.}: uint32
     label_en* {.bitsize: 1'i64.}: uint32
-  lv_chart_tick_dsc_t_570427080 = struct_lv_chart_tick_dsc_t_570427079 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:99:3
+  lv_chart_tick_dsc_t_570427080 = struct_lv_chart_tick_dsc_t_570427079 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:99:3
   struct_lv_chart_t_570427082 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:102:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:102:9
     series_ll*: lv_ll_t_570426743
     cursor_ll*: lv_ll_t_570426743
     tick*: array[4'i64, lv_chart_tick_dsc_t_570427081]
@@ -4025,26 +4025,26 @@ type
     zoom_y*: uint16
     type_field* {.bitsize: 3'i64.}: lv_chart_type_t_570427065
     update_mode* {.bitsize: 1'i64.}: lv_chart_update_mode_t_570427067
-  lv_chart_t_570427084 = struct_lv_chart_t_570427083 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:119:3
-  lv_chart_draw_part_type_t_570427088 = enum_lv_chart_draw_part_type_t_570427087 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/chart/lv_chart.h:135:3
-  lv_keyboard_mode_t_570427090 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:49:17
+  lv_chart_t_570427084 = struct_lv_chart_t_570427083 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:119:3
+  lv_chart_draw_part_type_t_570427088 = enum_lv_chart_draw_part_type_t_570427087 ## Generated based on vendor/lvgl/src/extra/widgets/chart/lv_chart.h:135:3
+  lv_keyboard_mode_t_570427090 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:49:17
   struct_lv_keyboard_t_570427092 {.pure, inheritable, bycopy.} = object
-    btnm*: lv_btnmatrix_t_570427005 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:52:9
+    btnm*: lv_btnmatrix_t_570427005 ## Generated based on vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:52:9
     ta*: ptr lv_obj_t_570426883
     mode*: lv_keyboard_mode_t_570427091
     popovers* {.bitsize: 1'i64.}: uint8
-  lv_keyboard_t_570427094 = struct_lv_keyboard_t_570427093 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:57:3
-  lv_menu_mode_header_t_570427096 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:33:17
-  lv_menu_mode_root_back_btn_t_570427098 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:39:17
+  lv_keyboard_t_570427094 = struct_lv_keyboard_t_570427093 ## Generated based on vendor/lvgl/src/extra/widgets/keyboard/lv_keyboard.h:57:3
+  lv_menu_mode_header_t_570427096 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:33:17
+  lv_menu_mode_root_back_btn_t_570427098 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:39:17
   struct_lv_menu_load_page_event_data_t_570427100 {.pure, inheritable, bycopy.} = object
-    menu*: ptr lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:41:16
+    menu*: ptr lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:41:16
     page*: ptr lv_obj_t_570426883
-  lv_menu_load_page_event_data_t_570427102 = struct_lv_menu_load_page_event_data_t_570427101 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:44:3
+  lv_menu_load_page_event_data_t_570427102 = struct_lv_menu_load_page_event_data_t_570427101 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:44:3
   struct_lv_menu_history_t_570427104 {.pure, inheritable, bycopy.} = object
-    page*: ptr lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:46:9
-  lv_menu_history_t_570427106 = struct_lv_menu_history_t_570427105 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:48:3
+    page*: ptr lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:46:9
+  lv_menu_history_t_570427106 = struct_lv_menu_history_t_570427105 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:48:3
   struct_lv_menu_t_570427108 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:50:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:50:9
     storage*: ptr lv_obj_t_570426883
     main*: ptr lv_obj_t_570426883
     main_page*: ptr lv_obj_t_570426883
@@ -4063,21 +4063,21 @@ type
     sidebar_generated* {.bitsize: 1'i64.}: uint8
     mode_header* {.bitsize: 2'i64.}: lv_menu_mode_header_t_570427097
     mode_root_back_btn* {.bitsize: 1'i64.}: lv_menu_mode_root_back_btn_t_570427099
-  lv_menu_t_570427110 = struct_lv_menu_t_570427109 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:72:3
+  lv_menu_t_570427110 = struct_lv_menu_t_570427109 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:72:3
   struct_lv_menu_page_t_570427112 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:74:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:74:9
     title*: cstring
-  lv_menu_page_t_570427114 = struct_lv_menu_page_t_570427113 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/menu/lv_menu.h:77:3
+  lv_menu_page_t_570427114 = struct_lv_menu_page_t_570427113 ## Generated based on vendor/lvgl/src/extra/widgets/menu/lv_menu.h:77:3
   struct_lv_msgbox_t_570427116 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/msgbox/lv_msgbox.h:37:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/msgbox/lv_msgbox.h:37:9
     title*: ptr lv_obj_t_570426883
     close_btn*: ptr lv_obj_t_570426883
     content*: ptr lv_obj_t_570426883
     text*: ptr lv_obj_t_570426883
     btns*: ptr lv_obj_t_570426883
-  lv_msgbox_t_570427118 = struct_lv_msgbox_t_570427117 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/msgbox/lv_msgbox.h:44:3
+  lv_msgbox_t_570427118 = struct_lv_msgbox_t_570427117 ## Generated based on vendor/lvgl/src/extra/widgets/msgbox/lv_msgbox.h:44:3
   struct_lv_meter_scale_t_570427120 {.pure, inheritable, bycopy.} = object
-    tick_color*: lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:33:9
+    tick_color*: lv_color_t_570426405 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:33:9
     tick_cnt*: uint16
     tick_length*: uint16
     tick_width*: uint16
@@ -4091,8 +4091,8 @@ type
     r_mod*: int16
     angle_range*: uint16
     rotation*: int16
-  lv_meter_scale_t_570427122 = struct_lv_meter_scale_t_570427121 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:51:3
-  lv_meter_indicator_type_t_570427124 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:59:17
+  lv_meter_scale_t_570427122 = struct_lv_meter_scale_t_570427121 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:51:3
+  lv_meter_indicator_type_t_570427124 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:59:17
   struct_lv_meter_indicator_t_type_data_t_needle_img_t {.pure, inheritable,
       bycopy.} = object
     src*: pointer
@@ -4119,21 +4119,21 @@ type
     arc*: struct_lv_meter_indicator_t_type_data_t_arc_t
     scale_lines*: struct_lv_meter_indicator_t_type_data_t_scale_lines_t
   struct_lv_meter_indicator_t_570427126 {.pure, inheritable, bycopy.} = object
-    scale*: ptr lv_meter_scale_t_570427123 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:61:9
+    scale*: ptr lv_meter_scale_t_570427123 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:61:9
     type_field*: lv_meter_indicator_type_t_570427125
     opa*: lv_opa_t_570426521
     start_value*: int32
     end_value*: int32
     type_data*: struct_lv_meter_indicator_t_type_data_t
-  lv_meter_indicator_t_570427128 = struct_lv_meter_indicator_t_570427127 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:90:3
+  lv_meter_indicator_t_570427128 = struct_lv_meter_indicator_t_570427127 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:90:3
   struct_lv_meter_t_570427130 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:93:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:93:9
     scale_ll*: lv_ll_t_570426743
     indicator_ll*: lv_ll_t_570426743
-  lv_meter_t_570427132 = struct_lv_meter_t_570427131 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:97:3
-  lv_meter_draw_part_type_t_570427136 = enum_lv_meter_draw_part_type_t_570427135 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/meter/lv_meter.h:110:3
+  lv_meter_t_570427132 = struct_lv_meter_t_570427131 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:97:3
+  lv_meter_draw_part_type_t_570427136 = enum_lv_meter_draw_part_type_t_570427135 ## Generated based on vendor/lvgl/src/extra/widgets/meter/lv_meter.h:110:3
   struct_lv_spinbox_t_570427138 {.pure, inheritable, bycopy.} = object
-    ta*: lv_textarea_t_570427027 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:35:9
+    ta*: lv_textarea_t_570427027 ## Generated based on vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:35:9
     value*: int32
     range_max*: int32
     range_min*: int32
@@ -4142,31 +4142,31 @@ type
     dec_point_pos* {.bitsize: 4'i64.}: uint16
     rollover* {.bitsize: 1'i64.}: uint16
     digit_step_dir* {.bitsize: 2'i64.}: uint16
-  lv_spinbox_t_570427140 = struct_lv_spinbox_t_570427139 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:46:3
+  lv_spinbox_t_570427140 = struct_lv_spinbox_t_570427139 ## Generated based on vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:46:3
   struct_lv_tabview_t_570427142 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tabview/lv_tabview.h:28:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/tabview/lv_tabview.h:28:9
     map*: ptr cstring
     tab_cnt*: uint16
     tab_cur*: uint16
     tab_pos*: lv_dir_t_570426479
-  lv_tabview_t_570427144 = struct_lv_tabview_t_570427143 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tabview/lv_tabview.h:34:3
+  lv_tabview_t_570427144 = struct_lv_tabview_t_570427143 ## Generated based on vendor/lvgl/src/extra/widgets/tabview/lv_tabview.h:34:3
   struct_lv_tileview_t_570427146 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:27:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:27:9
     tile_act*: ptr lv_obj_t_570426883
-  lv_tileview_t_570427148 = struct_lv_tileview_t_570427147 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:30:3
+  lv_tileview_t_570427148 = struct_lv_tileview_t_570427147 ## Generated based on vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:30:3
   struct_lv_tileview_tile_t_570427150 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:32:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:32:9
     dir*: lv_dir_t_570426479
-  lv_tileview_tile_t_570427152 = struct_lv_tileview_tile_t_570427151 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:35:3
+  lv_tileview_tile_t_570427152 = struct_lv_tileview_tile_t_570427151 ## Generated based on vendor/lvgl/src/extra/widgets/tileview/lv_tileview.h:35:3
   struct_lv_win_t_570427154 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/win/lv_win.h:25:9
-  lv_win_t_570427156 = struct_lv_win_t_570427155 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/win/lv_win.h:27:3
-  lv_colorwheel_mode_t_570427158 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:33:17
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/win/lv_win.h:25:9
+  lv_win_t_570427156 = struct_lv_win_t_570427155 ## Generated based on vendor/lvgl/src/extra/widgets/win/lv_win.h:27:3
+  lv_colorwheel_mode_t_570427158 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:33:17
   struct_lv_colorwheel_t_knob_t {.pure, inheritable, bycopy.} = object
     pos*: lv_point_t_570426471
     recolor* {.bitsize: 1'i64.}: uint8
   struct_lv_colorwheel_t_570427160 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:37:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:37:9
     hsv*: lv_color_hsv_t_570426519
     knob*: struct_lv_colorwheel_t_knob_t
     last_click_time*: uint32
@@ -4174,31 +4174,31 @@ type
     last_press_point*: lv_point_t_570426471
     mode* {.bitsize: 2'i64.}: lv_colorwheel_mode_t_570427159
     mode_fixed* {.bitsize: 1'i64.}: uint8
-  lv_colorwheel_t_570427162 = struct_lv_colorwheel_t_570427161 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:49:3
+  lv_colorwheel_t_570427162 = struct_lv_colorwheel_t_570427161 ## Generated based on vendor/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.h:49:3
   struct_lv_led_t_570427164 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:39:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:39:9
     color*: lv_color_t_570426405
     bright*: uint8
-  lv_led_t_570427166 = struct_lv_led_t_570427165 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:43:3
-  lv_led_draw_part_type_t_570427170 = enum_lv_led_draw_part_type_t_570427169 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:53:3
-  lv_imgbtn_state_t_570427174 = enum_lv_imgbtn_state_t_570427173 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:31:3
+  lv_led_t_570427166 = struct_lv_led_t_570427165 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:43:3
+  lv_led_draw_part_type_t_570427170 = enum_lv_led_draw_part_type_t_570427169 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:53:3
+  lv_imgbtn_state_t_570427174 = enum_lv_imgbtn_state_t_570427173 ## Generated based on vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:31:3
   struct_lv_imgbtn_t_570427176 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:37:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:37:9
     img_src_mid*: array[6'i64, pointer]
     img_src_left*: array[6'i64, pointer]
     img_src_right*: array[6'i64, pointer]
     act_cf*: lv_img_cf_t_570426581
-  lv_imgbtn_t_570427178 = struct_lv_imgbtn_t_570427177 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:43:3
-  lv_span_overflow_t_570427180 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:34:17
-  lv_span_mode_t_570427182 = uint8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:41:17
+  lv_imgbtn_t_570427178 = struct_lv_imgbtn_t_570427177 ## Generated based on vendor/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.h:43:3
+  lv_span_overflow_t_570427180 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:34:17
+  lv_span_mode_t_570427182 = uint8 ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:41:17
   struct_lv_span_t_570427184 {.pure, inheritable, bycopy.} = object
-    txt*: cstring            ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:43:9
+    txt*: cstring            ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:43:9
     spangroup*: ptr lv_obj_t_570426883
     style*: lv_style_t_570426579
     static_flag* {.bitsize: 1'i64.}: uint8
-  lv_span_t_570427186 = struct_lv_span_t_570427185 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:48:3
+  lv_span_t_570427186 = struct_lv_span_t_570427185 ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:48:3
   struct_lv_spangroup_t_570427188 {.pure, inheritable, bycopy.} = object
-    obj*: lv_obj_t_570426883 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:51:9
+    obj*: lv_obj_t_570426883 ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:51:9
     lines*: int32
     indent*: lv_coord_t_570426467
     cache_w*: lv_coord_t_570426467
@@ -4207,7 +4207,7 @@ type
     mode* {.bitsize: 2'i64.}: uint8
     overflow* {.bitsize: 1'i64.}: uint8
     refresh* {.bitsize: 1'i64.}: uint8
-  lv_spangroup_t_570427190 = struct_lv_spangroup_t_570427189 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/span/lv_span.h:61:3
+  lv_spangroup_t_570427190 = struct_lv_spangroup_t_570427189 ## Generated based on vendor/lvgl/src/extra/widgets/span/lv_span.h:61:3
   struct_lv_span_t_570427185 = (when declared(struct_lv_span_t):
     when ownSizeof(struct_lv_span_t) != ownSizeof(struct_lv_span_t_570427184):
       static :
@@ -10188,9 +10188,9 @@ else:
 when not declared(LVGL_VERSION_MAJOR):
   when 8 is static:
     const
-      LVGL_VERSION_MAJOR* = 8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:16:9
+      LVGL_VERSION_MAJOR* = 8 ## Generated based on vendor/lvgl/lvgl.h:16:9
   else:
-    let LVGL_VERSION_MAJOR* = 8 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:16:9
+    let LVGL_VERSION_MAJOR* = 8 ## Generated based on vendor/lvgl/lvgl.h:16:9
 else:
   static :
     hint("Declaration of " & "LVGL_VERSION_MAJOR" &
@@ -10198,9 +10198,9 @@ else:
 when not declared(LVGL_VERSION_MINOR):
   when 3 is static:
     const
-      LVGL_VERSION_MINOR* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:17:9
+      LVGL_VERSION_MINOR* = 3 ## Generated based on vendor/lvgl/lvgl.h:17:9
   else:
-    let LVGL_VERSION_MINOR* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:17:9
+    let LVGL_VERSION_MINOR* = 3 ## Generated based on vendor/lvgl/lvgl.h:17:9
 else:
   static :
     hint("Declaration of " & "LVGL_VERSION_MINOR" &
@@ -10208,9 +10208,9 @@ else:
 when not declared(LVGL_VERSION_PATCH):
   when 11 is static:
     const
-      LVGL_VERSION_PATCH* = 11 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:18:9
+      LVGL_VERSION_PATCH* = 11 ## Generated based on vendor/lvgl/lvgl.h:18:9
   else:
-    let LVGL_VERSION_PATCH* = 11 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:18:9
+    let LVGL_VERSION_PATCH* = 11 ## Generated based on vendor/lvgl/lvgl.h:18:9
 else:
   static :
     hint("Declaration of " & "LVGL_VERSION_PATCH" &
@@ -10218,9 +10218,9 @@ else:
 when not declared(LVGL_VERSION_INFO):
   when "" is static:
     const
-      LVGL_VERSION_INFO* = "" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:19:9
+      LVGL_VERSION_INFO* = "" ## Generated based on vendor/lvgl/lvgl.h:19:9
   else:
-    let LVGL_VERSION_INFO* = "" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/lvgl.h:19:9
+    let LVGL_VERSION_INFO* = "" ## Generated based on vendor/lvgl/lvgl.h:19:9
 else:
   static :
     hint("Declaration of " & "LVGL_VERSION_INFO" &
@@ -10228,9 +10228,9 @@ else:
 when not declared(LV_COLOR_DEPTH):
   when 16 is static:
     const
-      LV_COLOR_DEPTH* = 16   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:27:9
+      LV_COLOR_DEPTH* = 16   ## Generated based on vendor/lv_conf.h:27:9
   else:
-    let LV_COLOR_DEPTH* = 16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:27:9
+    let LV_COLOR_DEPTH* = 16 ## Generated based on vendor/lv_conf.h:27:9
 else:
   static :
     hint("Declaration of " & "LV_COLOR_DEPTH" &
@@ -10238,9 +10238,9 @@ else:
 when not declared(LV_COLOR_16_SWAP):
   when 1 is static:
     const
-      LV_COLOR_16_SWAP* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:30:9
+      LV_COLOR_16_SWAP* = 1  ## Generated based on vendor/lv_conf.h:30:9
   else:
-    let LV_COLOR_16_SWAP* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:30:9
+    let LV_COLOR_16_SWAP* = 1 ## Generated based on vendor/lv_conf.h:30:9
 else:
   static :
     hint("Declaration of " & "LV_COLOR_16_SWAP" &
@@ -10248,9 +10248,9 @@ else:
 when not declared(LV_COLOR_SCREEN_TRANSP):
   when 0 is static:
     const
-      LV_COLOR_SCREEN_TRANSP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:35:9
+      LV_COLOR_SCREEN_TRANSP* = 0 ## Generated based on vendor/lv_conf.h:35:9
   else:
-    let LV_COLOR_SCREEN_TRANSP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:35:9
+    let LV_COLOR_SCREEN_TRANSP* = 0 ## Generated based on vendor/lv_conf.h:35:9
 else:
   static :
     hint("Declaration of " & "LV_COLOR_SCREEN_TRANSP" &
@@ -10258,9 +10258,9 @@ else:
 when not declared(LV_COLOR_MIX_ROUND_OFS):
   when 0 is static:
     const
-      LV_COLOR_MIX_ROUND_OFS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:39:9
+      LV_COLOR_MIX_ROUND_OFS* = 0 ## Generated based on vendor/lv_conf.h:39:9
   else:
-    let LV_COLOR_MIX_ROUND_OFS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:39:9
+    let LV_COLOR_MIX_ROUND_OFS* = 0 ## Generated based on vendor/lv_conf.h:39:9
 else:
   static :
     hint("Declaration of " & "LV_COLOR_MIX_ROUND_OFS" &
@@ -10268,9 +10268,9 @@ else:
 when not declared(LV_MEM_CUSTOM):
   when 0 is static:
     const
-      LV_MEM_CUSTOM* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:49:9
+      LV_MEM_CUSTOM* = 0     ## Generated based on vendor/lv_conf.h:49:9
   else:
-    let LV_MEM_CUSTOM* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:49:9
+    let LV_MEM_CUSTOM* = 0   ## Generated based on vendor/lv_conf.h:49:9
 else:
   static :
     hint("Declaration of " & "LV_MEM_CUSTOM" &
@@ -10278,18 +10278,18 @@ else:
 when not declared(LV_MEM_ADR):
   when 0 is static:
     const
-      LV_MEM_ADR* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:55:13
+      LV_MEM_ADR* = 0        ## Generated based on vendor/lv_conf.h:55:13
   else:
-    let LV_MEM_ADR* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:55:13
+    let LV_MEM_ADR* = 0      ## Generated based on vendor/lv_conf.h:55:13
 else:
   static :
     hint("Declaration of " & "LV_MEM_ADR" & " already exists, not redeclaring")
 when not declared(LV_MEM_BUF_MAX_NUM):
   when 16 is static:
     const
-      LV_MEM_BUF_MAX_NUM* = 16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:71:9
+      LV_MEM_BUF_MAX_NUM* = 16 ## Generated based on vendor/lv_conf.h:71:9
   else:
-    let LV_MEM_BUF_MAX_NUM* = 16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:71:9
+    let LV_MEM_BUF_MAX_NUM* = 16 ## Generated based on vendor/lv_conf.h:71:9
 else:
   static :
     hint("Declaration of " & "LV_MEM_BUF_MAX_NUM" &
@@ -10297,9 +10297,9 @@ else:
 when not declared(LV_MEMCPY_MEMSET_STD):
   when 0 is static:
     const
-      LV_MEMCPY_MEMSET_STD* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:74:9
+      LV_MEMCPY_MEMSET_STD* = 0 ## Generated based on vendor/lv_conf.h:74:9
   else:
-    let LV_MEMCPY_MEMSET_STD* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:74:9
+    let LV_MEMCPY_MEMSET_STD* = 0 ## Generated based on vendor/lv_conf.h:74:9
 else:
   static :
     hint("Declaration of " & "LV_MEMCPY_MEMSET_STD" &
@@ -10307,9 +10307,9 @@ else:
 when not declared(LV_DISP_DEF_REFR_PERIOD):
   when 30 is static:
     const
-      LV_DISP_DEF_REFR_PERIOD* = 30 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:81:9
+      LV_DISP_DEF_REFR_PERIOD* = 30 ## Generated based on vendor/lv_conf.h:81:9
   else:
-    let LV_DISP_DEF_REFR_PERIOD* = 30 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:81:9
+    let LV_DISP_DEF_REFR_PERIOD* = 30 ## Generated based on vendor/lv_conf.h:81:9
 else:
   static :
     hint("Declaration of " & "LV_DISP_DEF_REFR_PERIOD" &
@@ -10317,9 +10317,9 @@ else:
 when not declared(LV_INDEV_DEF_READ_PERIOD):
   when 30 is static:
     const
-      LV_INDEV_DEF_READ_PERIOD* = 30 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:84:9
+      LV_INDEV_DEF_READ_PERIOD* = 30 ## Generated based on vendor/lv_conf.h:84:9
   else:
-    let LV_INDEV_DEF_READ_PERIOD* = 30 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:84:9
+    let LV_INDEV_DEF_READ_PERIOD* = 30 ## Generated based on vendor/lv_conf.h:84:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_READ_PERIOD" &
@@ -10327,9 +10327,9 @@ else:
 when not declared(LV_TICK_CUSTOM):
   when 0 is static:
     const
-      LV_TICK_CUSTOM* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:88:9
+      LV_TICK_CUSTOM* = 0    ## Generated based on vendor/lv_conf.h:88:9
   else:
-    let LV_TICK_CUSTOM* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:88:9
+    let LV_TICK_CUSTOM* = 0  ## Generated based on vendor/lv_conf.h:88:9
 else:
   static :
     hint("Declaration of " & "LV_TICK_CUSTOM" &
@@ -10337,18 +10337,18 @@ else:
 when not declared(LV_DPI_DEF):
   when 130 is static:
     const
-      LV_DPI_DEF* = 130      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:99:9
+      LV_DPI_DEF* = 130      ## Generated based on vendor/lv_conf.h:99:9
   else:
-    let LV_DPI_DEF* = 130    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:99:9
+    let LV_DPI_DEF* = 130    ## Generated based on vendor/lv_conf.h:99:9
 else:
   static :
     hint("Declaration of " & "LV_DPI_DEF" & " already exists, not redeclaring")
 when not declared(LV_DRAW_COMPLEX):
   when 1 is static:
     const
-      LV_DRAW_COMPLEX* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:111:9
+      LV_DRAW_COMPLEX* = 1   ## Generated based on vendor/lv_conf.h:111:9
   else:
-    let LV_DRAW_COMPLEX* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:111:9
+    let LV_DRAW_COMPLEX* = 1 ## Generated based on vendor/lv_conf.h:111:9
 else:
   static :
     hint("Declaration of " & "LV_DRAW_COMPLEX" &
@@ -10356,9 +10356,9 @@ else:
 when not declared(LV_SHADOW_CACHE_SIZE):
   when 0 is static:
     const
-      LV_SHADOW_CACHE_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:117:13
+      LV_SHADOW_CACHE_SIZE* = 0 ## Generated based on vendor/lv_conf.h:117:13
   else:
-    let LV_SHADOW_CACHE_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:117:13
+    let LV_SHADOW_CACHE_SIZE* = 0 ## Generated based on vendor/lv_conf.h:117:13
 else:
   static :
     hint("Declaration of " & "LV_SHADOW_CACHE_SIZE" &
@@ -10366,9 +10366,9 @@ else:
 when not declared(LV_CIRCLE_CACHE_SIZE):
   when 4 is static:
     const
-      LV_CIRCLE_CACHE_SIZE* = 4 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:123:13
+      LV_CIRCLE_CACHE_SIZE* = 4 ## Generated based on vendor/lv_conf.h:123:13
   else:
-    let LV_CIRCLE_CACHE_SIZE* = 4 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:123:13
+    let LV_CIRCLE_CACHE_SIZE* = 4 ## Generated based on vendor/lv_conf.h:123:13
 else:
   static :
     hint("Declaration of " & "LV_CIRCLE_CACHE_SIZE" &
@@ -10376,9 +10376,9 @@ else:
 when not declared(LV_IMG_CACHE_DEF_SIZE):
   when 0 is static:
     const
-      LV_IMG_CACHE_DEF_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:147:9
+      LV_IMG_CACHE_DEF_SIZE* = 0 ## Generated based on vendor/lv_conf.h:147:9
   else:
-    let LV_IMG_CACHE_DEF_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:147:9
+    let LV_IMG_CACHE_DEF_SIZE* = 0 ## Generated based on vendor/lv_conf.h:147:9
 else:
   static :
     hint("Declaration of " & "LV_IMG_CACHE_DEF_SIZE" &
@@ -10386,9 +10386,9 @@ else:
 when not declared(LV_GRADIENT_MAX_STOPS):
   when 2 is static:
     const
-      LV_GRADIENT_MAX_STOPS* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:151:9
+      LV_GRADIENT_MAX_STOPS* = 2 ## Generated based on vendor/lv_conf.h:151:9
   else:
-    let LV_GRADIENT_MAX_STOPS* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:151:9
+    let LV_GRADIENT_MAX_STOPS* = 2 ## Generated based on vendor/lv_conf.h:151:9
 else:
   static :
     hint("Declaration of " & "LV_GRADIENT_MAX_STOPS" &
@@ -10396,9 +10396,9 @@ else:
 when not declared(LV_GRAD_CACHE_DEF_SIZE):
   when 0 is static:
     const
-      LV_GRAD_CACHE_DEF_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:158:9
+      LV_GRAD_CACHE_DEF_SIZE* = 0 ## Generated based on vendor/lv_conf.h:158:9
   else:
-    let LV_GRAD_CACHE_DEF_SIZE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:158:9
+    let LV_GRAD_CACHE_DEF_SIZE* = 0 ## Generated based on vendor/lv_conf.h:158:9
 else:
   static :
     hint("Declaration of " & "LV_GRAD_CACHE_DEF_SIZE" &
@@ -10406,9 +10406,9 @@ else:
 when not declared(LV_DITHER_GRADIENT):
   when 0 is static:
     const
-      LV_DITHER_GRADIENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:163:9
+      LV_DITHER_GRADIENT* = 0 ## Generated based on vendor/lv_conf.h:163:9
   else:
-    let LV_DITHER_GRADIENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:163:9
+    let LV_DITHER_GRADIENT* = 0 ## Generated based on vendor/lv_conf.h:163:9
 else:
   static :
     hint("Declaration of " & "LV_DITHER_GRADIENT" &
@@ -10416,9 +10416,9 @@ else:
 when not declared(LV_USE_GPU_ARM2D):
   when 0 is static:
     const
-      LV_USE_GPU_ARM2D* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:180:9
+      LV_USE_GPU_ARM2D* = 0  ## Generated based on vendor/lv_conf.h:180:9
   else:
-    let LV_USE_GPU_ARM2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:180:9
+    let LV_USE_GPU_ARM2D* = 0 ## Generated based on vendor/lv_conf.h:180:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_ARM2D" &
@@ -10426,9 +10426,9 @@ else:
 when not declared(LV_USE_GPU_STM32_DMA2D):
   when 0 is static:
     const
-      LV_USE_GPU_STM32_DMA2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:183:9
+      LV_USE_GPU_STM32_DMA2D* = 0 ## Generated based on vendor/lv_conf.h:183:9
   else:
-    let LV_USE_GPU_STM32_DMA2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:183:9
+    let LV_USE_GPU_STM32_DMA2D* = 0 ## Generated based on vendor/lv_conf.h:183:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_STM32_DMA2D" &
@@ -10436,9 +10436,9 @@ else:
 when not declared(LV_USE_GPU_RA6M3_G2D):
   when 0 is static:
     const
-      LV_USE_GPU_RA6M3_G2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:191:9
+      LV_USE_GPU_RA6M3_G2D* = 0 ## Generated based on vendor/lv_conf.h:191:9
   else:
-    let LV_USE_GPU_RA6M3_G2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:191:9
+    let LV_USE_GPU_RA6M3_G2D* = 0 ## Generated based on vendor/lv_conf.h:191:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_RA6M3_G2D" &
@@ -10446,9 +10446,9 @@ else:
 when not declared(LV_USE_GPU_SWM341_DMA2D):
   when 0 is static:
     const
-      LV_USE_GPU_SWM341_DMA2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:199:9
+      LV_USE_GPU_SWM341_DMA2D* = 0 ## Generated based on vendor/lv_conf.h:199:9
   else:
-    let LV_USE_GPU_SWM341_DMA2D* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:199:9
+    let LV_USE_GPU_SWM341_DMA2D* = 0 ## Generated based on vendor/lv_conf.h:199:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_SWM341_DMA2D" &
@@ -10456,9 +10456,9 @@ else:
 when not declared(LV_USE_GPU_NXP_PXP):
   when 0 is static:
     const
-      LV_USE_GPU_NXP_PXP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:205:9
+      LV_USE_GPU_NXP_PXP* = 0 ## Generated based on vendor/lv_conf.h:205:9
   else:
-    let LV_USE_GPU_NXP_PXP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:205:9
+    let LV_USE_GPU_NXP_PXP* = 0 ## Generated based on vendor/lv_conf.h:205:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_NXP_PXP" &
@@ -10466,9 +10466,9 @@ else:
 when not declared(LV_USE_GPU_NXP_VG_LITE):
   when 0 is static:
     const
-      LV_USE_GPU_NXP_VG_LITE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:216:9
+      LV_USE_GPU_NXP_VG_LITE* = 0 ## Generated based on vendor/lv_conf.h:216:9
   else:
-    let LV_USE_GPU_NXP_VG_LITE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:216:9
+    let LV_USE_GPU_NXP_VG_LITE* = 0 ## Generated based on vendor/lv_conf.h:216:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_NXP_VG_LITE" &
@@ -10476,9 +10476,9 @@ else:
 when not declared(LV_USE_GPU_SDL):
   when 0 is static:
     const
-      LV_USE_GPU_SDL* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:219:9
+      LV_USE_GPU_SDL* = 0    ## Generated based on vendor/lv_conf.h:219:9
   else:
-    let LV_USE_GPU_SDL* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:219:9
+    let LV_USE_GPU_SDL* = 0  ## Generated based on vendor/lv_conf.h:219:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GPU_SDL" &
@@ -10486,18 +10486,18 @@ else:
 when not declared(LV_USE_LOG):
   when 0 is static:
     const
-      LV_USE_LOG* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:233:9
+      LV_USE_LOG* = 0        ## Generated based on vendor/lv_conf.h:233:9
   else:
-    let LV_USE_LOG* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:233:9
+    let LV_USE_LOG* = 0      ## Generated based on vendor/lv_conf.h:233:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LOG" & " already exists, not redeclaring")
 when not declared(LV_USE_ASSERT_NULL):
   when 1 is static:
     const
-      LV_USE_ASSERT_NULL* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:267:9
+      LV_USE_ASSERT_NULL* = 1 ## Generated based on vendor/lv_conf.h:267:9
   else:
-    let LV_USE_ASSERT_NULL* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:267:9
+    let LV_USE_ASSERT_NULL* = 1 ## Generated based on vendor/lv_conf.h:267:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ASSERT_NULL" &
@@ -10505,9 +10505,9 @@ else:
 when not declared(LV_USE_ASSERT_MALLOC):
   when 1 is static:
     const
-      LV_USE_ASSERT_MALLOC* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:268:9
+      LV_USE_ASSERT_MALLOC* = 1 ## Generated based on vendor/lv_conf.h:268:9
   else:
-    let LV_USE_ASSERT_MALLOC* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:268:9
+    let LV_USE_ASSERT_MALLOC* = 1 ## Generated based on vendor/lv_conf.h:268:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ASSERT_MALLOC" &
@@ -10515,9 +10515,9 @@ else:
 when not declared(LV_USE_ASSERT_STYLE):
   when 0 is static:
     const
-      LV_USE_ASSERT_STYLE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:269:9
+      LV_USE_ASSERT_STYLE* = 0 ## Generated based on vendor/lv_conf.h:269:9
   else:
-    let LV_USE_ASSERT_STYLE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:269:9
+    let LV_USE_ASSERT_STYLE* = 0 ## Generated based on vendor/lv_conf.h:269:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ASSERT_STYLE" &
@@ -10525,9 +10525,9 @@ else:
 when not declared(LV_USE_ASSERT_MEM_INTEGRITY):
   when 0 is static:
     const
-      LV_USE_ASSERT_MEM_INTEGRITY* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:270:9
+      LV_USE_ASSERT_MEM_INTEGRITY* = 0 ## Generated based on vendor/lv_conf.h:270:9
   else:
-    let LV_USE_ASSERT_MEM_INTEGRITY* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:270:9
+    let LV_USE_ASSERT_MEM_INTEGRITY* = 0 ## Generated based on vendor/lv_conf.h:270:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ASSERT_MEM_INTEGRITY" &
@@ -10535,9 +10535,9 @@ else:
 when not declared(LV_USE_ASSERT_OBJ):
   when 0 is static:
     const
-      LV_USE_ASSERT_OBJ* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:271:9
+      LV_USE_ASSERT_OBJ* = 0 ## Generated based on vendor/lv_conf.h:271:9
   else:
-    let LV_USE_ASSERT_OBJ* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:271:9
+    let LV_USE_ASSERT_OBJ* = 0 ## Generated based on vendor/lv_conf.h:271:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ASSERT_OBJ" &
@@ -10545,9 +10545,9 @@ else:
 when not declared(LV_USE_PERF_MONITOR):
   when 0 is static:
     const
-      LV_USE_PERF_MONITOR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:282:9
+      LV_USE_PERF_MONITOR* = 0 ## Generated based on vendor/lv_conf.h:282:9
   else:
-    let LV_USE_PERF_MONITOR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:282:9
+    let LV_USE_PERF_MONITOR* = 0 ## Generated based on vendor/lv_conf.h:282:9
 else:
   static :
     hint("Declaration of " & "LV_USE_PERF_MONITOR" &
@@ -10555,9 +10555,9 @@ else:
 when not declared(LV_USE_MEM_MONITOR):
   when 0 is static:
     const
-      LV_USE_MEM_MONITOR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:289:9
+      LV_USE_MEM_MONITOR* = 0 ## Generated based on vendor/lv_conf.h:289:9
   else:
-    let LV_USE_MEM_MONITOR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:289:9
+    let LV_USE_MEM_MONITOR* = 0 ## Generated based on vendor/lv_conf.h:289:9
 else:
   static :
     hint("Declaration of " & "LV_USE_MEM_MONITOR" &
@@ -10565,9 +10565,9 @@ else:
 when not declared(LV_USE_REFR_DEBUG):
   when 0 is static:
     const
-      LV_USE_REFR_DEBUG* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:295:9
+      LV_USE_REFR_DEBUG* = 0 ## Generated based on vendor/lv_conf.h:295:9
   else:
-    let LV_USE_REFR_DEBUG* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:295:9
+    let LV_USE_REFR_DEBUG* = 0 ## Generated based on vendor/lv_conf.h:295:9
 else:
   static :
     hint("Declaration of " & "LV_USE_REFR_DEBUG" &
@@ -10575,9 +10575,9 @@ else:
 when not declared(LV_SPRINTF_CUSTOM):
   when 0 is static:
     const
-      LV_SPRINTF_CUSTOM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:298:9
+      LV_SPRINTF_CUSTOM* = 0 ## Generated based on vendor/lv_conf.h:298:9
   else:
-    let LV_SPRINTF_CUSTOM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:298:9
+    let LV_SPRINTF_CUSTOM* = 0 ## Generated based on vendor/lv_conf.h:298:9
 else:
   static :
     hint("Declaration of " & "LV_SPRINTF_CUSTOM" &
@@ -10585,9 +10585,9 @@ else:
 when not declared(LV_SPRINTF_USE_FLOAT):
   when 0 is static:
     const
-      LV_SPRINTF_USE_FLOAT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:304:13
+      LV_SPRINTF_USE_FLOAT* = 0 ## Generated based on vendor/lv_conf.h:304:13
   else:
-    let LV_SPRINTF_USE_FLOAT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:304:13
+    let LV_SPRINTF_USE_FLOAT* = 0 ## Generated based on vendor/lv_conf.h:304:13
 else:
   static :
     hint("Declaration of " & "LV_SPRINTF_USE_FLOAT" &
@@ -10595,9 +10595,9 @@ else:
 when not declared(LV_USE_USER_DATA):
   when 1 is static:
     const
-      LV_USE_USER_DATA* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:307:9
+      LV_USE_USER_DATA* = 1  ## Generated based on vendor/lv_conf.h:307:9
   else:
-    let LV_USE_USER_DATA* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:307:9
+    let LV_USE_USER_DATA* = 1 ## Generated based on vendor/lv_conf.h:307:9
 else:
   static :
     hint("Declaration of " & "LV_USE_USER_DATA" &
@@ -10605,18 +10605,18 @@ else:
 when not declared(LV_ENABLE_GC):
   when 0 is static:
     const
-      LV_ENABLE_GC* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:311:9
+      LV_ENABLE_GC* = 0      ## Generated based on vendor/lv_conf.h:311:9
   else:
-    let LV_ENABLE_GC* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:311:9
+    let LV_ENABLE_GC* = 0    ## Generated based on vendor/lv_conf.h:311:9
 else:
   static :
     hint("Declaration of " & "LV_ENABLE_GC" & " already exists, not redeclaring")
 when not declared(LV_BIG_ENDIAN_SYSTEM):
   when 0 is static:
     const
-      LV_BIG_ENDIAN_SYSTEM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:321:9
+      LV_BIG_ENDIAN_SYSTEM* = 0 ## Generated based on vendor/lv_conf.h:321:9
   else:
-    let LV_BIG_ENDIAN_SYSTEM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:321:9
+    let LV_BIG_ENDIAN_SYSTEM* = 0 ## Generated based on vendor/lv_conf.h:321:9
 else:
   static :
     hint("Declaration of " & "LV_BIG_ENDIAN_SYSTEM" &
@@ -10624,9 +10624,9 @@ else:
 when not declared(LV_ATTRIBUTE_MEM_ALIGN_SIZE):
   when 1 is static:
     const
-      LV_ATTRIBUTE_MEM_ALIGN_SIZE* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:333:9
+      LV_ATTRIBUTE_MEM_ALIGN_SIZE* = 1 ## Generated based on vendor/lv_conf.h:333:9
   else:
-    let LV_ATTRIBUTE_MEM_ALIGN_SIZE* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:333:9
+    let LV_ATTRIBUTE_MEM_ALIGN_SIZE* = 1 ## Generated based on vendor/lv_conf.h:333:9
 else:
   static :
     hint("Declaration of " & "LV_ATTRIBUTE_MEM_ALIGN_SIZE" &
@@ -10634,9 +10634,9 @@ else:
 when not declared(LV_USE_LARGE_COORD):
   when 0 is static:
     const
-      LV_USE_LARGE_COORD* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:356:9
+      LV_USE_LARGE_COORD* = 0 ## Generated based on vendor/lv_conf.h:356:9
   else:
-    let LV_USE_LARGE_COORD* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:356:9
+    let LV_USE_LARGE_COORD* = 0 ## Generated based on vendor/lv_conf.h:356:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LARGE_COORD" &
@@ -10644,9 +10644,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_8):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_8* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:364:9
+      LV_FONT_MONTSERRAT_8* = 0 ## Generated based on vendor/lv_conf.h:364:9
   else:
-    let LV_FONT_MONTSERRAT_8* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:364:9
+    let LV_FONT_MONTSERRAT_8* = 0 ## Generated based on vendor/lv_conf.h:364:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_8" &
@@ -10654,9 +10654,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_10):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_10* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:365:9
+      LV_FONT_MONTSERRAT_10* = 0 ## Generated based on vendor/lv_conf.h:365:9
   else:
-    let LV_FONT_MONTSERRAT_10* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:365:9
+    let LV_FONT_MONTSERRAT_10* = 0 ## Generated based on vendor/lv_conf.h:365:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_10" &
@@ -10664,9 +10664,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_12):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_12* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:366:9
+      LV_FONT_MONTSERRAT_12* = 0 ## Generated based on vendor/lv_conf.h:366:9
   else:
-    let LV_FONT_MONTSERRAT_12* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:366:9
+    let LV_FONT_MONTSERRAT_12* = 0 ## Generated based on vendor/lv_conf.h:366:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_12" &
@@ -10674,9 +10674,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_14):
   when 1 is static:
     const
-      LV_FONT_MONTSERRAT_14* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:367:9
+      LV_FONT_MONTSERRAT_14* = 1 ## Generated based on vendor/lv_conf.h:367:9
   else:
-    let LV_FONT_MONTSERRAT_14* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:367:9
+    let LV_FONT_MONTSERRAT_14* = 1 ## Generated based on vendor/lv_conf.h:367:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_14" &
@@ -10684,9 +10684,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_16):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_16* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:368:9
+      LV_FONT_MONTSERRAT_16* = 0 ## Generated based on vendor/lv_conf.h:368:9
   else:
-    let LV_FONT_MONTSERRAT_16* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:368:9
+    let LV_FONT_MONTSERRAT_16* = 0 ## Generated based on vendor/lv_conf.h:368:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_16" &
@@ -10694,9 +10694,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_18):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_18* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:369:9
+      LV_FONT_MONTSERRAT_18* = 0 ## Generated based on vendor/lv_conf.h:369:9
   else:
-    let LV_FONT_MONTSERRAT_18* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:369:9
+    let LV_FONT_MONTSERRAT_18* = 0 ## Generated based on vendor/lv_conf.h:369:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_18" &
@@ -10704,9 +10704,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_20):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_20* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:370:9
+      LV_FONT_MONTSERRAT_20* = 0 ## Generated based on vendor/lv_conf.h:370:9
   else:
-    let LV_FONT_MONTSERRAT_20* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:370:9
+    let LV_FONT_MONTSERRAT_20* = 0 ## Generated based on vendor/lv_conf.h:370:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_20" &
@@ -10714,9 +10714,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_22):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_22* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:371:9
+      LV_FONT_MONTSERRAT_22* = 0 ## Generated based on vendor/lv_conf.h:371:9
   else:
-    let LV_FONT_MONTSERRAT_22* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:371:9
+    let LV_FONT_MONTSERRAT_22* = 0 ## Generated based on vendor/lv_conf.h:371:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_22" &
@@ -10724,9 +10724,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_24):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_24* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:372:9
+      LV_FONT_MONTSERRAT_24* = 0 ## Generated based on vendor/lv_conf.h:372:9
   else:
-    let LV_FONT_MONTSERRAT_24* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:372:9
+    let LV_FONT_MONTSERRAT_24* = 0 ## Generated based on vendor/lv_conf.h:372:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_24" &
@@ -10734,9 +10734,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_26):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_26* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:373:9
+      LV_FONT_MONTSERRAT_26* = 0 ## Generated based on vendor/lv_conf.h:373:9
   else:
-    let LV_FONT_MONTSERRAT_26* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:373:9
+    let LV_FONT_MONTSERRAT_26* = 0 ## Generated based on vendor/lv_conf.h:373:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_26" &
@@ -10744,9 +10744,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_28):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_28* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:374:9
+      LV_FONT_MONTSERRAT_28* = 0 ## Generated based on vendor/lv_conf.h:374:9
   else:
-    let LV_FONT_MONTSERRAT_28* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:374:9
+    let LV_FONT_MONTSERRAT_28* = 0 ## Generated based on vendor/lv_conf.h:374:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_28" &
@@ -10754,9 +10754,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_30):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_30* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:375:9
+      LV_FONT_MONTSERRAT_30* = 0 ## Generated based on vendor/lv_conf.h:375:9
   else:
-    let LV_FONT_MONTSERRAT_30* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:375:9
+    let LV_FONT_MONTSERRAT_30* = 0 ## Generated based on vendor/lv_conf.h:375:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_30" &
@@ -10764,9 +10764,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_32):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_32* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:376:9
+      LV_FONT_MONTSERRAT_32* = 0 ## Generated based on vendor/lv_conf.h:376:9
   else:
-    let LV_FONT_MONTSERRAT_32* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:376:9
+    let LV_FONT_MONTSERRAT_32* = 0 ## Generated based on vendor/lv_conf.h:376:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_32" &
@@ -10774,9 +10774,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_34):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_34* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:377:9
+      LV_FONT_MONTSERRAT_34* = 0 ## Generated based on vendor/lv_conf.h:377:9
   else:
-    let LV_FONT_MONTSERRAT_34* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:377:9
+    let LV_FONT_MONTSERRAT_34* = 0 ## Generated based on vendor/lv_conf.h:377:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_34" &
@@ -10784,9 +10784,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_36):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_36* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:378:9
+      LV_FONT_MONTSERRAT_36* = 0 ## Generated based on vendor/lv_conf.h:378:9
   else:
-    let LV_FONT_MONTSERRAT_36* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:378:9
+    let LV_FONT_MONTSERRAT_36* = 0 ## Generated based on vendor/lv_conf.h:378:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_36" &
@@ -10794,9 +10794,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_38):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_38* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:379:9
+      LV_FONT_MONTSERRAT_38* = 0 ## Generated based on vendor/lv_conf.h:379:9
   else:
-    let LV_FONT_MONTSERRAT_38* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:379:9
+    let LV_FONT_MONTSERRAT_38* = 0 ## Generated based on vendor/lv_conf.h:379:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_38" &
@@ -10804,9 +10804,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_40):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_40* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:380:9
+      LV_FONT_MONTSERRAT_40* = 0 ## Generated based on vendor/lv_conf.h:380:9
   else:
-    let LV_FONT_MONTSERRAT_40* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:380:9
+    let LV_FONT_MONTSERRAT_40* = 0 ## Generated based on vendor/lv_conf.h:380:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_40" &
@@ -10814,9 +10814,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_42):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_42* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:381:9
+      LV_FONT_MONTSERRAT_42* = 0 ## Generated based on vendor/lv_conf.h:381:9
   else:
-    let LV_FONT_MONTSERRAT_42* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:381:9
+    let LV_FONT_MONTSERRAT_42* = 0 ## Generated based on vendor/lv_conf.h:381:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_42" &
@@ -10824,9 +10824,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_44):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_44* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:382:9
+      LV_FONT_MONTSERRAT_44* = 0 ## Generated based on vendor/lv_conf.h:382:9
   else:
-    let LV_FONT_MONTSERRAT_44* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:382:9
+    let LV_FONT_MONTSERRAT_44* = 0 ## Generated based on vendor/lv_conf.h:382:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_44" &
@@ -10834,9 +10834,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_46):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_46* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:383:9
+      LV_FONT_MONTSERRAT_46* = 0 ## Generated based on vendor/lv_conf.h:383:9
   else:
-    let LV_FONT_MONTSERRAT_46* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:383:9
+    let LV_FONT_MONTSERRAT_46* = 0 ## Generated based on vendor/lv_conf.h:383:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_46" &
@@ -10844,9 +10844,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_48):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_48* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:384:9
+      LV_FONT_MONTSERRAT_48* = 0 ## Generated based on vendor/lv_conf.h:384:9
   else:
-    let LV_FONT_MONTSERRAT_48* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:384:9
+    let LV_FONT_MONTSERRAT_48* = 0 ## Generated based on vendor/lv_conf.h:384:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_48" &
@@ -10854,9 +10854,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_12_SUBPX):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_12_SUBPX* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:387:9
+      LV_FONT_MONTSERRAT_12_SUBPX* = 0 ## Generated based on vendor/lv_conf.h:387:9
   else:
-    let LV_FONT_MONTSERRAT_12_SUBPX* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:387:9
+    let LV_FONT_MONTSERRAT_12_SUBPX* = 0 ## Generated based on vendor/lv_conf.h:387:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_12_SUBPX" &
@@ -10864,9 +10864,9 @@ else:
 when not declared(LV_FONT_MONTSERRAT_28_COMPRESSED):
   when 0 is static:
     const
-      LV_FONT_MONTSERRAT_28_COMPRESSED* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:388:9
+      LV_FONT_MONTSERRAT_28_COMPRESSED* = 0 ## Generated based on vendor/lv_conf.h:388:9
   else:
-    let LV_FONT_MONTSERRAT_28_COMPRESSED* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:388:9
+    let LV_FONT_MONTSERRAT_28_COMPRESSED* = 0 ## Generated based on vendor/lv_conf.h:388:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_MONTSERRAT_28_COMPRESSED" &
@@ -10874,9 +10874,9 @@ else:
 when not declared(LV_FONT_DEJAVU_16_PERSIAN_HEBREW):
   when 0 is static:
     const
-      LV_FONT_DEJAVU_16_PERSIAN_HEBREW* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:389:9
+      LV_FONT_DEJAVU_16_PERSIAN_HEBREW* = 0 ## Generated based on vendor/lv_conf.h:389:9
   else:
-    let LV_FONT_DEJAVU_16_PERSIAN_HEBREW* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:389:9
+    let LV_FONT_DEJAVU_16_PERSIAN_HEBREW* = 0 ## Generated based on vendor/lv_conf.h:389:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_DEJAVU_16_PERSIAN_HEBREW" &
@@ -10884,9 +10884,9 @@ else:
 when not declared(LV_FONT_SIMSUN_16_CJK):
   when 0 is static:
     const
-      LV_FONT_SIMSUN_16_CJK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:390:9
+      LV_FONT_SIMSUN_16_CJK* = 0 ## Generated based on vendor/lv_conf.h:390:9
   else:
-    let LV_FONT_SIMSUN_16_CJK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:390:9
+    let LV_FONT_SIMSUN_16_CJK* = 0 ## Generated based on vendor/lv_conf.h:390:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_SIMSUN_16_CJK" &
@@ -10894,9 +10894,9 @@ else:
 when not declared(LV_FONT_UNSCII_8):
   when 0 is static:
     const
-      LV_FONT_UNSCII_8* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:393:9
+      LV_FONT_UNSCII_8* = 0  ## Generated based on vendor/lv_conf.h:393:9
   else:
-    let LV_FONT_UNSCII_8* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:393:9
+    let LV_FONT_UNSCII_8* = 0 ## Generated based on vendor/lv_conf.h:393:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_UNSCII_8" &
@@ -10904,9 +10904,9 @@ else:
 when not declared(LV_FONT_UNSCII_16):
   when 0 is static:
     const
-      LV_FONT_UNSCII_16* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:394:9
+      LV_FONT_UNSCII_16* = 0 ## Generated based on vendor/lv_conf.h:394:9
   else:
-    let LV_FONT_UNSCII_16* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:394:9
+    let LV_FONT_UNSCII_16* = 0 ## Generated based on vendor/lv_conf.h:394:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_UNSCII_16" &
@@ -10914,9 +10914,9 @@ else:
 when not declared(LV_FONT_FMT_TXT_LARGE):
   when 0 is static:
     const
-      LV_FONT_FMT_TXT_LARGE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:407:9
+      LV_FONT_FMT_TXT_LARGE* = 0 ## Generated based on vendor/lv_conf.h:407:9
   else:
-    let LV_FONT_FMT_TXT_LARGE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:407:9
+    let LV_FONT_FMT_TXT_LARGE* = 0 ## Generated based on vendor/lv_conf.h:407:9
 else:
   static :
     hint("Declaration of " & "LV_FONT_FMT_TXT_LARGE" &
@@ -10924,9 +10924,9 @@ else:
 when not declared(LV_USE_FONT_COMPRESSED):
   when 0 is static:
     const
-      LV_USE_FONT_COMPRESSED* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:410:9
+      LV_USE_FONT_COMPRESSED* = 0 ## Generated based on vendor/lv_conf.h:410:9
   else:
-    let LV_USE_FONT_COMPRESSED* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:410:9
+    let LV_USE_FONT_COMPRESSED* = 0 ## Generated based on vendor/lv_conf.h:410:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FONT_COMPRESSED" &
@@ -10934,9 +10934,9 @@ else:
 when not declared(LV_USE_FONT_SUBPX):
   when 0 is static:
     const
-      LV_USE_FONT_SUBPX* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:413:9
+      LV_USE_FONT_SUBPX* = 0 ## Generated based on vendor/lv_conf.h:413:9
   else:
-    let LV_USE_FONT_SUBPX* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:413:9
+    let LV_USE_FONT_SUBPX* = 0 ## Generated based on vendor/lv_conf.h:413:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FONT_SUBPX" &
@@ -10944,9 +10944,9 @@ else:
 when not declared(LV_USE_FONT_PLACEHOLDER):
   when 1 is static:
     const
-      LV_USE_FONT_PLACEHOLDER* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:420:9
+      LV_USE_FONT_PLACEHOLDER* = 1 ## Generated based on vendor/lv_conf.h:420:9
   else:
-    let LV_USE_FONT_PLACEHOLDER* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:420:9
+    let LV_USE_FONT_PLACEHOLDER* = 1 ## Generated based on vendor/lv_conf.h:420:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FONT_PLACEHOLDER" &
@@ -10954,9 +10954,9 @@ else:
 when not declared(LV_TXT_ENC_UTF8):
   when 1 is static:
     const
-      LV_TXT_ENC_UTF8* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:32:9
+      LV_TXT_ENC_UTF8* = 1   ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:32:9
   else:
-    let LV_TXT_ENC_UTF8* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:32:9
+    let LV_TXT_ENC_UTF8* = 1 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:32:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_ENC_UTF8" &
@@ -10964,9 +10964,9 @@ else:
 when not declared(LV_TXT_BREAK_CHARS):
   when " ,.;:-_" is static:
     const
-      LV_TXT_BREAK_CHARS* = " ,.;:-_" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:435:9
+      LV_TXT_BREAK_CHARS* = " ,.;:-_" ## Generated based on vendor/lv_conf.h:435:9
   else:
-    let LV_TXT_BREAK_CHARS* = " ,.;:-_" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:435:9
+    let LV_TXT_BREAK_CHARS* = " ,.;:-_" ## Generated based on vendor/lv_conf.h:435:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_BREAK_CHARS" &
@@ -10974,9 +10974,9 @@ else:
 when not declared(LV_TXT_LINE_BREAK_LONG_LEN):
   when 0 is static:
     const
-      LV_TXT_LINE_BREAK_LONG_LEN* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:439:9
+      LV_TXT_LINE_BREAK_LONG_LEN* = 0 ## Generated based on vendor/lv_conf.h:439:9
   else:
-    let LV_TXT_LINE_BREAK_LONG_LEN* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:439:9
+    let LV_TXT_LINE_BREAK_LONG_LEN* = 0 ## Generated based on vendor/lv_conf.h:439:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_LINE_BREAK_LONG_LEN" &
@@ -10984,9 +10984,9 @@ else:
 when not declared(LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN):
   when 3 is static:
     const
-      LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:443:9
+      LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN* = 3 ## Generated based on vendor/lv_conf.h:443:9
   else:
-    let LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:443:9
+    let LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN* = 3 ## Generated based on vendor/lv_conf.h:443:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN" &
@@ -10994,9 +10994,9 @@ else:
 when not declared(LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN):
   when 3 is static:
     const
-      LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:447:9
+      LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN* = 3 ## Generated based on vendor/lv_conf.h:447:9
   else:
-    let LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:447:9
+    let LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN* = 3 ## Generated based on vendor/lv_conf.h:447:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN" &
@@ -11004,9 +11004,9 @@ else:
 when not declared(LV_TXT_COLOR_CMD):
   when "#" is static:
     const
-      LV_TXT_COLOR_CMD* = "#" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:450:9
+      LV_TXT_COLOR_CMD* = "#" ## Generated based on vendor/lv_conf.h:450:9
   else:
-    let LV_TXT_COLOR_CMD* = "#" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:450:9
+    let LV_TXT_COLOR_CMD* = "#" ## Generated based on vendor/lv_conf.h:450:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_COLOR_CMD" &
@@ -11014,18 +11014,18 @@ else:
 when not declared(LV_USE_BIDI):
   when 0 is static:
     const
-      LV_USE_BIDI* = 0       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:455:9
+      LV_USE_BIDI* = 0       ## Generated based on vendor/lv_conf.h:455:9
   else:
-    let LV_USE_BIDI* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:455:9
+    let LV_USE_BIDI* = 0     ## Generated based on vendor/lv_conf.h:455:9
 else:
   static :
     hint("Declaration of " & "LV_USE_BIDI" & " already exists, not redeclaring")
 when not declared(LV_USE_ARABIC_PERSIAN_CHARS):
   when 0 is static:
     const
-      LV_USE_ARABIC_PERSIAN_CHARS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:466:9
+      LV_USE_ARABIC_PERSIAN_CHARS* = 0 ## Generated based on vendor/lv_conf.h:466:9
   else:
-    let LV_USE_ARABIC_PERSIAN_CHARS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:466:9
+    let LV_USE_ARABIC_PERSIAN_CHARS* = 0 ## Generated based on vendor/lv_conf.h:466:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ARABIC_PERSIAN_CHARS" &
@@ -11033,36 +11033,36 @@ else:
 when not declared(LV_USE_ARC):
   when 1 is static:
     const
-      LV_USE_ARC* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:474:9
+      LV_USE_ARC* = 1        ## Generated based on vendor/lv_conf.h:474:9
   else:
-    let LV_USE_ARC* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:474:9
+    let LV_USE_ARC* = 1      ## Generated based on vendor/lv_conf.h:474:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ARC" & " already exists, not redeclaring")
 when not declared(LV_USE_BAR):
   when 1 is static:
     const
-      LV_USE_BAR* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:476:9
+      LV_USE_BAR* = 1        ## Generated based on vendor/lv_conf.h:476:9
   else:
-    let LV_USE_BAR* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:476:9
+    let LV_USE_BAR* = 1      ## Generated based on vendor/lv_conf.h:476:9
 else:
   static :
     hint("Declaration of " & "LV_USE_BAR" & " already exists, not redeclaring")
 when not declared(LV_USE_BTN):
   when 1 is static:
     const
-      LV_USE_BTN* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:478:9
+      LV_USE_BTN* = 1        ## Generated based on vendor/lv_conf.h:478:9
   else:
-    let LV_USE_BTN* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:478:9
+    let LV_USE_BTN* = 1      ## Generated based on vendor/lv_conf.h:478:9
 else:
   static :
     hint("Declaration of " & "LV_USE_BTN" & " already exists, not redeclaring")
 when not declared(LV_USE_BTNMATRIX):
   when 1 is static:
     const
-      LV_USE_BTNMATRIX* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:480:9
+      LV_USE_BTNMATRIX* = 1  ## Generated based on vendor/lv_conf.h:480:9
   else:
-    let LV_USE_BTNMATRIX* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:480:9
+    let LV_USE_BTNMATRIX* = 1 ## Generated based on vendor/lv_conf.h:480:9
 else:
   static :
     hint("Declaration of " & "LV_USE_BTNMATRIX" &
@@ -11070,9 +11070,9 @@ else:
 when not declared(LV_USE_CANVAS):
   when 1 is static:
     const
-      LV_USE_CANVAS* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:482:9
+      LV_USE_CANVAS* = 1     ## Generated based on vendor/lv_conf.h:482:9
   else:
-    let LV_USE_CANVAS* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:482:9
+    let LV_USE_CANVAS* = 1   ## Generated based on vendor/lv_conf.h:482:9
 else:
   static :
     hint("Declaration of " & "LV_USE_CANVAS" &
@@ -11080,9 +11080,9 @@ else:
 when not declared(LV_USE_CHECKBOX):
   when 1 is static:
     const
-      LV_USE_CHECKBOX* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:484:9
+      LV_USE_CHECKBOX* = 1   ## Generated based on vendor/lv_conf.h:484:9
   else:
-    let LV_USE_CHECKBOX* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:484:9
+    let LV_USE_CHECKBOX* = 1 ## Generated based on vendor/lv_conf.h:484:9
 else:
   static :
     hint("Declaration of " & "LV_USE_CHECKBOX" &
@@ -11090,9 +11090,9 @@ else:
 when not declared(LV_USE_DROPDOWN):
   when 1 is static:
     const
-      LV_USE_DROPDOWN* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:486:9
+      LV_USE_DROPDOWN* = 1   ## Generated based on vendor/lv_conf.h:486:9
   else:
-    let LV_USE_DROPDOWN* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:486:9
+    let LV_USE_DROPDOWN* = 1 ## Generated based on vendor/lv_conf.h:486:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DROPDOWN" &
@@ -11100,27 +11100,27 @@ else:
 when not declared(LV_USE_IMG):
   when 1 is static:
     const
-      LV_USE_IMG* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:488:9
+      LV_USE_IMG* = 1        ## Generated based on vendor/lv_conf.h:488:9
   else:
-    let LV_USE_IMG* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:488:9
+    let LV_USE_IMG* = 1      ## Generated based on vendor/lv_conf.h:488:9
 else:
   static :
     hint("Declaration of " & "LV_USE_IMG" & " already exists, not redeclaring")
 when not declared(LV_USE_LABEL):
   when 1 is static:
     const
-      LV_USE_LABEL* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:490:9
+      LV_USE_LABEL* = 1      ## Generated based on vendor/lv_conf.h:490:9
   else:
-    let LV_USE_LABEL* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:490:9
+    let LV_USE_LABEL* = 1    ## Generated based on vendor/lv_conf.h:490:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LABEL" & " already exists, not redeclaring")
 when not declared(LV_LABEL_TEXT_SELECTION):
   when 1 is static:
     const
-      LV_LABEL_TEXT_SELECTION* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:492:13
+      LV_LABEL_TEXT_SELECTION* = 1 ## Generated based on vendor/lv_conf.h:492:13
   else:
-    let LV_LABEL_TEXT_SELECTION* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:492:13
+    let LV_LABEL_TEXT_SELECTION* = 1 ## Generated based on vendor/lv_conf.h:492:13
 else:
   static :
     hint("Declaration of " & "LV_LABEL_TEXT_SELECTION" &
@@ -11128,9 +11128,9 @@ else:
 when not declared(LV_LABEL_LONG_TXT_HINT):
   when 1 is static:
     const
-      LV_LABEL_LONG_TXT_HINT* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:493:13
+      LV_LABEL_LONG_TXT_HINT* = 1 ## Generated based on vendor/lv_conf.h:493:13
   else:
-    let LV_LABEL_LONG_TXT_HINT* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:493:13
+    let LV_LABEL_LONG_TXT_HINT* = 1 ## Generated based on vendor/lv_conf.h:493:13
 else:
   static :
     hint("Declaration of " & "LV_LABEL_LONG_TXT_HINT" &
@@ -11138,18 +11138,18 @@ else:
 when not declared(LV_USE_LINE):
   when 1 is static:
     const
-      LV_USE_LINE* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:496:9
+      LV_USE_LINE* = 1       ## Generated based on vendor/lv_conf.h:496:9
   else:
-    let LV_USE_LINE* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:496:9
+    let LV_USE_LINE* = 1     ## Generated based on vendor/lv_conf.h:496:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LINE" & " already exists, not redeclaring")
 when not declared(LV_USE_ROLLER):
   when 1 is static:
     const
-      LV_USE_ROLLER* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:498:9
+      LV_USE_ROLLER* = 1     ## Generated based on vendor/lv_conf.h:498:9
   else:
-    let LV_USE_ROLLER* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:498:9
+    let LV_USE_ROLLER* = 1   ## Generated based on vendor/lv_conf.h:498:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ROLLER" &
@@ -11157,9 +11157,9 @@ else:
 when not declared(LV_ROLLER_INF_PAGES):
   when 7 is static:
     const
-      LV_ROLLER_INF_PAGES* = 7 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:500:13
+      LV_ROLLER_INF_PAGES* = 7 ## Generated based on vendor/lv_conf.h:500:13
   else:
-    let LV_ROLLER_INF_PAGES* = 7 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:500:13
+    let LV_ROLLER_INF_PAGES* = 7 ## Generated based on vendor/lv_conf.h:500:13
 else:
   static :
     hint("Declaration of " & "LV_ROLLER_INF_PAGES" &
@@ -11167,9 +11167,9 @@ else:
 when not declared(LV_USE_SLIDER):
   when 1 is static:
     const
-      LV_USE_SLIDER* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:503:9
+      LV_USE_SLIDER* = 1     ## Generated based on vendor/lv_conf.h:503:9
   else:
-    let LV_USE_SLIDER* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:503:9
+    let LV_USE_SLIDER* = 1   ## Generated based on vendor/lv_conf.h:503:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SLIDER" &
@@ -11177,9 +11177,9 @@ else:
 when not declared(LV_USE_SWITCH):
   when 1 is static:
     const
-      LV_USE_SWITCH* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:505:9
+      LV_USE_SWITCH* = 1     ## Generated based on vendor/lv_conf.h:505:9
   else:
-    let LV_USE_SWITCH* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:505:9
+    let LV_USE_SWITCH* = 1   ## Generated based on vendor/lv_conf.h:505:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SWITCH" &
@@ -11187,9 +11187,9 @@ else:
 when not declared(LV_USE_TEXTAREA):
   when 1 is static:
     const
-      LV_USE_TEXTAREA* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:507:9
+      LV_USE_TEXTAREA* = 1   ## Generated based on vendor/lv_conf.h:507:9
   else:
-    let LV_USE_TEXTAREA* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:507:9
+    let LV_USE_TEXTAREA* = 1 ## Generated based on vendor/lv_conf.h:507:9
 else:
   static :
     hint("Declaration of " & "LV_USE_TEXTAREA" &
@@ -11197,9 +11197,9 @@ else:
 when not declared(LV_TEXTAREA_DEF_PWD_SHOW_TIME):
   when 1500 is static:
     const
-      LV_TEXTAREA_DEF_PWD_SHOW_TIME* = 1500 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:509:13
+      LV_TEXTAREA_DEF_PWD_SHOW_TIME* = 1500 ## Generated based on vendor/lv_conf.h:509:13
   else:
-    let LV_TEXTAREA_DEF_PWD_SHOW_TIME* = 1500 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:509:13
+    let LV_TEXTAREA_DEF_PWD_SHOW_TIME* = 1500 ## Generated based on vendor/lv_conf.h:509:13
 else:
   static :
     hint("Declaration of " & "LV_TEXTAREA_DEF_PWD_SHOW_TIME" &
@@ -11207,18 +11207,18 @@ else:
 when not declared(LV_USE_TABLE):
   when 1 is static:
     const
-      LV_USE_TABLE* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:512:9
+      LV_USE_TABLE* = 1      ## Generated based on vendor/lv_conf.h:512:9
   else:
-    let LV_USE_TABLE* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:512:9
+    let LV_USE_TABLE* = 1    ## Generated based on vendor/lv_conf.h:512:9
 else:
   static :
     hint("Declaration of " & "LV_USE_TABLE" & " already exists, not redeclaring")
 when not declared(LV_USE_ANIMIMG):
   when 1 is static:
     const
-      LV_USE_ANIMIMG* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:521:9
+      LV_USE_ANIMIMG* = 1    ## Generated based on vendor/lv_conf.h:521:9
   else:
-    let LV_USE_ANIMIMG* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:521:9
+    let LV_USE_ANIMIMG* = 1  ## Generated based on vendor/lv_conf.h:521:9
 else:
   static :
     hint("Declaration of " & "LV_USE_ANIMIMG" &
@@ -11226,9 +11226,9 @@ else:
 when not declared(LV_USE_CALENDAR):
   when 1 is static:
     const
-      LV_USE_CALENDAR* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:523:9
+      LV_USE_CALENDAR* = 1   ## Generated based on vendor/lv_conf.h:523:9
   else:
-    let LV_USE_CALENDAR* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:523:9
+    let LV_USE_CALENDAR* = 1 ## Generated based on vendor/lv_conf.h:523:9
 else:
   static :
     hint("Declaration of " & "LV_USE_CALENDAR" &
@@ -11236,9 +11236,9 @@ else:
 when not declared(LV_CALENDAR_WEEK_STARTS_MONDAY):
   when 0 is static:
     const
-      LV_CALENDAR_WEEK_STARTS_MONDAY* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:525:13
+      LV_CALENDAR_WEEK_STARTS_MONDAY* = 0 ## Generated based on vendor/lv_conf.h:525:13
   else:
-    let LV_CALENDAR_WEEK_STARTS_MONDAY* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:525:13
+    let LV_CALENDAR_WEEK_STARTS_MONDAY* = 0 ## Generated based on vendor/lv_conf.h:525:13
 else:
   static :
     hint("Declaration of " & "LV_CALENDAR_WEEK_STARTS_MONDAY" &
@@ -11246,9 +11246,9 @@ else:
 when not declared(LV_USE_CALENDAR_HEADER_ARROW):
   when 1 is static:
     const
-      LV_USE_CALENDAR_HEADER_ARROW* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:533:13
+      LV_USE_CALENDAR_HEADER_ARROW* = 1 ## Generated based on vendor/lv_conf.h:533:13
   else:
-    let LV_USE_CALENDAR_HEADER_ARROW* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:533:13
+    let LV_USE_CALENDAR_HEADER_ARROW* = 1 ## Generated based on vendor/lv_conf.h:533:13
 else:
   static :
     hint("Declaration of " & "LV_USE_CALENDAR_HEADER_ARROW" &
@@ -11256,9 +11256,9 @@ else:
 when not declared(LV_USE_CALENDAR_HEADER_DROPDOWN):
   when 1 is static:
     const
-      LV_USE_CALENDAR_HEADER_DROPDOWN* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:534:13
+      LV_USE_CALENDAR_HEADER_DROPDOWN* = 1 ## Generated based on vendor/lv_conf.h:534:13
   else:
-    let LV_USE_CALENDAR_HEADER_DROPDOWN* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:534:13
+    let LV_USE_CALENDAR_HEADER_DROPDOWN* = 1 ## Generated based on vendor/lv_conf.h:534:13
 else:
   static :
     hint("Declaration of " & "LV_USE_CALENDAR_HEADER_DROPDOWN" &
@@ -11266,18 +11266,18 @@ else:
 when not declared(LV_USE_CHART):
   when 1 is static:
     const
-      LV_USE_CHART* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:537:9
+      LV_USE_CHART* = 1      ## Generated based on vendor/lv_conf.h:537:9
   else:
-    let LV_USE_CHART* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:537:9
+    let LV_USE_CHART* = 1    ## Generated based on vendor/lv_conf.h:537:9
 else:
   static :
     hint("Declaration of " & "LV_USE_CHART" & " already exists, not redeclaring")
 when not declared(LV_USE_COLORWHEEL):
   when 1 is static:
     const
-      LV_USE_COLORWHEEL* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:539:9
+      LV_USE_COLORWHEEL* = 1 ## Generated based on vendor/lv_conf.h:539:9
   else:
-    let LV_USE_COLORWHEEL* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:539:9
+    let LV_USE_COLORWHEEL* = 1 ## Generated based on vendor/lv_conf.h:539:9
 else:
   static :
     hint("Declaration of " & "LV_USE_COLORWHEEL" &
@@ -11285,9 +11285,9 @@ else:
 when not declared(LV_USE_IMGBTN):
   when 1 is static:
     const
-      LV_USE_IMGBTN* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:541:9
+      LV_USE_IMGBTN* = 1     ## Generated based on vendor/lv_conf.h:541:9
   else:
-    let LV_USE_IMGBTN* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:541:9
+    let LV_USE_IMGBTN* = 1   ## Generated based on vendor/lv_conf.h:541:9
 else:
   static :
     hint("Declaration of " & "LV_USE_IMGBTN" &
@@ -11295,9 +11295,9 @@ else:
 when not declared(LV_USE_KEYBOARD):
   when 1 is static:
     const
-      LV_USE_KEYBOARD* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:543:9
+      LV_USE_KEYBOARD* = 1   ## Generated based on vendor/lv_conf.h:543:9
   else:
-    let LV_USE_KEYBOARD* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:543:9
+    let LV_USE_KEYBOARD* = 1 ## Generated based on vendor/lv_conf.h:543:9
 else:
   static :
     hint("Declaration of " & "LV_USE_KEYBOARD" &
@@ -11305,45 +11305,45 @@ else:
 when not declared(LV_USE_LED):
   when 1 is static:
     const
-      LV_USE_LED* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:545:9
+      LV_USE_LED* = 1        ## Generated based on vendor/lv_conf.h:545:9
   else:
-    let LV_USE_LED* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:545:9
+    let LV_USE_LED* = 1      ## Generated based on vendor/lv_conf.h:545:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LED" & " already exists, not redeclaring")
 when not declared(LV_USE_LIST):
   when 1 is static:
     const
-      LV_USE_LIST* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:547:9
+      LV_USE_LIST* = 1       ## Generated based on vendor/lv_conf.h:547:9
   else:
-    let LV_USE_LIST* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:547:9
+    let LV_USE_LIST* = 1     ## Generated based on vendor/lv_conf.h:547:9
 else:
   static :
     hint("Declaration of " & "LV_USE_LIST" & " already exists, not redeclaring")
 when not declared(LV_USE_MENU):
   when 1 is static:
     const
-      LV_USE_MENU* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:549:9
+      LV_USE_MENU* = 1       ## Generated based on vendor/lv_conf.h:549:9
   else:
-    let LV_USE_MENU* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:549:9
+    let LV_USE_MENU* = 1     ## Generated based on vendor/lv_conf.h:549:9
 else:
   static :
     hint("Declaration of " & "LV_USE_MENU" & " already exists, not redeclaring")
 when not declared(LV_USE_METER):
   when 1 is static:
     const
-      LV_USE_METER* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:551:9
+      LV_USE_METER* = 1      ## Generated based on vendor/lv_conf.h:551:9
   else:
-    let LV_USE_METER* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:551:9
+    let LV_USE_METER* = 1    ## Generated based on vendor/lv_conf.h:551:9
 else:
   static :
     hint("Declaration of " & "LV_USE_METER" & " already exists, not redeclaring")
 when not declared(LV_USE_MSGBOX):
   when 1 is static:
     const
-      LV_USE_MSGBOX* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:553:9
+      LV_USE_MSGBOX* = 1     ## Generated based on vendor/lv_conf.h:553:9
   else:
-    let LV_USE_MSGBOX* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:553:9
+    let LV_USE_MSGBOX* = 1   ## Generated based on vendor/lv_conf.h:553:9
 else:
   static :
     hint("Declaration of " & "LV_USE_MSGBOX" &
@@ -11351,18 +11351,18 @@ else:
 when not declared(LV_USE_SPAN):
   when 1 is static:
     const
-      LV_USE_SPAN* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:555:9
+      LV_USE_SPAN* = 1       ## Generated based on vendor/lv_conf.h:555:9
   else:
-    let LV_USE_SPAN* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:555:9
+    let LV_USE_SPAN* = 1     ## Generated based on vendor/lv_conf.h:555:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SPAN" & " already exists, not redeclaring")
 when not declared(LV_SPAN_SNIPPET_STACK_SIZE):
   when 64 is static:
     const
-      LV_SPAN_SNIPPET_STACK_SIZE* = 64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:558:13
+      LV_SPAN_SNIPPET_STACK_SIZE* = 64 ## Generated based on vendor/lv_conf.h:558:13
   else:
-    let LV_SPAN_SNIPPET_STACK_SIZE* = 64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:558:13
+    let LV_SPAN_SNIPPET_STACK_SIZE* = 64 ## Generated based on vendor/lv_conf.h:558:13
 else:
   static :
     hint("Declaration of " & "LV_SPAN_SNIPPET_STACK_SIZE" &
@@ -11370,9 +11370,9 @@ else:
 when not declared(LV_USE_SPINBOX):
   when 1 is static:
     const
-      LV_USE_SPINBOX* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:561:9
+      LV_USE_SPINBOX* = 1    ## Generated based on vendor/lv_conf.h:561:9
   else:
-    let LV_USE_SPINBOX* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:561:9
+    let LV_USE_SPINBOX* = 1  ## Generated based on vendor/lv_conf.h:561:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SPINBOX" &
@@ -11380,9 +11380,9 @@ else:
 when not declared(LV_USE_SPINNER):
   when 1 is static:
     const
-      LV_USE_SPINNER* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:563:9
+      LV_USE_SPINNER* = 1    ## Generated based on vendor/lv_conf.h:563:9
   else:
-    let LV_USE_SPINNER* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:563:9
+    let LV_USE_SPINNER* = 1  ## Generated based on vendor/lv_conf.h:563:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SPINNER" &
@@ -11390,9 +11390,9 @@ else:
 when not declared(LV_USE_TABVIEW):
   when 1 is static:
     const
-      LV_USE_TABVIEW* = 1    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:565:9
+      LV_USE_TABVIEW* = 1    ## Generated based on vendor/lv_conf.h:565:9
   else:
-    let LV_USE_TABVIEW* = 1  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:565:9
+    let LV_USE_TABVIEW* = 1  ## Generated based on vendor/lv_conf.h:565:9
 else:
   static :
     hint("Declaration of " & "LV_USE_TABVIEW" &
@@ -11400,9 +11400,9 @@ else:
 when not declared(LV_USE_TILEVIEW):
   when 1 is static:
     const
-      LV_USE_TILEVIEW* = 1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:567:9
+      LV_USE_TILEVIEW* = 1   ## Generated based on vendor/lv_conf.h:567:9
   else:
-    let LV_USE_TILEVIEW* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:567:9
+    let LV_USE_TILEVIEW* = 1 ## Generated based on vendor/lv_conf.h:567:9
 else:
   static :
     hint("Declaration of " & "LV_USE_TILEVIEW" &
@@ -11410,18 +11410,18 @@ else:
 when not declared(LV_USE_WIN):
   when 1 is static:
     const
-      LV_USE_WIN* = 1        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:569:9
+      LV_USE_WIN* = 1        ## Generated based on vendor/lv_conf.h:569:9
   else:
-    let LV_USE_WIN* = 1      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:569:9
+    let LV_USE_WIN* = 1      ## Generated based on vendor/lv_conf.h:569:9
 else:
   static :
     hint("Declaration of " & "LV_USE_WIN" & " already exists, not redeclaring")
 when not declared(LV_USE_THEME_DEFAULT):
   when 1 is static:
     const
-      LV_USE_THEME_DEFAULT* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:576:9
+      LV_USE_THEME_DEFAULT* = 1 ## Generated based on vendor/lv_conf.h:576:9
   else:
-    let LV_USE_THEME_DEFAULT* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:576:9
+    let LV_USE_THEME_DEFAULT* = 1 ## Generated based on vendor/lv_conf.h:576:9
 else:
   static :
     hint("Declaration of " & "LV_USE_THEME_DEFAULT" &
@@ -11429,9 +11429,9 @@ else:
 when not declared(LV_THEME_DEFAULT_DARK):
   when 0 is static:
     const
-      LV_THEME_DEFAULT_DARK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:580:13
+      LV_THEME_DEFAULT_DARK* = 0 ## Generated based on vendor/lv_conf.h:580:13
   else:
-    let LV_THEME_DEFAULT_DARK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:580:13
+    let LV_THEME_DEFAULT_DARK* = 0 ## Generated based on vendor/lv_conf.h:580:13
 else:
   static :
     hint("Declaration of " & "LV_THEME_DEFAULT_DARK" &
@@ -11439,9 +11439,9 @@ else:
 when not declared(LV_THEME_DEFAULT_GROW):
   when 1 is static:
     const
-      LV_THEME_DEFAULT_GROW* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:583:13
+      LV_THEME_DEFAULT_GROW* = 1 ## Generated based on vendor/lv_conf.h:583:13
   else:
-    let LV_THEME_DEFAULT_GROW* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:583:13
+    let LV_THEME_DEFAULT_GROW* = 1 ## Generated based on vendor/lv_conf.h:583:13
 else:
   static :
     hint("Declaration of " & "LV_THEME_DEFAULT_GROW" &
@@ -11449,9 +11449,9 @@ else:
 when not declared(LV_THEME_DEFAULT_TRANSITION_TIME):
   when 80 is static:
     const
-      LV_THEME_DEFAULT_TRANSITION_TIME* = 80 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:586:13
+      LV_THEME_DEFAULT_TRANSITION_TIME* = 80 ## Generated based on vendor/lv_conf.h:586:13
   else:
-    let LV_THEME_DEFAULT_TRANSITION_TIME* = 80 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:586:13
+    let LV_THEME_DEFAULT_TRANSITION_TIME* = 80 ## Generated based on vendor/lv_conf.h:586:13
 else:
   static :
     hint("Declaration of " & "LV_THEME_DEFAULT_TRANSITION_TIME" &
@@ -11459,9 +11459,9 @@ else:
 when not declared(LV_USE_THEME_BASIC):
   when 1 is static:
     const
-      LV_USE_THEME_BASIC* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:590:9
+      LV_USE_THEME_BASIC* = 1 ## Generated based on vendor/lv_conf.h:590:9
   else:
-    let LV_USE_THEME_BASIC* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:590:9
+    let LV_USE_THEME_BASIC* = 1 ## Generated based on vendor/lv_conf.h:590:9
 else:
   static :
     hint("Declaration of " & "LV_USE_THEME_BASIC" &
@@ -11469,9 +11469,9 @@ else:
 when not declared(LV_USE_THEME_MONO):
   when 1 is static:
     const
-      LV_USE_THEME_MONO* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:593:9
+      LV_USE_THEME_MONO* = 1 ## Generated based on vendor/lv_conf.h:593:9
   else:
-    let LV_USE_THEME_MONO* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:593:9
+    let LV_USE_THEME_MONO* = 1 ## Generated based on vendor/lv_conf.h:593:9
 else:
   static :
     hint("Declaration of " & "LV_USE_THEME_MONO" &
@@ -11479,27 +11479,27 @@ else:
 when not declared(LV_USE_FLEX):
   when 1 is static:
     const
-      LV_USE_FLEX* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:600:9
+      LV_USE_FLEX* = 1       ## Generated based on vendor/lv_conf.h:600:9
   else:
-    let LV_USE_FLEX* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:600:9
+    let LV_USE_FLEX* = 1     ## Generated based on vendor/lv_conf.h:600:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FLEX" & " already exists, not redeclaring")
 when not declared(LV_USE_GRID):
   when 1 is static:
     const
-      LV_USE_GRID* = 1       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:603:9
+      LV_USE_GRID* = 1       ## Generated based on vendor/lv_conf.h:603:9
   else:
-    let LV_USE_GRID* = 1     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:603:9
+    let LV_USE_GRID* = 1     ## Generated based on vendor/lv_conf.h:603:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GRID" & " already exists, not redeclaring")
 when not declared(LV_USE_FS_STDIO):
   when 0 is static:
     const
-      LV_USE_FS_STDIO* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:612:9
+      LV_USE_FS_STDIO* = 0   ## Generated based on vendor/lv_conf.h:612:9
   else:
-    let LV_USE_FS_STDIO* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:612:9
+    let LV_USE_FS_STDIO* = 0 ## Generated based on vendor/lv_conf.h:612:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FS_STDIO" &
@@ -11507,9 +11507,9 @@ else:
 when not declared(LV_USE_FS_POSIX):
   when 0 is static:
     const
-      LV_USE_FS_POSIX* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:620:9
+      LV_USE_FS_POSIX* = 0   ## Generated based on vendor/lv_conf.h:620:9
   else:
-    let LV_USE_FS_POSIX* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:620:9
+    let LV_USE_FS_POSIX* = 0 ## Generated based on vendor/lv_conf.h:620:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FS_POSIX" &
@@ -11517,9 +11517,9 @@ else:
 when not declared(LV_USE_FS_WIN32):
   when 0 is static:
     const
-      LV_USE_FS_WIN32* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:628:9
+      LV_USE_FS_WIN32* = 0   ## Generated based on vendor/lv_conf.h:628:9
   else:
-    let LV_USE_FS_WIN32* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:628:9
+    let LV_USE_FS_WIN32* = 0 ## Generated based on vendor/lv_conf.h:628:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FS_WIN32" &
@@ -11527,9 +11527,9 @@ else:
 when not declared(LV_USE_FS_FATFS):
   when 0 is static:
     const
-      LV_USE_FS_FATFS* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:636:9
+      LV_USE_FS_FATFS* = 0   ## Generated based on vendor/lv_conf.h:636:9
   else:
-    let LV_USE_FS_FATFS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:636:9
+    let LV_USE_FS_FATFS* = 0 ## Generated based on vendor/lv_conf.h:636:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FS_FATFS" &
@@ -11537,9 +11537,9 @@ else:
 when not declared(LV_USE_FS_LITTLEFS):
   when 0 is static:
     const
-      LV_USE_FS_LITTLEFS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:643:9
+      LV_USE_FS_LITTLEFS* = 0 ## Generated based on vendor/lv_conf.h:643:9
   else:
-    let LV_USE_FS_LITTLEFS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:643:9
+    let LV_USE_FS_LITTLEFS* = 0 ## Generated based on vendor/lv_conf.h:643:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FS_LITTLEFS" &
@@ -11547,45 +11547,45 @@ else:
 when not declared(LV_USE_PNG):
   when 0 is static:
     const
-      LV_USE_PNG* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:650:9
+      LV_USE_PNG* = 0        ## Generated based on vendor/lv_conf.h:650:9
   else:
-    let LV_USE_PNG* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:650:9
+    let LV_USE_PNG* = 0      ## Generated based on vendor/lv_conf.h:650:9
 else:
   static :
     hint("Declaration of " & "LV_USE_PNG" & " already exists, not redeclaring")
 when not declared(LV_USE_BMP):
   when 0 is static:
     const
-      LV_USE_BMP* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:653:9
+      LV_USE_BMP* = 0        ## Generated based on vendor/lv_conf.h:653:9
   else:
-    let LV_USE_BMP* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:653:9
+    let LV_USE_BMP* = 0      ## Generated based on vendor/lv_conf.h:653:9
 else:
   static :
     hint("Declaration of " & "LV_USE_BMP" & " already exists, not redeclaring")
 when not declared(LV_USE_SJPG):
   when 0 is static:
     const
-      LV_USE_SJPG* = 0       ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:657:9
+      LV_USE_SJPG* = 0       ## Generated based on vendor/lv_conf.h:657:9
   else:
-    let LV_USE_SJPG* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:657:9
+    let LV_USE_SJPG* = 0     ## Generated based on vendor/lv_conf.h:657:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SJPG" & " already exists, not redeclaring")
 when not declared(LV_USE_GIF):
   when 0 is static:
     const
-      LV_USE_GIF* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:660:9
+      LV_USE_GIF* = 0        ## Generated based on vendor/lv_conf.h:660:9
   else:
-    let LV_USE_GIF* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:660:9
+    let LV_USE_GIF* = 0      ## Generated based on vendor/lv_conf.h:660:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GIF" & " already exists, not redeclaring")
 when not declared(LV_USE_QRCODE):
   when 0 is static:
     const
-      LV_USE_QRCODE* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:663:9
+      LV_USE_QRCODE* = 0     ## Generated based on vendor/lv_conf.h:663:9
   else:
-    let LV_USE_QRCODE* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:663:9
+    let LV_USE_QRCODE* = 0   ## Generated based on vendor/lv_conf.h:663:9
 else:
   static :
     hint("Declaration of " & "LV_USE_QRCODE" &
@@ -11593,9 +11593,9 @@ else:
 when not declared(LV_USE_FREETYPE):
   when 0 is static:
     const
-      LV_USE_FREETYPE* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:666:9
+      LV_USE_FREETYPE* = 0   ## Generated based on vendor/lv_conf.h:666:9
   else:
-    let LV_USE_FREETYPE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:666:9
+    let LV_USE_FREETYPE* = 0 ## Generated based on vendor/lv_conf.h:666:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FREETYPE" &
@@ -11603,9 +11603,9 @@ else:
 when not declared(LV_USE_TINY_TTF):
   when 0 is static:
     const
-      LV_USE_TINY_TTF* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:683:9
+      LV_USE_TINY_TTF* = 0   ## Generated based on vendor/lv_conf.h:683:9
   else:
-    let LV_USE_TINY_TTF* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:683:9
+    let LV_USE_TINY_TTF* = 0 ## Generated based on vendor/lv_conf.h:683:9
 else:
   static :
     hint("Declaration of " & "LV_USE_TINY_TTF" &
@@ -11613,9 +11613,9 @@ else:
 when not declared(LV_USE_RLOTTIE):
   when 0 is static:
     const
-      LV_USE_RLOTTIE* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:690:9
+      LV_USE_RLOTTIE* = 0    ## Generated based on vendor/lv_conf.h:690:9
   else:
-    let LV_USE_RLOTTIE* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:690:9
+    let LV_USE_RLOTTIE* = 0  ## Generated based on vendor/lv_conf.h:690:9
 else:
   static :
     hint("Declaration of " & "LV_USE_RLOTTIE" &
@@ -11623,9 +11623,9 @@ else:
 when not declared(LV_USE_FFMPEG):
   when 0 is static:
     const
-      LV_USE_FFMPEG* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:694:9
+      LV_USE_FFMPEG* = 0     ## Generated based on vendor/lv_conf.h:694:9
   else:
-    let LV_USE_FFMPEG* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:694:9
+    let LV_USE_FFMPEG* = 0   ## Generated based on vendor/lv_conf.h:694:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FFMPEG" &
@@ -11633,9 +11633,9 @@ else:
 when not declared(LV_USE_SNAPSHOT):
   when 0 is static:
     const
-      LV_USE_SNAPSHOT* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:705:9
+      LV_USE_SNAPSHOT* = 0   ## Generated based on vendor/lv_conf.h:705:9
   else:
-    let LV_USE_SNAPSHOT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:705:9
+    let LV_USE_SNAPSHOT* = 0 ## Generated based on vendor/lv_conf.h:705:9
 else:
   static :
     hint("Declaration of " & "LV_USE_SNAPSHOT" &
@@ -11643,9 +11643,9 @@ else:
 when not declared(LV_USE_MONKEY):
   when 0 is static:
     const
-      LV_USE_MONKEY* = 0     ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:708:9
+      LV_USE_MONKEY* = 0     ## Generated based on vendor/lv_conf.h:708:9
   else:
-    let LV_USE_MONKEY* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:708:9
+    let LV_USE_MONKEY* = 0   ## Generated based on vendor/lv_conf.h:708:9
 else:
   static :
     hint("Declaration of " & "LV_USE_MONKEY" &
@@ -11653,9 +11653,9 @@ else:
 when not declared(LV_USE_GRIDNAV):
   when 0 is static:
     const
-      LV_USE_GRIDNAV* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:711:9
+      LV_USE_GRIDNAV* = 0    ## Generated based on vendor/lv_conf.h:711:9
   else:
-    let LV_USE_GRIDNAV* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:711:9
+    let LV_USE_GRIDNAV* = 0  ## Generated based on vendor/lv_conf.h:711:9
 else:
   static :
     hint("Declaration of " & "LV_USE_GRIDNAV" &
@@ -11663,9 +11663,9 @@ else:
 when not declared(LV_USE_FRAGMENT):
   when 0 is static:
     const
-      LV_USE_FRAGMENT* = 0   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:714:9
+      LV_USE_FRAGMENT* = 0   ## Generated based on vendor/lv_conf.h:714:9
   else:
-    let LV_USE_FRAGMENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:714:9
+    let LV_USE_FRAGMENT* = 0 ## Generated based on vendor/lv_conf.h:714:9
 else:
   static :
     hint("Declaration of " & "LV_USE_FRAGMENT" &
@@ -11673,9 +11673,9 @@ else:
 when not declared(LV_USE_IMGFONT):
   when 0 is static:
     const
-      LV_USE_IMGFONT* = 0    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:717:9
+      LV_USE_IMGFONT* = 0    ## Generated based on vendor/lv_conf.h:717:9
   else:
-    let LV_USE_IMGFONT* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:717:9
+    let LV_USE_IMGFONT* = 0  ## Generated based on vendor/lv_conf.h:717:9
 else:
   static :
     hint("Declaration of " & "LV_USE_IMGFONT" &
@@ -11683,18 +11683,18 @@ else:
 when not declared(LV_USE_MSG):
   when 0 is static:
     const
-      LV_USE_MSG* = 0        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:720:9
+      LV_USE_MSG* = 0        ## Generated based on vendor/lv_conf.h:720:9
   else:
-    let LV_USE_MSG* = 0      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:720:9
+    let LV_USE_MSG* = 0      ## Generated based on vendor/lv_conf.h:720:9
 else:
   static :
     hint("Declaration of " & "LV_USE_MSG" & " already exists, not redeclaring")
 when not declared(LV_USE_IME_PINYIN):
   when 0 is static:
     const
-      LV_USE_IME_PINYIN* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:724:9
+      LV_USE_IME_PINYIN* = 0 ## Generated based on vendor/lv_conf.h:724:9
   else:
-    let LV_USE_IME_PINYIN* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:724:9
+    let LV_USE_IME_PINYIN* = 0 ## Generated based on vendor/lv_conf.h:724:9
 else:
   static :
     hint("Declaration of " & "LV_USE_IME_PINYIN" &
@@ -11702,9 +11702,9 @@ else:
 when not declared(LV_BUILD_EXAMPLES):
   when 1 is static:
     const
-      LV_BUILD_EXAMPLES* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:745:9
+      LV_BUILD_EXAMPLES* = 1 ## Generated based on vendor/lv_conf.h:745:9
   else:
-    let LV_BUILD_EXAMPLES* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:745:9
+    let LV_BUILD_EXAMPLES* = 1 ## Generated based on vendor/lv_conf.h:745:9
 else:
   static :
     hint("Declaration of " & "LV_BUILD_EXAMPLES" &
@@ -11712,9 +11712,9 @@ else:
 when not declared(LV_USE_DEMO_WIDGETS):
   when 0 is static:
     const
-      LV_USE_DEMO_WIDGETS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:752:9
+      LV_USE_DEMO_WIDGETS* = 0 ## Generated based on vendor/lv_conf.h:752:9
   else:
-    let LV_USE_DEMO_WIDGETS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:752:9
+    let LV_USE_DEMO_WIDGETS* = 0 ## Generated based on vendor/lv_conf.h:752:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DEMO_WIDGETS" &
@@ -11722,9 +11722,9 @@ else:
 when not declared(LV_USE_DEMO_KEYPAD_AND_ENCODER):
   when 0 is static:
     const
-      LV_USE_DEMO_KEYPAD_AND_ENCODER* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:758:9
+      LV_USE_DEMO_KEYPAD_AND_ENCODER* = 0 ## Generated based on vendor/lv_conf.h:758:9
   else:
-    let LV_USE_DEMO_KEYPAD_AND_ENCODER* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:758:9
+    let LV_USE_DEMO_KEYPAD_AND_ENCODER* = 0 ## Generated based on vendor/lv_conf.h:758:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DEMO_KEYPAD_AND_ENCODER" &
@@ -11732,9 +11732,9 @@ else:
 when not declared(LV_USE_DEMO_BENCHMARK):
   when 0 is static:
     const
-      LV_USE_DEMO_BENCHMARK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:761:9
+      LV_USE_DEMO_BENCHMARK* = 0 ## Generated based on vendor/lv_conf.h:761:9
   else:
-    let LV_USE_DEMO_BENCHMARK* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:761:9
+    let LV_USE_DEMO_BENCHMARK* = 0 ## Generated based on vendor/lv_conf.h:761:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DEMO_BENCHMARK" &
@@ -11742,9 +11742,9 @@ else:
 when not declared(LV_USE_DEMO_STRESS):
   when 0 is static:
     const
-      LV_USE_DEMO_STRESS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:768:9
+      LV_USE_DEMO_STRESS* = 0 ## Generated based on vendor/lv_conf.h:768:9
   else:
-    let LV_USE_DEMO_STRESS* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:768:9
+    let LV_USE_DEMO_STRESS* = 0 ## Generated based on vendor/lv_conf.h:768:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DEMO_STRESS" &
@@ -11752,9 +11752,9 @@ else:
 when not declared(LV_USE_DEMO_MUSIC):
   when 0 is static:
     const
-      LV_USE_DEMO_MUSIC* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:771:9
+      LV_USE_DEMO_MUSIC* = 0 ## Generated based on vendor/lv_conf.h:771:9
   else:
-    let LV_USE_DEMO_MUSIC* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lv_conf.h:771:9
+    let LV_USE_DEMO_MUSIC* = 0 ## Generated based on vendor/lv_conf.h:771:9
 else:
   static :
     hint("Declaration of " & "LV_USE_DEMO_MUSIC" &
@@ -11762,9 +11762,9 @@ else:
 when not declared(LV_LOG_LEVEL_NONE):
   when 5 is static:
     const
-      LV_LOG_LEVEL_NONE* = 5 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:32:9
+      LV_LOG_LEVEL_NONE* = 5 ## Generated based on vendor/lvgl/src/misc/lv_log.h:32:9
   else:
-    let LV_LOG_LEVEL_NONE* = 5 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:32:9
+    let LV_LOG_LEVEL_NONE* = 5 ## Generated based on vendor/lvgl/src/misc/lv_log.h:32:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_NONE" &
@@ -11772,9 +11772,9 @@ else:
 when not declared(LV_LOG_TRACE_MEM):
   when 0 is static:
     const
-      LV_LOG_TRACE_MEM* = 0  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2518:13
+      LV_LOG_TRACE_MEM* = 0  ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2518:13
   else:
-    let LV_LOG_TRACE_MEM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2518:13
+    let LV_LOG_TRACE_MEM* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2518:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_MEM" &
@@ -11782,9 +11782,9 @@ else:
 when not declared(LV_LOG_TRACE_TIMER):
   when 0 is static:
     const
-      LV_LOG_TRACE_TIMER* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2519:13
+      LV_LOG_TRACE_TIMER* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2519:13
   else:
-    let LV_LOG_TRACE_TIMER* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2519:13
+    let LV_LOG_TRACE_TIMER* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2519:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_TIMER" &
@@ -11792,9 +11792,9 @@ else:
 when not declared(LV_LOG_TRACE_INDEV):
   when 0 is static:
     const
-      LV_LOG_TRACE_INDEV* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2520:13
+      LV_LOG_TRACE_INDEV* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2520:13
   else:
-    let LV_LOG_TRACE_INDEV* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2520:13
+    let LV_LOG_TRACE_INDEV* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2520:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_INDEV" &
@@ -11802,9 +11802,9 @@ else:
 when not declared(LV_LOG_TRACE_DISP_REFR):
   when 0 is static:
     const
-      LV_LOG_TRACE_DISP_REFR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2521:13
+      LV_LOG_TRACE_DISP_REFR* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2521:13
   else:
-    let LV_LOG_TRACE_DISP_REFR* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2521:13
+    let LV_LOG_TRACE_DISP_REFR* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2521:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_DISP_REFR" &
@@ -11812,9 +11812,9 @@ else:
 when not declared(LV_LOG_TRACE_EVENT):
   when 0 is static:
     const
-      LV_LOG_TRACE_EVENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2522:13
+      LV_LOG_TRACE_EVENT* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2522:13
   else:
-    let LV_LOG_TRACE_EVENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2522:13
+    let LV_LOG_TRACE_EVENT* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2522:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_EVENT" &
@@ -11822,9 +11822,9 @@ else:
 when not declared(LV_LOG_TRACE_OBJ_CREATE):
   when 0 is static:
     const
-      LV_LOG_TRACE_OBJ_CREATE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2523:13
+      LV_LOG_TRACE_OBJ_CREATE* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2523:13
   else:
-    let LV_LOG_TRACE_OBJ_CREATE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2523:13
+    let LV_LOG_TRACE_OBJ_CREATE* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2523:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_OBJ_CREATE" &
@@ -11832,9 +11832,9 @@ else:
 when not declared(LV_LOG_TRACE_LAYOUT):
   when 0 is static:
     const
-      LV_LOG_TRACE_LAYOUT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2524:13
+      LV_LOG_TRACE_LAYOUT* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2524:13
   else:
-    let LV_LOG_TRACE_LAYOUT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2524:13
+    let LV_LOG_TRACE_LAYOUT* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2524:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_LAYOUT" &
@@ -11842,9 +11842,9 @@ else:
 when not declared(LV_LOG_TRACE_ANIM):
   when 0 is static:
     const
-      LV_LOG_TRACE_ANIM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2525:13
+      LV_LOG_TRACE_ANIM* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2525:13
   else:
-    let LV_LOG_TRACE_ANIM* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/../lv_conf_internal.h:2525:13
+    let LV_LOG_TRACE_ANIM* = 0 ## Generated based on vendor/lvgl/src/misc/../lv_conf_internal.h:2525:13
 else:
   static :
     hint("Declaration of " & "LV_LOG_TRACE_ANIM" &
@@ -11852,9 +11852,9 @@ else:
 when not declared(LV_LOG_LEVEL_TRACE):
   when 0 is static:
     const
-      LV_LOG_LEVEL_TRACE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:27:9
+      LV_LOG_LEVEL_TRACE* = 0 ## Generated based on vendor/lvgl/src/misc/lv_log.h:27:9
   else:
-    let LV_LOG_LEVEL_TRACE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:27:9
+    let LV_LOG_LEVEL_TRACE* = 0 ## Generated based on vendor/lvgl/src/misc/lv_log.h:27:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_TRACE" &
@@ -11862,9 +11862,9 @@ else:
 when not declared(LV_LOG_LEVEL_INFO):
   when 1 is static:
     const
-      LV_LOG_LEVEL_INFO* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:28:9
+      LV_LOG_LEVEL_INFO* = 1 ## Generated based on vendor/lvgl/src/misc/lv_log.h:28:9
   else:
-    let LV_LOG_LEVEL_INFO* = 1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:28:9
+    let LV_LOG_LEVEL_INFO* = 1 ## Generated based on vendor/lvgl/src/misc/lv_log.h:28:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_INFO" &
@@ -11872,9 +11872,9 @@ else:
 when not declared(LV_LOG_LEVEL_WARN):
   when 2 is static:
     const
-      LV_LOG_LEVEL_WARN* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:29:9
+      LV_LOG_LEVEL_WARN* = 2 ## Generated based on vendor/lvgl/src/misc/lv_log.h:29:9
   else:
-    let LV_LOG_LEVEL_WARN* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:29:9
+    let LV_LOG_LEVEL_WARN* = 2 ## Generated based on vendor/lvgl/src/misc/lv_log.h:29:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_WARN" &
@@ -11882,9 +11882,9 @@ else:
 when not declared(LV_LOG_LEVEL_ERROR):
   when 3 is static:
     const
-      LV_LOG_LEVEL_ERROR* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:30:9
+      LV_LOG_LEVEL_ERROR* = 3 ## Generated based on vendor/lvgl/src/misc/lv_log.h:30:9
   else:
-    let LV_LOG_LEVEL_ERROR* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:30:9
+    let LV_LOG_LEVEL_ERROR* = 3 ## Generated based on vendor/lvgl/src/misc/lv_log.h:30:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_ERROR" &
@@ -11892,9 +11892,9 @@ else:
 when not declared(LV_LOG_LEVEL_USER):
   when 4 is static:
     const
-      LV_LOG_LEVEL_USER* = 4 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:31:9
+      LV_LOG_LEVEL_USER* = 4 ## Generated based on vendor/lvgl/src/misc/lv_log.h:31:9
   else:
-    let LV_LOG_LEVEL_USER* = 4 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:31:9
+    let LV_LOG_LEVEL_USER* = 4 ## Generated based on vendor/lvgl/src/misc/lv_log.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_LOG_LEVEL_USER" &
@@ -11902,9 +11902,9 @@ else:
 when not declared(internal_LV_LOG_LEVEL_NUM):
   when 6 is static:
     const
-      internal_LV_LOG_LEVEL_NUM* = 6 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:33:9
+      internal_LV_LOG_LEVEL_NUM* = 6 ## Generated based on vendor/lvgl/src/misc/lv_log.h:33:9
   else:
-    let internal_LV_LOG_LEVEL_NUM* = 6 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_log.h:33:9
+    let internal_LV_LOG_LEVEL_NUM* = 6 ## Generated based on vendor/lvgl/src/misc/lv_log.h:33:9
 else:
   static :
     hint("Declaration of " & "internal_LV_LOG_LEVEL_NUM" &
@@ -11912,9 +11912,9 @@ else:
 when not declared(LV_NO_TIMER_READY):
   when 4294967295 is static:
     const
-      LV_NO_TIMER_READY* = 4294967295'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_timer.h:28:9
+      LV_NO_TIMER_READY* = 4294967295'i64 ## Generated based on vendor/lvgl/src/misc/lv_timer.h:28:9
   else:
-    let LV_NO_TIMER_READY* = 4294967295'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_timer.h:28:9
+    let LV_NO_TIMER_READY* = 4294967295'i64 ## Generated based on vendor/lvgl/src/misc/lv_timer.h:28:9
 else:
   static :
     hint("Declaration of " & "LV_NO_TIMER_READY" &
@@ -11922,9 +11922,9 @@ else:
 when not declared(LV_TRIGO_SIN_MAX):
   when 32767 is static:
     const
-      LV_TRIGO_SIN_MAX* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:22:9
+      LV_TRIGO_SIN_MAX* = 32767 ## Generated based on vendor/lvgl/src/misc/lv_math.h:22:9
   else:
-    let LV_TRIGO_SIN_MAX* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:22:9
+    let LV_TRIGO_SIN_MAX* = 32767 ## Generated based on vendor/lvgl/src/misc/lv_math.h:22:9
 else:
   static :
     hint("Declaration of " & "LV_TRIGO_SIN_MAX" &
@@ -11932,9 +11932,9 @@ else:
 when not declared(LV_TRIGO_SHIFT):
   when 15 is static:
     const
-      LV_TRIGO_SHIFT* = 15   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:23:9
+      LV_TRIGO_SHIFT* = 15   ## Generated based on vendor/lvgl/src/misc/lv_math.h:23:9
   else:
-    let LV_TRIGO_SHIFT* = 15 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:23:9
+    let LV_TRIGO_SHIFT* = 15 ## Generated based on vendor/lvgl/src/misc/lv_math.h:23:9
 else:
   static :
     hint("Declaration of " & "LV_TRIGO_SHIFT" &
@@ -11942,9 +11942,9 @@ else:
 when not declared(LV_BEZIER_VAL_MAX):
   when 1024 is static:
     const
-      LV_BEZIER_VAL_MAX* = 1024 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:25:9
+      LV_BEZIER_VAL_MAX* = 1024 ## Generated based on vendor/lvgl/src/misc/lv_math.h:25:9
   else:
-    let LV_BEZIER_VAL_MAX* = 1024 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:25:9
+    let LV_BEZIER_VAL_MAX* = 1024 ## Generated based on vendor/lvgl/src/misc/lv_math.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_BEZIER_VAL_MAX" &
@@ -11952,9 +11952,9 @@ else:
 when not declared(LV_BEZIER_VAL_SHIFT):
   when 10 is static:
     const
-      LV_BEZIER_VAL_SHIFT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:26:9
+      LV_BEZIER_VAL_SHIFT* = 10 ## Generated based on vendor/lvgl/src/misc/lv_math.h:26:9
   else:
-    let LV_BEZIER_VAL_SHIFT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_math.h:26:9
+    let LV_BEZIER_VAL_SHIFT* = 10 ## Generated based on vendor/lvgl/src/misc/lv_math.h:26:9
 else:
   static :
     hint("Declaration of " & "LV_BEZIER_VAL_SHIFT" &
@@ -11962,9 +11962,9 @@ else:
 when not declared(LV_ANIM_REPEAT_INFINITE):
   when 65535 is static:
     const
-      LV_ANIM_REPEAT_INFINITE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:26:9
+      LV_ANIM_REPEAT_INFINITE* = 65535 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:26:9
   else:
-    let LV_ANIM_REPEAT_INFINITE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:26:9
+    let LV_ANIM_REPEAT_INFINITE* = 65535 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:26:9
 else:
   static :
     hint("Declaration of " & "LV_ANIM_REPEAT_INFINITE" &
@@ -11972,9 +11972,9 @@ else:
 when not declared(LV_ANIM_PLAYTIME_INFINITE):
   when 4294967295 is static:
     const
-      LV_ANIM_PLAYTIME_INFINITE* = 4294967295'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:27:9
+      LV_ANIM_PLAYTIME_INFINITE* = 4294967295'i64 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:27:9
   else:
-    let LV_ANIM_PLAYTIME_INFINITE* = 4294967295'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/misc/lv_anim.h:27:9
+    let LV_ANIM_PLAYTIME_INFINITE* = 4294967295'i64 ## Generated based on vendor/lvgl/src/misc/lv_anim.h:27:9
 else:
   static :
     hint("Declaration of " & "LV_ANIM_PLAYTIME_INFINITE" &
@@ -12018,9 +12018,9 @@ else:
 when not declared(LV_SYMBOL_BULLET):
   when "\\xE2\\x80\\xA2" is static:
     const
-      LV_SYMBOL_BULLET* = "\\xE2\\x80\\xA2" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:14:9
+      LV_SYMBOL_BULLET* = "\\xE2\\x80\\xA2" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:14:9
   else:
-    let LV_SYMBOL_BULLET* = "\\xE2\\x80\\xA2" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:14:9
+    let LV_SYMBOL_BULLET* = "\\xE2\\x80\\xA2" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:14:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BULLET" &
@@ -12028,9 +12028,9 @@ else:
 when not declared(LV_SYMBOL_AUDIO):
   when "\\xEF\\x80\\x81" is static:
     const
-      LV_SYMBOL_AUDIO* = "\\xEF\\x80\\x81" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:36:9
+      LV_SYMBOL_AUDIO* = "\\xEF\\x80\\x81" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:36:9
   else:
-    let LV_SYMBOL_AUDIO* = "\\xEF\\x80\\x81" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:36:9
+    let LV_SYMBOL_AUDIO* = "\\xEF\\x80\\x81" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:36:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_AUDIO" &
@@ -12038,9 +12038,9 @@ else:
 when not declared(LV_SYMBOL_VIDEO):
   when "\\xEF\\x80\\x88" is static:
     const
-      LV_SYMBOL_VIDEO* = "\\xEF\\x80\\x88" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:40:9
+      LV_SYMBOL_VIDEO* = "\\xEF\\x80\\x88" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:40:9
   else:
-    let LV_SYMBOL_VIDEO* = "\\xEF\\x80\\x88" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:40:9
+    let LV_SYMBOL_VIDEO* = "\\xEF\\x80\\x88" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:40:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_VIDEO" &
@@ -12048,9 +12048,9 @@ else:
 when not declared(LV_SYMBOL_LIST):
   when "\\xEF\\x80\\x8B" is static:
     const
-      LV_SYMBOL_LIST* = "\\xEF\\x80\\x8B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:44:9
+      LV_SYMBOL_LIST* = "\\xEF\\x80\\x8B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:44:9
   else:
-    let LV_SYMBOL_LIST* = "\\xEF\\x80\\x8B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:44:9
+    let LV_SYMBOL_LIST* = "\\xEF\\x80\\x8B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:44:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_LIST" &
@@ -12058,18 +12058,18 @@ else:
 when not declared(LV_SYMBOL_OK):
   when "\\xEF\\x80\\x8C" is static:
     const
-      LV_SYMBOL_OK* = "\\xEF\\x80\\x8C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:48:9
+      LV_SYMBOL_OK* = "\\xEF\\x80\\x8C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:48:9
   else:
-    let LV_SYMBOL_OK* = "\\xEF\\x80\\x8C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:48:9
+    let LV_SYMBOL_OK* = "\\xEF\\x80\\x8C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:48:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_OK" & " already exists, not redeclaring")
 when not declared(LV_SYMBOL_CLOSE):
   when "\\xEF\\x80\\x8D" is static:
     const
-      LV_SYMBOL_CLOSE* = "\\xEF\\x80\\x8D" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:52:9
+      LV_SYMBOL_CLOSE* = "\\xEF\\x80\\x8D" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:52:9
   else:
-    let LV_SYMBOL_CLOSE* = "\\xEF\\x80\\x8D" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:52:9
+    let LV_SYMBOL_CLOSE* = "\\xEF\\x80\\x8D" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:52:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_CLOSE" &
@@ -12077,9 +12077,9 @@ else:
 when not declared(LV_SYMBOL_POWER):
   when "\\xEF\\x80\\x91" is static:
     const
-      LV_SYMBOL_POWER* = "\\xEF\\x80\\x91" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:56:9
+      LV_SYMBOL_POWER* = "\\xEF\\x80\\x91" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:56:9
   else:
-    let LV_SYMBOL_POWER* = "\\xEF\\x80\\x91" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:56:9
+    let LV_SYMBOL_POWER* = "\\xEF\\x80\\x91" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:56:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_POWER" &
@@ -12087,9 +12087,9 @@ else:
 when not declared(LV_SYMBOL_SETTINGS):
   when "\\xEF\\x80\\x93" is static:
     const
-      LV_SYMBOL_SETTINGS* = "\\xEF\\x80\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:60:9
+      LV_SYMBOL_SETTINGS* = "\\xEF\\x80\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:60:9
   else:
-    let LV_SYMBOL_SETTINGS* = "\\xEF\\x80\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:60:9
+    let LV_SYMBOL_SETTINGS* = "\\xEF\\x80\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:60:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_SETTINGS" &
@@ -12097,9 +12097,9 @@ else:
 when not declared(LV_SYMBOL_HOME):
   when "\\xEF\\x80\\x95" is static:
     const
-      LV_SYMBOL_HOME* = "\\xEF\\x80\\x95" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:64:9
+      LV_SYMBOL_HOME* = "\\xEF\\x80\\x95" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:64:9
   else:
-    let LV_SYMBOL_HOME* = "\\xEF\\x80\\x95" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:64:9
+    let LV_SYMBOL_HOME* = "\\xEF\\x80\\x95" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:64:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_HOME" &
@@ -12107,9 +12107,9 @@ else:
 when not declared(LV_SYMBOL_DOWNLOAD):
   when "\\xEF\\x80\\x99" is static:
     const
-      LV_SYMBOL_DOWNLOAD* = "\\xEF\\x80\\x99" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:68:9
+      LV_SYMBOL_DOWNLOAD* = "\\xEF\\x80\\x99" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:68:9
   else:
-    let LV_SYMBOL_DOWNLOAD* = "\\xEF\\x80\\x99" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:68:9
+    let LV_SYMBOL_DOWNLOAD* = "\\xEF\\x80\\x99" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:68:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_DOWNLOAD" &
@@ -12117,9 +12117,9 @@ else:
 when not declared(LV_SYMBOL_DRIVE):
   when "\\xEF\\x80\\x9C" is static:
     const
-      LV_SYMBOL_DRIVE* = "\\xEF\\x80\\x9C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:72:9
+      LV_SYMBOL_DRIVE* = "\\xEF\\x80\\x9C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:72:9
   else:
-    let LV_SYMBOL_DRIVE* = "\\xEF\\x80\\x9C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:72:9
+    let LV_SYMBOL_DRIVE* = "\\xEF\\x80\\x9C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:72:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_DRIVE" &
@@ -12127,9 +12127,9 @@ else:
 when not declared(LV_SYMBOL_REFRESH):
   when "\\xEF\\x80\\xA1" is static:
     const
-      LV_SYMBOL_REFRESH* = "\\xEF\\x80\\xA1" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:76:9
+      LV_SYMBOL_REFRESH* = "\\xEF\\x80\\xA1" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:76:9
   else:
-    let LV_SYMBOL_REFRESH* = "\\xEF\\x80\\xA1" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:76:9
+    let LV_SYMBOL_REFRESH* = "\\xEF\\x80\\xA1" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:76:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_REFRESH" &
@@ -12137,9 +12137,9 @@ else:
 when not declared(LV_SYMBOL_MUTE):
   when "\\xEF\\x80\\xA6" is static:
     const
-      LV_SYMBOL_MUTE* = "\\xEF\\x80\\xA6" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:80:9
+      LV_SYMBOL_MUTE* = "\\xEF\\x80\\xA6" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:80:9
   else:
-    let LV_SYMBOL_MUTE* = "\\xEF\\x80\\xA6" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:80:9
+    let LV_SYMBOL_MUTE* = "\\xEF\\x80\\xA6" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:80:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_MUTE" &
@@ -12147,9 +12147,9 @@ else:
 when not declared(LV_SYMBOL_VOLUME_MID):
   when "\\xEF\\x80\\xA7" is static:
     const
-      LV_SYMBOL_VOLUME_MID* = "\\xEF\\x80\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:84:9
+      LV_SYMBOL_VOLUME_MID* = "\\xEF\\x80\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:84:9
   else:
-    let LV_SYMBOL_VOLUME_MID* = "\\xEF\\x80\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:84:9
+    let LV_SYMBOL_VOLUME_MID* = "\\xEF\\x80\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:84:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_VOLUME_MID" &
@@ -12157,9 +12157,9 @@ else:
 when not declared(LV_SYMBOL_VOLUME_MAX):
   when "\\xEF\\x80\\xA8" is static:
     const
-      LV_SYMBOL_VOLUME_MAX* = "\\xEF\\x80\\xA8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:88:9
+      LV_SYMBOL_VOLUME_MAX* = "\\xEF\\x80\\xA8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:88:9
   else:
-    let LV_SYMBOL_VOLUME_MAX* = "\\xEF\\x80\\xA8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:88:9
+    let LV_SYMBOL_VOLUME_MAX* = "\\xEF\\x80\\xA8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:88:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_VOLUME_MAX" &
@@ -12167,9 +12167,9 @@ else:
 when not declared(LV_SYMBOL_IMAGE):
   when "\\xEF\\x80\\xBE" is static:
     const
-      LV_SYMBOL_IMAGE* = "\\xEF\\x80\\xBE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:92:9
+      LV_SYMBOL_IMAGE* = "\\xEF\\x80\\xBE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:92:9
   else:
-    let LV_SYMBOL_IMAGE* = "\\xEF\\x80\\xBE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:92:9
+    let LV_SYMBOL_IMAGE* = "\\xEF\\x80\\xBE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:92:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_IMAGE" &
@@ -12177,9 +12177,9 @@ else:
 when not declared(LV_SYMBOL_TINT):
   when "\\xEF\\x81\\x83" is static:
     const
-      LV_SYMBOL_TINT* = "\\xEF\\x81\\x83" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:96:9
+      LV_SYMBOL_TINT* = "\\xEF\\x81\\x83" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:96:9
   else:
-    let LV_SYMBOL_TINT* = "\\xEF\\x81\\x83" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:96:9
+    let LV_SYMBOL_TINT* = "\\xEF\\x81\\x83" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:96:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_TINT" &
@@ -12187,9 +12187,9 @@ else:
 when not declared(LV_SYMBOL_PREV):
   when "\\xEF\\x81\\x88" is static:
     const
-      LV_SYMBOL_PREV* = "\\xEF\\x81\\x88" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:100:9
+      LV_SYMBOL_PREV* = "\\xEF\\x81\\x88" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:100:9
   else:
-    let LV_SYMBOL_PREV* = "\\xEF\\x81\\x88" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:100:9
+    let LV_SYMBOL_PREV* = "\\xEF\\x81\\x88" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:100:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_PREV" &
@@ -12197,9 +12197,9 @@ else:
 when not declared(LV_SYMBOL_PLAY):
   when "\\xEF\\x81\\x8B" is static:
     const
-      LV_SYMBOL_PLAY* = "\\xEF\\x81\\x8B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:104:9
+      LV_SYMBOL_PLAY* = "\\xEF\\x81\\x8B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:104:9
   else:
-    let LV_SYMBOL_PLAY* = "\\xEF\\x81\\x8B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:104:9
+    let LV_SYMBOL_PLAY* = "\\xEF\\x81\\x8B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:104:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_PLAY" &
@@ -12207,9 +12207,9 @@ else:
 when not declared(LV_SYMBOL_PAUSE):
   when "\\xEF\\x81\\x8C" is static:
     const
-      LV_SYMBOL_PAUSE* = "\\xEF\\x81\\x8C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:108:9
+      LV_SYMBOL_PAUSE* = "\\xEF\\x81\\x8C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:108:9
   else:
-    let LV_SYMBOL_PAUSE* = "\\xEF\\x81\\x8C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:108:9
+    let LV_SYMBOL_PAUSE* = "\\xEF\\x81\\x8C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:108:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_PAUSE" &
@@ -12217,9 +12217,9 @@ else:
 when not declared(LV_SYMBOL_STOP):
   when "\\xEF\\x81\\x8D" is static:
     const
-      LV_SYMBOL_STOP* = "\\xEF\\x81\\x8D" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:112:9
+      LV_SYMBOL_STOP* = "\\xEF\\x81\\x8D" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:112:9
   else:
-    let LV_SYMBOL_STOP* = "\\xEF\\x81\\x8D" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:112:9
+    let LV_SYMBOL_STOP* = "\\xEF\\x81\\x8D" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:112:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_STOP" &
@@ -12227,9 +12227,9 @@ else:
 when not declared(LV_SYMBOL_NEXT):
   when "\\xEF\\x81\\x91" is static:
     const
-      LV_SYMBOL_NEXT* = "\\xEF\\x81\\x91" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:116:9
+      LV_SYMBOL_NEXT* = "\\xEF\\x81\\x91" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:116:9
   else:
-    let LV_SYMBOL_NEXT* = "\\xEF\\x81\\x91" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:116:9
+    let LV_SYMBOL_NEXT* = "\\xEF\\x81\\x91" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:116:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_NEXT" &
@@ -12237,9 +12237,9 @@ else:
 when not declared(LV_SYMBOL_EJECT):
   when "\\xEF\\x81\\x92" is static:
     const
-      LV_SYMBOL_EJECT* = "\\xEF\\x81\\x92" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:120:9
+      LV_SYMBOL_EJECT* = "\\xEF\\x81\\x92" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:120:9
   else:
-    let LV_SYMBOL_EJECT* = "\\xEF\\x81\\x92" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:120:9
+    let LV_SYMBOL_EJECT* = "\\xEF\\x81\\x92" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:120:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_EJECT" &
@@ -12247,9 +12247,9 @@ else:
 when not declared(LV_SYMBOL_LEFT):
   when "\\xEF\\x81\\x93" is static:
     const
-      LV_SYMBOL_LEFT* = "\\xEF\\x81\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:124:9
+      LV_SYMBOL_LEFT* = "\\xEF\\x81\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:124:9
   else:
-    let LV_SYMBOL_LEFT* = "\\xEF\\x81\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:124:9
+    let LV_SYMBOL_LEFT* = "\\xEF\\x81\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:124:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_LEFT" &
@@ -12257,9 +12257,9 @@ else:
 when not declared(LV_SYMBOL_RIGHT):
   when "\\xEF\\x81\\x94" is static:
     const
-      LV_SYMBOL_RIGHT* = "\\xEF\\x81\\x94" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:128:9
+      LV_SYMBOL_RIGHT* = "\\xEF\\x81\\x94" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:128:9
   else:
-    let LV_SYMBOL_RIGHT* = "\\xEF\\x81\\x94" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:128:9
+    let LV_SYMBOL_RIGHT* = "\\xEF\\x81\\x94" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:128:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_RIGHT" &
@@ -12267,9 +12267,9 @@ else:
 when not declared(LV_SYMBOL_PLUS):
   when "\\xEF\\x81\\xA7" is static:
     const
-      LV_SYMBOL_PLUS* = "\\xEF\\x81\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:132:9
+      LV_SYMBOL_PLUS* = "\\xEF\\x81\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:132:9
   else:
-    let LV_SYMBOL_PLUS* = "\\xEF\\x81\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:132:9
+    let LV_SYMBOL_PLUS* = "\\xEF\\x81\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:132:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_PLUS" &
@@ -12277,9 +12277,9 @@ else:
 when not declared(LV_SYMBOL_MINUS):
   when "\\xEF\\x81\\xA8" is static:
     const
-      LV_SYMBOL_MINUS* = "\\xEF\\x81\\xA8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:136:9
+      LV_SYMBOL_MINUS* = "\\xEF\\x81\\xA8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:136:9
   else:
-    let LV_SYMBOL_MINUS* = "\\xEF\\x81\\xA8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:136:9
+    let LV_SYMBOL_MINUS* = "\\xEF\\x81\\xA8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:136:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_MINUS" &
@@ -12287,9 +12287,9 @@ else:
 when not declared(LV_SYMBOL_EYE_OPEN):
   when "\\xEF\\x81\\xAE" is static:
     const
-      LV_SYMBOL_EYE_OPEN* = "\\xEF\\x81\\xAE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:140:9
+      LV_SYMBOL_EYE_OPEN* = "\\xEF\\x81\\xAE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:140:9
   else:
-    let LV_SYMBOL_EYE_OPEN* = "\\xEF\\x81\\xAE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:140:9
+    let LV_SYMBOL_EYE_OPEN* = "\\xEF\\x81\\xAE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:140:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_EYE_OPEN" &
@@ -12297,9 +12297,9 @@ else:
 when not declared(LV_SYMBOL_EYE_CLOSE):
   when "\\xEF\\x81\\xB0" is static:
     const
-      LV_SYMBOL_EYE_CLOSE* = "\\xEF\\x81\\xB0" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:144:9
+      LV_SYMBOL_EYE_CLOSE* = "\\xEF\\x81\\xB0" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:144:9
   else:
-    let LV_SYMBOL_EYE_CLOSE* = "\\xEF\\x81\\xB0" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:144:9
+    let LV_SYMBOL_EYE_CLOSE* = "\\xEF\\x81\\xB0" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:144:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_EYE_CLOSE" &
@@ -12307,9 +12307,9 @@ else:
 when not declared(LV_SYMBOL_WARNING):
   when "\\xEF\\x81\\xB1" is static:
     const
-      LV_SYMBOL_WARNING* = "\\xEF\\x81\\xB1" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:148:9
+      LV_SYMBOL_WARNING* = "\\xEF\\x81\\xB1" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:148:9
   else:
-    let LV_SYMBOL_WARNING* = "\\xEF\\x81\\xB1" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:148:9
+    let LV_SYMBOL_WARNING* = "\\xEF\\x81\\xB1" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:148:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_WARNING" &
@@ -12317,9 +12317,9 @@ else:
 when not declared(LV_SYMBOL_SHUFFLE):
   when "\\xEF\\x81\\xB4" is static:
     const
-      LV_SYMBOL_SHUFFLE* = "\\xEF\\x81\\xB4" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:152:9
+      LV_SYMBOL_SHUFFLE* = "\\xEF\\x81\\xB4" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:152:9
   else:
-    let LV_SYMBOL_SHUFFLE* = "\\xEF\\x81\\xB4" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:152:9
+    let LV_SYMBOL_SHUFFLE* = "\\xEF\\x81\\xB4" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:152:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_SHUFFLE" &
@@ -12327,18 +12327,18 @@ else:
 when not declared(LV_SYMBOL_UP):
   when "\\xEF\\x81\\xB7" is static:
     const
-      LV_SYMBOL_UP* = "\\xEF\\x81\\xB7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:156:9
+      LV_SYMBOL_UP* = "\\xEF\\x81\\xB7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:156:9
   else:
-    let LV_SYMBOL_UP* = "\\xEF\\x81\\xB7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:156:9
+    let LV_SYMBOL_UP* = "\\xEF\\x81\\xB7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:156:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_UP" & " already exists, not redeclaring")
 when not declared(LV_SYMBOL_DOWN):
   when "\\xEF\\x81\\xB8" is static:
     const
-      LV_SYMBOL_DOWN* = "\\xEF\\x81\\xB8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:160:9
+      LV_SYMBOL_DOWN* = "\\xEF\\x81\\xB8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:160:9
   else:
-    let LV_SYMBOL_DOWN* = "\\xEF\\x81\\xB8" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:160:9
+    let LV_SYMBOL_DOWN* = "\\xEF\\x81\\xB8" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:160:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_DOWN" &
@@ -12346,9 +12346,9 @@ else:
 when not declared(LV_SYMBOL_LOOP):
   when "\\xEF\\x81\\xB9" is static:
     const
-      LV_SYMBOL_LOOP* = "\\xEF\\x81\\xB9" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:164:9
+      LV_SYMBOL_LOOP* = "\\xEF\\x81\\xB9" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:164:9
   else:
-    let LV_SYMBOL_LOOP* = "\\xEF\\x81\\xB9" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:164:9
+    let LV_SYMBOL_LOOP* = "\\xEF\\x81\\xB9" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:164:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_LOOP" &
@@ -12356,9 +12356,9 @@ else:
 when not declared(LV_SYMBOL_DIRECTORY):
   when "\\xEF\\x81\\xBB" is static:
     const
-      LV_SYMBOL_DIRECTORY* = "\\xEF\\x81\\xBB" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:168:9
+      LV_SYMBOL_DIRECTORY* = "\\xEF\\x81\\xBB" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:168:9
   else:
-    let LV_SYMBOL_DIRECTORY* = "\\xEF\\x81\\xBB" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:168:9
+    let LV_SYMBOL_DIRECTORY* = "\\xEF\\x81\\xBB" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:168:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_DIRECTORY" &
@@ -12366,9 +12366,9 @@ else:
 when not declared(LV_SYMBOL_UPLOAD):
   when "\\xEF\\x82\\x93" is static:
     const
-      LV_SYMBOL_UPLOAD* = "\\xEF\\x82\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:172:9
+      LV_SYMBOL_UPLOAD* = "\\xEF\\x82\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:172:9
   else:
-    let LV_SYMBOL_UPLOAD* = "\\xEF\\x82\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:172:9
+    let LV_SYMBOL_UPLOAD* = "\\xEF\\x82\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:172:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_UPLOAD" &
@@ -12376,9 +12376,9 @@ else:
 when not declared(LV_SYMBOL_CALL):
   when "\\xEF\\x82\\x95" is static:
     const
-      LV_SYMBOL_CALL* = "\\xEF\\x82\\x95" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:176:9
+      LV_SYMBOL_CALL* = "\\xEF\\x82\\x95" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:176:9
   else:
-    let LV_SYMBOL_CALL* = "\\xEF\\x82\\x95" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:176:9
+    let LV_SYMBOL_CALL* = "\\xEF\\x82\\x95" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:176:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_CALL" &
@@ -12386,9 +12386,9 @@ else:
 when not declared(LV_SYMBOL_CUT):
   when "\\xEF\\x83\\x84" is static:
     const
-      LV_SYMBOL_CUT* = "\\xEF\\x83\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:180:9
+      LV_SYMBOL_CUT* = "\\xEF\\x83\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:180:9
   else:
-    let LV_SYMBOL_CUT* = "\\xEF\\x83\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:180:9
+    let LV_SYMBOL_CUT* = "\\xEF\\x83\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:180:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_CUT" &
@@ -12396,9 +12396,9 @@ else:
 when not declared(LV_SYMBOL_COPY):
   when "\\xEF\\x83\\x85" is static:
     const
-      LV_SYMBOL_COPY* = "\\xEF\\x83\\x85" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:184:9
+      LV_SYMBOL_COPY* = "\\xEF\\x83\\x85" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:184:9
   else:
-    let LV_SYMBOL_COPY* = "\\xEF\\x83\\x85" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:184:9
+    let LV_SYMBOL_COPY* = "\\xEF\\x83\\x85" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:184:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_COPY" &
@@ -12406,9 +12406,9 @@ else:
 when not declared(LV_SYMBOL_SAVE):
   when "\\xEF\\x83\\x87" is static:
     const
-      LV_SYMBOL_SAVE* = "\\xEF\\x83\\x87" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:188:9
+      LV_SYMBOL_SAVE* = "\\xEF\\x83\\x87" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:188:9
   else:
-    let LV_SYMBOL_SAVE* = "\\xEF\\x83\\x87" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:188:9
+    let LV_SYMBOL_SAVE* = "\\xEF\\x83\\x87" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:188:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_SAVE" &
@@ -12416,9 +12416,9 @@ else:
 when not declared(LV_SYMBOL_BARS):
   when "\\xEF\\x83\\x89" is static:
     const
-      LV_SYMBOL_BARS* = "\\xEF\\x83\\x89" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:192:9
+      LV_SYMBOL_BARS* = "\\xEF\\x83\\x89" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:192:9
   else:
-    let LV_SYMBOL_BARS* = "\\xEF\\x83\\x89" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:192:9
+    let LV_SYMBOL_BARS* = "\\xEF\\x83\\x89" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:192:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BARS" &
@@ -12426,9 +12426,9 @@ else:
 when not declared(LV_SYMBOL_ENVELOPE):
   when "\\xEF\\x83\\xA0" is static:
     const
-      LV_SYMBOL_ENVELOPE* = "\\xEF\\x83\\xA0" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:196:9
+      LV_SYMBOL_ENVELOPE* = "\\xEF\\x83\\xA0" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:196:9
   else:
-    let LV_SYMBOL_ENVELOPE* = "\\xEF\\x83\\xA0" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:196:9
+    let LV_SYMBOL_ENVELOPE* = "\\xEF\\x83\\xA0" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:196:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_ENVELOPE" &
@@ -12436,9 +12436,9 @@ else:
 when not declared(LV_SYMBOL_CHARGE):
   when "\\xEF\\x83\\xA7" is static:
     const
-      LV_SYMBOL_CHARGE* = "\\xEF\\x83\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:200:9
+      LV_SYMBOL_CHARGE* = "\\xEF\\x83\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:200:9
   else:
-    let LV_SYMBOL_CHARGE* = "\\xEF\\x83\\xA7" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:200:9
+    let LV_SYMBOL_CHARGE* = "\\xEF\\x83\\xA7" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:200:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_CHARGE" &
@@ -12446,9 +12446,9 @@ else:
 when not declared(LV_SYMBOL_PASTE):
   when "\\xEF\\x83\\xAA" is static:
     const
-      LV_SYMBOL_PASTE* = "\\xEF\\x83\\xAA" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:204:9
+      LV_SYMBOL_PASTE* = "\\xEF\\x83\\xAA" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:204:9
   else:
-    let LV_SYMBOL_PASTE* = "\\xEF\\x83\\xAA" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:204:9
+    let LV_SYMBOL_PASTE* = "\\xEF\\x83\\xAA" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:204:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_PASTE" &
@@ -12456,9 +12456,9 @@ else:
 when not declared(LV_SYMBOL_BELL):
   when "\\xEF\\x83\\xB3" is static:
     const
-      LV_SYMBOL_BELL* = "\\xEF\\x83\\xB3" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:208:9
+      LV_SYMBOL_BELL* = "\\xEF\\x83\\xB3" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:208:9
   else:
-    let LV_SYMBOL_BELL* = "\\xEF\\x83\\xB3" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:208:9
+    let LV_SYMBOL_BELL* = "\\xEF\\x83\\xB3" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:208:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BELL" &
@@ -12466,9 +12466,9 @@ else:
 when not declared(LV_SYMBOL_KEYBOARD):
   when "\\xEF\\x84\\x9C" is static:
     const
-      LV_SYMBOL_KEYBOARD* = "\\xEF\\x84\\x9C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:212:9
+      LV_SYMBOL_KEYBOARD* = "\\xEF\\x84\\x9C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:212:9
   else:
-    let LV_SYMBOL_KEYBOARD* = "\\xEF\\x84\\x9C" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:212:9
+    let LV_SYMBOL_KEYBOARD* = "\\xEF\\x84\\x9C" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:212:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_KEYBOARD" &
@@ -12476,9 +12476,9 @@ else:
 when not declared(LV_SYMBOL_GPS):
   when "\\xEF\\x84\\xA4" is static:
     const
-      LV_SYMBOL_GPS* = "\\xEF\\x84\\xA4" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:216:9
+      LV_SYMBOL_GPS* = "\\xEF\\x84\\xA4" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:216:9
   else:
-    let LV_SYMBOL_GPS* = "\\xEF\\x84\\xA4" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:216:9
+    let LV_SYMBOL_GPS* = "\\xEF\\x84\\xA4" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:216:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_GPS" &
@@ -12486,9 +12486,9 @@ else:
 when not declared(LV_SYMBOL_FILE):
   when "\\xEF\\x85\\x9B" is static:
     const
-      LV_SYMBOL_FILE* = "\\xEF\\x85\\x9B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:220:9
+      LV_SYMBOL_FILE* = "\\xEF\\x85\\x9B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:220:9
   else:
-    let LV_SYMBOL_FILE* = "\\xEF\\x85\\x9B" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:220:9
+    let LV_SYMBOL_FILE* = "\\xEF\\x85\\x9B" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:220:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_FILE" &
@@ -12496,9 +12496,9 @@ else:
 when not declared(LV_SYMBOL_WIFI):
   when "\\xEF\\x87\\xAB" is static:
     const
-      LV_SYMBOL_WIFI* = "\\xEF\\x87\\xAB" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:224:9
+      LV_SYMBOL_WIFI* = "\\xEF\\x87\\xAB" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:224:9
   else:
-    let LV_SYMBOL_WIFI* = "\\xEF\\x87\\xAB" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:224:9
+    let LV_SYMBOL_WIFI* = "\\xEF\\x87\\xAB" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:224:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_WIFI" &
@@ -12506,9 +12506,9 @@ else:
 when not declared(LV_SYMBOL_BATTERY_FULL):
   when "\\xEF\\x89\\x80" is static:
     const
-      LV_SYMBOL_BATTERY_FULL* = "\\xEF\\x89\\x80" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:228:9
+      LV_SYMBOL_BATTERY_FULL* = "\\xEF\\x89\\x80" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:228:9
   else:
-    let LV_SYMBOL_BATTERY_FULL* = "\\xEF\\x89\\x80" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:228:9
+    let LV_SYMBOL_BATTERY_FULL* = "\\xEF\\x89\\x80" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:228:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BATTERY_FULL" &
@@ -12516,9 +12516,9 @@ else:
 when not declared(LV_SYMBOL_BATTERY_3):
   when "\\xEF\\x89\\x81" is static:
     const
-      LV_SYMBOL_BATTERY_3* = "\\xEF\\x89\\x81" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:232:9
+      LV_SYMBOL_BATTERY_3* = "\\xEF\\x89\\x81" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:232:9
   else:
-    let LV_SYMBOL_BATTERY_3* = "\\xEF\\x89\\x81" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:232:9
+    let LV_SYMBOL_BATTERY_3* = "\\xEF\\x89\\x81" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:232:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BATTERY_3" &
@@ -12526,9 +12526,9 @@ else:
 when not declared(LV_SYMBOL_BATTERY_2):
   when "\\xEF\\x89\\x82" is static:
     const
-      LV_SYMBOL_BATTERY_2* = "\\xEF\\x89\\x82" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:236:9
+      LV_SYMBOL_BATTERY_2* = "\\xEF\\x89\\x82" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:236:9
   else:
-    let LV_SYMBOL_BATTERY_2* = "\\xEF\\x89\\x82" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:236:9
+    let LV_SYMBOL_BATTERY_2* = "\\xEF\\x89\\x82" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:236:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BATTERY_2" &
@@ -12536,9 +12536,9 @@ else:
 when not declared(LV_SYMBOL_BATTERY_1):
   when "\\xEF\\x89\\x83" is static:
     const
-      LV_SYMBOL_BATTERY_1* = "\\xEF\\x89\\x83" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:240:9
+      LV_SYMBOL_BATTERY_1* = "\\xEF\\x89\\x83" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:240:9
   else:
-    let LV_SYMBOL_BATTERY_1* = "\\xEF\\x89\\x83" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:240:9
+    let LV_SYMBOL_BATTERY_1* = "\\xEF\\x89\\x83" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:240:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BATTERY_1" &
@@ -12546,9 +12546,9 @@ else:
 when not declared(LV_SYMBOL_BATTERY_EMPTY):
   when "\\xEF\\x89\\x84" is static:
     const
-      LV_SYMBOL_BATTERY_EMPTY* = "\\xEF\\x89\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:244:9
+      LV_SYMBOL_BATTERY_EMPTY* = "\\xEF\\x89\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:244:9
   else:
-    let LV_SYMBOL_BATTERY_EMPTY* = "\\xEF\\x89\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:244:9
+    let LV_SYMBOL_BATTERY_EMPTY* = "\\xEF\\x89\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:244:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BATTERY_EMPTY" &
@@ -12556,9 +12556,9 @@ else:
 when not declared(LV_SYMBOL_USB):
   when "\\xEF\\x8a\\x87" is static:
     const
-      LV_SYMBOL_USB* = "\\xEF\\x8a\\x87" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:248:9
+      LV_SYMBOL_USB* = "\\xEF\\x8a\\x87" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:248:9
   else:
-    let LV_SYMBOL_USB* = "\\xEF\\x8a\\x87" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:248:9
+    let LV_SYMBOL_USB* = "\\xEF\\x8a\\x87" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:248:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_USB" &
@@ -12566,9 +12566,9 @@ else:
 when not declared(LV_SYMBOL_BLUETOOTH):
   when "\\xEF\\x8a\\x93" is static:
     const
-      LV_SYMBOL_BLUETOOTH* = "\\xEF\\x8a\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:252:9
+      LV_SYMBOL_BLUETOOTH* = "\\xEF\\x8a\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:252:9
   else:
-    let LV_SYMBOL_BLUETOOTH* = "\\xEF\\x8a\\x93" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:252:9
+    let LV_SYMBOL_BLUETOOTH* = "\\xEF\\x8a\\x93" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:252:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BLUETOOTH" &
@@ -12576,9 +12576,9 @@ else:
 when not declared(LV_SYMBOL_TRASH):
   when "\\xEF\\x8B\\xAD" is static:
     const
-      LV_SYMBOL_TRASH* = "\\xEF\\x8B\\xAD" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:256:9
+      LV_SYMBOL_TRASH* = "\\xEF\\x8B\\xAD" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:256:9
   else:
-    let LV_SYMBOL_TRASH* = "\\xEF\\x8B\\xAD" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:256:9
+    let LV_SYMBOL_TRASH* = "\\xEF\\x8B\\xAD" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:256:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_TRASH" &
@@ -12586,9 +12586,9 @@ else:
 when not declared(LV_SYMBOL_EDIT):
   when "\\xEF\\x8C\\x84" is static:
     const
-      LV_SYMBOL_EDIT* = "\\xEF\\x8C\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:260:9
+      LV_SYMBOL_EDIT* = "\\xEF\\x8C\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:260:9
   else:
-    let LV_SYMBOL_EDIT* = "\\xEF\\x8C\\x84" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:260:9
+    let LV_SYMBOL_EDIT* = "\\xEF\\x8C\\x84" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:260:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_EDIT" &
@@ -12596,9 +12596,9 @@ else:
 when not declared(LV_SYMBOL_BACKSPACE):
   when "\\xEF\\x95\\x9A" is static:
     const
-      LV_SYMBOL_BACKSPACE* = "\\xEF\\x95\\x9A" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:264:9
+      LV_SYMBOL_BACKSPACE* = "\\xEF\\x95\\x9A" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:264:9
   else:
-    let LV_SYMBOL_BACKSPACE* = "\\xEF\\x95\\x9A" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:264:9
+    let LV_SYMBOL_BACKSPACE* = "\\xEF\\x95\\x9A" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:264:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_BACKSPACE" &
@@ -12606,9 +12606,9 @@ else:
 when not declared(LV_SYMBOL_SD_CARD):
   when "\\xEF\\x9F\\x82" is static:
     const
-      LV_SYMBOL_SD_CARD* = "\\xEF\\x9F\\x82" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:268:9
+      LV_SYMBOL_SD_CARD* = "\\xEF\\x9F\\x82" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:268:9
   else:
-    let LV_SYMBOL_SD_CARD* = "\\xEF\\x9F\\x82" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:268:9
+    let LV_SYMBOL_SD_CARD* = "\\xEF\\x9F\\x82" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:268:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_SD_CARD" &
@@ -12616,9 +12616,9 @@ else:
 when not declared(LV_SYMBOL_NEW_LINE):
   when "\\xEF\\xA2\\xA2" is static:
     const
-      LV_SYMBOL_NEW_LINE* = "\\xEF\\xA2\\xA2" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:272:9
+      LV_SYMBOL_NEW_LINE* = "\\xEF\\xA2\\xA2" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:272:9
   else:
-    let LV_SYMBOL_NEW_LINE* = "\\xEF\\xA2\\xA2" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:272:9
+    let LV_SYMBOL_NEW_LINE* = "\\xEF\\xA2\\xA2" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:272:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_NEW_LINE" &
@@ -12626,9 +12626,9 @@ else:
 when not declared(LV_SYMBOL_DUMMY):
   when "\\xEF\\xA3\\xBF" is static:
     const
-      LV_SYMBOL_DUMMY* = "\\xEF\\xA3\\xBF" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:277:9
+      LV_SYMBOL_DUMMY* = "\\xEF\\xA3\\xBF" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:277:9
   else:
-    let LV_SYMBOL_DUMMY* = "\\xEF\\xA3\\xBF" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:277:9
+    let LV_SYMBOL_DUMMY* = "\\xEF\\xA3\\xBF" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_symbol_def.h:277:9
 else:
   static :
     hint("Declaration of " & "LV_SYMBOL_DUMMY" &
@@ -12636,9 +12636,9 @@ else:
 when not declared(internal_LV_COORD_TYPE_SHIFT):
   when cast[cuint](13'i64) is static:
     const
-      internal_LV_COORD_TYPE_SHIFT* = cast[cuint](13'i64) ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:257:9
+      internal_LV_COORD_TYPE_SHIFT* = cast[cuint](13'i64) ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:257:9
   else:
-    let internal_LV_COORD_TYPE_SHIFT* = cast[cuint](13'i64) ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:257:9
+    let internal_LV_COORD_TYPE_SHIFT* = cast[cuint](13'i64) ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/../misc/lv_area.h:257:9
 else:
   static :
     hint("Declaration of " & "internal_LV_COORD_TYPE_SHIFT" &
@@ -12646,9 +12646,9 @@ else:
 when not declared(LV_IMGFONT_BPP):
   when 9 is static:
     const
-      LV_IMGFONT_BPP* = 9    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:29:9
+      LV_IMGFONT_BPP* = 9    ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:29:9
   else:
-    let LV_IMGFONT_BPP* = 9  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:29:9
+    let LV_IMGFONT_BPP* = 9  ## Generated based on vendor/lvgl/src/hal/../draw/../misc/../font/lv_font.h:29:9
 else:
   static :
     hint("Declaration of " & "LV_IMGFONT_BPP" &
@@ -12656,27 +12656,27 @@ else:
 when not declared(LV_OPA_MIN):
   when 2 is static:
     const
-      LV_OPA_MIN* = 2        ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:57:9
+      LV_OPA_MIN* = 2        ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:57:9
   else:
-    let LV_OPA_MIN* = 2      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:57:9
+    let LV_OPA_MIN* = 2      ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:57:9
 else:
   static :
     hint("Declaration of " & "LV_OPA_MIN" & " already exists, not redeclaring")
 when not declared(LV_OPA_MAX):
   when 253 is static:
     const
-      LV_OPA_MAX* = 253      ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:58:9
+      LV_OPA_MAX* = 253      ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:58:9
   else:
-    let LV_OPA_MAX* = 253    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:58:9
+    let LV_OPA_MAX* = 253    ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:58:9
 else:
   static :
     hint("Declaration of " & "LV_OPA_MAX" & " already exists, not redeclaring")
 when not declared(LV_COLOR_SIZE):
   when 16 is static:
     const
-      LV_COLOR_SIZE* = 16    ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:65:9
+      LV_COLOR_SIZE* = 16    ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:65:9
   else:
-    let LV_COLOR_SIZE* = 16  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:65:9
+    let LV_COLOR_SIZE* = 16  ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:65:9
 else:
   static :
     hint("Declaration of " & "LV_COLOR_SIZE" &
@@ -12684,9 +12684,9 @@ else:
 when not declared(internal_LV_COLOR_HAS_MODERN_CPP):
   when 0 is static:
     const
-      internal_LV_COLOR_HAS_MODERN_CPP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:90:9
+      internal_LV_COLOR_HAS_MODERN_CPP* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:90:9
   else:
-    let internal_LV_COLOR_HAS_MODERN_CPP* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:90:9
+    let internal_LV_COLOR_HAS_MODERN_CPP* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:90:9
 else:
   static :
     hint("Declaration of " & "internal_LV_COLOR_HAS_MODERN_CPP" &
@@ -12694,13 +12694,13 @@ else:
 when not declared(internal_LV_COLOR_MAKE_TYPE_HELPER):
   when lv_color_t_570426405 is typedesc:
     type
-      internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
+      internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
   else:
     when lv_color_t_570426405 is static:
       const
-        internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
+        internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
     else:
-      let internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
+      let internal_LV_COLOR_MAKE_TYPE_HELPER* = lv_color_t_570426405 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_color.h:97:9
 else:
   static :
     hint("Declaration of " & "internal_LV_COLOR_MAKE_TYPE_HELPER" &
@@ -12708,9 +12708,9 @@ else:
 when not declared(LV_TXT_ENC_ASCII):
   when 2 is static:
     const
-      LV_TXT_ENC_ASCII* = 2  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:33:9
+      LV_TXT_ENC_ASCII* = 2  ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:33:9
   else:
-    let LV_TXT_ENC_ASCII* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:33:9
+    let LV_TXT_ENC_ASCII* = 2 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_txt.h:33:9
 else:
   static :
     hint("Declaration of " & "LV_TXT_ENC_ASCII" &
@@ -12718,27 +12718,27 @@ else:
 when not declared(LV_BIDI_LRO):
   when "\\xE2\\x80\\xAD" is static:
     const
-      LV_BIDI_LRO* = "\\xE2\\x80\\xAD" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:27:9
+      LV_BIDI_LRO* = "\\xE2\\x80\\xAD" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:27:9
   else:
-    let LV_BIDI_LRO* = "\\xE2\\x80\\xAD" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:27:9
+    let LV_BIDI_LRO* = "\\xE2\\x80\\xAD" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:27:9
 else:
   static :
     hint("Declaration of " & "LV_BIDI_LRO" & " already exists, not redeclaring")
 when not declared(LV_BIDI_RLO):
   when "\\xE2\\x80\\xAE" is static:
     const
-      LV_BIDI_RLO* = "\\xE2\\x80\\xAE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:28:9
+      LV_BIDI_RLO* = "\\xE2\\x80\\xAE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:28:9
   else:
-    let LV_BIDI_RLO* = "\\xE2\\x80\\xAE" ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:28:9
+    let LV_BIDI_RLO* = "\\xE2\\x80\\xAE" ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_bidi.h:28:9
 else:
   static :
     hint("Declaration of " & "LV_BIDI_RLO" & " already exists, not redeclaring")
 when not declared(LV_STYLE_SENTINEL_VALUE):
   when 2864434397 is static:
     const
-      LV_STYLE_SENTINEL_VALUE* = 2864434397'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:31:9
+      LV_STYLE_SENTINEL_VALUE* = 2864434397'i64 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:31:9
   else:
-    let LV_STYLE_SENTINEL_VALUE* = 2864434397'i64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:31:9
+    let LV_STYLE_SENTINEL_VALUE* = 2864434397'i64 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_STYLE_SENTINEL_VALUE" &
@@ -12746,9 +12746,9 @@ else:
 when not declared(LV_STYLE_PROP_FLAG_NONE):
   when 0 is static:
     const
-      LV_STYLE_PROP_FLAG_NONE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:38:9
+      LV_STYLE_PROP_FLAG_NONE* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:38:9
   else:
-    let LV_STYLE_PROP_FLAG_NONE* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:38:9
+    let LV_STYLE_PROP_FLAG_NONE* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:38:9
 else:
   static :
     hint("Declaration of " & "LV_STYLE_PROP_FLAG_NONE" &
@@ -12756,9 +12756,9 @@ else:
 when not declared(LV_STYLE_PROP_ALL):
   when 31 is static:
     const
-      LV_STYLE_PROP_ALL* = 31 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:44:9
+      LV_STYLE_PROP_ALL* = 31 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:44:9
   else:
-    let LV_STYLE_PROP_ALL* = 31 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:44:9
+    let LV_STYLE_PROP_ALL* = 31 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:44:9
 else:
   static :
     hint("Declaration of " & "LV_STYLE_PROP_ALL" &
@@ -12766,9 +12766,9 @@ else:
 when not declared(LV_IMG_ZOOM_NONE):
   when 256 is static:
     const
-      LV_IMG_ZOOM_NONE* = 256 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:49:9
+      LV_IMG_ZOOM_NONE* = 256 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:49:9
   else:
-    let LV_IMG_ZOOM_NONE* = 256 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:49:9
+    let LV_IMG_ZOOM_NONE* = 256 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:49:9
 else:
   static :
     hint("Declaration of " & "LV_IMG_ZOOM_NONE" &
@@ -12776,9 +12776,9 @@ else:
 when not declared(LV_STYLE_PROP_META_INHERIT):
   when 32768 is static:
     const
-      LV_STYLE_PROP_META_INHERIT* = 32768 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:73:9
+      LV_STYLE_PROP_META_INHERIT* = 32768 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:73:9
   else:
-    let LV_STYLE_PROP_META_INHERIT* = 32768 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:73:9
+    let LV_STYLE_PROP_META_INHERIT* = 32768 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:73:9
 else:
   static :
     hint("Declaration of " & "LV_STYLE_PROP_META_INHERIT" &
@@ -12786,9 +12786,9 @@ else:
 when not declared(LV_STYLE_PROP_META_INITIAL):
   when 16384 is static:
     const
-      LV_STYLE_PROP_META_INITIAL* = 16384 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:74:9
+      LV_STYLE_PROP_META_INITIAL* = 16384 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:74:9
   else:
-    let LV_STYLE_PROP_META_INITIAL* = 16384 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_style.h:74:9
+    let LV_STYLE_PROP_META_INITIAL* = 16384 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_style.h:74:9
 else:
   static :
     hint("Declaration of " & "LV_STYLE_PROP_META_INITIAL" &
@@ -12796,9 +12796,9 @@ else:
 when not declared(LV_IMG_PX_SIZE_ALPHA_BYTE):
   when 3 is static:
     const
-      LV_IMG_PX_SIZE_ALPHA_BYTE* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:27:9
+      LV_IMG_PX_SIZE_ALPHA_BYTE* = 3 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:27:9
   else:
-    let LV_IMG_PX_SIZE_ALPHA_BYTE* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:27:9
+    let LV_IMG_PX_SIZE_ALPHA_BYTE* = 3 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:27:9
 else:
   static :
     hint("Declaration of " & "LV_IMG_PX_SIZE_ALPHA_BYTE" &
@@ -12806,9 +12806,9 @@ else:
 when not declared(internal_LV_ZOOM_INV_UPSCALE):
   when 5 is static:
     const
-      internal_LV_ZOOM_INV_UPSCALE* = 5 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:48:9
+      internal_LV_ZOOM_INV_UPSCALE* = 5 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:48:9
   else:
-    let internal_LV_ZOOM_INV_UPSCALE* = 5 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_img_buf.h:48:9
+    let internal_LV_ZOOM_INV_UPSCALE* = 5 ## Generated based on vendor/lvgl/src/hal/../draw/lv_img_buf.h:48:9
 else:
   static :
     hint("Declaration of " & "internal_LV_ZOOM_INV_UPSCALE" &
@@ -12816,9 +12816,9 @@ else:
 when not declared(LV_FS_MAX_FN_LENGTH):
   when 64 is static:
     const
-      LV_FS_MAX_FN_LENGTH* = 64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:24:9
+      LV_FS_MAX_FN_LENGTH* = 64 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:24:9
   else:
-    let LV_FS_MAX_FN_LENGTH* = 64 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:24:9
+    let LV_FS_MAX_FN_LENGTH* = 64 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:24:9
 else:
   static :
     hint("Declaration of " & "LV_FS_MAX_FN_LENGTH" &
@@ -12826,9 +12826,9 @@ else:
 when not declared(LV_FS_MAX_PATH_LENGTH):
   when 256 is static:
     const
-      LV_FS_MAX_PATH_LENGTH* = 256 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:25:9
+      LV_FS_MAX_PATH_LENGTH* = 256 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:25:9
   else:
-    let LV_FS_MAX_PATH_LENGTH* = 256 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:25:9
+    let LV_FS_MAX_PATH_LENGTH* = 256 ## Generated based on vendor/lvgl/src/hal/../draw/../misc/lv_fs.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_FS_MAX_PATH_LENGTH" &
@@ -12836,9 +12836,9 @@ else:
 when not declared(internal_DITHER_GRADIENT):
   when 0 is static:
     const
-      internal_DITHER_GRADIENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_dither.h:25:9
+      internal_DITHER_GRADIENT* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_dither.h:25:9
   else:
-    let internal_DITHER_GRADIENT* = 0 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_dither.h:25:9
+    let internal_DITHER_GRADIENT* = 0 ## Generated based on vendor/lvgl/src/hal/../draw/sw/lv_draw_sw_dither.h:25:9
 else:
   static :
     hint("Declaration of " & "internal_DITHER_GRADIENT" &
@@ -12846,9 +12846,9 @@ else:
 when not declared(LV_RADIUS_CIRCLE):
   when 32767 is static:
     const
-      LV_RADIUS_CIRCLE* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_rect.h:25:9
+      LV_RADIUS_CIRCLE* = 32767 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_rect.h:25:9
   else:
-    let LV_RADIUS_CIRCLE* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_rect.h:25:9
+    let LV_RADIUS_CIRCLE* = 32767 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_rect.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_RADIUS_CIRCLE" &
@@ -12856,9 +12856,9 @@ else:
 when not declared(LV_DRAW_LABEL_NO_TXT_SEL):
   when 65535 is static:
     const
-      LV_DRAW_LABEL_NO_TXT_SEL* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:24:9
+      LV_DRAW_LABEL_NO_TXT_SEL* = 65535 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:24:9
   else:
-    let LV_DRAW_LABEL_NO_TXT_SEL* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_label.h:24:9
+    let LV_DRAW_LABEL_NO_TXT_SEL* = 65535 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_label.h:24:9
 else:
   static :
     hint("Declaration of " & "LV_DRAW_LABEL_NO_TXT_SEL" &
@@ -12866,9 +12866,9 @@ else:
 when not declared(LV_MASK_ID_INV):
   when -1 is static:
     const
-      LV_MASK_ID_INV* = -1   ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:25:9
+      LV_MASK_ID_INV* = -1   ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:25:9
   else:
-    let LV_MASK_ID_INV* = -1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:25:9
+    let LV_MASK_ID_INV* = -1 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_MASK_ID_INV" &
@@ -12876,9 +12876,9 @@ else:
 when not declared(internal_LV_MASK_MAX_NUM):
   when 16 is static:
     const
-      internal_LV_MASK_MAX_NUM* = 16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:27:10
+      internal_LV_MASK_MAX_NUM* = 16 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:27:10
   else:
-    let internal_LV_MASK_MAX_NUM* = 16 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/../draw/lv_draw_mask.h:27:10
+    let internal_LV_MASK_MAX_NUM* = 16 ## Generated based on vendor/lvgl/src/hal/../draw/lv_draw_mask.h:27:10
 else:
   static :
     hint("Declaration of " & "internal_LV_MASK_MAX_NUM" &
@@ -12886,9 +12886,9 @@ else:
 when not declared(LV_INV_BUF_SIZE):
   when 32 is static:
     const
-      LV_INV_BUF_SIZE* = 32  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:32:9
+      LV_INV_BUF_SIZE* = 32  ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:32:9
   else:
-    let LV_INV_BUF_SIZE* = 32 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_disp.h:32:9
+    let LV_INV_BUF_SIZE* = 32 ## Generated based on vendor/lvgl/src/hal/lv_hal_disp.h:32:9
 else:
   static :
     hint("Declaration of " & "LV_INV_BUF_SIZE" &
@@ -12896,9 +12896,9 @@ else:
 when not declared(LV_INDEV_DEF_SCROLL_LIMIT):
   when 10 is static:
     const
-      LV_INDEV_DEF_SCROLL_LIMIT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:30:9
+      LV_INDEV_DEF_SCROLL_LIMIT* = 10 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:30:9
   else:
-    let LV_INDEV_DEF_SCROLL_LIMIT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:30:9
+    let LV_INDEV_DEF_SCROLL_LIMIT* = 10 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:30:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_SCROLL_LIMIT" &
@@ -12906,9 +12906,9 @@ else:
 when not declared(LV_INDEV_DEF_SCROLL_THROW):
   when 10 is static:
     const
-      LV_INDEV_DEF_SCROLL_THROW* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:33:9
+      LV_INDEV_DEF_SCROLL_THROW* = 10 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:33:9
   else:
-    let LV_INDEV_DEF_SCROLL_THROW* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:33:9
+    let LV_INDEV_DEF_SCROLL_THROW* = 10 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:33:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_SCROLL_THROW" &
@@ -12916,9 +12916,9 @@ else:
 when not declared(LV_INDEV_DEF_LONG_PRESS_TIME):
   when 400 is static:
     const
-      LV_INDEV_DEF_LONG_PRESS_TIME* = 400 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:37:9
+      LV_INDEV_DEF_LONG_PRESS_TIME* = 400 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:37:9
   else:
-    let LV_INDEV_DEF_LONG_PRESS_TIME* = 400 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:37:9
+    let LV_INDEV_DEF_LONG_PRESS_TIME* = 400 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:37:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_LONG_PRESS_TIME" &
@@ -12926,9 +12926,9 @@ else:
 when not declared(LV_INDEV_DEF_LONG_PRESS_REP_TIME):
   when 100 is static:
     const
-      LV_INDEV_DEF_LONG_PRESS_REP_TIME* = 100 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:41:9
+      LV_INDEV_DEF_LONG_PRESS_REP_TIME* = 100 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:41:9
   else:
-    let LV_INDEV_DEF_LONG_PRESS_REP_TIME* = 100 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:41:9
+    let LV_INDEV_DEF_LONG_PRESS_REP_TIME* = 100 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:41:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_LONG_PRESS_REP_TIME" &
@@ -12936,9 +12936,9 @@ else:
 when not declared(LV_INDEV_DEF_GESTURE_LIMIT):
   when 50 is static:
     const
-      LV_INDEV_DEF_GESTURE_LIMIT* = 50 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:45:9
+      LV_INDEV_DEF_GESTURE_LIMIT* = 50 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:45:9
   else:
-    let LV_INDEV_DEF_GESTURE_LIMIT* = 50 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:45:9
+    let LV_INDEV_DEF_GESTURE_LIMIT* = 50 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:45:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_GESTURE_LIMIT" &
@@ -12946,9 +12946,9 @@ else:
 when not declared(LV_INDEV_DEF_GESTURE_MIN_VELOCITY):
   when 3 is static:
     const
-      LV_INDEV_DEF_GESTURE_MIN_VELOCITY* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:48:9
+      LV_INDEV_DEF_GESTURE_MIN_VELOCITY* = 3 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:48:9
   else:
-    let LV_INDEV_DEF_GESTURE_MIN_VELOCITY* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/hal/lv_hal_indev.h:48:9
+    let LV_INDEV_DEF_GESTURE_MIN_VELOCITY* = 3 ## Generated based on vendor/lvgl/src/hal/lv_hal_indev.h:48:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_DEF_GESTURE_MIN_VELOCITY" &
@@ -12956,13 +12956,13 @@ else:
 when not declared(LV_REFR_TASK_PRIO):
   when LV_TASK_PRIO_MID is typedesc:
     type
-      LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_refr.h:23:9
+      LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on vendor/lvgl/src/core/lv_refr.h:23:9
   else:
     when LV_TASK_PRIO_MID is static:
       const
-        LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_refr.h:23:9
+        LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on vendor/lvgl/src/core/lv_refr.h:23:9
     else:
-      let LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/core/lv_refr.h:23:9
+      let LV_REFR_TASK_PRIO* = LV_TASK_PRIO_MID ## Generated based on vendor/lvgl/src/core/lv_refr.h:23:9
 else:
   static :
     hint("Declaration of " & "LV_REFR_TASK_PRIO" &
@@ -12970,9 +12970,9 @@ else:
 when not declared(LV_LABEL_WAIT_CHAR_COUNT):
   when 3 is static:
     const
-      LV_LABEL_WAIT_CHAR_COUNT* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:30:9
+      LV_LABEL_WAIT_CHAR_COUNT* = 3 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:30:9
   else:
-    let LV_LABEL_WAIT_CHAR_COUNT* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:30:9
+    let LV_LABEL_WAIT_CHAR_COUNT* = 3 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:30:9
 else:
   static :
     hint("Declaration of " & "LV_LABEL_WAIT_CHAR_COUNT" &
@@ -12980,9 +12980,9 @@ else:
 when not declared(LV_LABEL_DOT_NUM):
   when 3 is static:
     const
-      LV_LABEL_DOT_NUM* = 3  ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:31:9
+      LV_LABEL_DOT_NUM* = 3  ## Generated based on vendor/lvgl/src/widgets/lv_label.h:31:9
   else:
-    let LV_LABEL_DOT_NUM* = 3 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:31:9
+    let LV_LABEL_DOT_NUM* = 3 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_LABEL_DOT_NUM" &
@@ -12990,9 +12990,9 @@ else:
 when not declared(LV_LABEL_POS_LAST):
   when 65535 is static:
     const
-      LV_LABEL_POS_LAST* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:32:9
+      LV_LABEL_POS_LAST* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:32:9
   else:
-    let LV_LABEL_POS_LAST* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:32:9
+    let LV_LABEL_POS_LAST* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_label.h:32:9
 else:
   static :
     hint("Declaration of " & "LV_LABEL_POS_LAST" &
@@ -13000,13 +13000,13 @@ else:
 when not declared(LV_LABEL_TEXT_SELECTION_OFF):
   when LV_DRAW_LABEL_NO_TXT_SEL is typedesc:
     type
-      LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:33:9
+      LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on vendor/lvgl/src/widgets/lv_label.h:33:9
   else:
     when LV_DRAW_LABEL_NO_TXT_SEL is static:
       const
-        LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:33:9
+        LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on vendor/lvgl/src/widgets/lv_label.h:33:9
     else:
-      let LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_label.h:33:9
+      let LV_LABEL_TEXT_SELECTION_OFF* = LV_DRAW_LABEL_NO_TXT_SEL ## Generated based on vendor/lvgl/src/widgets/lv_label.h:33:9
 else:
   static :
     hint("Declaration of " & "LV_LABEL_TEXT_SELECTION_OFF" &
@@ -13014,9 +13014,9 @@ else:
 when not declared(LV_TABLE_CELL_NONE):
   when 65535 is static:
     const
-      LV_TABLE_CELL_NONE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:31:9
+      LV_TABLE_CELL_NONE* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:31:9
   else:
-    let LV_TABLE_CELL_NONE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_table.h:31:9
+    let LV_TABLE_CELL_NONE* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_table.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_TABLE_CELL_NONE" &
@@ -13024,9 +13024,9 @@ else:
 when not declared(LV_BTNMATRIX_BTN_NONE):
   when 65535 is static:
     const
-      LV_BTNMATRIX_BTN_NONE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:25:9
+      LV_BTNMATRIX_BTN_NONE* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:25:9
   else:
-    let LV_BTNMATRIX_BTN_NONE* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_btnmatrix.h:25:9
+    let LV_BTNMATRIX_BTN_NONE* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_btnmatrix.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_BTNMATRIX_BTN_NONE" &
@@ -13034,9 +13034,9 @@ else:
 when not declared(LV_DROPDOWN_POS_LAST):
   when 65535 is static:
     const
-      LV_DROPDOWN_POS_LAST* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:31:9
+      LV_DROPDOWN_POS_LAST* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:31:9
   else:
-    let LV_DROPDOWN_POS_LAST* = 65535 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_dropdown.h:31:9
+    let LV_DROPDOWN_POS_LAST* = 65535 ## Generated based on vendor/lvgl/src/widgets/lv_dropdown.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_DROPDOWN_POS_LAST" &
@@ -13044,9 +13044,9 @@ else:
 when not declared(LV_TEXTAREA_CURSOR_LAST):
   when 32767 is static:
     const
-      LV_TEXTAREA_CURSOR_LAST* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_textarea.h:31:9
+      LV_TEXTAREA_CURSOR_LAST* = 32767 ## Generated based on vendor/lvgl/src/widgets/lv_textarea.h:31:9
   else:
-    let LV_TEXTAREA_CURSOR_LAST* = 32767 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_textarea.h:31:9
+    let LV_TEXTAREA_CURSOR_LAST* = 32767 ## Generated based on vendor/lvgl/src/widgets/lv_textarea.h:31:9
 else:
   static :
     hint("Declaration of " & "LV_TEXTAREA_CURSOR_LAST" &
@@ -13054,9 +13054,9 @@ else:
 when not declared(internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION):
   when 2 is static:
     const
-      internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_switch.h:27:9
+      internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION* = 2 ## Generated based on vendor/lvgl/src/widgets/lv_switch.h:27:9
   else:
-    let internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION* = 2 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/widgets/lv_switch.h:27:9
+    let internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION* = 2 ## Generated based on vendor/lvgl/src/widgets/lv_switch.h:27:9
 else:
   static :
     hint("Declaration of " & "internal_LV_SWITCH_KNOB_EXT_AREA_CORRECTION" &
@@ -13064,13 +13064,13 @@ else:
 when not declared(LV_NO_TASK_READY):
   when LV_NO_TIMER_READY is typedesc:
     type
-      LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:22:9
+      LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on vendor/lvgl/src/lv_api_map.h:22:9
   else:
     when LV_NO_TIMER_READY is static:
       const
-        LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:22:9
+        LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on vendor/lvgl/src/lv_api_map.h:22:9
     else:
-      let LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:22:9
+      let LV_NO_TASK_READY* = LV_NO_TIMER_READY ## Generated based on vendor/lvgl/src/lv_api_map.h:22:9
 else:
   static :
     hint("Declaration of " & "LV_NO_TASK_READY" &
@@ -13078,13 +13078,13 @@ else:
 when not declared(LV_INDEV_STATE_REL):
   when LV_INDEV_STATE_RELEASED is typedesc:
     type
-      LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:23:9
+      LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on vendor/lvgl/src/lv_api_map.h:23:9
   else:
     when LV_INDEV_STATE_RELEASED is static:
       const
-        LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:23:9
+        LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on vendor/lvgl/src/lv_api_map.h:23:9
     else:
-      let LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:23:9
+      let LV_INDEV_STATE_REL* = LV_INDEV_STATE_RELEASED ## Generated based on vendor/lvgl/src/lv_api_map.h:23:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_STATE_REL" &
@@ -13092,13 +13092,13 @@ else:
 when not declared(LV_INDEV_STATE_PR):
   when LV_INDEV_STATE_PRESSED is typedesc:
     type
-      LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:24:9
+      LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on vendor/lvgl/src/lv_api_map.h:24:9
   else:
     when LV_INDEV_STATE_PRESSED is static:
       const
-        LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:24:9
+        LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on vendor/lvgl/src/lv_api_map.h:24:9
     else:
-      let LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:24:9
+      let LV_INDEV_STATE_PR* = LV_INDEV_STATE_PRESSED ## Generated based on vendor/lvgl/src/lv_api_map.h:24:9
 else:
   static :
     hint("Declaration of " & "LV_INDEV_STATE_PR" &
@@ -13106,13 +13106,13 @@ else:
 when not declared(LV_OBJ_FLAG_SNAPABLE):
   when LV_OBJ_FLAG_SNAPPABLE is typedesc:
     type
-      LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:25:9
+      LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on vendor/lvgl/src/lv_api_map.h:25:9
   else:
     when LV_OBJ_FLAG_SNAPPABLE is static:
       const
-        LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:25:9
+        LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on vendor/lvgl/src/lv_api_map.h:25:9
     else:
-      let LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/lv_api_map.h:25:9
+      let LV_OBJ_FLAG_SNAPABLE* = LV_OBJ_FLAG_SNAPPABLE ## Generated based on vendor/lvgl/src/lv_api_map.h:25:9
 else:
   static :
     hint("Declaration of " & "LV_OBJ_FLAG_SNAPABLE" &
@@ -13120,13 +13120,13 @@ else:
 when not declared(LV_OBJ_FLAG_FLEX_IN_NEW_TRACK):
   when LV_OBJ_FLAG_LAYOUT_1 is typedesc:
     type
-      LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
+      LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
   else:
     when LV_OBJ_FLAG_LAYOUT_1 is static:
       const
-        LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
+        LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
     else:
-      let LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
+      let LV_OBJ_FLAG_FLEX_IN_NEW_TRACK* = LV_OBJ_FLAG_LAYOUT_1 ## Generated based on vendor/lvgl/src/extra/layouts/flex/lv_flex.h:23:9
 else:
   static :
     hint("Declaration of " & "LV_OBJ_FLAG_FLEX_IN_NEW_TRACK" &
@@ -13134,13 +13134,13 @@ else:
 when not declared(LV_GRID_TEMPLATE_LAST):
   when LV_COORD_MAX is typedesc:
     type
-      LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
+      LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
   else:
     when LV_COORD_MAX is static:
       const
-        LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
+        LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
     else:
-      let LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
+      let LV_GRID_TEMPLATE_LAST* = LV_COORD_MAX ## Generated based on vendor/lvgl/src/extra/layouts/grid/lv_grid.h:32:9
 else:
   static :
     hint("Declaration of " & "LV_GRID_TEMPLATE_LAST" &
@@ -13157,9 +13157,9 @@ else:
 when not declared(LV_SPINBOX_MAX_DIGIT_COUNT):
   when 10 is static:
     const
-      LV_SPINBOX_MAX_DIGIT_COUNT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:28:9
+      LV_SPINBOX_MAX_DIGIT_COUNT* = 10 ## Generated based on vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:28:9
   else:
-    let LV_SPINBOX_MAX_DIGIT_COUNT* = 10 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:28:9
+    let LV_SPINBOX_MAX_DIGIT_COUNT* = 10 ## Generated based on vendor/lvgl/src/extra/widgets/spinbox/lv_spinbox.h:28:9
 else:
   static :
     hint("Declaration of " & "LV_SPINBOX_MAX_DIGIT_COUNT" &
@@ -13174,9 +13174,9 @@ else:
 when not declared(LV_LED_BRIGHT_MIN):
   when 80 is static:
     const
-      LV_LED_BRIGHT_MIN* = 80 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:26:10
+      LV_LED_BRIGHT_MIN* = 80 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:26:10
   else:
-    let LV_LED_BRIGHT_MIN* = 80 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:26:10
+    let LV_LED_BRIGHT_MIN* = 80 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:26:10
 else:
   static :
     hint("Declaration of " & "LV_LED_BRIGHT_MIN" &
@@ -13184,9 +13184,9 @@ else:
 when not declared(LV_LED_BRIGHT_MAX):
   when 255 is static:
     const
-      LV_LED_BRIGHT_MAX* = 255 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:31:10
+      LV_LED_BRIGHT_MAX* = 255 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:31:10
   else:
-    let LV_LED_BRIGHT_MAX* = 255 ## Generated based on /Volumes/Data/scott/src/blueboard/icaptain/vendor/lvgl/src/extra/widgets/led/lv_led.h:31:10
+    let LV_LED_BRIGHT_MAX* = 255 ## Generated based on vendor/lvgl/src/extra/widgets/led/lv_led.h:31:10
 else:
   static :
     hint("Declaration of " & "LV_LED_BRIGHT_MAX" &

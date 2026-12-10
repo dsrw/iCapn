@@ -19,8 +19,7 @@ where it runs differs). So **the same `.uf2` runs on the device and in the sim**
 no special build.
 
 ```sh
-# from the icaptain/ root:
-source /Volumes/Data/scott/opt/picoenv.sh
+# from the repo root (toolchain env from ./local.env):
 ./build_pico.sh            # -> csource/build/icaptain.uf2, copied to sim/icaptain-sim.uf2
 ```
 

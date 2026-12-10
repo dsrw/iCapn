@@ -36,9 +36,9 @@
 ## futhark drives libclang (opir) over `lvgl/lvgl.h` with LV_CONF_INCLUDE_SIMPLE
 ## so our vendored vendor/lv_conf.h is picked up.
 
-import futhark
+import std/os, futhark
 
-const vendor = "/Volumes/Data/scott/src/blueboard/icaptain/vendor"
+const vendor = currentSourcePath().parentDir.parentDir / "vendor"
 # Give opir's clang a C sysroot for <stdint.h> etc. For the de-risking parse we
 # use the host macOS SDK; the real ARM binding should instead point at the
 # arm-none-eabi newlib include dir (same type shapes, so this parse is valid).

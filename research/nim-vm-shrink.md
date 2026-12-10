@@ -1,7 +1,7 @@
 # Shrinking the Nim VM to run on an RP2040 (264 KB SRAM)
 
 **Author:** research pass, 2026-12-08. All RAM/size numbers below are from real builds on this
-machine (Nim 2.4.0 source tree at `/Volumes/Data/scott/src/github.com/nim-lang/Nim`, macOS arm64,
+machine (a Nim 2.4.0 source tree, macOS arm64,
 `/usr/bin/time -l` "peak memory footprint"). Harnesses live in
 `/private/tmp/claude-501/s/695932687847/scratchpad/nimshrink/`.
 
@@ -365,7 +365,7 @@ doesn't leave room for the UI — which, per §5b, it probably won't.
 ## Appendix — reproduce
 
 ```
-NIM=/Volumes/Data/scott/src/github.com/nim-lang/Nim
+NIM=<path to Nim 2.4.0 source tree>
 cd /private/tmp/claude-501/s/695932687847/scratchpad/nimshrink
 # baseline / slim / arc / stage-1 harnesses are here (runvm_base, runvm_slim, runvm_arc, runvm_stage1)
 $NIM/bin/nim c --path:$NIM -d:release --opt:size            -o:runvm_base  runvm_base.nim
