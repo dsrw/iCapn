@@ -66,9 +66,9 @@ detent, hold = repeat; or scroll on the knob) and the **expression pedals**
 The page runs the emulator at **1x realtime**: each animation frame advances
 emulated time to match the wall clock, within a 12 ms CPU budget. The firmware
 parks its core between main-loop passes (WFI) and rp2040js fast-forwards a parked
-core to its next timer alarm, so idle costs roughly half of one host core (the
-1 kHz main loop still does real work each pass); full-screen redraws briefly run
-below realtime. The status line under the device shows speed and host load.
+core to its next timer alarm, so an idle device costs ~20% of one host core
+(the firmware's 250 Hz idle cadence still does real work each pass); full-screen
+redraws briefly run below realtime. The status line under the device shows speed and host load.
 
 ### Drive API (`window.sim`)
 
