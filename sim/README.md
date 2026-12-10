@@ -60,8 +60,9 @@ the device is operated **directly**: click a footswitch or the knob to press it,
 hold to hold (hold the knob ~1 s for setup/back — the firmware times it). The
 only indirect controls are the **encoder rotation** (the arrows; click = one
 detent, hold = repeat; or scroll on the knob) and the **expression pedals**
-(sliders under the device). Keys: `1-5` top row, `6-0` bottom row, `↑/↓` or
-`→/←` turn, `Enter`/`Space` = knob (held as long as the key is).
+(sliders under the device). The down arrow turns clockwise, up counter-clockwise.
+Keys: `1-5` top row, `6-0` bottom row, `↓`/`→` clockwise, `↑`/`←`
+counter-clockwise, `Enter`/`Space` = knob (held as long as the key is).
 
 The page runs the emulator at **1x realtime**: each animation frame advances
 emulated time to match the wall clock, within a 12 ms CPU budget. The firmware

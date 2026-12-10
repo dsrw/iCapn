@@ -110,8 +110,8 @@
     <div class="chassis" id="chassis">
       <div class="bezel"><canvas id="screen" width="240" height="240"></canvas></div>
       <div class="knob" id="knob" title="Encoder: click / hold, scroll to turn"><div class="knurl" id="knurl"></div></div>
-      <div class="arrow" id="up" title="Turn encoder clockwise (↑)"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="arrow" id="dn" title="Turn encoder counter-clockwise (↓)"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="arrow" id="up" title="Turn encoder counter-clockwise (↑)"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="arrow" id="dn" title="Turn encoder clockwise (↓)"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="bar"></div>
     </div>
   </div></div>
@@ -123,7 +123,7 @@
   </div>
   <div class="hint">
     Click a footswitch or the knob to press it; hold to hold (e.g. hold the knob ~1 s for setup / back).
-    <b>Keys:</b> <b>1–5</b> top row, <b>6–0</b> bottom row · <b>↑/↓</b> or <b>→/←</b> turn the encoder (or scroll on the knob) · <b>Enter</b>/<b>Space</b> = knob.
+    <b>Keys:</b> <b>1–5</b> top row, <b>6–0</b> bottom row · <b>↓/→</b> clockwise, <b>↑/←</b> counter-clockwise (or scroll on the knob) · <b>Enter</b>/<b>Space</b> = knob.
   </div>
 
 <script src="sim.bundle.js"></script>
@@ -206,10 +206,10 @@
   knob.addEventListener('wheel', (e) => {
     e.preventDefault();
     wheelAcc += e.deltaY;
-    while (Math.abs(wheelAcc) >= 40) { const d = wheelAcc < 0 ? 1 : -1; turn(d); wheelAcc -= -d * 40; }
+    while (Math.abs(wheelAcc) >= 40) { const up = wheelAcc < 0; turn(up ? -1 : 1); wheelAcc += up ? 40 : -40; }   // like the arrows: up = counter-clockwise
   }, { passive: false });
   // arrows: click = one detent; hold = auto-repeat
-  for (const [id, dir] of [['up', 1], ['dn', -1]]) {
+  for (const [id, dir] of [['up', -1], ['dn', 1]]) {   // down = clockwise
     const b = document.getElementById(id);
     let t1 = null, t2 = null;
     const stopRep = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; b.classList.remove('down'); };
@@ -227,12 +227,12 @@
   }
 
   // ---- keyboard ----
-  const arrowBtn = { ArrowUp: 'up', ArrowRight: 'up', ArrowDown: 'dn', ArrowLeft: 'dn' };
+  const arrowBtn = { ArrowUp: 'up', ArrowLeft: 'up', ArrowDown: 'dn', ArrowRight: 'dn' };
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') return;
     const ki = KEYS.indexOf(e.key);
     if (ki >= 0) { if (!e.repeat) press(ki, true); e.preventDefault(); return; }
-    if (arrowBtn[e.key]) { turn(arrowBtn[e.key] === 'up' ? 1 : -1); document.getElementById(arrowBtn[e.key]).classList.add('down'); e.preventDefault(); return; }
+    if (arrowBtn[e.key]) { turn(arrowBtn[e.key] === 'up' ? -1 : 1); document.getElementById(arrowBtn[e.key]).classList.add('down'); e.preventDefault(); return; }
     if (e.key === 'Enter' || e.key === ' ') { if (!e.repeat) knobPress(true); e.preventDefault(); }
   });
   window.addEventListener('keyup', (e) => {
