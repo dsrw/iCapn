@@ -20,10 +20,8 @@ import ./hal/pico/sdk
 
 var
   io_ctx, ui_ctx: EdContext
-  pub_ui: Ed[Ui]          ## core0: what it last published
-  pub_eng: Ed[Engine]
-  sub_ui: Ed[Ui]          ## core1: replicas
-  sub_eng: Ed[Engine]
+  pub_state: Ed[(Ui, Engine)]  ## core0: what it last published
+  sub_state: Ed[(Ui, Engine)]  ## core1: its replica
   pub_entry: Ed[(uint32, LogEntry)]  ## core0: the newest log entry (with its number)
   sub_entry: Ed[(uint32, LogEntry)]
   sent_writes: uint32     ## core0: log entries sent so far
@@ -76,13 +74,11 @@ proc link_init*(ui: Ui, eng: var Engine) =
   # OS threads, so only core1 may deserialize; see the spike notes.)
   ui_ctx.subscribe(io_ctx, bidirectional = false)
   io_ctx.tick
-  pub_ui = Ed.init(ui, ctx = io_ctx)
   eng.without_log:
-    pub_eng = Ed.init(eng, ctx = io_ctx)
+    pub_state = Ed.init((ui, eng), ctx = io_ctx)
   pub_entry = Ed.init((0'u32, LogEntry()), ctx = io_ctx)
   ui_ctx.tick
-  sub_ui = Ed[Ui](ui_ctx[pub_ui])
-  sub_eng = Ed[Engine](ui_ctx[pub_eng])
+  sub_state = Ed[(Ui, Engine)](ui_ctx[pub_state])
   sub_entry = Ed[(uint32, LogEntry)](ui_ctx[pub_entry])
   core1_log.init()
   sub_entry.track proc(changes: seq[Change[(uint32, LogEntry)]]) {.gcsafe.} =
@@ -92,18 +88,15 @@ proc link_init*(ui: Ui, eng: var Engine) =
           let e = c.item[1]
           core1_log.push(e.kind, e.msg, e.ticks_ms)
           fresh = true
-  sub_ui.track proc(changes: seq[Change[Ui]]) {.gcsafe.} =
-    {.cast(gcsafe).}: fresh = true
-  sub_eng.track proc(changes: seq[Change[Engine]]) {.gcsafe.} =
+  sub_state.track proc(changes: seq[Change[(Ui, Engine)]]) {.gcsafe.} =
     {.cast(gcsafe).}: fresh = true
   fresh = true
 
 proc publish*(ui: Ui, eng: var Engine) =
   ## core0: send the current state (Ed skips values that haven't changed).
   send_new_entries(eng.log)
-  pub_ui.value = ui
   eng.without_log:
-    pub_eng.value = eng
+    pub_state.value = (ui, eng)
   io_ctx.tick
 
 proc receive*(): bool =
@@ -114,13 +107,13 @@ proc receive*(): bool =
 
 proc draw_latest*(draw: proc (ui: Ui, eng: Engine) {.nimcall.}) =
   ## core1: draw from the replicas, with core1's log swapped in (no copy).
-  var eng = sub_eng.value
+  var (ui, eng) = sub_state.value
   swap(eng.log.entries, core1_log.entries)
   eng.log.head = core1_log.head
   eng.log.len = core1_log.len
   eng.log.writes = core1_log.writes
   eng.log.local_seq = core1_log.local_seq
-  draw(sub_ui.value, eng)
+  draw(ui, eng)
   swap(eng.log.entries, core1_log.entries)
 
 proc bootstrap() =

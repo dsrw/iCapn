@@ -5,10 +5,13 @@ greatly increasing memory, measurably hurting performance, or complicating the
 code? This branch (`spike/ed`) answers it with a working build. Ed's side is
 the `spike/embedded` branch of getenu/ed (on top of PR 37, `arc-cycle-check`).
 
-**Verdict: no, not as Ed stands today.** It works and renders identically. But
-it costs about 250 KB of flash and 55 KB of heap, far past the kill criteria.
-The cost is in Ed's design, not in this integration, so tuning won't close the
-gap. The findings below are Ed's to-do list if it's to be an embedded library.
+**Verdict: close, with a few compile-time switches.** Round 1 (Ed as it stands)
+cost 256 KB of flash and 55 KB of heap, far past the kill criteria. Round 2
+compiled out what iCap'n doesn't use (network, partial replicas, the store) and
+fixed two easy inefficiencies. Flash is now +148 KB, inside the 150 KB
+criterion. Heap is +39 KB, still about twice its 20 KB budget. The switches are
+ordinary `when` guards at Ed's dispatch points; Ed's tests pass with them off
+and on. See [Round 2](#round-2-compiling-out-what-icapn-doesnt-use).
 
 ## What was built
 
@@ -29,8 +32,9 @@ threads, atomicArc.
 - Ed's own test suites still pass on the normal profile.
 
 **iCap'n (`render_link.nim`).**
-- Core0 publishes `Ed[Ui]` and `Ed[Engine]` into an `io` context when a redraw
-  is due. Core1's `ui` context subscribes and draws from its replicas.
+- Core0 publishes the UI and engine state as one `Ed[(Ui, Engine)]` into an
+  `io` context when a redraw is due. (Round 1 used two values.) Core1's `ui`
+  context subscribes and draws from its replica.
 - The render lock and the snapshot copy are gone.
 - The event log travels as a stream of entries that core1 replays into its own
   log. As a value, it would resend 12 KB per change and exhaust the heap in
@@ -38,7 +42,7 @@ threads, atomicArc.
 - The ring is guarded by a hardware spinlock. Single-core (the sim) uses the
   same transport, with both contexts on core0.
 
-## Results (`node sim/bench.mjs`, vs main at 9ea77a8)
+## Round 1 results (`node sim/bench.mjs`, vs main at 9ea77a8)
 
 | | main | spike/ed | Criterion | |
 |---|---|---|---|---|
@@ -62,7 +66,7 @@ spinlock/clock hooks add about 120 lines. Each needs explaining.
 Untested on silicon. The build wasn't flashed, so the dual-core path (the
 spinlock, core1 ticking its context) has only run single-core in the sim.
 
-## Where the cost goes
+## Round 1: where the cost went
 
 Flash, by symbol:
 
@@ -84,7 +88,89 @@ Heap, all set up in `link_init` before any publish:
 | Each synced value's container, tracking tables and materialize path | ~10 KB each |
 | Core1's own copy of the event log (inherent to message passing) | 12 KB |
 
+## Round 2: compiling out what iCap'n doesn't use
+
+Single-core target: the per-core state problem (finding 5) is left for later.
+
+**Ed switches** (`src/ed/features.nim`). Each is a define that removes a
+feature, mostly by guarding its call sites so the linker drops the rest:
+
+- `ed_no_network`: listen, remote subscribe, the handshake, keepalives and
+  compression.
+- `ed_no_partial`: fetch, paging, per-key interest, materialize-on-access and
+  eviction (which only exists for partial replicas). Every subscriber is a full
+  replica.
+- `ed_no_store`: the append log and snapshots.
+
+`-d:ed_embedded` implies no network and no store. iCap'n also sets
+`ed_no_partial`.
+
+**Results**, against main:
+
+| | main | round 1 | round 2 | Criterion | |
+|---|---|---|---|---|---|
+| Flash (text) | 507,400 | +256 KB | **+148 KB** (659,368) | ≤ +150 KB | pass |
+| Heap peak | 33.6 KB | +55 KB | **+39 KB** (72.7 KB) | ≤ +20 KB | **fail** |
+| Core0 stack peak | 4.8 KB | 7.6 KB | 8.7 KB | — | |
+| Idle main-loop pass | 14.8k | +9% | +4% (15.4k) | ≤ +20% | pass |
+| Switch → MIDI, from idle | 132 µs | 132 µs | 132 µs | no increase | pass |
+| Core0 work per redraw | ~0 | 1.2 ms median, 2.5 ms max | 1.1 ms median, 1.6 ms max | — | |
+
+Rendering is unchanged in the sim. Ed's normal-profile tests (244) and
+threading tests pass, and its two-context sync check passes with each switch
+combination.
+
+**Where each step went** (flash):
+
+| Step | Saved |
+|---|---|
+| `ed_no_network` | 18.8 KB |
+| `ed_no_partial` (call sites, per-type key ops, `evicts` folded to false) | 66.1 KB |
+| `publish_changes`' type-independent half moved out of the generic | 2.7 KB |
+| iCap'n: `Ui` and `Engine` synced as one value (one Ed type fewer) | 18.2 KB |
+
+The last is an iCap'n change, not an Ed one: every Ed type costs about 16 KB
+whatever it holds (measured by adding an `Ed[int32]`). The two values are always
+published together, so one value is also cheaper to publish: one message per
+redraw instead of two.
+
+**Heap.** Nim's tables and sets allocate 64 slots on their first insert. Each
+body's two callback tables and every op's source set usually hold one or two
+entries, so they cost 2.3 KB and 772 B where ~300 B would do. Ed now starts
+them at 8 slots; that's 16 KB off the peak. What's left is mostly the data:
+the replicated values (both contexts hold a copy), core1's rebuilt log (12 KB),
+the two channel rings (2.2 KB each) and each context's object table.
+
+**What's left in Ed's 139 KB:**
+
+| | Tables/sets | Lifetime hooks | flatty | Closures | Sync logic |
+|---|---|---|---|---|---|
+| Per type (2 types here) | 13.1 KB | 9.6 KB | 21.6 KB | 6.1 KB | 26.3 KB |
+| Fixed | 22.1 KB | 9.8 KB | 2.2 KB | — | 26.7 KB |
+
+Only about a third is sync logic. The rest is std/tables instantiations (one
+set of procs per key/value pair), destroy/copy/sink hooks and serialization:
+the cost of Nim generics. None of it is a feature that can be switched off.
+The next levers are structural:
+
+- **Per-type floor (16 KB).** More of the `BodyOps` pattern: move type-free
+  work out of the generics, as `publish_changes` now does. `materialize_received`,
+  the body closures and the callback tables are the next candidates.
+- **Serialization.** In-process subscribers still get flatty-encoded values.
+  That's 22 KB of encoders and decoders for iCap'n's types, plus most of the
+  publish cost. Handing values across in-process unserialized would remove
+  both, but it's a real change to Ed's message model.
+- **Fewer table types.** 22 KB of fixed table code is ~50 instantiations.
+  Sharing key/value types would cut it.
+
+**Heap** needs a decision more than a fix: a second context means a second copy
+of everything synced. Single-core needs only one context. On two cores the
+copy is the point.
+
 ## Findings for Ed
+
+Status after round 2: 2 done (the switches), 3 partly done (small initial
+tables), 1 started (`publish_changes`).
 
 1. **Per-type code size.** Every `Ed[T]` instantiates its whole sync path,
    about 25 KB on ARM Thumb at `-Os`. Type-erasing the body ops and the
@@ -116,6 +202,13 @@ Heap, all set up in `link_init` before any publish:
 
 ## Recommendation
 
-Leave iCap'n on main's direct-copy design. Keep both spike branches: the Ed
-branch is a working start on an embedded profile, and findings 1–3 are what
-decide whether Ed can ever fit a device this size.
+Ed can be made to fit without becoming something else. The round 2 switches
+are small and conventional, and they're worth upstreaming as they are: they
+also help server builds that never use partial replicas. Flash now passes.
+Heap doesn't. Its remaining cost is mostly the second copy of the synced
+state, which is inherent to message passing.
+
+For iCap'n, stay on main's direct-copy design for now. The next round, if
+there is one, is the per-core state (finding 5) so the dual-core path can run
+on silicon. That's when the heap question can be answered against the real
+alternative (main's snapshot copy, which also costs RAM).

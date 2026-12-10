@@ -54,6 +54,7 @@ when defined(pico):
   switch("path", ed_dir & "/deps/flatty/src")
   switch("path", ed_dir & "/deps/supersnappy/src")
   switch("define", "ed_embedded")
+  switch("define", "ed_no_partial")
   switch("define", "nim_type_names")
   switch("define", "nim_preview_hash_ref")
 else:
