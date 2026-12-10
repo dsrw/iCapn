@@ -38,6 +38,10 @@ const CONFIG_SAVE_MS = 2500'u32
   ## Debounce: auto-save config this long after the last change settles, so a
   ## burst of edits (or a brightness sweep) coalesces into a single flash write.
 
+const SENSE_MS = 250'u32
+  ## Battery % / USB-power sense refresh period: each refresh is ~73 blocking ADC
+  ## conversions, and the values only move on human timescales.
+
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: OFF below BACKLIGHT_CUT; above it the 2.8-gamma curve
   ## mapped across the ACTIVE CUT..100 range (not raw brightness), so the screen
@@ -65,6 +69,7 @@ type App* = object
   batt_early_at: uint32      ## ticks_ms for the early (charger just dropped) read
   batt_late_at: uint32       ## ticks_ms for the late read
   batt_v_early: int          ## the early read, held until the late read decides the slope
+  sense_at: uint32           ## next time (ticks_ms) to refresh battery % + USB-power sense
   saved_cfg: Config          ## config mirror of what's in flash (for change detect)
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
   probe_sent: bool           ## Hardware-probe report already written this visit
@@ -349,8 +354,13 @@ proc tick*(self: var App) =
     if ch != self.charge_last:
       self.hal.charge_enable(ch == 1)
       self.charge_last = ch
-  self.engine.battery_pct = self.hal.read_battery_pct()
-  self.engine.on_usb = self.hal.usb_powered()
+  # Battery level + USB-power sense change on human timescales, but each read is a
+  # burst of blocking ADC conversions (~73 x 2 us), so refresh them on a slow
+  # cadence rather than every pass (the presence probe below has its own timing).
+  if self.sense_at == 0 or now >= self.sense_at:
+    self.engine.battery_pct = self.hal.read_battery_pct()
+    self.engine.on_usb = self.hal.usb_powered()
+    self.sense_at = now + SENSE_MS
   when defined(pico):
     # Battery-presence probe by DECAY SLOPE, NON-BLOCKING. Drop charge-enable and
     # read the sense node twice: an empty socket's cap bleeds steadily between the
