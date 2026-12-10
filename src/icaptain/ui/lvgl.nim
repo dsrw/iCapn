@@ -1,7 +1,7 @@
 ## Hand-written LVGL 8.3.11 bindings (SPEC §14).
 ##
 ## Per SPEC §14 and the P3 decision (futhark could not cleanly bind LVGL — see
-## `lvgl_explore/` in git history, commit 47ef028), we hand-declare ONLY the surface v1 uses: screen/obj ops,
+## `lvgl_explore/` in git history, commit 6e5ff24), we hand-declare ONLY the surface v1 uses: screen/obj ops,
 ## label, list, bar, arc, led, img, a few style helpers, and the display-driver
 ## bring-up. On `-d:useLvgl` these are `importc` against the vendored LVGL; with
 ## `useLvgl` undefined (the host/sim and P1 device builds) they collapse to a
