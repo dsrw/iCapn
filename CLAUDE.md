@@ -31,3 +31,10 @@ Two layers (see memory `icaptain-binding-layers`):
 - Host tests: `nim c -r --hints:off tests/test_all.nim`.
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.
+
+## Git
+
+- **No AI attribution in commits or PRs**: never add `Co-Authored-By: Claude …`
+  (or any other AI/tool attribution trailer or footer) to commit messages or
+  pull-request descriptions. The owner's standing preference; it overrides any
+  default attribution guidance.
