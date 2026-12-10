@@ -18,6 +18,12 @@ void icap_core_init(void);
 // has armed its flash-lockout victim handler, so icap_lockout_* are safe after.
 void icap_core1_launch(void);
 
+// Launch core1 IF a second core is present, so one image runs dual-core on
+// silicon and single-core under a one-core emulator (rp2040js). Returns true if
+// core1 was launched (dual-core), false if none was found (caller renders inline
+// on core0). See core1_present() in icap_core.c for how the probe is safe.
+bool icap_core1_try_launch(void);
+
 // Render mutex. Core1 holds it for the duration of a draw; core0 takes it only
 // while structurally mutating shared seqs (palette/control add/delete, setup
 // screens only) so core1 never iterates a seq mid-realloc. Not taken on the

@@ -75,6 +75,7 @@ when defined(pico):
   # concurrency model (atomicArc refcounts + render mutex + flash lockout).
   proc icap_core_init() {.importc, cdecl, header: "icap_core.h".}
   proc icap_core1_launch() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_core1_try_launch(): bool {.importc, cdecl, header: "icap_core.h".}
   proc icap_render_lock() {.importc, cdecl, header: "icap_core.h".}
   proc icap_render_unlock() {.importc, cdecl, header: "icap_core.h".}
   # Cross-core render signalling lives in C as volatile (icap_core.c); a plain
@@ -91,7 +92,9 @@ when defined(pico):
   var gApp: App                 ## the single shared App; core1 reads it to draw
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
-  var gLastTick {.used.}: uint32 ## single-core sim (-d:simCore): last ms fed to lv_tick_inc
+  var gLastTick: uint32         ## single-core: last ms fed to lv_tick_inc
+  var gDualCore: bool           ## runtime: did core1 launch? (false on a 1-core emulator)
+                                ## set once in main(); selects the render path in tick().
 else:
   template icap_render_lock() = discard
   template icap_render_unlock() = discard
@@ -114,12 +117,9 @@ proc boot*(board = DEFAULT_BOARD, cfg = default_config()): App =
   result.saved_cfg = eff       ## mirror flash — no save until the user changes it
   result.cfg_save_at = 0
   when defined(pico):
-    when defined(simCore):
-      init_display()  # single-core sim (-d:simCore): no core1, so bring up LVGL
-                      # and the panel here on core0; the main loop draws inline.
-    else:
-      discard  # LVGL is brought up on core1 (icap_core1_entry), not here — all
-               # LVGL calls must stay on the render core.
+    discard  # Display bring-up is deferred until main() knows whether core1 came
+             # up: dual-core brings up LVGL on core1 (icap_core1_entry); single-core
+             # brings it up on core0. All LVGL calls must stay on the render core.
   else:
     if not board.is_headless:
       init_display() # LVGL bring-up (no-op on host shim / when useLvgl off)
@@ -393,23 +393,28 @@ proc tick*(self: var App) =
             " early=" & $self.batt_v_early & " late=" & $v_late &
             " drop=" & $(self.batt_v_early - v_late) & "\n")
   self.hal.usb_task()          # pump the USB stack again
-  when defined(pico) and not defined(simCore):
-    # The draw runs on core1. Only light the backlight once core1 has flushed its
-    # first frame, so boot never shows a pre-render panel (no static).
-    let frame_ready = icap_render_first_frame()
-  elif defined(pico) and defined(simCore):
-    # Single-core sim: no core1, so tick LVGL and draw inline on core0 each loop
-    # (rp2040js emulates one core; launching core1 would hang the boot handshake).
-    let t = self.engine.ticks_ms
-    if gLastTick != 0 and t > gLastTick: lv_tick_inc(t - gLastTick)
-    gLastTick = t
-    self.ui.draw(self.engine)
-    discard lv_timer_handler()
-    const frame_ready = true
+  var frame_ready: bool
+  when defined(pico):
+    if gDualCore:
+      # The draw runs on core1. Only light the backlight once core1 has flushed
+      # its first frame, so boot never shows a pre-render panel (no static).
+      frame_ready = icap_render_first_frame()
+    else:
+      # Single core (a 1-core emulator like rp2040js, or a device with no second
+      # core): no render core to signal, so tick LVGL and draw inline on core0
+      # each loop. Same drivers/LVGL/UI as the dual-core path — only where the
+      # draw runs differs. The full-screen redraw blocks core0 here (fine in the
+      # sim; the whole point of dual-core on silicon is to avoid exactly that).
+      let t = self.engine.ticks_ms
+      if gLastTick != 0 and t > gLastTick: lv_tick_inc(t - gLastTick)
+      gLastTick = t
+      self.ui.draw(self.engine)
+      discard lv_timer_handler()
+      frame_ready = true
   else:
     # Host: draw inline (LVGL shim no-ops), then light the backlight.
     self.ui.draw(self.engine)
-    const frame_ready = true
+    frame_ready = true
   if frame_ready:
     # Backlight follows brightness directly — the screen dimming (and going dark
     # below the cutoff) IS the feedback; the popup just names the value.
@@ -433,16 +438,18 @@ proc tick*(self: var App) =
     self.cfg_save_at = 0
 
   when defined(pico):
-    # Redraw ONLY when the rendered content actually changes: hash the frame and
-    # compare to last. (Setup-screen value edits the hash can't see already set
-    # `dirty` above.) This is what keeps core1 — and the render lock — idle when
-    # nothing is moving, so core0's I/O and menu routing stay snappy.
-    let sig = self.render_sig(now)
-    if sig != gRenderSig:
-      gRenderSig = sig
-      dirty = true
-    if dirty:
-      icap_render_mark_dirty()
+    if gDualCore:
+      # Redraw ONLY when the rendered content actually changes: hash the frame and
+      # compare to last. (Setup-screen value edits the hash can't see already set
+      # `dirty` above.) This is what keeps core1 — and the render lock — idle when
+      # nothing is moving, so core0's I/O and menu routing stay snappy. (Single
+      # core draws unconditionally above, so this signalling is dual-core only.)
+      let sig = self.render_sig(now)
+      if sig != gRenderSig:
+        gRenderSig = sig
+        dirty = true
+      if dirty:
+        icap_render_mark_dirty()
 
     when defined(icapDrawDebug):
       # Build with -d:icapDrawDebug to stream render diagnostics over CDC serial:
@@ -500,9 +507,14 @@ proc main() =
   # persisted config from flash on top if the user has saved any changes.
   when defined(pico):
     gApp = boot(cfg = clovis_comet())
-    icap_core_init()        # render mutex
-    when not defined(simCore):
-      icap_core1_launch()   # start the core1 display loop (and arm flash lockout)
+    icap_core_init()                      # render mutex
+    # One image, two targets: launch the display loop on core1 if there IS a
+    # core1 (real hardware), else fall back to rendering inline on core0 (a
+    # single-core emulator like rp2040js). The probe is safe on both — see
+    # icap_core1_try_launch / core1_present in csource/icap_core.c.
+    gDualCore = icap_core1_try_launch()
+    if not gDualCore:
+      init_display()                      # single core: bring up LVGL here on core0
     while true:
       gApp.tick()
   else:

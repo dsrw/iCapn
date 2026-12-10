@@ -50,6 +50,40 @@ void icap_core1_launch(void) {
     while (!s_core1_ready) tight_loop_contents();
 }
 
+// Probe whether a real second core is present and listening on the inter-core
+// FIFO, so ONE firmware image can run dual-core on silicon and single-core under
+// a one-core emulator (rp2040js) — the same .uf2 on hardware and in the sim.
+//
+// On silicon core1 boots into the bootrom's wait-for-vector loop and echoes each
+// handshake word back verbatim within microseconds; we push a 0 (the SDK launch's
+// own resync word) and expect a 0 back. A single-core emulator has no core1 to
+// echo: rp2040js, specifically, reads unimplemented SIO registers as 0xFFFFFFFF,
+// so its FIFO looks permanently ready+valid and hands back 0xFFFFFFFF. Hence the
+// discriminator is the ECHO VALUE, not push/pop success (both "succeed" there),
+// and the probe word must never be 0xFFFFFFFF. We also must NOT call
+// multicore_fifo_drain() here: on that same emulator "valid" never clears, so a
+// drain would spin forever. A positive probe then hands off to the UNMODIFIED SDK
+// launch, whose leading 0 re-syncs core1 regardless of this exchange.
+//
+// The timeouts are generous versus a sub-microsecond silicon response, so this
+// cannot false-negative on a real device; and a false negative would only select
+// the (fully functional) single-core render path — never a hang or a brick.
+static bool core1_present(void) {
+    const uint32_t probe = 0u;                       // SDK resync word; != 0xFFFFFFFF
+    if (!multicore_fifo_push_timeout_us(probe, 20000)) return false;
+    uint32_t resp = 0xffffffffu;
+    if (!multicore_fifo_pop_timeout_us(20000, &resp)) return false;
+    return resp == probe;                            // emulator yields 0xFFFFFFFF
+}
+
+// Launch core1 if there is one. Returns true on dual-core (silicon), false on a
+// single-core host (emulator) — in which case the caller renders inline on core0.
+bool icap_core1_try_launch(void) {
+    if (!core1_present()) return false;
+    icap_core1_launch();      // proven SDK path; blocks until core1's victim is armed
+    return true;
+}
+
 void icap_render_lock(void)   { mutex_enter_blocking(&s_render_mtx); }
 void icap_render_unlock(void) { mutex_exit(&s_render_mtx); }
 

@@ -19,19 +19,11 @@ MAIN=icaptain
 NIMCACHE="csource/build/nimcache"
 BUILD="csource/build"
 
-# ICAP_SIM=1 builds the single-core simulator variant (-d:simCore): the display
-# render runs inline on core0 instead of core1, because rp2040js emulates only
-# one Cortex-M0+ (launching core1 would hang the boot handshake). Same drivers,
-# same LVGL, same UI — only the threading differs. Output is copied to
-# sim/icaptain-sim.uf2. Note: this reuses the normal build dir, so the device
-# icaptain.uf2 it leaves behind is the SIM build; rebuild without ICAP_SIM for
-# hardware.
-EXTRA_DEFS=()
-if [[ "${ICAP_SIM:-0}" == "1" ]]; then
-  EXTRA_DEFS+=(-d:simCore)
-  echo ">> ICAP_SIM=1: building single-core simulator variant (-d:simCore)"
-fi
-
+# ONE image runs on hardware AND in the rp2040js simulator: at boot the firmware
+# probes for a second core (icap_core1_try_launch) and runs dual-core on silicon
+# or single-core (inline render on core0) under a one-core emulator. So there is
+# no separate sim build — the device .uf2 is copied to sim/icaptain-sim.uf2 at the
+# end for the sim tooling to load.
 if [[ -z "${PICO_SDK_PATH:-}" ]]; then
   echo "error: PICO_SDK_PATH not set. Run: source /Volumes/Data/scott/opt/picoenv.sh" >&2
   exit 1
@@ -44,7 +36,6 @@ echo ">> nim c -c -d:pico ./src/$MAIN.nim"
 nim c -c \
   -d:pico \
   -d:useLvgl \
-  "${EXTRA_DEFS[@]}" \
   --cpu:arm --os:any \
   --mm:atomicArc -d:useMalloc -d:checkAbi -d:checks:off \
   --threads:off --opt:size -d:release \
@@ -101,9 +92,7 @@ echo ""
 echo ">> built: $BUILD/$MAIN.uf2"
 ls -la "$BUILD/$MAIN.uf2"
 
-if [[ "${ICAP_SIM:-0}" == "1" ]]; then
-  mkdir -p sim
-  cp "$BUILD/$MAIN.uf2" sim/icaptain-sim.uf2
-  echo ">> sim uf2: sim/icaptain-sim.uf2"
-  ls -la sim/icaptain-sim.uf2
-fi
+# Same image for the simulator — copy it where the sim tooling loads it.
+mkdir -p sim
+cp "$BUILD/$MAIN.uf2" sim/icaptain-sim.uf2
+echo ">> sim uf2: sim/icaptain-sim.uf2 (identical to the device image)"

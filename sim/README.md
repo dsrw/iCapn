@@ -5,18 +5,23 @@ Runs the **real iCap'n firmware `.uf2`** for the MIDI Captain STD10 in
 and WS2812 LEDs, and lets you drive the switches + encoder. Headless (PNG) and
 in the browser (clickable hardware layout).
 
-## Why a special firmware build
+## One image, hardware and sim
 
-rp2040js emulates a **single** Cortex-M0+. The shipping firmware runs the LVGL
-display loop on core1, and `multicore_launch_core1()` would hang the boot
-handshake under a one-core emulator. So the sim uses a **single-core variant**
-(`-d:simCore`) that runs the render inline on core0 — same drivers, same LVGL,
-same UI, only the threading differs. The hardware `.uf2` is unchanged.
+rp2040js emulates a **single** Cortex-M0+. The firmware runs the LVGL display
+loop on core1, so a naive `multicore_launch_core1()` would hang the boot
+handshake under a one-core emulator. Instead the firmware **probes for a second
+core at boot** (`icap_core1_try_launch` → `core1_present` in
+`csource/icap_core.c`): it exchanges one word over the inter-core FIFO and checks
+the echo. Real silicon echoes it in microseconds → dual-core (core1 renders);
+rp2040js has no core1 and reads the FIFO as `0xFFFFFFFF` → the echo mismatches →
+single-core, with the render run inline on core0 (same drivers / LVGL / UI, only
+where it runs differs). So **the same `.uf2` runs on the device and in the sim** —
+no special build.
 
 ```sh
 # from the icaptain/ root:
 source /Volumes/Data/scott/opt/picoenv.sh
-ICAP_SIM=1 ./build_pico.sh            # -> sim/icaptain-sim.uf2
+./build_pico.sh            # -> csource/build/icaptain.uf2, copied to sim/icaptain-sim.uf2
 ```
 
 ## Setup
