@@ -220,7 +220,7 @@ proc resolve_led*(self: Palette, index: int): Color =
 # base hue on every swatch. Display-only; LED output (resolve) is separate.
 
 const
-  SWATCH_FLOOR_PCT = 40   # level-1 swatch fill (% of base hue); darker than before
+  SWATCH_FLOOR_PCT = 25   # level-1 swatch fill (% of base hue), everywhere a palette colour is drawn
   SWATCH_TOP_PCT   = 88   # level-9 swatch fill; level 10 jumps to 100 so full pops
   SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # the OFF/black slot's fill (a dark slate)
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)

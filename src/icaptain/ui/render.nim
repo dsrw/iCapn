@@ -61,23 +61,30 @@ proc screen_title*(ui: Ui, cfg: Config): string =
          "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
 
-proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string) =
+const LogChanX = 104'i16
+  ## Channel column offset from the log's left edge: just past the widest
+  ## message ("< CC104=104" is ~90 px); the timestamp column starts ~187 px in.
+
+proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, string) =
   ## The main-screen event-log window, newest last (SPEC §9a): the tail, or the
   ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
   ## between the top cells, which sit below the full-height title bar, and the
   ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
-  ## Returns (lines, stamps): the mm:ss-since-boot stamps go in their own
-  ## right-aligned column, one per line.
+  ## Returns (lines, channels, stamps): the channel ("ch16") and the
+  ## mm:ss-since-boot stamp go in their own columns, one entry per line.
   let rows = log_rows(show_state)
+  var first = true
   for e in eng.log.window_items(ui.log_view_bottom(eng.log, rows), rows):
     let mark = case e.kind
       of EV_MIDI_IN: LV_SYMBOL_LEFT & " "
       of EV_MIDI_OUT: LV_SYMBOL_RIGHT & " "
       else: ""
-    if result[0].len > 0:
-      result[0].add '\n'; result[1].add '\n'
+    if not first:
+      result[0].add '\n'; result[1].add '\n'; result[2].add '\n'
+    first = false
     result[0].add mark & e.text
-    result[1].add stamp_text(e.ticks_ms)
+    if e.kind != EV_READY: result[1].add "ch" & $e.channel
+    result[2].add stamp_text(e.ticks_ms)
 
 proc main_hint(ui: Ui, eng: Engine): string =
   ## "Hold for setup", or while scrolled back, how many newer lines are below.
@@ -397,7 +404,7 @@ type
     show_state, has_log: bool
     n_sw: int
     cells: seq[SwCell]                 # show_state: switch state cells
-    log, ages, hint: Widget
+    log, chans, ages, hint: Widget
 
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
@@ -433,6 +440,9 @@ proc build_main(v: var MainView, eng: Engine) =
   if v.has_log:
     v.log = mk_label(root)
     v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
+    v.chans = mk_label(root)                    # channel column: same rows
+    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - logBottom)
+    v.chans.text_color(DimC)
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
     v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - logBottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
@@ -467,7 +477,8 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
-    let (lines, ages) = main_log_text(ui, eng, s.show_state)
+    let (lines, chans, ages) = main_log_text(ui, eng, s.show_state)
+    v.chans.text(chans)
     v.log.text(lines)
     v.ages.text(ages)
   v.hint.text(main_hint(ui, eng))
