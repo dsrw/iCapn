@@ -395,9 +395,12 @@ proc begin_hold*(self: var Ui, now_ms: uint32) =
 proc cancel_hold*(self: var Ui) = self.hold_active = false
 
 proc hold_progress*(self: Ui, now_ms: uint32): float =
-  ## 0..1 for the countdown ring; the ring shows after HOLD_SHOW_DELAY (§9g).
+  ## 0..1 for the countdown ring. The ring stays hidden for HOLD_SHOW_DELAY (so a
+  ## click never flashes it), so progress runs over the *visible* part only: it
+  ## appears empty and fills just as the hold fires (total hold time unchanged).
   if not self.hold_active: return 0
-  clamp(float(now_ms - self.hold_start_ms) / float(self.hold_dur_ms), 0, 1)
+  let shown = float(int(now_ms - self.hold_start_ms) - HOLD_SHOW_DELAY)
+  clamp(shown / float(max(1, int(self.hold_dur_ms) - HOLD_SHOW_DELAY)), 0, 1)
 
 proc hold_ring_visible*(self: Ui, now_ms: uint32): bool =
   self.hold_active and (now_ms - self.hold_start_ms) >= uint32(HOLD_SHOW_DELAY)

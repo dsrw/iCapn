@@ -538,3 +538,14 @@ suite "hardware probe (SPEC §12b)":
     check STD10.name in r
     check "switches:" in r
     check "board.json" in r
+
+suite "hold ring":
+  test "progress runs over the visible part of the hold only":
+    var ui = Ui.init()          # starts on the main screen
+    ui.begin_hold(1000)
+    check not ui.hold_ring_visible(1000 + HOLD_SHOW_DELAY.uint32 - 1)
+    check ui.hold_ring_visible(1000 + HOLD_SHOW_DELAY.uint32)
+    check ui.hold_progress(1000 + HOLD_SHOW_DELAY.uint32) == 0.0
+    check ui.hold_progress(1000 + HOLD_MS.uint32) == 1.0
+    let mid = 1000'u32 + uint32((HOLD_SHOW_DELAY + HOLD_MS) div 2)
+    check abs(ui.hold_progress(mid) - 0.5) < 0.01
