@@ -379,7 +379,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "charge battery asks for NiMH confirm":
     ui.push(SC_SYSTEM)
-    ui.sel = 1  # Charge battery (index 0 is the disabled "About" header note)
+    ui.sel = 2  # Charge battery (0 = the disabled "About" note, 1 = Encoder)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)              # default sel = Yes
@@ -389,7 +389,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.push(SC_SYSTEM)
     cfg.system.brightness = 5          # diverge from the shipped defaults
     cfg.switches[0].cc = 120
-    ui.sel = 4                         # About, Charge, Boot msg, Load preset, [Factory reset]
+    ui.sel = 5                         # About, Enc, Charge, Boot msg, Load preset, [Factory reset]
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)                      # default sel = Yes
@@ -447,9 +447,9 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
   test "boot message editor (System) edits system.boot_message":
     # cfg starts as Clovis -> boot message is the CC119 ping
     ui.push(SC_SYSTEM)
-    # items: About(0), Charge battery(1), Boot message(2), Load preset(3), ...
-    check ui.items(cfg)[2].label == "Boot message"
-    ui.sel = 2
+    # items: About(0), Encoder(1), Charge battery(2), Boot message(3), ...
+    check ui.items(cfg)[3].label == "Boot message"
+    ui.sel = 3
     ui.click(cfg)
     check ui.screen == SC_CUSTOM
     check ui.msg_target == MT_BOOT
@@ -491,7 +491,7 @@ suite "config persistence (SPEC §3)":
     var c = clovis_comet()
     c.system.brightness = 35
     c.system.show_state = false
-    c.system.encoder_sets_brightness = false
+    c.system.encoder_use = EU_LOG
     c.switches[0].cc = 99
     c.switches[2].name = "ZAP"
     c.palette.entries[3] = entry(parse_hex("123456"), 7)
@@ -499,7 +499,7 @@ suite "config persistence (SPEC §3)":
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
     check back.system.show_state == false
-    check back.system.encoder_sets_brightness == false
+    check back.system.encoder_use == EU_LOG
     check back.switches[0].cc == 99
     check back.switches[2].name == "ZAP"
     check back.palette.entries[3].base == parse_hex("123456")
@@ -549,3 +549,77 @@ suite "hold ring":
     check ui.hold_progress(1000 + HOLD_MS.uint32) == 1.0
     let mid = 1000'u32 + uint32((HOLD_SHOW_DELAY + HOLD_MS) div 2)
     check abs(ui.hold_progress(mid) - 0.5) < 0.01
+
+suite "event log scroll":
+  proc filled(n: int): EventLog =
+    for i in 1 .. n: result.push(EV_MIDI_OUT, "CC" & $i)
+
+  test "keeps the last EVENT_LOG_CAP entries":
+    let log = filled(250)
+    check log.len == EVENT_LOG_CAP
+    check log.oldest_write == 251'u32 - EVENT_LOG_CAP.uint32
+    let w = log.window(log.writes, 3)
+    check $w[0].event == "CC248" and $w[2].event == "CC250"
+
+  test "scrolling back holds its spot while incoming MIDI arrives":
+    var log = filled(30)
+    var ui = Ui.init()
+    ui.sync_log(log)
+    ui.scroll_log(log, 8, -5)
+    check not ui.log_follow
+    check ui.log_view_bottom(log, 8) == 25
+    log.push(EV_MIDI_IN, "CC1=127")
+    ui.sync_log(log)
+    check ui.log_view_bottom(log, 8) == 25        # incoming doesn't move it
+    check not ui.log_follow
+
+  test "can't scroll past either end; reaching the bottom follows again":
+    var log = filled(30)
+    var ui = Ui.init()
+    ui.scroll_log(log, 8, -100)
+    check ui.log_view_bottom(log, 8) == 8         # screen stays full
+    ui.scroll_log(log, 8, 100)
+    check ui.log_follow
+    log.push(EV_MIDI_IN, "CC2=0")
+    check ui.log_view_bottom(log, 8) == log.writes # following: auto-scrolls
+
+  test "a local action snaps back to the bottom":
+    var log = filled(30)
+    var ui = Ui.init()
+    ui.sync_log(log)
+    ui.scroll_log(log, 8, -10)
+    log.push(EV_MIDI_OUT, "CC80=127")
+    ui.sync_log(log)
+    check ui.log_follow
+    check ui.log_view_bottom(log, 8) == log.writes
+
+  test "short log doesn't scroll":
+    let log = filled(5)
+    var ui = Ui.init()
+    ui.scroll_log(log, 8, -3)
+    check ui.log_follow
+
+suite "encoder scrolls setting":
+  test "legacy bool loads; new key round-trips":
+    check load_system("""{"encoder_sets_brightness": false}""").encoder_use == EU_MIDI
+    check load_system("""{"encoder_sets_brightness": true}""").encoder_use == EU_BRIGHTNESS
+    var s = default_system()
+    s.encoder_use = EU_LOG
+    check load_system(system_to_json(s)).encoder_use == EU_LOG
+
+  test "it's in System and cycles brightness -> log -> MIDI":
+    var cfg = default_config()
+    var ui = Ui.init()
+    ui.push(SC_SYSTEM)
+    let its = ui.items(cfg)
+    var idx = -1
+    for i, it in its:
+      if it.act == AC_SYS_ENC_USE: idx = i
+    check idx >= 0
+    check its[idx].label == "Encoder"
+    ui.sel = idx
+    ui.click(cfg)                 # enter value edit
+    ui.rotate(cfg, 1)
+    check cfg.system.encoder_use == EU_LOG
+    ui.rotate(cfg, 1)
+    check cfg.system.encoder_use == EU_MIDI

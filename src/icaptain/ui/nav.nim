@@ -164,6 +164,9 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_SYS_ENC_USE:
+    let n = ord(high(EncoderUse)) + 1
+    cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
   of AC_SW_CHANNEL:
     # CC Channel cycle: default(0), 1..16, disabled(17). Wraps.
@@ -260,8 +263,6 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
   of AC_DISP_LOG: cfg.system.show_event_log = not cfg.system.show_event_log
   of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
-  of AC_DISP_ENC_BRIGHT:
-    cfg.system.encoder_sets_brightness = not cfg.system.encoder_sets_brightness
   of AC_SYS_CHARGE:
     if cfg.system.battery_charging: cfg.system.battery_charging = false
     else: self.ask_confirm("Charge battery?",
@@ -317,7 +318,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT:
+     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT, AC_SYS_ENC_USE:
     self.editing = true  # enter value-edit
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 
@@ -419,3 +420,37 @@ proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
     if self.editing: self.editing = false
     else: self.pop()
   true
+
+# --- main-screen event log scroll ("Encoder: scroll log") -----------------
+
+proc log_rows*(show_state: bool): int =
+  ## Lines of log visible on the main screen (fewer when the state cells show).
+  if show_state: 8 else: 12
+
+proc log_view_bottom*(self: Ui, log: EventLog, rows: int): uint32 =
+  ## Entry number of the bottom visible log line. Following = the newest; a
+  ## scrolled-back spot stays put as new entries arrive, clamped so the screen
+  ## stays full and never points at entries the ring has already dropped.
+  if self.log_follow or log.len <= rows: return log.writes
+  let lo = log.oldest_write + uint32(rows) - 1
+  clamp(self.log_bottom, lo, log.writes)
+
+proc scroll_log*(self: var Ui, log: EventLog, rows, delta: int) =
+  ## Encoder turn on the main screen: negative = back in time (counter-
+  ## clockwise / up), positive = toward the newest. Reaching the newest entry
+  ## resumes following.
+  if log.len <= rows:
+    self.log_follow = true
+    return
+  let lo = int64(log.oldest_write) + int64(rows) - 1
+  let b = clamp(int64(self.log_view_bottom(log, rows)) + delta, lo, int64(log.writes))
+  self.log_bottom = uint32(b)
+  self.log_follow = b == int64(log.writes)
+
+proc sync_log*(self: var Ui, log: EventLog) =
+  ## Something the player did (switch, pedal, encoder MIDI) logged a new entry:
+  ## jump back to the bottom and follow. Incoming MIDI alone never moves a
+  ## scrolled-back view.
+  if log.local_writes != self.log_seen_local:
+    self.log_seen_local = log.local_writes
+    self.log_follow = true

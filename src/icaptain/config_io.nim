@@ -83,6 +83,12 @@ proc load_palette*(text: string): Palette =
 
 # --- system ----------------------------------------------------------------
 
+proc encoder_use_key(u: EncoderUse): string =
+  case u
+  of EU_BRIGHTNESS: "brightness"
+  of EU_LOG: "log"
+  of EU_MIDI: "midi"
+
 proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
@@ -91,7 +97,7 @@ proc system_to_json*(s: SystemConfig): string =
   o["show_battery"] = jbool(s.show_battery)
   o["show_event_log"] = jbool(s.show_event_log)
   o["battery_charging"] = jbool(s.battery_charging)
-  o["encoder_sets_brightness"] = jbool(s.encoder_sets_brightness)
+  o["encoder_use"] = jstr(encoder_use_key(s.encoder_use))
   o["brightness"] = jint(s.brightness)
   o["max_brightness"] = jint(s.max_brightness)
   o["min_brightness"] = jint(s.min_brightness)
@@ -115,8 +121,13 @@ proc load_system*(text: string): SystemConfig =
   result.show_battery = o.get_bool("show_battery", result.show_battery)
   result.show_event_log = o.get_bool("show_event_log", result.show_event_log)
   result.battery_charging = o.get_bool("battery_charging", result.battery_charging)
-  result.encoder_sets_brightness = o.get_bool("encoder_sets_brightness",
-      result.encoder_sets_brightness)
+  # Older configs stored a bool: true = brightness, false = MIDI.
+  if o.get("encoder_sets_brightness") != nil:
+    result.encoder_use =
+      if o.get_bool("encoder_sets_brightness", true): EU_BRIGHTNESS else: EU_MIDI
+  let eu = o.get_str("encoder_use", "")
+  for k in EncoderUse:
+    if eu == encoder_use_key(k): result.encoder_use = k
   result.brightness = o.get_int("brightness", result.brightness).clamp(0, 100)
   result.max_brightness = o.get_int("max_brightness", result.max_brightness).clamp(0, 100)
   result.min_brightness = o.get_int("min_brightness", result.min_brightness).clamp(0, 100)

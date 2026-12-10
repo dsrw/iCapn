@@ -37,9 +37,9 @@ type
     # midi
     AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN
     # display
-    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_ENC_BRIGHT, AC_DISP_BRIGHT
+    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_BRIGHT
     # system
-    AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
+    AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
     AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
@@ -112,9 +112,14 @@ type
     ctrl_click_at*: uint32
     # transient "Brightness: N%" overlay: shown on the main screen until this ms
     brightness_popup_until*: uint32
+    # main-screen event log scroll ("Encoder scroll: log")
+    log_follow*: bool          ## pinned to the newest entry (auto-scrolls)
+    log_bottom*: uint32        ## when not following: entry number of the bottom line
+    log_seen_local*: uint32    ## EventLog.local_writes last seen (see sync_log)
 
 proc init*(_: typedesc[Ui]): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  result.log_follow = true
 
 proc top*(self: Ui): NavEntry = self.stack[^1]
 proc screen*(self: Ui): Screen = self.stack[^1].screen
@@ -155,6 +160,12 @@ proc note_item(label: string, value = ""): MenuItem =
 
 proc chan_str(c: ChannelSel, sys: int): string =
   if c.is_default: "default (" & $sys & ")" else: $int(c.channel)
+
+proc enc_use_str*(u: EncoderUse): string =
+  case u
+  of EU_BRIGHTNESS: "brightness"
+  of EU_LOG: "scroll log"
+  of EU_MIDI: "send MIDI"
 
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
 proc send_str(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
@@ -294,11 +305,11 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
     result.add toggle_item(AC_DISP_LOG, "Event log", s.show_event_log)
     result.add toggle_item(AC_DISP_STATE, "Show state", s.show_state)
-    result.add toggle_item(AC_DISP_ENC_BRIGHT, "Brightness control", s.encoder_sets_brightness)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
   of SC_SYSTEM:
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
+    result.add value_item(AC_SYS_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
     result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
     result.add value_item(AC_SYS_BOOTMSG, "Boot message",
       (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),

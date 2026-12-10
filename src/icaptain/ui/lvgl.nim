@@ -33,6 +33,11 @@ const
   LV_ANIM_OFF* = 0'u8
   LV_LABEL_LONG_DOT* = 1'u8       ## lv_label_long_mode_t: fixed width, "..." on overflow
   LV_ARC_MODE_REVERSE* = 2'u8   ## lv_arc_mode_t: fill from the end angle backwards
+  # Built-in symbol glyphs (UTF-8; present in the stock Montserrat fonts, not in
+  # our ASCII-only bold ones).
+  LV_SYMBOL_LEFT* = "\xEF\x81\x93"
+  LV_SYMBOL_RIGHT* = "\xEF\x81\x94"
+  LV_SYMBOL_DOWN* = "\xEF\x81\xB8"
   LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
   LV_PART_INDICATOR* = 0x20000'u32 ## style selector: the indicator (e.g. switch fill)
   LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn

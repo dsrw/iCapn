@@ -61,13 +61,24 @@ proc screen_title*(ui: Ui, cfg: Config): string =
          "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
 
-proc main_log_lines*(eng: Engine, show_state: bool): seq[string] =
-  ## The main-screen event-log tail, newest last (SPEC §9a). Cap differs when
-  ## the state cells are shown (8 lines fit between the top cells, which sit
-  ## below the full-height title bar, and the hint).
-  let cap = if show_state: 8 else: 12
-  for e in eng.log.newest(cap):
-    result.add $e.event & (if e.label.len > 0: "  " & $e.label else: "")
+proc main_log_lines*(ui: Ui, eng: Engine, show_state: bool): seq[string] =
+  ## The main-screen event-log window, newest last (SPEC §9a): the tail, or the
+  ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
+  ## between the top cells, which sit below the full-height title bar, and the
+  ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
+  let rows = log_rows(show_state)
+  for e in eng.log.window(ui.log_view_bottom(eng.log, rows), rows):
+    let mark = case e.kind
+      of EV_MIDI_IN: LV_SYMBOL_LEFT & " "
+      of EV_MIDI_OUT: LV_SYMBOL_RIGHT & " "
+      else: ""
+    result.add mark & $e.event & (if e.label.len > 0: "  " & $e.label else: "")
+
+proc main_hint(ui: Ui, eng: Engine): string =
+  ## "Hold for setup", or while scrolled back, how many newer lines are below.
+  let rows = log_rows(eng.config.system.show_state)
+  let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
+  if newer == 0: "Hold for setup" else: $newer & " newer " & LV_SYMBOL_DOWN
 
 proc join_lines(xs: seq[string]): string =
   for i, x in xs:
@@ -427,7 +438,7 @@ proc build_main(v: var MainView, eng: Engine) =
   v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
   v.hint.text_color(DimC)
 
-proc update_main(v: var MainView, eng: Engine) =
+proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
   if v.show_state:
     for i in 0 ..< v.cells.len:
@@ -439,9 +450,10 @@ proc update_main(v: var MainView, eng: Engine) =
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if on: off_col else: on_col)
   if v.has_log:
-    v.log.text(join_lines(main_log_lines(eng, s.show_state)))
+    v.log.text(join_lines(main_log_lines(ui, eng, s.show_state)))
+  v.hint.text(main_hint(ui, eng))
 
-proc build_controls(enc_is_brightness: bool) =
+proc build_controls(enc_sends_midi: bool) =
   ## SC_CONTROLS, retained: static instruction screen with a breathing stomp icon
   ## that reads as "listening/waiting" for the next control to configure. The glow
   ## animation runs off core1's free-running lv_timer_handler. Rebuilt on entry, so
@@ -454,8 +466,8 @@ proc build_controls(enc_is_brightness: bool) =
 
   var big = mk_label(root)
   big.text(
-    if enc_is_brightness: "Press a switch, move a pedal,\nor press the encoder\nto set it up."
-    else: "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
+    if enc_sends_midi: "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up."
+    else: "Press a switch, move a pedal,\nor press the encoder\nto set it up.")
   big.center_text(W - 24)
   big.align(LV_ALIGN_TOP_MID, 0, 138); big.text_color(InkC)
   var dh = mk_label(root)
@@ -722,7 +734,7 @@ proc draw*(ui: Ui, eng: Engine) =
       g_overlay = OverlayView()
       build_overlay(g_overlay, 0)   # gear: hold to enter setup
       g_built_screen = ord(SC_MAIN)
-    update_main(g_main_view, eng)
+    update_main(g_main_view, ui, eng)
     update_overlay(g_overlay, ui, eng)
   elif list_screen(ui.screen):
     # Retained path: persistent widgets, updated in place (see the scene ports).
@@ -741,7 +753,7 @@ proc draw*(ui: Ui, eng: Engine) =
     # hold-to-go-back overlay updates per frame.
     if g_built_screen != ord(SC_CONTROLS):
       fresh_screen()
-      build_controls(eng.config.system.encoder_sets_brightness)
+      build_controls(eng.config.system.encoder_use == EU_MIDI)
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(SC_CONTROLS)

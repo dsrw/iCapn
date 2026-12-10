@@ -224,6 +224,7 @@ when defined(pico):
     mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
         (uint32(ord(s.show_event_log)) shl 2) or (uint32(ord(s.battery_charging)) shl 3))
     mix(eng.log.writes)
+    mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
     mix(uint32(eng.enc_value))
     mix(uint32(ord(eng.push_on)))
     var swbits = 0'u32
@@ -290,17 +291,21 @@ proc tick*(self: var App) =
       dirty = true                       # setup-screen input the signature can't see
   if enc.delta != 0:
     if self.ui.screen == SC_MAIN:
-      if self.engine.config.system.encoder_sets_brightness:
-        self.engine.config.system.brightness =        # "Brightness control": the
+      case self.engine.config.system.encoder_use     # "Encoder"
+      of EU_BRIGHTNESS:
+        self.engine.config.system.brightness =
           clamp(self.engine.config.system.brightness + enc.delta * 5, 0, 100)
         self.ui.brightness_popup_until = now + BRIGHTNESS_POPUP_MS
-      else:                                            # encoder sets screen/LED
-        self.engine.encoder_rotate(enc.delta)          # brightness, not a CC
+      of EU_LOG:
+        self.ui.scroll_log(self.engine.log,
+          log_rows(self.engine.config.system.show_state), enc.delta)
+      of EU_MIDI:
+        self.engine.encoder_rotate(enc.delta)
     elif self.ui.screen == SC_CONTROLS:
-      # Controls: a turn detects the encoder — but NOT when it's bound to brightness,
-      # since the encoder won't emit MIDI then, so there's nothing to set up. (Its
-      # push still opens the editor, and double-click still reaches all controls.)
-      if not self.engine.config.system.encoder_sets_brightness:
+      # Controls: a turn detects the encoder — but only when it sends MIDI;
+      # otherwise there's nothing to set up. (Its push still opens the editor,
+      # and double-click still reaches all controls.)
+      if self.engine.config.system.encoder_use == EU_MIDI:
         self.ui.open_encoder_editor()
     elif self.ui.screen == SC_PROBE:               # live echo (SPEC §12b)
       self.hal.serial_write("probe ENC " &
@@ -360,6 +365,9 @@ proc tick*(self: var App) =
     # No explicit dirty here: the signature captures any VISIBLE effect (switch
     # state, event-log writes), so MIDI that changes nothing on screen (e.g.
     # clock) won't force a needless redraw.
+  # Anything the player did this pass (switch, pedal, encoder MIDI) snaps a
+  # scrolled-back event log to the bottom; incoming MIDI alone doesn't.
+  self.ui.sync_log(self.engine.log)
 
   if route_guard: icap_render_unlock()
 

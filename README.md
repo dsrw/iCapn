@@ -20,7 +20,8 @@ iCap'n is an independent implementation; no proprietary firmware source was used
   toggle, with LED rings that show each switch's state in colour, either from
   the switch itself or from MIDI feedback sent back by your software.
 - The encoder and two expression pedals send MIDI too, with smoothing so a
-  pedal sweep doesn't jitter.
+  pedal sweep doesn't jitter. Or set the encoder to change brightness, or to
+  scroll back through the last 100 events, MIDI in and out.
 - Everything is set up on the device's own screen: hold the encoder for Setup.
   Settings are saved to flash automatically.
 - Built-in presets for common rigs, a first-run picker, factory reset, battery

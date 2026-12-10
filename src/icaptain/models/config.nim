@@ -9,18 +9,23 @@
 import ./controls, ./palette, ./midi
 
 type
+  EncoderUse* = enum
+    ## What turning the encoder does on the main screen ("Encoder scroll").
+    EU_BRIGHTNESS  ## screen/LED brightness (default)
+    EU_LOG         ## scroll back through the event log
+    EU_MIDI        ## send the encoder's MIDI CC
+
   SystemConfig* = object
-    ## `system.json` (SPEC §6). `default_channel` lives under MIDI; brightness
-    ## fields depend on `encoder_sets_brightness`.
+    ## `system.json` (SPEC §6). `default_channel` lives under MIDI.
     name*: string
     default_channel*: MidiChannel ## 1..16
     show_state*: bool          ## MAX-style switch bars on main (def on)
     show_battery*: bool        ## battery meter (Display) (def on)
     show_event_log*: bool      ## (def on)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
-    encoder_sets_brightness*: bool
-    brightness*: int           ## 0..100, when encoder_sets_brightness == false
-    max_brightness*: int       ## when encoder_sets_brightness == true
+    encoder_use*: EncoderUse   ## main-screen encoder turn (System, def brightness)
+    brightness*: int           ## 0..100
+    max_brightness*: int       ## (unused)
     min_brightness*: int
     thru_usb*: bool            ## echo USB->USB (def off) (SPEC §5)
     thru_din*: bool            ## DIN<->USB (def off)
@@ -43,7 +48,7 @@ proc default_system*(): SystemConfig =
     show_battery: true,
     show_event_log: true,
     battery_charging: false,
-    encoder_sets_brightness: true,
+    encoder_use: EU_BRIGHTNESS,
     brightness: 70,
     max_brightness: 100,
     min_brightness: 10,
