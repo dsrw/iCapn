@@ -130,5 +130,15 @@ proc apply_preset*(c: var Config, id: PresetId) =
   of PRESET_PALETTE_HOST: apply_palette_host(c)
   of PRESET_SIMPLE_LOCAL: apply_simple_local(c)
   of PRESET_PAD_MPK: apply_pad_mpk(c)
-  of PRESET_LOOPY_GENERIC: c = loopy_generic(c.switches.len)
-  of PRESET_CLOVIS_COMET: c = clovis_comet()
+  of PRESET_LOOPY_GENERIC, PRESET_CLOVIS_COMET:
+    # A gear preset is the rig: switches, palette, encoder, push, pedals, plus
+    # its name, default channel and boot message. The player's own Display and
+    # System preferences (brightness, log, encoder use, charging, thru, ...)
+    # carry over.
+    let keep = c.system
+    c = (if id == PRESET_LOOPY_GENERIC: loopy_generic(c.switches.len) else: clovis_comet())
+    var sys = keep
+    sys.name = c.system.name
+    sys.default_channel = c.system.default_channel
+    sys.boot_message = c.system.boot_message
+    c.system = sys

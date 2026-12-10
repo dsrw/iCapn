@@ -749,3 +749,21 @@ suite "log scroll acceleration":
     check ui.scroll_step(t + 200, 1, 8) == 1      # paused
     for i in 1 .. 30: t += 20; discard ui.scroll_step(t + 200, 1, 8)
     check ui.scroll_step(t + 220, -1, 8) == 1     # reversed
+
+suite "gear presets keep the player's settings":
+  test "loading a gear preset replaces the rig, not Display/System prefs":
+    var cfg = default_config()
+    cfg.system.brightness = 35
+    cfg.system.battery_charging = true
+    cfg.system.encoder_use = EU_MIDI
+    cfg.system.log_midi = LM_IN
+    cfg.system.thru_usb = true
+    apply_preset(cfg, PRESET_CLOVIS_COMET)
+    check cfg.switches[0].name == "VERB"                 # the rig changed
+    check cfg.system.name == "Clovis"
+    check cfg.system.boot_message.len == 1
+    check cfg.system.brightness == 35                    # prefs kept
+    check cfg.system.battery_charging
+    check cfg.system.encoder_use == EU_MIDI
+    check cfg.system.log_midi == LM_IN
+    check cfg.system.thru_usb
