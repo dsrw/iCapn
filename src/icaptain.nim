@@ -83,7 +83,8 @@ when defined(pico):
   # Dual-core support (hal/pico/cores.nim): the display render loop runs on
   # core1; this (core0) runs the real-time I/O loop. See cores.nim for the
   # concurrency model (atomicArc refcounts + render mutex + flash lockout).
-  import icaptain/hal/pico/cores
+  import icaptain/hal/pico/[cores, sdk]
+  import icaptain/render_link       # core0 -> core1 state over Ed (spike/ed)
 
   var gApp: App                 ## the single shared App; core1 reads it to draw
   const PACE_US = 4000'u32
@@ -238,12 +239,9 @@ proc tick*(self: var App) =
   else:
     self.probe_sent = false
 
-  # On setup screens, input routing can structurally mutate shared seqs
-  # (palette/control add or delete) that core1's draw iterates, so hold the
-  # render lock across routing. On the main screen nothing structural changes, so
-  # we never lock here — switch->MIDI stays lock-free and fast (SPEC §4).
+  # Setup-screen input the render signature can't see forces a redraw. (No
+  # render lock: core1 draws from Ed replicas, never from this App.)
   let route_guard = self.ui.screen != SC_MAIN
-  if route_guard: render_lock()
   when defined(pico):
     var dirty = false
 
@@ -352,8 +350,6 @@ proc tick*(self: var App) =
   # scrolled-back event log to the bottom; incoming MIDI alone doesn't.
   self.ui.sync_log(self.engine.log)
 
-  if route_guard: render_unlock()
-
   self.flush_midi()
   self.push_pixels()
   # Apply battery charge-enable (STD10 GP6) live when the setting is toggled.
@@ -435,7 +431,10 @@ proc tick*(self: var App) =
       if sig != gRenderSig:
         gRenderSig = sig
         dirty = true
-      if dirty: self.ui.draw(self.engine)
+      # Same transport as dual-core: publish into the io context, receive on the
+      # ui context, draw from the replicas.
+      if dirty: publish(self.ui, self.engine)
+      if receive(): draw_latest(draw)
       discard lv_timer_handler()
       frame_ready = true
   else:
@@ -481,6 +480,7 @@ proc tick*(self: var App) =
         gRenderSig = sig
         dirty = true
       if dirty:
+        publish(self.ui, self.engine)   # into core1's Ed ring, then wake it
         render_mark_dirty()
 
     when defined(icapDrawDebug):
@@ -512,25 +512,17 @@ when defined(pico):
       # actually disappear. Between wakes core1 parks (core1_wait) until
       # core0 requests a redraw or LVGL's next timer is due, so a still screen
       # costs almost nothing.
-      let t = gApp.engine.ticks_ms
+      let t = uint32(time_us_64() div 1000)
       if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
       last_tick = t
-      let epoch = render_epoch()
-      if epoch != last_drawn:
-        last_drawn = epoch
+      # Read the epoch BEFORE receiving: a publish that lands after the receive
+      # also moves the epoch, so the wait below falls straight through.
+      last_drawn = render_epoch()
+      if receive():
         render_frame_begin()
-        # Snapshot the shared state under the lock (sub-ms), then paint from the
-        # COPY unlocked. Core0 takes the render lock on setup screens to route
-        # input; holding it only for the copy (not the whole ~120 ms paint) keeps
-        # core0 — and menu scrolling — responsive. The copy is consistent because
-        # core0 mutates under the same lock; on the main screen the only live
-        # writes are POD/int (log, switch state), so a torn copy is at worst one
-        # garbled frame, never a UAF.
-        render_lock()
-        var uSnap = gApp.ui
-        var eSnap = gApp.engine
-        render_unlock()
-        uSnap.draw(eSnap)
+        # Draw from core1's own Ed replicas: core0 never shares memory with
+        # this draw, so there's no lock and no snapshot.
+        draw_latest(draw)
         discard lv_timer_handler()   # flush this frame BEFORE marking it ready,
         render_frame_done()     # so the backlight only lights post-flush
       # Pump anims / pending invalidations, then park until the next LVGL timer
@@ -545,6 +537,7 @@ proc main() =
   when defined(pico):
     gApp = boot(cfg = clovis_comet())
     cores_init()                      # render mutex
+    link_init(gApp.ui, gApp.engine)   # Ed contexts for both cores (spike/ed)
     # One image, two targets: launch the display loop on core1 if there IS a
     # core1 (real hardware), else fall back to rendering inline on core0 (a
     # single-core emulator like rp2040js). The probe is safe on both — see
