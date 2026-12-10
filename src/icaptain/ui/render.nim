@@ -460,9 +460,11 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       # instead of drawing near-black. Text uses the literal colours.
       let on_col = pal.resolve(swc.on_color)
       let off_col = pal.resolve(swc.off_color)
-      let off_sw = pal.swatch_color(swc.off_color)
-      let off_fill = if off_sw == OFF: HeaderGrey else: off_sw  # true black: keep the cell visible
-      v.cells[i].box.bg(if off: off_fill else: pal.swatch_color(led))
+      # Any fill darker than the cell grey (black, #000001, ...) uses the grey,
+      # so the cell never vanishes into the black screen.
+      let fill = pal.swatch_color(if off: swc.off_color else: led)
+      v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
+        max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
