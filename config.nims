@@ -34,7 +34,14 @@ when defined(pico):
   switch("threads", "off")
   switch("define", "useMalloc")
   switch("define", "checkAbi")
-  switch("define", "checks:off")
+  # Keep Nim's runtime checks (overflow/bounds) on the device, but make the
+  # overflow checks cheap: Nim's stock config/nim.cfg forces
+  # nimEmulateOverflowChecks on ANY arm target (an old-GCC workaround), which
+  # turns every checked int `*` into soft-double i2d/dmul/dcmp calls — on the
+  # FPU-less Cortex-M0+ that was ~half of all main-loop time. arm-none-eabi-gcc
+  # 15's __builtin_smull_overflow is fine, so undo it. (NB: the old
+  # `-d:checks:off` here never disabled anything — it only defined a symbol.)
+  switch("undef", "nimEmulateOverflowChecks")
   switch("opt", "size")
   # P3: LVGL is on for the device build. lvgl.nim's importc surface binds the
   # vendored LVGL 8.3.11 (built by csource/CMakeLists.txt with vendor/lv_conf.h).
