@@ -13,7 +13,43 @@ samples the guest PC every 16 instructions, maps it to symbols from
 `csource/build/icaptain.elf` (`arm-none-eabi-nm`), and counts entries to
 `tick_u0__icaptain` to get passes and instructions per pass. To attribute
 bootrom time, it walks the stack for return addresses. (The profiler is a
-throwaway script and isn't checked in; the approach is easy to redo.)
+throwaway script and isn't checked in; the approach is easy to redo. The
+headline numbers are what `sim/bench.mjs` measures, below.)
+
+## Benchmark: `sim/bench.mjs`
+
+`node sim/bench.mjs` boots `sim/icaptain-sim.uf2` headlessly and runs a fixed
+script: 2 s idle on the home screen, 20 presses of SW3, a setup-menu walk and a
+log scroll. It reports size, heap and stack high-water marks, instructions per
+pass, and switch-to-MIDI latency. Pass `--json` for machine-readable output, or
+`--uf2`/`--elf` to bench another build (the ELF must match the .uf2).
+
+The caveats from the method above apply. On top of them:
+- Latency is emulated time from the switch pin going low to the firmware
+  entering its USB-MIDI write.
+- Heap is newlib malloc's peak sbrk: Nim, the SDK and TinyUSB. LVGL has its
+  own fixed pool in BSS (`LV_MEM_SIZE`), so it isn't in this figure.
+- Stack is core0's deepest SP. In the sim that includes the inline LVGL render;
+  on silicon the render runs on core1's own 16 KB stack.
+- The "press", "nav" and "scroll" maxima are full redraws. In the sim they run
+  on core0; on silicon they're core1's work.
+
+Baselines (2026-12-10):
+
+| | main (105290b) | c-to-nim (cde7c8d) |
+|---|---|---|
+| Flash (text) | 506,656 | 507,400 |
+| Static RAM (bss) | 87,548 | 87,544 |
+| Heap peak | 33.6 KB of 165.6 KB | 33.6 KB |
+| Core0 stack peak | 4,792 B | 4,800 B |
+| Boot to main loop | 779 ms, 4.20 M instrs | 742 ms, 1.76 M instrs |
+| Idle pass, mean / p95 | 14,794 / 16,943 | 14,795 / 16,948 |
+| Core0 busy when idle | 3% | 3% |
+| Switch to MIDI | 131 µs | 132 µs |
+| Largest redraw (press / nav / scroll) | 3.67 M / 7.19 M / 3.41 M | 3.67 M / 7.17 M / 3.41 M |
+
+c-to-nim's boot is shorter because the panel's clear-to-black now sends whole
+rows instead of 57,600 two-byte SPI writes.
 
 ## What changed
 
