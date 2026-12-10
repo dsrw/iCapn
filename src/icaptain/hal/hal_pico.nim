@@ -74,17 +74,19 @@ const
   BATT_DIV_NUM = 345     ## adc_mv = vbat_mv * 0.345  (ratio x1000)
   BATT_EMPTY_MV = 2000
   BATT_FULL_MV = 2900
-  # Battery-presence active probe (measured on-device 2026-12-09). A pack being
-  # charged reads the same charger-ceiling voltage (~3057 mV) as an empty socket,
-  # so presence is read with charge-enable momentarily OFF: ~120 ms after charge
-  # drops, a real pack HOLDS its resting voltage (>= ~2000 mV even when weak),
-  # while an empty socket's node has already DECAYED to ~900 mV and keeps falling
-  # (the input cap bleeding through the divider). The 1500 mV threshold sits in
-  # that gap. (A pack just removed reads high for a few seconds until the cap
-  # bleeds — a brief, self-correcting false "present". Fine for a meter.)
-  BATT_PRESENT_MIN_MV* = 1500
-  BATT_SETTLE_MS* = 120'u32    ## charge-off settle before the presence read
-  BATT_PROBE_MS* = 1500'u32    ## idle gap between presence probes
+  # Battery-presence probe by DECAY SLOPE (measured on-device 2026-12-09). A pack
+  # being charged reads the same charger-ceiling voltage as an empty socket, and
+  # the absolute voltage after charge-off is charge-dependent, so neither tells us
+  # presence. The slope does: with charge-enable dropped, a real pack HOLDS its
+  # voltage dead flat (source), while an empty socket's node bleeds steadily (the
+  # input cap discharging through the divider). Measured: OUT 2915→2500→2068→1481
+  # over 120/500/1000/2000 ms; IN flat ~2919 throughout. So read at EARLY and LATE
+  # and call it absent if it dropped more than BATT_DROP_MV — charge-level
+  # independent (a weak pack still holds flat at its own voltage).
+  BATT_EARLY_MS* = 250'u32     ## first read, charger just dropped
+  BATT_LATE_MS*  = 900'u32     ## second read; OUT has bled ~800 mV by now, IN ~0
+  BATT_DROP_MV*  = 350         ## early-late drop above this => no pack (gap is ~600 vs 0)
+  BATT_PROBE_MS* = 8000'u32    ## idle gap between probes (charger off ~900 ms each)
 
 type
   MidiParser = object
@@ -275,12 +277,11 @@ proc usb_powered*(self: Hal): bool =
   ## so charging is actually possible). tud_mounted goes false on unplug.
   icap_usb_mounted()
 
-proc battery_present_mv*(mv: int): bool =
-  ## Decide presence from a charge-OFF settled reading: a real pack holds its
-  ## voltage (>= BATT_PRESENT_MIN_MV), an empty socket collapses below it. The
-  ## measurement sequence (drop charge-enable, wait BATT_SETTLE_MS, read) is
-  ## driven non-blocking by the app loop so core0 is never parked.
-  mv >= BATT_PRESENT_MIN_MV
+proc battery_present_slope*(early_mv, late_mv: int): bool =
+  ## Presence from the charge-off decay slope: an empty socket bleeds (early-late
+  ## drop ~600 mV), a real pack holds flat (~0). See the const block above. Both
+  ## reads are taken by the app's non-blocking probe so core0 is never parked.
+  (early_mv - late_mv) < BATT_DROP_MV
 
 # --- MIDI out --------------------------------------------------------------
 
