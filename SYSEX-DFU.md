@@ -16,8 +16,16 @@ Two drivers:
    flash path (1200-baud touch → `picotool`) can't reach it.
 
 Key framing: **the pedal must be with Scott (to test), not on my USB (to flash).**
-So remote update is fundamentally about reaching a device that is *not* on this
-Mac's USB.
+Scott is on a **different floor** — a cable / USB-over-IP is not an option. So remote
+update means reaching a device over the air.
+
+The fit here is good: the Captain already has to bring up its **air link to the
+existing Mate** (LC12S 2.4 GHz bridge) in v1 (SPEC §0). So the workable topology is
+**office Mac → Mate dongle (USB) → 2.4 GHz → Captain on the other floor**, and if
+firmware update is just a vendor SysEx stream over MIDI it rides that same link.
+Once the Mate link works (needed anyway), wireless flashing is **essentially free** —
+the incremental cost on top of "DFU + working Mate" is pacing/tuning, not a new
+design.
 
 ## What already exists in our favor
 
@@ -74,38 +82,46 @@ Enables the iOS app and wireless. Components:
 3. **Host-side sender** (est. ~0.5 day): a small tool that reads a `.bin`/`.uf2`,
    chunks + 7-bit-encodes it, and streams SysEx with ACK/retry.
 
-## The part that actually unblocks night testing: the transport
+## The transport: wireless-over-the-Mate is nearly free, and safe-by-construction
 
 On-device DFU (B) is necessary but **not sufficient** — something still has to carry
-the image from the office Mac to the bedroom pedal. Options, roughly best→worst for
-full images:
+the image to the pedal. Because the protocol is just vendor SysEx over MIDI, it is
+**transport-agnostic**: the same bytes ride USB-MIDI *or* the air/Mate path. So the
+transport choice is about reach + throughput, not a different design.
 
-1. **USB-MIDI to the iPad + a network relay** *(recommended near-term, and the
-   iOS-app path anyway).* Pedal in the bedroom on the iPad's USB; office Mac → the
-   iPad (CoreMIDI network session, or the iOS app pulls the image) → USB-MIDI →
-   Captain self-flashes. Full image ~10–15 s, reliable. This is really "#2 + a
-   network hop" and reuses everything the iOS app needs.
+- **Air via the Mate** *(the fit for different-floor night testing).* office Mac →
+  Mate dongle (USB) → 2.4 GHz → Captain. The Captain-side air MIDI is a v1 goal
+  regardless, so this is ~free once that works.
+- **USB-MIDI to the iPad** *(the iOS-app path).* Same SysEx stream, faster/cleaner
+  link. Also free once DFU exists.
 
-2. **LC12S air radio** *(the literal "#3", but slow/lossy).* ~9600 baud ≈ a full
-   ~250 KB image in **4–5 minutes**, and the link drops packets, so it needs
-   aggressive chunk retry. Fine for tiny deltas, painful for full images. Also
-   needs a transmitter on the office side that can reach the Captain's radio.
+**Lossy link ≠ unsafe flash.** With per-chunk CRC + ACK/NAK + retransmit and a
+whole-image CRC that gates the bootloader's commit, link quality only costs
+**time/retries**, never a bad flash. The one true failure mode is "link so bad no
+clean chunk ever gets through" → the update times out and the **old image is kept**.
+So worst case on a flaky radio is a few tries, not a brick.
 
-3. **USB-over-IP** *(zero firmware work — worth a mention).* Forward the bedroom
-   USB port to the office Mac over the LAN so `picotool` sees the pedal as local.
-   No DFU needed at all. macOS USB/IP is finicky and this still means the pedal is
-   tethered to *something* in the bedroom, but it sidesteps the whole bootloader
-   effort for the night-testing case.
+### The real transport risk (not a design risk)
+The **existing, unmodified Mate firmware** is tuned for small note/CC traffic. It is
+*unverified* whether it relays long SysEx transparently and losslessly enough for a
+bulk image (its own retransmit / running-status handling could mangle or choke a
+large stream). If it does, wireless flashing is free today; if it doesn't, clean
+bulk transfer may have to wait for **v2's custom Mate firmware** (SPEC §0). Either
+way our side is unchanged — transport-agnostic and verify-gated. Worth a quick
+probe (push a few KB of SysEx through the Mate and check it round-trips intact)
+*before* committing to air as the primary path.
 
 ## Recommendation
 
-- For **night testing specifically**, the cheapest real win is probably
-  **USB-over-IP** (option 3) or just a long cable — no firmware changes — if we're
-  willing to keep the pedal tethered to a bedroom machine.
-- For the **durable** capability (iOS app + untethered updates), build **design B**
-  with **USB-MIDI-to-iPad** as the first transport. Treat raw-radio DFU as a later
-  stretch for small patches, not the first target.
-- **Don't** bother with design A alone.
+- Build **design B** (the real self-flashing DFU) — that's the shared foundation for
+  night testing, the iOS app, and wireless. Keep the SysEx protocol strictly
+  transport-agnostic and verify-before-commit.
+- First transport to light up = whichever is easier to stand up: **USB-MIDI to the
+  iPad** (iOS path) or **air via the Mate** (night testing). They're the same code.
+- **Probe the existing Mate's SysEx passthrough early** — it's the one thing that
+  could force air-flashing to wait for v2's custom Mate firmware.
+- **Don't** bother with design A alone (it still needs picotool/USB, so it's useless
+  over the air).
 
 ## Rough effort (design B, USB-MIDI transport)
 
