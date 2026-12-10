@@ -116,6 +116,9 @@ type
     log_follow*: bool          ## pinned to the newest entry (auto-scrolls)
     log_bottom*: uint32        ## when not following: entry number of the bottom line
     log_seen_local*: uint32    ## EventLog.local_seq last seen (see sync_log)
+    scroll_last_ms*: uint32    ## time of the last log-scroll detent
+    scroll_dir*: int           ## its direction (-1 / +1)
+    scroll_run*: int           ## consecutive fast detents so far (acceleration)
 
 proc init*(_: typedesc[Ui]): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]

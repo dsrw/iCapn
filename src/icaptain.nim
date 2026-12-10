@@ -296,8 +296,11 @@ proc tick*(self: var App) =
           clamp(self.engine.config.system.brightness + enc.delta * 5, 0, 100)
         self.ui.brightness_popup_until = now + BRIGHTNESS_POPUP_MS
       of EU_LOG:
-        self.ui.scroll_log(self.engine.log,
-          log_rows(self.engine.config.system.show_state), enc.delta)
+        let rows = log_rows(self.engine.config.system.show_state)
+        let dir = (if enc.delta > 0: 1 else: -1)
+        var lines = 0
+        for _ in 1 .. abs(enc.delta): lines += self.ui.scroll_step(now, dir, rows)
+        self.ui.scroll_log(self.engine.log, rows, dir * lines)
       of EU_MIDI:
         self.engine.encoder_rotate(enc.delta)
     elif self.ui.screen == SC_CONTROLS:

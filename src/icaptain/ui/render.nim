@@ -76,7 +76,7 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string) =
       else: ""
     if result[0].len > 0:
       result[0].add '\n'; result[1].add '\n'
-    result[0].add mark & $e.event & (if e.label.len > 0: "  " & $e.label else: "")
+    result[0].add mark & e.text
     result[1].add stamp_text(e.ticks_ms)
 
 proc main_hint(ui: Ui, eng: Engine): string =

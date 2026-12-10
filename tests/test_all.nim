@@ -1,7 +1,7 @@
 ## Host-side logic tests. Run with `nimble test` or
 ## `nim c -r tests/test_all.nim`. No hardware toolchain required.
 
-import std/[unittest, strutils]
+import std/[unittest, strutils, sequtils]
 import ../src/icaptain/core
 import ../src/icaptain/json_min
 import ../src/icaptain/config_io
@@ -552,14 +552,16 @@ suite "hold ring":
 
 suite "event log scroll":
   proc filled(n: int): EventLog =
-    for i in 1 .. n: result.push(EV_MIDI_OUT, "CC" & $i)
+    for i in 1 .. n: result.push(EV_MIDI_OUT, cc(1, uint8(i mod 128), 0))
 
   test "keeps the last EVENT_LOG_CAP entries":
-    let log = filled(250)
+    let n = EVENT_LOG_CAP + 150
+    let log = filled(n)
     check log.len == EVENT_LOG_CAP
-    check log.oldest_write == 251'u32 - EVENT_LOG_CAP.uint32
+    check log.oldest_write == 151'u32
     let w = log.window(log.writes, 3)
-    check $w[0].event == "CC248" and $w[2].event == "CC250"
+    check w[0].text == "CC" & $((n - 2) mod 128) & "=0"
+    check w[2].text == "CC" & $(n mod 128) & "=0"
 
   test "scrolling back holds its spot while incoming MIDI arrives":
     var log = filled(30)
@@ -568,7 +570,7 @@ suite "event log scroll":
     ui.scroll_log(log, 8, -5)
     check not ui.log_follow
     check ui.log_view_bottom(log, 8) == 25
-    log.push(EV_MIDI_IN, "CC1=127")
+    log.push(EV_MIDI_IN, cc(1, 1, 127))
     ui.sync_log(log)
     check ui.log_view_bottom(log, 8) == 25        # incoming doesn't move it
     check not ui.log_follow
@@ -580,7 +582,7 @@ suite "event log scroll":
     check ui.log_view_bottom(log, 8) == 8         # screen stays full
     ui.scroll_log(log, 8, 100)
     check ui.log_follow
-    log.push(EV_MIDI_IN, "CC2=0")
+    log.push(EV_MIDI_IN, cc(1, 2, 0))
     check ui.log_view_bottom(log, 8) == log.writes # following: auto-scrolls
 
   test "a local action snaps back to the bottom":
@@ -588,7 +590,7 @@ suite "event log scroll":
     var ui = Ui.init()
     ui.sync_log(log)
     ui.scroll_log(log, 8, -10)
-    log.push(EV_MIDI_OUT, "CC80=127")
+    log.push(EV_MIDI_OUT, cc(1, 80, 127))
     ui.sync_log(log)
     check ui.log_follow
     check ui.log_view_bottom(log, 8) == log.writes
@@ -705,9 +707,43 @@ suite "log contents":
     eng.send_ready_ping()
     var first = ""
     for e in eng.log.items:
-      first = $e.event
+      first = e.text
       break
-    check first == "ready"
+    check first == "ready  iCap'n v1"
     let before = eng.log.writes
     eng.switch_edge(1, true); eng.switch_edge(1, false)
     check eng.log.writes == before
+
+suite "log scroll acceleration":
+  test "clicking around stays one line per detent":
+    var ui = Ui.init()
+    var t = 1000'u32
+    for i in 1 .. 40:
+      t += 60                                      # just slower than "fast"
+      check ui.scroll_step(t, -1, 8) == 1
+    t += 500                                       # then a brisk short flick:
+    check ui.scroll_step(t, -1, 8) == 1            # SCROLL_RAMP detents in all
+    for i in 2 .. SCROLL_RAMP:
+      t += 20
+      check ui.scroll_step(t, -1, 8) == 1
+
+  test "a sustained spin ramps 1 -> 2 -> 4 -> a page, capped at a page":
+    var ui = Ui.init()
+    var t = 1000'u32
+    var got: seq[int]
+    for i in 1 .. 40:
+      t += 20
+      got.add ui.scroll_step(t, -1, 12)
+    check got[0 ..< 8] == @[1, 1, 1, 1, 1, 1, 1, 1]
+    check got[8 ..< 16] == @[2, 2, 2, 2, 2, 2, 2, 2]
+    check got[16 ..< 24] == @[4, 4, 4, 4, 4, 4, 4, 4]
+    check got[24 .. ^1].allIt(it == 12)
+
+  test "a pause or a reversal drops back to one line":
+    var ui = Ui.init()
+    var t = 1000'u32
+    for i in 1 .. 30: t += 20; discard ui.scroll_step(t, 1, 8)
+    check ui.scroll_step(t + 20, 1, 8) == 8
+    check ui.scroll_step(t + 200, 1, 8) == 1      # paused
+    for i in 1 .. 30: t += 20; discard ui.scroll_step(t + 200, 1, 8)
+    check ui.scroll_step(t + 220, -1, 8) == 1     # reversed

@@ -1,13 +1,15 @@
 ## Shared constants, the event log, and common imports for iCap'n.
 ##
 ## Timing constants mirror SPEC §10. The event log backs the main-screen
-## scrolling MIDI/event display (§9a) and the hardware-probe serial output.
+## scrolling MIDI log (§9a).
 
 import std/strformat
 export strformat
 
 import ./results
 export results
+import ./models/midi
+export midi
 
 const
   # --- Timing & behaviour (SPEC §10) ---------------------------------------
@@ -31,39 +33,31 @@ const
   RESYNC_CHANNEL* = 16
   RESYNC_VALUE* = 127
 
-  EVENT_LOG_CAP* = 100     ## ring-buffer size of the on-screen event log
-  LOG_STR_MAX* = 32        ## max chars stored per log token (POD, truncated)
+  EVENT_LOG_CAP* = 1000    ## ring-buffer size of the on-screen MIDI log
 
 type
-  LogText* = object
-    ## A small FIXED-capacity inline string for log entries. Deliberately NOT a
-    ## Nim `string`: the event log is read by the core1 render loop while core0
-    ## appends to it, and a heap string's buffer could be freed by core0's
-    ## reassignment mid-read on core1 (a use-after-free that atomicArc's atomic
-    ## refcounts can't prevent). As plain inline bytes the worst case is a torn
-    ## read — one cosmetically garbled frame — never a crash.
-    data*: array[LOG_STR_MAX, char]
-    n*: uint8   ## number of valid chars (<= LOG_STR_MAX)
-
   EventKind* = enum
-    ## Categorises a log line so the UI can tint it (SPEC §9a colours the event
-    ## column) and the probe action can filter.
-    EV_READY
+    ## What a log line is: drawn with an in/out arrow for MIDI.
+    EV_READY      ## "ready  iCap'n v1", the first line after boot
     EV_MIDI_OUT
     EV_MIDI_IN
-    EV_SYSTEM
-    EV_PROBE
-    EV_INFO
 
   LogEntry* = object
-    kind*: EventKind
+    ## One log line, 12 bytes. Plain data (the message itself, not its text,
+    ## which is formatted when drawn): the core1 render loop reads the log while
+    ## core0 appends, so the worst case is a torn read — one cosmetically
+    ## garbled frame — never a freed buffer.
     ticks_ms*: uint32 ## monotonic timestamp from the HAL (0 on host unless set)
-    event*: LogText   ## short event token, e.g. "CC5=127"
-    label*: LogText   ## human label, e.g. the control name
+    kind*: EventKind
+    midi_kind*: MidiKind
+    channel*: uint8
+    data1*, data2*: uint8
 
   EventLog* = object
     ## Fixed-capacity ring buffer. Newest entries render at the bottom (§9a).
-    entries*: array[EVENT_LOG_CAP, LogEntry]
+    ## The entries live on the heap (allocated once, never resized), so the
+    ## engine object stays small however big the log is.
+    entries*: seq[LogEntry]
     head*: int     ## index of the oldest entry
     len*: int      ## number of valid entries (<= EVENT_LOG_CAP)
     writes*: uint32  ## monotonic push count — lets the render loop cheaply detect
@@ -74,27 +68,25 @@ type
                         ## isn't logged), so a scrolled-back log can jump to the
                         ## bottom on it
 
-proc len*(t: LogText): int = int(t.n)
+proc init*(self: var EventLog) =
+  ## Allocate the ring. Call once, before the render core can read it.
+  if self.entries.len == 0: self.entries.setLen(EVENT_LOG_CAP)
 
-proc `$`*(t: LogText): string =
-  result = newStringOfCap(int(t.n))
-  for i in 0 ..< int(t.n): result.add t.data[i]
+proc msg*(e: LogEntry): MidiMsg =
+  MidiMsg(kind: e.midi_kind, channel: int(e.channel), data1: e.data1, data2: e.data2)
 
-proc set_text*(t: var LogText, s: string) =
-  let m = min(s.len, LOG_STR_MAX)
-  for i in 0 ..< m: t.data[i] = s[i]
-  t.n = uint8(m)
+proc text*(e: LogEntry): string =
+  ## The line's text (without the in/out arrow).
+  case e.kind
+  of EV_READY: "ready  iCap'n v1"
+  of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
-proc push*(self: var EventLog, kind: EventKind, event: string, label = "",
-    ticks_ms: uint32 = 0) =
+proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =
   ## Append a line, dropping the oldest when full.
+  self.init()
   let slot = (self.head + self.len) mod EVENT_LOG_CAP
-  var e: LogEntry
-  e.kind = kind
-  e.ticks_ms = ticks_ms
-  e.event.set_text(event)
-  e.label.set_text(label)
-  self.entries[slot] = e
+  self.entries[slot] = LogEntry(ticks_ms: ticks_ms, kind: kind, midi_kind: m.kind,
+    channel: uint8(m.channel), data1: m.data1, data2: m.data2)
   inc self.writes
   if kind != EV_MIDI_IN: inc self.local_seq
   if self.len < EVENT_LOG_CAP:
@@ -136,10 +128,3 @@ proc stamp_text*(ticks_ms: uint32): string =
   result.add char(ord('0') + int(m div 10)); result.add char(ord('0') + int(m mod 10))
   result.add ':'
   result.add char(ord('0') + int(sec div 10)); result.add char(ord('0') + int(sec mod 10))
-
-proc newest*(self: EventLog, count: int): seq[LogEntry] =
-  ## The last `count` entries, oldest-first within that window (for the main
-  ## screen, which shows a tail of the log).
-  let start = max(0, self.len - count)
-  for i in start ..< self.len:
-    result.add self.entries[(self.head + i) mod EVENT_LOG_CAP]

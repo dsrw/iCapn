@@ -449,6 +449,29 @@ proc scroll_log*(self: var Ui, log: EventLog, rows, delta: int) =
   self.log_bottom = uint32(b)
   self.log_follow = b == int64(log.writes)
 
+const
+  SCROLL_FAST_MS* = 50'u32  ## a detent this soon after the last (same way) is "fast"
+  SCROLL_RAMP* = 8          ## fast detents per acceleration step
+
+proc scroll_step*(self: var Ui, now_ms: uint32, dir, page: int): int =
+  ## Lines to move for one log-scroll detent. Precise by default: one line per
+  ## detent, however briskly you click around. Only a sustained fast spin
+  ## accelerates: after SCROLL_RAMP fast detents in a row it moves 2 lines,
+  ## then 4, then a full page — never more, so nothing is skipped unseen. Any
+  ## slower detent or a change of direction drops back to one line.
+  let fast = dir == self.scroll_dir and self.scroll_run > 0 and
+    now_ms - self.scroll_last_ms <= SCROLL_FAST_MS
+  self.scroll_run = if fast: self.scroll_run + 1 else: 1
+  self.scroll_dir = dir
+  self.scroll_last_ms = now_ms
+  let step = (self.scroll_run - 1) div SCROLL_RAMP   # 0, 1, 2, 3+
+  result = case step
+    of 0: 1
+    of 1: 2
+    of 2: 4
+    else: page
+  result = min(result, page)
+
 proc sync_log*(self: var Ui, log: EventLog) =
   ## Something the player did (switch, pedal, encoder MIDI) logged a new entry:
   ## jump back to the bottom and follow. Incoming MIDI alone never moves a

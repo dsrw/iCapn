@@ -44,6 +44,7 @@ const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
 proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
   result.config = config
   result.board = board
+  result.log.init()
   result.battery_pct = 100
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
@@ -60,17 +61,17 @@ proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
 proc channel_of(self: Engine, c: ChannelSel): MidiChannel =
   c.resolve(self.config.system.default_channel)
 
-proc log_out(self: var Engine, event: string, label = "") =
+proc log_out(self: var Engine, m: MidiMsg) =
   ## Log outgoing MIDI if "Log MIDI" includes it; either way it counts as
   ## something the player did (snaps a scrolled-back log to the bottom).
   if self.config.system.log_midi in {LM_OUT, LM_BOTH}:
-    self.log.push(EV_MIDI_OUT, event, label, self.ticks_ms)
+    self.log.push(EV_MIDI_OUT, m, self.ticks_ms)
   else:
     self.log.mark_local()
 
 proc emit(self: var Engine, m: MidiMsg, ports = ALL_OUT) =
   self.pending.add OutMsg(msg: m, ports: ports)
-  self.log_out(m.short_token)
+  self.log_out(m)
 
 proc set_led(self: var Engine, i: int, palette_index: int) =
   self.sw[i].led = palette_index
@@ -205,7 +206,7 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
   ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
   if self.config.system.log_midi in {LM_IN, LM_BOTH}:
-    self.log.push(EV_MIDI_IN, m.short_token, "", self.ticks_ms)
+    self.log.push(EV_MIDI_IN, m, self.ticks_ms)
   if self.config.system.thru_usb and port == PORT_USB:
     # Echo only: not logged and not a player action (it mustn't snap the log).
     self.pending.add OutMsg(msg: m, ports: {PORT_USB})
@@ -263,6 +264,6 @@ proc led_color*(self: Engine, i: int): Color =
 proc send_ready_ping*(self: var Engine) =
   ## Emit the configured boot message(s) once at startup (SPEC §10). The base
   ## config sends none; Clovis defaults to the CC119 ch16 Loopy resync ping.
-  self.log.push(EV_READY, "ready", "iCap'n v1", self.ticks_ms)  # always first
+  self.log.push(EV_READY, ticks_ms = self.ticks_ms)  # always first
   for m in self.config.system.boot_message:
     self.emit(m)
