@@ -5,8 +5,8 @@
 Open firmware for the PaintAudio MIDI Captain and home-built controllers.
 
 Commandeer your controller: iCap'n is a from-scratch, **MIT-licensed**, **Nim**
-firmware for RP2040 foot controllers, starting with the PaintAudio MIDI Captain
-and replacing its proprietary "MIDI Captain MAX" firmware.
+firmware for RP2040 foot controllers, starting with the PaintAudio MIDI Captain,
+where it replaces the stock PaintAudio firmware.
 
 **[Try it in your browser →](https://dsrw.github.io/iCapn/)** The simulator runs
 the real firmware image in an emulated RP2040: press the footswitches, turn and
@@ -18,7 +18,7 @@ the frozen design artifacts in this directory:
 - [`SPEC.md`](SPEC.md) — the frozen design & behavioral spec.
 - [`ui-prototype.html`](ui-prototype.html) — the interactive UI spec (open in a browser).
 
-No proprietary MAX source was read; this is an independent implementation.
+iCap'n is an independent implementation; no proprietary firmware source was used.
 
 ---
 
