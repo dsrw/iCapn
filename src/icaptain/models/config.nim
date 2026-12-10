@@ -11,8 +11,8 @@ import ./controls, ./palette, ./midi
 type
   EncoderUse* = enum
     ## What turning the encoder does on the main screen ("Encoder scroll").
-    EU_BRIGHTNESS  ## screen/LED brightness (default)
-    EU_LOG         ## scroll back through the event log
+    EU_BRIGHTNESS  ## screen/LED brightness
+    EU_LOG         ## scroll back through the event log (default)
     EU_MIDI        ## send the encoder's MIDI CC
 
   LogMidi* = enum
@@ -28,7 +28,7 @@ type
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
-    encoder_use*: EncoderUse   ## main-screen encoder turn (System, def brightness)
+    encoder_use*: EncoderUse   ## main-screen encoder turn (System, def scroll log)
     brightness*: int           ## 0..100
     max_brightness*: int       ## (unused)
     min_brightness*: int
@@ -53,7 +53,7 @@ proc default_system*(): SystemConfig =
     show_battery: true,
     log_midi: LM_BOTH,
     battery_charging: false,
-    encoder_use: EU_BRIGHTNESS,
+    encoder_use: EU_LOG,
     brightness: 70,
     max_brightness: 100,
     min_brightness: 10,

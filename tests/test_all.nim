@@ -611,6 +611,8 @@ suite "encoder scrolls setting":
 
   test "it's in System and cycles brightness -> log -> MIDI":
     var cfg = default_config()
+    check cfg.system.encoder_use == EU_LOG       # the default
+    cfg.system.encoder_use = EU_BRIGHTNESS
     var ui = Ui.init()
     ui.push(SC_SYSTEM)
     let its = ui.items(cfg)
