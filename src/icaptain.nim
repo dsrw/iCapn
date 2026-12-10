@@ -93,8 +93,14 @@ when defined(pico):
   proc icap_render_frame_done() {.importc, cdecl, header: "icap_core.h".}
   proc icap_render_frames(): uint32 {.importc, cdecl, header: "icap_core.h".}
   proc icap_render_last_draw_us(): uint32 {.importc, cdecl, header: "icap_core.h".}
+  # Idle pacing: park each core between passes instead of spinning (icap_core.c).
+  proc icap_idle_init(period_us: uint32) {.importc, cdecl, header: "icap_core.h".}
+  proc icap_idle_wait() {.importc, cdecl, header: "icap_core.h".}
+  proc icap_core1_wait(ms: uint32, seen_epoch: uint32) {.importc, cdecl, header: "icap_core.h".}
 
   var gApp: App                 ## the single shared App; core1 reads it to draw
+  const PACE_US = 1000'u32      ## core0 main-loop cadence when idle (parks in WFI between)
+  const CORE1_MAX_PARK_MS = 30'u32  ## core1 park cap (= LV_DISP_DEF_REFR_PERIOD)
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
   var gLastTick: uint32         ## single-core: last ms fed to lv_tick_inc
@@ -490,13 +496,14 @@ when defined(pico):
     var last_drawn = not 0'u32            # sentinel: force the first frame
     var last_tick = 0'u32
     while true:
-      # Feed LVGL its clock and pump its timer loop EVERY iteration. LVGL doesn't
+      # Feed LVGL its clock and pump its timer loop on EVERY wake. LVGL doesn't
       # own the main loop, so (like most such frameworks) it relies on a regular
       # lv_tick_inc + lv_timer_handler to advance animations and flush pending
       # invalidations. Doing this unconditionally — not only on a signature change
       # — is what makes the switch on-animation complete and a cancelled hold ring
-      # actually disappear. It's cheap when idle: lv_timer_handler flushes only
-      # invalidated areas, so a still screen costs almost nothing.
+      # actually disappear. Between wakes core1 parks (icap_core1_wait) until
+      # core0 requests a redraw or LVGL's next timer is due, so a still screen
+      # costs almost nothing.
       let t = gApp.engine.ticks_ms
       if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
       last_tick = t
@@ -518,7 +525,11 @@ when defined(pico):
         uSnap.draw(eSnap)
         discard lv_timer_handler()   # flush this frame BEFORE marking it ready,
         icap_render_frame_done()     # so the backlight only lights post-flush
-      discard lv_timer_handler()     # pump anims / pending invalidations each loop
+      # Pump anims / pending invalidations, then park until the next LVGL timer
+      # is due (LV_NO_TIMER_READY = none; capped so lv_tick stays fresh) or
+      # core0 requests a redraw.
+      let due_ms = lv_timer_handler()
+      icap_core1_wait(min(due_ms, CORE1_MAX_PARK_MS), last_drawn)
 
 proc main() =
   # Boot the Clovis Comet rig as the first-run default; boot() overlays the
@@ -533,8 +544,10 @@ proc main() =
     gDualCore = icap_core1_try_launch()
     if not gDualCore:
       init_display()                      # single core: bring up LVGL here on core0
+    icap_idle_init(PACE_US)
     while true:
       gApp.tick()
+      icap_idle_wait()                    # park until the next pace tick or any IRQ
   else:
     var app = boot(cfg = clovis_comet())
     # Host smoke run: prove the boot path + a few events, then exit.

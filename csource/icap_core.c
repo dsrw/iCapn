@@ -98,7 +98,7 @@ static volatile uint32_t s_frames = 0;         // completed draws
 static volatile uint32_t s_last_draw_us = 0;   // wall time of the last draw
 static uint64_t s_draw_t0 = 0;                 // core1-local scratch
 
-void icap_render_mark_dirty(void)       { s_epoch++; }        // core0: request a redraw
+void icap_render_mark_dirty(void)       { s_epoch++; __sev(); }  // core0: request a redraw (wakes core1)
 uint32_t icap_render_epoch(void)        { return s_epoch; }   // core1: has it changed?
 uint32_t icap_render_marks(void)        { return s_epoch; }   // core0: diagnostics
 bool icap_render_first_frame(void)      { return s_first_frame; }  // core0: backlight gate
@@ -115,3 +115,48 @@ uint32_t icap_render_last_draw_us(void) { return s_last_draw_us; }
 
 void icap_lockout_start(void) { if (s_core1_ready) multicore_lockout_start_blocking(); }
 void icap_lockout_end(void)   { if (s_core1_ready) multicore_lockout_end_blocking(); }
+
+// --- idle pacing ------------------------------------------------------------
+// Neither loop needs to spin: core0's work is driven by input + a 1 ms cadence,
+// core1's by redraw requests + LVGL's own timer deadlines. Sleeping between
+// passes saves power on silicon and makes idle time nearly free under an
+// emulator (rp2040js fast-forwards a WFI/WFE-parked core to its next alarm).
+//
+// A repeating timer (default alarm pool, IRQ on core0) sets s_paced each period
+// and SEVs (so a parked core1 re-checks its deadline too). core0 parks in WFI,
+// which also wakes on ANY enabled IRQ — USB, the encoder GPIO IRQ — so the pass
+// that handles it runs straight away. Switches and the radio UART are polled, so
+// they see at most one period of extra latency.
+static repeating_timer_t s_pace_timer;
+static volatile bool s_paced = false;   // a pacing tick fired since core0's last wait
+
+static bool pace_cb(repeating_timer_t *t) {
+    (void)t;
+    s_paced = true;
+    __sev();
+    return true;
+}
+
+void icap_idle_init(uint32_t period_us) {
+    add_repeating_timer_us(-(int64_t)period_us, pace_cb, NULL, &s_pace_timer);
+}
+
+void icap_idle_wait(void) {
+    // Race-free park: mask IRQs, then WFI only if no tick has fired since the
+    // last wait (a pass that overran the period doesn't sleep at all). WFI still
+    // wakes on a pending IRQ with PRIMASK set; unmasking lets its handler run.
+    // Clear the flag AFTER unmasking so the tick that woke us is consumed here
+    // rather than making the next wait return immediately (a double pass).
+    uint32_t save = save_and_disable_interrupts();
+    if (!s_paced) __wfi();
+    restore_interrupts(save);
+    s_paced = false;
+}
+
+void icap_core1_wait(uint32_t ms, uint32_t seen_epoch) {
+    // Park core1 until a redraw is requested (epoch moved; mark_dirty SEVs) or
+    // LVGL's next timer is due. An SEV that lands between the check and the WFE
+    // leaves the event register set, so that WFE falls straight through.
+    absolute_time_t until = make_timeout_time_ms(ms);
+    while (s_epoch == seen_epoch && !time_reached(until)) __wfe();
+}

@@ -48,6 +48,14 @@ void icap_render_frame_done(void);
 uint32_t icap_render_frames(void);        // completed draw count
 uint32_t icap_render_last_draw_us(void);  // duration of the last draw (microseconds)
 
+// Idle pacing (see icap_core.c). icap_idle_init starts a repeating timer of
+// `period_us`; core0 calls icap_idle_wait() after each main-loop pass to park
+// until that tick or any IRQ. core1 calls icap_core1_wait() to park until the
+// redraw epoch leaves `seen_epoch` or `ms` elapses (LVGL's next deadline).
+void icap_idle_init(uint32_t period_us);
+void icap_idle_wait(void);
+void icap_core1_wait(uint32_t ms, uint32_t seen_epoch);
+
 #ifdef __cplusplus
 }
 #endif
