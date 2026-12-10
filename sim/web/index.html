@@ -66,10 +66,13 @@
   .knob { position: absolute; left: 914px; top: 280px; width: 166px; height: 166px; margin: -83px 0 0 -83px; border-radius: 50%; cursor: pointer;
     background: radial-gradient(circle at 44% 38%, #434951 0%, #2a2f36 52%, #1d2126 78%, #15181c 100%);
     box-shadow: 0 8px 16px rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 2px rgba(0,0,0,.35); transition: transform .05s, filter .05s; }
-  .knob .knurl { position: absolute; inset: 3px; border-radius: 50%;
-    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.11) 0deg 1.5deg, rgba(0,0,0,0) 1.5deg 7.5deg);
-    -webkit-mask: radial-gradient(circle, transparent 78%, #000 80%); mask: radial-gradient(circle, transparent 78%, #000 80%);
-    transition: transform .08s ease-out; }
+  /* 16 notches round the rim, like the real knob; one detent turns it half a
+     notch (11.25deg), animated so the direction of each turn is visible */
+  .knob .knurl { position: absolute; inset: 2px; border-radius: 50%;
+    background: repeating-conic-gradient(from -3deg,
+      #0b0d10 0deg 5deg, rgba(255,255,255,.30) 5deg 6.5deg, rgba(255,255,255,.07) 6.5deg 9deg, transparent 9deg 22.5deg);
+    -webkit-mask: radial-gradient(circle closest-side, transparent 84%, #000 86%); mask: radial-gradient(circle closest-side, transparent 84%, #000 86%);
+    transition: transform .16s ease-out; }
   .knob.down { transform: scale(.975); filter: brightness(.85); }
 
   /* rotate arrows (the one indirect control on the device) */
@@ -194,7 +197,7 @@
     knobDown = isDown; knob.classList.toggle('down', isDown);
     if (isDown) sim.encoderDown(); else sim.encoderUp();
   }
-  function turn(dir) { sim.encoderTurn(dir, 1); angle += dir * 15; knurl.style.transform = `rotate(${angle}deg)`; }
+  function turn(dir) { sim.encoderTurn(dir, 1); angle += dir * 11.25; /* 16 notches, 32 detents per turn */ knurl.style.transform = `rotate(${angle}deg)`; }
   knob.addEventListener('pointerdown', (e) => { e.preventDefault(); knob.setPointerCapture(e.pointerId); knobPress(true); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(ev, () => knobPress(false));
   let wheelAcc = 0;
