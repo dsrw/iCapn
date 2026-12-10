@@ -13,7 +13,7 @@ const
   # --- Timing & behaviour (SPEC §10) ---------------------------------------
   HOLD_MS* = 1000          ## hold to enter setup (main screen) — 1s, matches back
   HOLD_BACK_MS* = 1000     ## hold to go back / up (in setup)
-  HOLD_SHOW_DELAY* = 200   ## delay before the countdown ring appears
+  HOLD_SHOW_DELAY* = 400   ## delay before the countdown ring appears (above a slow click)
   CTRL_DBL_MS* = 350       ## Controls screen: window to detect a double-click (list)
   EXP_ON_PCT* = 90         ## expression de-chunk: on at >= 90%
   EXP_OFF_PCT* = 10        ## expression de-chunk: off at <= 10%

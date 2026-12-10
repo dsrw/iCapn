@@ -377,9 +377,10 @@ proc open_control_at*(self: var Ui, cfg: Config, i: int) =
   of EK_EXP:     self.open_exp_editor(idx)
 
 proc controls_click*(self: var Ui, now: uint32) =
-  ## A click on the Controls discovery screen. First click arms a pending single
-  ## (the encoder push editor); a second click within CTRL_DBL_MS is a double and
-  ## opens the all-controls list instead. controls_poll() fires the delayed single.
+  ## A click (on RELEASE) on the Controls discovery screen. First click arms a
+  ## pending single (the encoder push editor); a second click within CTRL_DBL_MS is
+  ## a double and opens the all-controls list instead. controls_poll() fires the
+  ## delayed single once the double-click window passes.
   if self.ctrl_click_pending and (now - self.ctrl_click_at) < uint32(CTRL_DBL_MS):
     self.ctrl_click_pending = false
     self.open_control_list()
@@ -390,8 +391,8 @@ proc controls_click*(self: var Ui, now: uint32) =
 proc controls_poll*(self: var Ui, now: uint32, pushed: bool) =
   ## Call each loop: fire the delayed single-click (encoder push editor) once the
   ## double-click window passes AND the button is released, and drop any pending
-  ## click if we've left the Controls screen. The `pushed` guard means a press
-  ## being HELD (hold-to-go-back) never trips the single — only a real tap does.
+  ## click if we've left the Controls screen. Clicks arm only on release, so the
+  ## `not pushed` guard is just belt-and-braces against firing mid-press.
   if not self.ctrl_click_pending: return
   if self.screen != SC_CONTROLS:
     self.ctrl_click_pending = false

@@ -430,10 +430,11 @@ proc update_main(v: var MainView, eng: Engine) =
   if v.has_log:
     v.log.text(join_lines(main_log_lines(eng, s.show_state)))
 
-proc build_controls() =
+proc build_controls(enc_is_brightness: bool) =
   ## SC_CONTROLS, retained: static instruction screen with a breathing stomp icon
   ## that reads as "listening/waiting" for the next control to configure. The glow
-  ## animation runs off core1's free-running lv_timer_handler.
+  ## animation runs off core1's free-running lv_timer_handler. Rebuilt on entry, so
+  ## the hint tracks the encoder mode (no "turn" when it's bound to brightness).
   var root = screen_root()
   const HdrR = 8'i16
   var ht = mk_obj(root)
@@ -448,7 +449,9 @@ proc build_controls() =
   icap_lv_pulse_glow(icon, 8, 30, 900)   # breathing glow: 8..30 px, 900 ms each way
 
   var big = mk_label(root)
-  big.text("Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
+  big.text(
+    if enc_is_brightness: "Press a switch, move a pedal,\nor press the encoder\nto set it up."
+    else: "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up.")
   big.center_text(W - 24)
   big.align(LV_ALIGN_TOP_MID, 0, 138); big.text_color(InkC)
   var dh = mk_label(root)
@@ -742,7 +745,7 @@ proc draw*(ui: Ui, eng: Engine) =
     if g_built_screen != ord(SC_CONTROLS):
       clear_screen()
       icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
-      build_controls()
+      build_controls(eng.config.system.encoder_sets_brightness)
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(SC_CONTROLS)

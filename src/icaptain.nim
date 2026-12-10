@@ -268,35 +268,41 @@ proc tick*(self: var App) =
       else:                                            # encoder sets screen/LED
         self.engine.encoder_rotate(enc.delta)          # brightness, not a CC
     elif self.ui.screen == SC_CONTROLS:
-      self.ui.open_encoder_editor()                # Controls: turn detects the encoder
+      # Controls: a turn detects the encoder — but NOT when it's bound to brightness,
+      # since the encoder won't emit MIDI then, so there's nothing to set up. (Its
+      # push still opens the editor, and double-click still reaches all controls.)
+      if not self.engine.config.system.encoder_sets_brightness:
+        self.ui.open_encoder_editor()
     elif self.ui.screen == SC_PROBE:               # live echo (SPEC §12b)
       self.hal.serial_write("probe ENC " &
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
     else:
       self.ui.rotate(self.engine.config, enc.delta) # setup: move selection / edit
-  # Controls screen: feed each IRQ-latched press edge to the double-click detector
-  # (alias-proof — the level-based edge below can miss a fast second click at the
-  # slow redraw rate). controls_poll fires the delayed single once released.
-  if self.ui.screen == SC_CONTROLS:
-    for _ in 0 ..< enc.presses:
-      self.ui.controls_click(now)
   # Encoder button: press starts a hold timer; a long hold fires setup/back, a
-  # short press (release before the hold fires) is a click.
+  # short press (release before the hold fires) is a click. Every click — single,
+  # double, setup — registers on RELEASE, so an aborted press is never a click.
   if enc.pushed and not self.enc_prev_pushed:
     self.ui.begin_hold(now)
     self.hold_fired = false
   if self.ui.poll_hold(self.engine.config, now):
     self.hold_fired = true
   if (not enc.pushed) and self.enc_prev_pushed:
+    # If the hold ring already appeared, the user committed to a hold gesture, so
+    # an early release is an ABORT, not a click. (Capture ring state before
+    # cancel_hold clears it.) The home-screen push still fires: aborting a
+    # hold-to-setup should send its MIDI (click-up).
+    let ring_shown = self.ui.hold_ring_visible(now)
     self.ui.cancel_hold()
     if not self.hold_fired:
       case self.ui.screen
       of SC_MAIN:
-        self.engine.encoder_push(true)       # fire the push control (click-up)
+        self.engine.encoder_push(true)       # fire the push control (click-up), even if aborted
       of SC_CONTROLS:
-        discard                              # handled by the press-edge detector above
+        # Controls discovery: the double-click detector runs on release (controls_poll
+        # fires the delayed single). An aborted hold is not a click.
+        if not ring_shown: self.ui.controls_click(now)
       else:
-        self.ui.click(self.engine.config)    # setup: normal click
+        if not ring_shown: self.ui.click(self.engine.config)  # setup: normal click
   self.enc_prev_pushed = enc.pushed
 
   # Expression jacks -> engine (continuous send / de-chunk, SPEC §4d). In the
