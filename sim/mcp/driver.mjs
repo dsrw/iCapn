@@ -5,11 +5,12 @@
 //
 // Ports the proven primitives from sim/web/sim-entry.mjs (STD10 wiring, emulated-
 // time input scheduling, the required WS2812 FIFO drain) and renders to
-// sim/st7789.mjs (PNG). Time control follows render.mjs: advance by INSTRUCTION
-// COUNT + wall-clock cap + SPI-settle, never by an emulated-time target — the
-// firmware's boot sleeps make nanosToNextAlarm jump emulated time by seconds, so
-// a `while (micros < target)` loop is unreliable. Input *release* timing still
-// uses emulated micros (the firmware measures holds with its emulated timer).
+// sim/st7789.mjs (PNG). Settling is judged in EMULATED time: after the last
+// input event the firmware gets a reaction window, then the panel must have been
+// quiet (no SPI) for a while. Counting instructions doesn't work: the firmware
+// only redraws when content changes (so an idle screen sends no SPI at all), and
+// a sleeping core advances emulated time without executing instructions. Input
+// release timing is emulated too (the firmware measures holds with its timer).
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,8 @@ const ENC_A = 2, ENC_B = 3, ENC_PUSH = 0, DC = 12;
 const FLASH_START = 0x10000000;
 const CYC = 1e9 / 125_000_000;
 const FRAME_PX = 240 * 240;
+// CW gray-code walk of the (A<<1 | B) encoder pins, starting from both high.
+const ENC_GRAY = [3, 1, 0, 2];
 
 export class IcapSimHeadless {
   constructor(uf2Path = DEFAULT_UF2) {
@@ -43,10 +46,10 @@ export class IcapSimHeadless {
     this._loadUF2(readFileSync(this.uf2Path));
 
     this.lcd = new ST7789(240, 240);
-    this._lastSpiInstr = 0;
+    this._lastSpiNs = 0;
     this.mcu.spi[1].onTransmit = (v) => {
       this.lcd.push(this.mcu.gpio[DC].outputValue, v);
-      this._lastSpiInstr = this.instrs;
+      this._lastSpiNs = this.sim.clock.nanos;
       this.mcu.spi[1].completeTransmit(0);
     };
 
@@ -73,14 +76,17 @@ export class IcapSimHeadless {
     this.faulted = null;
     this.bootedAt = Date.now();
     this._encQueue = [];
+    this._encNextNs = 0;
+    this._encPos = 0; // index into ENC_GRAY; A=B=1 at rest
+    this._lastInputNs = 0;
     this._pending = [];
     this._downEmu = {};
 
     // Pump PAST the initial black clear (240x240 fill = one frame) into the first
     // real UI paint — wait for ~1.5 frames like render.mjs — then let it settle so
     // the screenshot is the home screen, not the blank clear.
-    this._pump({ maxInstr: 40_000_000, maxWallMs: 20_000, untilPx: Math.round(FRAME_PX * 1.5) });
-    this._pump({ maxInstr: 8_000_000, maxWallMs: 4_000 });
+    this._pump({ maxWallMs: 20_000, untilPx: Math.round(FRAME_PX * 1.5) });
+    this._pump({ maxWallMs: 4_000 });
     return this.stats();
   }
 
@@ -99,37 +105,49 @@ export class IcapSimHeadless {
   _firePending() {
     if (!this._pending.length) return;
     const now = this.sim.clock.micros;
-    this._pending = this._pending.filter((p) => { if (now >= p.at) { p.fn(); return false; } return true; });
+    this._pending = this._pending.filter((p) => {
+      if (now >= p.at) { p.fn(); this._lastInputNs = this.sim.clock.nanos; return false; }
+      return true;
+    });
   }
 
-  // Advance the core. Stops on the FIRST of: `untilPx` painted, SPI quiet for
-  // `settleInstr` with nothing scheduled (settled), `maxInstr`, `maxWallMs`, or a
-  // CPU fault. Services the encoder quadrature queue and emulated-time releases.
-  _pump({ maxInstr = 60_000_000, maxWallMs = 15_000, settleInstr = 1_500_000, untilPx = 0 } = {}) {
+  // Advance the emulator. Stops on the FIRST of: `untilPx` painted; SETTLED (no
+  // input scheduled, >= reactMs of emulated time since the last input event, and
+  // the panel quiet for >= quietMs); `maxEmuMs` of emulated time; `maxWallMs`; or
+  // a CPU fault. Feeds the encoder quadrature queue (one phase per 0.3 emulated
+  // ms — the firmware decodes it in a GPIO IRQ) and fires emulated-time releases.
+  _pump({ maxWallMs = 15_000, maxEmuMs = Infinity, reactMs = 60, quietMs = 40, untilPx = 0 } = {}) {
+    const clock = this.sim.clock, core = this.mcu.core;
     const t0 = Date.now();
-    const startInstr = this.instrs;
+    const startNs = clock.nanos;
     const basePx = this.lcd.pixelsWritten;
-    while (this.instrs - startInstr < maxInstr && Date.now() - t0 < maxWallMs) {
-      for (let i = 0; i < 200_000; i++) {
-        if (this._encQueue.length && (this.instrs & 0x1fff) === 0) {
+    while (Date.now() - t0 < maxWallMs) {
+      for (let i = 0; i < 20_000; i++) {
+        if (this._encQueue.length && clock.nanos >= this._encNextNs) {
           const s = this._encQueue.shift();
           this.mcu.gpio[ENC_A].setInputValue(!!(s & 2));
           this.mcu.gpio[ENC_B].setInputValue(!!(s & 1));
+          this._encNextNs = clock.nanos + 300_000;
+          this._lastInputNs = clock.nanos;
         }
         try {
-          if (this.mcu.core.waiting) {
-            const na = this.sim.clock.nanosToNextAlarm;
-            this.sim.clock.tick(Number.isFinite(na) ? na : 1000);
+          if (core.waiting) {
+            const na = clock.nanosToNextAlarm;
+            clock.tick(Number.isFinite(na) && na > 0 ? na : 1000);
           } else {
-            this.sim.clock.tick(this.mcu.core.executeInstruction() * CYC);
+            clock.tick(core.executeInstruction() * CYC);
           }
         } catch (e) { this.faulted = e.message; return; }
         this.instrs++;
       }
       this._firePending();
       if (untilPx && this.lcd.pixelsWritten - basePx >= untilPx) return;
+      const now = clock.nanos;
+      if (now - startNs >= maxEmuMs * 1e6) return;
       const scheduled = this._pending.length > 0 || this._encQueue.length > 0;
-      if (!untilPx && !scheduled && this.instrs - this._lastSpiInstr > settleInstr) return;
+      if (!untilPx && !scheduled &&
+          now - Math.max(startNs, this._lastInputNs) >= reactMs * 1e6 &&
+          now - this._lastSpiNs >= quietMs * 1e6) return;
     }
   }
 
@@ -139,30 +157,34 @@ export class IcapSimHeadless {
     if (this.emuUs() >= min) this.mcu.gpio[pin].setInputValue(true);
     else this._pending.push({ at: min, fn: () => this.mcu.gpio[pin].setInputValue(true) });
   }
-  switchDown(i) { if (i >= 0 && i < 10) { this.mcu.gpio[SWITCH_PINS[i]].setInputValue(false); this._downEmu['s' + i] = this.emuUs(); } }
+  switchDown(i) { if (i >= 0 && i < 10) { this.mcu.gpio[SWITCH_PINS[i]].setInputValue(false); this._downEmu['s' + i] = this.emuUs(); this._lastInputNs = this.sim.clock.nanos; } }
   switchUp(i) { if (i >= 0 && i < 10) this._releaseAt('s' + i, SWITCH_PINS[i], 120_000); }
-  tapSwitch(i) { this.switchDown(i); this.switchUp(i); this._pump({ maxInstr: 60_000_000, maxWallMs: 15_000 }); }
+  tapSwitch(i) { this.switchDown(i); this.switchUp(i); this._pump(); }
 
   encoderPush(down) {
-    if (down) { this.mcu.gpio[ENC_PUSH].setInputValue(false); this._downEmu.enc = this.emuUs(); }
+    if (down) { this.mcu.gpio[ENC_PUSH].setInputValue(false); this._downEmu.enc = this.emuUs(); this._lastInputNs = this.sim.clock.nanos; }
     else this._releaseAt('enc', ENC_PUSH, 120_000);
   }
-  tapEncoder() { this.encoderPush(true); this.encoderPush(false); this._pump({ maxInstr: 60_000_000, maxWallMs: 15_000 }); }
+  tapEncoder() { this.encoderPush(true); this.encoderPush(false); this._pump(); }
 
-  // Hold past the firmware's ~1s threshold in EMULATED time. The release fires
-  // when the emulated clock passes +emuMs; holds need a larger budget because the
-  // busy main loop advances emulated time slowly (~0.1x) per instruction.
+  // Hold past the firmware's ~1s threshold in EMULATED time: the release fires
+  // when the emulated clock passes +emuMs, then the usual settle applies.
   holdEncoder(emuMs = 1500) {
     this.mcu.gpio[ENC_PUSH].setInputValue(false);
     this._downEmu.enc = this.emuUs();
     this._pending.push({ at: this.emuUs() + emuMs * 1000, fn: () => this.mcu.gpio[ENC_PUSH].setInputValue(true) });
-    this._pump({ maxInstr: 320_000_000, maxWallMs: 40_000 });
+    this._pump({ maxWallMs: 40_000 });
   }
 
+  // One step = one DETENT. The STD10 encoder clicks every HALF quadrature cycle
+  // (2 quarter-steps; QUARTERS_PER_DETENT in hal_pico.nim), so a step walks two
+  // gray-code transitions from wherever the A/B pins currently rest.
   encoderTurn(dir = 1, steps = 1) {
-    const seq = dir > 0 ? [1, 0, 2, 3] : [2, 0, 1, 3];
-    for (let s = 0; s < steps; s++) for (const ph of seq) this._encQueue.push(ph);
-    this._pump({ maxInstr: 80_000_000, maxWallMs: 18_000 });
+    for (let s = 0; s < steps * 2; s++) {
+      this._encPos = (this._encPos + (dir > 0 ? 1 : 3)) & 3;
+      this._encQueue.push(ENC_GRAY[this._encPos]);
+    }
+    this._pump({ maxWallMs: 18_000 });
   }
 
   // ---- outputs --------------------------------------------------------------

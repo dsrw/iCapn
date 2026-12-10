@@ -77,7 +77,7 @@ server.registerTool('sim_switch', {
 }, async ({ sw, action, instance = 'default' }) => {
   const d = getSim(instance);
   if (action === 'down') d.switchDown(sw - 1); else d.switchUp(sw - 1);
-  d._pump({ maxInstr: 60_000_000, maxWallMs: 15_000 });
+  d._pump();
   return shot(d, `SW${sw} ${action}`);
 });
 
