@@ -134,3 +134,113 @@ probe (push a few KB of SysEx through the Mate and check it round-trips intact)
 
 Recovery nets (hardfault→BOOTSEL, 1200-baud touch, 2-pad jumper) stay as the
 ultimate backstop throughout.
+
+---
+
+# Milestone 1 — self-flash over serial + A/B trampoline (no transport)
+
+The on-device self-flash is independent of the transport: by the time the
+bootloader runs, the image is just bytes in a flash slot. So M1 builds and
+validates the hard part — bootloader, A/B slots, record-flip, warm-reset,
+rollback — delivering the image over the **CDC serial port we already have**. No
+SysEx, no codec, no Mate, no picotool/BOOTSEL in the normal path.
+
+A normal **warm reset** (watchdog reboot / `SYSRESETREQ`) runs bootrom → boot2 →
+our bootloader → VTOR-jump to the active slot. BOOTSEL is only reached via the
+1200-baud touch, the button, or an invalid boot2 — so "flip the record, reboot,
+land in the new slot" needs no BOOTSEL.
+
+## Flash map (proposed; relies on the real 8 MB part, as the config region already does)
+
+Offsets from `XIP_BASE` (0x10000000). `flash_range_*` addresses by absolute
+offset, so >2 MB offsets work on the 8 MB chip; XIP can execute from them too.
+
+```
+0x000000  boot2 (256 B) + bootloader      reserve 64 KB → 0x010000   (NEVER updated remotely)
+0x010000  (free / future)
+0x1FC000  user config (EXISTING)           16 KB  — untouched
+0x200000  slot A (app image)               1 MB
+0x300000  slot B (app image)               1 MB
+0x400000  DFU metadata sector              4 KB
+0x401000  (free → 0x800000 / 8 MB)
+```
+
+The app is linked to run from **its slot address** (A or B) — not position
+independent — so the build produces two app binaries (same objects, two linker
+ORIGINs). The bootloader is linked at `0x10000100` and is never shipped over the
+wire. The SysEx/serial payload is the **slot image only** (no boot2).
+
+## DFU metadata record
+
+Flash bits only clear on program (1→0); erase is per-sector. So the metadata
+sector is a **log of fixed-size records**; the bootloader scans for the
+highest-`seq` record whose CRC checks, and we only erase the sector when it fills
+(wear-friendly, and a half-written record is simply ignored). Record:
+
+```
+magic:u32  seq:u32  active_slot:u8(0=A/1=B)  flags:u8(TRIAL)  _pad
+slot_a_valid:u8  slot_a_len:u32  slot_a_crc:u32
+slot_b_valid:u8  slot_b_len:u32  slot_b_crc:u32
+record_crc:u32
+```
+
+Transient trial state (how many times we've booted an unconfirmed image) lives in
+a **watchdog scratch register**, not flash — it survives a warm reset and is lost
+on power-loss (which we treat as "not confirmed" → safe).
+
+## Receive → verify → flip → reset (app side, over CDC serial in M1)
+
+1. Host sends `BEGIN <len> <crc32>` over CDC; target = the **inactive** slot.
+2. App erases the inactive slot.
+3. Host streams the image in chunks; app programs each into the slot at the
+   running offset (existing dual-core lockout per flash op — generalize
+   `icap_flash.c` from the fixed config offset to an arbitrary offset).
+4. App reads the slot back, computes CRC32, compares to `<crc32>`. Mismatch →
+   abort, report error, **do not flip** (old image still active).
+5. Match → append a metadata record: `active = inactive slot`, `TRIAL` set,
+   both slots' len/crc updated, `seq++`.
+6. `watchdog_reboot(0,0,0)` — warm reset.
+
+## Bootloader boot + rollback
+
+1. Scan metadata → highest-`seq` valid record.
+2. If the active slot's stored CRC verifies against its image:
+   - **TRIAL set:** read the watchdog trial-count. If it already booted this trial
+     without the app confirming (count over limit) → **revert**: write a record
+     with `active = the other (previous-good) slot`, `TRIAL` cleared, and boot
+     that. Otherwise bump the trial-count and boot the trial slot.
+   - **TRIAL clear:** boot the active slot normally.
+3. Active slot CRC fails → boot the other valid slot; neither valid → drop to
+   BOOTSEL (last-resort, needs physical access — should be unreachable in normal
+   use because we verify before flipping).
+4. Set `VTOR` to the chosen slot's vector table, load its SP, jump to its reset
+   handler.
+
+The app, once healthy (main loop reached + a short delay), if `TRIAL` was set,
+appends a record clearing `TRIAL` (commits the new image permanently) and clears
+the watchdog trial-count. A new image that crashes before confirming therefore
+auto-reverts on the next boot with **no physical access** — the property the
+remote use case requires.
+
+## What can be built/validated WITHOUT the Captain
+
+Most of it. With the Pico toolchain (no device) + the host test harness:
+
+- **Fully host-unit-testable** (sim flash = in-memory byte array, sim watchdog
+  scratch): the metadata log scan + CRC, the slot-selection + rollback decision,
+  and the receive FSM (begin→erase→program→verify→flip). This is the logic most
+  likely to harbor subtle bugs, and it can be nailed cold.
+- **Compiles without the device:** the bootloader C, the dual-linked app, the
+  linker/flash-map split — the build either places sections correctly or fails,
+  and the `.elf`/`.map` can be inspected for addresses/sizes.
+- **Optional emulator pass:** `rp2040js`/Wokwi can actually *run* an RP2040 image,
+  so the VTOR jump + flash writes could be exercised in an emulator — caveat that
+  reset/watchdog-scratch/XIP fidelity is imperfect, so it de-risks but doesn't
+  replace silicon.
+- **Needs the Captain (final sign-off):** the real VTOR jump, real erase/program
+  under dual-core lockout, warm-reset landing in the chosen slot, and
+  watchdog-scratch survival across reset. Iterated safely on office USB with
+  picotool/BOOTSEL as the dev-time net.
+
+Net: essentially the whole implementation + its tests can be written and compiled
+cold; only on-silicon verification + timing waits for the device on USB.
