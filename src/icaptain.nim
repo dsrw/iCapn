@@ -411,14 +411,21 @@ proc tick*(self: var App) =
       frame_ready = icap_render_first_frame()
     else:
       # Single core (a 1-core emulator like rp2040js, or a device with no second
-      # core): no render core to signal, so tick LVGL and draw inline on core0
-      # each loop. Same drivers/LVGL/UI as the dual-core path — only where the
-      # draw runs differs. The full-screen redraw blocks core0 here (fine in the
-      # sim; the whole point of dual-core on silicon is to avoid exactly that).
+      # core): no render core to signal, so tick LVGL and draw inline on core0.
+      # Same drivers/LVGL/UI as the dual-core path — only where the draw runs
+      # differs — and the same redraw gate: rebuild the frame only when the
+      # content signature changes or setup input set `dirty` (exactly what makes
+      # core1 redraw on silicon). LVGL is still pumped every pass for animations
+      # and pending invalidations. A redraw blocks core0 here (fine in the sim;
+      # the whole point of dual-core on silicon is to avoid exactly that).
       let t = self.engine.ticks_ms
       if gLastTick != 0 and t > gLastTick: lv_tick_inc(t - gLastTick)
       gLastTick = t
-      self.ui.draw(self.engine)
+      let sig = self.render_sig(now)
+      if sig != gRenderSig:
+        gRenderSig = sig
+        dirty = true
+      if dirty: self.ui.draw(self.engine)
       discard lv_timer_handler()
       frame_ready = true
   else:
@@ -453,7 +460,8 @@ proc tick*(self: var App) =
       # compare to last. (Setup-screen value edits the hash can't see already set
       # `dirty` above.) This is what keeps core1 — and the render lock — idle when
       # nothing is moving, so core0's I/O and menu routing stay snappy. (Single
-      # core draws unconditionally above, so this signalling is dual-core only.)
+      # core applies the same gate inline above, so this signalling is dual-core
+      # only.)
       let sig = self.render_sig(now)
       if sig != gRenderSig:
         gRenderSig = sig
