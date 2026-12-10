@@ -30,42 +30,63 @@ source /Volumes/Data/scott/opt/picoenv.sh
 cd sim && npm install
 ```
 
+## Code layout
+
+- `core.mjs` — the shared, browser-safe core: STD10 wiring, uf2 loading, the
+  input model (literal switch/encoder presses, quadrature turns, expression
+  pedals and power/battery on the emulated ADC) and the run loop.
+- `mcp/driver.mjs` — headless: core + PNG decoder + "act, then run until the
+  screen settles". Used by the MCP server, `render.mjs` and `drive_demo.mjs`.
+- `web/sim-entry.mjs` — browser: core paced against the wall clock + canvas.
+
 ## Headless: render a frame
 
 ```sh
-node render.mjs icaptain-sim.uf2 screen.png     # boots, draws, writes a PNG
-node drive_demo.mjs                              # scripted: home -> press SW1 -> hold -> Setup
+node render.mjs [uf2] [screen.png]   # boots, writes a PNG, reports the 10 LED colors
+node drive_demo.mjs                  # scripted: home -> SW1 -> literal encoder hold -> Setup
 ```
-
-`render.mjs` also reports the 10 WS2812 LED colors.
 
 ## Browser
 
 ```sh
 ./web/build.sh          # embeds the uf2 + bundles rp2040js -> web/sim.bundle.js
-# then open web/index.html (served over http, or publish as an artifact)
+# then serve web/ over http (e.g. python3 -m http.server -d web) and open index.html
 ```
 
-The page lays out the STD10: the 240x240 display, 10 clickable footswitches with
-live LED dots, and the rotary/push encoder. Keys `1-9,0` = switches, `←/→` =
-encoder turn, `Enter` = press, `H` = hold.
+The page draws the STD10 top panel (layout after the real unit, no branding):
+the display, the 10 footswitches with their LED rings glowing in the colors the
+firmware drives, the encoder knob, and a pair of arrows beside it. Everything on
+the device is operated **directly**: click a footswitch or the knob to press it,
+hold to hold (hold the knob ~1 s for setup/back — the firmware times it). The
+only indirect controls are the **encoder rotation** (the arrows; click = one
+detent, hold = repeat; or scroll on the knob) and the **expression pedals**
+(sliders under the device). Keys: `1-5` top row, `6-0` bottom row, `↑/↓` or
+`→/←` turn, `Enter`/`Space` = knob (held as long as the key is).
+
+The page runs the emulator at **1x realtime**: each animation frame advances
+emulated time to match the wall clock, within a 12 ms CPU budget. The firmware
+parks its core between main-loop passes (WFI) and rp2040js fast-forwards a parked
+core to its next timer alarm, so idle costs roughly half of one host core (the
+1 kHz main loop still does real work each pass); full-screen redraws briefly run
+below realtime. The status line under the device shows speed and host load.
 
 ### Drive API (`window.sim`)
 
 ```js
-sim.tapSwitch(i)        // i = 0..9
-sim.switchDown(i); sim.switchUp(i)
-sim.encoderTurn(+1 | -1, steps)
-sim.tapEncoder()
-sim.holdEncoder(emuMs)  // hold-to-setup/back (default 1500ms emulated)
-sim.getLeds()           // ['#rrggbb', ...] x10
-sim.stats()             // { instrs, emuMs }
+sim.switchDown(i); sim.switchUp(i)     // i = 0..9 (literal; chords fine)
+sim.tapSwitch(i)
+sim.encoderDown(); sim.encoderUp()     // literal knob press / hold
+sim.tapEncoder(); sim.holdEncoder(emuMs = 1600)
+sim.encoderTurn(+1 | -1, steps)        // one step = one detent
+sim.setExpression(j, 0..1)             // j = 0|1
+sim.setPower({ usb, batteryMv })       // VBUS sense + pack voltage (0 = no pack)
+sim.getLeds()                          // ['#rrggbb', ...] x10
+sim.stats(); sim.takeLoad()            // { instrs, emuMs }; { speed, load }
 ```
 
-Input release is scheduled in **emulated** time: the emulator runs ~0.25x
-realtime, so wall-clock durations would be too short (a quick click would pass
-zero emulated time with the switch down; a 1s hold would never reach the
-firmware's 1s threshold).
+A release that comes sooner than 30 ms of *emulated* time after its press is
+deferred to that point, so a quick click is always a press the firmware sees
+even if the emulator is momentarily behind.
 
 `node web/selftest.mjs` runs the browser driver headlessly (fake canvas) and
 asserts boot + input.
@@ -80,23 +101,31 @@ prompted).
 
 Tools: `sim_boot`, `sim_reload` (re-read the uf2 after `./build_pico.sh`),
 `sim_screenshot`, `sim_tap {sw:1..10}`, `sim_switch {sw,action}` (chords/long
-holds), `sim_press`, `sim_hold {ms}`, `sim_turn {dir,steps}`, `sim_leds`,
-`sim_list`. Every call takes an optional `instance` id — distinct ids run several
-sims at once (compare two builds, or a two-"device" DFU test); each Claude session
-also gets its own server process. `sim_hold` takes a few seconds of wall time (the
-busy main loop advances emulated time slowly), the rest are sub-second.
+holds), `sim_press`, `sim_hold {ms}` (one-shot hold + release), `sim_turn
+{dir,steps}`, `sim_exp {pedal,value 0..127}`, `sim_power {usb,battery_mv}`,
+`sim_wait {ms}` (let emulated time pass), `sim_leds`, `sim_list`. Every call
+takes an optional `instance` id — distinct ids run several sims at once (compare
+two builds, or a two-"device" DFU test); each Claude session also gets its own
+server process. Each action runs until the screen settles (judged in emulated
+time) and returns a screenshot; most take well under a second, a hold about one.
+
+Defaults at boot: on USB power with a 2600 mV pack fitted, pedals at 0. The
+firmware samples battery/USB every 250 ms and probes battery presence every ~8 s.
 
 ```sh
-node mcp/selftest.mjs    # spawns the server, asserts boot + input + two instances
+node mcp/selftest.mjs    # spawns the server, asserts boot + input + analog + two instances
 ```
 
 ## What's faithful / what isn't
 
 Faithful: the exact ARM firmware, boot path, LVGL UI, ST7789 output, WS2812 LED
-colors, switch + encoder input. **Not** modeled: USB-MIDI I/O (rp2040js has no
-USB device — MIDI send/recv and CDC debug don't run), the expression pedals
-(ADC), radio (UART), and battery sense; and single-core means no concurrency
-testing. See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
+colors, switch + encoder input, and the analog inputs as raw ADC values
+(expression pedals, battery sense, VBUS sense). **Not** modeled: USB-MIDI I/O
+(rp2040js has no USB device — MIDI send/recv and CDC debug don't run), radio
+(UART), the battery's real electrical behavior (the pack voltage is whatever you
+set; it doesn't sag or bleed when charging is toggled); and single-core means no
+concurrency testing (the dual-core render path and core1 idle parking only run
+on silicon). See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
 exercise.
 
 ## Gotcha

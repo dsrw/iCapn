@@ -7,7 +7,7 @@ let lastLeds = [];
 const sim = new IcapSim({ imageData, onLeds: (l) => { lastLeds = l; } });
 
 const nonBlack = () => { let n = 0; const d = imageData.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 8 || d[i + 1] > 8 || d[i + 2] > 8) n++; return n; };
-const runUntil = (emuMsTarget) => { const t = sim.emuUs() + emuMsTarget * 1000; let guard = 0; while (sim.emuUs() < t && guard++ < 4000) sim._step(60); };
+const runUntil = (emuMsTarget) => { const t = sim.emuUs() + emuMsTarget * 1000; let guard = 0; while (sim.emuUs() < t && guard++ < 4000) sim.step(60); };
 
 runUntil(1000);                       // boot + settle
 const bootNB = nonBlack();
@@ -17,8 +17,10 @@ sim.tapSwitch(0);                      // press VERB
 runUntil(600);
 const afterTap = nonBlack();
 
-sim.holdEncoder(1500);                 // hold -> setup menu
-runUntil(3000);
+sim.encoderDown();                     // literal hold -> setup menu
+runUntil(1500);
+sim.encoderUp();
+runUntil(1000);
 const afterHold = nonBlack();
 
 console.log(JSON.stringify({
@@ -27,6 +29,7 @@ console.log(JSON.stringify({
   boot_leds: bootLeds,
   afterTap_nonBlack: afterTap,
   afterHold_nonBlack: afterHold,
+  load: sim.takeLoad(),
   hold_changed_screen: Math.abs(afterHold - afterTap) > 500 || afterHold !== bootNB,
 }, null, 2));
 process.exit(0);

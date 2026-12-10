@@ -77,7 +77,7 @@ server.registerTool('sim_switch', {
 }, async ({ sw, action, instance = 'default' }) => {
   const d = getSim(instance);
   if (action === 'down') d.switchDown(sw - 1); else d.switchUp(sw - 1);
-  d._pump();
+  d.settle();
   return shot(d, `SW${sw} ${action}`);
 });
 
@@ -92,7 +92,7 @@ server.registerTool('sim_press', {
 
 server.registerTool('sim_hold', {
   title: 'Hold encoder',
-  description: 'Hold the encoder button for ~ms of EMULATED time (default 1600, past the firmware\'s 1s threshold) to open setup / go back. Slower (a few seconds wall).',
+  description: 'Hold the encoder button for ~ms of EMULATED time (default 1600, past the firmware\'s 1s threshold) to open setup / go back, then release. About a second of wall time.',
   inputSchema: { ms: z.number().int().min(200).max(5000).optional(), ...inst },
 }, async ({ ms = 1600, instance = 'default' }) => {
   const d = getSim(instance); d.holdEncoder(ms);
@@ -106,6 +106,33 @@ server.registerTool('sim_turn', {
 }, async ({ dir, steps = 1, instance = 'default' }) => {
   const d = getSim(instance); d.encoderTurn(dir === 'cw' ? 1 : -1, steps);
   return shot(d, `turned ${dir} x${steps}`);
+});
+
+server.registerTool('sim_exp', {
+  title: 'Set expression pedal',
+  description: 'Move expression pedal 1 or 2 to a position (0 = heel/min .. 127 = toe/max) via the emulated ADC. Returns a screenshot.',
+  inputSchema: { pedal: z.number().int().min(1).max(2), value: z.number().min(0).max(127), ...inst },
+}, async ({ pedal, value, instance = 'default' }) => {
+  const d = getSim(instance); d.setExpression(pedal - 1, value / 127);
+  return shot(d, `exp${pedal} = ${value}`);
+});
+
+server.registerTool('sim_power', {
+  title: 'Set power / battery',
+  description: 'Set the emulated power inputs: usb (USB bus power present, VBUS sense) and/or battery_mv (pack voltage; 0 = no pack; 2xNiMH: ~2000 empty .. ~2900 full). Default at boot: usb=true, battery_mv=2600. Note the firmware samples these every 250 ms and probes battery presence every ~8 s.',
+  inputSchema: { usb: z.boolean().optional(), battery_mv: z.number().int().min(0).max(4000).optional(), ...inst },
+}, async ({ usb, battery_mv, instance = 'default' }) => {
+  const d = getSim(instance); d.setPower({ usb, batteryMv: battery_mv });
+  return shot(d, `power ${JSON.stringify(d.stats().power)}`);
+});
+
+server.registerTool('sim_wait', {
+  title: 'Let time pass',
+  description: 'Run the sim for ms of EMULATED time with no input (watch an animation, a timeout, a debounced save), then screenshot.',
+  inputSchema: { ms: z.number().int().min(1).max(30000), ...inst },
+}, async ({ ms, instance = 'default' }) => {
+  const d = getSim(instance); d.idle(ms);
+  return shot(d, `waited ${ms}ms (emulated)`);
 });
 
 server.registerTool('sim_leds', {
