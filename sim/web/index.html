@@ -20,7 +20,12 @@
   body { display: flex; flex-direction: column; align-items: center; padding: 18px 16px 40px; }
   header { width: 100%; max-width: 1500px; display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
   header h1 { font-size: 15px; font-weight: 600; margin: 0; }
-  header .sub { color: var(--dim); font-size: 12px; }
+  header { flex-wrap: wrap; }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header .tag { font-size: 15px; font-style: italic; }
+  header .sub { color: var(--dim); font-size: 12px; flex-basis: 100%; }
+  footer { color: var(--dim); font-size: 12px; margin-top: 18px; text-align: center; }
+  footer a { color: inherit; }
 
   #stage { position: relative; width: 1500px; height: 584px; transform-origin: top left; }
   #fit { position: relative; }
@@ -102,8 +107,9 @@
 </head>
 <body>
   <header>
-    <h1>iCap'n Simulator</h1>
-    <span class="sub">real iCap'n firmware running in rp2040js · display, LEDs and inputs are the emulated hardware</span>
+    <h1>iCap'n</h1>
+    <span class="tag">Loyal firmware that does your bidding.</span>
+    <span class="sub">Open firmware for the PaintAudio MIDI Captain and home-built controllers. This is the real firmware image, running in an emulated RP2040.</span>
   </header>
 
   <div id="fit"><div id="stage">
@@ -125,6 +131,7 @@
     Click a footswitch or the knob to press it; hold to hold (e.g. hold the knob ~1 s for setup / back).
     <b>Keys:</b> <b>1–5</b> top row, <b>6–0</b> bottom row · <b>↓/→</b> clockwise, <b>↑/←</b> counter-clockwise (or scroll on the knob) · <b>Enter</b>/<b>Space</b> = knob.
   </div>
+  <footer>Commandeer your controller · <a href="https://github.com/dsrw/iCapn">iCap'n on GitHub</a></footer>
 
 <script src="sim.bundle.js"></script>
 <script>

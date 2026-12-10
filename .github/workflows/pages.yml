@@ -1,0 +1,95 @@
+# Build the firmware from source, bundle it into the browser simulator, and
+# publish the simulator (sim/web) to GitHub Pages. Host tests run first.
+name: Simulator → Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  NIM_VERSION: 2.4.0
+  # Arm only publishes some releases for Linux; 15.3.rel2 (used locally) isn't one.
+  ARM_GCC: 15.2.rel1
+  PICO_SDK_VERSION: 2.1.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/tools
+          key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}
+
+      - name: Install Nim, Arm GCC, Pico SDK
+        run: |
+          set -euo pipefail
+          mkdir -p ~/tools && cd ~/tools
+          if [[ ! -d nim-$NIM_VERSION ]]; then
+            curl -fsSL https://nim-lang.org/download/nim-$NIM_VERSION-linux_x64.tar.xz | tar xJ
+          fi
+          if [[ ! -d arm-gnu-toolchain ]]; then
+            curl -fsSL https://developer.arm.com/-/media/Files/downloads/gnu/$ARM_GCC/binrel/arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi.tar.xz | tar xJ
+            mv arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi arm-gnu-toolchain
+          fi
+          if [[ ! -d pico-sdk ]]; then
+            git clone --depth 1 --branch $PICO_SDK_VERSION https://github.com/raspberrypi/pico-sdk.git
+            git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+          fi
+          echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
+          echo "$HOME/tools/arm-gnu-toolchain/bin" >> "$GITHUB_PATH"
+          echo "PICO_SDK_PATH=$HOME/tools/pico-sdk" >> "$GITHUB_ENV"
+
+      # The SDK builds picotool (for .uf2 conversion) on first configure.
+      - name: Install build packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+
+      - name: Host tests
+        run: nim c -r --hints:off tests/test_all.nim
+
+      - name: Build firmware
+        run: ./build_pico.sh
+
+      - name: Build simulator bundle
+        run: |
+          cd sim && npm ci
+          ./web/build.sh
+
+      - name: Stage site
+        run: |
+          mkdir -p _site
+          cp sim/web/index.html sim/web/sim.bundle.js _site/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

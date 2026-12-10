@@ -1,9 +1,16 @@
-# iCap'n — clean-room Nim firmware for the PaintAudio MIDI Captain
+# iCap'n
 
-iCap'n is a from-scratch, **MIT-licensed**, **Nim** firmware for the PaintAudio
-MIDI Captain foot controller (an RP2040 board), replacing the proprietary
-"MIDI Captain MAX". It is designed to generalize to any PaintAudio controller
-and to be a reasonable starting point for DIY RP2040 controllers.
+**Loyal firmware that does your bidding.**
+
+Open firmware for the PaintAudio MIDI Captain and home-built controllers.
+
+Commandeer your controller: iCap'n is a from-scratch, **MIT-licensed**, **Nim**
+firmware for RP2040 foot controllers, starting with the PaintAudio MIDI Captain
+and replacing its proprietary "MIDI Captain MAX" firmware.
+
+**[Try it in your browser →](https://dsrw.github.io/iCapn/)** The simulator runs
+the real firmware image in an emulated RP2040: press the footswitches, turn and
+hold the encoder, and sweep the expression pedals.
 
 This is the **first implementation pass** (P3 clean-room build), built only from
 the frozen design artifacts in this directory:
@@ -102,8 +109,7 @@ the C glue that has no picostdlib wrapper: the WS2812 PIO driver
 (`icap_radio.c`).
 
 ```sh
-source /Volumes/Data/scott/opt/picoenv.sh   # Arm GNU toolchain + PICO_SDK_PATH
-cd icaptain
+# needs PICO_SDK_PATH + arm-none-eabi-gcc; put them in ./local.env (gitignored)
 ./build_pico.sh                              # -> csource/build/icaptain.uf2
 ```
 
