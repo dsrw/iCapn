@@ -42,7 +42,7 @@ dfu/decide.nim           Piece S   decide_boot() — pure decision
 dfu/receive.nim          Piece S   serial upload FSM
 dfu/flash_region.nim     Piece S   when-include dispatcher (writes it; only _sim exists after S)
 dfu/flash_region_sim.nim Piece S   in-memory backend
-dfu/flash_region_pico.nim Piece C  real flash (generalize icap_flash.c offsets)
+dfu/flash_region_pico.nim Piece C  real flash (generalize hal/pico/flash.nim offsets)
 dfu/trial.nim            Piece S   when-include dispatcher
 dfu/trial_sim.nim        Piece S   in-memory scratch model
 dfu/trial_pico.nim       Piece C   RP2040 watchdog scratch register
@@ -228,10 +228,10 @@ Build/test with `nim c -r --hints:off tests/test_all.nim`. Clean-room rules appl
 
 ## Piece C — deliverables (Claude, later; spec'd so it can be picked up cold)
 
-1. **`flash_region_pico.nim`** — implement the seam over `icap_flash.c`,
+1. **`flash_region_pico.nim`** — implement the seam over `hal/pico/flash.nim`,
    generalized from the fixed config offset to arbitrary (offset,len) erase/program
-   with the existing **dual-core lockout** (`icap_lockout_*`) + interrupt mask.
-   Add `icap_flash_erase_at/_program_at/_read_at` C entry points as needed.
+   with the existing **dual-core lockout** (`cores.lockout_*`) + interrupt mask.
+   Add `erase_at/program_at/read_at` to `hal/pico/flash.nim` as needed.
 2. **`trial_pico.nim`** — RP2040 watchdog SCRATCH register (pick one, e.g.
    SCRATCH[4]) with a magic tag so an uninitialised/power-on value reads as 0;
    survives warm reset, cleared on power-on-reset.

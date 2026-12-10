@@ -59,7 +59,7 @@ Notes on the biggest items:
 These were exercised only in the single-core sim; flash a build and check:
 
 1. **Dual-core idle parking.** core1 parks in WFE on `lv_timer_handler()`'s
-   deadline (capped at 30 ms) and wakes on `icap_render_mark_dirty` (SEV). Check
+   deadline (capped at 30 ms) and wakes on `render_mark_dirty` (SEV). Check
    that animations (switch on-animation, hold ring) stay smooth and that redraws
    aren't delayed.
 2. **core0 WFI + 4 ms cadence.** Check that USB-MIDI in and out stay prompt, that

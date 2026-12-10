@@ -16,6 +16,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
+when defined(useLvgl): import ../hal/pico/display
 
 const
   W = 240'i16
@@ -24,12 +25,6 @@ const
   Ink        = Color(r: 0xe7, g: 0xea, b: 0xf1)
 
 # --- small helpers ---------------------------------------------------------
-
-proc set_bg(o: LvObj, c: Color) =
-  icap_lv_set_bg(o, c.r, c.g, c.b, LV_PART_MAIN)
-
-proc set_text(o: LvObj, c: Color) =
-  icap_lv_set_text_color(o, c.r, c.g, c.b, LV_PART_MAIN)
 
 const HeaderH = 26'i16
 
@@ -115,10 +110,11 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   lv_obj_set_size(arc, 108, 108)
   lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0)
   if ui.screen != SC_MAIN: lv_arc_set_mode(arc, LV_ARC_MODE_REVERSE)  # back: counter-clockwise
-  icap_lv_hold_ring(arc, cint(ui.hold_progress(eng.ticks_ms) * 100))
+  arc.style_hold_ring()
+  lv_arc_set_value(arc, int16(ui.hold_progress(eng.ticks_ms) * 100))
   let ic = lv_label_create(arc)
-  icap_lv_set_symbol(ic, (if ui.screen == SC_MAIN: 0'i32 else: 1'i32))
-  icap_lv_set_font(ic, 28)                    # large gear / ← arrow (punch-list #2)
+  ic.set_symbol(if ui.screen == SC_MAIN: 0 else: 1)
+  ic.set_font(28)                             # large gear / ← arrow (punch-list #2)
   lv_obj_align(ic, LV_ALIGN_CENTER, 0, 0)
 
 # --- entry point -----------------------------------------------------------
@@ -126,7 +122,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
 proc init_display*() =
   ## Bring up LVGL + the display driver once at boot (no-op on the host shim and
   ## on headless boards). Safe to call unconditionally; `draw` guards headless.
-  icap_display_init()
+  when defined(useLvgl): display_init()
 
 var last_tick_ms: uint32
 
@@ -135,11 +131,11 @@ proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
   ## brightness (composited on top, like the hold ring).
   const w = 160'i16
   const h = 46'i16
-  icap_lv_make_panel(scr, (W - w) div 2, (H - h) div 2, w, h, 0x2a, 0x32, 0x44)
+  discard make_panel(scr, (W - w) div 2, (H - h) div 2, w, h, Color(r: 0x2a, g: 0x32, b: 0x44))
   let lbl = lv_label_create(scr)
   lv_label_set_text(lbl, ("Brightness: " & $eng.config.system.brightness & "%").cstring)
   lv_obj_align(lbl, LV_ALIGN_CENTER, 0, 0)
-  set_text(lbl, Color(r: 0xff, g: 0xff, b: 0xff))
+  lbl.set_text_color(Color(r: 0xff, g: 0xff, b: 0xff))
 
 # === retained scene ports (SPEC §14, binding layers) =======================
 # These screens hold persistent LVGL objects (scene.Widget) and update them in
@@ -199,8 +195,8 @@ const
 var g_header: Header
 
 proc build_battery(b: var Battery, root: Widget, x, y: int16) =
-  ## Phone-style battery as persistent Nim widgets (was the C icap_lv_make_battery
-  ## composite): bordered cell + level fill + terminal nub + charging bolt.
+  ## Phone-style battery as persistent widgets: bordered cell + level fill +
+  ## terminal nub + charging bolt.
   b.cell = mk_obj(root)
   b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
   b.cell.border(MutedC, 1); b.cell.bg(HeaderGrey); b.cell.no_scroll()
@@ -483,6 +479,34 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     v.ages.text(ages)
   v.hint.text(main_hint(ui, eng))
 
+proc glow_cb(obj: pointer, v: int32) {.cdecl.} =
+  ## Animation step: drive an object's glow (shadow) width.
+  lv_obj_set_style_shadow_width(LvObj(obj), int16(v), LV_PART_MAIN)
+
+proc stomp_icon(root: Widget, cx, cy, d: int16) =
+  ## A glowing stomp switch: an accent-ringed disc with an inner "button" dot
+  ## and a soft accent glow that breathes (8..30 px, 900 ms each way), reading as
+  ## "listening". The animation runs off the free-running lv_timer_handler.
+  var disc = mk_obj(root)
+  disc.size(d, d); disc.pos(cx - d div 2, cy - d div 2); disc.no_scroll()
+  disc.radius(LV_RADIUS_CIRCLE); disc.bg(Color(r: 0x12, g: 0x18, b: 0x24))
+  disc.border(AccentC, 3)
+  lv_obj_set_style_shadow_color(disc.obj, lv_color_make(AccentC.r, AccentC.g, AccentC.b), LV_PART_MAIN)
+  lv_obj_set_style_shadow_opa(disc.obj, LV_OPA_40, LV_PART_MAIN)
+  var dot = mk_obj(disc)
+  dot.size(d div 3, d div 3); dot.align(LV_ALIGN_CENTER, 0, 0); dot.no_scroll()
+  dot.radius(LV_RADIUS_CIRCLE); dot.bg(AccentC)
+  var a: LvAnim
+  lv_anim_init(addr a)
+  lv_anim_set_var(addr a, pointer(disc.obj))
+  lv_anim_set_exec_cb(addr a, glow_cb)
+  lv_anim_set_values(addr a, 8, 30)
+  lv_anim_set_time(addr a, 900)
+  lv_anim_set_playback_time(addr a, 900)
+  lv_anim_set_repeat_count(addr a, LV_ANIM_REPEAT_INFINITE)
+  lv_anim_set_path_cb(addr a, cast[pointer](lv_anim_path_ease_in_out))
+  lv_anim_start(addr a)
+
 proc build_controls(enc_sends_midi: bool) =
   ## SC_CONTROLS, retained: static instruction screen with a breathing stomp icon
   ## that reads as "listening/waiting" for the next control to configure. The glow
@@ -491,8 +515,7 @@ proc build_controls(enc_sends_midi: bool) =
   var root = screen_root()
   build_header(g_header, root)
 
-  let icon = icap_lv_stomp_icon(root.obj, W div 2, 92, 54)
-  icap_lv_pulse_glow(icon, 8, 30, 900)   # breathing glow: 8..30 px, 900 ms each way
+  stomp_icon(root, W div 2, 92, 54)
 
   var big = mk_label(root)
   big.text(
@@ -739,7 +762,7 @@ proc fresh_screen() =
   ## reset to a true black background.
   clear_screen()
   g_header = Header()
-  icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+  lv_scr_act().set_bg(Color())
 
 proc header_title*(ui: Ui, eng: Engine): string =
   ## What the title bar says: the screen's title — on the main screen the rig
@@ -861,7 +884,7 @@ proc draw*(ui: Ui, eng: Engine) =
     let scr = lv_scr_act()
     lv_obj_clean(scr)
     g_header = Header()
-    icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)
+    scr.set_bg(Color())
     if ui.hold_ring_visible(eng.ticks_ms):
       draw_hold_ring(ui, eng, scr)
     if eng.ticks_ms < ui.brightness_popup_until:

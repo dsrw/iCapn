@@ -1,25 +1,64 @@
 ## Hand-written LVGL 8.3.11 bindings (SPEC §14).
 ##
 ## Per SPEC §14 and the P3 decision (futhark could not cleanly bind LVGL — see
-## `lvgl_explore/` in git history, commit 6e5ff24), we hand-declare ONLY the surface v1 uses: screen/obj ops,
-## label, list, bar, arc, led, img, a few style helpers, and the display-driver
-## bring-up. On `-d:useLvgl` these are `importc` against the vendored LVGL; with
-## `useLvgl` undefined (the host/sim and P1 device builds) they collapse to a
-## no-op shim so `ui/render.nim` compiles and the interaction model runs headless.
+## `lvgl_explore/` in git history, commit 6e5ff24), we hand-declare ONLY the
+## surface v1 uses. This is the raw layer: real `lv_*` names and C types;
+## `ui/scene.nim` is the idiomatic layer the UI uses.
 ##
-## lv_color_t is a by-value C union (16-bit at LV_COLOR_DEPTH 16); rather than
-## bind that fiddly ABI in Nim, every color/display-setup path goes through small
-## C helpers in `csource/icap_display.c` (`icap_lv_*` / `icap_display_init`). So
-## Nim never touches lv_color_t directly.
+## Each binding is declared once with `{.lv.}`. With `-d:useLvgl` (the device
+## build) it is an `importc` against the vendored LVGL; without it (the host
+## tests and headless builds) it becomes a no-op returning a default value, so
+## the UI compiles and its logic runs headless.
+
+import std/macros
+
+macro lv(p: untyped): untyped =
+  ## Bind a proc declaration to LVGL (device) or make it a no-op (host).
+  result = p
+  when defined(useLvgl):
+    result.addPragma(ident"importc")
+    result.addPragma(ident"cdecl")
+    result.addPragma(newColonExpr(ident"header", newLit"lvgl/lvgl.h"))
+  else:
+    result.body = newStmtList(nnkDiscardStmt.newTree(newEmptyNode()))
+
+when defined(useLvgl):
+  {.passC: "-DLV_CONF_INCLUDE_SIMPLE".}
+  type
+    LvColor* {.importc: "lv_color_t", header: "lvgl/lvgl.h".} = object
+      ## By-value C union (16 bits at LV_COLOR_DEPTH 16). Only ever made by
+      ## lv_color_make and passed straight back to LVGL.
+    LvFont* {.importc: "lv_font_t", header: "lvgl/lvgl.h".} = object
+    LvArea* {.importc: "lv_area_t", header: "lvgl/lvgl.h".} = object
+      x1*, y1*, x2*, y2*: int16
+    LvDispDrawBuf* {.importc: "lv_disp_draw_buf_t", header: "lvgl/lvgl.h".} = object
+    LvDispDrv* {.importc: "lv_disp_drv_t", header: "lvgl/lvgl.h".} = object
+      hor_res*, ver_res*: int16
+      flush_cb*: pointer       ## void (*)(lv_disp_drv_t*, const lv_area_t*, lv_color_t*)
+      draw_buf*: ptr LvDispDrawBuf
+    LvAnim* {.importc: "lv_anim_t", header: "lvgl/lvgl.h".} = object
+else:
+  type
+    LvColor* = object
+    LvFont* = object
+    LvArea* = object
+      x1*, y1*, x2*, y2*: int16
+    LvDispDrawBuf* = object
+    LvDispDrv* = object
+      hor_res*, ver_res*: int16
+      flush_cb*: pointer
+      draw_buf*: ptr LvDispDrawBuf
+    LvAnim* = object
 
 type
   LvObj* = distinct pointer
-    ## Opaque `lv_obj_t*` handle. `nil`-constructible for the shim.
+    ## Opaque `lv_obj_t*` handle; nil on the host.
+  LvAnimExec* = proc (obj: pointer, v: int32) {.cdecl.}
 
 proc isNil*(o: LvObj): bool {.inline.} = pointer(o).isNil
 
-# LVGL alignment ids (lv_align_t, from src/misc/lv_area.h).
 const
+  # lv_align_t (src/misc/lv_area.h)
   LV_ALIGN_DEFAULT* = 0'u8
   LV_ALIGN_TOP_LEFT* = 1'u8
   LV_ALIGN_TOP_MID* = 2'u8
@@ -30,179 +69,125 @@ const
   LV_ALIGN_LEFT_MID* = 7'u8
   LV_ALIGN_RIGHT_MID* = 8'u8
   LV_ALIGN_CENTER* = 9'u8
-  LV_ANIM_OFF* = 0'u8
   LV_LABEL_LONG_DOT* = 1'u8       ## lv_label_long_mode_t: fixed width, "..." on overflow
-  LV_ARC_MODE_REVERSE* = 2'u8   ## lv_arc_mode_t: fill from the end angle backwards
-  LV_TEXT_ALIGN_RIGHT* = 3'u8   ## lv_text_align_t
-  # Built-in symbol glyphs (UTF-8; present in the stock Montserrat fonts, not in
-  # our ASCII-only bold ones).
+  LV_ARC_MODE_REVERSE* = 2'u8     ## lv_arc_mode_t: fill from the end angle backwards
+  LV_TEXT_ALIGN_CENTER* = 2'u8    ## lv_text_align_t
+  LV_TEXT_ALIGN_RIGHT* = 3'u8
+  LV_SCROLLBAR_MODE_OFF* = 0'u8   ## lv_scrollbar_mode_t
+  LV_OPA_TRANSP* = 0'u8
+  LV_OPA_20* = 51'u8
+  LV_OPA_40* = 102'u8
+  LV_OPA_COVER* = 255'u8
+  LV_RADIUS_CIRCLE* = 0x7FFF'i16
+  LV_ANIM_REPEAT_INFINITE* = 0xFFFF'u16
+  LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
+  LV_PART_INDICATOR* = 0x20000'u32 ## ... the indicator (e.g. switch fill, arc value)
+  LV_PART_KNOB* = 0x30000'u32     ## ... the knob (arc, switch)
+  LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn
+  LV_OBJ_FLAG_CLICKABLE* = 2'u32
+  LV_OBJ_FLAG_SCROLLABLE* = 16'u32
+  LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
+  # Built-in symbol glyphs (UTF-8; in the stock Montserrat fonts, not in our
+  # ASCII-only bold ones).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"
   LV_SYMBOL_RIGHT* = "\xEF\x81\x94"
   LV_SYMBOL_DOWN* = "\xEF\x81\xB8"
-  LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
-  LV_PART_INDICATOR* = 0x20000'u32 ## style selector: the indicator (e.g. switch fill)
-  LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn
-  LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
+  LV_SYMBOL_SETTINGS* = "\xEF\x80\x93"
+  LV_SYMBOL_CHARGE* = "\xEF\x83\xA7"
+  LV_SYMBOL_NEW_LINE* = "\xEF\xA2\xA2"
+
+# --- fonts ------------------------------------------------------------------------
 
 when defined(useLvgl):
-  {.passC: "-DLV_CONF_INCLUDE_SIMPLE".}
-  {.push cdecl.}
-
-  # Display bring-up + color helpers (C glue — csource/icap_display.c).
-  proc icap_display_init*() {.importc, header: "icap_display.h".}
-    ## lv_init + draw buffer + display driver + (stub) flush. Call once at boot.
-  proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
-  proc icap_lv_clear_bg*(o: LvObj) {.importc, header: "icap_display.h".}
-  proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) {.importc, header: "icap_display.h".}
-  proc icap_lv_set_font*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_set_font_bold*(o: LvObj, px: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) {.importc, header: "icap_display.h".}
-  proc icap_lv_hold_ring*(o: LvObj, pct: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_set_symbol*(o: LvObj, which: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_no_scroll*(o: LvObj) {.importc, header: "icap_display.h".}
-  proc icap_lv_hide_scrollbar*(o: LvObj) {.importc, header: "icap_display.h".}
-  proc icap_lv_sel_ring*(o: LvObj) {.importc, header: "icap_display.h".}
-  proc icap_lv_round*(o: LvObj, radius: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) {.importc, header: "icap_display.h".}
-  proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_pulse_glow*(o: LvObj, min_w, max_w, period_ms: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_center_text*(o: LvObj, w: cint) {.importc, header: "icap_display.h".}
-  proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_make_swatch_box*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj {.importc, header: "icap_display.h".}
-  proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj {.importc, header: "icap_display.h".}
-
-  {.push header: "lvgl/lvgl.h".}
-  # Core / timer.
-  proc lv_timer_handler*(): uint32 {.importc.}
-  proc lv_tick_inc*(ms: uint32) {.importc.}
-
-  # Object.
-  proc lv_scr_act*(): LvObj {.importc.}
-  proc lv_obj_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_obj_clean*(obj: LvObj) {.importc.}
-  proc lv_obj_del*(obj: LvObj) {.importc.}
-  proc lv_obj_remove_style_all*(obj: LvObj) {.importc.}
-  proc lv_obj_set_pos*(obj: LvObj, x, y: int16) {.importc.}
-  proc lv_obj_set_size*(obj: LvObj, w, h: int16) {.importc.}
-  proc lv_obj_set_width*(obj: LvObj, w: int16) {.importc.}
-  proc lv_obj_set_style_text_align*(obj: LvObj, value: uint8, selector: uint32) {.importc.}
-  proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) {.importc.}
-  proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) {.importc.}
-  proc lv_obj_add_flag*(obj: LvObj, f: uint32) {.importc.}
-  proc lv_obj_clear_flag*(obj: LvObj, f: uint32) {.importc.}
-  proc lv_obj_add_state*(obj: LvObj, s: uint16) {.importc.}
-  proc lv_obj_clear_state*(obj: LvObj, s: uint16) {.importc.}
-
-  # Label.
-  proc lv_label_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_label_set_text*(obj: LvObj, text: cstring) {.importc.}
-  proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.importc.}
-
-  # List (extra widget).
-  proc lv_list_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_list_add_text*(list: LvObj, text: cstring): LvObj {.importc.}
-  proc lv_list_add_btn*(list: LvObj, icon: cstring, text: cstring): LvObj {.importc.}
-
-  # Bar.
-  proc lv_bar_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_bar_set_range*(obj: LvObj, min, max: int32) {.importc.}
-  proc lv_bar_set_value*(obj: LvObj, value: int32, anim: uint8) {.importc.}
-
-  # Arc (hold-countdown ring).
-  proc lv_arc_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_arc_set_range*(obj: LvObj, min, max: int16) {.importc.}
-  proc lv_arc_set_value*(obj: LvObj, value: int16) {.importc.}
-  proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) {.importc.}
-  proc lv_arc_set_mode*(obj: LvObj, mode: uint8) {.importc.}
-
-  # LED.
-  proc lv_led_create*(parent: LvObj): LvObj {.importc.}
-  proc lv_led_on*(obj: LvObj) {.importc.}
-
-  # Image (pad lineart placeholder).
-  proc lv_img_create*(parent: LvObj): LvObj {.importc.}
-
-  # Switch (iOS pill toggle; styled by icap_lv_make_switch today, by scene.nim next).
-  proc lv_switch_create*(parent: LvObj): LvObj {.importc.}
-  {.pop.}
-  {.pop.}
-
+  var
+    lv_font_montserrat_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    lv_font_montserrat_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    lv_font_montserrat_20* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    lv_font_montserrat_28* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    montserrat_bold_14* {.importc.}: LvFont   ## generated: csource/icap_font_bold_14.c
+    montserrat_bold_18* {.importc.}: LvFont   ## generated: csource/icap_font_bold_18.c
 else:
-  # Host shim: identical signatures, all no-ops, so render.nim compiles & runs
-  # headless and `nimble test` stays green.
-  proc icap_display_init*() = discard
-  proc icap_lv_set_bg*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
-  proc icap_lv_clear_bg*(o: LvObj) = discard
-  proc icap_lv_set_text_color*(o: LvObj, r, g, b: uint8, sel: uint32) = discard
-  proc icap_lv_set_font*(o: LvObj, px: cint) = discard
-  proc icap_lv_set_font_bold*(o: LvObj, px: cint) = discard
-  proc icap_lv_led_set_rgb*(o: LvObj, r, g, b: uint8) = discard
-  proc icap_lv_hold_ring*(o: LvObj, pct: cint) = discard
-  proc icap_lv_set_symbol*(o: LvObj, which: cint) = discard
-  proc icap_lv_no_scroll*(o: LvObj) = discard
-  proc icap_lv_hide_scrollbar*(o: LvObj) = discard
-  proc icap_lv_sel_ring*(o: LvObj) = discard
-  proc icap_lv_round*(o: LvObj, radius: cint) = discard
-  proc icap_lv_set_border*(o: LvObj, r, g, b: uint8, width: cint) = discard
-  proc icap_lv_make_battery*(parent: LvObj, x, y, pct, charging: cint) = discard
-  proc icap_lv_make_panel*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8) = discard
-  proc icap_lv_make_panel_round*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8, radius: cint) = discard
-  proc icap_lv_stomp_icon*(parent: LvObj, cx, cy, d: cint): LvObj = LvObj(nil)
-  proc icap_lv_pulse_glow*(o: LvObj, min_w, max_w, period_ms: cint) = discard
-  proc icap_lv_center_text*(o: LvObj, w: cint) = discard
-  proc icap_lv_make_list*(parent: LvObj, x, y, w, h: cint): LvObj = LvObj(nil)
-  proc icap_lv_make_row*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
-  proc icap_lv_make_swatch*(parent: LvObj, r, g, b: uint8): LvObj = LvObj(nil)
-  proc icap_lv_make_swatch_box*(parent: LvObj, x, y, w, h: cint, r, g, b: uint8): LvObj = LvObj(nil)
-  proc icap_lv_make_button*(parent: LvObj, x, y, w, h, selected: cint): LvObj = LvObj(nil)
-  proc icap_lv_make_switch*(parent: LvObj, on: cint): LvObj = LvObj(nil)
+  var lv_font_montserrat_14*, lv_font_montserrat_18*, lv_font_montserrat_20*,
+    lv_font_montserrat_28*, montserrat_bold_14*, montserrat_bold_18*: LvFont
 
-  proc lv_timer_handler*(): uint32 = 0
-  proc lv_tick_inc*(ms: uint32) = discard
+# --- core / display ---------------------------------------------------------------
 
-  proc lv_scr_act*(): LvObj = LvObj(nil)
-  proc lv_obj_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_obj_clean*(obj: LvObj) = discard
-  proc lv_obj_del*(obj: LvObj) = discard
-  proc lv_obj_remove_style_all*(obj: LvObj) = discard
-  proc lv_obj_set_pos*(obj: LvObj, x, y: int16) = discard
-  proc lv_obj_set_size*(obj: LvObj, w, h: int16) = discard
-  proc lv_obj_set_width*(obj: LvObj, w: int16) = discard
-  proc lv_obj_set_style_text_align*(obj: LvObj, value: uint8, selector: uint32) = discard
-  proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) = discard
-  proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) = discard
-  proc lv_obj_add_flag*(obj: LvObj, f: uint32) = discard
-  proc lv_obj_clear_flag*(obj: LvObj, f: uint32) = discard
-  proc lv_obj_add_state*(obj: LvObj, s: uint16) = discard
-  proc lv_obj_clear_state*(obj: LvObj, s: uint16) = discard
+proc lv_init*() {.lv.}
+proc lv_timer_handler*(): uint32 {.lv.}
+proc lv_tick_inc*(ms: uint32) {.lv.}
+proc lv_disp_draw_buf_init*(buf: ptr LvDispDrawBuf, buf1, buf2: pointer, size_in_px: uint32) {.lv.}
+proc lv_disp_drv_init*(drv: ptr LvDispDrv) {.lv.}
+proc lv_disp_drv_register*(drv: ptr LvDispDrv): pointer {.lv, discardable.}
+proc lv_disp_flush_ready*(drv: ptr LvDispDrv) {.lv.}
+proc lv_color_make*(r, g, b: uint8): LvColor {.lv.}
 
-  proc lv_label_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_label_set_text*(obj: LvObj, text: cstring) = discard
-  proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) = discard
+# --- objects ----------------------------------------------------------------------
 
-  proc lv_list_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_list_add_text*(list: LvObj, text: cstring): LvObj = LvObj(nil)
-  proc lv_list_add_btn*(list: LvObj, icon: cstring, text: cstring): LvObj = LvObj(nil)
+proc lv_scr_act*(): LvObj {.lv.}
+proc lv_obj_create*(parent: LvObj): LvObj {.lv.}
+proc lv_obj_clean*(obj: LvObj) {.lv.}
+proc lv_obj_del*(obj: LvObj) {.lv.}
+proc lv_obj_remove_style_all*(obj: LvObj) {.lv.}
+proc lv_obj_remove_style*(obj: LvObj, style: pointer, selector: uint32) {.lv.}
+proc lv_obj_set_pos*(obj: LvObj, x, y: int16) {.lv.}
+proc lv_obj_set_size*(obj: LvObj, w, h: int16) {.lv.}
+proc lv_obj_set_width*(obj: LvObj, w: int16) {.lv.}
+proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) {.lv.}
+proc lv_obj_scroll_to_view*(obj: LvObj, anim: uint8) {.lv.}
+proc lv_obj_set_scrollbar_mode*(obj: LvObj, mode: uint8) {.lv.}
+proc lv_obj_add_flag*(obj: LvObj, f: uint32) {.lv.}
+proc lv_obj_clear_flag*(obj: LvObj, f: uint32) {.lv.}
+proc lv_obj_add_state*(obj: LvObj, s: uint16) {.lv.}
+proc lv_obj_clear_state*(obj: LvObj, s: uint16) {.lv.}
 
-  proc lv_bar_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_bar_set_range*(obj: LvObj, min, max: int32) = discard
-  proc lv_bar_set_value*(obj: LvObj, value: int32, anim: uint8) = discard
+# --- local styles -----------------------------------------------------------------
 
-  proc lv_arc_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_arc_set_range*(obj: LvObj, min, max: int16) = discard
-  proc lv_arc_set_value*(obj: LvObj, value: int16) = discard
-  proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) = discard
-  proc lv_arc_set_mode*(obj: LvObj, mode: uint8) = discard
+proc lv_obj_set_style_bg_color*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_bg_opa*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
+proc lv_obj_set_style_text_color*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_text_font*(obj: LvObj, value: ptr LvFont, selector: uint32) {.lv.}
+proc lv_obj_set_style_text_align*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
+proc lv_obj_set_style_radius*(obj: LvObj, value: int16, selector: uint32) {.lv.}
+proc lv_obj_set_style_border_color*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_border_width*(obj: LvObj, value: int16, selector: uint32) {.lv.}
+proc lv_obj_set_style_border_opa*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
+proc lv_obj_set_style_shadow_color*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_shadow_width*(obj: LvObj, value: int16, selector: uint32) {.lv.}
+proc lv_obj_set_style_shadow_opa*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
+proc lv_obj_set_style_pad_all*(obj: LvObj, value: int16, selector: uint32) {.lv.}
+proc lv_obj_set_style_arc_color*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_arc_opa*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
+proc lv_obj_set_style_arc_width*(obj: LvObj, value: int16, selector: uint32) {.lv.}
 
-  proc lv_led_create*(parent: LvObj): LvObj = LvObj(nil)
-  proc lv_led_on*(obj: LvObj) = discard
+# --- widgets ----------------------------------------------------------------------
 
-  proc lv_img_create*(parent: LvObj): LvObj = LvObj(nil)
+proc lv_label_create*(parent: LvObj): LvObj {.lv.}
+proc lv_label_set_text*(obj: LvObj, text: cstring) {.lv.}
+proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.lv.}
 
-  proc lv_switch_create*(parent: LvObj): LvObj = LvObj(nil)
+proc lv_arc_create*(parent: LvObj): LvObj {.lv.}
+proc lv_arc_set_rotation*(obj: LvObj, rotation: uint16) {.lv.}
+proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) {.lv.}
+proc lv_arc_set_range*(obj: LvObj, min, max: int16) {.lv.}
+proc lv_arc_set_value*(obj: LvObj, value: int16) {.lv.}
+proc lv_arc_set_mode*(obj: LvObj, mode: uint8) {.lv.}
+
+proc lv_switch_create*(parent: LvObj): LvObj {.lv.}
+
+# --- animation --------------------------------------------------------------------
+
+proc lv_anim_init*(a: ptr LvAnim) {.lv.}
+proc lv_anim_set_var*(a: ptr LvAnim, v: pointer) {.lv.}
+proc lv_anim_set_exec_cb*(a: ptr LvAnim, cb: LvAnimExec) {.lv.}
+proc lv_anim_set_values*(a: ptr LvAnim, start, endV: int32) {.lv.}
+proc lv_anim_set_time*(a: ptr LvAnim, duration: uint32) {.lv.}
+proc lv_anim_set_playback_time*(a: ptr LvAnim, time: uint32) {.lv.}
+proc lv_anim_set_repeat_count*(a: ptr LvAnim, cnt: uint16) {.lv.}
+proc lv_anim_set_path_cb*(a: ptr LvAnim, path_cb: pointer) {.lv.}
+  ## path_cb: an `lv_anim_path_cb_t`, e.g. `cast[pointer](lv_anim_path_ease_in_out)`
+  ## (passed untyped: its C parameter is const-qualified, which Nim can't spell).
+proc lv_anim_start*(a: ptr LvAnim): pointer {.lv, discardable.}
+when defined(useLvgl):
+  proc lv_anim_path_ease_in_out*(a: ptr LvAnim): int32 {.importc, cdecl, header: "lvgl/lvgl.h".}
+else:
+  proc lv_anim_path_ease_in_out*(a: ptr LvAnim): int32 {.cdecl.} = discard

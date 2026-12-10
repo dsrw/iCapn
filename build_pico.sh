@@ -26,7 +26,7 @@ NIMCACHE="csource/build/nimcache"
 BUILD="csource/build"
 
 # ONE image runs on hardware AND in the rp2040js simulator: at boot the firmware
-# probes for a second core (icap_core1_try_launch) and runs dual-core on silicon
+# probes for a second core (core1_try_launch) and runs dual-core on silicon
 # or single-core (inline render on core0) under a one-core emulator. So there is
 # no separate sim build — the device .uf2 is copied to sim/icaptain-sim.uf2 at the
 # end for the sim tooling to load.

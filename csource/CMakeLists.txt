@@ -26,7 +26,6 @@ if(EXISTS "../${Imports}")
   add_executable(icaptain
     ${NimSources}
     ${LvglSources}
-    icap_display.c
     icap_font_bold_14.c
     icap_font_bold_18.c
     usb_descriptors.c
@@ -50,10 +49,10 @@ if(EXISTS "../${Imports}")
   include(${Imports})
   link_imported_libs(icaptain)
 
-  # Config persistence writes a reserved flash region (icap_flash.c).
+  # Config persistence writes a reserved flash region (hal/pico/flash.nim).
   target_link_libraries(icaptain hardware_flash)
 
-  # Dual-core: display render loop on core1 (icap_core.c), I/O on core0.
+  # Dual-core: display render loop on core1 (hal/pico/cores.nim), I/O on core0.
   # pico_malloc provides the --wrap of malloc/free; with pico_multicore present
   # it guards them with a mutex (PICO_USE_MALLOC_MUTEX auto-1). Both cores
   # allocate through the Nim -d:useMalloc path, so this wrap MUST be linked or the

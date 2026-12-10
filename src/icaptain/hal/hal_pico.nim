@@ -1,23 +1,16 @@
 ## RP2040 HAL backend (included by hal.nim on `-d:pico` builds).
 ##
-## P1 (flashable milestone): real bring-up for the headless MIDI foot-controller
-## path — stdio/USB, switch GPIOs (active-low + pull-ups), the WS2812 NeoPixel
-## chain (PIO, GRB), and USB-MIDI out/in via TinyUSB. The hard USB parts live in
-## csource/ (tusb_config.h, usb_descriptors.c, icap_usb.c); this module is the
-## thin Nim side plus the board-descriptor-driven pin wiring and a small MIDI
-## byte parser. Nothing here compiles on the host build, so the logic above
-## stays testable.
-##
-## P2 (TODO): encoder A/B + push edges, expression ADC de-chunk feed, the
-## battery ADC divider scaling, and the LC12S radio UART (config frame @9600
-## then 31250 MIDI) via hardware/uart.h FFI.
+## Board-descriptor-driven bring-up and I/O: switch GPIOs (active-low +
+## pull-ups), the WS2812 chain, encoder, expression and battery ADC, the LC12S
+## radio UART, the ST7789 panel, USB-MIDI via TinyUSB, and a small MIDI byte
+## parser. The peripheral drivers are in hal/pico/ (on sdk.nim's pico-sdk
+## bindings); the USB descriptors and TinyUSB config stay in csource/. Nothing
+## here compiles on the host build, so the logic above stays testable.
 ##
 ## IMPORTANT: never reset the MCU from firmware, and verify boots-with-VBUS is
 ## clean (SPEC §2c) before trusting USB.
 
-import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb]
-
-proc icap_panel_init(sck, mosi, cs, dc: cuint) {.importc, cdecl, header: "icap_display.h".}
+import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb, display]
 
 const
   ADC_BASE_GPIO = 26   ## GP26..29 are ADC inputs 0..3
@@ -89,7 +82,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 
   stdio_init_all()
 
-  # Backlight FIRST (STD10: GP8, active-high — confirmed by probe). icap_backlight_init
+  # Backlight FIRST (STD10: GP8, active-high — confirmed by probe). backlight_init
   # starts it at 0 (off), so the panel's power-on RAM is never lit during ST7789
   # bring-up below. The main loop lights it only after core1 flushes frame one.
   if board.display.present and board.display.backlight.is_known:
@@ -137,7 +130,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     adc_gpio_init(cuint(board.battery_adc))
 
   # LC12S radio: run-mode bring-up + UART0 at 31250 MIDI (SPEC §0). The module's
-  # RF config frame is left to a probe-confirmed step (see icap_radio.c).
+  # RF config frame is left to a probe-confirmed step (see hal/pico/radio.nim).
   if board.radio.present and board.radio.uart_tx.is_known and
       board.radio.uart_rx.is_known:
     radio_init(cuint(board.radio.uart_tx), cuint(board.radio.uart_rx),
@@ -145,7 +138,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
       cuint(board.radio.midi_baud))
 
   # Encoder quadrature: decode A/B in a GPIO IRQ (the main loop is far too slow to
-  # poll a detented encoder without aliasing). icap_encoder_init seeds its own
+  # poll a detented encoder without aliasing). encoder_init seeds its own
   # state and installs the handler; read_encoder just drains the accumulator.
   if board.encoder.present and board.encoder.a.is_known and board.encoder.b.is_known:
     # A/B passed swapped: the panel's phase order is reversed vs the descriptor,
@@ -160,8 +153,8 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   if board.display.present and board.display.spi_sck.is_known and
       board.display.spi_mosi.is_known and board.display.spi_cs.is_known and
       board.display.spi_dc.is_known:
-    icap_panel_init(cuint(board.display.spi_sck), cuint(board.display.spi_mosi),
-                    cuint(board.display.spi_cs), cuint(board.display.spi_dc))
+    panel_init(cuint(board.display.spi_sck), cuint(board.display.spi_mosi),
+               cuint(board.display.spi_cs), cuint(board.display.spi_dc))
 
   # (Backlight is initialized FIRST, up top, so the panel is never lit during
   # bring-up — see the start of this proc.)
@@ -169,7 +162,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # TODO: DIN UART if present.
 
   # USB comes up LAST, once the slow one-time init (radio, ST7789 panel) is done,
-  # so the host's enumeration isn't starved while that runs. icap_usb_init() pumps
+  # so the host's enumeration isn't starved while that runs. usb_init() pumps
   # the stack until the host mounts us (short cap) before the main loop takes over.
   usb_init()
 

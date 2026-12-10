@@ -45,8 +45,7 @@ when defined(pico):
   switch("opt", "size")
   # P3: LVGL is on for the device build. lvgl.nim's importc surface binds the
   # vendored LVGL 8.3.11 (built by csource/CMakeLists.txt with vendor/lv_conf.h).
-  # The ST7789 flush is still a stub (icap_display.c) pending the screen SPI pins
-  # (TBD-HW, SPEC §12a) — the display won't light until that one callback lands.
+  # The ST7789 driver and LVGL registration are hal/pico/display.nim.
   switch("define", "useLvgl")
 else:
   # Host/sim build: keep it strict and fast to iterate on. orc (with its cycle

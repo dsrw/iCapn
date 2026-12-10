@@ -29,8 +29,8 @@ design.
 
 ## What already exists in our favor
 
-- **Flash erase/program with dual-core lockout** — `csource/icap_flash.c` already
-  parks core1 (`icap_lockout_*`), masks core0 interrupts, and does sector-granular
+- **Flash erase/program with dual-core lockout** — `hal/pico/flash.nim` already
+  parks core1 (`cores.lockout_*`), masks core0 interrupts, and does sector-granular
   erase + page program. The hard RP2040 plumbing is done; config persistence uses
   it today (reserved region at `0x1FC000` = 2 MB − 16 KB).
 - **8 MB flash, app is tens of KB** — plenty of room for a second image slot.
@@ -194,7 +194,7 @@ on power-loss (which we treat as "not confirmed" → safe).
 2. App erases the inactive slot.
 3. Host streams the image in chunks; app programs each into the slot at the
    running offset (existing dual-core lockout per flash op — generalize
-   `icap_flash.c` from the fixed config offset to an arbitrary offset).
+   `hal/pico/flash.nim` from the fixed config offset to an arbitrary offset).
 4. App reads the slot back, computes CRC32, compares to `<crc32>`. Mismatch →
    abort, report error, **do not flip** (old image still active).
 5. Match → append a metadata record: `active = inactive slot`, `TRIAL` set,

@@ -53,10 +53,10 @@ What it does:
 
 The `csource/` scaffold (`CMakeLists.txt` = `project(icaptain)` /
 `add_executable(icaptain …)`, plus `pico_sdk_import.cmake` copied from the SDK)
-also carries the C glue that has no picostdlib wrapper:
-`ws2812.pio` + `icap_ws2812.c` (NeoPixels via PIO), `tusb_config.h` +
-`usb_descriptors.c` + `icap_usb.c` (composite **CDC + USB-MIDI** TinyUSB), and
-`icap_radio.c` (LC12S UART). `csource/build/` and `csource/imports.cmake` are
+also carries the little C that stays C: `ws2812.pio` (the NeoPixel PIO program),
+`tusb_config.h` + `usb_descriptors.c` (composite **CDC + USB-MIDI** TinyUSB) and
+the generated bold fonts. The drivers themselves are Nim, in
+`src/icaptain/hal/pico/`. `csource/build/` and `csource/imports.cmake` are
 git-ignored build artifacts.
 
 LVGL is **not** built yet (`useLvgl` undefined) — P1 is the headless MIDI

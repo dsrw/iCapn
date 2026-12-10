@@ -6,7 +6,7 @@
 ##
 ## Both backends expose exactly `region_erase` / `region_program` / `region_read`.
 ## Host builds never take the pico branch, so `flash_region_pico.nim` not existing
-## yet is fine — Piece C adds it (real flash over `icap_flash.c`, generalized from
+## yet is fine — Piece C adds it (real flash over `hal/pico/flash.nim`, generalized from
 ## the fixed config offset to arbitrary (offset,len) with the dual-core lockout).
 
 import ./layout

@@ -17,8 +17,8 @@
 ## LVGL binding layers
 
 Two layers (see memory `icaptain-binding-layers`):
-1. `ui/lvgl.nim` — thin, faithful raw binding, real `lv_*` names; the only C
-   shims (`icap_lv_*`) are for genuinely ugly ABI (the by-value `lv_color_t`).
+1. `ui/lvgl.nim` — thin, faithful raw binding, real `lv_*` names, no C shims
+   (`lv_color_t` is an opaque importc type made by `lv_color_make`).
 2. `ui/scene.nim` — idiomatic Nim layer the UI uses: persistent `Widget`s with
    change-detecting setters (LVGL invalidates unconditionally, so we dedup).
    `render.nim` builds each screen's widgets once and updates them in place.
@@ -49,12 +49,12 @@ Two layers (see memory `icaptain-binding-layers`):
   the device yet (part of the home-built-controller work).
 - **Config persistence:** the three config JSONs live in a reserved 16 KB flash
   sector at `0x1FC000` (`ICF1` magic + length + FNV-1a header,
-  `csource/icap_flash.c`); `tick` auto-saves 2.5 s after a change. rp2040js
+  `hal/pico/flash.nim`); `tick` auto-saves 2.5 s after a change. rp2040js
   doesn't emulate flash erase/program, so saves don't persist in the sim.
 - **Known gaps / TODOs:**
   - `pad.nim`: the MPK colour <-> velocity map and handshake need capturing from
     a real unit (M5).
-  - `csource/icap_radio.c`: the LC12S config-frame write is a stub (the stock
+  - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
     imitate another product's identity.

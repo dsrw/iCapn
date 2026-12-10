@@ -9,7 +9,7 @@
 ## Why a `Widget` wrapper instead of raw `LvObj`: LVGL's property setters
 ## invalidate UNCONDITIONALLY — `lv_label_set_text` and every `lv_obj_set_style_*`
 ## call `lv_obj_invalidate` without comparing old vs new (verified in the vendored
-## source; only `lv_arc_set_value`/`lv_bar_set_value` short-circuit). So blindly
+## source; only `lv_arc_set_value` short-circuits). So blindly
 ## re-setting every property each frame would reflush the whole screen. The
 ## `Widget` caches each property's last-applied value and skips the LVGL call when
 ## unchanged — the dedup LVGL doesn't do for us. The cache is binding state (the
@@ -50,21 +50,91 @@ proc wrap(o: LvObj): Widget =
          c_h: UNSET, c_align: UNSET, c_ax: UNSET, c_ay: UNSET, c_arc: UNSET,
          c_hidden: UNSET, c_switch: UNSET)
 
+# --- raw style helpers (on a bare LvObj; the Widget setters below cache) -----
+
+const Accent = Color(r: 0x2f, g: 0x81, b: 0xff)
+
+proc lv(c: Color): LvColor {.inline.} = lv_color_make(c.r, c.g, c.b)
+
+proc set_bg*(o: LvObj, c: Color, sel = LV_PART_MAIN) =
+  ## Opaque background fill.
+  lv_obj_set_style_bg_color(o, lv(c), sel)
+  lv_obj_set_style_bg_opa(o, LV_OPA_COVER, sel)
+
+proc set_text_color*(o: LvObj, c: Color) =
+  lv_obj_set_style_text_color(o, lv(c), LV_PART_MAIN)
+
+proc set_font*(o: LvObj, px: int, bold = false) =
+  ## Regular: the nearest Montserrat size at or below px (14/18/20/28). Bold: the
+  ## generated Montserrat-Bold faces, ASCII only (symbols come from the regular
+  ## fonts, which is all titles and <value> need).
+  let f =
+    if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
+    elif px >= 28: addr lv_font_montserrat_28
+    elif px >= 20: addr lv_font_montserrat_20
+    elif px >= 18: addr lv_font_montserrat_18
+    else: addr lv_font_montserrat_14
+  lv_obj_set_style_text_font(o, f, LV_PART_MAIN)
+
+proc set_symbol*(o: LvObj, which: int) =
+  ## A built-in LVGL symbol: 0 = settings gear (enter setup), 1 = back/return
+  ## (NEW_LINE: the hooked arrow, closest to the prototype's curl), 2 = charging.
+  let sym = case which
+    of 0: LV_SYMBOL_SETTINGS
+    of 2: LV_SYMBOL_CHARGE
+    else: LV_SYMBOL_NEW_LINE
+  lv_label_set_text(o, sym.cstring)
+
+proc style_hold_ring*(arc: LvObj) =
+  ## The hold-countdown ring: a full 360 degree ring starting at the top, filling
+  ## in the accent colour over a translucent white track, on a dark masking disc,
+  ## with no draggable knob. Value 0..100 via lv_arc_set_value.
+  lv_arc_set_rotation(arc, 270)
+  lv_arc_set_bg_angles(arc, 0, 360)
+  lv_arc_set_range(arc, 0, 100)
+  lv_obj_remove_style(arc, nil, LV_PART_KNOB)
+  lv_obj_clear_flag(arc, LV_OBJ_FLAG_CLICKABLE)
+  lv_obj_set_style_radius(arc, LV_RADIUS_CIRCLE, LV_PART_MAIN)
+  arc.set_bg(Color(r: 0x0a, g: 0x0d, b: 0x14))
+  lv_obj_set_style_pad_all(arc, 7, LV_PART_MAIN)
+  lv_obj_set_style_arc_color(arc, lv(Color(r: 0xff, g: 0xff, b: 0xff)), LV_PART_MAIN)
+  lv_obj_set_style_arc_opa(arc, LV_OPA_20, LV_PART_MAIN)
+  lv_obj_set_style_arc_width(arc, 7, LV_PART_MAIN)
+  lv_obj_set_style_arc_color(arc, lv(Accent), LV_PART_INDICATOR)
+  lv_obj_set_style_arc_width(arc, 7, LV_PART_INDICATOR)
+
+proc set_border*(o: LvObj, c: Color, width: int) =
+  lv_obj_set_style_border_color(o, lv(c), LV_PART_MAIN)
+  lv_obj_set_style_border_width(o, int16(width), LV_PART_MAIN)
+  lv_obj_set_style_border_opa(o, LV_OPA_COVER, LV_PART_MAIN)
+
+proc no_scroll*(o: LvObj) =
+  lv_obj_clear_flag(o, LV_OBJ_FLAG_SCROLLABLE)
+  lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF)
+
+proc make_panel*(parent: LvObj, x, y, w, h: int16, c: Color): LvObj =
+  ## A clean filled panel (no theme border or padding), radius 4.
+  result = lv_obj_create(parent)
+  lv_obj_remove_style_all(result)
+  lv_obj_set_pos(result, x, y)
+  lv_obj_set_size(result, w, h)
+  result.no_scroll()
+  lv_obj_set_style_radius(result, 4, LV_PART_MAIN)
+  result.set_bg(c)
+
 # --- creation (parent is another Widget's obj, or the screen root) ---------
 
 proc screen_root*(): Widget =
-  ## The active screen object. Call after `icap_display_init`.
+  ## The active screen object. Call after `init_display`.
   wrap(lv_scr_act())
 
 proc mk_obj*(parent: Widget): Widget =
-  ## A clean container/panel (theme chrome stripped, like the old icap_lv_make_*).
+  ## A clean container/panel (theme chrome stripped).
   result = wrap(lv_obj_create(parent.obj))
   lv_obj_remove_style_all(result.obj)
 proc mk_label*(parent: Widget): Widget  = wrap(lv_label_create(parent.obj))
 proc mk_arc*(parent: Widget): Widget    = wrap(lv_arc_create(parent.obj))
-proc mk_bar*(parent: Widget): Widget    = wrap(lv_bar_create(parent.obj))
 proc mk_switch*(parent: Widget): Widget = wrap(lv_switch_create(parent.obj))
-proc mk_img*(parent: Widget): Widget    = wrap(lv_img_create(parent.obj))
 
 proc del*(w: var Widget) =
   ## Delete the object (LVGL frees its children recursively).
@@ -88,13 +158,13 @@ proc bg*(w: var Widget, c: Color) =
   let p = pack(c)
   if w.c_bg != p:
     w.c_bg = p
-    icap_lv_set_bg(w.obj, c.r, c.g, c.b, LV_PART_MAIN)
+    w.obj.set_bg(c)
 
 proc text_color*(w: var Widget, c: Color) =
   let p = pack(c)
   if w.c_fg != p:
     w.c_fg = p
-    icap_lv_set_text_color(w.obj, c.r, c.g, c.b, LV_PART_MAIN)
+    w.obj.set_text_color(c)
 
 proc pos*(w: var Widget, x, y: int16) =
   if w.c_x != x.int32 or w.c_y != y.int32:
@@ -115,19 +185,18 @@ proc border*(w: var Widget, c: Color, width: int) =
   let p = pack(c)
   if w.c_border != p or w.c_border_w != width.int32:
     w.c_border = p; w.c_border_w = width.int32
-    icap_lv_set_border(w.obj, c.r, c.g, c.b, cint(width))
+    w.obj.set_border(c, width)
 
 proc radius*(w: var Widget, r: int) =
   if w.c_radius != r.int32:
     w.c_radius = r.int32
-    icap_lv_round(w.obj, cint(r))
+    lv_obj_set_style_radius(w.obj, int16(r), LV_PART_MAIN)
 
 proc font*(w: var Widget, px: int, bold = false) =
   let key = (if bold: -px else: px).int32
   if w.c_font != key:
     w.c_font = key
-    if bold: icap_lv_set_font_bold(w.obj, cint(px))
-    else:    icap_lv_set_font(w.obj, cint(px))
+    w.obj.set_font(px, bold)
 
 proc arc_value*(w: var Widget, v: int) =
   # lv_arc_set_value self-skips, but cache too for symmetry / host.
@@ -142,7 +211,7 @@ proc fill*(w: var Widget, c: Color, on: bool) =
     w.bg(c)
   elif w.c_bg != TRANSP:
     w.c_bg = TRANSP
-    icap_lv_clear_bg(w.obj)
+    lv_obj_set_style_bg_opa(w.obj, LV_OPA_TRANSP, LV_PART_MAIN)
 
 proc switch_state*(w: var Widget, on: bool) =
   ## Toggle LVGL's native CHECKED state so the theme draws (and animates) the
@@ -163,11 +232,17 @@ proc hidden*(w: var Widget, h: bool) =
 
 # --- one-time passthroughs (call at build time; these never change) --------
 
-proc no_scroll*(w: Widget)       = icap_lv_no_scroll(w.obj)
-proc hide_scrollbar*(w: Widget)  = icap_lv_hide_scrollbar(w.obj)
-proc center_text*(w: Widget, width: int16) = icap_lv_center_text(w.obj, cint(width))
-proc symbol*(w: Widget, which: int)       = icap_lv_set_symbol(w.obj, cint(which))
-proc hold_ring_style*(w: Widget)  = icap_lv_hold_ring(w.obj, 0)  # style only; value via arc_value
+proc no_scroll*(w: Widget)       = w.obj.no_scroll()
+proc hide_scrollbar*(w: Widget)  =
+  ## Keep it scrollable (so the selection can be scrolled into view) but hide
+  ## the scrollbar.
+  lv_obj_set_scrollbar_mode(w.obj, LV_SCROLLBAR_MODE_OFF)
+proc center_text*(w: Widget, width: int16) =
+  ## Fix a label's width and center its (possibly multi-line) text.
+  lv_obj_set_width(w.obj, width)
+  lv_obj_set_style_text_align(w.obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN)
+proc symbol*(w: Widget, which: int)       = w.obj.set_symbol(which)
+proc hold_ring_style*(w: Widget)  = w.obj.style_hold_ring()  # value via arc_value
 proc arc_reverse*(w: Widget)      = lv_arc_set_mode(w.obj, LV_ARC_MODE_REVERSE)  # fill counter-clockwise
 proc scroll_to_view*(w: Widget)   = lv_obj_scroll_to_view(w.obj, 0)
 proc right_text*(w: Widget, width: int16) =
@@ -184,4 +259,4 @@ proc switch_on_color*(w: Widget, c: Color) =
   ## Override a switch's "on" fill (the CHECKED-state indicator). A local style
   ## beats the theme's default (blue), so the toggle reads green when on while
   ## keeping the native state/animation.
-  icap_lv_set_bg(w.obj, c.r, c.g, c.b, LV_PART_INDICATOR or LV_STATE_CHECKED.uint32)
+  w.obj.set_bg(c, LV_PART_INDICATOR or LV_STATE_CHECKED.uint32)
