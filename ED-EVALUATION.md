@@ -17,10 +17,12 @@ cleanly onto our two cores and would, in principle, let us:
 
 - **Drop `--mm:atomicArc` for plain `arc`.** If each core owns its heap and only
   serialized changes cross between them, refs never cross cores, so atomic
-  refcounts stop being necessary. (Note: Ed *itself* relies on `--mm:orc` — it
-  has object↔context cycles broken with `{.cursor.}` but still leans on the cycle
-  collector — so "adopt Ed" really means ORC, not arc. The arc win comes from the
-  *pattern*, not from the library.)
+  refcounts stop being necessary. (Earlier concern: Ed *itself* was thought to
+  need `--mm:orc` for its object↔context cycles. **Resolved 2026-12-10** — a
+  separate agent verified Ed runs under plain `arc`; the cycles are adequately
+  broken with `{.cursor.}`, so we can drop ORC. That also removes the ORC
+  cycle-collection-pause worry in step 4. So `arc` is viable library-and-all,
+  not just as a borrowed pattern.)
 - **Delete most of `csource/icap_core.c`** — the render mutex, the snapshot, the
   epoch/dirty signalling, and the volatiles — replaced by Ed change propagation
   over an inter-core channel.
@@ -94,11 +96,29 @@ Rough order of effort, smallest first:
 2. **In the nanoid fork:** `when defined(pico)` entropy via the RP2040 HW RNG.
 3. **The big one — a transport seam in Ed:** abstract the `Chan`-based wire in
    `contexts`/`subscriptions` behind an interface, and provide a `pico-multicore`
-   transport (SDK inter-core FIFO / shared ring + hardware spinlock). This is what
-   lets Ed avoid `threading`, `std/locks`, and `std/atomics` on-chip.
+   transport. Implement it as a **shared RAM ring buffer** — *not* the SDK
+   inter-core FIFO (the FIFO is an 8×32-bit two-core doorbell, not a payload
+   channel, and has no meaning single-core). This is what lets Ed avoid
+   `threading`, `std/locks`, and `std/atomics` on-chip.
+
+   **One transport, both core counts.** Decision: a pico port keeps **two
+   `EdContext`s** (model + render) in *both* the dual- and single-core builds, for
+   uniformity with the firmware's structure. The same ring serves both — a SPSC
+   ring is a strict superset:
+   - *Dual-core:* producer (core0) and consumer (core1) run concurrently, so the
+     ring needs an SDK hardware spinlock + a write-before-publish ordering barrier.
+   - *Single-core* (the rp2040js sim, or a device with no 2nd core): producer and
+     consumer are the same core at different points in the merged loop and never
+     overlap, so the lock and barriers compile out — the ring is a plain circular
+     buffer, no `std/atomics`/spinlock at all.
+
+   So concurrency is a *parameter* of the one transport, not a second transport —
+   mirroring the firmware's one-image boot-time dual/single branch
+   (`icap_core1_try_launch`; see `sim/README.md`). The SDK FIFO, by contrast, would
+   **not** be reusable single-core, which is the main reason to choose the RAM ring.
 4. **Build/runtime:** keep `--os:any`; prove Ed's core + flatty link under
-   `--opt:size` within the flash/RAM budget with ORC; measure ORC
-   cycle-collection pauses against core0's real-time loop.
+   `--opt:size` within the flash/RAM budget under `arc` (ORC no longer needed — see
+   the arc note above; this also retires the cycle-collection-pause risk).
 
 ## Cheaper alternatives (recommended over #1–4 for now)
 - **Borrow the pattern, not the library:** refactor iCap'n to share-nothing + an
