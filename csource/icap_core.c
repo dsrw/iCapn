@@ -18,6 +18,8 @@
 #include "pico/multicore.h"
 #include "pico/mutex.h"
 #include "pico/stdlib.h"
+#include "hardware/gpio.h"
+#include "hardware/irq.h"
 #include "icap_core.h"
 
 extern void icap_core1_entry(void);   // Nim {.exportc.} — the render loop.
@@ -125,8 +127,10 @@ void icap_lockout_end(void)   { if (s_core1_ready) multicore_lockout_end_blockin
 // A repeating timer (default alarm pool, IRQ on core0) sets s_paced each period
 // and SEVs (so a parked core1 re-checks its deadline too). core0 parks in WFI,
 // which also wakes on ANY enabled IRQ — USB, the encoder GPIO IRQ — so the pass
-// that handles it runs straight away. Switches and the radio UART are polled, so
-// they see at most one period of extra latency.
+// that handles it runs straight away. The footswitches are polled, but their
+// pins also raise a wake-only GPIO IRQ (icap_idle_wake_on_pins), so a press
+// wakes core0 immediately too; only the radio UART (32-byte RX FIFO, ~10 ms to
+// fill at 31250 baud) relies on the period alone.
 static repeating_timer_t s_pace_timer;
 static volatile bool s_paced = false;   // a pacing tick fired since core0's last wait
 
@@ -159,4 +163,28 @@ void icap_core1_wait(uint32_t ms, uint32_t seen_epoch) {
     // leaves the event register set, so that WFE falls straight through.
     absolute_time_t until = make_timeout_time_ms(ms);
     while (s_epoch == seen_epoch && !time_reached(until)) __wfe();
+}
+
+// Wake-only GPIO IRQ: a raw bank-0 handler that just acknowledges edges on
+// `mask`. Taking the IRQ is what ends core0's WFI; the main loop then polls the
+// pins as usual. A raw handler (not the shared gpio callback) keeps these pins
+// out of the encoder's quadrature decoder. Call on core0, after the pins are
+// configured as inputs.
+static uint32_t s_wake_mask = 0;
+
+static void wake_irq(void) {
+    for (uint32_t m = s_wake_mask; m; m &= m - 1) {
+        uint pin = (uint)__builtin_ctz(m);
+        uint32_t ev = gpio_get_irq_event_mask(pin);
+        if (ev) gpio_acknowledge_irq(pin, ev);
+    }
+}
+
+void icap_idle_wake_on_pins(uint32_t mask) {
+    if (!mask) return;
+    s_wake_mask = mask;
+    gpio_add_raw_irq_handler_masked(mask, wake_irq);
+    for (uint32_t m = mask; m; m &= m - 1)
+        gpio_set_irq_enabled((uint)__builtin_ctz(m), GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true);
+    irq_set_enabled(IO_IRQ_BANK0, true);
 }

@@ -102,9 +102,15 @@ when defined(pico):
   proc icap_idle_init(period_us: uint32) {.importc, cdecl, header: "icap_core.h".}
   proc icap_idle_wait() {.importc, cdecl, header: "icap_core.h".}
   proc icap_core1_wait(ms: uint32, seen_epoch: uint32) {.importc, cdecl, header: "icap_core.h".}
+  proc icap_idle_wake_on_pins(mask: uint32) {.importc, cdecl, header: "icap_core.h".}
 
   var gApp: App                 ## the single shared App; core1 reads it to draw
-  const PACE_US = 1000'u32      ## core0 main-loop cadence when idle (parks in WFI between)
+  const PACE_US = 4000'u32
+    ## core0 main-loop cadence when idle (parks in WFI between). Everything
+    ## latency-critical wakes it sooner: USB and the encoder are IRQ-driven and
+    ## the footswitch pins raise a wake-only IRQ. What's left on the cadence:
+    ## radio UART polling (32-byte FIFO = ~10 ms at 31250 baud), expression
+    ## pedal sampling (250 Hz) and timed UI (hold ring, popups).
   const CORE1_MAX_PARK_MS = 30'u32  ## core1 park cap (= LV_DISP_DEF_REFR_PERIOD)
   var gRenderSig: uint32        ## last frame's content signature (redraw only on change)
   var gReportedFrames: uint32   ## last draw count reported over serial (diagnostics)
@@ -556,6 +562,10 @@ proc main() =
     if not gDualCore:
       init_display()                      # single core: bring up LVGL here on core0
     icap_idle_init(PACE_US)
+    var wake_mask = 0'u32                 # footswitch edges end the WFI at once
+    for p in gApp.hal.board.switches:
+      if p.is_known and p < 32: wake_mask = wake_mask or (1'u32 shl uint32(p))
+    icap_idle_wake_on_pins(wake_mask)
     while true:
       gApp.tick()
       icap_idle_wait()                    # park until the next pace tick or any IRQ

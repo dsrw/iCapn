@@ -55,6 +55,8 @@ uint32_t icap_render_last_draw_us(void);  // duration of the last draw (microsec
 void icap_idle_init(uint32_t period_us);
 void icap_idle_wait(void);
 void icap_core1_wait(uint32_t ms, uint32_t seen_epoch);
+// Make edges on the GPIOs in `mask` wake core0 from icap_idle_wait (core0 only).
+void icap_idle_wake_on_pins(uint32_t mask);
 
 #ifdef __cplusplus
 }
