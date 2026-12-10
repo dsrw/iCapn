@@ -31,6 +31,7 @@ const
   LV_ALIGN_RIGHT_MID* = 8'u8
   LV_ALIGN_CENTER* = 9'u8
   LV_ANIM_OFF* = 0'u8
+  LV_LABEL_LONG_DOT* = 1'u8       ## lv_label_long_mode_t: fixed width, "..." on overflow
   LV_PART_MAIN* = 0'u32           ## style selector: the main part (no state)
   LV_PART_INDICATOR* = 0x20000'u32 ## style selector: the indicator (e.g. switch fill)
   LV_OBJ_FLAG_HIDDEN* = 1'u32     ## lv_obj_flag_t: object + children not drawn
@@ -82,6 +83,7 @@ when defined(useLvgl):
   proc lv_obj_remove_style_all*(obj: LvObj) {.importc.}
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) {.importc.}
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) {.importc.}
+  proc lv_obj_set_width*(obj: LvObj, w: int16) {.importc.}
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) {.importc.}
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) {.importc.}
   proc lv_obj_add_flag*(obj: LvObj, f: uint32) {.importc.}
@@ -92,6 +94,7 @@ when defined(useLvgl):
   # Label.
   proc lv_label_create*(parent: LvObj): LvObj {.importc.}
   proc lv_label_set_text*(obj: LvObj, text: cstring) {.importc.}
+  proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.importc.}
 
   # List (extra widget).
   proc lv_list_create*(parent: LvObj): LvObj {.importc.}
@@ -161,6 +164,7 @@ else:
   proc lv_obj_remove_style_all*(obj: LvObj) = discard
   proc lv_obj_set_pos*(obj: LvObj, x, y: int16) = discard
   proc lv_obj_set_size*(obj: LvObj, w, h: int16) = discard
+  proc lv_obj_set_width*(obj: LvObj, w: int16) = discard
   proc lv_obj_align*(obj: LvObj, align: uint8, x_ofs, y_ofs: int16) = discard
   proc lv_obj_scroll_to_view*(obj: LvObj, en: uint8) = discard
   proc lv_obj_add_flag*(obj: LvObj, f: uint32) = discard
@@ -170,6 +174,7 @@ else:
 
   proc lv_label_create*(parent: LvObj): LvObj = LvObj(nil)
   proc lv_label_set_text*(obj: LvObj, text: cstring) = discard
+  proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) = discard
 
   proc lv_list_create*(parent: LvObj): LvObj = LvObj(nil)
   proc lv_list_add_text*(list: LvObj, text: cstring): LvObj = LvObj(nil)

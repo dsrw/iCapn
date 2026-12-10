@@ -169,6 +169,10 @@ proc center_text*(w: Widget, width: int16) = icap_lv_center_text(w.obj, cint(wid
 proc symbol*(w: Widget, which: int)       = icap_lv_set_symbol(w.obj, cint(which))
 proc hold_ring_style*(w: Widget)  = icap_lv_hold_ring(w.obj, 0)  # style only; value via arc_value
 proc scroll_to_view*(w: Widget)   = lv_obj_scroll_to_view(w.obj, 0)
+proc ellipsize*(w: Widget, width: int16) =
+  ## Fix a label's width; text that doesn't fit ends in "...".
+  lv_obj_set_width(w.obj, width)
+  lv_label_set_long_mode(w.obj, LV_LABEL_LONG_DOT)
 
 proc switch_on_color*(w: Widget, c: Color) =
   ## Override a switch's "on" fill (the CHECKED-state indicator). A local style

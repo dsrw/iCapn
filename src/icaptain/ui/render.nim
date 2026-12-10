@@ -63,8 +63,9 @@ proc screen_title*(ui: Ui, cfg: Config): string =
 
 proc main_log_lines*(eng: Engine, show_state: bool): seq[string] =
   ## The main-screen event-log tail, newest last (SPEC §9a). Cap differs when
-  ## the state bars are shown.
-  let cap = if show_state: 9 else: 12
+  ## the state cells are shown (8 lines fit between the top cells, which sit
+  ## below the full-height title bar, and the hint).
+  let cap = if show_state: 8 else: 12
   for e in eng.log.newest(cap):
     result.add $e.event & (if e.label.len > 0: "  " & $e.label else: "")
 
@@ -134,7 +135,6 @@ const
   WhiteC  = Color(r: 0xff, g: 0xff, b: 0xff)
   SepC    = Color(r: 0x26, g: 0x2c, b: 0x3a)
   GreenC  = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill / battery good
-  EncC    = Color(r: 0xc6, g: 0xcc, b: 0xd8)   # enc/exp strip text
   BatRed  = Color(r: 0xd6, g: 0x45, b: 0x3d)
   BatAmber = Color(r: 0xe4, g: 0xa0, b: 0x08)
   BtnBorderC = Color(r: 0x3a, g: 0x42, b: 0x54)   # unselected confirm button edge
@@ -148,7 +148,7 @@ type
     r_toggle, r_value, r_color, is_note, has_note_val, has_chev, has_sep, openable: bool
 
   ListView = object
-    hdr_top, hdr_bot, title, preview, cont, hint: Widget
+    preview, cont, hint: Widget
     has_preview: bool
     rows: seq[ListRow]
     n_rows: int
@@ -156,6 +156,86 @@ type
 
   OverlayView = object
     ring, ring_icon, popup, popup_label: Widget
+
+# --- title bar (one look on every screen that has one) ----------------------
+
+type
+  Battery = object
+    cell, fill, nub, bolt: Widget
+
+  Header = object
+    ## The grey title bar every screen shares: full width, HeaderH tall, rounded
+    ## top corners, a bold title on the left (ellipsized before the battery) and
+    ## the battery meter on the right (Display > Battery meter). Built by each
+    ## screen's builder (first, so overlays draw above it) and updated once per
+    ## frame by `draw`.
+    built: bool
+    top, bot, title: Widget
+    bat: Battery
+
+const
+  BatX = W - 34      ## battery meter position in the title bar
+  BatY = 7'i16
+
+var g_header: Header
+
+proc build_battery(b: var Battery, root: Widget, x, y: int16) =
+  ## Phone-style battery as persistent Nim widgets (was the C icap_lv_make_battery
+  ## composite): bordered cell + level fill + terminal nub + charging bolt.
+  b.cell = mk_obj(root)
+  b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
+  b.cell.border(MutedC, 1); b.cell.bg(HeaderGrey); b.cell.no_scroll()
+  b.fill = mk_obj(b.cell)
+  b.fill.size(0, 6); b.fill.align(LV_ALIGN_LEFT_MID, 2, 0)
+  b.fill.radius(1); b.fill.no_scroll()
+  b.nub = mk_obj(root)
+  b.nub.pos(x + 24, y + 3); b.nub.size(2, 5); b.nub.bg(MutedC); b.nub.no_scroll()
+  b.bolt = mk_label(b.cell)
+  b.bolt.symbol(2); b.bolt.text_color(BoltAmber); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
+  b.bolt.hidden(true)
+
+proc update_battery(b: var Battery, pct: int, on_usb, present, charging: bool) =
+  # The coloured level means "this is the charge we're running on" — it shows only
+  # on battery power. On USB we're on external power, so the icon reads either
+  # CHARGING (bolt, when a pack is present and charging is enabled) or a neutral
+  # GREY otherwise (no pack, or charging disabled) — the sensed voltage on USB
+  # isn't a trustworthy state-of-charge anyway.
+  let charging_now = on_usb and present and charging
+  if on_usb and not charging_now:
+    b.fill.size(18, 6)
+    b.fill.bg(MutedC)
+    b.bolt.hidden(true)
+    return
+  let w = clamp(pct, 0, 100)
+  b.fill.size(int16((18 * w) div 100), 6)
+  b.fill.bg(if w < 20: BatRed elif w < 50: BatAmber else: GreenC)
+  b.bolt.hidden(not charging_now)
+
+proc build_header(h: var Header, root: Widget) =
+  h = Header()
+  const HdrR = 8'i16
+  h.top = mk_obj(root)
+  h.top.pos(0, 0); h.top.size(W, HeaderH); h.top.radius(HdrR)
+  h.top.bg(HeaderGrey); h.top.no_scroll()
+  h.bot = mk_obj(root)
+  h.bot.pos(0, HdrR); h.bot.size(W, HeaderH - HdrR); h.bot.radius(0)
+  h.bot.bg(HeaderGrey); h.bot.no_scroll()
+  h.title = mk_label(root)
+  h.title.font(14, bold = true); h.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
+  h.title.text_color(InkC)
+  h.title.ellipsize(BatX - 8 - 6)
+  build_battery(h.bat, root, BatX, BatY)
+  h.built = true
+
+proc update_header(h: var Header, title: string, eng: Engine, bold = true) =
+  if not h.built: return
+  h.title.font(14, bold = bold)
+  h.title.text(title)
+  let s = eng.config.system
+  h.bat.cell.hidden(not s.show_battery)
+  h.bat.nub.hidden(not s.show_battery)
+  if s.show_battery:
+    update_battery(h.bat, eng.battery_pct, eng.on_usb, eng.battery_present, s.battery_charging)
 
 proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
@@ -167,16 +247,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry
   ## is set here; state-dependent properties are set every frame in `update_list`.
   var root = screen_root()
-  const HdrR = 8'i16
-  v.hdr_top = mk_obj(root)
-  v.hdr_top.pos(0, 0); v.hdr_top.size(W, HeaderH); v.hdr_top.radius(HdrR)
-  v.hdr_top.bg(HeaderGrey); v.hdr_top.no_scroll()
-  v.hdr_bot = mk_obj(root)
-  v.hdr_bot.pos(0, HdrR); v.hdr_bot.size(W, HeaderH - HdrR); v.hdr_bot.radius(0)
-  v.hdr_bot.bg(HeaderGrey); v.hdr_bot.no_scroll()
-  v.title = mk_label(root)
-  v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
-  v.title.text_color(InkC)
+  build_header(g_header, root)
 
   var listTop = 26'i16
   v.has_preview = ui.screen == SC_COLOR_DETAIL
@@ -244,7 +315,6 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
 proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
-  v.title.text(ui.screen_title(eng.config))
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)
     let se = eng.config.palette.swatch_edge(ui.color_detail_index)
@@ -303,73 +373,32 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   if popupVisible:
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
 
-# --- main screen (retained; battery/enc/exp strip on TOP, punch-list R3) ----
+# --- main screen (retained; enc/exp values in the title bar with show_state) --
 
 type
-  Battery = object
-    cell, fill, nub, bolt: Widget
-
   SwCell = object
     box, label: Widget
 
   MainView = object
-    show_state, has_bat, has_log: bool
+    show_state, has_log: bool
     n_sw: int
-    strip, strip_label: Widget         # show_state: top strip (enc/exp text)
-    hdr_top, hdr_bot, title: Widget    # non-show_state: grey header + name
-    cells: seq[SwCell]
-    bat: Battery
+    cells: seq[SwCell]                 # show_state: switch state cells
     log, hint: Widget
-
-proc build_battery(b: var Battery, root: Widget, x, y: int16) =
-  ## Phone-style battery as persistent Nim widgets (was the C icap_lv_make_battery
-  ## composite): bordered cell + level fill + terminal nub + charging bolt.
-  b.cell = mk_obj(root)
-  b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
-  b.cell.border(MutedC, 1); b.cell.bg(HeaderGrey); b.cell.no_scroll()
-  b.fill = mk_obj(b.cell)
-  b.fill.size(0, 6); b.fill.align(LV_ALIGN_LEFT_MID, 2, 0)
-  b.fill.radius(1); b.fill.no_scroll()
-  b.nub = mk_obj(root)
-  b.nub.pos(x + 24, y + 3); b.nub.size(2, 5); b.nub.bg(MutedC); b.nub.no_scroll()
-  b.bolt = mk_label(b.cell)
-  b.bolt.symbol(2); b.bolt.text_color(BoltAmber); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
-  b.bolt.hidden(true)
-
-proc update_battery(b: var Battery, pct: int, on_usb, present, charging: bool) =
-  # The coloured level means "this is the charge we're running on" — it shows only
-  # on battery power. On USB we're on external power, so the icon reads either
-  # CHARGING (bolt, when a pack is present and charging is enabled) or a neutral
-  # GREY otherwise (no pack, or charging disabled) — the sensed voltage on USB
-  # isn't a trustworthy state-of-charge anyway.
-  let charging_now = on_usb and present and charging
-  if on_usb and not charging_now:
-    b.fill.size(18, 6)
-    b.fill.bg(MutedC)
-    b.bolt.hidden(true)
-    return
-  let w = clamp(pct, 0, 100)
-  b.fill.size(int16((18 * w) div 100), 6)
-  b.fill.bg(if w < 20: BatRed elif w < 50: BatAmber else: GreenC)
-  b.bolt.hidden(not charging_now)
 
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
   let s = eng.config.system
   v.show_state = s.show_state
   v.n_sw = eng.config.switches.len
-  v.has_bat = s.show_battery
   v.has_log = s.show_event_log
   v.cells = @[]
   var top = 26'i16
   var logBottom = 24'i16
+  # The title bar is the same as everywhere else; with show_state its title is
+  # the live encoder / expression values instead of the rig name (header_title).
+  build_header(g_header, root)
 
   if s.show_state:
-    v.strip = mk_obj(root)
-    v.strip.pos(4, 0); v.strip.size(W - 8, 18); v.strip.bg(HeaderGrey)
-    v.strip.radius(4); v.strip.no_scroll()
-    v.strip_label = mk_label(root)
-    v.strip_label.pos(8, 2); v.strip_label.text_color(EncC)
     let n_top = min(5, v.n_sw)
     let n_bot = v.n_sw - n_top
     for i in 0 ..< v.n_sw:
@@ -378,27 +407,14 @@ proc build_main(v: var MainView, eng: Engine) =
       var cw, cx, cy: int16
       if i < 5:
         cw = int16(W div int16(max(1, n_top)))
-        cx = int16(i) * cw + 1; cy = 20'i16
+        cx = int16(i) * cw + 1; cy = HeaderH + 2
       else:
         cw = int16(W div int16(max(1, n_bot)))
         cx = int16(i - 5) * cw + 1; cy = int16(H - 30)
       c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
       c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
       v.cells.add c
-    if v.has_bat: build_battery(v.bat, root, W - 30, 2)
-    top = 50'i16; logBottom = 44'i16
-  else:
-    const HdrR = 8'i16
-    v.hdr_top = mk_obj(root)
-    v.hdr_top.pos(0, 0); v.hdr_top.size(W, HeaderH); v.hdr_top.radius(HdrR)
-    v.hdr_top.bg(HeaderGrey); v.hdr_top.no_scroll()
-    v.hdr_bot = mk_obj(root)
-    v.hdr_bot.pos(0, HdrR); v.hdr_bot.size(W, HeaderH - HdrR); v.hdr_bot.radius(0)
-    v.hdr_bot.bg(HeaderGrey); v.hdr_bot.no_scroll()
-    v.title = mk_label(root)
-    v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
-    v.title.text_color(InkC)
-    if v.has_bat: build_battery(v.bat, root, W - 34, 7)
+    top = HeaderH + 32; logBottom = 44'i16
 
   if v.has_log:
     v.log = mk_label(root)
@@ -411,10 +427,6 @@ proc build_main(v: var MainView, eng: Engine) =
 proc update_main(v: var MainView, eng: Engine) =
   let s = eng.config.system
   if v.show_state:
-    var txt = eng.config.encoder.name & " " & $eng.enc_value
-    for j, x in eng.config.expression:
-      txt.add "  " & x.name & " " & $eng.exp[j].last_sent
-    v.strip_label.text(txt)
     for i in 0 ..< v.cells.len:
       let swc = eng.config.switches[i]
       let on = eng.sw[i].is_on
@@ -423,10 +435,6 @@ proc update_main(v: var MainView, eng: Engine) =
       v.cells[i].box.bg(if on: on_col else: HeaderGrey)
       v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
       v.cells[i].label.text_color(if on: off_col else: on_col)
-    if v.has_bat: update_battery(v.bat, eng.battery_pct, eng.on_usb, eng.battery_present, s.battery_charging)
-  else:
-    v.title.text(s.name)
-    if v.has_bat: update_battery(v.bat, eng.battery_pct, eng.on_usb, eng.battery_present, s.battery_charging)
   if v.has_log:
     v.log.text(join_lines(main_log_lines(eng, s.show_state)))
 
@@ -436,14 +444,7 @@ proc build_controls(enc_is_brightness: bool) =
   ## animation runs off core1's free-running lv_timer_handler. Rebuilt on entry, so
   ## the hint tracks the encoder mode (no "turn" when it's bound to brightness).
   var root = screen_root()
-  const HdrR = 8'i16
-  var ht = mk_obj(root)
-  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
-  var hb = mk_obj(root)
-  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
-  var ti = mk_label(root)
-  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5)
-  ti.text_color(InkC); ti.text("Controls")
+  build_header(g_header, root)
 
   let icon = icap_lv_stomp_icon(root.obj, W div 2, 92, 54)
   icap_lv_pulse_glow(icon, 8, 30, 900)   # breathing glow: 8..30 px, 900 ms each way
@@ -524,14 +525,7 @@ proc build_keyboard(v: var KeyboardView, ui: Ui, eng: Engine) =
   ## selected key accent-filled, the edit buffer shown with a cursor bar. Key
   ## labels are fixed per layout; only selection + buffer change per frame.
   var root = screen_root()
-  const HdrR = 8'i16
-  var ht = mk_obj(root)
-  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
-  var hb = mk_obj(root)
-  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
-  var ti = mk_label(root)
-  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5); ti.text_color(InkC)
-  ti.text(ui.screen_title(eng.config))
+  build_header(g_header, root)
 
   v.buf = mk_label(root)
   v.buf.pos(8, 26); v.buf.text_color(WhiteC)
@@ -589,14 +583,7 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
   ## single accent ring repositioned over the selected cell. Index numbers only
   ## in the Palette editor (SC_PALETTE), not the color pickers (SC_COLOR_PICK).
   var root = screen_root()
-  const HdrR = 8'i16
-  var ht = mk_obj(root)
-  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
-  var hb = mk_obj(root)
-  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
-  var ti = mk_label(root)
-  ti.font(14, bold = true); ti.align(LV_ALIGN_TOP_LEFT, 8, 5); ti.text_color(InkC)
-  ti.text(ui.screen_title(eng.config))
+  build_header(g_header, root)
   hide_scrollbar(root)
 
   v.show_idx = ui.screen == SC_PALETTE
@@ -660,19 +647,11 @@ proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 # --- pad grid (retained, static) -------------------------------------------
 
 type PadView = object
-  title: Widget
 
 proc build_pad(v: var PadView) =
   ## 2x4 MPK pad grid (SPEC §4a); simplified labelled cells. Static layout.
   var root = screen_root()
-  const HdrR = 8'i16
-  var ht = mk_obj(root)
-  ht.pos(0, 0); ht.size(W, HeaderH); ht.radius(HdrR); ht.bg(HeaderGrey); ht.no_scroll()
-  var hb = mk_obj(root)
-  hb.pos(0, HdrR); hb.size(W, HeaderH - HdrR); hb.radius(0); hb.bg(HeaderGrey); hb.no_scroll()
-  v.title = mk_label(root)
-  v.title.font(14, bold = true); v.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
-  v.title.text_color(InkC)
+  build_header(g_header, root)
   const cols = 4
   let cell = int16(W div cols)
   for pad in 0 ..< 8:
@@ -691,6 +670,24 @@ var g_keyboard_view: KeyboardView
 var g_palette_view: PaletteView
 var g_overlay: OverlayView
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
+
+proc fresh_screen() =
+  ## Tear down the active screen for a rebuild: delete its widgets (including
+  ## the shared title bar, so forget it until the next builder makes one) and
+  ## reset to a true black background.
+  clear_screen()
+  g_header = Header()
+  icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+
+proc header_title*(ui: Ui, eng: Engine): string =
+  ## What the title bar says: the screen's title — on the main screen the rig
+  ## name, or with Show state on, the live encoder / expression values.
+  if ui.screen != SC_MAIN: return ui.screen_title(eng.config)
+  let cfg = eng.config
+  if not cfg.system.show_state: return cfg.system.name
+  result = cfg.encoder.name & " " & $eng.enc_value
+  for j, x in cfg.expression:
+    result.add "  " & x.name & " " & $eng.exp[j].last_sent
 
 proc draw*(ui: Ui, eng: Engine) =
   ## Build/update the active screen's widgets from state. On pico this runs on
@@ -715,10 +712,8 @@ proc draw*(ui: Ui, eng: Engine) =
     if g_built_screen != ord(SC_MAIN) or
        g_main_view.show_state != s.show_state or
        g_main_view.n_sw != eng.config.switches.len or
-       g_main_view.has_bat != s.show_battery or
        g_main_view.has_log != s.show_event_log:
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      fresh_screen()
       g_main_view = MainView()
       build_main(g_main_view, eng)
       g_overlay = OverlayView()
@@ -730,8 +725,7 @@ proc draw*(ui: Ui, eng: Engine) =
     # Retained path: persistent widgets, updated in place (see the scene ports).
     let its = ui.items(eng.config)
     if g_built_screen != ord(ui.screen) or g_list_view.n_rows != its.len:
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      fresh_screen()
       g_list_view = ListView()
       build_list(g_list_view, ui, eng, its)
       g_overlay = OverlayView()
@@ -743,8 +737,7 @@ proc draw*(ui: Ui, eng: Engine) =
     # Retained: static widgets + an animated stomp icon (built once). Only the
     # hold-to-go-back overlay updates per frame.
     if g_built_screen != ord(SC_CONTROLS):
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)   # true black background
+      fresh_screen()
       build_controls(eng.config.system.encoder_sets_brightness)
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
@@ -752,8 +745,7 @@ proc draw*(ui: Ui, eng: Engine) =
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_CONFIRM:
     if g_built_screen != ord(SC_CONFIRM):
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      fresh_screen()
       g_confirm_view = ConfirmView()
       build_confirm(g_confirm_view)
       g_overlay = OverlayView()
@@ -763,22 +755,19 @@ proc draw*(ui: Ui, eng: Engine) =
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_PAD:
     if g_built_screen != ord(SC_PAD):
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      fresh_screen()
       g_pad_view = PadView()
       build_pad(g_pad_view)
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)
       g_built_screen = ord(SC_PAD)
-    g_pad_view.title.text(ui.screen_title(eng.config))
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_KEYBOARD:
     # Rebuild on a layout change (hex mode / key count); update selection + buffer.
     if g_built_screen != ord(SC_KEYBOARD) or
        g_keyboard_view.hex != ui.kbd.hex or
        g_keyboard_view.n_keys != ui.kbd_keys().len:
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      fresh_screen()
       g_keyboard_view = KeyboardView()
       build_keyboard(g_keyboard_view, ui, eng)
       g_overlay = OverlayView()
@@ -788,8 +777,7 @@ proc draw*(ui: Ui, eng: Engine) =
     update_overlay(g_overlay, ui, eng)
   elif ui.screen in {SC_PALETTE, SC_COLOR_PICK}:
     if g_built_screen != ord(ui.screen):
-      clear_screen()
-      icap_lv_set_bg(lv_scr_act(), 0, 0, 0, LV_PART_MAIN)
+      fresh_screen()
       g_palette_view = PaletteView()
       build_palette(g_palette_view, ui, eng)
       g_overlay = OverlayView()
@@ -802,12 +790,19 @@ proc draw*(ui: Ui, eng: Engine) =
     # screen gets a clean black frame + the hold overlay rather than stale pixels.
     let scr = lv_scr_act()
     lv_obj_clean(scr)
+    g_header = Header()
     icap_lv_set_bg(scr, 0, 0, 0, LV_PART_MAIN)
     if ui.hold_ring_visible(eng.ticks_ms):
       draw_hold_ring(ui, eng, scr)
     if eng.ticks_ms < ui.brightness_popup_until:
       draw_brightness_popup(ui, eng, scr)
     g_built_screen = -1   # force a rebuild when we next return to a retained screen
+
+  # The shared title bar (every retained screen that has one built it).
+  # Main + Show state: the live values set in the regular face so all three
+  # still fit beside the battery at full scale (the bold face doesn't).
+  let state_title = ui.screen == SC_MAIN and eng.config.system.show_state
+  update_header(g_header, header_title(ui, eng), eng, bold = not state_title)
 
   when not defined(pico):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
