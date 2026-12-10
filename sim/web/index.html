@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCap'n Simulator — MIDI Captain STD10</title>
+<style>
+  :root { --bg:#0e0f13; --panel:#1a1c22; --edge:#2a2d37; --txt:#e7e9ee; --dim:#9aa0ad; --accent:#4ea1ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 -apple-system,Segoe UI,Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; padding:20px 12px 40px; }
+  h1 { font-size:16px; font-weight:600; margin:0 0 2px; }
+  .sub { color:var(--dim); font-size:12px; margin-bottom:16px; }
+  .device { background:linear-gradient(#20232b,#15171d); border:1px solid var(--edge); border-radius:18px; padding:20px; box-shadow:0 10px 40px #0008; }
+  .screen-wrap { display:flex; justify-content:center; }
+  #screen { width:360px; height:360px; image-rendering:pixelated; background:#000; border-radius:6px; border:1px solid #000; box-shadow:inset 0 0 0 2px #2a2d37, 0 2px 10px #0006; }
+  .rows { display:flex; flex-direction:column; gap:12px; margin-top:20px; }
+  .row { display:flex; gap:12px; justify-content:center; }
+  .sw { width:118px; height:70px; border-radius:10px; background:var(--panel); border:1px solid var(--edge); color:var(--txt);
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; cursor:pointer; user-select:none; position:relative; transition:transform .05s, box-shadow .1s; }
+  .sw:active, .sw.on { transform:translateY(2px); box-shadow:0 0 0 2px var(--accent) inset; }
+  .sw .led { width:18px; height:18px; border-radius:50%; background:#111; box-shadow:0 0 1px #000 inset; transition:background .05s, box-shadow .1s; }
+  .sw .lbl { font-size:11px; color:var(--dim); }
+  .sw .key { position:absolute; top:5px; right:7px; font-size:10px; color:#596; }
+  .enc { display:flex; gap:10px; align-items:center; justify-content:center; margin-top:18px; }
+  .enc button { background:var(--panel); border:1px solid var(--edge); color:var(--txt); border-radius:9px; padding:9px 14px; cursor:pointer; font-size:13px; }
+  .enc button:active { transform:translateY(1px); }
+  .enc .knob { width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#3a3f4b,#20232b); border:1px solid var(--edge); display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:11px; }
+  .bar { margin-top:16px; color:var(--dim); font-size:12px; text-align:center; font-variant-numeric:tabular-nums; }
+  .hint { margin-top:18px; color:var(--dim); font-size:12px; max-width:520px; text-align:center; }
+  .hint b { color:var(--txt); font-weight:600; }
+  .boot { color:#d9a441; }
+</style>
+</head>
+<body>
+  <h1>iCap'n Simulator</h1>
+  <div class="sub">PaintAudio MIDI Captain STD10 · real firmware (<span id="pc">RP2040</span>) in rp2040js</div>
+
+  <div class="device">
+    <div class="screen-wrap">
+      <canvas id="screen" width="240" height="240"></canvas>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="enc">
+      <button id="ccw">⟲ turn&nbsp;−</button>
+      <div class="knob" id="knob">ENC</div>
+      <button id="cw">turn&nbsp;+ ⟳</button>
+      <button id="push">press</button>
+      <button id="hold">hold</button>
+    </div>
+  </div>
+
+  <div class="bar" id="bar"><span class="boot">booting…</span></div>
+  <div class="hint">
+    <b>Keys:</b> <b>1–9,0</b> = footswitches · <b>←/→</b> = encoder turn · <b>Enter</b> = press · <b>H</b> = hold (setup/back).
+    Scroll over the knob to turn. Everything drives the real GPIO — the display and LEDs are decoded from the emulated panel &amp; WS2812 bus.
+  </div>
+
+<script src="sim.bundle.js"></script>
+<script>
+(function () {
+  const LABELS = ['SW1','SW2','SW3','SW4','SW5','SW6','SW7','SW8','SW9','SW10'];
+  const KEYS   = ['1','2','3','4','5','6','7','8','9','0'];
+  const rows = document.getElementById('rows');
+  const swEls = [];
+  for (let r = 0; r < 2; r++) {
+    const row = document.createElement('div'); row.className = 'row';
+    for (let c = 0; c < 5; c++) {
+      const i = r * 5 + c;
+      const b = document.createElement('div'); b.className = 'sw';
+      b.innerHTML = `<span class="key">${KEYS[i]}</span><span class="led" id="led${i}"></span><span class="lbl">${LABELS[i]}</span>`;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); window.sim && sim.switchDown(i); });
+      const up = () => { b.classList.remove('on'); window.sim && sim.switchUp(i); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointerleave', (e)=>{ if(e.buttons) up(); });
+      row.appendChild(b); swEls.push(b);
+    }
+    rows.appendChild(row);
+  }
+
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(240, 240);
+  const bar = document.getElementById('bar');
+  const pcEl = document.getElementById('pc');
+
+  function setLeds(cols) {
+    for (let i = 0; i < 10; i++) {
+      const el = document.getElementById('led' + i); if (!el) continue;
+      const c = cols[i];
+      el.style.background = c;
+      el.style.boxShadow = (c === '#000000') ? 'inset 0 0 1px #000' : `0 0 10px ${c}, 0 0 3px ${c}`;
+    }
+  }
+
+  const sim = new IcapSim({ imageData: img, onLeds: setLeds });
+  window.sim = sim;
+  sim.start(60);
+
+  // paint loop
+  function paint() {
+    if (sim.lcd.dirty) { ctx.putImageData(img, 0, 0); sim.lcd.dirty = false; }
+    requestAnimationFrame(paint);
+  }
+  requestAnimationFrame(paint);
+
+  // stats
+  let booted = false;
+  setInterval(() => {
+    const s = sim.stats();
+    if (!booted && sim.lcd.cmd !== undefined && s.instrs > 2_000_000) { booted = true; }
+    bar.textContent = `${(s.instrs/1e6).toFixed(0)}M instr · ${(s.emuMs/1000).toFixed(1)}s emulated`;
+    pcEl.textContent = 'RP2040 · running';
+  }, 300);
+
+  // encoder controls
+  document.getElementById('cw').onclick  = () => sim.encoderTurn(+1);
+  document.getElementById('ccw').onclick = () => sim.encoderTurn(-1);
+  document.getElementById('push').onclick = () => sim.tapEncoder();
+  document.getElementById('hold').onclick = () => sim.holdEncoder();
+  document.getElementById('knob').addEventListener('wheel', (e) => { e.preventDefault(); sim.encoderTurn(e.deltaY < 0 ? +1 : -1); }, { passive:false });
+
+  // keyboard
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const ki = KEYS.indexOf(e.key);
+    if (ki >= 0) { swEls[ki].classList.add('on'); sim.switchDown(ki); return; }
+    if (e.key === 'ArrowRight') sim.encoderTurn(+1);
+    else if (e.key === 'ArrowLeft') sim.encoderTurn(-1);
+    else if (e.key === 'Enter') sim.tapEncoder();
+    else if (e.key === 'h' || e.key === 'H') sim.holdEncoder();
+  });
+  window.addEventListener('keyup', (e) => {
+    const ki = KEYS.indexOf(e.key);
+    if (ki >= 0) { swEls[ki].classList.remove('on'); sim.switchUp(ki); }
+  });
+})();
+</script>
+</body>
+</html>

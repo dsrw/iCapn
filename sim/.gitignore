@@ -1,3 +1,5 @@
 node_modules/
 *.uf2
 *.png
+web/uf2-data.mjs
+web/sim.bundle.js

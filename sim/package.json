@@ -13,5 +13,8 @@
   "dependencies": {
     "rp2040js": "^1.4.3",
     "uf2": "^2.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
