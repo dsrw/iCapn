@@ -86,7 +86,13 @@ const
   BATT_EARLY_MS* = 250'u32     ## first read, charger just dropped
   BATT_LATE_MS*  = 900'u32     ## second read; OUT has bled ~800 mV by now, IN ~0
   BATT_DROP_MV*  = 350         ## early-late drop above this => no pack (gap is ~600 vs 0)
+  BATT_ABSENT_MV* = 700        ## ...and a flat node below this is an empty, bled socket
   BATT_PROBE_MS* = 8000'u32    ## idle gap between probes (charger off ~900 ms each)
+  BATT_FIRST_PROBE_MS* = 3000'u32  ## delay the first probe so the charger tops the cap
+  # GP26 (ADC input 0) reads a steady ~1658 mV on USB — a VBUS/3 divider (5 V*1/3).
+  # On battery-only it drops to ~0, so it's our "external power present" signal
+  # (the RP2040 PHY's VBUS_DETECTED bit is force-enabled by the SDK and useless).
+  VBUS_PRESENT_MV* = 1000
 
 type
   MidiParser = object
@@ -272,16 +278,30 @@ proc read_battery_pct*(self: Hal): int =
   let vbat = self.read_battery_mv()
   clamp((vbat - BATT_EMPTY_MV) * 100 div (BATT_FULL_MV - BATT_EMPTY_MV), 0, 100)
 
+proc read_gp26_mv*(self: Hal): int =
+  ## Raw voltage on GP26 (ADC input 0): the STD10's VBUS/3 sense (~1658 mV on
+  ## USB, ~0 on battery). Direct pin, no divider scaling. Re-selects the mux.
+  adc_gpio_init(cuint(ADC_BASE_GPIO))
+  adc_select_input(0)
+  discard adc_read()                      # settle after the mux switch (crosstalk)
+  var acc = 0
+  for i in 0 ..< 8: acc += int(adc_read())
+  (acc div 8) * ADC_REF_MV div ADC_FULL
+
 proc usb_powered*(self: Hal): bool =
-  ## True when connected to a USB host (our proxy for "external power present",
-  ## so charging is actually possible). tud_mounted goes false on unplug.
-  icap_usb_mounted()
+  ## True when USB bus power is present (external power, so charging is possible).
+  ## Read from the GP26 VBUS-sense divider — tud_mounted() does not clear on
+  ## unplug, and the PHY VBUS_DETECTED bit is force-enabled by the SDK.
+  self.read_gp26_mv() > VBUS_PRESENT_MV
 
 proc battery_present_slope*(early_mv, late_mv: int): bool =
-  ## Presence from the charge-off decay slope: an empty socket bleeds (early-late
-  ## drop ~600 mV), a real pack holds flat (~0). See the const block above. Both
-  ## reads are taken by the app's non-blocking probe so core0 is never parked.
-  (early_mv - late_mv) < BATT_DROP_MV
+  ## Presence from the charge-off decay: a real pack holds FLAT at a non-trivial
+  ## voltage; an empty socket either bleeds (charger had topped the cap -> big
+  ## early-late drop) or sits bled-out near zero (charger off -> flat but low). So
+  ## present = flat slope AND above the empty-socket floor. Charge-level
+  ## independent for any usable pack. See the const block above. Both reads are
+  ## taken by the app's non-blocking probe so core0 is never parked.
+  (early_mv - late_mv) < BATT_DROP_MV and early_mv > BATT_ABSENT_MV
 
 # --- MIDI out --------------------------------------------------------------
 

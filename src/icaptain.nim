@@ -349,7 +349,12 @@ proc tick*(self: var App) =
     # drop charge, read at EARLY then LATE, decide, restore charge.
     case self.batt_phase
     of 0:
-      if self.batt_probe_at == 0 or self.engine.ticks_ms >= self.batt_probe_at:
+      if self.batt_probe_at == 0:
+        # First tick: defer the first probe so the charger has time to top the
+        # input cap — a probe on a cold, un-topped cap can't see the bleed and
+        # would read a false "present".
+        self.batt_probe_at = self.engine.ticks_ms + BATT_FIRST_PROBE_MS
+      elif self.engine.ticks_ms >= self.batt_probe_at:
         self.hal.charge_enable(false)              # charger off for the measurement
         self.batt_phase = 1
         self.batt_early_at = self.engine.ticks_ms + BATT_EARLY_MS
@@ -371,6 +376,7 @@ proc tick*(self: var App) =
         self.batt_probe_at = self.engine.ticks_ms + BATT_PROBE_MS
         when defined(icapBattDebug):
           self.hal.serial_write("on_usb=" & $(if self.engine.on_usb: 1 else: 0) &
+            " gp26=" & $self.hal.read_gp26_mv() &
             " present=" & $(if self.engine.battery_present: 1 else: 0) &
             " charge=" & $(if self.engine.config.system.battery_charging: 1 else: 0) &
             " early=" & $self.batt_v_early & " late=" & $v_late &

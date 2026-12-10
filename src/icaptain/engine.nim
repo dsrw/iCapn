@@ -45,7 +45,9 @@ proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
   result.config = config
   result.board = board
   result.battery_pct = 100
-  result.battery_present = true
+  # Start "absent" (grey) until the first presence probe decides — a cold boot
+  # with no pack should not flash the charging bolt for the first ~8 s.
+  result.battery_present = false
   result.sw = newSeq[SwitchRuntime](config.switches.len)
   result.exp = newSeq[ExpRuntime](config.expression.len)
   result.enc_value = config.encoder.init
