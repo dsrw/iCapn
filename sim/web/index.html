@@ -22,7 +22,7 @@
   header h1 { font-size: 15px; font-weight: 600; margin: 0; }
   header .sub { color: var(--dim); font-size: 12px; }
 
-  #stage { position: relative; width: 1500px; height: 600px; transform-origin: top left; }
+  #stage { position: relative; width: 1500px; height: 584px; transform-origin: top left; }
   #fit { position: relative; }
 
   .chassis { position: absolute; left: 0; top: 0; width: 1500px; height: 560px; border-radius: 12px;
@@ -32,10 +32,6 @@
       linear-gradient(180deg, var(--metal-hi) 0%, var(--metal) 55%, var(--metal-lo) 100%);
     box-shadow: 0 34px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.12);
     user-select: none; -webkit-user-select: none; touch-action: none; }
-  /* front lip: the curved front face seen below the top panel */
-  .lip { position: absolute; left: 6px; right: 6px; top: 552px; height: 34px; border-radius: 0 0 14px 14px;
-    background: linear-gradient(180deg, #b9b2a2 0%, #e9e5dc 35%, #d6d0c3 70%, #a9a292 100%);
-    box-shadow: 0 18px 30px rgba(0,0,0,.35); z-index: -1; }
 
   /* footswitch: frosted LED ring + chrome nut + black cap */
   .fs { position: absolute; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; cursor: pointer;
@@ -106,7 +102,6 @@
   </header>
 
   <div id="fit"><div id="stage">
-    <div class="lip"></div>
     <div class="chassis" id="chassis">
       <div class="bezel"><canvas id="screen" width="240" height="240"></canvas></div>
       <div class="knob" id="knob" title="Encoder: click / hold, scroll to turn"><div class="knurl" id="knurl"></div></div>
@@ -156,7 +151,7 @@
   function rescale() {
     const s = Math.min(1.15, (document.documentElement.clientWidth - 32) / 1500);
     stage.style.transform = `scale(${s})`;
-    fit.style.width = 1500 * s + 'px'; fit.style.height = 600 * s + 'px';
+    fit.style.width = 1500 * s + 'px'; fit.style.height = 584 * s + 'px';
   }
   window.addEventListener('resize', rescale); rescale();
 
