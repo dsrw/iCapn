@@ -93,6 +93,7 @@ const
   # On battery-only it drops to ~0, so it's our "external power present" signal
   # (the RP2040 PHY's VBUS_DETECTED bit is force-enabled by the SDK and useless).
   VBUS_PRESENT_MV* = 1000
+  LED_REFRESH_MS = 500'u32     ## re-stream unchanged WS2812 pixels this often (noise guard)
 
 type
   MidiParser = object
@@ -104,6 +105,8 @@ type
   Hal* = object
     board*: Board
     pixels*: seq[Color]           ## per-pixel GRB-source colors
+    pixels_dirty: bool            ## a pixel changed since the last stream
+    pixels_shown_ms: uint32       ## when the chain was last streamed
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser        ## incoming USB-MIDI byte parser
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
@@ -127,6 +130,7 @@ proc adc_input_of(gpio: Pin): int =
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
   result.pixels = newSeq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+  result.pixels_dirty = true            # stream the first frame even if all-off
 
   stdio_init_all()
 
@@ -237,14 +241,22 @@ proc read_switches*(self: Hal): seq[bool] =
 # --- pixels ----------------------------------------------------------------
 
 proc set_pixel*(self: var Hal, index: int, color: Color) =
-  if index >= 0 and index < self.pixels.len: self.pixels[index] = color
+  if index >= 0 and index < self.pixels.len and self.pixels[index] != color:
+    self.pixels[index] = color
+    self.pixels_dirty = true
 
 proc show_pixels*(self: var Hal) =
   ## Stream the shadow buffer to the WS2812 chain (GRB). The first pixel in the
-  ## buffer is the first on the wire.
+  ## buffer is the first on the wire. WS2812s latch their color, so only stream
+  ## when a pixel changed — plus a slow refresh (LED_REFRESH_MS) so a pixel
+  ## corrupted by line noise can't stay wrong.
   if not self.board.leds.pin.is_known: return
+  let now = self.ticks_ms
+  if not self.pixels_dirty and now - self.pixels_shown_ms < LED_REFRESH_MS: return
   for c in self.pixels:
     icap_ws2812_put(grb_word(c))
+  self.pixels_dirty = false
+  self.pixels_shown_ms = now
 
 # --- ADC -------------------------------------------------------------------
 

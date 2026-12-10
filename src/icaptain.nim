@@ -42,6 +42,10 @@ const SENSE_MS = 250'u32
   ## Battery % / USB-power sense refresh period: each refresh is ~73 blocking ADC
   ## conversions, and the values only move on human timescales.
 
+const CONFIG_CHECK_MS = 50'u32
+  ## How often the main loop compares the live config against what's in flash
+  ## (a deep compare — too costly to run every pass).
+
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: OFF below BACKLIGHT_CUT; above it the 2.8-gamma curve
   ## mapped across the ACTIVE CUT..100 range (not raw brightness), so the screen
@@ -72,6 +76,7 @@ type App* = object
   sense_at: uint32           ## next time (ticks_ms) to refresh battery % + USB-power sense
   saved_cfg: Config          ## config mirror of what's in flash (for change detect)
   cfg_save_at: uint32        ## debounce deadline for the next flash write (0 = idle)
+  cfg_check_at: uint32       ## next time (ticks_ms) to compare config vs flash
   probe_sent: bool           ## Hardware-probe report already written this visit
 
 when defined(pico):
@@ -193,9 +198,11 @@ when defined(pico):
     var h = 2166136261'u32
     template mix(x: uint32) =
       h = (h xor (x)) * 16777619'u32
-    let ui = self.ui
-    let eng = self.engine
-    let s = eng.config.system
+    # Aliases, not `let` copies: `let eng = self.engine` copies (and first zeroes)
+    # the whole ~5 KB Engine every pass, which was most of this proc's cost.
+    template ui: untyped = self.ui
+    template eng: untyped = self.engine
+    template s: untyped = self.engine.config.system
     mix(uint32(ord(ui.screen)))
     mix(uint32(ui.sel))
     mix(uint32(ord(ui.editing)) or (uint32(ui.edit_index) shl 1))
@@ -450,15 +457,19 @@ proc tick*(self: var App) =
   # engine state, not Config, so performance never writes flash — only edits,
   # toggles and brightness changes do. The write briefly stalls USB (~40 ms), so
   # it waits until changes settle and runs at most once per CONFIG_SAVE_MS.
-  if self.engine.config != self.saved_cfg:
-    if self.cfg_save_at == 0:
-      self.cfg_save_at = now + CONFIG_SAVE_MS
-    elif now >= self.cfg_save_at:
-      self.hal.flash_save(config_blob(self.engine.config))
-      self.saved_cfg = self.engine.config
+  # The deep Config compare is one of the costlier things in a pass, so only run
+  # it every CONFIG_CHECK_MS — noise next to the 2.5 s debounce.
+  if now >= self.cfg_check_at:
+    self.cfg_check_at = now + CONFIG_CHECK_MS
+    if self.engine.config != self.saved_cfg:
+      if self.cfg_save_at == 0:
+        self.cfg_save_at = now + CONFIG_SAVE_MS
+      elif now >= self.cfg_save_at:
+        self.hal.flash_save(config_blob(self.engine.config))
+        self.saved_cfg = self.engine.config
+        self.cfg_save_at = 0
+    else:
       self.cfg_save_at = 0
-  else:
-    self.cfg_save_at = 0
 
   when defined(pico):
     if gDualCore:
