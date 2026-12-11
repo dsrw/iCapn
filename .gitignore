@@ -36,6 +36,7 @@ nimcache/
 
 # compiled host test binary
 tests/test_all
+tests/test_rules
 
 # compiled nim eval binaries (dsl spikes)
 dsl/engine/eval_runner

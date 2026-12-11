@@ -1,0 +1,376 @@
+## The compiled rules program: the binary form of a DSL tree (`dsl/schema.md`)
+## that the pedal runs.
+##
+## A program is a flat little-endian array of 16-bit words, made on the host by
+## `rules/compiler` and run in place by `rules/runtime`: on the device it stays
+## in flash and costs no RAM. Everything is an index or a small integer; the
+## only text is a string table (labels, enum value names).
+##
+## Layout (word offsets; every `off_*` is a word offset from the start):
+##
+##   header      HeaderWords words, see `H_*`
+##   states      StateWords each:   type, min, max, default, persist,
+##                                  first enum name (string index), mirror binding
+##   bindings    BindingWords each: msg kind, channel, number, bank msb, bank lsb,
+##                                  on value, off value, mirrored state
+##   groups      GroupWords each:   state, members offset (-1: none)
+##                                  -> one binding index (or -1) per enum value
+##   scenes      SceneWords each:   amp group, amp value, effects offset, count
+##   snapshots   SnapshotWords each: states offset, count, slots, persist
+##   controls    ControlWords each: kind, index, 4 handler offsets,
+##                                  color, label, blink expr offsets,
+##                                  first param, param count
+##   inbound     InboundWords each: event, channel (0 = any), number, code offset
+##   params      ParamWords each:   channel, cc, min, max, default, step, label
+##   lists       the arrays the offsets above point at
+##   code        bytecode (see `Op`), handlers and expressions, each ending RET
+##   strings     count, then per string: length in bytes, bytes packed 2/word
+##
+## Unused handler/expr slots hold -1. Every jump in the code points forward,
+## so any handler finishes within `code length` steps; `verify` checks that
+## and every index before the runtime trusts a program.
+
+const
+  Magic* = 0x5249            ## "IR"
+  FormatVersion* = 1
+  HeaderWords* = 32
+  StateWords* = 7
+  BindingWords* = 8
+  GroupWords* = 2
+  SceneWords* = 4
+  SnapshotWords* = 4
+  ControlWords* = 11
+  InboundWords* = 4
+  ParamWords* = 7
+  MaxControls* = 32
+  MaxStack* = 32
+
+  # header slots
+  H_MAGIC* = 0
+  H_VERSION* = 1
+  H_WORDS* = 2             ## total length in words
+  H_CHANNEL* = 3           ## device default channel, 1..16
+  H_STATES* = 4
+  H_STATES_OFF* = 5
+  H_BINDINGS* = 6
+  H_BINDINGS_OFF* = 7
+  H_GROUPS* = 8
+  H_GROUPS_OFF* = 9
+  H_SCENES* = 10
+  H_SCENES_OFF* = 11
+  H_SNAPSHOTS* = 12
+  H_SNAPSHOTS_OFF* = 13
+  H_TIMERS* = 14
+  H_CONTROLS* = 15
+  H_CONTROLS_OFF* = 16
+  H_INBOUND* = 17
+  H_INBOUND_OFF* = 18
+  H_PARAMS* = 19
+  H_PARAMS_OFF* = 20
+  H_CODE_OFF* = 21
+  H_CODE_LEN* = 22
+  H_STRINGS_OFF* = 23
+  H_MANAGED* = 24  ## scene-managed effects (binding list)
+  H_MANAGED_OFF* = 25
+  H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
+  H_HOLD_MS* = 27
+  H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
+
+type
+  StateType* = enum ST_BOOL, ST_INT, ST_ENUM
+  MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
+  ControlKind* = enum CK_SWITCH, CK_ENCODER, CK_EXPRESSION
+  InboundEvent* = enum IE_CC, IE_PC, IE_NOTE
+  InputKind* = enum IK_POSITION, IK_VALUE, IK_ROTATE
+
+  Op* = enum
+    ## Bytecode. Operands follow the opcode word. Expressions leave one value
+    ## on the stack; actions consume theirs.
+    OP_RET           ## end of a handler or expression
+    OP_PUSH          ## v: push a 16-bit value
+    OP_PUSH_WIDE     ## hi, lo: push a 32-bit value (colours)
+    OP_GET           ## s: push state s
+    OP_CTL_DOWN      ## c: push 1 if control c is down
+    OP_CTL_HELD      ## c: push 1 if control c is held
+    OP_TIMER         ## t: push 1 if timer t is running
+    OP_INPUT         ## k: push the event input (InputKind)
+    OP_EQ, OP_NE, OP_LT, OP_LE, OP_GT, OP_GE, OP_ADD, OP_SUB
+    OP_AND           ## n: pop n, push 1 if all non-zero
+    OP_OR            ## n: pop n, push 1 if any non-zero
+    OP_NOT
+    OP_JZ            ## target: pop; jump if zero (forward only)
+    OP_JMP           ## target: jump (forward only)
+    OP_DUP
+    OP_POP
+    OP_MAP           ## n, v0..v(n-1): pop i, push v[i] (or -1 out of range)
+    OP_STR_INT       ## pop an int, push its decimal text (labels)
+    OP_STR_ENUM      ## s: pop an enum value of state s, push its name
+    OP_STR_BOOL      ## pop, push "true"/"false"
+    OP_CONCAT        ## n: pop n strings, push them joined
+    OP_SET           ## s: pop into state s (clamped / checked)
+    OP_TOGGLE        ## s
+    OP_CYCLE         ## s
+    OP_SELECT        ## g: pop an enum value into group g's state; members follow
+    OP_SEND_CC       ## channel, cc: pop the value
+    OP_SEND_PC       ## channel, program, bank msb (-1: none), bank lsb
+    OP_SEND_NOTE     ## channel, note: pop the velocity
+    OP_EFFECT        ## b: pop on/off, send binding b's bypass
+    OP_APPLY_SCENE   ## touch_amp: pop a scene index (-1: none)
+    OP_CLEAR_SCENE   ## pop a scene index
+    OP_AFTER         ## t, ms hi, ms lo, code offset: (re)start timer t
+    OP_CANCEL        ## t
+    OP_STORE         ## snapshot: pop the slot
+    OP_RECALL        ## snapshot: pop the slot
+
+const OpOperands*: array[Op, int] = [
+  OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
+  OP_CTL_HELD: 1, OP_TIMER: 1, OP_INPUT: 1,
+  OP_EQ: 0, OP_NE: 0, OP_LT: 0, OP_LE: 0, OP_GT: 0, OP_GE: 0, OP_ADD: 0,
+  OP_SUB: 0, OP_AND: 1, OP_OR: 1, OP_NOT: 0, OP_JZ: 1, OP_JMP: 1,
+  OP_DUP: 0, OP_POP: 0, OP_MAP: -1, OP_STR_INT: 0, OP_STR_ENUM: 1,
+  OP_STR_BOOL: 0, OP_CONCAT: 1, OP_SET: 1, OP_TOGGLE: 1, OP_CYCLE: 1,
+  OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
+  OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
+  OP_STORE: 1, OP_RECALL: 1]
+  ## -1: variable (OP_MAP: 1 + n)
+
+# handler slots, per control kind
+const
+  EV_PRESS* = 0
+  EV_RELEASE* = 1
+  EV_HOLD* = 2
+  EV_DOUBLETAP* = 3
+  EV_ROTATE* = 0           ## encoder
+  EV_CLICK* = 1
+  EV_ENC_HOLD* = 2
+  EV_CHANGE* = 0           ## expression
+  EV_EXP_PRESS* = 1
+  EV_EXP_RELEASE* = 2
+
+type
+  Program* = object
+    ## A view of a program's words: flash on the device, a seq on the host.
+    data*: ptr UncheckedArray[uint8]
+    words*: int
+
+proc init*(_: type Program, data: ptr UncheckedArray[uint8], bytes: int): Program =
+  Program(data: data, words: bytes div 2)
+
+proc w*(p: Program, i: int): int {.inline.} =
+  ## Word i as a signed 16-bit value (0 outside the program).
+  if i < 0 or i >= p.words: return 0
+  int(cast[int16](uint16(p.data[2 * i]) or (uint16(p.data[2 * i + 1]) shl 8)))
+
+proc hdr*(p: Program, slot: int): int {.inline.} = p.w(slot)
+
+# --- records -------------------------------------------------------------------
+
+template rec(p: Program, h_off: int, size, i, field: int): int =
+  p.w(p.hdr(h_off) + i * size + field)
+
+proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES_OFF, StateWords, s, 0))
+proc state_min*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 1)
+proc state_max*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 2)
+proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 3)
+proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, StateWords, s, 4) != 0
+proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 5)
+proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 6)
+
+proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BindingWords, b, 0))
+proc bind_channel*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 1)
+proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 2)
+proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 3)
+proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 4)
+proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 5)
+proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 6)
+proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 7)
+
+proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 0)
+proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 1)
+
+proc scene_amp_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 0)
+proc scene_amp_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 1)
+proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 2)
+proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 3)
+
+proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 0)
+proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 1)
+proc snap_slots*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 2)
+proc snap_persist*(p: Program, sn: int): bool = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 3) != 0
+
+proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, ControlWords, c, 0))
+proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 1)
+proc ctl_handler*(p: Program, c, ev: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 2 + ev)
+proc ctl_color*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 6)
+proc ctl_label*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 7)
+proc ctl_blink*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 8)
+proc ctl_first_param*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 9)
+proc ctl_params*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 10)
+
+proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, InboundWords, i, 0))
+proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 1)
+proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 2)
+proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 3)
+
+proc param_channel*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 0)
+proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 1)
+proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 2)
+proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 3)
+proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 4)
+proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 5)
+proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 6)
+
+proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
+proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
+
+# --- strings -------------------------------------------------------------------
+
+proc string_count*(p: Program): int = p.w(p.hdr(H_STRINGS_OFF))
+
+proc str*(p: Program, idx: int): string =
+  ## String `idx` of the table ("" if out of range).
+  if idx < 0 or idx >= p.string_count: return ""
+  var at = p.hdr(H_STRINGS_OFF) + 1
+  for _ in 0 ..< idx:
+    at += 1 + (p.w(at) + 1) div 2
+  let n = p.w(at)
+  result = newString(n)
+  for k in 0 ..< n:
+    let word = uint16(p.w(at + 1 + k div 2))
+    result[k] = char(if k mod 2 == 0: word and 0xFF else: word shr 8)
+
+# --- verification ------------------------------------------------------------
+
+proc op_len(p: Program, pc: int): int =
+  ## Words the instruction at pc occupies (0: not a valid opcode).
+  let o = p.code(pc)
+  if o < 0 or o > ord(high(Op)): return 0
+  let op = Op(o)
+  if op == OP_MAP: 2 + p.code(pc + 1) else: 1 + OpOperands[op]
+
+proc verify*(p: Program): string =
+  ## "" if the program is safe to run, else the first problem found. Checks
+  ## the header, every table index, and that every jump and code offset lands
+  ## on an instruction ahead of it.
+  if p.words < HeaderWords: return "too short"
+  if p.hdr(H_MAGIC) != Magic: return "bad magic"
+  if p.hdr(H_VERSION) != FormatVersion: return "unsupported version"
+  if p.hdr(H_WORDS) != p.words: return "length mismatch"
+  if p.count(H_CONTROLS) > MaxControls: return "too many controls"
+  let code_off = p.hdr(H_CODE_OFF)
+  let code_len = p.hdr(H_CODE_LEN)
+  if code_off < HeaderWords or code_off + code_len > p.words: return "code out of range"
+  for (h, h_off, size) in [(H_STATES, H_STATES_OFF, StateWords),
+                           (H_BINDINGS, H_BINDINGS_OFF, BindingWords),
+                           (H_GROUPS, H_GROUPS_OFF, GroupWords),
+                           (H_SCENES, H_SCENES_OFF, SceneWords),
+                           (H_SNAPSHOTS, H_SNAPSHOTS_OFF, SnapshotWords),
+                           (H_CONTROLS, H_CONTROLS_OFF, ControlWords),
+                           (H_INBOUND, H_INBOUND_OFF, InboundWords),
+                           (H_PARAMS, H_PARAMS_OFF, ParamWords)]:
+    let n = p.count(h)
+    if n < 0 or p.hdr(h_off) < HeaderWords or p.hdr(h_off) + n * size > p.words:
+      return "table out of range"
+  # Instruction boundaries, then operands.
+  var starts = newSeq[bool](code_len + 1)
+  var pc = 0
+  while pc < code_len:
+    let n = p.op_len(pc)
+    if n == 0 or pc + n > code_len: return "bad instruction at " & $pc
+    starts[pc] = true
+    pc += n
+  let ns = p.count(H_STATES)
+  let nc = p.count(H_CONTROLS)
+  let nt = p.count(H_TIMERS)
+  let nb = p.count(H_BINDINGS)
+  let ng = p.count(H_GROUPS)
+  let nsn = p.count(H_SNAPSHOTS)
+  proc entry_ok(off: int): bool = off == -1 or (off >= 0 and off < code_len and starts[off])
+  pc = 0
+  while pc < code_len:
+    let op = Op(p.code(pc))
+    let a = p.code(pc + 1)
+    case op
+    of OP_GET, OP_SET, OP_TOGGLE, OP_CYCLE, OP_STR_ENUM:
+      if a < 0 or a >= ns: return "state index at " & $pc
+    of OP_CTL_DOWN, OP_CTL_HELD:
+      if a < 0 or a >= nc: return "control index at " & $pc
+    of OP_TIMER, OP_CANCEL:
+      if a < 0 or a >= nt: return "timer index at " & $pc
+    of OP_EFFECT:
+      if a < 0 or a >= nb: return "binding index at " & $pc
+    of OP_SELECT:
+      if a < 0 or a >= ng: return "group index at " & $pc
+    of OP_STORE, OP_RECALL:
+      if a < 0 or a >= nsn: return "snapshot index at " & $pc
+    of OP_JZ, OP_JMP:
+      if a <= pc or a > code_len or (a < code_len and not starts[a]):
+        return "jump at " & $pc
+    of OP_AFTER:
+      if a < 0 or a >= nt: return "timer index at " & $pc
+      if not entry_ok(p.code(pc + 4)) or p.code(pc + 4) == -1: return "timer code at " & $pc
+    of OP_AND, OP_OR, OP_CONCAT:
+      if a < 0 or a > MaxStack: return "arity at " & $pc
+    else: discard
+    pc += p.op_len(pc)
+  for c in 0 ..< nc:
+    for k in 0 ..< 4:
+      if not entry_ok(p.ctl_handler(c, k)): return "handler offset"
+    for e in [p.ctl_color(c), p.ctl_label(c), p.ctl_blink(c)]:
+      if not entry_ok(e): return "expr offset"
+    if p.ctl_params(c) > 0 and p.ctl_first_param(c) + p.ctl_params(c) > p.count(H_PARAMS):
+      return "params range"
+  for i in 0 ..< p.count(H_INBOUND):
+    if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
+  for s in 0 ..< ns:
+    let m = p.state_mirror(s)
+    if m < -1 or m >= nb: return "mirror index"
+  for b in 0 ..< nb:
+    let s = p.bind_state(b)
+    if s < -1 or s >= ns: return "binding state"
+  for g in 0 ..< ng:
+    let s = p.group_state(g)
+    if s < 0 or s >= ns: return "group state"
+    let m = p.group_members(g)
+    if m != -1:
+      let n = p.state_max(s) + 1
+      if m < HeaderWords or m + n > p.words: return "group members"
+      for k in 0 ..< n:
+        let b = p.w(m + k)
+        if b < -1 or b >= nb: return "group member binding"
+  for sc in 0 ..< p.count(H_SCENES):
+    let e = p.scene_effects(sc)
+    if p.scene_effect_count(sc) > 0:
+      if e < HeaderWords or e + p.scene_effect_count(sc) > p.words: return "scene effects"
+      for k in 0 ..< p.scene_effect_count(sc):
+        let b = p.w(e + k)
+        if b < 0 or b >= nb: return "scene effect binding"
+    let ag = p.scene_amp_group(sc)
+    if ag < -1 or ag >= ng: return "scene amp group"
+  let m = p.hdr(H_MANAGED_OFF)
+  if p.count(H_MANAGED) > 0:
+    if m < HeaderWords or m + p.count(H_MANAGED) > p.words: return "managed list"
+    for k in 0 ..< p.count(H_MANAGED):
+      let b = p.w(m + k)
+      if b < 0 or b >= nb: return "managed binding"
+  var snap_total = 0
+  for sn in 0 ..< nsn:
+    let o = p.snap_states(sn)
+    let n = p.snap_count(sn)
+    if n < 1 or o < HeaderWords or o + n > p.words: return "snapshot states"
+    for k in 0 ..< n:
+      let s = p.w(o + k)
+      if s < 0 or s >= ns: return "snapshot state"
+    if p.snap_slots(sn) < 1 or p.snap_slots(sn) > 8: return "snapshot slots"
+    snap_total += n * p.snap_slots(sn)
+  if snap_total != p.hdr(H_SNAP_VALUES): return "snapshot total"
+  let so = p.hdr(H_STRINGS_OFF)
+  if so < HeaderWords or so >= p.words: return "strings offset"
+  var at = so + 1
+  for _ in 0 ..< p.string_count:
+    if at >= p.words: return "strings range"
+    let n = p.w(at)
+    if n < 0: return "string length"
+    at += 1 + (n + 1) div 2
+  if at > p.words: return "strings range"
+  ""
