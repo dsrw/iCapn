@@ -3,89 +3,31 @@
 ## Core0 owns the hardware and the engine; core1 owns the UI. Neither reads the
 ## other's memory. What crosses:
 ##
-## - core0 -> core1: input events and log entries (rings), and a status block
-##   (switch/pedal/battery state, seqlocked).
-## - core1 -> core0: the config (a mailbox, on change), and a UI block (the
-##   screen and the LED preview, seqlocked). Commands that need the engine, like
-##   firing the encoder's push control, go through a small ring.
+## - core0 -> core1: input events, log entries, and a status block (switch,
+##   pedal and battery state).
+## - core1 -> core0: the config (on change), the UI state (the screen and the
+##   LED preview), and commands that need the engine, like firing the encoder's
+##   push control.
 ##
-## Every primitive has exactly one writer. The rings and seqlocks hold plain
-## data only; the config, which holds seqs, moves through the mailbox as a
-## whole copy that changes hands once and is never touched by the sender again.
+## Two transports carry it, chosen at compile time:
+## - `xcore/plain_link` (default): rings, seqlocks and a config mailbox, each with
+##   one writer.
+## - `xcore/ed_link` (`-d:icap_ed`): a `Shared` object with synced Ed fields, one
+##   instance per core. Single-core only for now: Ed's thread-local state is
+##   plain globals without OS threads.
+##
+## Both offer the same procs, below; the loops don't know which they use.
 ##
 ## On the single-core build (the sim) both loops run on core0, one pass each in
-## turn; the same primitives carry the same data.
+## turn; the transport carries the same data either way.
 
-import std/[sysatomics, volatile]  # fence(): a full barrier (dmb on the M0+)
 import ./core
 import ./models/[config, palette]
 import ./ui/model
 
-when defined(pico):
-  import ./hal/pico/sdk
-
 const
   MaxSwitches* = 16
   MaxPedals* = 4
-
-# --- single-producer / single-consumer ring -------------------------------------
-
-type Ring*[T; N: static int] = object
-  buf: array[N, T]
-  head: uint32   ## entries written (producer only)
-  tail: uint32   ## entries read (consumer only)
-  dropped*: uint32  ## producer: pushes refused because the ring was full
-
-proc push*[T; N: static int](r: var Ring[T, N], v: T): bool {.discardable.} =
-  ## Producer. False (and counted) if the consumer hasn't kept up.
-  let head = volatileLoad(addr r.head)
-  if head - volatileLoad(addr r.tail) >= uint32(N):
-    inc r.dropped
-    return false
-  r.buf[head mod uint32(N)] = v
-  fence()
-  volatileStore(addr r.head, head + 1)
-  true
-
-proc pop*[T; N: static int](r: var Ring[T, N], v: var T): bool =
-  ## Consumer. False if empty.
-  let tail = volatileLoad(addr r.tail)
-  if volatileLoad(addr r.head) == tail:
-    return false
-  fence()
-  v = r.buf[tail mod uint32(N)]
-  fence()
-  volatileStore(addr r.tail, tail + 1)
-  true
-
-# --- seqlock: a small plain-data block, one writer ------------------------------
-
-type Seqlocked*[T] = object
-  seq_no: uint32
-  data: T
-
-proc write*[T](s: var Seqlocked[T], v: T) =
-  ## Writer. An odd sequence number means a write is in progress.
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
-  fence()
-  s.data = v
-  fence()
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
-
-proc read*[T](s: var Seqlocked[T]): T =
-  ## Reader. Retries until it gets a copy no write overlapped.
-  while true:
-    let before = volatileLoad(addr s.seq_no)
-    if (before and 1) == 0:
-      fence()
-      result = s.data
-      fence()
-      if volatileLoad(addr s.seq_no) == before:
-        return
-
-proc version*[T](s: var Seqlocked[T]): uint32 =
-  ## Changes with every write: a cheap "anything new?" check.
-  volatileLoad(addr s.seq_no)
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -135,56 +77,15 @@ type
     led_one*: int16       ## one switch shown in `led_one_color` (-1 = none)
     led_one_color*: Color
 
-var
-  inputs*: Ring[InputEvent, 64]      ## core0 -> core1
-  log_entries*: Ring[LogEntry, 64]   ## core0 -> core1
-  commands*: Ring[Command, 16]       ## core1 -> core0
-  status*: Seqlocked[Status]         ## core0 -> core1
-  ui_state*: Seqlocked[UiState]      ## core1 -> core0
+# --- the transport ---------------------------------------------------------------
+#
+# core0: send_input, send_log, send_status, take_ui_state, take_config,
+#        take_command, io_link_tick
+# core1: take_input, take_log, take_status, send_ui_state, send_config,
+#        send_command, ui_link_tick
+# Each `take_*` returns false when there's nothing new.
 
-# --- the config mailbox (core1 -> core0) ----------------------------------------
-
-when defined(pico):
-  var mailbox_lock: ptr SpinLock
-
-  template locked(body: untyped) =
-    let saved = spin_lock_blocking(mailbox_lock)
-    body
-    spin_unlock(mailbox_lock, saved)
+when defined(icap_ed):
+  include ./xcore/ed_link
 else:
-  template locked(body: untyped) = body
-
-var mailbox: ptr Config  ## the newest config core0 hasn't taken yet
-
-proc xcore_init*() =
-  ## Call once on core0 before core1 starts.
-  when defined(pico):
-    mailbox_lock = spin_lock_init(cuint(spin_lock_claim_unused(true)))
-
-proc free_config(p: ptr Config) =
-  `=destroy`(p[])
-  dealloc(p)
-
-proc send_config*(cfg: Config) =
-  ## core1: hand core0 a copy of `cfg`. If core0 hasn't taken the previous one
-  ## yet, it's replaced: only the newest matters.
-  let p = create(Config)
-  p[] = cfg
-  var stale: ptr Config
-  locked:
-    stale = mailbox
-    mailbox = p
-  if stale != nil:
-    free_config(stale)
-
-proc take_config*(cfg: var Config): bool =
-  ## core0: if core1 sent a newer config, move it into `cfg`.
-  var p: ptr Config
-  locked:
-    p = mailbox
-    mailbox = nil
-  if p == nil:
-    return false
-  cfg = move p[]
-  dealloc(p)
-  true
+  include ./xcore/plain_link

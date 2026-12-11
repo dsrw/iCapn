@@ -71,10 +71,15 @@ proc main() =
     # replaces it.
     g_io = IoApp.init(board, clovis_comet())
     g_ui = UiApp.init(board, g_io.engine.config)
-    xcore_init()
+    xcore_init(g_io.engine.config)
     # Launch the UI on core1 if there is one (silicon); otherwise (a one-core
     # emulator) run it on core0 after each I/O pass.
-    g_dual_core = core1_try_launch(core1_entry)
+    when defined(icap_ed):
+      # The Ed transport is single-core for now (see xcore/ed_link.nim): run both
+      # loops on core0 even on silicon.
+      g_dual_core = false
+    else:
+      g_dual_core = core1_try_launch(core1_entry)
     if not g_dual_core:
       init_display()
     idle_init(PACE_US)
@@ -99,7 +104,7 @@ proc main() =
     # Host smoke run: boot both sides, pass a few events through, exit.
     var io = IoApp.init(board, clovis_comet())
     var ui = UiApp.init(board, io.engine.config)
-    xcore_init()
+    xcore_init(io.engine.config)
     for t in [0'u32, 10]:
       discard io.tick()
       if ui.tick(t): ui.draw()

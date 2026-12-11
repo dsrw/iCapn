@@ -38,9 +38,12 @@ fi
 # --- 1. Nim -> C -----------------------------------------------------------
 # -d:pico flips config.nims into the device branch (cross switches live there
 # too, so this is self-consistent); we also pass them explicitly for clarity.
-echo ">> nim c -c -d:pico ./src/$MAIN.nim"
+# NIM_FLAGS adds more, e.g. NIM_FLAGS=-d:icap_ed for the Ed transport.
+echo ">> nim c -c -d:pico ${NIM_FLAGS:-} ./src/$MAIN.nim"
+# shellcheck disable=SC2086  # NIM_FLAGS is a word list
 nim c -c \
   -d:pico \
+  ${NIM_FLAGS:-} \
   -d:useLvgl \
   --cpu:arm --os:any \
   --mm:atomicArc -d:useMalloc -d:checkAbi \

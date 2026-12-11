@@ -47,16 +47,17 @@ when defined(pico):
   # vendored LVGL 8.3.11 (built by csource/CMakeLists.txt with vendor/lv_conf.h).
   # The ST7789 driver and LVGL registration are hal/pico/display.nim.
   switch("define", "useLvgl")
-  # spike/ed: core0 -> core1 render state goes over Ed (render_link.nim), from
-  # an Ed checkout with the embedded profile (ED_DIR, default ../../ed-embedded).
-  let ed_dir = get_env("ED_DIR", this_dir() & "/../../ed-embedded")
-  switch("path", ed_dir & "/src")
-  switch("path", ed_dir & "/deps/flatty/src")
-  switch("path", ed_dir & "/deps/supersnappy/src")
-  switch("define", "ed_embedded")
-  switch("define", "ed_no_partial")
-  switch("define", "nim_type_names")
-  switch("define", "nim_preview_hash_ref")
+  if defined(icap_ed):
+    # The Ed transport between the cores (src/icaptain/xcore/ed_link.nim), from an
+    # Ed checkout with the embedded profile (ED_DIR, default ../../ed-embedded).
+    let ed_dir = get_env("ED_DIR", this_dir() & "/../../ed-embedded")
+    switch("path", ed_dir & "/src")
+    switch("path", ed_dir & "/deps/flatty/src")
+    switch("path", ed_dir & "/deps/supersnappy/src")
+    switch("define", "ed_embedded")
+    switch("define", "ed_no_partial")
+    switch("define", "nim_type_names")
+    switch("define", "nim_preview_hash_ref")
 else:
   # Host/sim build: keep it strict and fast to iterate on. orc (with its cycle
   # collector) is fine here — the host build is single-threaded.

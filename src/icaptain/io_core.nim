@@ -29,7 +29,6 @@ type IoApp* = object
   prev_switches: seq[bool]
   enc_prev_pushed: bool
   ui: UiState              ## core1's last published UiState
-  ui_version: uint32
   last_status: Status
   sent_writes: uint32      ## log entries forwarded to core1 so far
   bl_last: int             ## last backlight % applied (-1 = none yet)
@@ -43,6 +42,7 @@ type IoApp* = object
   saved_cfg: Config        ## what's in flash
   cfg_save_at: uint32      ## save deadline (0 = nothing pending)
   probe_sent: bool         ## hardware-probe report written this visit
+  inputs: seq[InputEvent]  ## this pass's inputs, for core1
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -73,10 +73,12 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
 
-proc send_input(now: uint32, kind: InputKind, index = 0, down = false,
-                delta = 0) =
-  inputs.push InputEvent(kind: kind, index: uint8(index), down: down,
-                         delta: int16(delta), ticks_ms: now)
+proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
+             down = false, delta = 0) =
+  ## Queue an input for core1. Sent after the pass's MIDI is out, so the UI
+  ## never sits on the switch -> MIDI path.
+  self.inputs.add InputEvent(kind: kind, index: uint8(index), down: down,
+                             delta: int16(delta), ticks_ms: now)
 
 proc push_pixels(self: var IoApp) =
   ## Each switch's LED colour onto its NeoPixels, with core1's preview on top.
@@ -106,7 +108,7 @@ proc forward_log(self: var IoApp) =
   let fresh = int(log.writes - self.sent_writes)
   if fresh <= 0: return
   for e in log.window_items(log.writes, min(fresh, log.len)):
-    log_entries.push e
+    send_log e
   self.sent_writes = log.writes
 
 proc publish_status(self: var IoApp): bool =
@@ -133,7 +135,7 @@ proc publish_status(self: var IoApp): bool =
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
   if s != self.last_status:
-    status.write s
+    send_status s
     self.last_status = s
     return true
 
@@ -145,16 +147,15 @@ proc tick*(self: var IoApp): bool =
   var sent = false
 
   # Core1's side: the UI state, and a new config if one was sent.
-  if ui_state.version != self.ui_version:
-    self.ui_version = ui_state.version
-    self.ui = ui_state.read
+  io_link_tick()
+  discard take_ui_state(self.ui)
   if take_config(self.engine.config):
     if self.engine.config != self.saved_cfg:
       self.cfg_save_at = now + CONFIG_SAVE_MS   # (re)start the save debounce
     else:
       self.cfg_save_at = 0                      # back to what's in flash
   var cmd: Command
-  while commands.pop(cmd):
+  while take_command(cmd):
     case cmd
     of CMD_ENCODER_PUSH: self.engine.encoder_push(true)
 
@@ -174,7 +175,7 @@ proc tick*(self: var IoApp): bool =
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
           (if switches[i]: " DOWN\n" else: " up\n"))
-      send_input(now, IN_SWITCH, index = i, down = switches[i])
+      self.forward(now, IN_SWITCH, index = i, down = switches[i])
       sent = true
       self.prev_switches[i] = switches[i]
 
@@ -189,10 +190,10 @@ proc tick*(self: var IoApp): bool =
     elif probing:
       self.hal.serial_write("probe ENC " &
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
-    send_input(now, IN_ENC_TURN, delta = enc.delta)
+    self.forward(now, IN_ENC_TURN, delta = enc.delta)
     sent = true
   if enc.pushed != self.enc_prev_pushed:
-    send_input(now, if enc.pushed: IN_ENC_DOWN else: IN_ENC_UP)
+    self.forward(now, if enc.pushed: IN_ENC_DOWN else: IN_ENC_UP)
     sent = true
     self.enc_prev_pushed = enc.pushed
 
@@ -205,6 +206,8 @@ proc tick*(self: var IoApp): bool =
     self.engine.on_midi_in(m.msg, m.port)
 
   self.flush_midi()
+  for ev in self.inputs: send_input ev
+  self.inputs.setLen(0)
   self.push_pixels()
 
   # Battery charge-enable follows the setting (except mid presence-probe, which
@@ -252,6 +255,7 @@ proc tick*(self: var IoApp): bool =
   self.forward_log()
   if self.sent_writes != before: sent = true
   if self.publish_status(): sent = true
+  io_link_tick()
 
   # Debounced config save. The write stalls USB ~40 ms, so it waits until the
   # edits settle. (Only a config from core1 starts the debounce: core0 never

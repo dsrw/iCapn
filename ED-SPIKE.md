@@ -13,6 +13,13 @@ criterion. Heap is +39 KB, still about twice its 20 KB budget. The switches are
 ordinary `when` guards at Ed's dispatch points; Ed's tests pass with them off
 and on. See [Round 2](#round-2-compiling-out-what-icapn-doesnt-use).
 
+**Round 3** split the cores properly and used Ed the intended way: fine-grained
+fields synced both ways. It works first time and behaves identically, but costs
++281 KB of flash and +59 KB of heap over a plain transport that does the same
+job for +3 KB and +1.7 KB. Heap scales with the number of fields (~1.4 KB
+each), so the idiomatic style is what hurts. See
+[Round 3](#round-3-ed-used-the-intended-way).
+
 ## What was built
 
 **Ed (`-d:ed_embedded`).** A profile for bare-metal targets: `--os:any`, no OS
@@ -167,6 +174,60 @@ The next levers are structural:
 of everything synced. Single-core needs only one context. On two cores the
 copy is the point.
 
+## Round 3: Ed used the intended way
+
+Rounds 1 and 2 used Ed as two one-way pipes carrying the whole UI and engine
+state, because core0 ran the UI logic and core1 only drew. That fought what Ed
+is. So first the cores were split properly (core0: hardware and engine; core1:
+the whole UI and the config), with a plain transport (`xcore/plain_link.nim`:
+rings, seqlocks, a config mailbox). That version runs on the pedal and costs
++3 KB of flash and +1.7 KB of heap over main.
+
+Then the same traffic went over Ed instead (`xcore/ed_link.nim`,
+`NIM_FLAGS=-d:icap_ed ./build_pico.sh`), written the way Enu's `GameState` is:
+one `Shared {.ed.}` object per core, synced both ways, 26 fine-grained fields,
+each side writing its own and watching the other's with `changes`. Input is
+state (switches down, a running detent count, the button), not a queue. The
+loops don't know which transport they use. No Ed changes were needed.
+
+| | plain | Ed | |
+|---|---|---|---|
+| Flash (text) | 510,560 | 798,616 | +281 KB |
+| Heap peak | 35.3 KB | 94.1 KB | +59 KB |
+| Idle pass | 15.7k | 19.5k | +24% |
+| Switch → MIDI | 132 µs | 144 µs | +12 µs |
+
+Behaviour is identical in the sim (navigation, LED previews, Controls, config
+edits reaching core0, the push control). Single-core only; see finding 5.
+
+**Flash: ~23 KB per field type.** Ed's own code is 271 KB: 64 KB fixed and
+206 KB for the 9 distinct field types (`set[uint8]`, `int`, `bool`,
+`seq[LogEntry]`, `seq[int]`, `Config`, `Screen`, `LedBase`, `Color`). An
+`{.ed.}` field type costs more than a bare `Ed[T]` (16 KB) because of its
+accessors and watch closures.
+
+**Heap: ~1.4 KB per field.** 26 fields × 2 sides at ~700 B per Ed object is
+about 36 KB; the two channel rings (32 slots each, needed for the initial sync)
+about 9 KB; the rest is the config's extra copies and the context tables. So
+the idiomatic style, many small fields, is exactly what costs heap.
+
+**Pain points:**
+
+- **Events as state.** Works, and `changes` delivers transitions in order, but
+  timestamps are lost (core1 uses the time it saw the change), and a one-shot
+  command becomes a counter (`push_clicks`).
+- **No object-level "something changed".** Knowing the status block changed
+  took a watch on each of its 13 fields.
+- **A log as `Ed[seq]`.** Each entry is an add, then a delete of index 0 once
+  it's trimmed, and both shift the seq on both sides.
+- **Whole-value resends.** Every config edit (each brightness detent) sends the
+  whole `Config`.
+- **Initial sync vs ring size.** 26 creates overflow a 16-slot ring; it took a
+  bigger ring and a few ticks during setup.
+- **Ordering trap.** Core0 originally forwarded input before flushing MIDI;
+  with Ed that put a ~390 µs publish on the switch → MIDI path (the plain
+  transport hid it). Fixed in the shared loop: inputs go after the MIDI.
+
 ## Findings for Ed
 
 Status after round 2: 2 done (the switches), 3 partly done (small initial
@@ -208,7 +269,8 @@ also help server builds that never use partial replicas. Flash now passes.
 Heap doesn't. Its remaining cost is mostly the second copy of the synced
 state, which is inherent to message passing.
 
-For iCap'n, stay on main's direct-copy design for now. The next round, if
-there is one, is the per-core state (finding 5) so the dual-core path can run
-on silicon. That's when the heap question can be answered against the real
-alternative (main's snapshot copy, which also costs RAM).
+For iCap'n, merge the core split with the plain transport: it runs on the
+pedal, it's a better design than main's shared App, and it costs almost
+nothing. The Ed transport stays a build option on this branch for comparison.
+For Ed on a device this size, the heap per field (~700 B per side) is the
+thing to work on, ahead of the per-core state (finding 5).

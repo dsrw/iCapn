@@ -28,7 +28,6 @@ type UiApp* = object
   exp_lo, exp_hi: seq[int] ## per-pedal raw swing since entering Controls
   sent_cfg: Config         ## the config core0 last got
   cfg_check_at: uint32
-  status_version: uint32
   last_ui_state: UiState
   sig: uint32              ## last drawn frame's content signature
 
@@ -121,7 +120,7 @@ proc on_input(self: var UiApp, ev: InputEvent) =
     if not self.hold_fired:
       case self.ui.screen
       of SC_MAIN:
-        commands.push CMD_ENCODER_PUSH
+        send_command CMD_ENCODER_PUSH
       of SC_CONTROLS:
         if not ring_shown: self.ui.controls_click(at)
       else:
@@ -198,14 +197,15 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
   # The log first, then the status published after it: the status's local_seq
   # is the authority (entries pushed here would bump it themselves).
+  ui_link_tick(now)
   let seen_local = self.view.log.local_seq
   var e: LogEntry
-  while log_entries.pop(e):
+  while take_log(e):
     self.view.log.push(e.kind, e.msg, e.ticks_ms)
   self.view.log.local_seq = seen_local
-  if status.version != self.status_version:
-    self.status_version = status.version
-    self.apply_status(status.read)
+  var s: Status
+  if take_status(s):
+    self.apply_status(s)
   if self.ui.screen != SC_CONTROLS:
     self.ctrl_active = false
 
@@ -213,7 +213,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
   var forced = false
   var got_input = false
   var ev: InputEvent
-  while inputs.pop(ev):
+  while take_input(ev):
     if self.ui.screen != SC_MAIN: forced = true
     self.on_input(ev)
     got_input = true
@@ -237,10 +237,11 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
   let ui_now = self.led_preview
   if ui_now != self.last_ui_state:
-    ui_state.write ui_now
+    send_ui_state ui_now
     self.last_ui_state = ui_now
 
   let sig = self.render_sig(now)
+  ui_link_tick(now)   # send what this pass changed
   if sig != self.sig or forced:
     self.sig = sig
     return true
