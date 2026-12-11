@@ -1,0 +1,2239 @@
+{
+ "case": "E0_demo",
+ "target": "llama-qwen4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 34.15,
+   "wall": 34.15,
+   "tok": {
+    "prompt": 971,
+    "output": 715
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 46.34,
+   "wall": 46.34,
+   "tok": {
+    "prompt": 964,
+    "output": 926
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 11.15,
+   "wall": 11.15,
+   "tok": {
+    "prompt": 1826,
+    "output": 28
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 1826,
+    "output": 27
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1826,
+    "output": 27
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 10.99,
+   "wall": 10.99,
+   "tok": {
+    "prompt": 1700,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 4.46,
+   "wall": 4.46,
+   "tok": {
+    "prompt": 1851,
+    "output": 30
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1851,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 1851,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 14.59,
+   "wall": 14.59,
+   "tok": {
+    "prompt": 1964,
+    "output": 101
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 4.22,
+   "wall": 4.22,
+   "tok": {
+    "prompt": 1853,
+    "output": 30
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1853,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.82,
+   "wall": 1.82,
+   "tok": {
+    "prompt": 1853,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 8.17,
+   "wall": 8.17,
+   "tok": {
+    "prompt": 1854,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 5.37,
+   "wall": 5.37,
+   "tok": {
+    "prompt": 1863,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 1863,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 1863,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 11.96,
+   "wall": 11.96,
+   "tok": {
+    "prompt": 1868,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 5.59,
+   "wall": 5.59,
+   "tok": {
+    "prompt": 1918,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 1918,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 2.9,
+   "wall": 2.9,
+   "tok": {
+    "prompt": 1918,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw5",
+   "ok": true,
+   "secs": 13.11,
+   "wall": 13.11,
+   "tok": {
+    "prompt": 1793,
+    "output": 84
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw5",
+   "ok": true,
+   "secs": 18.99,
+   "wall": 18.99,
+   "tok": {
+    "prompt": 1887,
+    "output": 211
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 10.74,
+   "wall": 10.74,
+   "tok": {
+    "prompt": 1860,
+    "output": 30
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1860,
+    "output": 28
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1860,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 10.68,
+   "wall": 10.68,
+   "tok": {
+    "prompt": 1726,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 4.13,
+   "wall": 4.13,
+   "tok": {
+    "prompt": 1858,
+    "output": 30
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.52,
+   "tok": {
+    "prompt": 1858,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 1858,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw7",
+   "ok": true,
+   "secs": 4.41,
+   "wall": 4.41,
+   "tok": {
+    "prompt": 1724,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_0",
+   "ok": true,
+   "secs": 4.37,
+   "wall": 4.37,
+   "tok": {
+    "prompt": 1858,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_1",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1858,
+    "output": 27
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_2",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 1858,
+    "output": 32
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw8",
+   "ok": true,
+   "secs": 4.22,
+   "wall": 4.22,
+   "tok": {
+    "prompt": 1724,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_0",
+   "ok": true,
+   "secs": 4.73,
+   "wall": 4.73,
+   "tok": {
+    "prompt": 1856,
+    "output": 32
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_1",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1856,
+    "output": 29
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_2",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1856,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw9",
+   "ok": true,
+   "secs": 4.2,
+   "wall": 4.2,
+   "tok": {
+    "prompt": 1722,
+    "output": 29
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw10_0",
+   "ok": true,
+   "secs": 5.45,
+   "wall": 5.45,
+   "tok": {
+    "prompt": 2020,
+    "output": 32
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw10_1",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 2020,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw10_2",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.09,
+   "tok": {
+    "prompt": 2020,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw10",
+   "ok": true,
+   "secs": 20.73,
+   "wall": 20.73,
+   "tok": {
+    "prompt": 2017,
+    "output": 183
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 11.57,
+   "wall": 11.57,
+   "tok": {
+    "prompt": 1903,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 1903,
+    "output": 25
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 1903,
+    "output": 29
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 7.13,
+   "wall": 7.13,
+   "tok": {
+    "prompt": 1721,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_0",
+   "ok": true,
+   "secs": 4.54,
+   "wall": 4.54,
+   "tok": {
+    "prompt": 1899,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_1",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1899,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_2",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 1899,
+    "output": 25
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 7.33,
+   "wall": 7.33,
+   "tok": {
+    "prompt": 1732,
+    "output": 24
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Custom MIDI foot controller for Line6 Helix",
+    "controls_mentioned": [
+     "1=digital reverb (white)",
+     "2=optical tremolo (bright yellow)",
+     "3 and 4 = amp selection, Fender Champ (brownish orange) or Marshall JCM800 (dark yellow)",
+     "5 = a 4-state selector",
+     "6=tube screamer (green)",
+     "7=big muff (grey)",
+     "8=flanger (orange)",
+     "9=delay (blue)",
+     "10=activate the state set by button 5",
+     "Holding a switch 2s enters param-edit"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles digital reverb (MIDI CC40). Color: White."
+     },
+     {
+      "number": 2,
+      "does": "Toggles optical tremolo (MIDI CC41). Color: Bright Yellow. Enters param-edit mode when held for 2 seconds."
+     },
+     {
+      "number": 3,
+      "does": "Selects Fender Champ amp (MIDI CC50). Color: Brownish Orange."
+     },
+     {
+      "number": 4,
+      "does": "Selects Marshall JCM800 amp (MIDI CC51). Color: Dark Yellow."
+     },
+     {
+      "number": 5,
+      "does": "4-state selector cycling the state of switch 10 between clear/off, blue, purple, white (MIDI CCs 40-51). Color: Brownish Orange (default state). Does not enter param-edit mode."
+     },
+     {
+      "number": 6,
+      "does": "Toggles tube screamer (MIDI CC42). Color: Green."
+     },
+     {
+      "number": 7,
+      "does": "Toggles big muff (MIDI CC43). Color: Grey."
+     },
+     {
+      "number": 8,
+      "does": "Toggles flanger (MIDI CC44). Color: Orange."
+     },
+     {
+      "number": 9,
+      "does": "Toggles delay (MIDI CC45). Color: Blue."
+     },
+     {
+      "number": 10,
+      "does": "Activates the effect state set by switch 5 (toggles specific effects on/off based on state, and toggles the currently selected amp only when in 'on' state). Color: Matches the active state (White, Blue, Purple, or Brownish Orange). Does not enter param-edit mode."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression 1: Toggles Wah effect (MIDI CC48)."
+     },
+     {
+      "number": 2,
+      "does": "Expression 2: Controls Wah position (MIDI CC1)."
+     }
+    ],
+    "param_edit": true
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "reverb"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "tremolo",
+      "colour": "yellow",
+      "label": "tremolo",
+      "while_held": "sw2",
+      "override_channel": 2,
+      "override_cc": 41,
+      "override_colour": "yellow",
+      "override_label": "tremolo"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_champ",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "orange",
+      "label": "champ"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_jcm800",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "dark_yellow",
+      "label": "JCM800"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sw5",
+      "looks": [
+       {
+        "value": "clear",
+        "colour": "brown",
+        "label": "clear"
+       },
+       {
+        "value": "off",
+        "colour": "off",
+        "label": "off"
+       },
+       {
+        "value": "blue",
+        "colour": "blue",
+        "label": "blue"
+       },
+       {
+        "value": "purple",
+        "colour": "purple",
+        "label": "purple"
+       }
+      ],
+      "transitions": [
+       {
+        "from": "clear",
+        "to": "off",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 0
+       },
+       {
+        "from": "off",
+        "to": "blue",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 0
+       },
+       {
+        "from": "blue",
+        "to": "purple",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 0
+       },
+       {
+        "from": "purple",
+        "to": "clear",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 0
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tube_screamer",
+      "colour": "green",
+      "label": "Tube Screamer"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "big_muff",
+      "colour": "grey",
+      "label": "big_muff"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flanger",
+      "colour": "orange",
+      "label": "flanger"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "sw5",
+      "scenes": [
+       {
+        "value": "clear",
+        "amp": "amp_champ",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "off"
+       },
+       {
+        "value": "off",
+        "amp": "amp_champ",
+        "effects_on": [],
+        "colour": "off"
+       },
+       {
+        "value": "blue",
+        "amp": "amp_champ",
+        "effects_on": [
+         "tube_screamer",
+         "delay",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "purple",
+        "amp": "amp_jcm800",
+        "effects_on": [
+         "tube_screamer",
+         "flanger"
+        ],
+        "colour": "purple"
+       },
+       {
+        "value": "clear",
+        "amp": "amp_jcm800",
+        "effects_on": [
+         "big_muff"
+        ],
+        "colour": "white"
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 1
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   1,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   48,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Create a pedal to control a Line6 Helix with 10 switches and 2 expressions.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4",
+    "sw5",
+    "sw6",
+    "sw7",
+    "sw8",
+    "sw9",
+    "sw10",
+    "exp1",
+    "exp2"
+   ]
+  },
+  {
+   "text": "Switch 1 should toggle digital reverb and be colored white.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 should toggle optical tremolo, be bright yellow, and enter param-edit mode when held for 2 seconds.",
+   "controls": [
+    "sw2",
+    "exp1",
+    "exp2",
+    "exp1",
+    "exp2"
+   ]
+  },
+  {
+   "text": "Switches 3 and 4 must select between Fender Champ (brownish orange) and Marshall JCM800 (dark yellow) amp, with exactly one always active.",
+   "controls": [
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Switch 5 should be a 4-state selector cycling switch 10's state between clear/off, blue, purple, and white, cycling through MIDI CCs 40-51.",
+   "controls": [
+    "sw5",
+    "sw10"
+   ]
+  },
+  {
+   "text": "Switch 6 should toggle tube screamer and be green.",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "Switch 7 should toggle big muff and be grey.",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "Switch 8 should toggle flanger and be orange.",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "Switch 9 should toggle delay and be blue.",
+   "controls": [
+    "sw9"
+   ]
+  },
+  {
+   "text": "Switch 10 should activate the effect state set by switch 5, turning specific effects on/off based on the state, and toggling the selected amp only when in the 'on' state.",
+   "controls": [
+    "sw10"
+   ]
+  },
+  {
+   "text": "Switch 10's color should match its active state (White, Blue, Purple, or Brownish Orange).",
+   "controls": [
+    "sw10"
+   ]
+  },
+  {
+   "text": "Switches 5 and 10 must not enter param-edit mode.",
+   "controls": [
+    "sw5",
+    "sw10"
+   ]
+  },
+  {
+   "text": "Expression 1 should toggle the Wah effect (MIDI CC48).",
+   "controls": [
+    "exp1"
+   ]
+  },
+  {
+   "text": "Expression 2 should control Wah position (MIDI CC1).",
+   "controls": [
+    "exp2"
+   ]
+  },
+  {
+   "text": "Param-edit mode should blink when entered, show the param and value, allow the encoder to rotate the value, and allow clicking to cycle between params.",
+   "controls": [
+    "exp1",
+    "exp2",
+    "exp1",
+    "exp2"
+   ]
+  },
+  {
+   "text": "Param-edit mode should limit editing to the 3 highest-value parameters.",
+   "controls": [
+    "exp1",
+    "exp2",
+    "exp1",
+    "exp2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_with_override",
+   "toggle_effect",
+   "toggle_with_override"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw5": [
+   "state_machine",
+   "cycle",
+   "state_machine"
+  ],
+  "sw6": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw7": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw8": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw9": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw10": [
+   "scene_switch",
+   "scene_switch",
+   "toggle_effect"
+  ],
+  "exp1": [
+   "pedal_toggle",
+   "pedal_toggle",
+   "pedal_toggle"
+  ],
+  "exp2": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ]
+ },
+ "wall": 332.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Custom MIDI foot controller for Line6 Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "params": [
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 70
+      },
+      "default": 40
+     },
+     {
+      "id": "decay",
+      "label": "Decay",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 71
+      },
+      "default": 64
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 72
+      },
+      "default": 64
+     }
+    ],
+    "state": "reverb_on"
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 73
+      },
+      "default": 64
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 74
+      },
+      "default": 80
+     }
+    ],
+    "state": "tremolo_on"
+   },
+   "tube_screamer": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "params": [
+     {
+      "id": "drive",
+      "label": "Drive",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 75
+      },
+      "default": 50
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 76
+      },
+      "default": 64
+     },
+     {
+      "id": "level",
+      "label": "Level",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 77
+      },
+      "default": 80
+     }
+    ],
+    "state": "tube_screamer_on"
+   },
+   "big_muff": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "params": [
+     {
+      "id": "sustain",
+      "label": "Sustain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 78
+      },
+      "default": 80
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 79
+      },
+      "default": 50
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 80
+      },
+      "default": 70
+     }
+    ],
+    "state": "big_muff_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 44
+    },
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 81
+      },
+      "default": 40
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 82
+      },
+      "default": 70
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 83
+      },
+      "default": 60
+     }
+    ],
+    "state": "flanger_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 45
+    },
+    "params": [
+     {
+      "id": "time",
+      "label": "Time",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 84
+      },
+      "default": 64
+     },
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 85
+      },
+      "default": 40
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 86
+      },
+      "default": 45
+     }
+    ],
+    "state": "delay_on"
+   },
+   "amp_champ": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 90
+      },
+      "default": 50
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 91
+      },
+      "default": 70
+     }
+    ],
+    "state": "amp_champ_on"
+   },
+   "amp_jcm800": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 92
+      },
+      "default": 70
+     },
+     {
+      "id": "presence",
+      "label": "Presence",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 93
+      },
+      "default": 55
+     },
+     {
+      "id": "master",
+      "label": "Master",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 94
+      },
+      "default": 60
+     }
+    ],
+    "state": "amp_jcm800_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 48
+    },
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 1
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tube_screamer_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "big_muff_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_champ_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_jcm800_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw5",
+    "type": "enum",
+    "values": [
+     "clear",
+     "off",
+     "blue",
+     "purple"
+    ],
+    "default": "clear"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_champ",
+     "amp_jcm800"
+    ],
+    "default": "amp_champ"
+   },
+   {
+    "id": "sw10_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "clear": {
+    "effects_on": [
+     "big_muff"
+    ],
+    "amp": "amp_jcm800"
+   },
+   "off": {
+    "effects_on": [],
+    "amp": "amp_champ"
+   },
+   "blue": {
+    "effects_on": [
+     "tube_screamer",
+     "delay",
+     "reverb"
+    ],
+    "amp": "amp_champ"
+   },
+   "purple": {
+    "effects_on": [
+     "tube_screamer",
+     "flanger"
+    ],
+    "amp": "amp_jcm800"
+   }
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "params": [
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 70
+      }
+     },
+     {
+      "id": "decay",
+      "label": "Decay",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 71
+      }
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 72
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "tremolo_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "tremolo"
+      }
+     ],
+     "else": "tremolo"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 41,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "tremolo_on"
+        },
+        {
+         "op": "effect",
+         "ref": "tremolo",
+         "on": {
+          "get": "tremolo_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 41,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_champ"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "champ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_champ"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_jcm800"
+        ]
+       },
+       "then": "9A8000"
+      }
+     ],
+     "else": "131000"
+    },
+    "label": "JCM800",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_jcm800"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "sw5"
+     },
+     "cases": {
+      "clear": "CC5500",
+      "off": "000000",
+      "blue": "0000FF",
+      "purple": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw5"
+     },
+     "cases": {
+      "clear": "clear",
+      "off": "off",
+      "blue": "blue",
+      "purple": "purple"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw5"
+         },
+         "clear"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sw5",
+         "value": "off"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sw5"
+           },
+           "off"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sw5",
+           "value": "blue"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 40,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sw5"
+             },
+             "blue"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sw5",
+             "value": "purple"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 40,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "sw5"
+               },
+               "purple"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "sw5",
+               "value": "clear"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 40,
+                "value": 0
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "params": [
+     {
+      "id": "drive",
+      "label": "Drive",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 75
+      }
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 76
+      }
+     },
+     {
+      "id": "level",
+      "label": "Level",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 77
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tube_screamer_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Tube Screamer",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tube_screamer_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tube_screamer",
+       "on": {
+        "get": "tube_screamer_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "params": [
+     {
+      "id": "sustain",
+      "label": "Sustain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 78
+      }
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 79
+      }
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 80
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "big_muff_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "big_muff",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "big_muff_on"
+      },
+      {
+       "op": "effect",
+       "ref": "big_muff",
+       "on": {
+        "get": "big_muff_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 81
+      }
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 82
+      }
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 83
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "flanger",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "flanger_on"
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": {
+        "get": "flanger_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "params": [
+     {
+      "id": "time",
+      "label": "Time",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 84
+      }
+     },
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 85
+      }
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 86
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw10_on"
+       },
+       "then": {
+        "match": {
+         "get": "sw5"
+        },
+        "cases": {
+         "clear": "FFFFFF",
+         "off": "000000",
+         "blue": "0000FF",
+         "purple": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "sw5"
+      },
+      "cases": {
+       "clear": "1F1F1F",
+       "off": "000000",
+       "blue": "00001F",
+       "purple": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "sw5"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw10_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw10_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "sw5"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "sw5"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 332.1,
+ "n_calls": 51,
+ "overflow": false,
+ "behaviour": {
+  "checks": 47,
+  "passed": 34,
+  "fails": [
+   "initial: led 5 want dark got orange (CC5500)",
+   "press 5: midi want @[] got @[\"cc ch2 cc40 0\"]",
+   "press 5: led 5 want blue got dark (000000)",
+   "press 5: midi want @[] got @[\"cc ch2 cc40 0\"]",
+   "press 5: led 5 want purple got blue (0000FF)",
+   "press 10: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc42 127\", \"cc ch2 cc43 0\", \"cc ch2 cc44 127\", \"cc ch2 cc45 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\"] got @[\"cc ch2 cc40 127\", \"cc ch2 cc42 127\", \"cc ch2 cc43 0\", \"cc ch2 cc44 0\", \"cc ch2 cc45 127\"]",
+   "press 10: led 10 want purple got blue (0000FF)",
+   "press 10: led 4 want yellow got dark (131000)",
+   "press 10: led 3 want dark got orange (FF8000)",
+   "press 10: midi want @[\"cc ch2 cc42 0\", \"cc ch2 cc44 0\"] got @[\"cc ch2 cc40 0\", \"cc ch2 cc42 0\", \"cc ch2 cc45 0\"]",
+   "press 10: led 4 want yellow got dark (131000)",
+   "press 3: midi want @[\"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[]",
+   "press 4: midi want @[\"cc ch2 cc50 0\", \"cc ch2 cc51 127\"] got @[]"
+  ]
+ },
+ "invented": []
+}

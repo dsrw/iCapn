@@ -1,0 +1,450 @@
+{
+ "case": "E10_panic",
+ "target": "mac",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.4,
+   "wall": 6.01,
+   "tok": {
+    "instructions": 149,
+    "prompt": 144,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.78,
+   "wall": 3.85,
+   "tok": {
+    "instructions": 149,
+    "prompt": 219,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.92,
+   "tok": {
+    "instructions": 88,
+    "prompt": 176,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.07,
+   "wall": 2.15,
+   "tok": {
+    "instructions": 756,
+    "prompt": 328,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.45,
+   "tok": {
+    "instructions": 756,
+    "prompt": 328,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.53,
+   "tok": {
+    "instructions": 756,
+    "prompt": 328,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.92,
+   "tok": {
+    "instructions": 507,
+    "prompt": 334,
+    "schema": 322
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.96,
+   "wall": 2.03,
+   "tok": {
+    "instructions": 756,
+    "prompt": 459,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.62,
+   "tok": {
+    "instructions": 756,
+    "prompt": 459,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 2.46,
+   "wall": 2.53,
+   "tok": {
+    "instructions": 756,
+    "prompt": 459,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 1.96,
+   "wall": 2.03,
+   "tok": {
+    "instructions": 507,
+    "prompt": 465,
+    "schema": 322
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [],
+    "switches": [
+     {
+      "number": 1,
+      "does": "activates panic"
+     },
+     {
+      "does": "turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector",
+      "number": 2
+     }
+    ],
+    "param_edit": false,
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "reverb ch2 CC40 bypass",
+     "drive ch2 CC41 bypass",
+     "delay ch2 CC42 bypass",
+     "amp_clean ch2 CC50 bypass",
+     "amp_lead ch2 CC51 bypass"
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "label": "Panic",
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "off",
+      "effects_off": [
+       "reverb",
+       "drive",
+       "delay",
+       "amp_lead"
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "label": "All Off",
+      "colour": "off",
+      "effects_on": [
+       "amp_clean"
+      ],
+      "effects_off": [
+       "reverb",
+       "drive",
+       "delay",
+       "amp_lead"
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 5 controls (reverb ch2 CC40 bypass; drive ch2 CC41 bypass; delay ch2 CC42 bypass; amp_clean ch2 CC50 bypass; amp_lead ch2 CC51 bypass) but only 1 were listed. List every one.",
+ "requirements": [
+  {
+   "controls": [
+    "sw2"
+   ],
+   "text": "A button that turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector"
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ],
+  "sw2": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ]
+ },
+ "wall": 30.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "amp_lead_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "000000",
+    "label": "Panic",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 27.7,
+ "n_calls": 11,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 2,
+  "fails": []
+ },
+ "invented": []
+}

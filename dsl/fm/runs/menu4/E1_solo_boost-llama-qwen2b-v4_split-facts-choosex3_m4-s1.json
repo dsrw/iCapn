@@ -1,0 +1,366 @@
+{
+ "case": "E1_solo_boost",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.9,
+   "wall": 3.9,
+   "tok": {
+    "prompt": 613,
+    "output": 181
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.93,
+   "wall": 3.93,
+   "tok": {
+    "prompt": 651,
+    "output": 174
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 10.22,
+   "wall": 10.22,
+   "tok": {
+    "prompt": 390,
+    "output": 436
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 3.37,
+   "wall": 3.37,
+   "tok": {
+    "prompt": 1130,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1130,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 1130,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.13,
+   "wall": 3.13,
+   "tok": {
+    "prompt": 964,
+    "output": 53
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.6,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 1213,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1213,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1213,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.09,
+   "tok": {
+    "prompt": 1047,
+    "output": 47
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Foot Controller",
+    "controls_mentioned": [
+     "Button A",
+     "Button B",
+     "SELECT"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Switch 1 (Button B / SELECT): HOLD to enter mode; RELEASE to exit mode."
+     },
+     {
+      "number": 2,
+      "does": "Switch 2 (Button A): Latching clean boost (ch2 CC2, 0/127); Switching to momentary solo lift (ch2 CC30) while held; glows amber when in solo lift mode."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "Switch 1 (Button B / SELECT)"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "Solo Lift"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 3 controls (Button A; Button B; SELECT) but only 2 were listed. List every one.",
+ "requirements": [
+  {
+   "text": "Button A is a latching clean boost",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A becomes a MOMENTARY solo lift on while pressed, off on release",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A glows amber to preview when in solo lift mode",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A's boost behavior is restored upon releasing the button",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 1 (Button B / SELECT) is held to enter latching clean boost mode",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 1 (Button B / SELECT) is released to exit to momentary solo lift mode",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 1 (Button B / SELECT) is switch 1",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 (Button A) is switch 2",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A functions as a latching clean boost using ch2 CC2 (0/127)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A functions as a momentary solo lift using ch2 CC30",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_with_override"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 31.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Switch 1 (Button B / SELECT)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Solo Lift",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 31.5,
+ "n_calls": 11,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 9,
+  "fails": [
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

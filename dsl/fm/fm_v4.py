@@ -25,6 +25,11 @@ from gen_schema import obj, prop, s_arr, s_str
 
 ALL_PASSES = ("split", "facts", "choose")
 
+# Device facts beyond bindings: effects that form an exactly-one-on group (a device DB
+# would know these). Only E10 needs one: its prompt names "the amp radio group".
+GIVEN_GROUPS = {"E10_panic": {"amp": ["amp_clean", "amp_lead"]}}
+_groups: dict = {}
+
 
 # ---------------------------------------------------------------------------
 # facts: MIDI numbers parsed from the request (code, not the model)
@@ -156,6 +161,8 @@ def control_context(case, layout, pats_so_far, i, reqs, facts):
     ctx = ["Bindings:\n" + H.bindings_table(bindings)] if bindings else ["Bindings: none (send raw MIDI)"]
     if facts:
         ctx.append(facts_text(facts))
+    for g, members in case.get("given_groups", {}).items():
+        ctx.append(f"Device group {g} (exactly one on): {', '.join(members)}")
     for k, v in ids["selector_values"].items():
         ctx.append(f"Selector {k}: {', '.join(v)}")
     for k, v in ids["group_values"].items():
@@ -262,8 +269,16 @@ def configure(case, layout, pats, i, seed, target, rec, passes, votes, reqs, fac
 def normalise(c):
     """Deterministic clean-ups of contradictory fills."""
     p = c.get("pattern") or {}
-    if p.get("pattern") == "all_off":  # an effect listed both ways is meant to end up on
-        p["effects_off"] = [e for e in p.get("effects_off", []) if e not in p.get("effects_on", [])] or p.get("effects_off", [])
+    if p.get("pattern") == "all_off":
+        on = list(p.get("effects_on", []))
+        for members in _groups.values():  # an exactly-one group: keep the first member named on
+            hit = [e for e in on if e in members]
+            on = [e for e in on if e not in hit[1:]]
+            if hit:
+                p["effects_off"] = list(dict.fromkeys(p.get("effects_off", []) + [m for m in members if m != hit[0]]))
+        p["effects_on"] = on
+        # an effect listed both ways is meant to end up on
+        p["effects_off"] = [e for e in p.get("effects_off", []) if e not in on] or p.get("effects_off", [])
     return c
 
 
@@ -278,6 +293,8 @@ def counted_layout_job(case, seed, repair=None):
 
 def run_v4(case, target, seed, rec, passes, votes):
     given = case["given_bindings"]
+    _groups.clear()
+    _groups.update(case.get("given_groups", {}))
     facts = midi_facts(case["prompt"], given) if "facts" in passes else None
     rec["facts"] = facts
     [r] = fm_device.run_jobs([counted_layout_job(case, seed)], target)
@@ -367,6 +384,9 @@ def main():
     for cid, g in P.GIVEN.items():
         if cid in cases:
             cases[cid]["given_bindings"] = g
+    for cid, g in GIVEN_GROUPS.items():
+        if cid in cases:
+            cases[cid]["given_groups"] = g
     sel = [c for c in cases if any(c == x or c.startswith(x + "_") for x in a.cases.split(","))]
     for cid in sel:
         for tgt in a.target.split(","):

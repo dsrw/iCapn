@@ -1,36 +1,46 @@
-# Can Apple's on-device model author iCap'n configs? (spike results)
+# Authoring iCap'n configs with an on-device model (spike results)
 
-Branch `spike/fm-authoring`, night of 2026-12-10/11. Everything is in `dsl/fm/`;
-raw runs (every prompt, model output, validator error and behaviour failure) are
-in `dsl/fm/runs/main/`.
+Branch `spike/fm-authoring`, 2026-12-10/11. Everything is in `dsl/fm/`; raw runs
+(every prompt, model output, validator error and behaviour failure) are in
+`dsl/fm/runs/<tag>/`. Part 1 (sections 0–5) is Apple's Foundation Models; part 2
+(section 6) adds extra passes and open-weight models; section 7 is the verdict.
 
 ## TL;DR
 
-**Not good enough to ship as the authoring path. Keep it as a candidate front end
-for a narrow pattern menu, and keep the own-model + GBNF plan (Path B) alive.**
+**Apple's on-device model isn't good enough; an open-weight model, Gemma 4 E4B, is
+close, without any fine-tuning. Recommend: ship our own model (Gemma 4 E4B or a
+fine-tune of it) behind the same pipeline.**
 
-- **Structure is solved; meaning isn't.** Every multi-call pipeline produced
-  schema-valid, validator-clean trees nearly every time (the pattern pipeline:
-  35/36 runs valid first try across both devices, 36/36 after repair). But only
-  **2 of 83 scored runs behaved fully correctly**: both on the Mac (20B), both the
-  simplest eval (E4, tap tempo + subdivision). **No phone run fully passed.**
-- **On the phone (3B, the real target), the best pipeline passed 44–85% of
-  behaviour checks per eval** (patterns: E1 44%, E2 62%, E3 70%, E4 85%, E10 50%,
-  demo 55%) at **10–20 s per small config, ~60 s for the demo**. The 20B Mac model
-  is only a few points better on the same pipeline. Model size isn't the
-  bottleneck; *how much the model has to decide* is.
-- **One call can't do it.** The demo's generation schema alone is 4.2K of the 8K
-  context; one-shot was invalid in 10/11 runs (6/6 Mac, 4/5 phone) and overflowed on
-  repair in 4.
-- **What moved the numbers was taking decisions away from the model**: closed
-  id lists, ids and mirror states derived by code, facts (bindings) in the prompt
-  rather than behind a tool, and finally a menu of behaviour patterns that code
-  expands. Each step helped; staged → patterns roughly doubled the phone's scores
-  on E1–E3 and cut its time ~5×.
-- The remaining errors are of the "slot filled with a plausible wrong value" kind
-  (CC number vs value swapped, wrong pattern from the menu, stray program change,
-  "reset to clean" missed), which neither guided generation nor the validator can
-  catch. Users would get configs that load fine and then do the wrong thing.
+| model (Mac, same pipeline + specs, menu rev 4) | behaviour checks passed | fully correct runs | small config / demo |
+|---|---|---|---|
+| **Gemma 4 E4B** (Apache 2.0, 4-bit 5.2 GB) | **95%** | **11/18** | 53 s / 4 min |
+| Qwen3.5-4B (Apache 2.0, 3.0 GB) | 84% | 7/18 | 65 s / 5.6 min |
+| Gemma 4 E2B (Apache 2.0, 2.8 GB) | 76% | 4/18 | 28 s / 2.2 min |
+| Apple FM, Core Advanced 20B (Mac only) | 76% | 5/18 | 29 s / 3.3 min |
+| Qwen3.5-2B (Apache 2.0, 1.3 GB) | 71% | 5/18 | 30 s / 3.4 min |
+| *Apple FM, Core 3B on the iPhone (rev 1 menu)* | *68%* | *3/18* | *35 s / 3.3 min* |
+
+- **Structure was solved early; meaning took the work.** Guided generation (Apple's
+  or llama.cpp's JSON-schema grammar) makes every output parse. What raised
+  behaviour scores was taking decisions away from the model: one call per control,
+  closed id lists, ids and mirror states made by code, facts (bindings, MIDI
+  numbers, device groups) given rather than inferred, a menu of behaviour patterns
+  expanded by code, and the pattern *chosen* in its own voted call.
+- **Apple's model is the weak link, not the pipeline.** The phone's 3B model
+  reached 68% with every pass; the same pipeline gets 95% from Gemma 4 E4B. Apple's
+  model can't be fine-tuned (adapters are gone in OS 27) and the 8K context rules
+  out worked examples. Private Cloud Compute (32K context) is pending an
+  entitlement (needs App Store Small Business Program enrolment; applied).
+- **Open models give the same answers on the Mac and the phone** (same weights), so
+  these Mac numbers carry over; only speed and memory must be checked on the
+  phone. That check hasn't been done yet (Gemma 4 E4B is 5.2 GB at 4-bit; ~3.4 GB
+  peak reported on an iPhone 17 Pro).
+- **Remaining errors** are plausible-but-wrong fills (wrong pattern for a switch,
+  layout dropping a control, colours). Several were fixed in code, not the model:
+  see 6.3. Fine-tuning is the obvious next lever.
+- **Small prompt changes move unrelated answers** (editing two pattern
+  descriptions changed how a panic button was filled), another reason to prefer
+  a fine-tuned model over prompt-tweaking.
 
 ## 0. Environment, and what blocked
 
@@ -266,40 +276,100 @@ Didn't help or wasn't possible:
 (`gen_schema.py`, `fm_patterns.py`) that `convert.py` / `expand()` turn into
 canonical JSON, which `validate.py` and the engine then check.
 
-## 6. Verdict
+## 6. Part 2: extra passes, then open-weight models
 
-**Compared with shipping our own 1.5–3B model with a GBNF grammar (Path B):**
+### 6.1 Extra passes (`fm_v4.py`)
 
-| | Apple FM (as measured) | own model + GBNF |
+On top of the pattern pipeline, each switchable:
+- **split**: the request as a list of requirements (user's wording kept), each
+  tagged with its controls; a control's call sees its own.
+- **facts**: channels, CCs and program changes parsed from the request by code;
+  those fields become closed lists of the parsed numbers (no swapped CC/value, no
+  invented numbers, no program change unless the request has one).
+- **choose**: the pattern is picked in its own small call (with short examples),
+  voted over 3 seeds; then only that pattern's fields are filled.
+
+Ablation (Apple 20B, Mac): *choose* is the biggest single lever (E1 47→64%, E2
+58→72%); *facts* and *split* alone don't help, but with *choose* they take E1 to
+92% and E10 to 100%. On the phone (3B) all three passes: E1 44→69%, E4 85→100% (the
+first fully correct phone runs), demo 55→65%; E2, E3, E10 flat; 2–3× the model time.
+
+### 6.2 Open-weight models (`llama.py`)
+
+Same jobs through `llama-server` (llama.cpp 1.1.1, Metal) with each job's schema
+translated to JSON Schema, which llama.cpp enforces as a grammar: the same
+"always parses" guarantee as Apple's guided generation. 4-bit GGUF builds, all
+Apache 2.0 and ungated on Hugging Face: `ggml-org/gemma-4-E2B-it-GGUF` (Q4_0),
+`google/gemma-4-E4B-it-qat-q4_0-gguf`, `ggml-org/Qwen3.5-4B-GGUF` (Q4_K_M),
+`unsloth/Qwen3.5-2B-GGUF` (Q4_K_M). No fine-tuning; no extra examples beyond what
+Apple's model got (the 128K context isn't used yet).
+
+### 6.3 Pattern-menu revisions, driven by failures
+
+- **rev 2–3**: every model failed the looper. A survey of 10 real loopers
+  (`LOOPER_MIDI.md`) found three styles in the wild: a CC per function, one CC
+  whose value picks the action, and "press this button" messages where the pedal
+  runs its own state machine; some need press+release; none report state back.
+  Changes: per-step CC in `cycle`; `cycle` vs `state_machine` described by whether
+  the sequence wraps; optional release values.
+- **rev 4**: rev 3's release option was over-filled (every model sent stray
+  release messages), and Apple's model named LED states differently from
+  transition states. Fixes, all code: a release value only if the request
+  mentions release; `state_machine` states declared before transitions (closed
+  names); the layout lists every control mentioned and is redone if it drops one;
+  "dark" accepted as a colour (= off).
+- **E10 facts**: "reset the amp radio group to Clean" failed for every model
+  because the eval's facts listed the amps as plain effects. Giving the group as a
+  device fact (what a device DB knows) fixed it for 4 of 5 models.
+
+### 6.4 Results, menu rev 4 (Mac, 3 seeds each; fully correct runs in brackets)
+
+| model | E1 | E2 | E3 looper | E4 | E10* | demo | overall | fully correct |
+|---|---|---|---|---|---|---|---|---|
+| Gemma 4 E4B | 94% (1) | 86% (2) | 100% (3) | 97% (2) | 100% (3) | 96% | **95%** | **11/18** |
+| Qwen3.5-4B | 91% | 78% | 92% (1) | 100% (3) | 100% (3) | 78% | 84% | 7/18 |
+| Gemma 4 E2B | 91% | 76% | 80% | 100% (3) | 66% (1) | 65% | 76% | 4/18 |
+| Apple 20B | 77% | 85% (1) | 75% | 89% (1) | 100% (3) | 68% | 76% | 5/18 |
+| Qwen3.5-2B | 75% | 65% | 75% | 92% (2) | 100% (3) | 64% | 71% | 5/18 |
+
+\*E10 with the amp group given as a device fact (`runs/menu4-e10groups/`); the
+rest from `runs/menu4/`. Model times are on a fanless M4 MacBook Air (one model at
+a time; one earlier run overlapped a thermal shutdown and is excluded from timing).
+The phone (3B) wasn't rerun on rev 4; its rev-1 numbers are in the TL;DR.
+
+## 7. Verdict
+
+| | Apple FM | own open model (Gemma 4 E4B) |
 |---|---|---|
-| structurally valid output | yes (guided generation; same guarantee as GBNF) | yes |
-| fits the DSL | only after heavy decomposition: 8K context, schema alone 2.4–4.2K | context and grammar are ours |
-| teach it the DSL | prompt only (adapters obsoleted) | fine-tune on generated (prompt, tree) pairs; this is where the semantic errors above get fixed |
-| size / cost to ship | 0 MB, free, already on device | ~1–2 GB download, our inference stack |
-| devices | Apple Intelligence devices only; 3B on phones, 20B on recent Macs: *two different models to test against* | every device we choose |
-| speed (phone) | 10–20 s small config, ~60 s demo | unmeasured; similar class of model |
-| control over updates | Apple can change the model under us in any OS update | pinned |
+| accuracy, this harness | 68% phone (3B), 76% Mac (20B) | **95%**, untuned |
+| valid-output guarantee | guided generation | JSON-schema grammar (llama.cpp); same guarantee |
+| teach it the DSL | prompt only; adapters obsoleted; 8K context | fine-tune (LoRA); 128K context for examples |
+| ships as | nothing to download | ~5 GB download (4-bit) and an inference runtime |
+| same model everywhere | no: 3B on phones, 20B on Macs | yes: Mac results carry to the phone |
+| changes under us | in any OS update | pinned |
+| licence | n/a | Apache 2.0 |
 
 **Recommendation:**
-1. **Don't build the authoring UX on FM alone.** Semantic accuracy (44–85% of
-   checks, 0 full passes on the phone) is far from a "describe it and it works"
-   experience, and without adapters there's no lever left except more scaffolding.
-2. **Keep the scaffolding, whichever model wins.** The pattern pipeline, closed
-   ids, facts-from-DB and id-agnostic behaviour scoring are model-independent and
-   are what made the numbers move. They are the right shape for Path B too, and
-   they make the fine-tuning target small (choose a pattern + fill ~5 slots).
-3. **Path B next, with a fair comparison.** Fine-tune a 1.5–3B model on
-   synthetic pattern-level examples and run it through this same harness and
-   specs. OS 27's `LanguageModel` protocol may let our model sit behind the same
-   Swift API, so the app code wouldn't care which one is used. That's worth a
-   quick check.
-4. **FM is still useful for cheap, low-risk jobs now**: naming/labels, choosing
-   colours, picking a pattern for a *single* control the user is editing, where a
-   wrong answer is visible and one tap to fix.
+1. **Build authoring on our own model, starting with Gemma 4 E4B**, behind the
+   pattern pipeline (`fm_v4.py` with all passes) and with facts from the device
+   database (bindings, device groups, looper behaviour).
+2. **Next check: Gemma 4 E4B on the iPhone 16 Pro** (MLX Swift or llama.cpp in the
+   runner app): memory alongside the app (may need the increased-memory-limit
+   entitlement), speed, and whether the 4-bit build behaves the same. If it doesn't
+   fit, Gemma 4 E2B (2.8 GB) is the fallback at 76%, and the case for fine-tuning
+   it gets stronger.
+3. **Fine-tune for the remaining gap**, on synthetic pattern-level examples, scored
+   by this harness with held-out prompts. Until a fine-tune is planned, the 128K
+   context allows many worked examples per pattern (untested).
+4. **Keep a "here's what I understood" review step** in the UX: even at 95% of
+   checks, 7 of 18 runs had some error, and the errors look plausible.
+5. **Retest Private Cloud Compute** if the entitlement arrives: same API, 32K
+   context; a cloud fallback for devices that can't hold the model.
 
-Caveats: 3 seeds per eval; behaviour specs cover the prompt's stated behaviour,
-not everything a user might want; Mac timings are inflated (two jobs shared the
-one on-device model), the phone timings are clean.
+Caveats: 3 seeds per eval and 6 scored evals; the specs check the prompt's stated
+behaviour, not everything a user might want; the menu and passes were tuned while
+looking at these evals (the examples avoid their wording, but a held-out set is
+needed before trusting the numbers); prose evals E5–E14 were only run in part 1.
 
 ## Files
 
@@ -313,8 +383,13 @@ one on-device model), the phone timings are clean.
 | `fm_harness.py` | oneshot / plan_fill / staged pipelines + validate → repair + scoring |
 | `fm_patterns.py` | v3 pattern pipeline |
 | `fm_eval.nim`, `make_specs.py`, `specs/` | id-agnostic behaviour scoring |
-| `summarize.py` | the table above |
+| `fm_v4.py` | v4: patterns + split / facts / choose passes, menu rev 4 fixes |
+| `llama.py` | open-weight models via llama-server with schema-enforced output (`--target llama-<model>`; GGUFs in `models/`, gitignored) |
+| `LOOPER_MIDI.md` | how 10 real loopers are controlled over MIDI |
+| `run_menu.sh`, `run_e10.sh` | the rev-4 runs |
+| `summarize.py` | results tables (`./py summarize.py <tag>`) |
 
-Reproduce: `./build.sh` (Mac + phone), then e.g.
-`./py fm_patterns.py --target phone --cases E1,E2,E3,E4,E10,E0 --seeds 1,2,3 --tag main`
-and `./py summarize.py main`.
+Reproduce: `./build.sh` (Mac + phone) for Apple FM; `brew install llama.cpp` and the
+GGUFs above in `models/` for open models; then e.g.
+`./py fm_v4.py --target llama-gemma-e4b --cases E1,E2,E3,E4,E10,E0 --seeds 1,2,3 --tag mine`
+and `./py summarize.py mine`.

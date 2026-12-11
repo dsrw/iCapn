@@ -1,0 +1,388 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.07,
+   "wall": 3.16,
+   "tok": {
+    "instructions": 149,
+    "prompt": 70,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.1,
+   "tok": {
+    "instructions": 88,
+    "prompt": 171,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.63,
+   "tok": {
+    "instructions": 756,
+    "prompt": 298,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.65,
+   "tok": {
+    "instructions": 756,
+    "prompt": 298,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.65,
+   "tok": {
+    "instructions": 756,
+    "prompt": 298,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.87,
+   "tok": {
+    "instructions": 507,
+    "prompt": 306,
+    "schema": 267
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 2,
+   "tok": {
+    "instructions": 756,
+    "prompt": 327,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.98,
+   "tok": {
+    "instructions": 756,
+    "prompt": 327,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 2.05,
+   "tok": {
+    "instructions": 756,
+    "prompt": 327,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.68,
+   "wall": 3.78,
+   "tok": {
+    "instructions": 507,
+    "prompt": 331,
+    "schema": 353
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "switches": [
+     {
+      "does": "sends a tap-tempo CC on every press (channel 1 CC64, value 127), MIDI numbers: 1, colour: blue",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, MIDI numbers: 2, colour: green"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "tap tempo",
+     "delay subdivision"
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "colour": "blue",
+      "value": 127,
+      "label": "sw1",
+      "release_value": -1,
+      "cc": 64
+     }
+    },
+    {
+     "pattern": {
+      "selector": "sw2",
+      "steps": [
+       {
+        "value": "1/4",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 31,
+        "colour": "green"
+       },
+       {
+        "label": "1/8",
+        "value": "1/8",
+        "cc": 31,
+        "colour": "green",
+        "cc_value": 0
+       },
+       {
+        "colour": "green",
+        "cc": 31,
+        "label": "dotted-1/8",
+        "cc_value": 0,
+        "value": "dotted-1/8"
+       }
+      ],
+      "channel": 1,
+      "cc": 31,
+      "pattern": "cycle"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127)."
+  },
+  {
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 22.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "0000FF",
+    "label": "sw1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "00FF00",
+      "1/8": "00FF00",
+      "dotted-1/8": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8",
+      "dotted-1/8": "dotted-1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw2"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2"
+         },
+         "1/4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2"
+         },
+         "1/8"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2"
+         },
+         "dotted-1/8"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 20.9,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

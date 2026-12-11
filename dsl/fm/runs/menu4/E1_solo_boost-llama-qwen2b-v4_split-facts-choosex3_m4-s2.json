@@ -1,0 +1,342 @@
+{
+ "case": "E1_solo_boost",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.44,
+   "wall": 4.44,
+   "tok": {
+    "prompt": 613,
+    "output": 204
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.77,
+   "wall": 4.77,
+   "tok": {
+    "prompt": 671,
+    "output": 201
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 6.38,
+   "wall": 6.38,
+   "tok": {
+    "prompt": 393,
+    "output": 281
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1196,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 1196,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 1196,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 1030,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 1184,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.64,
+   "wall": 0.64,
+   "tok": {
+    "prompt": 1184,
+    "output": 32
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 1184,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 1.87,
+   "wall": 1.87,
+   "tok": {
+    "prompt": 1018,
+    "output": 47
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI Foot Controller",
+    "controls_mentioned": [
+     "Button A",
+     "Button B",
+     "latching clean boost",
+     "momentary solo lift",
+     "amber glow",
+     "select"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Button B (SELECT): Acts as a MOMENTARY solo lift on while pressed, OFF on release. It glows amber to preview. Releasing it restores the device's original latching boost behavior."
+     },
+     {
+      "number": 2,
+      "does": "Button A: Acts as a latching clean boost. It is controlled by ch2 CC2 (0/127). It does not glow."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "Solo Lift"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "Button A"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 8 controls (Button A; Button B; latching clean boost; momentary solo lift; amber glow; select; CC2; CC30) but only 2 were listed. List every one.",
+ "requirements": [
+  {
+   "text": "Button A is a latching clean boost that glows amber to preview when pressed and reverts to original behavior upon release.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button B (SELECT) acts as a momentary solo lift while pressed, turns off upon release, and glows amber to preview.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "When Button B is held, Button A's behavior changes from latching boost to momentary solo lift.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "The latching boost for Button A is controlled by ch2 CC2 (0/127).",
+   "controls": [
+    "sw2",
+    "sw1"
+   ]
+  },
+  {
+   "text": "The momentary solo lift for Button B is a separate state controlled by ch2 CC30.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_with_override"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 26.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Solo Lift",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Button A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 26.6,
+ "n_calls": 11,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 9,
+  "fails": [
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

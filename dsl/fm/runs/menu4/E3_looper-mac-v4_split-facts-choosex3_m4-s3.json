@@ -1,0 +1,748 @@
+{
+ "case": "E3_looper",
+ "target": "mac",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.48,
+   "wall": 2.56,
+   "tok": {
+    "instructions": 149,
+    "prompt": 97,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.18,
+   "wall": 3.24,
+   "tok": {
+    "instructions": 149,
+    "prompt": 162,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 3.11,
+   "wall": 3.19,
+   "tok": {
+    "instructions": 88,
+    "prompt": 176,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.81,
+   "tok": {
+    "instructions": 756,
+    "prompt": 369,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.86,
+   "tok": {
+    "instructions": 756,
+    "prompt": 369,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.82,
+   "tok": {
+    "instructions": 756,
+    "prompt": 369,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw1",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.53,
+   "tok": {
+    "instructions": 507,
+    "prompt": 381,
+    "schema": 197
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw1",
+   "ok": true,
+   "secs": 4.81,
+   "wall": 4.87,
+   "tok": {
+    "instructions": 507,
+    "prompt": 401,
+    "schema": 256
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.58,
+   "tok": {
+    "instructions": 756,
+    "prompt": 359,
+    "schema": 129
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.51,
+   "tok": {
+    "instructions": 756,
+    "prompt": 359,
+    "schema": 129
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.57,
+   "tok": {
+    "instructions": 756,
+    "prompt": 359,
+    "schema": 129
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw2",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.49,
+   "tok": {
+    "instructions": 507,
+    "prompt": 371,
+    "schema": 197
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw2",
+   "ok": true,
+   "secs": 3.69,
+   "wall": 3.77,
+   "tok": {
+    "instructions": 507,
+    "prompt": 391,
+    "schema": 256
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "cycles a looper empty->record->play->overdub->play->overdub... (MIDI numbers: unspecified, values: unspecified, colours: unspecified)"
+     },
+     {
+      "does": "stops+clears to empty (MIDI numbers: unspecified, values: unspecified, colours: unspecified)",
+      "number": 2
+     }
+    ],
+    "controls_mentioned": [
+     "record/overdub=CC60 (127)",
+     "play=CC61 (127)",
+     "stop/clear=CC62 (127)"
+    ],
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "state_machine",
+      "looks": [
+       {
+        "label": "empty",
+        "colour": "off",
+        "value": "empty"
+       },
+       {
+        "label": "record",
+        "value": "record",
+        "colour": "red"
+       },
+       {
+        "colour": "green",
+        "label": "play",
+        "value": "play"
+       },
+       {
+        "colour": "yellow",
+        "value": "overdub",
+        "label": "overdub"
+       }
+      ],
+      "transitions": [
+       {
+        "channel": 1,
+        "cc": 60,
+        "cc_value": 127,
+        "from": "empty",
+        "to": "record"
+       },
+       {
+        "to": "play",
+        "channel": 1,
+        "cc": 61,
+        "cc_value": 127,
+        "from": "record"
+       },
+       {
+        "cc_value": 127,
+        "cc": 60,
+        "channel": 1,
+        "to": "overdub",
+        "from": "play"
+       },
+       {
+        "cc_value": 127,
+        "channel": 1,
+        "from": "overdub",
+        "cc": 61,
+        "to": "play"
+       },
+       {
+        "channel": 1,
+        "cc": 60,
+        "from": "play",
+        "to": "overdub",
+        "cc_value": 127
+       },
+       {
+        "channel": 1,
+        "to": "empty",
+        "from": "overdub",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "state_machine",
+      "looks": [
+       {
+        "colour": "off",
+        "value": "empty",
+        "label": "empty"
+       },
+       {
+        "value": "record",
+        "label": "record",
+        "colour": "red"
+       },
+       {
+        "value": "play",
+        "label": "play",
+        "colour": "green"
+       },
+       {
+        "colour": "yellow",
+        "label": "overdub",
+        "value": "overdub"
+       }
+      ],
+      "transitions": [
+       {
+        "cc_value": 127,
+        "from": "empty",
+        "to": "record",
+        "cc": 60,
+        "channel": 1
+       },
+       {
+        "from": "record",
+        "cc_value": 127,
+        "cc": 61,
+        "to": "play",
+        "channel": 1
+       },
+       {
+        "cc": 62,
+        "cc_value": 127,
+        "from": "play",
+        "channel": 1,
+        "to": "overdub"
+       },
+       {
+        "cc": -1,
+        "channel": 1,
+        "from": "overdub",
+        "cc_value": 0,
+        "to": "empty"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (record/overdub=CC60 (127); play=CC61 (127); stop/clear=CC62 (127)) but only 2 were listed. List every one.",
+ "requirements": [
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "sw1 cycles a looper empty->record->play->overdub->play->overdub..."
+  },
+  {
+   "controls": [
+    "sw2"
+   ],
+   "text": "sw2 stops+clears to empty"
+  },
+  {
+   "controls": [
+    "sw1",
+    "sw2"
+   ],
+   "text": "Main LED: dark=empty, red=recording, green=playing, yellow=overdubbing"
+  },
+  {
+   "text": "Placeholder CCs on channel 1: record/overdub=CC60 (127), play=CC61 (127), stop/clear=CC62 (127)",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ],
+  "sw2": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ]
+ },
+ "wall": 33.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "state_machine",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "state_machine"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "state_machine"
+     },
+     "cases": {
+      "empty": "empty",
+      "record": "record",
+      "play": "play",
+      "overdub": "overdub"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "state_machine"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "state_machine",
+         "value": "record"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "state_machine"
+           },
+           "record"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "state_machine",
+           "value": "play"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "state_machine"
+             },
+             "play"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "state_machine",
+             "value": "overdub"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 60,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "state_machine"
+               },
+               "overdub"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "state_machine",
+               "value": "play"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "state_machine"
+                 },
+                 "play"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "state_machine",
+                 "value": "overdub"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 60,
+                  "value": 127
+                 }
+                }
+               ],
+               "else": [
+                {
+                 "op": "if",
+                 "cond": {
+                  "eq": [
+                   {
+                    "get": "state_machine"
+                   },
+                   "overdub"
+                  ]
+                 },
+                 "then": [
+                  {
+                   "op": "set",
+                   "target": "state_machine",
+                   "value": "empty"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "state_machine"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "state_machine"
+     },
+     "cases": {
+      "empty": "empty",
+      "record": "record",
+      "play": "play",
+      "overdub": "overdub"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "state_machine"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "state_machine",
+         "value": "record"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "state_machine"
+           },
+           "record"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "state_machine",
+           "value": "play"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "state_machine"
+             },
+             "play"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "state_machine",
+             "value": "overdub"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 62,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "state_machine"
+               },
+               "overdub"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "state_machine",
+               "value": "empty"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 31.9,
+ "n_calls": 13,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 16,
+  "fails": [
+   "press 2: led 1 want dark got yellow (FFEE33)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc61 127\"]",
+   "press 1: led 1 want red got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

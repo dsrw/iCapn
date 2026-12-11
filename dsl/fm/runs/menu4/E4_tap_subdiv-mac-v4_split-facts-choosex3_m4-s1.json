@@ -1,0 +1,332 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 4.01,
+   "tok": {
+    "instructions": 149,
+    "prompt": 70,
+    "schema": 313
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.13,
+   "tok": {
+    "instructions": 88,
+    "prompt": 160,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.61,
+   "tok": {
+    "instructions": 756,
+    "prompt": 278,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.6,
+   "tok": {
+    "instructions": 756,
+    "prompt": 278,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.67,
+   "tok": {
+    "instructions": 756,
+    "prompt": 278,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.88,
+   "tok": {
+    "instructions": 507,
+    "prompt": 286,
+    "schema": 267
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 2.02,
+   "tok": {
+    "instructions": 756,
+    "prompt": 314,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 2.07,
+   "tok": {
+    "instructions": 756,
+    "prompt": 314,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.08,
+   "tok": {
+    "instructions": 756,
+    "prompt": 314,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.95,
+   "wall": 3.02,
+   "tok": {
+    "instructions": 507,
+    "prompt": 318,
+    "schema": 353
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "controls_mentioned": [
+     "tap-tempo CC on every press (channel 1 CC64, value 127)",
+     "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision"
+    ],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "does": "sends a tap-tempo CC on every press (channel 1 CC64, value 127)",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision"
+     }
+    ],
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "channel": 1,
+      "colour": "white",
+      "cc": 64,
+      "value": 127,
+      "label": "tap tempo",
+      "release_value": -1,
+      "pattern": "send_on_press"
+     }
+    },
+    {
+     "pattern": {
+      "selector": "sw2",
+      "channel": 1,
+      "steps": [
+       {
+        "colour": "white",
+        "value": "1/4",
+        "cc_value": 64,
+        "cc": -1,
+        "label": "1/4"
+       },
+       {
+        "cc": -1,
+        "colour": "red",
+        "cc_value": 64,
+        "value": "1/8",
+        "label": "1/8"
+       }
+      ],
+      "cc": 31,
+      "pattern": "cycle"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127)."
+  },
+  {
+   "controls": [
+    "sw2"
+   ],
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision."
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 22.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "tap tempo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "FFFFFF",
+      "1/8": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "sw2"
+         },
+         "cases": {
+          "1/4": 64,
+          "1/8": 64
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 21.3,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 11,
+  "fails": [
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got '1/4'",
+   "press 2: label 2 want one of [\"1/4\",\"quarter\",\"4th\"] got '1/8'"
+  ]
+ },
+ "invented": []
+}

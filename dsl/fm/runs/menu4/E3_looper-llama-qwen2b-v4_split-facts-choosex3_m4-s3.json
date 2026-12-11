@@ -1,0 +1,540 @@
+{
+ "case": "E3_looper",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.76,
+   "wall": 2.76,
+   "tok": {
+    "prompt": 603,
+    "output": 136
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 10.94,
+   "wall": 10.94,
+   "tok": {
+    "prompt": 358,
+    "output": 493
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1203,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.58,
+   "wall": 0.58,
+   "tok": {
+    "prompt": 1203,
+    "output": 29
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 1203,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 9.64,
+   "wall": 9.64,
+   "tok": {
+    "prompt": 1251,
+    "output": 360
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1176,
+    "output": 29
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1176,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 1176,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 4.26,
+   "wall": 4.26,
+   "tok": {
+    "prompt": 1115,
+    "output": 85
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI Foot Controller",
+    "controls_mentioned": [
+     "a footswitch",
+     "a second footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles a looper through empty->record->play->overdub->play->overdub..."
+     },
+     {
+      "number": 2,
+      "does": "Stops and clears the controller to empty"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "sw1",
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "dark",
+        "label": "Empty",
+        "cc_value": 0,
+        "cc": 60
+       },
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Record",
+        "cc_value": 127,
+        "cc": 60
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "Play",
+        "cc_value": 127,
+        "cc": 61
+       },
+       {
+        "value": "3",
+        "colour": "yellow",
+        "label": "Overdub",
+        "cc_value": 127,
+        "cc": 60
+       },
+       {
+        "value": "4",
+        "colour": "yellow",
+        "label": "Overdub",
+        "cc_value": 127,
+        "cc": 60
+       },
+       {
+        "value": "5",
+        "colour": "yellow",
+        "label": "Overdub",
+        "cc_value": 127,
+        "cc": 60
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "sw1",
+      "value": "1",
+      "channel": 1,
+      "cc": 62,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "stop/clear"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "A controller with a single switch (sw1) that cycles through a looper's state sequence: empty -> record -> play -> overdub -> play -> overdub...",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "A switch (sw2) that stops and clears the controller to the empty state...",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "The primary LED indicator lights dark when the controller is empty...",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "The primary LED indicator lights red when recording is active...",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "The primary LED indicator lights green when playing is active...",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "The primary LED indicator lights yellow when overdubbing is active...",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Two placeholder Channel Control (CC) inputs on channel 1...",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "CC60 on channel 1 is used to set the Record and Overdub CC values to 127...",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "CC61 on channel 1 is used to set the Play CC value to 127...",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "CC62 on channel 1 is used to set the Stop and Clear CC value to 127...",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "cycle",
+   "cycle",
+   "state_machine"
+  ],
+  "sw2": [
+   "set_value",
+   "state_machine",
+   "set_value"
+  ]
+ },
+ "wall": 34.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "default": "0"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "0": "000000",
+      "1": "FF0000",
+      "2": "00FF00",
+      "3": "FFEE33",
+      "4": "FFEE33",
+      "5": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "0": "Empty",
+      "1": "Record",
+      "2": "Play",
+      "3": "Overdub",
+      "4": "Overdub",
+      "5": "Overdub"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "0"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 61,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "5"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "stop/clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 62,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 34.3,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 14,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc60 127\"]",
+   "press 1: led 1 want green got yellow (FFEE33)",
+   "press 2: led 1 want dark got red (FF0000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc61 127\"]",
+   "press 1: led 1 want red got green (00FF00)"
+  ]
+ },
+ "invented": []
+}
