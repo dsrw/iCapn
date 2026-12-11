@@ -65,6 +65,7 @@ type
     battery_present*, on_usb*: bool
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
     rules_on*: bool      ## a rules program runs the advanced controls
+    bridge_mask*: uint32 ## ...and reaches these standard switches (bit per switch)
     sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
     sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
 

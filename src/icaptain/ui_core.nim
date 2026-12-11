@@ -43,6 +43,7 @@ proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
 
 proc apply_status(self: var UiApp, s: Status) =
   template v: untyped = self.view
+  self.ui.bridged = s.bridge_mask
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])

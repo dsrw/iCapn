@@ -43,8 +43,10 @@ type
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
-    AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
+    AC_SW_NAME, AC_SW_SHORT, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    # an advanced control (set up in the advanced editor): it can only be made standard
+    AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL
     # encoder editor
@@ -62,7 +64,8 @@ type
     AC_CD_HEX, AC_CD_BRIGHT, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
     AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
-    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET
+    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
+    AC_DO_MAKE_STANDARD
 
   ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
 
@@ -86,6 +89,7 @@ type
 
   Keyboard* = object
     hex*: bool
+    short*: bool             ## editing a short name (4 characters, may be empty)
     buffer*: string
     sel*: int
 
@@ -120,6 +124,7 @@ type
     scroll_last_ms*: uint32    ## time of the last log-scroll detent
     scroll_dir*: int           ## its direction (-1 / +1)
     scroll_run*: int           ## consecutive fast detents so far (acceleration)
+    bridged*: uint32           ## standard switches a running rules program uses (bit per switch)
 
 proc init*(_: typedesc[Ui]): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
@@ -181,9 +186,22 @@ proc enc_use_str*(u: EncoderUse): string =
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
 proc send_str(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
 
+proc advanced_items(result: var seq[MenuItem]) =
+  ## What's left of an advanced control's settings: it's set up elsewhere.
+  result.add note_item("Set up in the editor")
+  result.add note_item("(web or app)")
+  result.add action_item(AC_MAKE_STANDARD, "Make standard...")
+
 proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   let s = cfg.switches[self.edit_index]
   result.add value_item(AC_SW_NAME, "Name", s.name, editable = false, openable = true)
+  result.add value_item(AC_SW_SHORT, "Short name",
+    (if s.short_name.len > 0: s.short_name else: "none"), editable = false, openable = true)
+  if s.advanced:
+    advanced_items(result)
+    return
+  if ((self.bridged shr self.edit_index) and 1) != 0:
+    result.add note_item("Used by an advanced switch")
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode == SEND_PAD:
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
@@ -240,6 +258,9 @@ proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder
   result.add value_item(AC_EN_NAME, "Name", e.name, editable = false, openable = true)
+  if e.advanced:
+    advanced_items(result)
+    return
   result.add value_item(AC_EN_MODE, "Mode",
     if e.mode == ENC_RELATIVE: "relative" else: "absolute")
   result.add value_item(AC_EN_CHANNEL, "Channel",
@@ -254,6 +275,11 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
   result.add value_item(AC_PU_NAME, "Name", p.name, editable = false, openable = true)
+  if cfg.encoder.advanced:
+    result.add note_item("The encoder is set up")
+    result.add note_item("in the editor")
+    result.add note_item("holding always enters setup")
+    return
   result.add value_item(AC_PU_MODE, "Mode", (case p.send_mode
     of PUSH_TOGGLE: "toggle"
     of PUSH_DISABLED: "disabled"
@@ -267,6 +293,9 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.expression[self.edit_index]
   result.add value_item(AC_EX_NAME, "Name", e.name, editable = false, openable = true)
+  if e.advanced:
+    advanced_items(result)
+    return
   result.add value_item(AC_EX_MODE, "Mode", (case e.mode
     of EXP_MOMENTARY: "momentary"
     of EXP_TOGGLE: "toggle"

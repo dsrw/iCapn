@@ -6,7 +6,7 @@ from std/json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
 import ../src/icaptain/rules/[compiler, document]
-import ../src/icaptain/[io_core, config_io, boards, presets]
+import ../src/icaptain/[io_core, config_io, boards, presets, xcore]
 import ../src/icaptain/hal/hal
 
 const DemoTree = staticRead("../dsl/examples/demo-pedal.json")
@@ -230,6 +230,33 @@ suite "sysex uploads on core0 (host HAL)":
     app.hal.sw_down[0] = true             # an advanced switch: inert
     discard app.tick()
     check app.hal.midi_out.len == 0
+
+  test "a switch made standard on the pedal leaves the program; the rest keep running":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let (prog, cfg) = demo_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.rules_on
+    var edited = app.engine.config            # what core1 sends after "Make standard"
+    edited.switches[0] = default_switch("1", 7)
+    xcore.send_config(edited)
+    discard app.tick()
+    check app.rules_on                         # the program still fits: SW1 is just ignored
+    proc press(app: var IoApp, i: int): seq[seq[uint8]] =
+      app.hal.midi_out = @[]
+      app.hal.sw_down[i] = true
+      discard app.tick()
+      app.hal.sw_down[i] = false
+      discard app.tick()
+      for _ in 0 .. 40: discard app.tick()   # (no double-tap window in the demo, but be safe)
+      app.hal.midi_out
+    let one = app.press(0)
+    check one == @[@[0xB0'u8, 7, 127], @[0xB0'u8, 7, 127], @[0xB0'u8, 7, 0], @[0xB0'u8, 7, 0]]
+      # the config engine's CC7, on and off, on USB and the radio
+    let two = app.press(1)
+    check two.len > 0 and two[0] != @[0xB0'u8, 7, 127]       # still the program's
 
   test "a program that fails verification is refused; the old one stays":
     discard app_rules_reset()

@@ -43,7 +43,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
   of SC_FIRSTRUN: "Pick a starting point"
-  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Edit name")
+  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" elif ui.kbd.short: "Short name" else: "Edit name")
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
@@ -482,7 +482,8 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       let fill = pal.swatch_color(if off: swc.off_color else: led)
       v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
         max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-      v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
+      let nm = if swc.short_name.len > 0: swc.short_name else: swc.name
+      v.cells[i].label.text(if nm.len > 4: nm[0 ..< 4] else: nm)
       v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
     let (lines, chans, ages) = main_log_text(ui, eng, s.show_state)

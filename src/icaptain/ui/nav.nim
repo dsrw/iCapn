@@ -77,6 +77,22 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_DELETE_REPLACE:
     cfg.palette.delete_replace(self.color_detail_index)
     self.pop()
+  of AC_DO_MAKE_STANDARD:
+    # One way: a default standard control with the same names. The rules
+    # program's part for it is ignored from now on (core0 sees the flag go).
+    let i = self.edit_index
+    case self.edit_kind
+    of EK_SWITCH:
+      let old = cfg.switches[i]
+      cfg.switches[i] = default_switch(old.name, uint8(i + 1))
+      cfg.switches[i].short_name = old.short_name
+    of EK_ENCODER, EK_PUSH:
+      let name = cfg.encoder.name
+      cfg.encoder = default_encoder()
+      cfg.encoder.name = name
+    of EK_EXP:
+      let name = cfg.expression[i].name
+      cfg.expression[i] = default_expression(name, uint8(25 + i), EXP_CONTINUOUS)
   else: discard
 
 proc confirm_choose(self: var Ui, cfg: var Config) =
@@ -96,6 +112,8 @@ proc kbd_commit(self: var Ui, cfg: var Config) =
   let buf = self.kbd.buffer
   if self.kbd.hex:
     cfg.palette.set_base(self.color_detail_index, parse_hex(buf))  # edits the base hue
+  elif self.kbd.short:
+    cfg.switches[self.edit_index].short_name = buf      # empty: back to the name
   else:
     case self.edit_kind
     of EK_SWITCH: (if buf.len > 0: cfg.switches[self.edit_index].name = buf)
@@ -111,7 +129,7 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   elif k == "BKSP":
     if self.kbd.buffer.len > 0: self.kbd.buffer.setLen(self.kbd.buffer.len - 1)
   else:
-    let maxlen = if self.kbd.hex: 6 else: 16
+    let maxlen = if self.kbd.hex: 6 elif self.kbd.short: 4 else: 16
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
 proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
@@ -286,6 +304,13 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       of EK_PUSH: cfg.push.name
       of EK_EXP: cfg.expression[self.edit_index].name
     self.open_keyboard(false, cur)
+  of AC_SW_SHORT:
+    self.open_keyboard(false, cfg.switches[self.edit_index].short_name)
+    self.kbd.short = true
+  of AC_MAKE_STANDARD:
+    self.ask_confirm("Make it standard?",
+      "Its advanced setup stops for good: only the editor can bring it back. It becomes a plain control you can set up here.",
+      AC_DO_MAKE_STANDARD)
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
   of AC_SW_CUSTOM:

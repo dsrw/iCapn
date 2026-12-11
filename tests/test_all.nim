@@ -322,8 +322,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
-    # items: Name, Mode, Channel, CC, Feedback, On color, Off color
-    ui.sel = 3  # CC
+    # items: Name, Short name, Mode, Channel, CC, Feedback, On color, Off color
+    ui.sel = 4  # CC
     ui.click(cfg)              # enter value-edit
     check ui.editing
     let before = cfg.switches[0].cc
@@ -401,8 +401,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "extra-message editor: disabled by default, type cycle creates/clears":
     ui.open_switch_editor(0)
-    # switch items: Name, Mode, Channel, CC, Extra message, Feedback, On/Off color
-    ui.sel = 4                         # "Extra message"
+    # switch items: Name, Short name, Mode, Channel, CC, Extra message, Feedback, On/Off color
+    ui.sel = 5                         # "Extra message"
     ui.click(cfg)                      # open the editor
     check ui.screen == SC_CUSTOM
     # starts disabled: only the Type row, no extra message stored
@@ -429,22 +429,65 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     cfg.switches[0].channel = explicit_channel(16)
     cfg.switches[0].cc_enabled = true
     ui.open_switch_editor(0)
-    # items: Name, Mode, CC Channel(2), CC(3), Extra message(4), ...
-    check ui.items(cfg)[2].label == "CC Channel"
-    check ui.items(cfg)[4].label == "Extra message"
-    ui.sel = 2                         # CC Channel
+    # items: Name, Short name, Mode, CC Channel(3), CC(4), Extra message(5), ...
+    check ui.items(cfg)[3].label == "CC Channel"
+    check ui.items(cfg)[5].label == "Extra message"
+    ui.sel = 3                         # CC Channel
     ui.click(cfg)                      # enter edit
     ui.rotate(cfg, 1)                  # ch16 -> disabled
     check not cfg.switches[0].cc_enabled
     ui.click(cfg)                      # exit edit
-    check ui.items(cfg)[2].value == "disabled"
-    # CC row is gone; the message row moves up to index 3 and relabels
-    check ui.items(cfg)[3].label == "Custom message"
+    check ui.items(cfg)[3].value == "disabled"
+    # CC row is gone; the message row moves up to index 4 and relabels
+    check ui.items(cfg)[4].label == "Custom message"
     # re-enable with a down-tick: disabled -> ch16
-    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    ui.sel = 3; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[0].cc_enabled
     check int(cfg.switches[0].channel.channel) == 16
-    check ui.items(cfg)[4].label == "Extra message"
+    check ui.items(cfg)[5].label == "Extra message"
+
+  test "short name: up to 4 characters, empty falls back to the name":
+    ui.open_switch_editor(0)
+    ui.sel = 1                         # Short name
+    ui.click(cfg)
+    check ui.screen == SC_KEYBOARD and ui.kbd.short
+    for k in ["D", "R", "V", "X", "Y"]:
+      ui.kbd.sel = ui.kbd_keys().find(k)
+      ui.click(cfg)
+    ui.kbd.sel = ui.kbd_keys().find("DONE")
+    ui.click(cfg)
+    check cfg.switches[0].short_name == "DRVX"
+    check ui.items(cfg)[1].value == "DRVX"
+
+  test "an advanced switch shows only its names and Make standard":
+    cfg.switches[2].advanced = true
+    cfg.switches[2].name = "Scene"
+    cfg.switches[2].short_name = "SCN"
+    ui.open_switch_editor(2)
+    let its = ui.items(cfg)
+    check its.len == 5                 # Name, Short name, two notes, Make standard
+    check its[^1].act == AC_MAKE_STANDARD
+    for it in its: check it.act != AC_SW_MODE
+    ui.sel = 4
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    ui.confirm_sel = 1                 # No: nothing changes
+    ui.click(cfg)
+    check cfg.switches[2].advanced
+    ui.sel = 4; ui.click(cfg)
+    ui.confirm_sel = 0                 # Yes
+    ui.click(cfg)
+    check not cfg.switches[2].advanced
+    check cfg.switches[2].name == "Scene" and cfg.switches[2].short_name == "SCN"
+    check cfg.switches[2].send_mode == SEND_MOMENTARY
+    check ui.items(cfg).len > 5        # the full settings again
+
+  test "a standard switch a rules program uses says so":
+    ui.bridged = 0b10
+    ui.open_switch_editor(1)
+    check ui.items(cfg)[2].label == "Used by an advanced switch"
+    ui.open_switch_editor(0)
+    check ui.items(cfg)[2].label == "Mode"
 
   test "boot message editor (System) edits system.boot_message":
     # cfg starts as Clovis -> boot message is the CC119 ping

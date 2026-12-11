@@ -343,6 +343,7 @@ proc publish_status(self: var IoApp): bool =
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
   s.rules_on = self.rules_on
+  if self.rules_on: s.bridge_mask = self.rules.rt.prog.bridge_mask
   for i in 0 ..< min(eng.sw.len, MaxSwitches):
     if self.rules_on and self.sw_advanced(i):
       s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
