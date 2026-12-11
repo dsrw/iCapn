@@ -8,6 +8,14 @@ import ./[core, engine, config_io, xcore]
 import ./models/[config, palette]
 import ./hal/hal
 import ./ui/model
+import ./rules/player
+
+when defined(rules_demo):
+  # Sim/bench builds: run the demo pedal's program when flash holds none.
+  import std/json
+  import ./rules/compiler
+  const DemoRules = compile(parseJson(staticRead("../../dsl/examples/demo-pedal.json"))).bytes
+  var demo_rules: seq[uint8]
 
 const
   CONFIG_SAVE_MS = 2500'u32
@@ -51,6 +59,8 @@ type IoApp* = object
   radio_id: int
   radio_at: uint32         ## when to apply changed radio settings (0 = none)
   inputs: seq[InputEvent]  ## this pass's inputs, for core1
+  rules*: Player           ## the rules program, when one is loaded
+  rules_on*: bool
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -70,6 +80,23 @@ proc apply_radio(self: var IoApp) =
   let state = (if not sys.radio_on: 0'u8 elif ok: 1'u8 else: 2'u8)
   self.engine.log.push(EV_RADIO, MidiMsg(data1: uint8(sys.radio_id), data2: state),
                        self.hal.ticks_ms)
+
+proc load_rules*(self: var IoApp) =
+  ## Run the program stored in flash, if there's a valid one; otherwise the
+  ## switches go back to the config's behaviour.
+  var (data, n) = self.hal.rules_load()
+  when defined(rules_demo):
+    if n == 0:
+      demo_rules = @DemoRules
+      data = cast[ptr UncheckedArray[uint8]](demo_rules[0].addr)
+      n = demo_rules.len
+  self.rules_on = false
+  if n == 0: return
+  let prog = Program.init(data, n)
+  if prog.verify != "": return
+  self.rules = Player.init(prog, self.hal.board.switch_count,
+                           self.engine.config.expression.len)
+  self.rules_on = true
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## Bring up the hardware and the engine. The config is what's persisted in
@@ -92,6 +119,7 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
   result.apply_radio()
+  result.load_rules()
 
 proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
              down = false, delta = 0) =
@@ -107,7 +135,11 @@ proc push_pixels(self: var IoApp) =
   for i in 0 ..< self.engine.config.switches.len:
     var col =
       case self.ui.led_base
-      of LB_ENGINE: self.engine.led_color(i)
+      of LB_ENGINE:
+        if self.rules_on:
+          self.rules.switch_led(i, int64(self.engine.ticks_ms)).led_correct
+            .scale_brightness(self.engine.config.system.brightness)
+        else: self.engine.led_color(i)
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
     if i == self.ui.led_one: col = self.ui.led_one_color
@@ -154,6 +186,11 @@ proc publish_status(self: var IoApp): bool =
   s.battery_present = eng.battery_present
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
+  if self.rules_on:
+    s.rules_on = true
+    for i in 0 ..< min(eng.sw.len, MaxSwitches):
+      s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
+      self.rules.copy_label(i, s.sw_label[i])
   if s != self.last_status:
     send_status s
     self.last_status = s
@@ -180,7 +217,10 @@ proc tick*(self: var IoApp): bool =
   var cmd: Command
   while take_command(cmd):
     case cmd
-    of CMD_ENCODER_PUSH: self.engine.encoder_push(true)
+    of CMD_ENCODER_PUSH:
+      if self.rules_on and self.ui.screen == SC_MAIN: self.rules.encoder_click()
+      else: self.engine.encoder_push(true)
+  if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
   # Hardware-probe screen: dump the board report once on entry; inputs are
   # echoed below until the user leaves.
@@ -194,7 +234,8 @@ proc tick*(self: var IoApp): bool =
   for i in 0 ..< switches.len:
     if i < self.prev_switches.len and switches[i] != self.prev_switches[i]:
       if self.ui.screen == SC_MAIN:
-        self.engine.switch_edge(i, switches[i])
+        if self.rules_on: self.rules.switch_edge(i, switches[i], int64(now))
+        else: self.engine.switch_edge(i, switches[i])
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
           (if switches[i]: " DOWN\n" else: " up\n"))
@@ -209,7 +250,8 @@ proc tick*(self: var IoApp): bool =
   if enc.delta != 0:
     if self.ui.screen == SC_MAIN and
         self.engine.config.system.encoder_use == EU_MIDI:
-      self.engine.encoder_rotate(enc.delta)
+      if self.rules_on: self.rules.encoder_rotate(enc.delta)
+      else: self.engine.encoder_rotate(enc.delta)
     elif probing:
       self.hal.serial_write("probe ENC " &
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
@@ -222,12 +264,16 @@ proc tick*(self: var IoApp): bool =
 
   # Expression pedals -> engine.
   for j in 0 ..< self.engine.config.expression.len:
-    self.engine.expression_input(j, self.hal.read_adc(j))
+    if self.rules_on: self.rules.expression_input(j, self.hal.read_adc(j))
+    else: self.engine.expression_input(j, self.hal.read_adc(j))
 
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
-    self.engine.on_midi_in(m.msg, m.port)
+    self.engine.on_midi_in(m.msg, m.port)   # (log, thru)
+    if self.rules_on: self.rules.midi_in(m.msg)
 
+  if self.rules_on:
+    for m in self.rules.take_midi(): self.engine.send(m)
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.setLen(0)

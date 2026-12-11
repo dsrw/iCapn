@@ -46,6 +46,15 @@ proc apply_status(self: var UiApp, s: Status) =
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
+    if s.rules_on:
+      v.sw[i].rgb = int(s.sw_rgb[i])
+      var l = ""
+      for ch in s.sw_label[i]:
+        if ch == '\0': break
+        l.add ch
+      if l != v.sw[i].label: v.sw[i].label = l
+    else:
+      v.sw[i].rgb = -1
   for j in 0 ..< min(v.exp.len, MaxPedals):
     v.exp[j].latched_on = s.exp_latched[j]
     v.exp[j].toggle_on = s.exp_toggle[j]

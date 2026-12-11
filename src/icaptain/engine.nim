@@ -14,6 +14,8 @@ type
   SwitchRuntime* = object
     is_on*: bool
     led*: int        ## palette index currently displayed (0 = off)
+    rgb*: int        ## a rules program's colour, 0xRRGGBB (-1: none, use `led`)
+    label*: string   ## ...and its label for the switch
 
   ExpRuntime* = object
     latched_on*: bool  ## de-chunk hysteresis latch
@@ -56,6 +58,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   # Seed LEDs from each switch's off-state (SPEC §9a init).
   for i in 0 ..< config.switches.len:
     result.sw[i].led = config.switches[i].off_color
+    result.sw[i].rgb = -1
 
 # --- helpers ---------------------------------------------------------------
 
@@ -73,6 +76,10 @@ proc log_out(self: var Engine, m: MidiMsg) =
 proc emit(self: var Engine, m: MidiMsg, ports = ALL_OUT) =
   self.pending.add OutMsg(msg: m, ports: ports)
   self.log_out(m)
+
+proc send*(self: var Engine, m: MidiMsg) =
+  ## Send (and log) a message on the normal outputs: for a rules program.
+  self.emit(m)
 
 proc set_led(self: var Engine, i: int, palette_index: int) =
   self.sw[i].led = palette_index

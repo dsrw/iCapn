@@ -456,6 +456,18 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       # a momentary switch's LED follows the host echo. Showing the off colour =
       # off: off-colour fill with on-colour text. Anything else = that colour's
       # fill with off-colour text.
+      if eng.sw[i].rgb >= 0:
+        # A rules program: its colour and label as they are (the grey floor
+        # still keeps a dark cell visible).
+        let x = eng.sw[i].rgb
+        let fill = Color(r: uint8((x shr 16) and 0xFF), g: uint8((x shr 8) and 0xFF),
+                         b: uint8(x and 0xFF))
+        let dark = int(fill.r) * 3 + int(fill.g) * 6 + int(fill.b) < 1300
+        v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
+          max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
+        v.cells[i].label.text(eng.sw[i].label)
+        v.cells[i].label.text_color(if dark: WhiteC else: Color(r: 0, g: 0, b: 0))
+        continue
       let swc = eng.config.switches[i]
       let pal = eng.config.palette
       let led = eng.sw[i].led

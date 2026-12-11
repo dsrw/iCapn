@@ -27,6 +27,7 @@ when defined(pico):
 const
   MaxSwitches* = 16
   MaxPedals* = 4
+  RulesLabelLen* = 8     ## switch label characters core1 gets from a rules program
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -62,6 +63,9 @@ type
     battery_pct*: int16
     battery_present*, on_usb*: bool
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
+    rules_on*: bool      ## a rules program runs the switches: show sw_rgb/sw_label
+    sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB (rules)
+    sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour

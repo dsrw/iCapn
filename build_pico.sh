@@ -9,6 +9,9 @@
 #   2. generate csource/imports.cmake     ->  Nim lib include path + SDK libs
 #   3. cmake configure (first run) + make  ->  csource/build/icaptain.uf2
 #
+# Extra Nim switches: NIM_EXTRA, e.g. NIM_EXTRA=-d:rules_demo (the sim runs
+# the demo pedal's rules program when flash holds none).
+#
 # Requires:  PICO_SDK_PATH set (Pico SDK 2.1.1) and arm-none-eabi-gcc on PATH.
 #            Put machine-specific setup in ./local.env (gitignored); it is
 #            sourced automatically if present, e.g.
@@ -47,6 +50,7 @@ nim c -c \
   --threads:off --opt:size -d:release \
   --nimcache:"$NIMCACHE" \
   --hints:off \
+  ${NIM_EXTRA:-} \
   "./src/$MAIN.nim"
 
 # piconim renames @m<main>.c -> <main>.c; the CMake GLOB picks up every .c, so

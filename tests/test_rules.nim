@@ -10,7 +10,8 @@
 ##   nim c -r --hints:off tests/test_rules.nim
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables]
-import ../src/icaptain/rules/[compiler, runtime]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player]
+import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
 
 const EvalDir = currentSourcePath().parentDir / ".." / "dsl" / "engine" / "evals"
@@ -184,3 +185,91 @@ suite "program verification":
                                "on": {"press": [{"op": "toggle", "target": "nope"}]}}]}
     expect CompileError:
       discard compile(bad)
+
+proc names(evs: seq[GestureEvent]): seq[string] =
+  for e in evs: result.add $e.gesture & " " & $e.switch
+
+suite "gestures":
+  test "plain switch: press and release at once, hold after hold_ms":
+    var g = Gestures.init(2, hold_ms = 1000)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    check evs.names == @["G_PRESS 0"]
+    g.tick(999, evs)
+    check evs.len == 1
+    g.tick(1000, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0"]
+    g.tick(5000, evs)                       # hold fires once
+    g.edge(0, false, 5001, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0", "G_RELEASE 0"]
+
+  test "double-tap switch: press waits out the window":
+    var g = Gestures.init(1)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.edge(0, false, 80, evs)
+    check evs.len == 0
+    check g.next_due == DoubletapMs
+    g.tick(DoubletapMs, evs)
+    check evs.names == @["G_PRESS 0", "G_RELEASE 0"]
+
+  test "double-tap switch: a second press is a double-tap, never a press":
+    var g = Gestures.init(1)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.edge(0, false, 80, evs)
+    g.edge(0, true, 200, evs)
+    g.edge(0, false, 260, evs)
+    g.tick(5000, evs)
+    check evs.names == @["G_DOUBLETAP 0"]
+
+  test "double-tap switch held down: press after the window, then hold":
+    var g = Gestures.init(1, hold_ms = 1000)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.tick(DoubletapMs, evs)
+    g.tick(1000, evs)
+    g.edge(0, false, 1200, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0", "G_RELEASE 0"]
+
+suite "player":
+  proc demo(): (seq[uint8], Symbols) =
+    compile(parseFile(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"))
+
+  test "switch edges become MIDI and LED colours":
+    var (bytes, _) = demo()
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    let before = pl.switch_led(0, 0)
+    pl.switch_edge(0, true, 10)
+    pl.switch_edge(0, false, 50)
+    pl.tick(400)                            # past any double-tap window
+    let sent = pl.take_midi()
+    check sent.len > 0
+    check pl.take_midi().len == 0           # drained
+    check pl.switch_led(0, 400) != before
+
+  test "a held switch with params enters param edit and blinks":
+    var (bytes, syms) = demo()
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    var sw = -1
+    for c in 0 ..< syms.controls.len:
+      if prog.ctl_kind(c) == CK_SWITCH and prog.ctl_params(c) > 0:
+        sw = prog.ctl_index(c) - 1
+        break
+    check sw >= 0
+    pl.switch_edge(sw, true, 0)
+    pl.tick(prog.hdr(H_HOLD_MS) + 400)
+    check pl.rt.editing >= 0
+    discard pl.take_midi()
+    pl.encoder_rotate(3)
+    let m = pl.take_midi()
+    check m.len == 1 and m[0].kind == MIDI_CC
+    let t = int64(prog.hdr(H_HOLD_MS) + 400)
+    let a = pl.switch_led(sw, (t div BlinkMs) * BlinkMs)
+    let b = pl.switch_led(sw, (t div BlinkMs + 1) * BlinkMs)
+    check a != b                            # blinking

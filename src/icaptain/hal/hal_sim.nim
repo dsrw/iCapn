@@ -91,3 +91,13 @@ var sim_flash = ""
 proc flash_save*(self: Hal, payload: string) = sim_flash = payload
 proc flash_load*(self: Hal): string = sim_flash
 proc flash_clear*(self: Hal) = sim_flash = ""
+
+var sim_rules: seq[uint8]
+
+proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
+  if sim_rules.len == 0: (nil, 0)
+  else: (cast[ptr UncheckedArray[uint8]](sim_rules[0].addr), sim_rules.len)
+
+proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+  sim_rules = @program
+  true

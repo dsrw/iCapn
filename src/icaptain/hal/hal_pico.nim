@@ -428,3 +428,41 @@ proc flash_load*(self: Hal): string =
 
 proc flash_clear*(self: Hal) =
   flash_write([uint8(0)])               # break the magic => next load returns ""
+
+# --- the rules program (its own flash region, read in place) ----------------
+# "IRP1" (4) | length u32 LE (4) | FNV-1a of the program (4) | program.
+
+const RULES_MAGIC = "IRP1"
+
+proc fnv1a_bytes(p: ptr UncheckedArray[uint8], n: int): uint32 =
+  result = 2166136261'u32
+  for i in 0 ..< n:
+    result = (result xor uint32(p[i])) * 16777619'u32
+
+proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
+  ## The stored program, in place in flash, or (nil, 0).
+  let f = flash_ptr(RULES_OFFSET)
+  for i in 0 .. 3:
+    if f[i] != uint8(RULES_MAGIC[i]): return (nil, 0)
+  let n = int(f[4]) or (int(f[5]) shl 8) or (int(f[6]) shl 16) or (int(f[7]) shl 24)
+  if n <= 0 or 12 + n > RULES_REGION: return (nil, 0)
+  let h = uint32(f[8]) or (uint32(f[9]) shl 8) or (uint32(f[10]) shl 16) or (uint32(f[11]) shl 24)
+  let body = cast[ptr UncheckedArray[uint8]](f[12].addr)
+  if fnv1a_bytes(body, n) != h: return (nil, 0)
+  (body, n)
+
+proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+  ## Store a program (empty: remove it). False if it doesn't fit.
+  if program.len == 0:
+    rules_write([uint8(0)])
+    return true
+  if 12 + program.len > RULES_REGION: return false
+  var buf = newSeq[uint8](12 + program.len)
+  for i in 0 .. 3: buf[i] = uint8(RULES_MAGIC[i])
+  let n = uint32(program.len)
+  for k in 0 .. 3: buf[4 + k] = uint8(n shr (8 * k))
+  for i in 0 ..< program.len: buf[12 + i] = program[i]
+  let h = fnv1a_bytes(cast[ptr UncheckedArray[uint8]](buf[12].addr), program.len)
+  for k in 0 .. 3: buf[8 + k] = uint8(h shr (8 * k))
+  rules_write(buf)
+  true

@@ -81,7 +81,7 @@ type
   MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
   ControlKind* = enum CK_SWITCH, CK_ENCODER, CK_EXPRESSION
   InboundEvent* = enum IE_CC, IE_PC, IE_NOTE
-  InputKind* = enum IK_POSITION, IK_VALUE, IK_ROTATE
+  RuleInput* = enum IK_POSITION, IK_VALUE, IK_ROTATE
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -93,7 +93,7 @@ type
     OP_CTL_DOWN      ## c: push 1 if control c is down
     OP_CTL_HELD      ## c: push 1 if control c is held
     OP_TIMER         ## t: push 1 if timer t is running
-    OP_INPUT         ## k: push the event input (InputKind)
+    OP_INPUT         ## k: push the event input (RuleInput)
     OP_EQ, OP_NE, OP_LT, OP_LE, OP_GT, OP_GE, OP_ADD, OP_SUB
     OP_AND           ## n: pop n, push 1 if all non-zero
     OP_OR            ## n: pop n, push 1 if any non-zero

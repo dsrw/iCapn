@@ -213,7 +213,7 @@ proc run(self: var Runtime, entry: int): int =
     of OP_CTL_HELD: self.push(int((self.held shr a) and 1))
     of OP_TIMER: self.push(ord(self.timers[a].code >= 0))
     of OP_INPUT:
-      self.push(case InputKind(a)
+      self.push(case RuleInput(a)
                 of IK_POSITION: self.position
                 of IK_VALUE: self.value
                 of IK_ROTATE: self.rotate)
@@ -414,12 +414,12 @@ proc eval_expr(self: var Runtime, code: int): int =
   self.scratch.setLen(0)
   result = self.run(code)
 
-proc led*(self: var Runtime, c: int): Led =
+proc led*(self: var Runtime, c: int, with_label = true): Led =
   ## Control c's colour, label and blink, from the current state.
   let p = self.prog
   if c < 0: return
   if p.ctl_color(c) >= 0: result.color = self.eval_expr(p.ctl_color(c))
-  if p.ctl_label(c) >= 0:
+  if with_label and p.ctl_label(c) >= 0:
     let v = self.eval_expr(p.ctl_label(c))
     result.label = self.text_of(v)
   self.scratch.setLen(0)
