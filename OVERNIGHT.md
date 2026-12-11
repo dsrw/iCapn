@@ -73,9 +73,8 @@ difference is that it now answers SysEx. To go back:
 - **Persistence:** state `persist` and snapshot `persist` aren't kept across
   power cycles yet. The runtime holds them in RAM. They'd want a small flash
   record next to the config.
-- **Labels on the main screen** are cut to 8 characters and still overflow
-  the narrow cells ("Fender Champ"). It needs a smaller font or 4-char short
-  labels in the DSL.
+- **Labels on the main screen** show only 4 characters. Short names and a
+  feedback area are in `TODO.md`.
 - **Not in the program format:** the `script` escape hatch is refused at
   compile time. Comparing two different enums is a compile error (the
   reference engine compares their text). Int states are limited to 16-bit.
