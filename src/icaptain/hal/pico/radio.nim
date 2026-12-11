@@ -1,14 +1,14 @@
 ## LC12S 2.4 GHz radio (SPEC §0, §5): a plain 31250-baud MIDI UART to the
 ## user's Mate bridge. Run mode: CS low (module enabled; high puts it to sleep)
-## and SET high (transparent). The same GP16/GP17 UART also drives the 5-pin
-## DIN ports, so it stays up when the radio sleeps.
+## and SET high (transparent). The DIN MIDI IN jack also feeds GP17, so the
+## UART stays up when the radio sleeps. The DIN OUT jack isn't driven from
+## GP16 (checked with probe/src/dinout.nim); what drives it is still open.
 ##
 ## Config (`radio_configure`): SET low, UART at 9600, write an 18-byte frame,
 ## read the module's reply, SET high, back to 31250. The frame is the one the
 ## PaintAudio Mate writes from its Setup.txt: byte 2 is the Wireless ID (units
 ## with the same ID hear each other), byte 7 the transmit-power index, byte 17
-## the sum of the others. The frame also goes out the DIN port, at the wrong
-## baud rate; anything listening there sees a short burst of noise.
+## the sum of the others.
 
 import ./sdk
 
