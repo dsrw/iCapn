@@ -32,8 +32,11 @@ Two layers (see memory `icaptain-binding-layers`):
   against the DSL evals and the reference engine:
   `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
   reference engine, whose names clash with the firmware's).
-- Rules: `tools/rulesc.nim` compiles a DSL tree to a program; `build/icapn-upload`
-  (from `tools/icapn-upload.swift`) uploads it over SysEx (`SYSEX.md`);
+- Rules: a whole-pedal document (standard + advanced controls, `UNIFIED-CONFIG.md`)
+  goes to the pedal as a config plus a program. `tools/rulesc.nim` compiles a
+  tree, or `split`s a document against the pedal's config (`build/icapn-upload
+  <port> read config pedal.cfg`) and `merge`s one back; `build/icapn-upload`
+  (from `tools/icapn-upload.swift`) `send`s the result over SysEx (`SYSEX.md`);
   `web/editor/build.sh` rebuilds the browser editor. `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then

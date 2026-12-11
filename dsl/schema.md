@@ -135,6 +135,26 @@ Tagged by `kind`:
 ```
 (In param-edit mode the encoder is owned by the runtime: rotate = value, click = next param.)
 
+**Standard controls.** A control with a standard `mode` and no handlers, reactive outputs or params
+is *standard*: it's written as its `controls.json` record (`kind`, `index`, `name`, `short`, `mode`,
+`channel`, `cc`, `on_color`, …) and runs on the pedal's config engine, where the pedal's own settings
+can edit it. Everything else is *advanced* and runs as the compiled program. A whole-pedal document
+mixes both; `rules/document` splits it for the pedal and merges it back (see `UNIFIED-CONFIG.md`).
+```jsonc
+{ "kind":"switch", "index":1, "name":"Drive", "short":"DRV", "mode":"toggle", "cc":20,
+  "feedback_mode":"auto", "on_color":10, "off_color":2 }
+```
+Standard modes: switch `momentary|toggle|pad|disabled`, encoder `absolute|relative`, expression
+`continuous|momentary|toggle`. Any control may also carry `name` and `short` (≤ 4 characters, for the
+pedal's screen).
+
+**The bridge.** An advanced control reaches a *standard* switch by its number: read it with
+`{"switch":1}` / `{"switch":1,"prop":"value"}`, set it with `set_switch`, and react to it with
+`"on": {"switch": [{"match":1, "do":[…]}]}` (`match` omitted = any standard switch;
+`{"input":"switch"}` is its number). The handler runs whenever the switch changes, by a press,
+incoming MIDI, or `set_switch` — a set takes effect after the handler, so reads in the same handler
+still see the old state. A program can't bridge to its own advanced switches (use their states).
+
 **expression**
 ```jsonc
 { "id":"exp2", "kind":"expression", "index":2, "exp_mode":"continuous",   // continuous|toggle|momentary
@@ -186,6 +206,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `cancel` | `{"op":"cancel","timer":id}` | stop a running timer (no-op if not running) |
 | `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
 | `recall` | `{"op":"recall","snapshot":id,"slot":expr}` | restore them (see §2.8) |
+| `set_switch` | `{"op":"set_switch","switch":n,"on":expr}` / `…"value":expr` | put standard switch n in that state as if pressed: it sends its own messages (toggles: value ≥ 64 is on) |
 | `script` | `{"op":"script","lang":"nim","src":"...","note":"escape hatch"}` | **STUB, off required path** |
 
 `then`/`else`/handler bodies are ordered action lists executed top-to-bottom. No loops. A timer's
@@ -204,7 +225,8 @@ tagged object below.
 | state read | `{"get":stateId}` | the state's value |
 | control prop | `{"ctl":controlId,"prop":"held"}` | `held`\|`pressed`\|`down` (bool) — **cross-reference** |
 | group active | `{"group":groupId,"prop":"active"}` | the active enum member |
-| event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc), `rotate` (encoder delta) |
+| event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc, or a bridged switch's value), `rotate` (encoder delta), `switch` (which standard switch changed) |
+| standard switch | `{"switch":n,"prop":"on"}` | `on` (bool, the default) or `value` (int: what it last sent, 127/0 for toggles) — the bridge |
 | equality | `{"eq":[a,b]}` / `{"ne":[a,b]}` | bool |
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |
 | logic | `{"and":[...]}` `{"or":[...]}` `{"not":a}` | bool |

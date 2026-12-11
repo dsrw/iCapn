@@ -89,25 +89,27 @@ fourth section.
 | 1 | system JSON | yes |
 | 2 | controls JSON: standard records; advanced ones are only `{index, name, short, advanced: true}` | yes |
 | 3 | palette JSON | yes |
-| 4 | **advanced source**: the advanced controls and the rest of the DSL, deflate-compressed by the editor | no, kept as bytes |
+| 4 | **advanced source**: a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
 
 - The pedal editor rewrites sections 1–3 as it does now and copies section 4
   across unchanged.
 - The demo pedal's source is about 9 KB as JSON and about 1.8 KB compressed.
   Today's config is about 2.5 KB, so the whole thing fits with lots of room.
 - Compression happens only in the editor: the browser's `CompressionStream`,
-  or zlib in the Mac tool. The pedal never decompresses.
+  or zlib in the Mac tool. The pedal never decompresses. (The tools store plain
+  JSON for now; the format byte leaves room for compression when a source
+  gets big.)
 
 **Rules region** (0x1F8000, unchanged): the compiled program, a cache of
-section 4. Format version 2 adds three header slots (slots 27–31 are free):
-- **Source hash:** FNV-1a of section 4's bytes, so the pedal can tell whether
-  the program belongs to the stored source.
-- **Advanced mask:** which switch indices the program drives.
+section 4. Format version 2 adds header slots 29–31:
+- **Source hash** (two words): FNV-1a of section 4's bytes, so the pedal can
+  tell whether the program belongs to the stored source.
 - **Bridge mask:** which standard switches it reads or sets, for "Used by" and
   the warnings.
 
-At load the pedal compares the hash with section 4, and the advanced mask
-with the controls' `advanced` flags:
+Which controls the program drives is already in its controls table. At load
+the pedal compares the hash with section 4, and checks that the program has a
+control for every control the config marks advanced:
 - If they agree, the advanced switches go to the program.
 - If they don't (an interrupted upload, say), advanced switches are inert: no
   MIDI, LED off, and the event log says "rules out of date". Standard switches
@@ -122,11 +124,11 @@ New DSL nodes, referring to a standard switch by its number:
 
 | node | form | meaning |
 |---|---|---|
-| read | `{"switch": 1, "prop": "on"}` | bool: the switch is on (lit) |
-| read | `{"switch": 1, "prop": "value"}` | int: the value it last sent (cycle and step: the current value; toggle: on/off value) |
+| read | `{"switch": 1}` (`"prop": "on"`) | bool: the switch is on (lit) |
+| read | `{"switch": 1, "prop": "value"}` | int: the value it last sent (cycle and step: the current value; toggle: 127 / 0) |
 | set | `{"op": "set_switch", "switch": 1, "on": expr}` | puts the switch in that state as if it had been pressed: it sends its own MIDI and shows its own colours |
-| set | `{"op": "set_switch", "switch": 1, "value": expr}` | for cycle and step switches |
-| event | `"on": {"switch_change": [ … ]}` on a control, with `{"input": "switch"}` = which one changed | react when a standard switch changes, by press or by incoming MIDI |
+| set | `{"op": "set_switch", "switch": 1, "value": expr}` | for cycle and step switches; a toggle is on from 64 |
+| event | `"on": {"switch": [{"match": 1, "do": [ … ]}]}` on a control (`match` left out: any), with `{"input": "switch"}` = which one changed and `{"input": "value"}` its value | react when a standard switch changes, whatever changed it |
 
 - These go only by switch number and state, never by the switch's settings.
   Retuning switch 1 on the pedal (new CC, colours, even toggle → cycle) needs
@@ -134,13 +136,22 @@ New DSL nodes, referring to a standard switch by its number:
 - Reactive `color` / `label` / `blink` expressions that read a standard switch
   are recomputed when it changes, the same as for states now.
 - **Compile time:** the compiler can't know switch 1's mode, because the pedal
-  can change it. `on` is meaningful for every mode. `value` reads 0 for modes
-  without a value, and `set_switch … value` is ignored for them.
+  can change it. `on` is meaningful for every mode; `set_switch` does nothing
+  to a disabled or pad switch.
+- **Timing:** a `set_switch` is applied by core0 after the handler that asked
+  for it, so a read later in the same handler still sees the old state. The
+  `switch` handlers then run for the change, including ones the program made.
 - **On the pedal:** the program's bridge mask lets the pedal editor show "Used
   by SW3" on switch 1's settings. Changing switch 1 to disabled or pad warns
   first, naming the switches that use it.
-- **In the runtime** (all on core0): the engine notifies the player when a
-  standard switch changes. Two new opcodes read and set it through the engine.
+- **In the runtime** (all on core0): each pass core0 applies the program's
+  set requests through the engine, then hands every standard switch's state
+  back to the program, which runs its `switch` handlers on a change. Four
+  opcodes read and set the mirrored state.
+- **Default channel:** a program bakes in the system default channel it was
+  compiled with. Changing the default channel on the pedal doesn't reach it
+  until the next upload. (To fix later: the advanced editor could warn, or the
+  program could resolve "default" at run time.)
 
 ## Turning advanced off on the pedal
 
@@ -202,6 +213,14 @@ later gain a `page` alongside its `index`, and the bridge refers to a switch by
 number, which can become page + number.
 
 ## Work, roughly in order
+
+Steps 1–4 are built (`v2/rules-runtime`); 6 is partly built. What's done:
+the config model and storage, per-control routing, the hash check, the bridge,
+`rules/document` (split and merge), SysEx v2, `rulesc split|merge`,
+`icapn-upload read|send`, and in the web editor reading the pedal, uploading
+by splitting against its config, the conflict check, simulated standard
+switches and the Standard/Advanced lists. Still to do: step 5, and in step 6
+the recognizers, per-control badges in the text, and compression.
 
 1. Models and `config_io`: `short`, `advanced`, section 4 passthrough,
    migration.

@@ -1,7 +1,10 @@
-# iCap'n SysEx protocol (v1)
+# iCap'n SysEx protocol (v2)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
-compiled DSL, `src/icaptain/rules/`) or a whole config, and read what's stored.
+compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back.
+The two belong together: the advanced editor splits a whole-pedal document
+into a config and a program (`UNIFIED-CONFIG.md`, `rules/document`) and sends
+the program first, then the config.
 It works over USB-MIDI and over the radio (through a Mate). The device side is
 `src/icaptain/sysex/` plus `io_core.handle_sysex`. The web editor (`web/`) has
 the host side in JS, and `tests/test_sysex.nim` holds both sides to this
@@ -48,24 +51,45 @@ Host → device:
 | 13 | ABORT | — | ACK |
 | 14 | CLEAR | target | ACK / NAK |
 | 15 | REBOOT | — | ACK, then the pedal restarts |
+| 16 | READ | target, offset `num3` | DATA_OUT / NAK |
 
 Device → host:
 
 | cmd | name | body |
 |---|---|---|
 | 40 | ACK | status 0, value `num5` |
-| 41 | INFO | protocol version, chunk size `num2`, rules max `num3`, config max `num3`, stored rules length `num3`, stored rules crc `num5`, firmware name (ASCII) |
+| 41 | INFO | protocol version, chunk size `num2`, rules max `num3`, config max `num3`, stored rules length `num3`, stored rules crc `num5`, config length `num3`, config crc `num5`, firmware name (ASCII) |
 | 42 | NAK | error, value `num5` |
+| 43 | DATA_OUT | offset `num3`, total length `num3`, packed bytes (≤ 256 before packing; none at the end) |
+
+INFO's byte offsets in the body: version 0, chunk 1, rules max 3, config max
+6, rules length 9, rules crc 12, config length 17, config crc 20, firmware
+from 25.
 
 ### Targets
 
 | id | what | stored | applied |
 |---|---|---|---|
-| 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once: the switches switch over without a restart |
-| 2 | config: the `config_blob` of system, controls and palette JSON | the config region at 0x1FC000 | **at the next boot**: send REBOOT after it |
+| 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
+| 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
 
-CLEAR on target 1 removes the program, and the switches go back to the
-config's behaviour. Target 2 can't be cleared, only replaced.
+- **A program runs only with its config.** It runs the controls the config
+  marks advanced, and only if its source hash matches the config's advanced
+  source. Between the two uploads, or if they don't match, the advanced
+  controls are inert; standard ones are never affected.
+- **CLEAR** on target 1 removes the program. Target 2 can't be cleared, only
+  replaced.
+
+## Reading
+
+READ asks for up to 256 bytes of a target from an offset; DATA_OUT answers
+with them and the target's total length. The host asks for each chunk in
+turn, and an empty DATA_OUT means the end. The pedal keeps no state between
+READs, so a lost reply is just asked for again.
+
+Reading target 2 gives the **live** config, as the pedal would save it now
+(it may not have reached flash yet). INFO's config length and CRC are for that
+same blob, so an editor can tell whether the pedal changed since it read it.
 
 ### Errors (NAK)
 
@@ -74,7 +98,7 @@ config's behaviour. Target 2 can't be cleared, only replaced.
 | 1 | malformed frame | |
 | 2 | whole-item CRC mismatch at COMMIT (the session is dropped) | |
 | 3 | DATA at the wrong offset | the offset expected: resend from there |
-| 4 | too large for the target | the maximum |
+| 4 | too large for the target (or a READ past the end) | the maximum (the length) |
 | 5 | no upload in progress | |
 | 6 | the item failed validation (program `verify`, config JSON) | |
 | 7 | couldn't store it | |
