@@ -1,0 +1,216 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "v4:facts",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.27,
+   "wall": 2.71,
+   "tok": {
+    "instructions": 149,
+    "prompt": 111,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.73,
+   "wall": 2.81,
+   "tok": {
+    "instructions": 454,
+    "prompt": 237,
+    "schema": 2080
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 2.57,
+   "wall": 2.65,
+   "tok": {
+    "instructions": 454,
+    "prompt": 237,
+    "schema": 2080
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "switches": [
+     {
+      "does": "does ch2 CC2 (0/127 latch) for boost, amber glow",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "does ch2 CC30 momentary solo lift on press, off on release, amber glow"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "colour": "amber",
+      "effect": "boost",
+      "label": "latching clean boost (amber glow)"
+     }
+    },
+    {
+     "pattern": {
+      "cc": 30,
+      "colour": "amber",
+      "channel": 2,
+      "label": "solo lift",
+      "pattern": "momentary_cc"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": []
+ },
+ "wall": 8.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "latching clean boost (amber glow)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "solo lift",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 7.6,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 4,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]",
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\"]",
+   "B held 2 s: led 2 want orange got dark (1F1400)",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]"
+  ]
+ },
+ "invented": []
+}

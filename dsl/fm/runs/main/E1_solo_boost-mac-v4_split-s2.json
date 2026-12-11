@@ -1,0 +1,250 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "v4:split",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.93,
+   "wall": 3.01,
+   "tok": {
+    "instructions": 149,
+    "prompt": 111,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.18,
+   "tok": {
+    "instructions": 88,
+    "prompt": 149,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.77,
+   "wall": 2.85,
+   "tok": {
+    "instructions": 454,
+    "prompt": 229,
+    "schema": 2143
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 2.7,
+   "wall": 2.78,
+   "tok": {
+    "instructions": 454,
+    "prompt": 265,
+    "schema": 2143
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "does": "SELECT switch (MIDI 1, colour unspecified)",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "Latching clean boost (MIDI 2, 0/127 latch, amber glow)"
+     },
+     {
+      "number": 2,
+      "does": "Momentary solo lift (MIDI 2, momentary, amber glow, on while pressed, off on release)"
+     }
+    ],
+    "param_edit": false,
+    "device": "MIDI foot controller",
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "colour": "amber",
+      "label": "solo lift",
+      "cc": 30,
+      "channel": 2
+     }
+    },
+    {
+     "pattern": {
+      "label": "solo lift",
+      "cc": 30,
+      "channel": 2,
+      "pattern": "momentary_cc",
+      "colour": "amber"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": null,
+ "requirements": [
+  {
+   "text": "While HOLDING button B (SELECT), button A becomes a MOMENTARY solo lift (on while pressed, off on release) and glows amber to preview; releasing B restores A's boost behavior.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Boost = ch2 CC2 (0/127 latch); solo lift = ch2 CC30 momentary.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "wall": 10.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "solo lift",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "solo lift",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 10.5,
+ "n_calls": 4,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 3,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]",
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc30 127\"]",
+   "B held 2 s: led 2 want orange got dark (1F1400)",
+   "B released: midi want @[] got @[\"cc ch2 cc30 0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc30 127\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc30 0\"]"
+  ]
+ },
+ "invented": []
+}

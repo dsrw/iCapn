@@ -72,6 +72,9 @@ def run_phone(jobs: list[dict], timeout=1800, retries=2) -> list[dict]:
 
 
 def run_jobs(jobs: list[dict], target: str = "mac", **kw) -> list[dict]:
+    if target.startswith("llama-"):  # open-weight model via llama.cpp on the Mac
+        import llama
+        return llama.run_jobs(jobs, target)
     return run_phone(jobs, **kw) if target == "phone" else run_mac(jobs, **kw)
 
 

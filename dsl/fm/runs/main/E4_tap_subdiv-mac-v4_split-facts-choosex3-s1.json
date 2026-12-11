@@ -1,0 +1,331 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "v4:split+facts+choosex3",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.52,
+   "wall": 2.6,
+   "tok": {
+    "instructions": 149,
+    "prompt": 70,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.96,
+   "wall": 2.03,
+   "tok": {
+    "instructions": 88,
+    "prompt": 164,
+    "schema": 157
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.48,
+   "tok": {
+    "instructions": 603,
+    "prompt": 284,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.54,
+   "tok": {
+    "instructions": 603,
+    "prompt": 284,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.56,
+   "tok": {
+    "instructions": 603,
+    "prompt": 284,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.44,
+   "tok": {
+    "instructions": 454,
+    "prompt": 292,
+    "schema": 241
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.9,
+   "wall": 1.98,
+   "tok": {
+    "instructions": 603,
+    "prompt": 320,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.88,
+   "tok": {
+    "instructions": 603,
+    "prompt": 320,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.92,
+   "tok": {
+    "instructions": 603,
+    "prompt": 320,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.13,
+   "wall": 3.21,
+   "tok": {
+    "instructions": 454,
+    "prompt": 324,
+    "schema": 323
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "does": "sends a tap-tempo CC on every press (channel 1 CC64, value 127) - red",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision - blue"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "cc": 64,
+      "label": "sw1",
+      "pattern": "send_on_press",
+      "channel": 1,
+      "value": 127,
+      "colour": "red"
+     }
+    },
+    {
+     "pattern": {
+      "cc": 31,
+      "selector": "sw2",
+      "steps": [
+       {
+        "value": "1/4",
+        "cc_value": 31,
+        "label": "1/4",
+        "colour": "blue"
+       },
+       {
+        "colour": "blue",
+        "value": "1/8",
+        "cc_value": 31,
+        "label": "1/8"
+       },
+       {
+        "value": "dotted-1/8",
+        "colour": "blue",
+        "label": "dotted-1/8",
+        "cc_value": 31
+       }
+      ],
+      "channel": 1,
+      "pattern": "cycle"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": []
+ },
+ "requirements": [
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127)."
+  },
+  {
+   "controls": [
+    "sw2"
+   ],
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision."
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 19.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FF0000",
+    "label": "sw1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "0000FF",
+      "1/8": "0000FF",
+      "dotted-1/8": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8",
+      "dotted-1/8": "dotted-1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "sw2"
+         },
+         "cases": {
+          "1/4": 31,
+          "1/8": 31,
+          "dotted-1/8": 31
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 18.9,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

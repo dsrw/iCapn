@@ -24,6 +24,7 @@ import gen_schema as G
 from gen_schema import COLOURS, obj, prop, s_arr, s_bool, s_const, s_int, s_str
 
 COL = s_str(list(COLOURS))
+MENU_REV = 3  # 3: optional release values; 2: 2: per-step CC in cycle; cycle vs state_machine described by whether the sequence wraps
 
 
 # ---------------------------------------------------------------------------
@@ -96,8 +97,8 @@ Switch patterns:
 - momentary_cc: a CC that is 127 while the switch is down, 0 when released.
 - send_on_press: sends one fixed CC value on every press (e.g. tap tempo).
 - choose: this switch is one option of an exactly-one-of choice (all its switches share one group name); optionally sends a program change and/or switches an effect on while chosen; lit while chosen.
-- cycle: each press steps a selector to its next value; per-value colour, label and optional CC value.
-- state_machine: each press moves a selector along explicit from -> to transitions, sending MIDI on each.
+- cycle: each press steps a selector to its next value, wrapping from the last back to the first; per-value colour, label and optional MIDI (a CC value, and optionally that step's own CC number).
+- state_machine: each press moves a selector along explicit from -> to transitions, sending MIDI on each. Use it when the sequence does not simply wrap back to the start (e.g. off -> arm -> run -> pause -> run -> pause ...).
 - set_value: each press sets a selector to one value (e.g. stop/clear), optionally sending a CC.
 - scene_switch: toggles the scene chosen by a selector on/off; on applies that scene's effects (others off) and amp, off turns its effects off and leaves the amp.
 - all_off: one press turns a list of effects off (and can turn a default, e.g. the clean amp, on).
@@ -126,6 +127,7 @@ def _switch_patterns(ids):
                             prop("cc", s_int(0, 127)), prop("colour", COL), prop("label", label)]),
         obj("SendOnPress", [prop("pattern", s_const("send_on_press")), prop("channel", s_int(1, 16)),
                             prop("cc", s_int(0, 127)), prop("value", s_int(0, 127)),
+                            prop("release_value", s_int(-1, 127, "CC value sent on release, or -1")),
                             prop("colour", COL), prop("label", label)]),
         obj("Choose", [prop("pattern", s_const("choose")), prop("group", grp_name),
                        prop("value", s_str(desc="this switch's option, e.g. its channel or amp name")),
@@ -138,14 +140,17 @@ def _switch_patterns(ids):
                       prop("cc", s_int(-1, 127, "CC sent on each step, or -1")),
                       prop("steps", s_arr(obj("Step", [
                           prop("value", s_str()), prop("colour", COL), prop("label", label),
-                          prop("cc_value", s_int(0, 127))]), 2, 8, "in order, starting with the initial value"))]),
+                          prop("cc_value", s_int(0, 127)),
+                          prop("cc", s_int(-1, 127, "this step's own CC number, or -1 to use the pattern's"))]),
+                          2, 8, "in order, starting with the initial value"))]),
         obj("StateMachine", [prop("pattern", s_const("state_machine")), prop("selector", sel_name),
                              prop("transitions", s_arr(obj("Transition", [
                                  prop("from", s_str()), prop("to", s_str()), prop("channel", s_int(1, 16)),
                                  prop("cc", s_int(-1, 127)), prop("cc_value", s_int(0, 127))]), 2, 8,
                                  "first 'from' is the initial value")),
                              prop("looks", s_arr(obj("Look", [
-                                 prop("value", s_str()), prop("colour", COL), prop("label", label)]), 2, 8))]),
+                                 prop("value", s_str()), prop("colour", COL), prop("label", label)]), 2, 8)),
+                             prop("release_value", s_int(-1, 127, "CC value re-sent on release (devices that need press then release, e.g. 0), or -1"))]),
         obj("AllOff", [prop("pattern", s_const("all_off")), prop("effects_off", s_arr(eff, 1, 10)),
                        prop("effects_on", s_arr(eff, 0, 4, "effects a reset turns on (e.g. the default amp)")),
                        prop("colour", COL), prop("label", label)]),
@@ -216,6 +221,8 @@ def expand(cid, kind, p, design_groups, flags):
                       "else": hx(p.get("colour"), True)}
     elif t == "send_on_press":
         on["press"] = [cc(p.get("channel", 1), p.get("cc", 0), p.get("value", 127))]
+        if p.get("release_value", -1) >= 0:
+            on["release"] = [cc(p.get("channel", 1), p.get("cc", 0), p["release_value"])]
         c["color"] = hx(p.get("colour"))
     elif t == "choose":
         g, v = p.get("group"), p.get("value")
@@ -230,7 +237,14 @@ def expand(cid, kind, p, design_groups, flags):
         s = p.get("selector")
         steps = p.get("steps") or []
         on["press"] = [{"op": "cycle", "target": s}]
-        if p.get("cc", -1) >= 0:
+        own = [st for st in steps if st.get("cc", -1) >= 0]
+        if own:  # per-step CC numbers (e.g. a looper with one CC per function)
+            for st in steps:
+                n = st["cc"] if st.get("cc", -1) >= 0 else p.get("cc", -1)
+                if n >= 0:
+                    on["press"].append({"op": "if", "cond": eq({"get": s}, st.get("value")),
+                                        "then": [cc(p.get("channel", 1), n, st.get("cc_value", 127))]})
+        elif p.get("cc", -1) >= 0:
             on["press"].append(cc(p.get("channel", 1), p["cc"],
                                   {"match": {"get": s}, "cases": {st.get("value"): st.get("cc_value", 0) for st in steps}}))
         c["color"] = {"match": {"get": s}, "cases": {st.get("value"): hx(st.get("colour")) for st in steps},
@@ -248,6 +262,15 @@ def expand(cid, kind, p, design_groups, flags):
                 node["else"] = [chain]
             chain = node
         on["press"] = [chain] if chain else []
+        if p.get("release_value", -1) >= 0:  # press-then-release devices: re-send the arriving transition's CC
+            seen, rel = set(), []
+            for tr in p.get("transitions") or []:
+                if tr.get("cc", -1) >= 0 and tr.get("to") not in seen:
+                    seen.add(tr.get("to"))
+                    rel.append({"op": "if", "cond": eq({"get": s}, tr.get("to")),
+                                "then": [cc(tr.get("channel", 1), tr["cc"], p["release_value"])]})
+            if rel:
+                on["release"] = rel
         looks = p.get("looks") or []
         c["color"] = {"match": {"get": s}, "cases": {lk.get("value"): hx(lk.get("colour")) for lk in looks},
                       "else": "000000"}

@@ -1,0 +1,292 @@
+{
+ "case": "E10_panic",
+ "target": "phone",
+ "mode": "v4:split+facts+choosex3",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.59,
+   "wall": 5.71,
+   "tok": {
+    "instructions": 149,
+    "prompt": 144,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 4.2,
+   "wall": 4.32,
+   "tok": {
+    "instructions": 88,
+    "prompt": 205,
+    "schema": 153
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 4.2,
+   "wall": 4.32,
+   "tok": {
+    "instructions": 603,
+    "prompt": 553,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 3.9,
+   "wall": 4.01,
+   "tok": {
+    "instructions": 603,
+    "prompt": 553,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 3.89,
+   "wall": 4,
+   "tok": {
+    "instructions": 603,
+    "prompt": 553,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.01,
+   "wall": 3.1,
+   "tok": {
+    "instructions": 454,
+    "prompt": 559,
+    "schema": 319
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "does turn every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector. bypass ch2 CC40, drive ch2 CC41, delay ch2 CC42, amp_clean ch2 CC50, amp_lead ch2 CC51"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "colour": "off",
+      "effects_off": [
+       "reverb",
+       "drive",
+       "delay"
+      ],
+      "pattern": "all_off",
+      "effects_on": [
+       "amp_clean"
+      ],
+      "label": "all_off"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   50,
+   51
+  ],
+  "programs": []
+ },
+ "requirements": [
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "A button that turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector."
+  },
+  {
+   "controls": [
+    "sw1"
+   ],
+   "text": "bypass ch2 CC40, drive ch2 CC41, delay ch2 CC42, amp_clean ch2 CC50, amp_lead ch2 CC51"
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ]
+ },
+ "wall": 28.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "amp_lead_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "000000",
+    "label": "all_off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 24.8,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\"]"
+  ]
+ },
+ "invented": []
+}

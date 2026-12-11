@@ -51,3 +51,4 @@ dsl/fm/.build/
 dsl/fm/runs/tmp/
 __pycache__/
 dsl/fm/fm_eval
+dsl/fm/models/

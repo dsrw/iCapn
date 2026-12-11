@@ -68,6 +68,8 @@ def classify(r):
 
 def main(tag):
     runs = load(tag)
+    targets = ["phone", "mac"] + sorted({r["target"] for r in runs} - {"phone", "mac"})
+    modes = MODES + sorted({r["mode"] for r in runs} - set(MODES))
     groups = collections.defaultdict(list)
     for r in runs:
         groups[(r["case"], r["target"], r["mode"])].append(r)
@@ -75,8 +77,8 @@ def main(tag):
           f"all checks pass | calls | model s | wall s |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for case in ORDER:
-        for target in ("phone", "mac"):
-            for mode in MODES:
+        for target in targets:
+            for mode in modes:
                 rs = groups.get((case, target, mode))
                 if not rs:
                     continue
@@ -84,7 +86,7 @@ def main(tag):
                 p = sum(beh(r)[0] for r in rs)
                 c = sum(beh(r)[1] for r in rs)
                 full = sum(1 for r in rs if beh(r)[1] and beh(r)[0] == beh(r)[1])
-                dev = "iPhone (Core)" if target == "phone" else "Mac (Core Adv.)"
+                dev = {"phone": "iPhone (Core)", "mac": "Mac (Core Adv.)"}.get(target, target)
                 print(f"| {case} | {dev} | {mode} | {n} | {sum(r['valid_first'] for r in rs)}/{n} | "
                       f"{sum(r['valid_final'] for r in rs)}/{n} | "
                       f"{(100 * p / c if c else 0):.0f}% ({p}/{c}) | {full}/{n} | "
@@ -92,8 +94,8 @@ def main(tag):
                       f"{st.mean(r['wall'] for r in rs):.0f} |")
     print()
     print("Failure classes (runs affected / runs):")
-    for target in ("phone", "mac"):
-        for mode in MODES:
+    for target in targets:
+        for mode in modes:
             rs = [r for r in runs if r["target"] == target and r["mode"] == mode]
             if not rs:
                 continue

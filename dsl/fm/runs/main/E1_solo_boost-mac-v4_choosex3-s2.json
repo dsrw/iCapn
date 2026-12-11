@@ -1,0 +1,405 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "v4:choosex3",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.98,
+   "wall": 3.06,
+   "tok": {
+    "instructions": 149,
+    "prompt": 111,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.86,
+   "tok": {
+    "instructions": 603,
+    "prompt": 180,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.77,
+   "tok": {
+    "instructions": 603,
+    "prompt": 180,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 2.79,
+   "wall": 2.88,
+   "tok": {
+    "instructions": 603,
+    "prompt": 180,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.44,
+   "wall": 2.54,
+   "tok": {
+    "instructions": 454,
+    "prompt": 188,
+    "schema": 370
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.6,
+   "wall": 2.73,
+   "tok": {
+    "instructions": 603,
+    "prompt": 190,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 3.52,
+   "wall": 3.67,
+   "tok": {
+    "instructions": 603,
+    "prompt": 190,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.81,
+   "tok": {
+    "instructions": 603,
+    "prompt": 190,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.47,
+   "wall": 2.56,
+   "tok": {
+    "instructions": 454,
+    "prompt": 198,
+    "schema": 370
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "param_edit": false,
+    "switches": [
+     {
+      "number": 1,
+      "does": "SELECT switch (MIDI 1, colour unspecified)"
+     },
+     {
+      "does": "Latching clean boost (MIDI 2, 0/127 latch, amber glow)",
+      "number": 2
+     },
+     {
+      "number": 2,
+      "does": "Momentary solo lift (MIDI 2, momentary, amber glow, on while pressed, off on release)"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "override_cc": 0,
+      "label": "SELECT",
+      "while_held": "sw1",
+      "pattern": "toggle_with_override",
+      "colour": "amber",
+      "effect": "boost",
+      "override_label": "amber glow",
+      "override_colour": "amber",
+      "override_channel": 1
+     }
+    },
+    {
+     "pattern": {
+      "override_colour": "amber",
+      "colour": "amber",
+      "override_label": "solo lift",
+      "while_held": "sw1",
+      "override_channel": 1,
+      "override_cc": 30,
+      "pattern": "toggle_with_override",
+      "label": "clean boost",
+      "effect": "boost"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": null,
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw2": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_effect"
+  ]
+ },
+ "wall": 23.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      },
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "amber glow"
+      }
+     ],
+     "else": "SELECT"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 0,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "boost_on"
+        },
+        {
+         "op": "effect",
+         "ref": "boost",
+         "on": {
+          "get": "boost_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 0,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      },
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "solo lift"
+      }
+     ],
+     "else": "clean boost"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "boost_on"
+        },
+        {
+         "op": "effect",
+         "ref": "boost",
+         "on": {
+          "get": "boost_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 30,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 22.0,
+ "n_calls": 9,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 9,
+  "fails": [
+   "B (sw1) goes down: midi want @[] got @[\"cc ch1 cc0 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch1 cc30 127\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[\"cc ch1 cc30 0\"]"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,527 @@
+{
+ "case": "E2_radio_channels",
+ "target": "mac",
+ "mode": "v4:choosex3",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.09,
+   "wall": 5.31,
+   "tok": {
+    "instructions": 149,
+    "prompt": 83,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.2,
+   "tok": {
+    "instructions": 603,
+    "prompt": 247,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 2.31,
+   "wall": 2.42,
+   "tok": {
+    "instructions": 603,
+    "prompt": 247,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 2.7,
+   "wall": 2.87,
+   "tok": {
+    "instructions": 603,
+    "prompt": 247,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.15,
+   "wall": 2.25,
+   "tok": {
+    "instructions": 454,
+    "prompt": 251,
+    "schema": 278
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.28,
+   "wall": 2.38,
+   "tok": {
+    "instructions": 603,
+    "prompt": 255,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.89,
+   "tok": {
+    "instructions": 603,
+    "prompt": 255,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 2.69,
+   "wall": 2.81,
+   "tok": {
+    "instructions": 603,
+    "prompt": 255,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.34,
+   "wall": 2.45,
+   "tok": {
+    "instructions": 454,
+    "prompt": 259,
+    "schema": 278
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 1.96,
+   "wall": 2.07,
+   "tok": {
+    "instructions": 603,
+    "prompt": 257,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 2.03,
+   "tok": {
+    "instructions": 603,
+    "prompt": 257,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 2.3,
+   "wall": 2.41,
+   "tok": {
+    "instructions": 603,
+    "prompt": 257,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.33,
+   "wall": 2.48,
+   "tok": {
+    "instructions": 454,
+    "prompt": 261,
+    "schema": 278
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.77,
+   "tok": {
+    "instructions": 603,
+    "prompt": 256,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.6,
+   "tok": {
+    "instructions": 603,
+    "prompt": 256,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.84,
+   "tok": {
+    "instructions": 603,
+    "prompt": 256,
+    "schema": 119
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.38,
+   "tok": {
+    "instructions": 454,
+    "prompt": 262,
+    "schema": 188
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Program Change 0 on channel 1 for Clean amp channel (MIDI 0, value 1, colour green)"
+     },
+     {
+      "does": "Program Change 1 on channel 1 for Crunch amp channel (MIDI 1, value 1, colour yellow)",
+      "number": 2
+     },
+     {
+      "does": "Program Change 2 on channel 1 for Lead amp channel (MIDI 2, value 1, colour red)",
+      "number": 3
+     },
+     {
+      "number": 4,
+      "does": "Independent latching boost on channel 2 via CC20 (MIDI 20, colour blue)"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "value": "Clean",
+      "group": "amp_channels",
+      "label": "Clean amp channel",
+      "colour": "green",
+      "program": 0,
+      "member": "none",
+      "channel": 1,
+      "pattern": "choose"
+     }
+    },
+    {
+     "pattern": {
+      "value": "Crunch",
+      "channel": 1,
+      "label": "Crunch",
+      "pattern": "choose",
+      "colour": "yellow",
+      "group": "amp_channels",
+      "program": 1,
+      "member": "none"
+     }
+    },
+    {
+     "pattern": {
+      "program": 2,
+      "colour": "red",
+      "group": "amp_channels",
+      "value": "Lead",
+      "pattern": "choose",
+      "member": "boost",
+      "channel": 1,
+      "label": "Lead"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "label": "Independent latching boost on channel 2 via CC20 (MIDI 20)",
+      "colour": "blue",
+      "effect": "boost"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": null,
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 42.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp_channels",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Crunch",
+     "Lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channels",
+    "kind": "radio",
+    "state": "amp_channels",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Lead": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channels",
+          "prop": "active"
+         },
+         "Clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean amp channel",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channels",
+       "value": "Clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channels",
+          "prop": "active"
+         },
+         "Crunch"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channels",
+       "value": "Crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channels",
+          "prop": "active"
+         },
+         "Lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channels",
+       "value": "Lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Independent latching boost on channel 2 via CC20 (MIDI 20)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 40.0,
+ "n_calls": 17,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 17,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[\"cc ch2 cc20 0\", \"pc ch1 prog1\"]",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[\"cc ch2 cc20 127\", \"pc ch1 prog2\"]",
+   "press 1: midi want @[\"pc ch1 prog0\"] got @[\"cc ch2 cc20 0\", \"pc ch1 prog0\"]"
+  ]
+ },
+ "invented": []
+}
