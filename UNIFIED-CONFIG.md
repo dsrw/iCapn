@@ -1,6 +1,6 @@
 # One config for the whole pedal: design note
 
-**Status:** draft for review. Nothing here is built yet.
+**Status:** agreed 2026-12-11. Being built on `v2/rules-runtime`.
 
 **Names:**
 - The **pedal editor** is the on-device settings.
@@ -219,15 +219,12 @@ Steps 1–4 can be tested in the host tests and the simulator. Step 6 can start
 on recognizers for the existing modes (momentary, toggle) before the new
 standard modes exist.
 
-## Questions for you
+## Settled
 
-1. **Exclusive groups with an advanced member.** If a group mixes standard and
-   advanced switches, the simple answer is that the whole group becomes
-   advanced. The alternative is letting a standard group include an advanced
-   switch through the bridge. I'd start with the simple answer.
-2. **The bridge's `value`** for a toggle: its on/off CC value, or just 1/0?
-   I've written the sent value, which is more useful for "send what switch 1
-   sends".
-3. **Applying a config at once** after upload, rather than at reboot. It's
-   needed for the whole-document write, but it changes the protocol's current
-   promise. It's not a problem now because nothing uses that promise yet.
+1. **Exclusive groups with an advanced member:** the whole group becomes
+   advanced. A standard group that includes an advanced switch through the
+   bridge can come later if it's missed.
+2. **The bridge's `value` for a toggle** is the CC value it last sent (e.g.
+   127 / 0), so "send what switch 1 sends" is easy.
+3. **A config upload applies at once,** not at the next boot. `SYSEX.md`
+   changes with protocol version 2.
