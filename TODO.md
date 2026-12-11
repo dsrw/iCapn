@@ -42,14 +42,29 @@ this switch's setup":
   turns it back into a default standard switch (names kept). The pedal ignores
   that switch's part of the rules program from then on.
 
-Proposed, to confirm:
+Names: the *pedal editor* is the on-device one; the *advanced editor* is the
+web one (and later the visual one).
 
-- If switch B watches or changes switch A, both become advanced, so the rules
-  program owns A's state and the two engines never share state. Disabling A on
-  the pedal would break B, so that prompt names the switches that depend on it.
-- Store the editor's source on the pedal next to the program (the demo pedal's
-  is about 1.8 KB compressed), so any computer can open what's on the pedal.
-  Needs a SysEx read command; the protocol only uploads today.
+Decided:
+
+- If advanced switch B watches or changes switch A, A stays standard. The rules
+  program reaches A through a bridge: it reads A's live state (on/off, or the
+  value for Cycle/Step) and can set it, which makes the config engine act as
+  if A had been pressed, so A sends its own MIDI and shows its own colours.
+  The bridge goes by switch number and state only, so editing A's settings on
+  the pedal needs no recompile. A's settings show "Used by SW3 (advanced)",
+  and a change that breaks B's references (e.g. A disabled) gets a warning.
+- One config document for the whole pedal. Standard switches are in the form
+  the pedal editor understands; advanced switches carry their rules source in
+  the same document, which the pedal editor keeps but doesn't read. The
+  compiled program is a cache, stamped with a hash of the advanced part, so
+  the pedal can tell when they disagree. The pedal never runs the compiler.
+  This merges `controls.json` and the DSL: the DSL becomes a superset of the
+  standard switch config.
+- Needs SysEx read (and whole-document write) commands.
+
+Next step: a short design note for the unified format, reviewed before any
+code.
 
 ## Basic editor improvements
 
