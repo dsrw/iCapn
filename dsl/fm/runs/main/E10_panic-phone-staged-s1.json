@@ -1,0 +1,321 @@
+{
+ "case": "E10_panic",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.14,
+   "wall": 5.21,
+   "tok": {
+    "instructions": 195,
+    "prompt": 80,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 4.3,
+   "wall": 4.37,
+   "tok": {
+    "instructions": 198,
+    "prompt": 173,
+    "schema": 583
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 12.68,
+   "wall": 12.75,
+   "tok": {
+    "instructions": 463,
+    "prompt": 338,
+    "schema": 3124
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [],
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "number": 40,
+      "id": "panic_group_off",
+      "channel": 2
+     },
+     {
+      "number": 41,
+      "channel": 2,
+      "id": "panic_group_off",
+      "message": "on_off_cc"
+     },
+     {
+      "id": "panic_group_off",
+      "number": 42,
+      "message": "on_off_cc",
+      "channel": 2
+     },
+     {
+      "channel": 2,
+      "id": "panic_group_off",
+      "message": "program_change",
+      "number": 50
+     },
+     {
+      "message": "program_change",
+      "number": 51,
+      "channel": 2,
+      "id": "panic_group_off"
+     }
+    ],
+    "switches": [
+     {
+      "does": "turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51)",
+      "number": 1
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "reverb ch2 CC40",
+       "drive ch2 CC41",
+       "delay ch2 CC42"
+      ],
+      "default": "",
+      "id": "sw1"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "amp_clean ch2 CC50",
+       "amp_lead ch2 CC51"
+      ],
+      "id": "amp_radio",
+      "members": [
+       {
+        "binding": "panic_group_off",
+        "value": "amp_clean ch2 CC50"
+       },
+       {
+        "value": "amp_lead ch2 CC51",
+        "binding": "panic_group_off"
+       }
+      ]
+     }
+    ],
+    "flags": [],
+    "scenes": []
+   },
+   "bodies": [
+    {
+     "edit_params_of": "panic_group_off",
+     "label": {
+      "v": "panic",
+      "k": "str"
+     },
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "on": {
+          "k": "int",
+          "v": 0
+         },
+         "ref": "panic_group_off",
+         "op": "effect"
+        },
+        {
+         "midi": {
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "type": "cc",
+          "channel": 2,
+          "cc": 40
+         },
+         "op": "send"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "value": {
+           "k": "int",
+           "v": 0
+          },
+          "cc": 41
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "type": "cc",
+          "cc": 42,
+          "channel": 2
+         }
+        },
+        {
+         "op": "select",
+         "group": "amp_radio",
+         "value": {
+          "v": "amp_clean ch2 CC50",
+          "k": "name"
+         }
+        }
+       ]
+      }
+     ],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "white"
+     }
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 23.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "panic_group_off": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 51
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "reverb ch2 CC40",
+     "drive ch2 CC41",
+     "delay ch2 CC42"
+    ],
+    "default": "reverb ch2 CC40"
+   },
+   {
+    "id": "amp_radio",
+    "type": "enum",
+    "values": [
+     "amp_clean ch2 CC50",
+     "amp_lead ch2 CC51"
+    ],
+    "default": "amp_clean ch2 CC50"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_radio",
+    "kind": "radio",
+    "state": "amp_radio",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean ch2 CC50": "panic_group_off",
+     "amp_lead ch2 CC51": "panic_group_off"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 40,
+        "value": 0
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 41,
+        "value": 0
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 42,
+        "value": 0
+       }
+      },
+      {
+       "op": "select",
+       "group": "amp_radio",
+       "value": "amp_clean ch2 CC50"
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "panic"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 22.1,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 127\"]"
+  ]
+ },
+ "invented": []
+}

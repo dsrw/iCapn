@@ -12,7 +12,7 @@ for a narrow pattern menu, and keep the own-model + GBNF plan (Path B) alive.**
 - **Structure is solved; meaning isn't.** Every multi-call pipeline produced
   schema-valid, validator-clean trees nearly every time (the pattern pipeline:
   35/36 runs valid first try across both devices, 36/36 after repair). But only
-  **2 of 72 scored runs behaved fully correctly**: both on the Mac (20B), both the
+  **2 of 83 scored runs behaved fully correctly**: both on the Mac (20B), both the
   simplest eval (E4, tap tempo + subdivision). **No phone run fully passed.**
 - **On the phone (3B, the real target), the best pipeline passed 44–85% of
   behaviour checks per eval** (patterns: E1 44%, E2 62%, E3 70%, E4 85%, E10 50%,
@@ -20,7 +20,8 @@ for a narrow pattern menu, and keep the own-model + GBNF plan (Path B) alive.**
   is only a few points better on the same pipeline. Model size isn't the
   bottleneck; *how much the model has to decide* is.
 - **One call can't do it.** The demo's generation schema alone is 4.2K of the 8K
-  context; one-shot was invalid in 6/6 Mac runs and overflowed on repair in 3.
+  context; one-shot was invalid in 10/11 runs (6/6 Mac, 4/5 phone) and overflowed on
+  repair in 4.
 - **What moved the numbers was taking decisions away from the model**: closed
   id lists, ids and mirror states derived by code, facts (bindings) in the prompt
   rather than behind a tool, and finally a menu of behaviour patterns that code
@@ -135,31 +136,37 @@ LED colour by family; every golden scores 100% on its spec).
 
 | eval | device | mode | runs | valid 1st | valid after repair | behaviour checks passed | all checks pass | calls | model s | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|
+| E1_solo_boost | iPhone (Core) | oneshot | 1 | 0/1 | 0/1 | 58% (7/12) | 0/1 | 3 | 69 | 70 |
 | E1_solo_boost | iPhone (Core) | staged | 3 | 3/3 | 3/3 | 11% (4/36) | 0/3 | 6 | 77 | 79 |
 | E1_solo_boost | iPhone (Core) | patterns | 3 | 3/3 | 3/3 | 44% (16/36) | 0/3 | 3 | 10 | 12 |
 | E1_solo_boost | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 25% (3/12) | 0/1 | 3 | 42 | 50 |
 | E1_solo_boost | Mac (Core Adv.) | staged | 3 | 2/3 | 3/3 | 44% (16/36) | 0/3 | 9 | 89 | 92 |
 | E1_solo_boost | Mac (Core Adv.) | patterns | 3 | 3/3 | 3/3 | 47% (17/36) | 0/3 | 3 | 84 | 103 |
+| E2_radio_channels | iPhone (Core) | oneshot | 1 | 1/1 | 1/1 | 45% (9/20) | 0/1 | 1 | 40 | 41 |
 | E2_radio_channels | iPhone (Core) | staged | 3 | 1/3 | 2/3 | 40% (24/60) | 0/3 | 11 | 132 | 136 |
 | E2_radio_channels | iPhone (Core) | patterns | 3 | 3/3 | 3/3 | 62% (37/60) | 0/3 | 5 | 17 | 20 |
 | E2_radio_channels | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 0% (0/20) | 0/1 | 3 | 49 | 240 |
 | E2_radio_channels | Mac (Core Adv.) | staged | 3 | 3/3 | 3/3 | 47% (28/60) | 0/3 | 8 | 84 | 85 |
 | E2_radio_channels | Mac (Core Adv.) | patterns | 3 | 3/3 | 3/3 | 58% (35/60) | 0/3 | 4 | 214 | 215 |
+| E3_looper | iPhone (Core) | oneshot | 1 | 0/1 | 0/1 | 11% (2/19) | 0/1 | 3 | 72 | 74 |
 | E3_looper | iPhone (Core) | staged | 3 | 3/3 | 3/3 | 32% (18/57) | 0/3 | 6 | 63 | 65 |
 | E3_looper | iPhone (Core) | patterns | 3 | 2/3 | 3/3 | 70% (40/57) | 0/3 | 4 | 19 | 21 |
 | E3_looper | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 0% (0/19) | 0/1 | 2 | 35 | 219 |
 | E3_looper | Mac (Core Adv.) | staged | 3 | 3/3 | 3/3 | 42% (24/57) | 0/3 | 6 | 66 | 67 |
 | E3_looper | Mac (Core Adv.) | patterns | 3 | 3/3 | 3/3 | 70% (40/57) | 0/3 | 3 | 24 | 25 |
-| E4_tap_subdiv | iPhone (Core) | staged | 1 | 1/1 | 1/1 | 62% (8/13) | 0/1 | 4 | 45 | 46 |
+| E4_tap_subdiv | iPhone (Core) | oneshot | 1 | 0/1 | 0/1 | 15% (2/13) | 0/1 | 3 | 64 | 66 |
+| E4_tap_subdiv | iPhone (Core) | staged | 3 | 3/3 | 3/3 | 59% (23/39) | 0/3 | 5 | 42 | 44 |
 | E4_tap_subdiv | iPhone (Core) | patterns | 3 | 3/3 | 3/3 | 85% (33/39) | 0/3 | 3 | 12 | 13 |
 | E4_tap_subdiv | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 8% (1/13) | 0/1 | 3 | 78 | 87 |
 | E4_tap_subdiv | Mac (Core Adv.) | staged | 3 | 3/3 | 3/3 | 44% (17/39) | 0/3 | 6 | 68 | 69 |
 | E4_tap_subdiv | Mac (Core Adv.) | patterns | 3 | 3/3 | 3/3 | 95% (37/39) | 2/3 | 3 | 10 | 10 |
+| E10_panic | iPhone (Core) | oneshot | 1 | 0/1 | 0/1 | 50% (1/2) | 0/1 | 3 | 80 | 257 |
+| E10_panic | iPhone (Core) | staged | 3 | 3/3 | 3/3 | 33% (2/6) | 0/3 | 4 | 39 | 41 |
 | E10_panic | iPhone (Core) | patterns | 3 | 3/3 | 3/3 | 50% (3/6) | 0/3 | 2 | 7 | 8 |
 | E10_panic | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 0% (0/2) | 0/1 | 3 | 85 | 94 |
 | E10_panic | Mac (Core Adv.) | staged | 3 | 3/3 | 3/3 | 17% (1/6) | 0/3 | 3 | 30 | 30 |
 | E10_panic | Mac (Core Adv.) | patterns | 3 | 3/3 | 3/3 | 50% (3/6) | 0/3 | 2 | 6 | 6 |
-| E0_demo | iPhone (Core) | staged | 2 | 2/2 | 2/2 | 41% (39/94) | 0/2 | 16 | 213 | 217 |
+| E0_demo | iPhone (Core) | staged | 3 | 3/3 | 3/3 | 44% (62/141) | 0/3 | 16 | 224 | 228 |
 | E0_demo | iPhone (Core) | patterns | 3 | 3/3 | 3/3 | 55% (78/141) | 0/3 | 13 | 58 | 65 |
 | E0_demo | Mac (Core Adv.) | oneshot | 1 | 0/1 | 0/1 | 9% (4/47) | 0/1 | 2 | 55 | 235 |
 | E0_demo | Mac (Core Adv.) | staged | 3 | 3/3 | 3/3 | 55% (77/141) | 0/3 | 15 | 150 | 186 |
@@ -169,10 +176,9 @@ LED colour by family; every golden scores 100% on its spec).
 behaviour specs; `runs/prose/`): 2/9 valid (E6, E7). See the taxonomy for why
 the other 7 failed.
 
-**Gaps:** the phone was unplugged or locked twice during the run, so its staged
-pipeline lacks E4 s2–s3, E10 and the demo's s3, and its one-shot baseline is
-missing (Mac one-shot was 0/6 valid). `phone_fill_gaps.sh` fills these when the
-phone is next unlocked; the pattern-pipeline phone results are complete.
+The phone was unplugged or locked twice during the run; the runs that hit a dead
+transport were rerun afterwards (`phone_fill_gaps.sh`), so every row above is
+complete. One-shot is one seed per eval on each device.
 
 "behaviour checks passed" is the share of spec assertions (MIDI per event, LED
 colour family, labels, blink) that hold; "all checks pass" is a run whose tree
@@ -182,16 +188,17 @@ behaves fully correctly.
 
 Counts are runs affected (a run can have several), from `summarize.py`:
 
-- phone staged (12 runs): stray MIDI 11, wrong MIDI target 9, wrong LED 8, wrong MIDI value/logic 7, MIDI missing 4, param-edit wrong 2, invalid tree after repair 1, invented MIDI number 1, wrong label 1
-- phone patterns (18 runs): wrong MIDI target 15, wrong LED 11, MIDI missing 6, stray MIDI 6, wrong MIDI value/logic 4, param-edit wrong 3, invented MIDI number 3
-- mac oneshot (6 runs): invalid tree after repair 6, missing / misnumbered control 5, invented MIDI number 4, context overflow 3, wrong MIDI target 2, MIDI missing 1, wrong LED 1, param-edit wrong 1, stray MIDI 1, wrong label 1
+- phone oneshot (5 runs): invalid tree after repair 4, wrong MIDI target 3, MIDI missing 2, wrong LED 2, stray MIDI 2, missing / misnumbered control 2, context overflow 1, wrong MIDI value/logic 1, wrong label 1
+- phone staged (18 runs): stray MIDI 13, wrong MIDI target 13, wrong MIDI value/logic 10, wrong LED 9, MIDI missing 5, param-edit wrong 3, wrong label 3, invented MIDI number 2, invalid tree after repair 1
+- phone patterns (18 runs): wrong MIDI target 15, wrong LED 11, stray MIDI 6, MIDI missing 6, wrong MIDI value/logic 4, param-edit wrong 3, invented MIDI number 3
+- mac oneshot (6 runs): invalid tree after repair 6, missing / misnumbered control 5, invented MIDI number 4, context overflow 3, wrong MIDI target 2, wrong LED 1, MIDI missing 1, param-edit wrong 1, stray MIDI 1, wrong label 1
 - mac staged (18 runs): MIDI missing 12, stray MIDI 10, wrong LED 9, invented MIDI number 8, wrong MIDI target 8, wrong MIDI value/logic 7, wrong label 3, missing / misnumbered control 2, context overflow 1, param-edit wrong 1
 - mac patterns (18 runs): wrong MIDI target 13, wrong LED 9, stray MIDI 6, MIDI missing 5, invented MIDI number 3, wrong MIDI value/logic 3, missing / misnumbered control 2, param-edit wrong 1
 
 **Wrong structure** (doesn't fit the schema/validator):
-- *One-shot only*: invalid after 2 repairs in **6/6** Mac runs (missing or
-  misnumbered controls, dangling references); 3 of those overflowed the context on
-  repair. With the decomposed pipelines this nearly vanished: staged 3 of 30 runs
+- *One-shot only*: invalid after 2 repairs in **10/11** runs (6/6 Mac, 4/5
+  phone; missing or misnumbered controls, dangling references); 4 overflowed the context on
+  repair. With the decomposed pipelines this nearly vanished: staged 3 of 36 runs
   needed repair and 1 stayed invalid; patterns 1 of 36 needed repair, none stayed
   invalid.
 - *Prose evals (E5–E14, Mac, patterns, validity only)*: 2/9 valid. All 7 failures
@@ -216,13 +223,13 @@ Counts are runs affected (a run can have several), from `summarize.py`:
 - *LED colour*: wrong family or "off" picked as the lit colour (E2's boost
   `colour: off`); most "wrong LED" counts follow from a wrong state, though.
 
-**Invented facts**: MIDI numbers not in the prompt appeared in 8/18 Mac staged
-runs, 4/6 one-shot, 3/18 pattern runs per device; almost all `0` or `127` (a
+**Invented facts**: MIDI numbers not in the prompt appeared in 8/18 Mac and 2/18 phone
+staged runs, 4/6 Mac one-shot, 3/18 pattern runs per device; almost all `0` or `127` (a
 value written as a number). Giving bindings as facts removed invented CC
 *numbers* for bound effects; the model still invents for free-standing sends
 (tap tempo, looper).
 
-**Context overflow**: one-shot only (3/6 Mac runs, always on repair, when the
+**Context overflow**: one-shot only (3/6 Mac and 1/5 phone runs, always on repair, when the
 previous tree plus errors are added). One staged demo run hit it once and
 recovered. The decomposed pipelines keep each call under ~4.5K.
 
@@ -240,8 +247,8 @@ Roughly in order of effect:
    the tool and then ignored it; the table in the prompt was used. Binding
    numbers stopped being invented once given as facts.
 4. **A behaviour-pattern menu with typed slots** (v3) instead of free Expr/Action
-   trees. Phone vs staged: E1 11→44%, E2 40→62%, E3 32→70%, demo 41→55%, with
-   ~5× less model time (the per-call schema drops from ~3.3K to ~2.4K tokens and
+   trees. Phone vs staged: E1 11→44%, E2 40→62%, E3 32→70%, E4 59→85%, E10 33→50%,
+   demo 44→55%, with ~5× less model time (the per-call schema drops from ~3.3K to ~2.4K tokens and
    output is a few dozen tokens per control).
 5. **Removing examples from instructions.** Example ids and values in the design
    instructions leaked straight into outputs.

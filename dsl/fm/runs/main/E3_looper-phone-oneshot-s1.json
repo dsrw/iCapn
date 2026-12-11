@@ -1,0 +1,836 @@
+{
+ "case": "E3_looper",
+ "target": "phone",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 37.03,
+   "wall": 37.33,
+   "tok": {
+    "instructions": 706,
+    "prompt": 97,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 17.33,
+   "wall": 17.43,
+   "tok": {
+    "instructions": 706,
+    "prompt": 868,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 17.55,
+   "wall": 17.64,
+   "tok": {
+    "instructions": 706,
+    "prompt": 879,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "param_edit": false,
+    "groups": [
+     {
+      "id": "looper_mode_group",
+      "members": [
+       {
+        "value": "empty",
+        "binding": "looper_record"
+       },
+       {
+        "value": "record",
+        "binding": "looper_record"
+       },
+       {
+        "value": "play",
+        "binding": "looper_play"
+       },
+       {
+        "value": "overdub",
+        "binding": "looper_overdub"
+       }
+      ],
+      "state": "mode"
+     }
+    ],
+    "default_channel": 1,
+    "device": "drum machine",
+    "controls": [
+     {
+      "index": 0,
+      "id": "ft_01",
+      "kind": "switch",
+      "body": {
+       "hold": [],
+       "release": [
+        {
+         "op": "toggle",
+         "target": "looper_mode"
+        }
+       ],
+       "edit_params_of": "",
+       "press": [
+        {
+         "op": "cycle",
+         "target": "looper_mode"
+        }
+       ],
+       "doubletap": [],
+       "label": {
+        "k": "str",
+        "v": "Looper Mode"
+       },
+       "color": {
+        "dim": false,
+        "k": "colour",
+        "v": "off"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "body": {
+       "edit_params_of": "",
+       "doubletap": [],
+       "hold": [],
+       "release": [
+        {
+         "on": {
+          "k": "bool",
+          "v": true
+         },
+         "ref": "looper_stop_clear",
+         "op": "effect"
+        }
+       ],
+       "label": {
+        "v": "Stop/Clear",
+        "k": "str"
+       },
+       "press": [
+        {
+         "op": "effect",
+         "on": {
+          "k": "bool",
+          "v": false
+         },
+         "ref": "looper_stop_clear"
+        }
+       ],
+       "color": {
+        "v": "off",
+        "dim": false,
+        "k": "colour"
+       }
+      },
+      "id": "ft_02",
+      "kind": "switch"
+     },
+     {
+      "id": "encoder_0",
+      "body": {
+       "rotate": [
+        {
+         "target": "looper_mode",
+         "op": "cycle"
+        }
+       ],
+       "hold": [],
+       "click": []
+      },
+      "index": 0,
+      "kind": "encoder"
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "number": 60,
+      "message": "on_off_cc",
+      "id": "looper_record"
+     },
+     {
+      "id": "looper_play",
+      "channel": 1,
+      "message": "on_off_cc",
+      "number": 61
+     },
+     {
+      "channel": 1,
+      "message": "on_off_cc",
+      "id": "looper_overdub",
+      "number": 60
+     },
+     {
+      "channel": 1,
+      "message": "on_off_cc",
+      "number": 62,
+      "id": "looper_stop_clear"
+     }
+    ],
+    "state": [
+     {
+      "default": "empty",
+      "id": "looper_mode",
+      "values": [
+       "empty",
+       "record",
+       "play",
+       "overdub"
+      ],
+      "mirrors": "looper_mode",
+      "type": "enum"
+     },
+     {
+      "default": "off",
+      "values": [
+       "off"
+      ],
+      "mirrors": "amp_state",
+      "type": "enum",
+      "id": "amp_state"
+     }
+    ],
+    "scenes": [
+     {
+      "amp": "amp_state:off",
+      "effects_on": [
+       "looper_mode:empty"
+      ],
+      "id": "scene_1"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'ft_01', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'cycle', 'target': 'looper_mode'}], 'release': [{'op': 'toggle', 'target': 'looper_mode'}]}, 'color': '000000', 'label': 'Looper Mode'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/looper_mode_group/state",
+     "message": "radio group 'looper_mode_group' references state 'mode' which is not declared.",
+     "hint": "declare an enum state 'mode'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/0",
+     "message": "scene 'scene_1' turns on effect 'looper_mode:empty' which has no binding.",
+     "hint": "add a binding 'looper_mode:empty' or reference one of ['looper_overdub', 'looper_play', 'looper_record', 'looper_stop_clear']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "scenes": [
+     {
+      "effects_on": [
+       "looper_mode:empty",
+       "looper_play",
+       "looper_overdub"
+      ],
+      "amp": "amp_state:off",
+      "id": "scene_1"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "looper_record",
+        "value": "empty"
+       },
+       {
+        "binding": "looper_record",
+        "value": "record"
+       },
+       {
+        "value": "play",
+        "binding": "looper_play"
+       },
+       {
+        "binding": "looper_overdub",
+        "value": "overdub"
+       }
+      ],
+      "state": "mode",
+      "id": "looper_mode_group"
+     }
+    ],
+    "state": [
+     {
+      "id": "looper_mode",
+      "type": "enum",
+      "default": "empty",
+      "values": [
+       "empty",
+       "record",
+       "play",
+       "overdub"
+      ],
+      "mirrors": "looper_mode"
+     },
+     {
+      "type": "enum",
+      "default": "off",
+      "values": [
+       "off"
+      ],
+      "mirrors": "amp_state",
+      "id": "amp_state"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "body": {
+       "press": [
+        {
+         "target": "looper_mode",
+         "op": "cycle"
+        }
+       ],
+       "release": [
+        {
+         "op": "toggle",
+         "target": "looper_mode"
+        }
+       ],
+       "edit_params_of": "",
+       "hold": [],
+       "label": {
+        "v": "Looper Mode",
+        "k": "str"
+       },
+       "doubletap": [],
+       "color": {
+        "dim": false,
+        "v": "red",
+        "k": "colour"
+       }
+      },
+      "index": 0,
+      "id": "ft_01"
+     },
+     {
+      "body": {
+       "doubletap": [],
+       "press": [
+        {
+         "op": "effect",
+         "on": {
+          "k": "bool",
+          "v": false
+         },
+         "ref": "looper_stop_clear"
+        }
+       ],
+       "label": {
+        "k": "str",
+        "v": "Stop/Clear"
+       },
+       "release": [
+        {
+         "op": "effect",
+         "ref": "looper_stop_clear",
+         "on": {
+          "k": "bool",
+          "v": true
+         }
+        }
+       ],
+       "hold": [],
+       "edit_params_of": "",
+       "color": {
+        "v": "off",
+        "dim": false,
+        "k": "colour"
+       }
+      },
+      "index": 1,
+      "kind": "switch",
+      "id": "ft_02"
+     },
+     {
+      "kind": "encoder",
+      "index": 0,
+      "body": {
+       "rotate": [
+        {
+         "op": "cycle",
+         "target": "looper_mode"
+        }
+       ],
+       "hold": [],
+       "click": []
+      },
+      "id": "encoder_0"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 60,
+      "message": "on_off_cc",
+      "channel": 1,
+      "id": "looper_record"
+     },
+     {
+      "channel": 1,
+      "number": 61,
+      "id": "looper_play",
+      "message": "on_off_cc"
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "number": 60,
+      "id": "looper_overdub"
+     },
+     {
+      "channel": 1,
+      "message": "on_off_cc",
+      "number": 62,
+      "id": "looper_stop_clear"
+     }
+    ],
+    "default_channel": 1,
+    "param_edit": false,
+    "device": "drum machine"
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'ft_01', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'cycle', 'target': 'looper_mode'}], 'release': [{'op': 'toggle', 'target': 'looper_mode'}]}, 'color': 'FF0000', 'label': 'Looper Mode'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/looper_mode_group/state",
+     "message": "radio group 'looper_mode_group' references state 'mode' which is not declared.",
+     "hint": "declare an enum state 'mode'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/0",
+     "message": "scene 'scene_1' turns on effect 'looper_mode:empty' which has no binding.",
+     "hint": "add a binding 'looper_mode:empty' or reference one of ['looper_overdub', 'looper_play', 'looper_record', 'looper_stop_clear']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "scenes": [
+     {
+      "amp": "amp_state:off",
+      "id": "scene_1",
+      "effects_on": [
+       "looper_record:empty",
+       "looper_play",
+       "looper_overdub"
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "looper_record",
+        "value": "empty"
+       },
+       {
+        "binding": "looper_record",
+        "value": "record"
+       },
+       {
+        "binding": "looper_play",
+        "value": "play"
+       },
+       {
+        "binding": "looper_overdub",
+        "value": "overdub"
+       }
+      ],
+      "state": "mode",
+      "id": "looper_mode_group"
+     }
+    ],
+    "param_edit": false,
+    "controls": [
+     {
+      "body": {
+       "press": [
+        {
+         "target": "looper_mode",
+         "op": "cycle"
+        }
+       ],
+       "release": [
+        {
+         "target": "looper_mode",
+         "op": "toggle"
+        }
+       ],
+       "doubletap": [],
+       "color": {
+        "k": "colour",
+        "v": "red",
+        "dim": false
+       },
+       "label": {
+        "v": "Looper Mode",
+        "k": "str"
+       },
+       "hold": [],
+       "edit_params_of": ""
+      },
+      "kind": "switch",
+      "index": 0,
+      "id": "ft_01"
+     },
+     {
+      "id": "ft_02",
+      "body": {
+       "press": [
+        {
+         "op": "effect",
+         "ref": "looper_stop_clear",
+         "on": {
+          "v": false,
+          "k": "bool"
+         }
+        }
+       ],
+       "edit_params_of": "",
+       "color": {
+        "k": "colour",
+        "v": "off",
+        "dim": false
+       },
+       "label": {
+        "k": "str",
+        "v": "Stop/Clear"
+       },
+       "hold": [],
+       "release": [
+        {
+         "ref": "looper_stop_clear",
+         "on": {
+          "k": "bool",
+          "v": true
+         },
+         "op": "effect"
+        }
+       ],
+       "doubletap": []
+      },
+      "index": 1,
+      "kind": "switch"
+     },
+     {
+      "body": {
+       "rotate": [
+        {
+         "op": "cycle",
+         "target": "looper_mode"
+        }
+       ],
+       "hold": [],
+       "click": []
+      },
+      "kind": "encoder",
+      "id": "encoder_0",
+      "index": 0
+     }
+    ],
+    "state": [
+     {
+      "default": "empty",
+      "id": "mode",
+      "mirrors": "looper_mode",
+      "type": "enum",
+      "values": [
+       "empty",
+       "record",
+       "play",
+       "overdub"
+      ]
+     },
+     {
+      "type": "enum",
+      "default": "off",
+      "id": "amp_state",
+      "mirrors": "amp_state",
+      "values": [
+       "off"
+      ]
+     }
+    ],
+    "device": "drum machine",
+    "default_channel": 1,
+    "bindings": [
+     {
+      "channel": 1,
+      "id": "looper_record",
+      "message": "on_off_cc",
+      "number": 60
+     },
+     {
+      "message": "on_off_cc",
+      "id": "looper_play",
+      "number": 61,
+      "channel": 1
+     },
+     {
+      "number": 60,
+      "channel": 1,
+      "id": "looper_overdub",
+      "message": "on_off_cc"
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "id": "looper_stop_clear",
+      "number": 62
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'ft_01', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'cycle', 'target': 'looper_mode'}], 'release': [{'op': 'toggle', 'target': 'looper_mode'}]}, 'color': 'FF0000', 'label': 'Looper Mode'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/0",
+     "message": "scene 'scene_1' turns on effect 'looper_record:empty' which has no binding.",
+     "hint": "add a binding 'looper_record:empty' or reference one of ['looper_overdub', 'looper_play', 'looper_record', 'looper_stop_clear']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'cycle' targets undeclared state 'looper_mode'.",
+     "hint": "declare it in `state` or target one of ['amp_state', 'mode']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'looper_mode'.",
+     "hint": "declare it in `state` or target one of ['amp_state', 'mode']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/rotate/0/target",
+     "message": "action 'cycle' targets undeclared state 'looper_mode'.",
+     "hint": "declare it in `state` or target one of ['amp_state', 'mode']."
+    }
+   ]
+  }
+ ],
+ "wall": 73.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "drum machine",
+   "default_channel": 1
+  },
+  "bindings": {
+   "looper_record": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 60
+    }
+   },
+   "looper_play": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 61
+    }
+   },
+   "looper_overdub": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 60
+    }
+   },
+   "looper_stop_clear": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 62
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "mode",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "amp_state",
+    "type": "enum",
+    "values": [
+     "off"
+    ],
+    "default": "off"
+   }
+  ],
+  "groups": [
+   {
+    "id": "looper_mode_group",
+    "kind": "radio",
+    "state": "mode",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "empty": "looper_record",
+     "record": "looper_record",
+     "play": "looper_play",
+     "overdub": "looper_overdub"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_1": {
+    "effects_on": [
+     "looper_record:empty",
+     "looper_play",
+     "looper_overdub"
+    ],
+    "amp": "amp_state:off"
+   }
+  },
+  "controls": [
+   {
+    "id": "ft_01",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "looper_mode"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "looper_mode"
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Looper Mode"
+   },
+   {
+    "id": "ft_02",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "effect",
+       "ref": "looper_stop_clear",
+       "on": false
+      }
+     ],
+     "release": [
+      {
+       "op": "effect",
+       "ref": "looper_stop_clear",
+       "on": true
+      }
+     ]
+    },
+    "color": "000000",
+    "label": "Stop/Clear"
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder",
+    "on": {
+     "rotate": [
+      {
+       "op": "cycle",
+       "target": "looper_mode"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 71.9,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 2,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc62 0\"]",
+   "press 1: led 1 want red got dark (000000)",
+   "release 1: midi want @[] got @[\"cc ch1 cc62 127\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc62 0\"]",
+   "press 1: led 1 want green got dark (000000)",
+   "release 1: midi want @[] got @[\"cc ch1 cc62 127\"]",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc62 0\"]",
+   "press 1: led 1 want yellow got dark (000000)",
+   "release 1: midi want @[] got @[\"cc ch1 cc62 127\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc62 0\"]",
+   "press 1: led 1 want green got dark (000000)",
+   "release 1: midi want @[] got @[\"cc ch1 cc62 127\"]",
+   "press 2: midi want @[\"cc ch1 cc62 127\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc62 0\"]",
+   "press 1: led 1 want red got dark (000000)",
+   "release 1: midi want @[] got @[\"cc ch1 cc62 127\"]"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,909 @@
+{
+ "case": "E10_panic",
+ "target": "phone",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 48.26,
+   "wall": 48.53,
+   "tok": {
+    "instructions": 706,
+    "prompt": 80,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 31.83,
+   "wall": 31.92,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1029,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": false,
+   "secs": null,
+   "wall": 174.74,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1278,
+    "schema": 4160
+   },
+   "error": "Content contains 8195 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "param_edit": false,
+    "scenes": [
+     {
+      "amp": "amp_group_clean",
+      "id": "panic_scene",
+      "effects_on": [
+       "reverb_on",
+       "drive_on",
+       "delay_on"
+      ]
+     }
+    ],
+    "state": [
+     {
+      "type": "bool",
+      "default": "off",
+      "mirrors": "reverb_on",
+      "id": "reverb_on",
+      "values": [
+       "off",
+       "on"
+      ]
+     },
+     {
+      "mirrors": "drive_on",
+      "values": [
+       "off",
+       "on"
+      ],
+      "default": "off",
+      "type": "bool",
+      "id": "drive_on"
+     },
+     {
+      "default": "off",
+      "id": "delay_on",
+      "type": "bool",
+      "mirrors": "delay_on",
+      "values": [
+       "off",
+       "on"
+      ]
+     },
+     {
+      "mirrors": "amp_group_clean",
+      "values": [
+       "clean",
+       "lead"
+      ],
+      "id": "amp_group_clean",
+      "type": "enum",
+      "default": "clean"
+     },
+     {
+      "mirrors": "amp_group_lead",
+      "type": "enum",
+      "default": "clean",
+      "values": [
+       "clean",
+       "lead"
+      ],
+      "id": "amp_group_lead"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 40,
+      "channel": 2,
+      "message": "on_off_cc",
+      "id": "effect_reverb_ch2"
+     },
+     {
+      "number": 41,
+      "id": "effect_drive_ch2",
+      "channel": 2,
+      "message": "on_off_cc"
+     },
+     {
+      "number": 42,
+      "channel": 2,
+      "message": "on_off_cc",
+      "id": "effect_delay_ch2"
+     },
+     {
+      "channel": 2,
+      "message": "on_off_cc",
+      "id": "amp_clean",
+      "number": 50
+     },
+     {
+      "channel": 2,
+      "number": 51,
+      "message": "on_off_cc",
+      "id": "amp_lead"
+     }
+    ],
+    "groups": [
+     {
+      "state": "amp_group_clean",
+      "members": [
+       {
+        "binding": "amp_clean",
+        "value": "clean"
+       },
+       {
+        "value": "lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "id": "amp_group"
+     }
+    ],
+    "controls": [
+     {
+      "body": {
+       "doubletap": [],
+       "color": {
+        "k": "colour",
+        "v": "red",
+        "dim": false
+       },
+       "label": {
+        "v": "PANIC",
+        "k": "str"
+       },
+       "release": [
+        {
+         "target": "reverb_on",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "target": "delay_on",
+         "op": "toggle"
+        },
+        {
+         "scene": {
+          "k": "cond",
+          "else": {
+           "v": "off",
+           "k": "str"
+          },
+          "cases": [
+           {
+            "when": {
+             "k": "get",
+             "state": "reverb_on"
+            },
+            "then": {
+             "k": "bool",
+             "v": true
+            }
+           },
+           {
+            "when": {
+             "state": "drive_on",
+             "k": "get"
+            },
+            "then": {
+             "v": true,
+             "k": "bool"
+            }
+           },
+           {
+            "then": {
+             "k": "bool",
+             "v": true
+            },
+            "when": {
+             "state": "delay_on",
+             "k": "get"
+            }
+           },
+           {
+            "then": {
+             "k": "str",
+             "v": "clean"
+            },
+            "when": {
+             "k": "get",
+             "state": "amp_group_clean"
+            }
+           },
+           {
+            "then": {
+             "v": "lead",
+             "k": "str"
+            },
+            "when": {
+             "k": "get",
+             "state": "amp_group_lead"
+            }
+           }
+          ]
+         },
+         "op": "clear_scene"
+        }
+       ],
+       "press": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "target": "delay_on",
+         "op": "toggle"
+        },
+        {
+         "value": {
+          "group": "amp_group",
+          "k": "group_active"
+         },
+         "group": "amp_group",
+         "op": "select"
+        }
+       ],
+       "hold": [],
+       "edit_params_of": "reverb_on"
+      },
+      "index": 1,
+      "id": "switch_1",
+      "kind": "switch"
+     }
+    ],
+    "default_channel": 1,
+    "device": "XferSND"
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/0",
+     "message": "scene 'panic_scene' turns on effect 'reverb_on' which has no binding.",
+     "hint": "add a binding 'reverb_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/1",
+     "message": "scene 'panic_scene' turns on effect 'drive_on' which has no binding.",
+     "hint": "add a binding 'drive_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/2",
+     "message": "scene 'panic_scene' turns on effect 'delay_on' which has no binding.",
+     "hint": "add a binding 'delay_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "device": "XferSND",
+    "param_edit": true,
+    "groups": [
+     {
+      "state": "amp_group_clean",
+      "id": "amp_group",
+      "members": [
+       {
+        "binding": "amp_clean",
+        "value": "clean"
+       },
+       {
+        "binding": "amp_lead",
+        "value": "lead"
+       }
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "body": {
+       "doubletap": [],
+       "label": {
+        "k": "str",
+        "v": "PANIC"
+       },
+       "hold": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "red"
+       },
+       "edit_params_of": "reverb_on",
+       "press": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "value": {
+          "cases": [
+           {
+            "when": {
+             "k": "get",
+             "state": "reverb_on"
+            },
+            "then": {
+             "k": "bool",
+             "v": true
+            }
+           },
+           {
+            "then": {
+             "k": "bool",
+             "v": true
+            },
+            "when": {
+             "state": "drive_on",
+             "k": "get"
+            }
+           },
+           {
+            "when": {
+             "state": "delay_on",
+             "k": "get"
+            },
+            "then": {
+             "k": "bool",
+             "v": true
+            }
+           },
+           {
+            "when": {
+             "state": "amp_group_clean",
+             "k": "get"
+            },
+            "then": {
+             "k": "str",
+             "v": "clean"
+            }
+           },
+           {
+            "when": {
+             "state": "amp_group_lead",
+             "k": "get"
+            },
+            "then": {
+             "v": "lead",
+             "k": "str"
+            }
+           }
+          ],
+          "else": {
+           "v": "off",
+           "k": "str"
+          },
+          "k": "cond"
+         },
+         "op": "select",
+         "group": "amp_group"
+        }
+       ],
+       "release": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "else": {
+           "k": "str",
+           "v": "off"
+          },
+          "k": "cond",
+          "cases": [
+           {
+            "when": {
+             "k": "get",
+             "state": "reverb_on"
+            },
+            "then": {
+             "k": "bool",
+             "v": true
+            }
+           },
+           {
+            "then": {
+             "k": "bool",
+             "v": true
+            },
+            "when": {
+             "k": "get",
+             "state": "drive_on"
+            }
+           },
+           {
+            "then": {
+             "k": "bool",
+             "v": true
+            },
+            "when": {
+             "state": "delay_on",
+             "k": "get"
+            }
+           },
+           {
+            "then": {
+             "k": "str",
+             "v": "clean"
+            },
+            "when": {
+             "k": "get",
+             "state": "amp_group_clean"
+            }
+           },
+           {
+            "then": {
+             "k": "str",
+             "v": "lead"
+            },
+            "when": {
+             "state": "amp_group_lead",
+             "k": "get"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "kind": "switch",
+      "id": "switch_1",
+      "index": 1
+     },
+     {
+      "body": {
+       "click": [],
+       "rotate": [],
+       "hold": []
+      },
+      "id": "encoder_0",
+      "kind": "encoder",
+      "index": 0
+     },
+     {
+      "kind": "expression",
+      "id": "expression_1",
+      "body": {
+       "hold": [],
+       "color": {
+        "v": "blue",
+        "k": "colour",
+        "dim": false
+       },
+       "press": [],
+       "release": [],
+       "edit_params_of": "",
+       "doubletap": [],
+       "label": {
+        "v": "FX",
+        "k": "str"
+       }
+      },
+      "index": 1
+     },
+     {
+      "index": 2,
+      "kind": "expression",
+      "id": "expression_2",
+      "body": {
+       "hold": [],
+       "color": {
+        "v": "green",
+        "dim": false,
+        "k": "colour"
+       },
+       "label": {
+        "k": "str",
+        "v": "AMP"
+       },
+       "press": [],
+       "doubletap": [],
+       "edit_params_of": "",
+       "release": []
+      }
+     }
+    ],
+    "bindings": [
+     {
+      "number": 40,
+      "id": "effect_reverb_ch2",
+      "channel": 2,
+      "message": "on_off_cc"
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 2,
+      "id": "effect_drive_ch2",
+      "number": 41
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 2,
+      "id": "effect_delay_ch2",
+      "number": 42
+     },
+     {
+      "channel": 2,
+      "id": "amp_clean",
+      "number": 50,
+      "message": "on_off_cc"
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 2,
+      "number": 51,
+      "id": "amp_lead"
+     }
+    ],
+    "default_channel": 1,
+    "state": [
+     {
+      "default": "off",
+      "id": "reverb_on",
+      "values": [
+       "off",
+       "on"
+      ],
+      "mirrors": "reverb_on",
+      "type": "bool"
+     },
+     {
+      "type": "bool",
+      "default": "off",
+      "values": [
+       "off",
+       "on"
+      ],
+      "mirrors": "drive_on",
+      "id": "drive_on"
+     },
+     {
+      "type": "bool",
+      "values": [
+       "off",
+       "on"
+      ],
+      "default": "off",
+      "mirrors": "delay_on",
+      "id": "delay_on"
+     },
+     {
+      "type": "enum",
+      "values": [
+       "clean",
+       "lead"
+      ],
+      "mirrors": "amp_group_clean",
+      "default": "clean",
+      "id": "amp_group_clean"
+     },
+     {
+      "type": "enum",
+      "default": "clean",
+      "values": [
+       "clean",
+       "lead"
+      ],
+      "mirrors": "amp_group_lead",
+      "id": "amp_group_lead"
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "reverb_on",
+       "drive_on",
+       "delay_on"
+      ],
+      "amp": "amp_group_clean",
+      "id": "panic_scene"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/0",
+     "message": "scene 'panic_scene' turns on effect 'reverb_on' which has no binding.",
+     "hint": "add a binding 'reverb_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/1",
+     "message": "scene 'panic_scene' turns on effect 'drive_on' which has no binding.",
+     "hint": "add a binding 'drive_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/panic_scene/effects_on/2",
+     "message": "scene 'panic_scene' turns on effect 'delay_on' which has no binding.",
+     "hint": "add a binding 'delay_on' or reference one of ['amp_clean', 'amp_lead', 'effect_delay_ch2', 'effect_drive_ch2', 'effect_reverb_ch2']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "error": "Content contains 8195 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "wall": 256.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "XferSND",
+   "default_channel": 1
+  },
+  "bindings": {
+   "effect_reverb_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    }
+   },
+   "effect_drive_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    }
+   },
+   "effect_delay_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    }
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    }
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_group_clean",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "amp_group_lead",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group",
+    "kind": "radio",
+    "state": "amp_group_clean",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "panic_scene": {
+    "effects_on": [
+     "reverb_on",
+     "drive_on",
+     "delay_on"
+    ],
+    "amp": "amp_group_clean"
+   }
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "switch_1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": {
+        "cond": [
+         {
+          "when": {
+           "get": "reverb_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "drive_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "delay_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "amp_group_clean"
+          },
+          "then": "clean"
+         },
+         {
+          "when": {
+           "get": "amp_group_lead"
+          },
+          "then": "lead"
+         }
+        ],
+        "else": "off"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "clear_scene",
+       "scene": {
+        "cond": [
+         {
+          "when": {
+           "get": "reverb_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "drive_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "delay_on"
+          },
+          "then": true
+         },
+         {
+          "when": {
+           "get": "amp_group_clean"
+          },
+          "then": "clean"
+         },
+         {
+          "when": {
+           "get": "amp_group_lead"
+          },
+          "then": "lead"
+         }
+        ],
+        "else": "off"
+       }
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "PANIC"
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder"
+   },
+   {
+    "id": "expression_1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "expression_2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 80.1,
+ "n_calls": 3,
+ "overflow": true,
+ "behaviour": {
+  "checks": 2,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc50 0\", \"cc ch2 cc51 0\"]"
+  ]
+ },
+ "invented": []
+}

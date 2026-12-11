@@ -1,0 +1,854 @@
+{
+ "case": "E1_solo_boost",
+ "target": "phone",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 29.93,
+   "wall": 30.02,
+   "tok": {
+    "instructions": 706,
+    "prompt": 92,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 15.75,
+   "wall": 15.83,
+   "tok": {
+    "instructions": 706,
+    "prompt": 651,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 22.99,
+   "wall": 23.08,
+   "tok": {
+    "instructions": 706,
+    "prompt": 728,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "controls": [
+     {
+      "index": 2,
+      "id": "button_a",
+      "body": {
+       "label": {
+        "v": "boost",
+        "k": "str"
+       },
+       "press": [],
+       "doubletap": [],
+       "release": [],
+       "edit_params_of": "clean_boost_state",
+       "hold": [],
+       "color": {
+        "v": "amber",
+        "k": "colour",
+        "dim": false
+       }
+      },
+      "kind": "switch"
+     },
+     {
+      "id": "button_b",
+      "kind": "switch",
+      "body": {
+       "color": {
+        "v": "amber",
+        "dim": false,
+        "k": "colour"
+       },
+       "edit_params_of": "clean_boost_state",
+       "doubletap": [],
+       "hold": [],
+       "label": {
+        "k": "str",
+        "v": "select"
+       },
+       "press": [],
+       "release": []
+      },
+      "index": 1
+     },
+     {
+      "id": "encoder",
+      "kind": "encoder",
+      "index": 0,
+      "body": {
+       "rotate": [],
+       "hold": [],
+       "click": []
+      }
+     },
+     {
+      "kind": "expression",
+      "index": 0,
+      "id": "expression_pedal",
+      "body": {
+       "release": [],
+       "exp_mode": "continuous",
+       "change": [],
+       "press": []
+      }
+     }
+    ],
+    "state": [
+     {
+      "default": "off",
+      "id": "clean_boost_state",
+      "type": "bool",
+      "values": [
+       "off",
+       "on"
+      ],
+      "mirrors": "solo_lift_state"
+     },
+     {
+      "type": "bool",
+      "values": [
+       "off",
+       "on"
+      ],
+      "default": "off",
+      "id": "solo_lift_state",
+      "mirrors": "clean_boost_state"
+     }
+    ],
+    "device": "synth",
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "group_1",
+        "binding": "amp_group"
+       },
+       {
+        "binding": "amp_group",
+        "value": "group_2"
+       },
+       {
+        "value": "group_3",
+        "binding": "amp_group"
+       }
+      ],
+      "state": "amp_group_selected",
+      "id": "amp_group_radio"
+     }
+    ],
+    "param_edit": false,
+    "default_channel": 1,
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "id": "clean_boost",
+      "channel": 2,
+      "number": 0
+     },
+     {
+      "message": "on_off_cc",
+      "id": "solo_lift",
+      "channel": 2,
+      "number": 30
+     },
+     {
+      "message": "program_change",
+      "id": "amp_group",
+      "channel": 1,
+      "number": 0
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_boost",
+      "amp": "group_1",
+      "effects_on": [
+       "clean_boost"
+      ]
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/3",
+     "message": "{'id': 'expression_pedal', 'kind': 'expression', 'index': 0, 'exp_mode': 'continuous'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_group_radio/state",
+     "message": "radio group 'amp_group_radio' references state 'amp_group_selected' which is not declared.",
+     "hint": "declare an enum state 'amp_group_selected'."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "param_edit": false,
+    "device": "synth",
+    "scenes": [
+     {
+      "effects_on": [
+       "clean_boost"
+      ],
+      "amp": "group_1",
+      "id": "scene_boost"
+     }
+    ],
+    "state": [
+     {
+      "id": "clean_boost_state",
+      "mirrors": "solo_lift_state",
+      "type": "bool",
+      "default": "off",
+      "values": [
+       "off",
+       "on"
+      ]
+     },
+     {
+      "mirrors": "clean_boost_state",
+      "default": "off",
+      "id": "solo_lift_state",
+      "values": [
+       "off",
+       "on"
+      ],
+      "type": "bool"
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 2,
+      "message": "on_off_cc",
+      "number": 0,
+      "id": "clean_boost"
+     },
+     {
+      "message": "on_off_cc",
+      "id": "solo_lift",
+      "number": 30,
+      "channel": 2
+     },
+     {
+      "number": 0,
+      "channel": 1,
+      "message": "program_change",
+      "id": "amp_group"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "amp_group",
+        "value": "group_1"
+       },
+       {
+        "binding": "amp_group",
+        "value": "group_2"
+       },
+       {
+        "value": "group_3",
+        "binding": "amp_group"
+       }
+      ],
+      "state": "amp_group_selected",
+      "id": "amp_group_radio"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "index": 2,
+      "id": "button_a",
+      "body": {
+       "hold": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "edit_params_of": "",
+       "color": {
+        "dim": false,
+        "k": "colour",
+        "v": "amber"
+       },
+       "doubletap": [],
+       "label": {
+        "k": "str",
+        "v": "boost"
+       },
+       "press": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "release": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "switch",
+      "body": {
+       "hold": [],
+       "color": {
+        "dim": false,
+        "v": "amber",
+        "k": "colour"
+       },
+       "press": [
+        {
+         "op": "select",
+         "group": "amp_group_radio",
+         "value": {
+          "k": "int",
+          "v": 1
+         }
+        }
+       ],
+       "edit_params_of": "",
+       "release": [],
+       "label": {
+        "k": "str",
+        "v": "select"
+       },
+       "doubletap": []
+      },
+      "id": "button_b",
+      "index": 1
+     },
+     {
+      "body": {
+       "hold": [],
+       "rotate": [],
+       "click": []
+      },
+      "kind": "encoder",
+      "index": 0,
+      "id": "encoder"
+     },
+     {
+      "kind": "expression",
+      "body": {
+       "doubletap": [],
+       "press": [],
+       "label": {
+        "v": "exp",
+        "k": "str"
+       },
+       "edit_params_of": "",
+       "hold": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "release": []
+      },
+      "index": 0,
+      "id": "expression_pedal"
+     }
+    ],
+    "default_channel": 1
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/3",
+     "message": "{'id': 'expression_pedal', 'kind': 'expression', 'index': 0, 'exp_mode': 'continuous'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_group_radio/state",
+     "message": "radio group 'amp_group_radio' references state 'amp_group_selected' which is not declared.",
+     "hint": "declare an enum state 'amp_group_selected'."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "groups": [
+     {
+      "state": "amp_group_selected",
+      "members": [
+       {
+        "binding": "amp_group",
+        "value": ",group_1"
+       },
+       {
+        "value": ",group_2",
+        "binding": "amp_group"
+       },
+       {
+        "value": ",group_3",
+        "binding": "amp_group"
+       }
+      ],
+      "id": "amp_group_radio"
+     }
+    ],
+    "param_edit": true,
+    "bindings": [
+     {
+      "id": "clean_boost",
+      "number": 0,
+      "channel": 2,
+      "message": "on_off_cc"
+     },
+     {
+      "id": "solo_lift",
+      "channel": 2,
+      "message": "on_off_cc",
+      "number": 30
+     },
+     {
+      "id": "amp_group",
+      "channel": 1,
+      "message": "program_change",
+      "number": 0
+     }
+    ],
+    "controls": [
+     {
+      "id": "button_a",
+      "kind": "switch",
+      "index": 2,
+      "body": {
+       "release": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "edit_params_of": "clean_boost",
+       "doubletap": [],
+       "label": {
+        "k": "str",
+        "v": "boost"
+       },
+       "press": [
+        {
+         "target": "clean_boost_state",
+         "op": "toggle"
+        }
+       ],
+       "hold": [
+        {
+         "target": "clean_boost_state",
+         "op": "toggle"
+        }
+       ]
+      }
+     },
+     {
+      "id": "button_b",
+      "index": 1,
+      "kind": "switch",
+      "body": {
+       "release": [],
+       "press": [
+        {
+         "op": "select",
+         "value": {
+          "v": 1,
+          "k": "int"
+         },
+         "group": "amp_group_radio"
+        }
+       ],
+       "edit_params_of": "",
+       "doubletap": [],
+       "label": {
+        "v": "select",
+        "k": "str"
+       },
+       "color": {
+        "v": "amber",
+        "k": "colour",
+        "dim": false
+       },
+       "hold": []
+      }
+     },
+     {
+      "id": "encoder",
+      "index": 0,
+      "kind": "encoder",
+      "body": {
+       "hold": [],
+       "rotate": [],
+       "click": []
+      }
+     },
+     {
+      "body": {
+       "hold": [],
+       "label": {
+        "v": "exp",
+        "k": "str"
+       },
+       "press": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 2,
+          "cc": 127,
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "type": "cc"
+         }
+        }
+       ],
+       "release": [
+        {
+         "midi": {
+          "channel": 2,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "cc": 127,
+          "type": "cc"
+         },
+         "op": "send"
+        }
+       ],
+       "color": {
+        "dim": false,
+        "v": "amber",
+        "k": "colour"
+       },
+       "edit_params_of": "",
+       "doubletap": []
+      },
+      "index": 0,
+      "id": "expression_pedal",
+      "kind": "expression"
+     },
+     {
+      "id": "expression_pedal",
+      "kind": "expression",
+      "index": 0,
+      "body": {
+       "label": {
+        "v": "exp",
+        "k": "str"
+       },
+       "edit_params_of": "",
+       "doubletap": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "hold": [],
+       "release": [],
+       "press": [
+        {
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 127,
+          "value": {
+           "k": "int",
+           "v": 0
+          }
+         },
+         "op": "send"
+        }
+       ]
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "clean_boost"
+      ],
+      "amp": "group_1",
+      "id": "scene_boost"
+     }
+    ],
+    "state": [
+     {
+      "id": "clean_boost_state",
+      "mirrors": "solo_lift_state",
+      "type": "bool",
+      "values": [
+       "off",
+       "on"
+      ],
+      "default": "off"
+     },
+     {
+      "id": "solo_lift_state",
+      "type": "bool",
+      "default": "off",
+      "values": [
+       "off",
+       "on"
+      ],
+      "mirrors": "clean_boost_state"
+     }
+    ],
+    "default_channel": 1,
+    "device": "synth"
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/3",
+     "message": "{'id': 'expression_pedal', 'kind': 'expression', 'index': 0, 'on': {'press': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 2, 'cc': 127, 'value': 0}}], 'release': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 2, 'cc': 127, 'value': 127}}]}, 'exp_mode': 'continuous'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/4",
+     "message": "{'id': 'expression_pedal', 'kind': 'expression', 'index': 0, 'on': {'press': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 2, 'cc': 127, 'value': 0}}]}, 'exp_mode': 'continuous'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_group_radio/state",
+     "message": "radio group 'amp_group_radio' references state 'amp_group_selected' which is not declared.",
+     "hint": "declare an enum state 'amp_group_selected'."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/4/index",
+     "message": "expression index 0 is used by both 'expression_pedal' and 'expression_pedal'.",
+     "hint": "each physical control needs a unique index."
+    }
+   ]
+  }
+ ],
+ "wall": 70.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "synth",
+   "default_channel": 1
+  },
+  "bindings": {
+   "clean_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 0
+    }
+   },
+   "solo_lift": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 30
+    }
+   },
+   "amp_group": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "clean_boost_state",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "solo_lift_state",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group_radio",
+    "kind": "radio",
+    "state": "amp_group_selected",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     ",group_1": "amp_group",
+     ",group_2": "amp_group",
+     ",group_3": "amp_group"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_boost": {
+    "effects_on": [
+     "clean_boost"
+    ],
+    "amp": "group_1"
+   }
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "button_a",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state"
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state"
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "boost"
+   },
+   {
+    "id": "button_b",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_group_radio",
+       "value": 1
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "select"
+   },
+   {
+    "id": "encoder",
+    "kind": "encoder"
+   },
+   {
+    "id": "expression_pedal",
+    "kind": "expression",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 127,
+        "value": 0
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 127,
+        "value": 127
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "expression_pedal",
+    "kind": "expression",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 127,
+        "value": 0
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 68.7,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 7,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]"
+  ]
+ },
+ "invented": []
+}

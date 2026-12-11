@@ -1,0 +1,712 @@
+{
+ "case": "E10_panic",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.43,
+   "wall": 9.5,
+   "tok": {
+    "instructions": 195,
+    "prompt": 80,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 8.55,
+   "wall": 8.63,
+   "tok": {
+    "instructions": 198,
+    "prompt": 267,
+    "schema": 597
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 16.39,
+   "wall": 16.47,
+   "tok": {
+    "instructions": 463,
+    "prompt": 611,
+    "schema": 3326
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 10.27,
+   "wall": 10.37,
+   "tok": {
+    "instructions": 463,
+    "prompt": 561,
+    "schema": 3266
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 10.4,
+   "wall": 10.5,
+   "tok": {
+    "instructions": 463,
+    "prompt": 561,
+    "schema": 3266
+   },
+   "error": null
+  },
+  {
+   "id": "fill_enc",
+   "ok": true,
+   "secs": 11.33,
+   "wall": 11.43,
+   "tok": {
+    "instructions": 463,
+    "prompt": 553,
+    "schema": 3237
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "bindings": [
+     {
+      "number": 40,
+      "channel": 2,
+      "id": "panic_group_off",
+      "message": "on_off_cc"
+     },
+     {
+      "channel": 2,
+      "message": "on_off_cc",
+      "number": 41,
+      "id": "panic_group_off"
+     },
+     {
+      "channel": 2,
+      "number": 42,
+      "id": "panic_group_off",
+      "message": "on_off_cc"
+     },
+     {
+      "id": "panic_group_reset",
+      "number": 50,
+      "message": "program_change",
+      "channel": 2
+     },
+     {
+      "id": "panic_group_reset",
+      "channel": 2,
+      "number": 51,
+      "message": "program_change"
+     }
+    ],
+    "pedals": [
+     {
+      "does": "Exp 1: expression pedal. Colours: red for low, green for mid, blue for high.",
+      "number": 1
+     },
+     {
+      "does": "Exp 2: expression pedal. Colours: magenta for low, cyan for mid, yellow for high.",
+      "number": 2
+     }
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Turns effect reverb ch2 CC40 off, effect drive ch2 CC41 off, effect delay ch2 CC42 off, and resets amp group amp_clean ch2 CC50 / amp_lead ch2 CC51 to Clean. Colours: green for reverb, orange for drive, blue for delay, yellow for amp reset."
+     }
+    ],
+    "param_edit": true,
+    "device": "MIDI foot controller"
+   },
+   "design": {
+    "flags": [
+     {
+      "default": false,
+      "id": "scene_panic"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "amp_clean_ch2_cc50",
+       "amp_lead_ch2_cc51"
+      ],
+      "id": "amp_group",
+      "members": [
+       {
+        "value": "amp_clean_ch2_cc50",
+        "binding": "none"
+       },
+       {
+        "value": "amp_lead_ch2_cc51",
+        "binding": "panic_group_reset"
+       }
+      ]
+     },
+     {
+      "id": "scene_panic",
+      "values": [
+       "scene_panic_group_off",
+       "scene_panic_group_reset"
+      ],
+      "members": [
+       {
+        "binding": "panic_group_off",
+        "value": "scene_panic_group_off"
+       },
+       {
+        "value": "scene_panic_group_reset",
+        "binding": "panic_group_reset"
+       }
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_panic_group_off",
+      "effects_on": [
+       "panic_group_off"
+      ],
+      "amp": "amp_clean_ch2_cc50"
+     },
+     {
+      "id": "scene_panic_group_reset",
+      "amp": "amp_clean_ch2_cc50",
+      "effects_on": [
+       "panic_group_reset"
+      ]
+     }
+    ],
+    "selectors": [
+     {
+      "id": "sw1",
+      "values": [
+       "reverb_ch2_cc40",
+       "drive_ch2_cc41",
+       "delay_ch2_cc42"
+      ],
+      "default": "none"
+     },
+     {
+      "values": [
+       "exp1_low",
+       "exp1_mid",
+       "exp1_high"
+      ],
+      "default": "exp1_low",
+      "id": "exp1"
+     },
+     {
+      "id": "exp2",
+      "values": [
+       "exp2_low",
+       "exp2_mid",
+       "exp2_high"
+      ],
+      "default": "exp2_low"
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "ref": "panic_group_off",
+         "op": "effect",
+         "on": {
+          "v": 0,
+          "k": "int"
+         }
+        },
+        {
+         "ref": "panic_group_off",
+         "op": "effect",
+         "on": {
+          "k": "int",
+          "v": 0
+         }
+        },
+        {
+         "ref": "panic_group_off",
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "op": "effect",
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "ref": "panic_group_off"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "press",
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "amp_clean_ch2_cc50"
+         },
+         "op": "select",
+         "group": "amp_group"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "group": "scene_panic",
+         "value": {
+          "k": "name",
+          "v": "scene_panic_group_off"
+         },
+         "op": "select"
+        }
+       ],
+       "on": "press"
+      }
+     ],
+     "label": {
+      "k": "str",
+      "v": "panic"
+     },
+     "edit_params_of": "panic_group_off",
+     "color": {
+      "v": "green",
+      "dim": false,
+      "k": "colour"
+     }
+    },
+    {
+     "exp_mode": "continuous",
+     "events": [
+      {
+       "on": "change",
+       "do": [
+        {
+         "target": "sw1",
+         "op": "cycle"
+        }
+       ]
+      },
+      {
+       "on": "press",
+       "do": [
+        {
+         "ref": "panic_group_off",
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "op": "effect",
+         "ref": "panic_group_reset",
+         "on": {
+          "v": 0,
+          "k": "int"
+         }
+        },
+        {
+         "op": "apply_scene",
+         "touch_amp": true,
+         "scene": {
+          "v": "scene_panic_group_off",
+          "k": "name"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "exp_mode": "continuous",
+     "events": [
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "sw1"
+        }
+       ],
+       "on": "change"
+      },
+      {
+       "do": [
+        {
+         "op": "effect",
+         "ref": "panic_group_off",
+         "on": {
+          "k": "int",
+          "v": 42
+         }
+        },
+        {
+         "ref": "panic_group_reset",
+         "on": {
+          "v": 51,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "scene": {
+          "v": "scene_panic_group_off",
+          "k": "name"
+         },
+         "touch_amp": false,
+         "op": "apply_scene"
+        }
+       ],
+       "on": "press"
+      }
+     ]
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "sw1"
+        }
+       ],
+       "on": "rotate"
+      },
+      {
+       "do": [
+        {
+         "ref": "panic_group_off",
+         "on": {
+          "v": 40,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "ref": "panic_group_off",
+         "on": {
+          "v": 41,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "op": "effect",
+         "ref": "panic_group_off",
+         "on": {
+          "v": 42,
+          "k": "int"
+         }
+        },
+        {
+         "scene": {
+          "v": "scene_panic_group_off",
+          "k": "name"
+         },
+         "touch_amp": false,
+         "op": "apply_scene"
+        }
+       ],
+       "on": "click"
+      }
+     ]
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 68.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "panic_group_off": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    }
+   },
+   "panic_group_reset": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 51
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "reverb_ch2_cc40",
+     "drive_ch2_cc41",
+     "delay_ch2_cc42"
+    ],
+    "default": "reverb_ch2_cc40"
+   },
+   {
+    "id": "exp1",
+    "type": "enum",
+    "values": [
+     "exp1_low",
+     "exp1_mid",
+     "exp1_high"
+    ],
+    "default": "exp1_low"
+   },
+   {
+    "id": "exp2",
+    "type": "enum",
+    "values": [
+     "exp2_low",
+     "exp2_mid",
+     "exp2_high"
+    ],
+    "default": "exp2_low"
+   },
+   {
+    "id": "amp_group",
+    "type": "enum",
+    "values": [
+     "amp_clean_ch2_cc50",
+     "amp_lead_ch2_cc51"
+    ],
+    "default": "amp_clean_ch2_cc50"
+   },
+   {
+    "id": "scene_panic",
+    "type": "enum",
+    "values": [
+     "scene_panic_group_off",
+     "scene_panic_group_reset"
+    ],
+    "default": "scene_panic_group_off"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group",
+    "kind": "radio",
+    "state": "amp_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_lead_ch2_cc51": "panic_group_reset"
+    }
+   },
+   {
+    "id": "scene_panic",
+    "kind": "radio",
+    "state": "scene_panic",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "scene_panic_group_off": "panic_group_off",
+     "scene_panic_group_reset": "panic_group_reset"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_panic_group_off": {
+    "effects_on": [
+     "panic_group_off"
+    ],
+    "amp": "amp_clean_ch2_cc50"
+   },
+   "scene_panic_group_reset": {
+    "effects_on": [
+     "panic_group_reset"
+    ],
+    "amp": "amp_clean_ch2_cc50"
+   }
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "amp_clean_ch2_cc50"
+      },
+      {
+       "op": "select",
+       "group": "scene_panic",
+       "value": "scene_panic_group_off"
+      }
+     ]
+    },
+    "color": "00FF00",
+    "label": "panic"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      }
+     ],
+     "press": [
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_reset",
+       "on": 0
+      },
+      {
+       "op": "apply_scene",
+       "scene": "scene_panic_group_off",
+       "touch_amp": true
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "change": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      }
+     ],
+     "press": [
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 42
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_reset",
+       "on": 51
+      },
+      {
+       "op": "apply_scene",
+       "scene": "scene_panic_group_off",
+       "touch_amp": false
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "enc",
+    "kind": "encoder",
+    "on": {
+     "rotate": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      }
+     ],
+     "click": [
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 40
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 41
+      },
+      {
+       "op": "effect",
+       "ref": "panic_group_off",
+       "on": 42
+      },
+      {
+       "op": "apply_scene",
+       "scene": "scene_panic_group_off",
+       "touch_amp": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 66.4,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc42 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 0\", \"cc ch2 cc42 127\"]"
+  ]
+ },
+ "invented": []
+}

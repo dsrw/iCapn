@@ -1,0 +1,396 @@
+{
+ "case": "E10_panic",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.67,
+   "wall": 7.74,
+   "tok": {
+    "instructions": 195,
+    "prompt": 80,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 3.65,
+   "wall": 3.71,
+   "tok": {
+    "instructions": 198,
+    "prompt": 225,
+    "schema": 635
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 18.14,
+   "wall": 18.22,
+   "tok": {
+    "instructions": 463,
+    "prompt": 365,
+    "schema": 3286
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "panic_button: on_off_cc 127; reverb ch2 CC40; drive ch2 CC41; delay ch2 CC42; amp_clean ch2 CC50 / amp_lead ch2 CC51"
+     }
+    ],
+    "pedals": [],
+    "bindings": [
+     {
+      "channel": 2,
+      "message": "on_off_cc",
+      "number": 127,
+      "id": "panic_button"
+     },
+     {
+      "id": "reverb_group",
+      "number": 40,
+      "channel": 2,
+      "message": "program_change"
+     },
+     {
+      "id": "drive_group",
+      "message": "program_change",
+      "number": 41,
+      "channel": 2
+     },
+     {
+      "number": 42,
+      "message": "program_change",
+      "channel": 2,
+      "id": "delay_group"
+     },
+     {
+      "channel": 2,
+      "message": "program_change",
+      "number": 50,
+      "id": "amp_group"
+     },
+     {
+      "id": "amp_group_lead",
+      "number": 51,
+      "message": "program_change",
+      "channel": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false
+   },
+   "design": {
+    "selectors": [],
+    "flags": [
+     {
+      "default": true,
+      "id": "sw1_panic_button"
+     },
+     {
+      "default": true,
+      "id": "sw1_reverb_group"
+     },
+     {
+      "default": true,
+      "id": "sw1_drive_group"
+     }
+    ],
+    "scenes": [],
+    "groups": [
+     {
+      "members": [],
+      "values": [
+       "amp_clean ch2 CC50",
+       "amp_lead ch2 CC51"
+      ],
+      "id": "amp_group"
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "edit_params_of": "panic_button",
+     "color": {
+      "v": "white",
+      "k": "colour",
+      "dim": false
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect",
+         "ref": "panic_button"
+        },
+        {
+         "ref": "reverb_group",
+         "op": "effect",
+         "on": {
+          "v": 0,
+          "k": "int"
+         }
+        },
+        {
+         "ref": "drive_group",
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect"
+        },
+        {
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect",
+         "ref": "delay_group"
+        },
+        {
+         "value": {
+          "k": "name",
+          "v": "amp_clean ch2 CC50"
+         },
+         "group": "amp_group",
+         "op": "select"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "effect",
+         "on": {
+          "v": 127,
+          "k": "int"
+         },
+         "ref": "panic_button"
+        },
+        {
+         "op": "effect",
+         "on": {
+          "v": 127,
+          "k": "int"
+         },
+         "ref": "reverb_group"
+        },
+        {
+         "op": "effect",
+         "ref": "drive_group",
+         "on": {
+          "v": 127,
+          "k": "int"
+         }
+        },
+        {
+         "on": {
+          "k": "int",
+          "v": 127
+         },
+         "op": "effect",
+         "ref": "delay_group"
+        }
+       ]
+      }
+     ],
+     "label": {
+      "k": "str",
+      "v": "panic"
+     }
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 31.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "panic_button": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 127
+    },
+    "state": "panic_button_on"
+   },
+   "reverb_group": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 40
+    }
+   },
+   "drive_group": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 41
+    }
+   },
+   "delay_group": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 42
+    }
+   },
+   "amp_group": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 50
+    }
+   },
+   "amp_group_lead": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 51
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "panic_button_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_group",
+    "type": "enum",
+    "values": [
+     "amp_clean ch2 CC50",
+     "amp_lead ch2 CC51"
+    ],
+    "default": "amp_clean ch2 CC50"
+   },
+   {
+    "id": "sw1_panic_button",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "id": "sw1_reverb_group",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "id": "sw1_drive_group",
+    "type": "bool",
+    "default": true
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group",
+    "kind": "radio",
+    "state": "amp_group",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "effect",
+       "ref": "panic_button",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "reverb_group",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "drive_group",
+       "on": 0
+      },
+      {
+       "op": "effect",
+       "ref": "delay_group",
+       "on": 0
+      },
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "amp_clean ch2 CC50"
+      }
+     ],
+     "release": [
+      {
+       "op": "effect",
+       "ref": "panic_button",
+       "on": 127
+      },
+      {
+       "op": "effect",
+       "ref": "reverb_group",
+       "on": 127
+      },
+      {
+       "op": "effect",
+       "ref": "drive_group",
+       "on": 127
+      },
+      {
+       "op": "effect",
+       "ref": "delay_group",
+       "on": 127
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "panic"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 29.5,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 0,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc127 0\"]",
+   "release 1: midi want @[] got @[\"cc ch2 cc127 127\"]"
+  ]
+ },
+ "invented": [
+  127
+ ]
+}

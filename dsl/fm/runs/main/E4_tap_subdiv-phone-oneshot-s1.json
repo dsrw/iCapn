@@ -1,0 +1,602 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "phone",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 26.47,
+   "wall": 26.56,
+   "tok": {
+    "instructions": 706,
+    "prompt": 70,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 14.14,
+   "wall": 14.23,
+   "tok": {
+    "instructions": 706,
+    "prompt": 513,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 23.13,
+   "wall": 23.23,
+   "tok": {
+    "instructions": 706,
+    "prompt": 668,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "groups": [
+     {
+      "state": "delay_subdivision_state",
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "delay_subdivision"
+       },
+       {
+        "binding": "delay_subdivision",
+        "value": "1/8"
+       },
+       {
+        "value": "dotted_1/8",
+        "binding": "delay_subdivision"
+       }
+      ],
+      "id": "delay_subdivision_group"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "id": "tap_tempo_btn",
+      "body": {
+       "label": {
+        "dim": false,
+        "v": "off",
+        "k": "colour"
+       },
+       "edit_params_of": "",
+       "color": {
+        "k": "colour",
+        "v": "white",
+        "dim": false
+       },
+       "press": [],
+       "hold": [],
+       "doubletap": [],
+       "release": []
+      },
+      "index": 0
+     },
+     {
+      "kind": "switch",
+      "body": {
+       "hold": [],
+       "release": [],
+       "label": {
+        "dim": false,
+        "k": "colour",
+        "v": "off"
+       },
+       "edit_params_of": "",
+       "color": {
+        "k": "colour",
+        "v": "yellow",
+        "dim": false
+       },
+       "press": [],
+       "doubletap": []
+      },
+      "index": 1,
+      "id": "delay_sub_btn"
+     },
+     {
+      "index": 0,
+      "id": "delay_sub_encoder",
+      "kind": "encoder",
+      "body": {
+       "click": [],
+       "rotate": [],
+       "hold": []
+      }
+     }
+    ],
+    "scenes": [],
+    "state": [
+     {
+      "id": "delay_subdivision_state",
+      "default": "1/4",
+      "mirrors": "delay_subdivision_state",
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted_1/8"
+      ],
+      "type": "enum"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 64,
+      "message": "on_off_cc",
+      "id": "tap_tempo",
+      "channel": 1
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "id": "delay_subdivision",
+      "number": 31
+     }
+    ],
+    "param_edit": false,
+    "device": "Footswitch",
+    "default_channel": 1
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_btn', 'kind': 'switch', 'index': 0, 'color': 'FFFFFF', 'label': '000000'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "bindings": [
+     {
+      "id": "tap_tempo",
+      "channel": 1,
+      "message": "on_off_cc",
+      "number": 64
+     },
+     {
+      "channel": 1,
+      "number": 31,
+      "id": "delay_subdivision",
+      "message": "on_off_cc"
+     }
+    ],
+    "default_channel": 1,
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "delay_subdivision"
+       },
+       {
+        "binding": "delay_subdivision",
+        "value": "1/8"
+       },
+       {
+        "value": "dotted_1/8",
+        "binding": "delay_subdivision"
+       }
+      ],
+      "state": "delay_subdivision_state",
+      "id": "delay_subdivision_group"
+     }
+    ],
+    "scenes": [],
+    "device": "Footswitch",
+    "param_edit": false,
+    "controls": [
+     {
+      "kind": "switch",
+      "body": {
+       "release": [
+        {
+         "op": "send",
+         "midi": {
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "channel": 1,
+          "cc": 64,
+          "type": "cc"
+         }
+        }
+       ],
+       "label": {
+        "dim": false,
+        "k": "colour",
+        "v": "off"
+       },
+       "doubletap": [],
+       "hold": [],
+       "color": {
+        "v": "white",
+        "dim": false,
+        "k": "colour"
+       },
+       "edit_params_of": "",
+       "press": [
+        {
+         "midi": {
+          "channel": 1,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "type": "cc",
+          "cc": 64
+         },
+         "op": "send"
+        }
+       ]
+      },
+      "id": "tap_tempo_btn",
+      "index": 0
+     },
+     {
+      "kind": "switch",
+      "index": 1,
+      "body": {
+       "color": {
+        "v": "yellow",
+        "k": "colour",
+        "dim": false
+       },
+       "release": [],
+       "doubletap": [],
+       "edit_params_of": "",
+       "label": {
+        "v": "off",
+        "k": "colour",
+        "dim": false
+       },
+       "press": [
+        {
+         "target": "delay_subdivision_state",
+         "op": "cycle"
+        }
+       ],
+       "hold": []
+      },
+      "id": "delay_sub_btn"
+     },
+     {
+      "index": 0,
+      "id": "delay_sub_encoder",
+      "kind": "encoder",
+      "body": {
+       "click": [],
+       "hold": [],
+       "rotate": []
+      }
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "delay_subdivision_state",
+      "default": "1/4",
+      "id": "delay_subdivision_state",
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted_1/8"
+      ],
+      "type": "enum"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_btn', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 1, 'cc': 64, 'value': 127}}], 'release': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 1, 'cc': 64, 'value': 0}}]}, 'color': 'FFFFFF', 'label': '000000'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "groups": [
+     {
+      "state": "delay_subdivision_state",
+      "id": "delay_subdivision_group",
+      "members": [
+       {
+        "binding": "delay_subdivision",
+        "value": "1/4"
+       },
+       {
+        "binding": "delay_subdivision",
+        "value": "1/8"
+       },
+       {
+        "value": "dotted_1/8",
+        "binding": "delay_subdivision"
+       }
+      ]
+     }
+    ],
+    "default_channel": 1,
+    "bindings": [
+     {
+      "channel": 1,
+      "message": "on_off_cc",
+      "id": "tap_tempo",
+      "number": 64
+     },
+     {
+      "number": 31,
+      "channel": 1,
+      "message": "on_off_cc",
+      "id": "delay_subdivision"
+     }
+    ],
+    "scenes": [],
+    "controls": [
+     {
+      "index": 0,
+      "id": "tap_tempo_btn",
+      "body": {
+       "release": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "cc": 64
+         }
+        }
+       ],
+       "edit_params_of": "",
+       "press": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "cc": 64,
+          "channel": 1,
+          "value": {
+           "v": 127,
+           "k": "int"
+          }
+         }
+        }
+       ],
+       "label": {
+        "dim": false,
+        "k": "colour",
+        "v": "off"
+       },
+       "color": {
+        "v": "white",
+        "k": "colour",
+        "dim": false
+       },
+       "doubletap": [],
+       "hold": []
+      },
+      "kind": "switch"
+     },
+     {
+      "index": 1,
+      "id": "delay_sub_btn",
+      "body": {
+       "press": [
+        {
+         "group": "delay_subdivision_group",
+         "op": "select",
+         "value": {
+          "v": 1,
+          "k": "int"
+         }
+        }
+       ],
+       "color": {
+        "dim": false,
+        "k": "colour",
+        "v": "yellow"
+       },
+       "label": {
+        "dim": false,
+        "v": "off",
+        "k": "colour"
+       },
+       "doubletap": [],
+       "release": [],
+       "edit_params_of": "",
+       "hold": []
+      },
+      "kind": "switch"
+     },
+     {
+      "id": "delay_sub_encoder",
+      "index": 0,
+      "kind": "encoder",
+      "body": {
+       "rotate": [],
+       "click": [],
+       "hold": []
+      }
+     }
+    ],
+    "state": [
+     {
+      "default": "1/4",
+      "mirrors": "delay_subdivision_state",
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted_1/8"
+      ],
+      "type": "enum",
+      "id": "delay_subdivision_state"
+     }
+    ],
+    "param_edit": false,
+    "device": "Footswitch"
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_btn', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 1, 'cc': 64, 'value': 127}}], 'release': [{'op': 'send', 'midi': {'type': 'cc', 'channel': 1, 'cc': 64, 'value': 0}}]}, 'color': 'FFFFFF', 'label': '000000'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    }
+   ]
+  }
+ ],
+ "wall": 65.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Footswitch",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tap_tempo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 64
+    }
+   },
+   "delay_subdivision": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "delay_subdivision_state",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted_1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "delay_subdivision_group",
+    "kind": "radio",
+    "state": "delay_subdivision_state",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "1/4": "delay_subdivision",
+     "1/8": "delay_subdivision",
+     "dotted_1/8": "delay_subdivision"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "tap_tempo_btn",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "000000"
+   },
+   {
+    "id": "delay_sub_btn",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_subdivision_group",
+       "value": 1
+      }
+     ]
+    },
+    "color": "FFEE33",
+    "label": "000000"
+   },
+   {
+    "id": "delay_sub_encoder",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 63.7,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 2,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 0\"]",
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"1/8\",\"eighth\",\"8th\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"1/4\",\"quarter\",\"4th\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)"
+  ]
+ },
+ "invented": []
+}
