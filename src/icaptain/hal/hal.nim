@@ -11,11 +11,17 @@
 ##   backlight_set (TBD-HW no-op), charge_enable (TBD-HW no-op), radio_set.
 
 import ../models/[board, palette, midi]
+import ../sysex/codec
 export board, palette, midi
 
 type
   HalMidiIn* = object
     msg*: MidiMsg
+    port*: MidiPort
+
+  HalSysex* = object
+    ## A whole incoming SysEx message, F0..F7.
+    bytes*: seq[uint8]
     port*: MidiPort
 
 when defined(pico):

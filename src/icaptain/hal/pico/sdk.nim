@@ -72,6 +72,8 @@ proc multicore_fifo_pop_timeout_us*(timeout_us: uint64, `out`: ptr uint32): bool
 proc reset_usb_boot*(usb_activity_gpio_pin_mask: uint32,
     disable_interface_mask: uint32) {.importc, header: "pico/bootrom.h".}
 
+proc watchdog_reboot*(pc, sp, delay_ms: uint32) {.importc, header: "hardware/watchdog.h".}
+
 # --- GPIO / IRQ -----------------------------------------------------------------
 
 type

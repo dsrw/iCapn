@@ -9,6 +9,8 @@ import ./models/[config, palette]
 import ./hal/hal
 import ./ui/model
 import ./rules/player
+import ./sysex/receiver
+import ./dfu/crc32
 
 when defined(rules_demo):
   # Sim/bench builds: run the demo pedal's program when flash holds none.
@@ -61,6 +63,7 @@ type IoApp* = object
   inputs: seq[InputEvent]  ## this pass's inputs, for core1
   rules*: Player           ## the rules program, when one is loaded
   rules_on*: bool
+  sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -91,12 +94,70 @@ proc load_rules*(self: var IoApp) =
       data = cast[ptr UncheckedArray[uint8]](demo_rules[0].addr)
       n = demo_rules.len
   self.rules_on = false
+  self.sysex.stored_len = 0
+  self.sysex.stored_crc = 0
   if n == 0: return
   let prog = Program.init(data, n)
   if prog.verify != "": return
+  self.sysex.stored_len = n
+  self.sysex.stored_crc = crc32(data.toOpenArray(0, n - 1))
   self.rules = Player.init(prog, self.hal.board.switch_count,
                            self.engine.config.expression.len)
   self.rules_on = true
+
+const
+  RulesMax = 16 * 1024 - 12   ## each flash region less its header
+  ConfigMax = 16 * 1024 - 12
+
+proc log_rules(self: var IoApp, what: int) =
+  self.engine.log.push(EV_RULES, MidiMsg(data2: uint8(what)), self.hal.ticks_ms)
+
+proc store_upload(self: var IoApp, target: uint8): SysexError =
+  ## A complete, CRC-checked upload: validate it, store it, apply it.
+  template data: untyped = self.sysex.data
+  case target
+  of TARGET_RULES:
+    var copy = data          # verify reads it in place; flash is rewritten next
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](copy[0].addr), copy.len)
+    if prog.verify != "":
+      self.log_rules(2)
+      return SE_INVALID
+    self.rules_on = false    # the old program's flash is about to be rewritten
+    if not self.hal.rules_save(copy): return SE_STORE
+    self.load_rules()
+    self.log_rules(if self.rules_on: 1 else: 2)
+    if not self.rules_on: return SE_STORE
+  of TARGET_CONFIG:
+    var text = newString(data.len)
+    for i, b in data: text[i] = char(b)
+    if not config_blob_valid(text): return SE_INVALID
+    self.hal.flash_save(text)
+    self.cfg_save_at = 0     # don't let a pending save overwrite it
+    self.log_rules(3)        # applies on the next boot (REBOOT)
+  else: return SE_TARGET
+  SE_NONE
+
+proc clear_upload(self: var IoApp, target: uint8): SysexError =
+  case target
+  of TARGET_RULES:
+    self.rules_on = false
+    discard self.hal.rules_save([])
+    self.load_rules()
+    self.log_rules(0)
+  else: return SE_TARGET     # the config can be replaced, not removed
+  SE_NONE
+
+proc handle_sysex(self: var IoApp, now: uint32) =
+  self.sysex.tick(int64(now))
+  for sx in self.hal.sysex_poll():
+    let o = self.sysex.handle(sx.bytes, int64(now))
+    var reply = o.reply
+    case o.action
+    of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
+    of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
+    else: discard
+    if reply.len > 0: self.hal.midi_send(reply, sx.port)
+    if o.action == RA_REBOOT: self.hal.reboot()
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## Bring up the hardware and the engine. The config is what's persisted in
@@ -119,6 +180,9 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
   result.apply_radio()
+  result.sysex.max_len[TARGET_RULES] = RulesMax
+  result.sysex.max_len[TARGET_CONFIG] = ConfigMax
+  result.sysex.firmware = "iCap'n v1"
   result.load_rules()
 
 proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
@@ -271,6 +335,7 @@ proc tick*(self: var IoApp): bool =
   for m in self.hal.midi_poll():
     self.engine.on_midi_in(m.msg, m.port)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg)
+  self.handle_sysex(now)
 
   if self.rules_on:
     for m in self.rules.take_midi(): self.engine.send(m)

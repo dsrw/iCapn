@@ -350,6 +350,21 @@ proc load_config_blob*(text: string, into: var Config) =
   if ctlj.len > 0: load_controls(ctlj, into)
   if palj.len > 0: into.palette = load_palette(palj)
 
+proc config_blob_valid*(text: string): bool =
+  ## A `config_blob` from outside (a SysEx upload): three framed sections, each
+  ## parseable JSON, nothing after them.
+  var i = 0
+  for _ in 0 ..< 3:
+    if i + 4 > text.len: return false
+    var n = 0
+    try: n = parseHexInt(text[i ..< i + 4])
+    except ValueError: return false
+    i += 4
+    if n == 0 or i + n > text.len: return false
+    if parse_json(text[i ..< i + n]).is_err: return false
+    i += n
+  i == text.len
+
 # --- board.json ------------------------------------------------------------
 
 proc pin_from_j(v: JVal, fallback: Pin): Pin =

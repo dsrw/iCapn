@@ -20,6 +20,8 @@ type
     radio_id*: int
     midi_out*: seq[seq[uint8]]    ## captured outgoing MIDI frames
     midi_in_queue*: seq[HalMidiIn]
+    sysex_in_queue*: seq[HalSysex]  ## tests push whole messages here
+    rebooted*: bool
     serial*: string               ## captured serial (probe output)
     start*: MonoTime
 
@@ -62,6 +64,12 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   result = self.midi_in_queue
   self.midi_in_queue = @[]
+
+proc sysex_poll*(self: var Hal): seq[HalSysex] =
+  result = self.sysex_in_queue
+  self.sysex_in_queue = @[]
+
+proc reboot*(self: var Hal) = self.rebooted = true
 
 proc serial_write*(self: var Hal, text: string) =
   self.serial.add text

@@ -58,6 +58,8 @@ type
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser        ## incoming USB-MIDI byte parser
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
+    usb_sysex, air_sysex: SysexAssembler
+    sysex_in_queue: seq[HalSysex]
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
     enc_accum: int                ## accumulated quarter-steps
 
@@ -343,14 +345,31 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB-MIDI in.
   let nu = midi_read(buf)
   for i in 0 ..< nu:
+    if self.usb_sysex.feed(buf[i]):
+      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.buf, port: PORT_USB)
     self.feed(self.usb_parser, buf[i], PORT_USB)
   # Radio (air) MIDI in.
   if self.board.radio.present:
     let na = radio_read(buf)
     for i in 0 ..< na:
+      if self.air_sysex.feed(buf[i]):
+        self.sysex_in_queue.add HalSysex(bytes: self.air_sysex.buf, port: PORT_AIR)
       self.feed(self.air_parser, buf[i], PORT_AIR)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
+
+proc sysex_poll*(self: var Hal): seq[HalSysex] =
+  ## Whole SysEx messages gathered by midi_poll.
+  result = self.sysex_in_queue
+  self.sysex_in_queue = @[]
+
+proc reboot*(self: var Hal) =
+  ## Restart the firmware (after the reply has had time to leave).
+  for _ in 0 ..< 20:
+    usb_task(self)
+    sleep_ms(5)
+  watchdog_reboot(0, 0, 10)
+  while true: tight_loop_contents()
 
 # --- serial / probe --------------------------------------------------------
 

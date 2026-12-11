@@ -1,0 +1,129 @@
+## The iCap'n SysEx protocol's framing (see SYSEX.md): 7-bit packing, numbers
+## as 7-bit groups, and building/parsing frames. Pure; the device, the host
+## tests and (ported to JS) the web editor all speak exactly this.
+##
+##   F0 7D 49 43 <cmd> <seq> <body...> F7
+##
+## 7D is MIDI's non-commercial/educational ID: fine for development, but a
+## shipping product needs its own manufacturer ID. "IC" after it keeps us
+## apart from other 7D users.
+
+const
+  SysexId* = [0x7D'u8, 0x49, 0x43]
+  ProtocolVersion* = 1
+  MaxFrame* = 600              ## longest frame the device accepts, F0..F7
+  ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
+
+  # host -> device
+  CMD_HELLO* = 0x01'u8         ## -> INFO
+  CMD_BEGIN* = 0x10'u8         ## target, length(5), crc32(5) -> ACK/NAK
+  CMD_DATA* = 0x11'u8          ## offset(3), packed bytes -> ACK/NAK
+  CMD_COMMIT* = 0x12'u8        ## -> ACK (stored) / NAK
+  CMD_ABORT* = 0x13'u8         ## -> ACK
+  CMD_CLEAR* = 0x14'u8         ## target -> ACK: remove the stored item
+  CMD_REBOOT* = 0x15'u8        ## -> ACK, then restart (a new config applies)
+  # device -> host
+  CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
+  CMD_INFO* = 0x41'u8
+  CMD_NAK* = 0x42'u8           ## error code, value(5): the offset expected
+
+  TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
+  TARGET_CONFIG* = 2'u8        ## the config JSON (config_io); applies on reboot
+
+type
+  SysexError* = enum
+    SE_NONE = 0
+    SE_FRAME = 1               ## malformed frame
+    SE_CRC = 2                 ## whole-item CRC mismatch at COMMIT
+    SE_ORDER = 3               ## DATA at the wrong offset (value: the expected one)
+    SE_SIZE = 4                ## too large for the target
+    SE_NO_SESSION = 5          ## DATA/COMMIT without BEGIN
+    SE_INVALID = 6             ## the item failed validation (program verify, JSON)
+    SE_STORE = 7               ## couldn't store it
+    SE_TARGET = 8              ## unknown target
+    SE_SHORT = 9               ## COMMIT before all the bytes arrived
+
+  Frame* = object
+    cmd*: uint8
+    seq*: uint8
+    body*: seq[uint8]
+
+proc pack7*(data: openArray[uint8]): seq[uint8] =
+  ## 8-bit bytes -> 7-bit: each group of up to 7 bytes becomes a byte of their
+  ## high bits (bit k = byte k's bit 7) followed by the 7 low-bit bytes.
+  var i = 0
+  while i < data.len:
+    let n = min(7, data.len - i)
+    var hi = 0'u8
+    for k in 0 ..< n:
+      if (data[i + k] and 0x80) != 0: hi = hi or uint8(1 shl k)
+    result.add hi
+    for k in 0 ..< n: result.add(data[i + k] and 0x7F)
+    i += n
+
+proc unpack7*(data: openArray[uint8]): seq[uint8] =
+  var i = 0
+  while i < data.len:
+    let hi = data[i]
+    let n = min(7, data.len - i - 1)
+    for k in 0 ..< n:
+      result.add(data[i + 1 + k] or (if (hi and uint8(1 shl k)) != 0: 0x80'u8 else: 0))
+    i += 1 + n
+
+proc put_num*(dst: var seq[uint8], v: uint32, groups: int) =
+  ## v as `groups` 7-bit groups, least significant first.
+  for k in 0 ..< groups: dst.add uint8((v shr (7 * k)) and 0x7F)
+
+proc get_num*(src: openArray[uint8], at, groups: int): uint32 =
+  for k in 0 ..< groups:
+    result = result or (uint32(src[at + k] and 0x7F) shl (7 * k))
+
+proc encode*(f: Frame): seq[uint8] =
+  result = @[0xF0'u8]
+  result.add SysexId
+  result.add(f.cmd and 0x7F)
+  result.add(f.seq and 0x7F)
+  for b in f.body: result.add(b and 0x7F)
+  result.add 0xF7
+
+proc decode*(msg: openArray[uint8], f: var Frame): bool =
+  ## A whole F0..F7 message -> frame. False if it isn't ours or is malformed.
+  if msg.len < 7 or msg[0] != 0xF0 or msg[^1] != 0xF7: return false
+  for k in 0 ..< SysexId.len:
+    if msg[1 + k] != SysexId[k]: return false
+  for k in 1 ..< msg.len - 1:
+    if (msg[k] and 0x80) != 0: return false
+  f.cmd = msg[4]
+  f.seq = msg[5]
+  f.body = @(msg.toOpenArray(6, msg.len - 2))
+  true
+
+# --- the assembler: raw MIDI bytes -> whole SysEx messages ------------------------
+
+type
+  SysexAssembler* = object
+    buf*: seq[uint8]
+    active: bool
+    overflow: bool
+
+proc feed*(a: var SysexAssembler, b: uint8): bool =
+  ## Feed one byte of the incoming stream. True when `buf` holds a complete
+  ## F0..F7 message (take it before the next byte). Real-time bytes pass
+  ## through; any other status byte abandons a message in progress.
+  if b >= 0xF8: return false
+  if b == 0xF0:
+    a.buf.setLen(0); a.buf.add b
+    a.active = true; a.overflow = false
+    return false
+  if not a.active: return false
+  if b == 0xF7:
+    a.active = false
+    if a.overflow: return false
+    a.buf.add b
+    return true
+  if (b and 0x80) != 0:
+    a.active = false
+    return false
+  if a.buf.len < MaxFrame - 1: a.buf.add b
+  else: a.overflow = true
+  false

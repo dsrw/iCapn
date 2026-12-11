@@ -1,0 +1,203 @@
+// icapn-upload: talk to the pedal over the iCap'n SysEx protocol (SYSEX.md)
+// from a Mac.
+//
+//   swiftc -O tools/icapn-upload.swift -o build/icapn-upload
+//   build/icapn-upload <port>                    INFO: what's stored
+//   build/icapn-upload <port> rules prog.bin     upload a rules program (tools/rulesc)
+//   build/icapn-upload <port> clear              remove the rules program
+//   build/icapn-upload <port> config blob        upload a config_blob, then reboot
+//   build/icapn-upload <port> reboot
+//
+// <port> is part of the MIDI port name, e.g. "icap". Each frame waits for its
+// ACK; a lost reply is resent, and a NAK 3 resumes from the offset the pedal
+// asks for.
+import CoreMIDI
+import Foundation
+
+// --- the protocol ----------------------------------------------------------------
+
+let sysexId: [UInt8] = [0x7D, 0x49, 0x43]
+let chunkBytes = 256
+
+func pack7(_ d: ArraySlice<UInt8>) -> [UInt8] {
+  var out: [UInt8] = []
+  var i = d.startIndex
+  while i < d.endIndex {
+    let n = min(7, d.endIndex - i)
+    var hi: UInt8 = 0
+    for k in 0..<n where d[i + k] & 0x80 != 0 { hi |= UInt8(1 << k) }
+    out.append(hi)
+    for k in 0..<n { out.append(d[i + k] & 0x7F) }
+    i += n
+  }
+  return out
+}
+
+func num(_ v: UInt32, _ groups: Int) -> [UInt8] {
+  (0..<groups).map { UInt8((v >> (7 * UInt32($0))) & 0x7F) }
+}
+
+func getNum(_ b: [UInt8], _ at: Int, _ groups: Int) -> UInt32 {
+  var v: UInt32 = 0
+  for k in 0..<groups where at + k < b.count { v |= UInt32(b[at + k] & 0x7F) << (7 * UInt32(k)) }
+  return v
+}
+
+func crc32(_ data: [UInt8]) -> UInt32 {
+  var c: UInt32 = 0xFFFF_FFFF
+  for b in data {
+    c ^= UInt32(b)
+    for _ in 0..<8 { c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB8_8320 : c >> 1 }
+  }
+  return ~c
+}
+
+func frame(_ cmd: UInt8, _ seq: UInt8, _ body: [UInt8] = []) -> [UInt8] {
+  [0xF0] + sysexId + [cmd, seq & 0x7F] + body + [0xF7]
+}
+
+// --- MIDI ------------------------------------------------------------------------
+
+func name(_ e: MIDIEndpointRef) -> String {
+  var s: Unmanaged<CFString>?
+  MIDIObjectGetStringProperty(e, kMIDIPropertyDisplayName, &s)
+  return (s?.takeRetainedValue() as String?) ?? "?"
+}
+
+let args = CommandLine.arguments
+guard args.count >= 2 else {
+  print("usage: icapn-upload <port> [rules file | config file | clear | reboot]")
+  exit(2)
+}
+let want = args[1].lowercased()
+var client = MIDIClientRef()
+MIDIClientCreate("icapn-upload" as CFString, nil, nil, &client)
+
+var dest: MIDIEndpointRef = 0
+for i in 0..<MIDIGetNumberOfDestinations() where name(MIDIGetDestination(i)).lowercased().contains(want) {
+  dest = MIDIGetDestination(i)
+  break
+}
+guard dest != 0 else { print("no MIDI destination matching '\(args[1])'"); exit(1) }
+
+// Replies: whole F0..F7 messages of ours, from any source.
+var replies: [[UInt8]] = []
+var partial: [UInt8] = []
+let lock = NSLock()
+var inPort = MIDIPortRef()
+MIDIInputPortCreateWithBlock(client, "in" as CFString, &inPort) { list, _ in
+  for p in list.unsafeSequence() {
+    let n = Int(p.pointee.length)
+    let bytes = withUnsafeBytes(of: p.pointee.data) { Array($0.prefix(n)) }
+    lock.lock()
+    for b in bytes {
+      if b == 0xF0 { partial = [b] } else if !partial.isEmpty {
+        partial.append(b)
+        if b == 0xF7 {
+          if partial.count >= 7 && Array(partial[1...3]) == sysexId { replies.append(partial) }
+          partial = []
+        }
+      }
+    }
+    lock.unlock()
+  }
+}
+for i in 0..<MIDIGetNumberOfSources() { MIDIPortConnectSource(inPort, MIDIGetSource(i), nil) }
+var outPort = MIDIPortRef()
+MIDIOutputPortCreate(client, "out" as CFString, &outPort)
+
+func send(_ bytes: [UInt8]) {
+  let size = 1024 + bytes.count
+  let buf = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 8)
+  defer { buf.deallocate() }
+  let pl = buf.bindMemory(to: MIDIPacketList.self, capacity: 1)
+  let pkt = MIDIPacketListInit(pl)
+  _ = MIDIPacketListAdd(pl, size, pkt, 0, bytes.count, bytes)
+  MIDISend(outPort, dest, pl)
+}
+
+/// Send a frame and wait for the reply with the same seq.
+func request(_ f: [UInt8], timeout: Double = 1.0, tries: Int = 4) -> [UInt8]? {
+  let seq = f[5]
+  for _ in 0..<tries {
+    send(f)
+    let until = Date().addingTimeInterval(timeout)
+    while Date() < until {
+      RunLoop.current.run(until: Date().addingTimeInterval(0.005))
+      lock.lock()
+      if let i = replies.firstIndex(where: { $0[5] == seq }) {
+        let r = replies.remove(at: i)
+        lock.unlock()
+        return r
+      }
+      lock.unlock()
+    }
+  }
+  return nil
+}
+
+let errors = [1: "malformed frame", 2: "CRC mismatch", 3: "wrong offset", 4: "too large",
+              5: "no upload in progress", 6: "failed validation", 7: "couldn't store",
+              8: "unknown target", 9: "incomplete"]
+
+func describe(_ r: [UInt8]?) -> String {
+  guard let r = r else { return "no reply" }
+  let body = Array(r[6..<(r.count - 1)])
+  switch r[4] {
+  case 0x40: return "ACK \(getNum(body, 1, 5))"
+  case 0x42: return "NAK \(errors[Int(body[0])] ?? "error \(body[0])") (\(getNum(body, 1, 5)))"
+  default: return "reply \(r[4])"
+  }
+}
+
+var seq: UInt8 = 0
+func nextSeq() -> UInt8 { seq = (seq + 1) & 0x7F; return seq }
+
+func hello() {
+  guard let r = request(frame(0x01, nextSeq())), r[4] == 0x41 else { print("no INFO reply"); exit(1) }
+  let b = Array(r[6..<(r.count - 1)])
+  let fw = String(bytes: b[17...], encoding: .ascii) ?? "?"
+  print("\(fw): protocol \(b[0]), chunk \(getNum(b, 1, 2)), rules max \(getNum(b, 3, 3)), " +
+        "config max \(getNum(b, 6, 3))")
+  let n = getNum(b, 9, 3)
+  print(n == 0 ? "no rules program stored" :
+        String(format: "rules program: %d bytes, crc %08x", n, getNum(b, 12, 5)))
+}
+
+func upload(_ target: UInt8, _ data: [UInt8]) {
+  let t0 = Date()
+  let begin = request(frame(0x10, nextSeq(), [target] + num(UInt32(data.count), 5) + num(crc32(data), 5)))
+  guard let b = begin, b[4] == 0x40 else { print("BEGIN: \(describe(begin))"); exit(1) }
+  var off = 0
+  var frames = 0
+  while off < data.count {
+    let n = min(chunkBytes, data.count - off)
+    let r = request(frame(0x11, nextSeq(), num(UInt32(off), 3) + pack7(data[off..<(off + n)])))
+    frames += 1
+    guard let rr = r else { print("DATA @\(off): no reply"); exit(1) }
+    let body = Array(rr[6..<(rr.count - 1)])
+    if rr[4] == 0x40 { off = Int(getNum(body, 1, 5)) }
+    else if body[0] == 3 { off = Int(getNum(body, 1, 5)) }   // resume where it wants
+    else { print("DATA @\(off): \(describe(r))"); exit(1) }
+  }
+  let c = request(frame(0x12, nextSeq()), timeout: 3.0)
+  print(String(format: "%d bytes in %d frames, %.2f s: COMMIT %@", data.count, frames,
+               Date().timeIntervalSince(t0), describe(c)))
+  if c?[4] != 0x40 { exit(1) }
+}
+
+func readFile(_ path: String) -> [UInt8] {
+  guard let d = FileManager.default.contents(atPath: path) else { print("can't read \(path)"); exit(1) }
+  return [UInt8](d)
+}
+
+switch args.count > 2 ? args[2] : "info" {
+case "info": hello()
+case "rules": upload(1, readFile(args[3])); hello()
+case "config":
+  upload(2, readFile(args[3]))
+  print("REBOOT: \(describe(request(frame(0x15, nextSeq()))))")
+case "clear": print("CLEAR: \(describe(request(frame(0x14, nextSeq(), [1]), timeout: 3.0)))")
+case "reboot": print("REBOOT: \(describe(request(frame(0x15, nextSeq()))))")
+default: print("unknown command \(args[2])"); exit(2)
+}

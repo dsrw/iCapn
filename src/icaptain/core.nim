@@ -42,6 +42,7 @@ type
     EV_MIDI_OUT
     EV_MIDI_IN
     EV_RADIO      ## the radio settings were applied: data1 = ID, data2 = RadioState
+    EV_RULES      ## rules/config over SysEx: data2 = RulesEvent
 
   LogEntry* = object
     ## One log line, 12 bytes. Plain data (the message itself, not its text,
@@ -87,6 +88,12 @@ proc text*(e: LogEntry): string =
     of 0: "radio off"
     of 1: "radio ID " & $e.data1 & " ok"
     else: "radio ID " & $e.data1 & " no reply"
+  of EV_RULES:
+    case e.data2
+    of 0: "rules removed"
+    of 1: "rules loaded"
+    of 2: "rules rejected"
+    else: "config received"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =
