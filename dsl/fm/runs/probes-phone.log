@@ -1,0 +1,23 @@
+{"id": "static_action", "ok": true, "secs": 1.25, "tok": {"prompt": 34}}
+    {"actions": [{"type": "toggle", "target": "reverb_on"}, {"type": "effect", "ref": "reverb", "on_state": "on"}]}
+{"id": "static_expr", "ok": true, "secs": 1.5, "tok": {"prompt": 19}}
+    {"condition": {"type": "any_of", "items": [{"type": "get", "state": "reverb_on"}, {"type": "negate", "inner": {"type": "get", "state": "delay_on"}}, {"type": "get", "state": "boost_on"}]}}
+{"id": "dyn_if", "ok": true, "secs": 6.13, "tok": {"instructions": 63, "prompt": 58, "schema": 2574}}
+    {"press": [{"target": "boost_on", "op": "toggle"}, {"midi": {"cc": 2, "value": {"k": "int", "v": 127}, "channel": 2, "type": "cc"}, "op": "send"}, {"op": "if", "then": [{"midi": {"value": {"k": "int", "v": 127}, "channel": 2, "cc": 30, "type": "cc"}, "op": "send"}], "cond": {"k": "bool", "v": true}, "else": []}]}
+{"id": "dyn_expr", "ok": true, "secs": 1.1, "tok": {"instructions": 61, "prompt": 25, "schema": 1416}}
+    {"color": {"k": "colour", "v": "blue", "dim": false}}
+{"id": "tool_lookup", "ok": true, "secs": 3.82, "tok": {"instructions": 66, "prompt": 11, "schema": 165, "tools": 267}}
+    {"bindings": [{"channel": 2, "bypass_cc": 40, "effect": "reverb"}, {"bypass_cc": 40, "effect": "reverb", "channel": 2}, {"channel": 2, "bypass_cc": 40, "effect": "reverb"}, {"channel": 2, "bypass_cc": 40, "effect": "reverb"}, {"bypass_cc": 40, "effect": "reverb", "channel": 2}, {"effect": "reverb", "channel": 2, "bypass_cc": 40}]}
+    TOOLS [{'query': 'reverb', 'result': 'reverb: bypass ch2 CC40; params mix CC70, decay CC71, tone CC72', 'tool': 'lookup_effect'}, {'query': 'flanger', 'result': 'flanger: bypass ch2 CC44; params rate CC81, depth CC82, feedback CC83', 'tool': 'lookup_effect'}, {'query': 'delay', 'result': 'delay: bypass ch2 CC45; params time CC84, mix CC85, feedback CC86', 'tool': 'lookup_effect'}]
+{"id": "table_in_prompt", "ok": true, "secs": 2.15, "tok": {"instructions": 229, "prompt": 11, "schema": 165}}
+    {"bindings": [{"bypass_cc": 40, "effect": "reverb", "channel": 2}, {"channel": 2, "bypass_cc": 44, "effect": "flanger"}, {"bypass_cc": 45, "effect": "delay", "channel": 2}]}
+{"id": "count_canonical_schema", "ok": true, "secs": null, "tok": {"instructions": 4864, "prompt": 2}}
+{"id": "count_demo_tree", "ok": true, "secs": null, "tok": {"prompt": 2997}}
+{"id": "count_oneshot_schema", "ok": true, "secs": null, "tok": {"prompt": 2, "schema": 4191}}
+{"id": "count_fill_schema", "ok": true, "secs": null, "tok": {"prompt": 2, "schema": 3056}}
+{"id": "count_plan_schema", "ok": true, "secs": null, "tok": {"prompt": 2, "schema": 884}}
+{"id": "overflow", "ok": false, "secs": null, "tok": {"instructions": 50, "prompt": 9638}}
+    ERROR Content contains 9696 tokens, which exceeds the maximum allowed context size of 8192.
+{"id": "speed_list", "ok": true, "secs": 11.01, "tok": {"prompt": 19, "schema": 138}}
+    {"items": [{"name": "Sonic Whirl", "cc": 10}, {"cc": 15, "name": "Echo Cascade"}, {"name": "Ripple Surge", "cc": 20}, {"cc": 25, "name": "Harmonic Drift"}, {"name": "Thunder Echo", "cc": 30}, {"name": "Melodic Ripple", "cc": 35}, {"name": "Phantom Echo", "cc": 40}, {"cc": 45, "name": "Voltage Pulse"}, {"cc": 50, "name": "Frequency Leap"}, {"name": "Dynamic Shift", "cc": 55}, {"name": "Resonance Wave", "cc": 60}, {"cc": 65, "name": "Spectral Bounce"}, {"name": "Chord Cascade", "cc": 70}, {"name": "Pulse Echo", "cc": 75}, {"name": "Octave Surge", "cc": 80}, {"name": "Harmonic Flow", "cc": 85}, {
+wall 31s

@@ -1,0 +1,264 @@
+{
+ "name": "E0_demo",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "5": "dark",
+    "10": "dark"
+   }
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "blue"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "purple"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc40 0",
+    "cc ch2 cc42 127",
+    "cc ch2 cc45 0",
+    "cc ch2 cc44 127",
+    "cc ch2 cc43 0",
+    "cc ch2 cc50 0",
+    "cc ch2 cc51 127"
+   ],
+   "led": {
+    "10": "purple",
+    "4": "yellow",
+    "3": "dark",
+    "6": "green"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc42 0",
+    "cc ch2 cc44 0"
+   ],
+   "led": {
+    "4": "yellow",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc50 127",
+    "cc ch2 cc51 0"
+   ],
+   "led": {
+    "3": "orange",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc50 0",
+    "cc ch2 cc51 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc42 127"
+   ],
+   "led": {
+    "6": "green"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc42 0"
+   ],
+   "led": {
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc45 127"
+   ],
+   "led": {
+    "9": "blue"
+   }
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc41 127"
+   ],
+   "led": {
+    "2": "yellow"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "hold 1 enters param edit",
+   "switch": 1,
+   "action": "hold",
+   "expect_midi": [],
+   "blink": {
+    "1": true
+   }
+  },
+  {
+   "comment": "rotate +3 edits mix",
+   "encoder": true,
+   "action": "rotate",
+   "delta": 3,
+   "expect_midi": [
+    "cc ch2 cc70 67"
+   ]
+  },
+  {
+   "comment": "click: next param",
+   "encoder": true,
+   "action": "click",
+   "expect_midi": []
+  },
+  {
+   "comment": "rotate -5 edits decay",
+   "encoder": true,
+   "action": "rotate",
+   "delta": -5,
+   "expect_midi": [
+    "cc ch2 cc71 59"
+   ]
+  },
+  {
+   "comment": "press 1 exits edit",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [],
+   "blink": {
+    "1": false
+   }
+  },
+  {
+   "comment": "hold 5: no edit",
+   "switch": 5,
+   "action": "hold",
+   "blink": {
+    "5": false
+   }
+  },
+  {
+   "comment": "hold 10: no edit",
+   "switch": 10,
+   "action": "hold",
+   "blink": {
+    "10": false
+   }
+  },
+  {
+   "comment": "exp1 toggles wah",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc48 127"
+   ]
+  },
+  {
+   "comment": "exp2 moves wah",
+   "expression": 2,
+   "action": "change",
+   "position": 100,
+   "expect_midi": [
+    "cc ch2 cc1 100"
+   ]
+  }
+ ]
+}

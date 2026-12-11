@@ -1,0 +1,165 @@
+[
+ {
+  "ctx": 8192,
+  "id": "static_action",
+  "json": "{\"actions\": [{\"type\": \"toggle\", \"target\": \"reverb_on\"}, {\"type\": \"toggle\", \"target\": \"reverb\"}]}",
+  "ok": true,
+  "secs": 1.62,
+  "tok": {
+   "prompt": 34
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192.",
+  "id": "static_expr",
+  "ok": false,
+  "tok": {
+   "prompt": 19
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "dyn_if",
+  "json": "{\"press\": [{\"then\": [{\"midi\": {\"value\": {\"k\": \"get\", \"state\": \"boost_on\"}, \"type\": \"cc\", \"cc\": 30, \"channel\": 2}, \"op\": \"send\"}], \"else\": [{\"op\": \"toggle\", \"target\": \"boost_on\"}], \"cond\": {\"control\": \"sw_b\", \"k\": \"ctl\", \"prop\": \"held\"}, \"op\": \"if\"}, {\"op\": \"if\", \"else\": [{\"op\": \"send\", \"midi\": {\"value\": {\"k\": \"get\", \"state\": \"boost_on\"}, \"cc\": 2, \"channel\": 2, \"type\": \"cc\"}}], \"cond\": {\"state\": \"boost_on\", \"k\": \"get\"}, \"then\": [{\"midi\": {\"value\": {\"k\": \"get\", \"state\": \"boost_on\"}, \"channel\": 2, \"cc\": 2, \"type\": \"cc\"}, \"op\": \"send\"}, {\"op\": \"send\", \"midi\": {\"value\": {\"k\": \"get\", \"state\": \"boost_on\"}, \"cc\": 2, \"type\": \"cc\", \"channel\": 2}}]}]}",
+  "ok": true,
+  "secs": 7.66,
+  "tok": {
+   "instructions": 63,
+   "prompt": 58,
+   "schema": 2574
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "dyn_expr",
+  "json": "{\"color\": {\"k\": \"colour\", \"v\": \"off\", \"dim\": false}}",
+  "ok": true,
+  "secs": 1.14,
+  "tok": {
+   "instructions": 61,
+   "prompt": 25,
+   "schema": 1416
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "tool_lookup",
+  "json": "{\"bindings\": [{\"effect\": \"reverb\", \"bypass_cc\": 40, \"channel\": 2}, {\"channel\": 2, \"effect\": \"flanger\", \"bypass_cc\": 44}, {\"effect\": \"delay\", \"channel\": 2, \"bypass_cc\": 45}]}",
+  "ok": true,
+  "secs": 3.03,
+  "tok": {
+   "instructions": 66,
+   "prompt": 11,
+   "schema": 165,
+   "tools": 120
+  },
+  "tool_calls": [
+   {
+    "query": "flanger",
+    "result": "flanger: bypass ch2 CC44; params rate CC81, depth CC82, feedback CC83",
+    "tool": "lookup_effect"
+   },
+   {
+    "query": "reverb",
+    "result": "reverb: bypass ch2 CC40; params mix CC70, decay CC71, tone CC72",
+    "tool": "lookup_effect"
+   },
+   {
+    "query": "delay",
+    "result": "delay: bypass ch2 CC45; params time CC84, mix CC85, feedback CC86",
+    "tool": "lookup_effect"
+   }
+  ],
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "table_in_prompt",
+  "json": "{\"bindings\": [{\"effect\": \"reverb\", \"bypass_cc\": 40, \"channel\": 2}, {\"channel\": 2, \"effect\": \"flanger\", \"bypass_cc\": 44}, {\"effect\": \"delay\", \"channel\": 2, \"bypass_cc\": 45}]}",
+  "ok": true,
+  "secs": 1.53,
+  "tok": {
+   "instructions": 229,
+   "prompt": 11,
+   "schema": 165
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "count_canonical_schema",
+  "ok": true,
+  "tok": {
+   "instructions": 4864,
+   "prompt": 2
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "count_demo_tree",
+  "ok": true,
+  "tok": {
+   "prompt": 2997
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "count_oneshot_schema",
+  "ok": true,
+  "tok": {
+   "prompt": 2,
+   "schema": 4191
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "count_fill_schema",
+  "ok": true,
+  "tok": {
+   "prompt": 2,
+   "schema": 3056
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "count_plan_schema",
+  "ok": true,
+  "tok": {
+   "prompt": 2,
+   "schema": 884
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "error": "Content contains 9696 tokens, which exceeds the maximum allowed context size of 8192.",
+  "id": "overflow",
+  "ok": false,
+  "tok": {
+   "instructions": 50,
+   "prompt": 9638
+  },
+  "variant": "AFM 3 Core Advanced"
+ },
+ {
+  "ctx": 8192,
+  "id": "speed_list",
+  "json": "{\"items\": [{\"cc\": 1, \"name\": \"Sonic Mirage\"}, {\"cc\": 2, \"name\": \"Echo Vortex\"}, {\"cc\": 3, \"name\": \"Flicker Bloom\"}, {\"cc\": 4, \"name\": \"Pulse Surge\"}, {\"name\": \"Shimmer Rift\", \"cc\": 5}, {\"name\": \"Thunder Hush\", \"cc\": 6}, {\"cc\": 7, \"name\": \"Nova Drift\"}, {\"cc\": 8, \"name\": \"Frost Surge\"}, {\"cc\": 9, \"name\": \"Glow Surge\"}, {\"cc\": 10, \"name\": \"Eclipse Pulse\"}, {\"cc\": 11, \"name\": \"Mist Surge\"}, {\"cc\": 12, \"name\": \"Dawn Ripple\"}, {\"cc\": 13, \"name\": \"Shadow Bloom\"}, {\"cc\": 14, \"name\": \"Crystal Surge\"}, {\"cc\": 15, \"name\": \"Flame Ripple\"}, {\"name\": \"Ocean Echo\", \"cc\": 16}, {\"name\": \"Thunder Bloom\", \"cc\": 17}, {\"cc\": 18, \"name\": \"Laser Rift\"}, {\"cc\": 19, \"name\": \"Phantom Pulse\"}, {\"name\": \"Nova Echo\", \"cc\": 20}, {\"cc\": 21, \"name\": \"Frost Bloom\"}, {\"cc\": 22, \"name\": \"Glow Rift\"}, {\"name\": \"Shimmer Surge\", \"cc\": 23}, {\"cc\": 24, \"name\": \"Echo Mirage\"}, {\"cc\": 25, \"name\": \"Pulse Bloom\"}, {\"name\": \"Ripple Shadow\", \"cc\": 26}, {\"cc\": 27, \"name\": \"Thunder Ripple\"}, {\"cc\": 28, \"name\": \"Crystal Mirage\"}, {\"name\": \"Flame Echo\", \"cc\": 29}, {\"name\": \"Ocean Mirage\", \"cc\": 30}, {\"name\": \"Phantom Bloom\", \"cc\": 31}, {\"name\": \"Laser Ripple\", \"cc\": 32}, {\"cc\": 33, \"name\": \"Shimmer Echo\"}, {\"name\": \"Glow Pulse\", \"cc\": 34}, {\"cc\": 35, \"name\": \"Nova Ripple\"}, {\"name\": \"Frost Surge\", \"cc\": 36}, {\"cc\": 37, \"name\": \"Shimmer Bloom\"}, {\"cc\": 38, \"name\": \"Echo Pulse\"}, {\"cc\": 39, \"name\": \"Ripple Glow\"}, {\"name\": \"Thunder Mirage\", \"cc\": 40}]}",
+  "ok": true,
+  "secs": 11.35,
+  "tok": {
+   "prompt": 19,
+   "schema": 138
+  },
+  "variant": "AFM 3 Core Advanced"
+ }
+]

@@ -122,6 +122,7 @@ public enum FMRunner {
     let m = SystemLanguageModel.default
     out["variant"] = m.variant.displayName
     let log = CallLog()
+    let wall0 = Date()
     do {
       let schema = try schema(job)
       let instructions = job["instructions"] as? String
@@ -139,7 +140,7 @@ public enum FMRunner {
       if !tools.isEmpty { tok["tools"] = try await m.tokenCount(for: tools) }
       out["tok"] = tok
       out["ctx"] = m.contextSize
-      if job["count_only"] as? Bool == true { out["ok"] = true; return out }
+      if job["count_only"] as? Bool == true { out["ok"] = true; out["wall"] = (Date().timeIntervalSince(wall0) * 100).rounded() / 100; return out }
 
       var opts = GenerationOptions()
       if job["greedy"] as? Bool == true { opts.sampling = .greedy }
@@ -156,7 +157,9 @@ public enum FMRunner {
         ?? LanguageModelSession(model: m, tools: tools)
       let include = job["include_schema"] as? Bool ?? true
       let t0 = Date()
-      if let schema {
+      if let kind = job["static"] as? String {
+        out["json"] = try await runStatic(kind, prompt, instructions)
+      } else if let schema {
         let r = try await session.respond(to: prompt, schema: schema, includeSchemaInPrompt: include, options: opts)
         out["json"] = r.content.jsonString
       } else {
@@ -170,6 +173,7 @@ public enum FMRunner {
       out["error"] = String(describing: error)
     }
     if !log.all.isEmpty { out["tool_calls"] = log.all }
+    out["wall"] = (Date().timeIntervalSince(wall0) * 100).rounded() / 100
     return out
   }
 
