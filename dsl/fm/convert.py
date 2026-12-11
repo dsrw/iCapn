@@ -134,15 +134,14 @@ def bindings_from_plan(plan: dict) -> dict:
     out = {}
     for b in plan.get("bindings") or []:
         bid = b.get("id") or f"b{len(out)}"
-        ch = b.get("channel", 1)
-        e = {}
-        if b.get("bypass_cc", -1) >= 0:
-            e["bypass"] = {"type": "cc", "channel": ch, "cc": b["bypass_cc"]}
-        if b.get("select_pc", -1) >= 0:
-            e["select"] = {"type": "pc", "channel": ch, "program": b["select_pc"]}
-        if b.get("position_cc", -1) >= 0:
-            e["position"] = {"type": "cc", "channel": ch, "cc": b["position_cc"]}
-        out[bid] = e
+        ch, n, msg = b.get("channel", 1), b.get("number", 0), b.get("message", "on_off_cc")
+        e = out.setdefault(bid, {})
+        if msg == "program_change":
+            e["select"] = {"type": "pc", "channel": ch, "program": n}
+        elif msg == "position_cc":
+            e["position"] = {"type": "cc", "channel": ch, "cc": n}
+        else:
+            e["bypass"] = {"type": "cc", "channel": ch, "cc": n}
     return out
 
 

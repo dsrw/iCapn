@@ -1,0 +1,331 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 10.07,
+   "tok": {
+    "instructions": 149,
+    "prompt": 70,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 4.56,
+   "wall": 8.7,
+   "tok": {
+    "instructions": 157,
+    "prompt": 160,
+    "schema": 345
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.61,
+   "wall": 8.09,
+   "tok": {
+    "instructions": 424,
+    "prompt": 293,
+    "schema": 2979
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 5.36,
+   "wall": 17.91,
+   "tok": {
+    "instructions": 424,
+    "prompt": 310,
+    "schema": 2979
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "sends a tap-tempo CC on every press (channel 1 CC64, value 127) - red"
+     },
+     {
+      "number": 2,
+      "does": "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, and its label shows the current subdivision - blue"
+     }
+    ],
+    "param_edit": false,
+    "pedals": [],
+    "device": "MIDI foot controller"
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "tap-tempo CC64, value 127",
+       "none"
+      ],
+      "id": "sw1"
+     },
+     {
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted-1/8",
+       "none"
+      ],
+      "id": "sw2"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "none",
+       "tap-tempo CC64, value 127"
+      ],
+      "members": [
+       {
+        "value": "none",
+        "binding": "none"
+       },
+       {
+        "value": "tap-tempo CC64, value 127",
+        "binding": "none"
+       }
+      ],
+      "id": "sw1_group"
+     },
+     {
+      "id": "sw2_group",
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "none"
+       },
+       {
+        "value": "1/8",
+        "binding": "none"
+       },
+       {
+        "binding": "none",
+        "value": "dotted-1/8"
+       }
+      ],
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted-1/8"
+      ]
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "label": "tap-tempo CC64, value 127",
+      "colour": "red",
+      "pattern": "send_on_press",
+      "value": 127,
+      "channel": 1,
+      "cc": 64
+     }
+    },
+    {
+     "pattern": {
+      "selector": "sw2",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "colour": "blue",
+        "value": "1/4",
+        "cc_value": 0,
+        "label": "1/4"
+       },
+       {
+        "colour": "blue",
+        "label": "1/8",
+        "cc_value": 0,
+        "value": "1/8"
+       },
+       {
+        "label": "dotted-1/8",
+        "value": "dotted-1/8",
+        "cc_value": 0,
+        "colour": "blue"
+       }
+      ],
+      "pattern": "cycle"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 44.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "tap-tempo CC64, value 127",
+     "none"
+    ],
+    "default": "tap-tempo CC64, value 127"
+   },
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8",
+     "none"
+    ],
+    "default": "1/4"
+   },
+   {
+    "id": "sw1_group",
+    "type": "enum",
+    "values": [
+     "none",
+     "tap-tempo CC64, value 127"
+    ],
+    "default": "none"
+   },
+   {
+    "id": "sw2_group",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "sw1_group",
+    "kind": "radio",
+    "state": "sw1_group",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "sw2_group",
+    "kind": "radio",
+    "state": "sw2_group",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FF0000",
+    "label": "tap-tempo CC64, value 127",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "0000FF",
+      "1/8": "0000FF",
+      "dotted-1/8": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8",
+      "dotted-1/8": "dotted-1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "sw2"
+         },
+         "cases": {
+          "1/4": 0,
+          "1/8": 0,
+          "dotted-1/8": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 16.1,
+ "n_calls": 4,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 12,
+  "fails": [
+   "press 2: label 2 want one of [\"1/4\",\"quarter\",\"4th\"] got ''"
+  ]
+ },
+ "invented": []
+}

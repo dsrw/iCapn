@@ -235,11 +235,11 @@ def expression_body(name="ExpressionBody"):
 
 def binding_schema():
     return obj("Binding", [
-        prop("id", s_str(desc="snake_case effect id, e.g. reverb, amp_clean")),
-        prop("channel", s_int(1, 16)),
-        prop("bypass_cc", s_int(-1, 127, "CC that switches it on/off, or -1")),
-        prop("select_pc", s_int(-1, 127, "program change that selects it, or -1")),
-        prop("position_cc", s_int(-1, 127, "CC carrying an expression position, or -1")),
+        prop("id", s_str(desc="snake_case name of the effect or function, e.g. boost")),
+        prop("channel", s_int(1, 16, "MIDI channel")),
+        prop("message", s_str(["on_off_cc", "program_change", "position_cc"],
+                              "on_off_cc: a CC switching it on/off; program_change: selects it; position_cc: a pedal position")),
+        prop("number", s_int(0, 127, "the CC number or program number the user gave (not the value)")),
     ])
 
 

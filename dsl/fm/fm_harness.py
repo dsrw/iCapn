@@ -309,14 +309,14 @@ def run_plan_fill(case, target, seed, rec):
 # v2 "staged": layout -> design -> one fill per control
 # ---------------------------------------------------------------------------
 LAYOUT_INSTR = """You read a description of a MIDI foot controller and list its parts.
-- bindings: each effect, amp, channel or function driven by MIDI, with exactly the numbers the user gives (-1 where none). Never invent a number.
+- bindings: each effect, amp, channel or function driven by MIDI, with exactly the channel and CC/program number the user gives. Never invent a number. A value like 127 is not a CC number.
 - switches: one line per footswitch the user describes, numbered as the user numbers them (from 1). 'does' restates precisely what it does, with its MIDI numbers and colours.
-- pedals: expression pedals, if any.
+- pedals: expression pedals (Exp 1, Exp 2), only if the user mentions them; buttons are switches.
 - param_edit: true only if the user wants hold-to-edit parameters."""
 
 DESIGN_INSTR = """You decide what memory a MIDI foot controller needs. Each on/off effect already has its own state named <binding>_on: don't add those.
-- selectors: a value that steps through a list (a selector, a delay subdivision, a looper's empty/record/play/overdub). values in order.
-- groups: an exactly-one-of choice (amp A or B; channel clean/crunch/lead). members map a value to the effect binding switched on when chosen; leave members empty when choosing just sends a program change.
+- selectors: a value that steps through a list the user describes (values in the user's order, named as the user names them).
+- groups: a choice where exactly one of several options is active. members map a value to the effect binding switched on when chosen; leave members empty when choosing just sends a program change.
 - scenes: only when the user names sets of effects that switch together.
 - flags: other on/off memory, e.g. whether a scene switch is on.
 Leave a list empty when it isn't needed."""

@@ -1,0 +1,8 @@
+E0_demo            mac   staged    s1 valid1=1 valid=1 rep=0 beh=28/47  calls=15 model=119.5s wall=225.4s inv=[46, 127] OVERFLOW
+E0_demo            mac   staged    s2 valid1=1 valid=1 rep=0 beh=27/47  calls=16 model=190.5s wall=192.4s inv=[] 
+E0_demo            mac   staged    s3 valid1=1 valid=1 rep=0 beh=22/47  calls=14 model=138.5s wall=140.1s inv=[] 
+E1_solo_boost      mac   staged    s1 valid1=1 valid=1 rep=0 beh=4/12   calls=6 model=71.8s wall=72.5s inv=[] 
+E1_solo_boost      mac   staged    s2 valid1=1 valid=1 rep=0 beh=6/12   calls=6 model=72.9s wall=73.6s inv=[] 
+E1_solo_boost      mac   staged    s3 valid1=0 valid=1 rep=2 beh=6/12   calls=16 model=121.8s wall=130.4s inv=[] 
+E2_radio_channels  mac   staged    s1 valid1=1 valid=1 rep=0 beh=11/20  calls=8 model=92.2s wall=93.2s inv=[] 
+E2_radio_channels  mac   staged    s2 valid1=1 valid=1 rep=0 beh=6/20   calls=7 model=68.9s wall=69.7s inv=[] 

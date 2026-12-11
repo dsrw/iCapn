@@ -1,0 +1,769 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.84,
+   "wall": 6.91,
+   "tok": {
+    "instructions": 195,
+    "prompt": 92,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 12.53,
+   "wall": 12.61,
+   "tok": {
+    "instructions": 198,
+    "prompt": 192,
+    "schema": 585
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 16.98,
+   "wall": 17.07,
+   "tok": {
+    "instructions": 463,
+    "prompt": 397,
+    "schema": 3290
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 13.74,
+   "wall": 13.84,
+   "tok": {
+    "instructions": 463,
+    "prompt": 373,
+    "schema": 3290
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 12.15,
+   "wall": 12.26,
+   "tok": {
+    "instructions": 463,
+    "prompt": 368,
+    "schema": 3236
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 10.68,
+   "wall": 10.78,
+   "tok": {
+    "instructions": 463,
+    "prompt": 368,
+    "schema": 3236
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "does A become a MOMENTARY solo lift (on while pressed, off on release) and glows amber to preview; releasing B restores A's boost behavior"
+     },
+     {
+      "does": "does A be a latching clean boost",
+      "number": 2
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1"
+     },
+     {
+      "does": "Exp 2",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "bindings": [
+     {
+      "channel": 2,
+      "id": "A",
+      "message": "on_off_cc",
+      "number": 2
+     },
+     {
+      "message": "position_cc",
+      "number": 30,
+      "channel": 2,
+      "id": "solo_lift"
+     }
+    ],
+    "param_edit": false
+   },
+   "design": {
+    "scenes": [
+     {
+      "id": "Scene1",
+      "amp": "clean",
+      "effects_on": [
+       "A"
+      ]
+     },
+     {
+      "effects_on": [
+       "solo_lift"
+      ],
+      "id": "Scene2",
+      "amp": "solo"
+     }
+    ],
+    "selectors": [
+     {
+      "default": "sw1",
+      "values": [
+       "sw1",
+       "sw2"
+      ],
+      "id": "sw1"
+     },
+     {
+      "default": "sw2",
+      "values": [
+       "sw1",
+       "sw2"
+      ],
+      "id": "sw2"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "sw1",
+        "binding": "solo_lift"
+       },
+       {
+        "binding": "A",
+        "value": "sw2"
+       }
+      ],
+      "id": "A_B_Switch",
+      "values": [
+       "sw1",
+       "sw2"
+      ]
+     },
+     {
+      "members": [
+       {
+        "binding": "solo_lift",
+        "value": "solo_lift"
+       },
+       {
+        "value": "none",
+        "binding": "A"
+       }
+      ],
+      "values": [
+       "solo_lift",
+       "none"
+      ],
+      "id": "SoloLift_Mode"
+     }
+    ],
+    "flags": [
+     {
+      "default": false,
+      "id": "scene_switch_enabled"
+     },
+     {
+      "id": "latch_mode_active",
+      "default": false
+     },
+     {
+      "id": "amber_preview_enabled",
+      "default": false
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "label": {
+      "k": "str",
+      "v": "Latching Clean Boost"
+     },
+     "color": {
+      "k": "colour",
+      "v": "amber",
+      "dim": false
+     },
+     "edit_params_of": "A",
+     "events": [
+      {
+       "do": [
+        {
+         "group": "A_B_Switch",
+         "op": "select",
+         "value": {
+          "group": "A_B_Switch",
+          "k": "group_active"
+         }
+        },
+        {
+         "op": "set",
+         "target": "SoloLift_Mode",
+         "value": {
+          "state": "SoloLift_Mode",
+          "k": "get"
+         }
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "cc": 30,
+          "type": "cc",
+          "value": {
+           "which": "position",
+           "k": "input"
+          }
+         },
+         "op": "send"
+        }
+       ],
+       "on": "hold"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "value": {
+          "state": "A_B_Switch",
+          "k": "get"
+         },
+         "target": "A_B_Switch",
+         "op": "set"
+        },
+        {
+         "value": {
+          "k": "bool",
+          "v": false
+         },
+         "op": "set",
+         "target": "scene_switch_enabled"
+        }
+       ]
+      },
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "A_B_Switch"
+         },
+         "target": "A_B_Switch"
+        },
+        {
+         "value": {
+          "k": "bool",
+          "v": true
+         },
+         "op": "set",
+         "target": "amber_preview_enabled"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "amber"
+     },
+     "label": {
+      "k": "str",
+      "v": "Latch Clean Boost"
+     },
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "A_B_Switch",
+         "op": "set",
+         "value": {
+          "state": "A_B_Switch",
+          "k": "get"
+         }
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "op": "set",
+         "target": "A_B_Switch",
+         "value": {
+          "k": "get",
+          "state": "A_B_Switch"
+         }
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "value": {
+          "state": "sw2",
+          "k": "get"
+         },
+         "group": "A_B_Switch",
+         "op": "select"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "cc": 127,
+          "type": "cc",
+          "value": {
+           "state": "scene_switch_enabled",
+           "k": "get"
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "A"
+    },
+    {
+     "exp_mode": "momentary",
+     "events": [
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "cc": 0,
+          "type": "cc",
+          "value": {
+           "state": "scene_switch_enabled",
+           "k": "get"
+          }
+         }
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 127,
+          "value": {
+           "state": "scene_switch_enabled",
+           "k": "get"
+          }
+         },
+         "op": "send"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 127,
+          "value": {
+           "state": "scene_switch_enabled",
+           "k": "get"
+          }
+         }
+        },
+        {
+         "group": "SoloLift_Mode",
+         "op": "select",
+         "value": {
+          "state": "SoloLift_Mode",
+          "k": "get"
+         }
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 0,
+          "value": {
+           "k": "get",
+           "state": "scene_switch_enabled"
+          }
+         },
+         "op": "send"
+        }
+       ],
+       "on": "release"
+      }
+     ],
+     "exp_mode": "momentary"
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 73.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "A": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    }
+   },
+   "solo_lift": {
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 30
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "sw1",
+     "sw2"
+    ],
+    "default": "sw1"
+   },
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "sw1",
+     "sw2"
+    ],
+    "default": "sw2"
+   },
+   {
+    "id": "A_B_Switch",
+    "type": "enum",
+    "values": [
+     "sw1",
+     "sw2"
+    ],
+    "default": "sw1"
+   },
+   {
+    "id": "SoloLift_Mode",
+    "type": "enum",
+    "values": [
+     "solo_lift",
+     "none"
+    ],
+    "default": "solo_lift"
+   },
+   {
+    "id": "scene_switch_enabled",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "latch_mode_active",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amber_preview_enabled",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "A_B_Switch",
+    "kind": "radio",
+    "state": "A_B_Switch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "sw1": "solo_lift",
+     "sw2": "A"
+    }
+   },
+   {
+    "id": "SoloLift_Mode",
+    "kind": "radio",
+    "state": "SoloLift_Mode",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "solo_lift": "solo_lift",
+     "none": "A"
+    }
+   }
+  ],
+  "scenes": {
+   "Scene1": {
+    "effects_on": [
+     "A"
+    ],
+    "amp": "clean"
+   },
+   "Scene2": {
+    "effects_on": [
+     "solo_lift"
+    ],
+    "amp": "solo"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "A_B_Switch",
+       "value": {
+        "get": "A_B_Switch"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amber_preview_enabled",
+       "value": true
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "A_B_Switch",
+       "value": {
+        "get": "A_B_Switch"
+       }
+      },
+      {
+       "op": "set",
+       "target": "scene_switch_enabled",
+       "value": false
+      }
+     ],
+     "hold": [
+      {
+       "op": "select",
+       "group": "A_B_Switch",
+       "value": {
+        "group": "A_B_Switch",
+        "prop": "active"
+       }
+      },
+      {
+       "op": "set",
+       "target": "SoloLift_Mode",
+       "value": {
+        "get": "SoloLift_Mode"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 30,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "Latching Clean Boost"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "A_B_Switch",
+       "value": {
+        "get": "A_B_Switch"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "A_B_Switch",
+       "value": {
+        "get": "A_B_Switch"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "select",
+       "group": "A_B_Switch",
+       "value": {
+        "get": "sw2"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "get": "scene_switch_enabled"
+        }
+       }
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "Latch Clean Boost"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 0,
+        "value": {
+         "get": "scene_switch_enabled"
+        }
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "get": "scene_switch_enabled"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "get": "scene_switch_enabled"
+        }
+       }
+      },
+      {
+       "op": "select",
+       "group": "SoloLift_Mode",
+       "value": {
+        "get": "SoloLift_Mode"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 0,
+        "value": {
+         "get": "scene_switch_enabled"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 72.9,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 6,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[]",
+   "B held 2 s: midi want @[] got @[\"cc ch1 cc30 0\", \"cc ch2 cc2 0\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]"
+  ]
+ },
+ "invented": []
+}

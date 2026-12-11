@@ -1,0 +1,30 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "phone",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": null,
+   "ok": false,
+   "secs": null,
+   "wall": null,
+   "tok": null,
+   "error": "phone transport failed"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "error": "phone transport failed"
+  }
+ ],
+ "wall": 15.3,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 0,
+ "n_calls": 1,
+ "overflow": false
+}
