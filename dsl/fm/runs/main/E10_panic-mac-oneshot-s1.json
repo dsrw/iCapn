@@ -1,0 +1,1412 @@
+{
+ "case": "E10_panic",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 20.07,
+   "wall": 22.94,
+   "tok": {
+    "instructions": 706,
+    "prompt": 80,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 23.41,
+   "wall": 26.19,
+   "tok": {
+    "instructions": 706,
+    "prompt": 930,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 41.84,
+   "wall": 44.56,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1668,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "state": [
+     {
+      "id": "reverb_on",
+      "values": [
+       "false",
+       "true"
+      ],
+      "default": "false",
+      "type": "bool",
+      "mirrors": "reverb_on"
+     },
+     {
+      "default": "false",
+      "values": [
+       "false",
+       "true"
+      ],
+      "id": "mirrors",
+      "mirrors": "mirrors",
+      "type": "bool"
+     }
+    ],
+    "scenes": [
+     {
+      "id": "panic_scene",
+      "amp": "Clean",
+      "effects_on": []
+     }
+    ],
+    "bindings": [
+     {
+      "number": 127,
+      "message": "on_off_cc",
+      "channel": 1,
+      "id": "panic_btn"
+     },
+     {
+      "number": 0,
+      "message": "program_change",
+      "id": "amp_group",
+      "channel": 1
+     }
+    ],
+    "device": "Synth",
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "select amp_radio Clean"
+       }
+      ],
+      "state": "Clean",
+      "id": "amp_radio"
+     },
+     {
+      "id": "effect_group",
+      "members": [],
+      "state": "active"
+     }
+    ],
+    "controls": [
+     {
+      "body": {
+       "press": [
+        {
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "op": "set",
+         "target": "reverb_on"
+        }
+       ],
+       "release": [
+        {
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "op": "set",
+         "target": "reverb_on"
+        }
+       ],
+       "label": {
+        "v": "Panic",
+        "k": "str"
+       },
+       "edit_params_of": "reverb_on",
+       "doubletap": [
+        {
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "target": "reverb_on",
+         "op": "set"
+        }
+       ],
+       "color": {
+        "v": "red",
+        "k": "colour",
+        "dim": false
+       },
+       "hold": [
+        {
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "op": "set",
+         "target": "reverb_on"
+        }
+       ]
+      },
+      "id": "panic_btn",
+      "index": 0,
+      "kind": "switch"
+     }
+    ],
+    "param_edit": false,
+    "default_channel": 1
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'panic_btn', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'reverb_on', 'value': {'get': 'panic_btn'}}], 'release': [{'op': 'set', 'target': 'reverb_on', 'value': {'get': 'panic_btn'}}], 'hold': [{'op': 'set', 'target': 'reverb_on', 'value': {'get': 'panic_btn'}}], 'doubletap': [{'op': 'set', 'target': 'reverb_on', 'value': {'get': 'panic_btn'}}]}, 'color': 'FF0000', 'label': 'Panic'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_radio/state",
+     "message": "radio group 'amp_radio' references state 'Clean' which is not declared.",
+     "hint": "declare an enum state 'Clean'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_group/state",
+     "message": "radio group 'effect_group' references state 'active' which is not declared.",
+     "hint": "declare an enum state 'active'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "scenes": [
+     {
+      "amp": "Clean",
+      "id": "panic_scene",
+      "effects_on": [
+       "reverb_off",
+       "drive_off",
+       "delay_off"
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "id": "reverb_off",
+      "number": 127,
+      "message": "on_off_cc",
+      "channel": 2
+     },
+     {
+      "id": "drive_off",
+      "number": 41,
+      "message": "on_off_cc",
+      "channel": 2
+     },
+     {
+      "id": "delay_off",
+      "number": 42,
+      "message": "on_off_cc",
+      "channel": 2
+     },
+     {
+      "message": "program_change",
+      "channel": 2,
+      "id": "amp_clean_pc",
+      "number": 50
+     },
+     {
+      "number": 51,
+      "channel": 2,
+      "id": "amp_lead_pc",
+      "message": "program_change"
+     }
+    ],
+    "device": "Synth",
+    "controls": [
+     {
+      "index": 0,
+      "body": {
+       "hold": [
+        {
+         "op": "set",
+         "target": "reverb_off",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         }
+        },
+        {
+         "target": "drive_off",
+         "op": "set",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         }
+        },
+        {
+         "op": "set",
+         "target": "delay_off",
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         }
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "target": "amp_clean_pc",
+         "op": "set"
+        }
+       ],
+       "press": [
+        {
+         "target": "reverb_off",
+         "op": "set",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         }
+        },
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "target": "drive_off"
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "op": "set",
+         "target": "delay_off"
+        },
+        {
+         "target": "amp_clean_pc",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "op": "set"
+        }
+       ],
+       "label": {
+        "k": "str",
+        "v": "Panic"
+       },
+       "edit_params_of": "reverb_off",
+       "doubletap": [
+        {
+         "op": "set",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "target": "reverb_off"
+        },
+        {
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "op": "set",
+         "target": "drive_off"
+        },
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "target": "delay_off"
+        },
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "target": "amp_clean_pc"
+        }
+       ],
+       "release": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "target": "reverb_off"
+        },
+        {
+         "target": "drive_off",
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "op": "set"
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "panic_btn"
+         },
+         "op": "set",
+         "target": "delay_off"
+        },
+        {
+         "value": {
+          "state": "panic_btn",
+          "k": "get"
+         },
+         "target": "amp_clean_pc",
+         "op": "set"
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "v": "red",
+        "dim": false
+       }
+      },
+      "id": "panic_btn",
+      "kind": "switch"
+     }
+    ],
+    "default_channel": 1,
+    "param_edit": false,
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "select amp_radio Clean",
+        "value": "Clean"
+       }
+      ],
+      "state": "Clean",
+      "id": "amp_radio"
+     },
+     {
+      "members": [],
+      "state": "active",
+      "id": "effect_group"
+     }
+    ],
+    "state": [
+     {
+      "id": "reverb_on",
+      "type": "enum",
+      "default": "false",
+      "values": [
+       "false",
+       "true"
+      ],
+      "mirrors": "reverb_on"
+     },
+     {
+      "type": "enum",
+      "mirrors": "mirrors",
+      "default": "false",
+      "values": [
+       "false",
+       "true"
+      ],
+      "id": "mirrors"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'panic_btn', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'panic_btn'}}], 'release': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'panic_btn'}}], 'hold': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'panic_btn'}}], 'doubletap': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'panic_btn'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'panic_btn'}}]}, 'color': 'FF0000', 'label': 'Panic'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_radio/state",
+     "message": "radio group 'amp_radio' references state 'Clean' which is not declared.",
+     "hint": "declare an enum state 'Clean'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_group/state",
+     "message": "radio group 'effect_group' references state 'active' which is not declared.",
+     "hint": "declare an enum state 'active'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/2/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/3/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/1/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/2/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/3/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/1/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/2/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/3/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/1/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/2/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/3/value",
+     "message": "{\"get\":\"panic_btn\"} reads undeclared state 'panic_btn'.",
+     "hint": "declare it in `state` or use one of ['mirrors', 'reverb_on']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "scenes": [
+     {
+      "amp": "Clean",
+      "id": "panic_scene",
+      "effects_on": [
+       "reverb_off",
+       "drive_off",
+       "delay_off"
+      ]
+     },
+     {
+      "id": "panic_scene_2",
+      "effects_on": [
+       "reverb_off",
+       "drive_off",
+       "delay_off"
+      ],
+      "amp": "Lead"
+     }
+    ],
+    "state": [
+     {
+      "type": "enum",
+      "default": "false",
+      "mirrors": "mirrors",
+      "id": "reverb_on",
+      "values": [
+       "false",
+       "true"
+      ]
+     },
+     {
+      "default": "false",
+      "values": [
+       "false",
+       "true"
+      ],
+      "mirrors": "reverb_on",
+      "id": "mirrors",
+      "type": "enum"
+     },
+     {
+      "values": [
+       "Clean",
+       "Lead"
+      ],
+      "default": "Clean",
+      "type": "enum",
+      "id": "amp_radio",
+      "mirrors": "amp_radio_state"
+     },
+     {
+      "mirrors": "amp_radio",
+      "default": "Clean",
+      "id": "amp_radio_state",
+      "values": [
+       "Clean",
+       "Lead"
+      ],
+      "type": "enum"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "index": 0,
+      "id": "panic_btn",
+      "body": {
+       "press": [
+        {
+         "target": "reverb_off",
+         "op": "set",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         }
+        },
+        {
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         },
+         "target": "drive_off",
+         "op": "set"
+        },
+        {
+         "target": "delay_off",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "op": "set"
+        },
+        {
+         "op": "set",
+         "target": "amp_clean_pc",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         }
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "v": "red",
+        "dim": false
+       },
+       "release": [
+        {
+         "target": "reverb_off",
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         }
+        },
+        {
+         "op": "set",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         },
+         "target": "drive_off"
+        },
+        {
+         "target": "delay_off",
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         }
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "op": "set",
+         "target": "amp_clean_pc"
+        }
+       ],
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "target": "reverb_off"
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "op": "set",
+         "target": "drive_off"
+        },
+        {
+         "target": "delay_off",
+         "op": "set",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         }
+        },
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "target": "amp_clean_pc"
+        }
+       ],
+       "doubletap": [
+        {
+         "op": "set",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         },
+         "target": "reverb_off"
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "target": "drive_off",
+         "op": "set"
+        },
+        {
+         "op": "set",
+         "target": "delay_off",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         }
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         },
+         "op": "set",
+         "target": "amp_clean_pc"
+        }
+       ],
+       "label": {
+        "v": "Panic",
+        "k": "str"
+       },
+       "edit_params_of": "reverb_off"
+      }
+     }
+    ],
+    "param_edit": false,
+    "groups": [
+     {
+      "id": "amp_radio",
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "select amp_radio Clean"
+       }
+      ],
+      "state": "Clean"
+     },
+     {
+      "members": [],
+      "state": "active",
+      "id": "effect_group"
+     },
+     {
+      "id": "panic_btn",
+      "state": "panic_btn",
+      "members": []
+     }
+    ],
+    "device": "Synth",
+    "default_channel": 1,
+    "bindings": [
+     {
+      "channel": 2,
+      "id": "reverb_off",
+      "message": "on_off_cc",
+      "number": 127
+     },
+     {
+      "id": "drive_off",
+      "message": "on_off_cc",
+      "channel": 2,
+      "number": 41
+     },
+     {
+      "id": "delay_off",
+      "message": "on_off_cc",
+      "number": 42,
+      "channel": 2
+     },
+     {
+      "number": 50,
+      "id": "amp_clean_pc",
+      "message": "program_change",
+      "channel": 2
+     },
+     {
+      "id": "amp_lead_pc",
+      "channel": 2,
+      "message": "program_change",
+      "number": 51
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'panic_btn', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'amp_radio'}}], 'release': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'amp_radio'}}], 'hold': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'amp_radio'}}], 'doubletap': [{'op': 'set', 'target': 'reverb_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'drive_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'delay_off', 'value': {'get': 'amp_radio'}}, {'op': 'set', 'target': 'amp_clean_pc', 'value': {'get': 'amp_radio'}}]}, 'color': 'FF0000', 'label': 'Panic'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_radio/state",
+     "message": "radio group 'amp_radio' references state 'Clean' which is not declared.",
+     "hint": "declare an enum state 'Clean'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_group/state",
+     "message": "radio group 'effect_group' references state 'active' which is not declared.",
+     "hint": "declare an enum state 'active'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/panic_btn/state",
+     "message": "radio group 'panic_btn' references state 'panic_btn' which is not declared.",
+     "hint": "declare an enum state 'panic_btn'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'reverb_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/1/target",
+     "message": "action 'set' targets undeclared state 'drive_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/2/target",
+     "message": "action 'set' targets undeclared state 'delay_off'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/3/target",
+     "message": "action 'set' targets undeclared state 'amp_clean_pc'.",
+     "hint": "declare it in `state` or target one of ['amp_radio', 'amp_radio_state', 'mirrors', 'reverb_on']."
+    }
+   ]
+  }
+ ],
+ "wall": 93.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synth",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb_off": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 127
+    }
+   },
+   "drive_off": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    }
+   },
+   "delay_off": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    }
+   },
+   "amp_clean_pc": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 50
+    }
+   },
+   "amp_lead_pc": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 51
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "enum",
+    "values": [
+     "false",
+     "true"
+    ],
+    "default": "false"
+   },
+   {
+    "id": "mirrors",
+    "type": "enum",
+    "values": [
+     "false",
+     "true"
+    ],
+    "default": "false"
+   },
+   {
+    "id": "amp_radio",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "amp_radio_state",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Lead"
+    ],
+    "default": "Clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_radio",
+    "kind": "radio",
+    "state": "Clean",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Clean": "select amp_radio Clean"
+    }
+   },
+   {
+    "id": "effect_group",
+    "kind": "radio",
+    "state": "active",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "panic_btn",
+    "kind": "radio",
+    "state": "panic_btn",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "panic_scene": {
+    "effects_on": [
+     "reverb_off",
+     "drive_off",
+     "delay_off"
+    ],
+    "amp": "Clean"
+   },
+   "panic_scene_2": {
+    "effects_on": [
+     "reverb_off",
+     "drive_off",
+     "delay_off"
+    ],
+    "amp": "Lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "panic_btn",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "drive_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_pc",
+       "value": {
+        "get": "amp_radio"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "reverb_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "drive_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_pc",
+       "value": {
+        "get": "amp_radio"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "reverb_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "drive_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_pc",
+       "value": {
+        "get": "amp_radio"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "reverb_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "drive_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_off",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_pc",
+       "value": {
+        "get": "amp_radio"
+       }
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Panic"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 85.3,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 0,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[] (switch 1)",
+   "release 1: midi want @[] got @[] (switch 1)"
+  ]
+ },
+ "invented": [
+  127
+ ]
+}

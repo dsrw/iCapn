@@ -1,0 +1,342 @@
+{
+ "case": "E10_panic",
+ "target": "mac",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.02,
+   "wall": 6.1,
+   "tok": {
+    "instructions": 195,
+    "prompt": 80,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 5.76,
+   "wall": 5.85,
+   "tok": {
+    "instructions": 198,
+    "prompt": 204,
+    "schema": 593
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 13.83,
+   "wall": 13.91,
+   "tok": {
+    "instructions": 463,
+    "prompt": 378,
+    "schema": 3200
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [],
+    "bindings": [
+     {
+      "number": 1,
+      "id": "effect_off_combo",
+      "message": "on_off_cc",
+      "channel": 1
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "id": "amp_reset",
+      "number": 2
+     }
+    ],
+    "switches": [
+     {
+      "does": "does turn every effect off: reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42 and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector. The panic button is switch 1. (switch 1 is red)",
+      "number": 1
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false
+   },
+   "design": {
+    "scenes": [
+     {
+      "effects_on": [
+       "effect_off_combo",
+       "amp_reset"
+      ],
+      "id": "panic",
+      "amp": "Clean"
+     }
+    ],
+    "selectors": [
+     {
+      "id": "sw1",
+      "values": [
+       "reverb",
+       "drive",
+       "delay"
+      ],
+      "default": "reverb"
+     }
+    ],
+    "groups": [
+     {
+      "id": "amp_radio",
+      "values": [
+       "Clean",
+       "Lead"
+      ],
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_reset"
+       },
+       {
+        "value": "Lead",
+        "binding": "none"
+       }
+      ]
+     }
+    ],
+    "flags": [
+     {
+      "default": false,
+      "id": "panic_button"
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "color": {
+      "k": "colour",
+      "v": "red",
+      "dim": false
+     },
+     "label": {
+      "v": "Panic Button",
+      "k": "str"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "value": {
+          "k": "int",
+          "v": 127
+         },
+         "target": "effect_off_combo_on",
+         "op": "set"
+        },
+        {
+         "value": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "set",
+         "target": "amp_radio"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "value": {
+           "k": "int",
+           "v": 0
+          },
+          "channel": 1,
+          "type": "cc",
+          "cc": 40
+         }
+        },
+        {
+         "value": {
+          "v": 0,
+          "k": "int"
+         },
+         "target": "effect_off_combo_on",
+         "op": "set"
+        },
+        {
+         "op": "set",
+         "target": "amp_radio",
+         "value": {
+          "k": "int",
+          "v": 1
+         }
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "k": "int",
+          "v": 0
+         },
+         "target": "effect_off_combo_on"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "amp_reset"
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 25.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "effect_off_combo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 1
+    },
+    "state": "effect_off_combo_on"
+   },
+   "amp_reset": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 2
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "effect_off_combo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "reverb",
+     "drive",
+     "delay"
+    ],
+    "default": "reverb"
+   },
+   {
+    "id": "amp_radio",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "panic_button",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_radio",
+    "kind": "radio",
+    "state": "amp_radio",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Clean": "amp_reset"
+    }
+   }
+  ],
+  "scenes": {
+   "panic": {
+    "effects_on": [
+     "effect_off_combo",
+     "amp_reset"
+    ],
+    "amp": "Clean"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "effect_off_combo_on",
+       "value": 127
+      },
+      {
+       "op": "set",
+       "target": "amp_radio",
+       "value": 0
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 40,
+        "value": 0
+       }
+      },
+      {
+       "op": "set",
+       "target": "effect_off_combo_on",
+       "value": 0
+      },
+      {
+       "op": "set",
+       "target": "amp_radio",
+       "value": 1
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "effect_off_combo_on",
+       "value": 0
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Panic Button"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 25.6,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch1 cc40 0\"]"
+  ]
+ },
+ "invented": []
+}

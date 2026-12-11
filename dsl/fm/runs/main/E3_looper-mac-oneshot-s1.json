@@ -1,0 +1,607 @@
+{
+ "case": "E3_looper",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 34.62,
+   "wall": 37.54,
+   "tok": {
+    "instructions": 706,
+    "prompt": 97,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": false,
+   "secs": null,
+   "wall": 181.6,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1360,
+    "schema": 4160
+   },
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "groups": [
+     {
+      "id": "looper_state",
+      "state": "recording",
+      "members": [
+       {
+        "value": "empty",
+        "binding": "looper_cycle"
+       },
+       {
+        "value": "recording",
+        "binding": "looper_cycle"
+       },
+       {
+        "value": "playing",
+        "binding": "looper_cycle"
+       },
+       {
+        "value": "overdubbing",
+        "binding": "looper_cycle"
+       }
+      ]
+     }
+    ],
+    "device": "Looper",
+    "controls": [
+     {
+      "body": {
+       "color": {
+        "dim": false,
+        "k": "colour",
+        "v": "dark_yellow"
+       },
+       "doubletap": [
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_state"
+         },
+         "target": "amp",
+         "op": "set"
+        }
+       ],
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "state": "amp_state",
+          "k": "get"
+         },
+         "target": "amp"
+        }
+       ],
+       "release": [
+        {
+         "target": "amp",
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_state"
+         }
+        }
+       ],
+       "edit_params_of": "looper_cycle",
+       "press": [
+        {
+         "target": "amp",
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "amp_state"
+         }
+        },
+        {
+         "op": "toggle",
+         "target": "amp"
+        }
+       ],
+       "label": {
+        "v": "Looper Cycle",
+        "k": "str"
+       }
+      },
+      "id": "looper_switch_1",
+      "index": 0,
+      "kind": "switch"
+     },
+     {
+      "body": {
+       "rotate": [
+        {
+         "value": {
+          "k": "get",
+          "state": "amp_state"
+         },
+         "op": "set",
+         "target": "amp"
+        }
+       ],
+       "hold": [
+        {
+         "target": "amp",
+         "value": {
+          "state": "amp_state",
+          "k": "get"
+         },
+         "op": "set"
+        }
+       ],
+       "click": [
+        {
+         "target": "amp",
+         "value": {
+          "k": "get",
+          "state": "amp_state"
+         },
+         "op": "set"
+        }
+       ]
+      },
+      "index": 1,
+      "kind": "encoder",
+      "id": "looper_encoder_0"
+     },
+     {
+      "index": 2,
+      "body": {
+       "release": [
+        {
+         "op": "send",
+         "midi": {
+          "cc": 0,
+          "channel": 1,
+          "value": {
+           "k": "input",
+           "which": "position"
+          },
+          "type": "cc"
+         }
+        }
+       ],
+       "label": {
+        "k": "str",
+        "v": "Position"
+       },
+       "edit_params_of": "looper_cycle",
+       "doubletap": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "cc": 0,
+          "value": {
+           "k": "input",
+           "which": "position"
+          },
+          "type": "cc"
+         }
+        }
+       ],
+       "press": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "value": {
+           "k": "input",
+           "which": "position"
+          },
+          "type": "cc",
+          "cc": 127
+         }
+        }
+       ],
+       "color": {
+        "v": "red",
+        "dim": true,
+        "k": "colour"
+       },
+       "hold": [
+        {
+         "midi": {
+          "type": "cc",
+          "cc": 0,
+          "channel": 1,
+          "value": {
+           "k": "input",
+           "which": "position"
+          }
+         },
+         "op": "send"
+        }
+       ]
+      },
+      "kind": "expression",
+      "id": "looper_expr_1"
+     }
+    ],
+    "default_channel": 1,
+    "scenes": [
+     {
+      "id": "empty_scene",
+      "amp": "empty",
+      "effects_on": []
+     },
+     {
+      "amp": "recording",
+      "effects_on": [
+       "recording"
+      ],
+      "id": "recording_scene"
+     },
+     {
+      "effects_on": [
+       "playing"
+      ],
+      "id": "playing_scene",
+      "amp": "playing"
+     },
+     {
+      "amp": "overdubbing",
+      "id": "overdub_scene",
+      "effects_on": [
+       "overdubbing"
+      ]
+     }
+    ],
+    "state": [
+     {
+      "type": "bool",
+      "default": "empty",
+      "values": [
+       "empty",
+       "recording",
+       "playing",
+       "overdubbing"
+      ],
+      "id": "amp",
+      "mirrors": "amp_state"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 127,
+      "id": "looper_cycle",
+      "message": "on_off_cc",
+      "channel": 1
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "number": 0,
+      "id": "looper_stop"
+     }
+    ],
+    "param_edit": false
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'looper_switch_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'amp', 'value': {'get': 'amp_state'}}, {'op': 'toggle', 'target': 'amp'}], 'release': [{'op': 'set', 'target': 'amp', 'value': {'get': 'amp_state'}}], 'hold': [{'op': 'set', 'target': 'amp', 'value': {'get': 'amp_state'}}], 'doubletap': [{'op': 'set', 'target': 'amp', 'value': {'get': 'amp_state'}}]}, 'color': '9A8000', 'label': 'Looper Cycle'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/looper_state/state",
+     "message": "radio group 'looper_state' references state 'recording' which is not declared.",
+     "hint": "declare an enum state 'recording'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/recording_scene/effects_on/0",
+     "message": "scene 'recording_scene' turns on effect 'recording' which has no binding.",
+     "hint": "add a binding 'recording' or reference one of ['looper_cycle', 'looper_stop']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/playing_scene/effects_on/0",
+     "message": "scene 'playing_scene' turns on effect 'playing' which has no binding.",
+     "hint": "add a binding 'playing' or reference one of ['looper_cycle', 'looper_stop']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/overdub_scene/effects_on/0",
+     "message": "scene 'overdub_scene' turns on effect 'overdubbing' which has no binding.",
+     "hint": "add a binding 'overdubbing' or reference one of ['looper_cycle', 'looper_stop']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/rotate/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/click/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/hold/0/value",
+     "message": "{\"get\":\"amp_state\"} reads undeclared state 'amp_state'.",
+     "hint": "declare it in `state` or use one of ['amp']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "wall": 219.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "looper_cycle": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    }
+   },
+   "looper_stop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "looper_state",
+    "kind": "radio",
+    "state": "recording",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "empty": "looper_cycle",
+     "recording": "looper_cycle",
+     "playing": "looper_cycle",
+     "overdubbing": "looper_cycle"
+    }
+   }
+  ],
+  "scenes": {
+   "empty_scene": {
+    "effects_on": [],
+    "amp": "empty"
+   },
+   "recording_scene": {
+    "effects_on": [
+     "recording"
+    ],
+    "amp": "recording"
+   },
+   "playing_scene": {
+    "effects_on": [
+     "playing"
+    ],
+    "amp": "playing"
+   },
+   "overdub_scene": {
+    "effects_on": [
+     "overdubbing"
+    ],
+    "amp": "overdubbing"
+   }
+  },
+  "controls": [
+   {
+    "id": "looper_switch_1",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      },
+      {
+       "op": "toggle",
+       "target": "amp"
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ]
+    },
+    "color": "9A8000",
+    "label": "Looper Cycle"
+   },
+   {
+    "id": "looper_encoder_0",
+    "kind": "encoder",
+    "on": {
+     "rotate": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ],
+     "click": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "amp",
+       "value": {
+        "get": "amp_state"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "looper_expr_1",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 0,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 1,
+ "model_secs": 34.6,
+ "n_calls": 2,
+ "overflow": true,
+ "behaviour": {
+  "checks": 19,
+  "passed": 0,
+  "fails": [
+   "initial: no control 1",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 2: midi want @[\"cc ch1 cc62 127\"] got @[] (switch 2)",
+   "press 2: no control 1",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "release 1: midi want @[] got @[] (switch 1)"
+  ]
+ },
+ "invented": [
+  0
+ ]
+}

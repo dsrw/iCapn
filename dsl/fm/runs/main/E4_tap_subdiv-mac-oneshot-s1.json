@@ -1,0 +1,1170 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 21.12,
+   "wall": 24.07,
+   "tok": {
+    "instructions": 706,
+    "prompt": 70,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 29.7,
+   "wall": 32.39,
+   "tok": {
+    "instructions": 706,
+    "prompt": 968,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 27.49,
+   "wall": 30.18,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1453,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "device": "foot_controller",
+    "param_edit": false,
+    "controls": [
+     {
+      "id": "tap_tempo_switch",
+      "body": {
+       "release": [
+        {
+         "target": "tap_tempo_on",
+         "op": "toggle"
+        }
+       ],
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "tap_tempo_on_state"
+         },
+         "target": "tap_tempo_on"
+        }
+       ],
+       "press": [
+        {
+         "target": "tap_tempo_on",
+         "value": {
+          "k": "get",
+          "state": "tap_tempo_on_state"
+         },
+         "op": "set"
+        }
+       ],
+       "edit_params_of": "tap_tempo",
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "white"
+       },
+       "doubletap": [
+        {
+         "value": {
+          "k": "get",
+          "state": "tap_tempo_on_state"
+         },
+         "op": "set",
+         "target": "tap_tempo_on"
+        }
+       ],
+       "label": {
+        "k": "str",
+        "v": "Tap tempo"
+       }
+      },
+      "kind": "switch",
+      "index": 0
+     }
+    ],
+    "default_channel": 1,
+    "scenes": [
+     {
+      "effects_on": [
+       "tap_tempo_on"
+      ],
+      "id": "tempo_pattern",
+      "amp": "off"
+     },
+     {
+      "id": "subdivision_pattern",
+      "amp": "off",
+      "effects_on": [
+       "delay_cycle_1",
+       "delay_cycle_2"
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "state": "1",
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "delay_cycle_1"
+       },
+       {
+        "value": "1/8",
+        "binding": "delay_cycle_2"
+       }
+      ],
+      "id": "delay_subdivision"
+     }
+    ],
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "number": 127,
+      "id": "tap_tempo"
+     },
+     {
+      "channel": 1,
+      "message": "program_change",
+      "id": "delay_cycle_1",
+      "number": 1
+     },
+     {
+      "channel": 1,
+      "number": 2,
+      "id": "delay_cycle_2",
+      "message": "program_change"
+     }
+    ],
+    "state": [
+     {
+      "id": "tap_tempo_on",
+      "type": "bool",
+      "values": [
+       "true",
+       "false"
+      ],
+      "mirrors": "tap_tempo_on_state",
+      "default": "true"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_switch', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on_state'}}], 'release': [{'op': 'toggle', 'target': 'tap_tempo_on'}], 'hold': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on_state'}}], 'doubletap': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on_state'}}]}, 'color': 'FFFFFF', 'label': 'Tap tempo'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/delay_subdivision/state",
+     "message": "radio group 'delay_subdivision' references state '1' which is not declared.",
+     "hint": "declare an enum state '1'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/tempo_pattern/effects_on/0",
+     "message": "scene 'tempo_pattern' turns on effect 'tap_tempo_on' which has no binding.",
+     "hint": "add a binding 'tap_tempo_on' or reference one of ['delay_cycle_1', 'delay_cycle_2', 'tap_tempo']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/value",
+     "message": "{\"get\":\"tap_tempo_on_state\"} reads undeclared state 'tap_tempo_on_state'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/value",
+     "message": "{\"get\":\"tap_tempo_on_state\"} reads undeclared state 'tap_tempo_on_state'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/value",
+     "message": "{\"get\":\"tap_tempo_on_state\"} reads undeclared state 'tap_tempo_on_state'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "scenes": [
+     {
+      "id": "tempo_pattern",
+      "amp": "off",
+      "effects_on": [
+       "tap_tempo_on"
+      ]
+     },
+     {
+      "id": "subdivision_pattern",
+      "amp": "off",
+      "effects_on": [
+       "delay_cycle_1",
+       "delay_cycle_2"
+      ]
+     }
+    ],
+    "default_channel": 1,
+    "controls": [
+     {
+      "kind": "switch",
+      "index": 0,
+      "id": "tap_tempo_switch",
+      "body": {
+       "doubletap": [
+        {
+         "value": {
+          "state": "tap_tempo_on",
+          "k": "get"
+         },
+         "target": "tap_tempo_on",
+         "op": "set"
+        }
+       ],
+       "release": [
+        {
+         "op": "toggle",
+         "target": "tap_tempo_on"
+        }
+       ],
+       "color": {
+        "v": "white",
+        "k": "colour",
+        "dim": false
+       },
+       "edit_params_of": "tap_tempo",
+       "hold": [
+        {
+         "value": {
+          "state": "tap_tempo_on",
+          "k": "get"
+         },
+         "op": "set",
+         "target": "tap_tempo_on"
+        }
+       ],
+       "label": {
+        "v": "Tap tempo",
+        "k": "str"
+       },
+       "press": [
+        {
+         "target": "tap_tempo_on",
+         "value": {
+          "state": "tap_tempo_on",
+          "k": "get"
+         },
+         "op": "set"
+        }
+       ]
+      }
+     },
+     {
+      "body": {
+       "color": {
+        "k": "colour",
+        "v": "blue",
+        "dim": false
+       },
+       "hold": [
+        {
+         "op": "set",
+         "target": "delay_cycle_1",
+         "value": {
+          "k": "colour",
+          "dim": false,
+          "v": "blue"
+         }
+        }
+       ],
+       "release": [
+        {
+         "op": "send",
+         "midi": {
+          "program": 0,
+          "type": "pc",
+          "channel": 1
+         }
+        }
+       ],
+       "label": {
+        "v": "1/4",
+        "k": "str"
+       },
+       "edit_params_of": "delay_cycle_1",
+       "doubletap": [
+        {
+         "op": "set",
+         "value": {
+          "dim": false,
+          "v": "blue",
+          "k": "colour"
+         },
+         "target": "delay_cycle_1"
+        }
+       ],
+       "press": [
+        {
+         "value": {
+          "state": "delay_cycle_1",
+          "k": "get"
+         },
+         "group": "delay_subdivision",
+         "op": "select"
+        },
+        {
+         "midi": {
+          "program": 1,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        },
+        {
+         "value": {
+          "dim": false,
+          "v": "blue",
+          "k": "colour"
+         },
+         "target": "delay_cycle_1",
+         "op": "set"
+        }
+       ]
+      },
+      "index": 1,
+      "kind": "switch",
+      "id": "delay_cycle_1_switch"
+     },
+     {
+      "id": "delay_cycle_2_switch",
+      "kind": "switch",
+      "body": {
+       "hold": [
+        {
+         "value": {
+          "k": "colour",
+          "dim": false,
+          "v": "yellow"
+         },
+         "op": "set",
+         "target": "delay_cycle_2"
+        }
+       ],
+       "edit_params_of": "delay_cycle_2",
+       "release": [
+        {
+         "midi": {
+          "program": 0,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ],
+       "doubletap": [
+        {
+         "op": "set",
+         "target": "delay_cycle_2",
+         "value": {
+          "v": "yellow",
+          "dim": false,
+          "k": "colour"
+         }
+        }
+       ],
+       "color": {
+        "dim": false,
+        "v": "yellow",
+        "k": "colour"
+       },
+       "label": {
+        "k": "str",
+        "v": "1/8"
+       },
+       "press": [
+        {
+         "group": "delay_subdivision",
+         "op": "select",
+         "value": {
+          "state": "delay_cycle_2",
+          "k": "get"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "pc",
+          "channel": 1,
+          "program": 2
+         }
+        },
+        {
+         "target": "delay_cycle_2",
+         "value": {
+          "k": "colour",
+          "v": "yellow",
+          "dim": false
+         },
+         "op": "set"
+        }
+       ]
+      },
+      "index": 2
+     }
+    ],
+    "device": "foot_controller",
+    "param_edit": false,
+    "groups": [
+     {
+      "id": "delay_subdivision",
+      "state": "1",
+      "members": [
+       {
+        "binding": "delay_cycle_1",
+        "value": "1/4"
+       },
+       {
+        "value": "1/8",
+        "binding": "delay_cycle_2"
+       }
+      ]
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "tap_tempo_on_state",
+      "type": "bool",
+      "id": "tap_tempo_on",
+      "default": "true",
+      "values": [
+       "false",
+       "true"
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "number": 127,
+      "id": "tap_tempo_on"
+     },
+     {
+      "message": "program_change",
+      "channel": 1,
+      "number": 1,
+      "id": "delay_cycle_1"
+     },
+     {
+      "channel": 1,
+      "id": "delay_cycle_2",
+      "message": "program_change",
+      "number": 2
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_switch', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}], 'release': [{'op': 'toggle', 'target': 'tap_tempo_on'}], 'hold': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}], 'doubletap': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}]}, 'color': 'FFFFFF', 'label': 'Tap tempo'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/delay_subdivision/state",
+     "message": "radio group 'delay_subdivision' references state '1' which is not declared.",
+     "hint": "declare an enum state '1'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/value",
+     "message": "{\"get\":\"delay_cycle_1\"} reads undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/value",
+     "message": "{\"get\":\"delay_cycle_2\"} reads undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "state": [
+     {
+      "type": "bool",
+      "id": "tap_tempo_on",
+      "mirrors": "tap_tempo_on_state",
+      "values": [
+       "false",
+       "true"
+      ],
+      "default": "true"
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "tap_tempo_on"
+      ],
+      "amp": "off",
+      "id": "tempo_pattern"
+     },
+     {
+      "amp": "off",
+      "effects_on": [
+       "delay_cycle_1",
+       "delay_cycle_2"
+      ],
+      "id": "subdivision_pattern"
+     }
+    ],
+    "default_channel": 1,
+    "param_edit": false,
+    "controls": [
+     {
+      "index": 0,
+      "body": {
+       "color": {
+        "k": "colour",
+        "v": "white",
+        "dim": false
+       },
+       "release": [
+        {
+         "op": "toggle",
+         "target": "tap_tempo_on"
+        }
+       ],
+       "doubletap": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "tap_tempo_on"
+         },
+         "target": "tap_tempo_on"
+        }
+       ],
+       "press": [
+        {
+         "target": "tap_tempo_on",
+         "value": {
+          "k": "get",
+          "state": "tap_tempo_on"
+         },
+         "op": "set"
+        }
+       ],
+       "edit_params_of": "tap_tempo",
+       "hold": [
+        {
+         "value": {
+          "state": "tap_tempo_on",
+          "k": "get"
+         },
+         "op": "set",
+         "target": "tap_tempo_on"
+        }
+       ],
+       "label": {
+        "v": "Tap tempo",
+        "k": "str"
+       }
+      },
+      "kind": "switch",
+      "id": "tap_tempo_switch"
+     },
+     {
+      "id": "delay_cycle_1_switch",
+      "body": {
+       "label": {
+        "k": "str",
+        "v": "1/4"
+       },
+       "doubletap": [
+        {
+         "op": "set",
+         "value": {
+          "v": "blue",
+          "dim": false,
+          "k": "colour"
+         },
+         "target": "delay_cycle_1"
+        }
+       ],
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "dim": false,
+          "k": "colour",
+          "v": "blue"
+         },
+         "target": "delay_cycle_1"
+        }
+       ],
+       "release": [
+        {
+         "midi": {
+          "program": 0,
+          "type": "pc",
+          "channel": 1
+         },
+         "op": "send"
+        }
+       ],
+       "edit_params_of": "delay_cycle_1",
+       "press": [
+        {
+         "op": "select",
+         "value": {
+          "k": "get",
+          "state": "delay_cycle_1"
+         },
+         "group": "delay_subdivision"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "program": 1,
+          "channel": 1,
+          "type": "pc"
+         }
+        },
+        {
+         "value": {
+          "v": "blue",
+          "dim": false,
+          "k": "colour"
+         },
+         "target": "delay_cycle_1",
+         "op": "set"
+        }
+       ],
+       "color": {
+        "v": "blue",
+        "dim": false,
+        "k": "colour"
+       }
+      },
+      "kind": "switch",
+      "index": 1
+     },
+     {
+      "index": 2,
+      "kind": "switch",
+      "id": "delay_cycle_2_switch",
+      "body": {
+       "edit_params_of": "delay_cycle_2",
+       "press": [
+        {
+         "value": {
+          "k": "get",
+          "state": "delay_cycle_2"
+         },
+         "group": "delay_subdivision",
+         "op": "select"
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "program": 2,
+          "type": "pc"
+         },
+         "op": "send"
+        },
+        {
+         "target": "delay_cycle_2",
+         "value": {
+          "v": "yellow",
+          "dim": false,
+          "k": "colour"
+         },
+         "op": "set"
+        }
+       ],
+       "doubletap": [
+        {
+         "value": {
+          "dim": false,
+          "k": "colour",
+          "v": "yellow"
+         },
+         "target": "delay_cycle_2",
+         "op": "set"
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "v": "yellow",
+        "dim": false
+       },
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "k": "colour",
+          "v": "yellow",
+          "dim": false
+         },
+         "target": "delay_cycle_2"
+        }
+       ],
+       "label": {
+        "v": "1/8",
+        "k": "str"
+       },
+       "release": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "pc",
+          "channel": 1,
+          "program": 0
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "id": "tap_tempo_on",
+      "channel": 1,
+      "number": 127
+     },
+     {
+      "message": "program_change",
+      "channel": 1,
+      "id": "delay_cycle_1",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "channel": 1,
+      "message": "program_change",
+      "id": "delay_cycle_2"
+     }
+    ],
+    "device": "foot_controller",
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "delay_cycle_1"
+       },
+       {
+        "value": "1/8",
+        "binding": "delay_cycle_2"
+       }
+      ],
+      "id": "delay_subdivision",
+      "state": "0"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'tap_tempo_switch', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}], 'release': [{'op': 'toggle', 'target': 'tap_tempo_on'}], 'hold': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}], 'doubletap': [{'op': 'set', 'target': 'tap_tempo_on', 'value': {'get': 'tap_tempo_on'}}]}, 'color': 'FFFFFF', 'label': 'Tap tempo'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/delay_subdivision/state",
+     "message": "radio group 'delay_subdivision' references state '0' which is not declared.",
+     "hint": "declare an enum state '0'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/value",
+     "message": "{\"get\":\"delay_cycle_1\"} reads undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_1'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/value",
+     "message": "{\"get\":\"delay_cycle_2\"} reads undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or use one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/2/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/doubletap/0/target",
+     "message": "action 'set' targets undeclared state 'delay_cycle_2'.",
+     "hint": "declare it in `state` or target one of ['tap_tempo_on']."
+    }
+   ]
+  }
+ ],
+ "wall": 86.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "foot_controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tap_tempo_on": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    }
+   },
+   "delay_cycle_1": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    }
+   },
+   "delay_cycle_2": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 2
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "tap_tempo_on",
+    "type": "bool",
+    "default": true
+   }
+  ],
+  "groups": [
+   {
+    "id": "delay_subdivision",
+    "kind": "radio",
+    "state": "0",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "1/4": "delay_cycle_1",
+     "1/8": "delay_cycle_2"
+    }
+   }
+  ],
+  "scenes": {
+   "tempo_pattern": {
+    "effects_on": [
+     "tap_tempo_on"
+    ],
+    "amp": "off"
+   },
+   "subdivision_pattern": {
+    "effects_on": [
+     "delay_cycle_1",
+     "delay_cycle_2"
+    ],
+    "amp": "off"
+   }
+  },
+  "controls": [
+   {
+    "id": "tap_tempo_switch",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": {
+        "get": "tap_tempo_on"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "tap_tempo_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": {
+        "get": "tap_tempo_on"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": {
+        "get": "tap_tempo_on"
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Tap tempo"
+   },
+   {
+    "id": "delay_cycle_1_switch",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_subdivision",
+       "value": {
+        "get": "delay_cycle_1"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_cycle_1",
+       "value": "0000FF"
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "delay_cycle_1",
+       "value": "0000FF"
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "delay_cycle_1",
+       "value": "0000FF"
+      }
+     ]
+    },
+    "color": "0000FF",
+    "label": "1/4"
+   },
+   {
+    "id": "delay_cycle_2_switch",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_subdivision",
+       "value": {
+        "get": "delay_cycle_2"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_cycle_2",
+       "value": "FFEE33"
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "delay_cycle_2",
+       "value": "FFEE33"
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "delay_cycle_2",
+       "value": "FFEE33"
+      }
+     ]
+    },
+    "color": "FFEE33",
+    "label": "1/8"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 78.3,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 1,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"pc ch1 prog1\"]",
+   "release 1: midi want @[] got @[\"pc ch1 prog0\"]",
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"pc ch1 prog1\"]",
+   "release 1: midi want @[] got @[\"pc ch1 prog0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"pc ch1 prog2\"]",
+   "release 2: midi want @[] got @[\"pc ch1 prog0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"pc ch1 prog2\"]",
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got '1/8'",
+   "release 2: midi want @[] got @[\"pc ch1 prog0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"pc ch1 prog2\"]",
+   "press 2: label 2 want one of [\"1/4\",\"quarter\",\"4th\"] got '1/8'",
+   "release 2: midi want @[] got @[\"pc ch1 prog0\"]"
+  ]
+ },
+ "invented": [
+  0,
+  2
+ ]
+}

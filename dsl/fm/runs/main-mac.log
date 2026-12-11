@@ -6,3 +6,19 @@ E1_solo_boost      mac   staged    s2 valid1=1 valid=1 rep=0 beh=6/12   calls=6 
 E1_solo_boost      mac   staged    s3 valid1=0 valid=1 rep=2 beh=6/12   calls=16 model=121.8s wall=130.4s inv=[] 
 E2_radio_channels  mac   staged    s1 valid1=1 valid=1 rep=0 beh=11/20  calls=8 model=92.2s wall=93.2s inv=[] 
 E2_radio_channels  mac   staged    s2 valid1=1 valid=1 rep=0 beh=6/20   calls=7 model=68.9s wall=69.7s inv=[] 
+E2_radio_channels  mac   staged    s3 valid1=1 valid=1 rep=0 beh=11/20  calls=8 model=90.0s wall=91.0s inv=[127] 
+E3_looper          mac   staged    s1 valid1=1 valid=1 rep=0 beh=8/19   calls=6 model=61.0s wall=61.8s inv=[0] 
+E3_looper          mac   staged    s2 valid1=1 valid=1 rep=0 beh=8/19   calls=6 model=71.3s wall=72.0s inv=[0] 
+E3_looper          mac   staged    s3 valid1=1 valid=1 rep=0 beh=8/19   calls=6 model=65.7s wall=66.5s inv=[0] 
+E4_tap_subdiv      mac   staged    s1 valid1=1 valid=1 rep=0 beh=6/13   calls=6 model=63.6s wall=64.4s inv=[0] 
+E4_tap_subdiv      mac   staged    s2 valid1=1 valid=1 rep=0 beh=8/13   calls=6 model=76.5s wall=77.2s inv=[0] 
+E4_tap_subdiv      mac   staged    s3 valid1=1 valid=1 rep=0 beh=3/13   calls=6 model=64.5s wall=65.2s inv=[] 
+E10_panic          mac   staged    s1 valid1=1 valid=1 rep=0 beh=0/2    calls=3 model=32.4s wall=32.7s inv=[] 
+E10_panic          mac   staged    s2 valid1=1 valid=1 rep=0 beh=1/2    calls=3 model=25.6s wall=25.9s inv=[] 
+E10_panic          mac   staged    s3 valid1=1 valid=1 rep=0 beh=0/2    calls=3 model=30.9s wall=31.2s inv=[0] 
+E0_demo            mac   oneshot   s1 valid1=0 valid=0 rep=1 beh=4/47   calls=2 model=55.2s wall=235.3s inv=[0, 20, 30, 66, 67, 100, 101, 102, 127] OVERFLOW
+E1_solo_boost      mac   oneshot   s1 valid1=0 valid=0 rep=2 beh=3/12   calls=3 model=41.9s wall=50.1s inv=[] 
+E2_radio_channels  mac   oneshot   s1 valid1=0 valid=0 rep=2 beh=0/20   calls=3 model=48.9s wall=239.8s inv=[] OVERFLOW
+E3_looper          mac   oneshot   s1 valid1=0 valid=0 rep=1 beh=0/19   calls=2 model=34.6s wall=219.2s inv=[0] OVERFLOW
+E4_tap_subdiv      mac   oneshot   s1 valid1=0 valid=0 rep=2 beh=1/13   calls=3 model=78.3s wall=86.7s inv=[0, 2] 
+E10_panic          mac   oneshot   s1 valid1=0 valid=0 rep=2 beh=0/2    calls=3 model=85.3s wall=93.8s inv=[127] 

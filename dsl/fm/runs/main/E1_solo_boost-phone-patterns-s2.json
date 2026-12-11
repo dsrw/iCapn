@@ -1,0 +1,234 @@
+{
+ "case": "E1_solo_boost",
+ "target": "phone",
+ "mode": "patterns",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.91,
+   "wall": 2.97,
+   "tok": {
+    "instructions": 149,
+    "prompt": 111,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.54,
+   "wall": 3.62,
+   "tok": {
+    "instructions": 454,
+    "prompt": 194,
+    "schema": 2143
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3.36,
+   "wall": 3.43,
+   "tok": {
+    "instructions": 454,
+    "prompt": 223,
+    "schema": 2143
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "does select mode, toggling between boost and solo functions"
+     },
+     {
+      "does": "boost = ch2 CC2 (0/127 latch); solo lift = ch2 CC30 momentary; glows amber to preview when in solo mode",
+      "number": 2
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "member": "boost",
+      "label": "select mode",
+      "program": 0,
+      "group": "group1",
+      "channel": 2,
+      "pattern": "choose",
+      "value": "sw1",
+      "colour": "off"
+     }
+    },
+    {
+     "pattern": {
+      "label": "boost",
+      "member": "boost",
+      "colour": "amber",
+      "program": 0,
+      "group": "group1",
+      "pattern": "choose",
+      "value": "sw2",
+      "channel": 2
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 11.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "group1",
+    "type": "enum",
+    "values": [
+     "sw1",
+     "sw2"
+    ],
+    "default": "sw1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "group1",
+    "kind": "radio",
+    "state": "group1",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "sw1": "boost",
+     "sw2": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "group1",
+          "prop": "active"
+         },
+         "sw1"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "select mode",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "group1",
+       "value": "sw1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "group1",
+          "prop": "active"
+         },
+         "sw2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "boost",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "group1",
+       "value": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 9.8,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 5,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc2 0\", \"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[\"cc ch2 cc2 0\", \"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 0\", \"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "B held 2 s: led 2 want orange got dark (1F1400)",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 0\", \"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc2 0\", \"cc ch2 cc2 127\", \"pc ch2 prog0\"]"
+  ]
+ },
+ "invented": []
+}

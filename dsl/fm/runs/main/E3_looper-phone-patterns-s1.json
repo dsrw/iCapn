@@ -1,0 +1,622 @@
+{
+ "case": "E3_looper",
+ "target": "phone",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.31,
+   "wall": 3.38,
+   "tok": {
+    "instructions": 149,
+    "prompt": 97,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 6.73,
+   "wall": 6.8,
+   "tok": {
+    "instructions": 454,
+    "prompt": 292,
+    "schema": 2140
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3.74,
+   "wall": 3.84,
+   "tok": {
+    "instructions": 454,
+    "prompt": 277,
+    "schema": 2676
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 4.04,
+   "wall": 4.12,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2676
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 6.88,
+   "wall": 6.95,
+   "tok": {
+    "instructions": 454,
+    "prompt": 407,
+    "schema": 2676
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": true,
+    "switches": [
+     {
+      "does": "cycles a looper empty->record->play->overdub->play->overdub...; does Exp 1 Exp 2; does CC60 (127), CC61 (127), CC62 (127)",
+      "number": 1
+     },
+     {
+      "does": "stops+clears to empty; does Exp 1 Exp 2; does CC62 (127)",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "steps": [
+       {
+        "cc_value": 0,
+        "value": "empty",
+        "colour": "off",
+        "label": "empty"
+       },
+       {
+        "cc_value": 60,
+        "colour": "red",
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "value": "play",
+        "cc_value": 61,
+        "label": "playing",
+        "colour": "green"
+       },
+       {
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62,
+        "colour": "yellow"
+       },
+       {
+        "colour": "green",
+        "value": "play",
+        "label": "playing",
+        "cc_value": 61
+       },
+       {
+        "colour": "yellow",
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62
+       }
+      ],
+      "channel": 1,
+      "cc": 127,
+      "selector": "looper"
+     }
+    },
+    {
+     "pattern": {
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "empty",
+        "cc_value": 0,
+        "label": "empty",
+        "colour": "off"
+       },
+       {
+        "colour": "red",
+        "cc_value": 60,
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "colour": "green",
+        "cc_value": 61,
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing"
+       },
+       {
+        "cc_value": 61,
+        "colour": "green",
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing",
+        "value": "overdub"
+       }
+      ],
+      "selector": "sw1",
+      "pattern": "cycle"
+     }
+    },
+    null
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of ['looper']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of ['looper']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of ['looper']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "layout": {
+    "param_edit": true,
+    "switches": [
+     {
+      "does": "cycles a looper empty->record->play->overdub->play->overdub...; does Exp 1 Exp 2; does CC60 (127), CC61 (127), CC62 (127)",
+      "number": 1
+     },
+     {
+      "does": "stops+clears to empty; does Exp 1 Exp 2; does CC62 (127)",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "steps": [
+       {
+        "cc_value": 0,
+        "value": "empty",
+        "colour": "off",
+        "label": "empty"
+       },
+       {
+        "cc_value": 60,
+        "colour": "red",
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "value": "play",
+        "cc_value": 61,
+        "label": "playing",
+        "colour": "green"
+       },
+       {
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62,
+        "colour": "yellow"
+       },
+       {
+        "colour": "green",
+        "value": "play",
+        "label": "playing",
+        "cc_value": 61
+       },
+       {
+        "colour": "yellow",
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62
+       }
+      ],
+      "channel": 1,
+      "cc": 127,
+      "selector": "looper"
+     }
+    },
+    {
+     "pattern": {
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "empty",
+        "cc_value": 0,
+        "label": "empty",
+        "colour": "off"
+       },
+       {
+        "colour": "red",
+        "cc_value": 60,
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "colour": "green",
+        "cc_value": 61,
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing"
+       },
+       {
+        "cc_value": 61,
+        "colour": "green",
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing",
+        "value": "overdub"
+       }
+      ],
+      "selector": "sw1",
+      "pattern": "cycle"
+     }
+    },
+    null
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "select_value_invalid",
+     "path": "/controls/1/on/press/0/value",
+     "message": "'select' sets group 'looper' to 'sw1', not a value of its enum (['empty', 'overdub', 'play', 'record']).",
+     "hint": "value must be one of the group enum's values."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "layout": {
+    "param_edit": true,
+    "switches": [
+     {
+      "does": "cycles a looper empty->record->play->overdub->play->overdub...; does Exp 1 Exp 2; does CC60 (127), CC61 (127), CC62 (127)",
+      "number": 1
+     },
+     {
+      "does": "stops+clears to empty; does Exp 1 Exp 2; does CC62 (127)",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "steps": [
+       {
+        "cc_value": 0,
+        "value": "empty",
+        "colour": "off",
+        "label": "empty"
+       },
+       {
+        "cc_value": 60,
+        "colour": "red",
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "value": "play",
+        "cc_value": 61,
+        "label": "playing",
+        "colour": "green"
+       },
+       {
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62,
+        "colour": "yellow"
+       },
+       {
+        "colour": "green",
+        "value": "play",
+        "label": "playing",
+        "cc_value": 61
+       },
+       {
+        "colour": "yellow",
+        "value": "overdub",
+        "label": "overdubbing",
+        "cc_value": 62
+       }
+      ],
+      "channel": 1,
+      "cc": 127,
+      "selector": "looper"
+     }
+    },
+    {
+     "pattern": {
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "empty",
+        "cc_value": 0,
+        "label": "empty",
+        "colour": "off"
+       },
+       {
+        "colour": "red",
+        "cc_value": 60,
+        "value": "record",
+        "label": "recording"
+       },
+       {
+        "colour": "green",
+        "cc_value": 61,
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing"
+       },
+       {
+        "cc_value": 61,
+        "colour": "green",
+        "label": "playing",
+        "value": "play"
+       },
+       {
+        "colour": "yellow",
+        "cc_value": 62,
+        "label": "overdubbing",
+        "value": "overdub"
+       }
+      ],
+      "selector": "sw1",
+      "pattern": "cycle"
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 27.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   }
+  ],
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "empty",
+      "record": "recording",
+      "play": "playing",
+      "overdub": "overdubbing"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "looper"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "match": {
+          "get": "looper"
+         },
+         "cases": {
+          "empty": 0,
+          "record": 60,
+          "play": 61,
+          "overdub": 62
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "empty": "empty",
+      "record": "recording",
+      "play": "playing",
+      "overdub": "overdubbing"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 60,
+        "value": {
+         "match": {
+          "get": "sw1"
+         },
+         "cases": {
+          "empty": 0,
+          "record": 60,
+          "play": 61,
+          "overdub": 62
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 24.7,
+ "n_calls": 5,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 12,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 60\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc127 61\"]",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 62\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc127 0\"]",
+   "press 1: led 1 want green got dark (000000)",
+   "press 2: midi want @[\"cc ch1 cc62 127\"] got @[\"cc ch1 cc60 60\"]",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 60\"]"
+  ]
+ },
+ "invented": []
+}

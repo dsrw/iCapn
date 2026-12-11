@@ -1,0 +1,270 @@
+{
+ "case": "E8_multi_device",
+ "target": "mac",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.85,
+   "tok": {
+    "instructions": 149,
+    "prompt": 46,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.44,
+   "wall": 2.52,
+   "tok": {
+    "instructions": 454,
+    "prompt": 164,
+    "schema": 2136
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.64,
+   "tok": {
+    "instructions": 454,
+    "prompt": 386,
+    "schema": 2136
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.54,
+   "wall": 2.62,
+   "tok": {
+    "instructions": 454,
+    "prompt": 386,
+    "schema": 2136
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "param_edit": false,
+    "switches": [
+     {
+      "does": "toggles reverb on the modeler (ch2 CC40) AND sends a bypass CC to a separate outboard delay on channel 3 CC20 simultaneously; its LED reflects the shared on/off",
+      "number": 1
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "effect": "none",
+      "label": "Shared on/off LED",
+      "colour": "off",
+      "pattern": "toggle_effect"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "param_edit": false,
+    "switches": [
+     {
+      "does": "toggles reverb on the modeler (ch2 CC40) AND sends a bypass CC to a separate outboard delay on channel 3 CC20 simultaneously; its LED reflects the shared on/off",
+      "number": 1
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "effect": "none",
+      "label": "Shared on/off LED",
+      "colour": "off",
+      "pattern": "toggle_effect"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "param_edit": false,
+    "switches": [
+     {
+      "does": "toggles reverb on the modeler (ch2 CC40) AND sends a bypass CC to a separate outboard delay on channel 3 CC20 simultaneously; its LED reflects the shared on/off",
+      "number": 1
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "effect": "none",
+      "label": "Shared on/off LED",
+      "colour": "off",
+      "pattern": "toggle_effect"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  }
+ ],
+ "wall": 9.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Shared on/off LED",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 9.3,
+ "n_calls": 4,
+ "overflow": false,
+ "behaviour": null,
+ "invented": []
+}

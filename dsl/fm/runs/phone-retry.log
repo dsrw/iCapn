@@ -1,0 +1,41 @@
+phone usable at Fri 11 Dec 2026 08:19:20 AST
+E0_demo            phone patterns  s1 valid1=1 valid=1 rep=0 beh=23/47  calls=13 model=53.8s wall=61.3s inv=[0] 
+E0_demo            phone patterns  s2 valid1=1 valid=1 rep=0 beh=26/47  calls=13 model=55.8s wall=62.8s inv=[0] 
+E0_demo            phone patterns  s3 valid1=1 valid=1 rep=0 beh=29/47  calls=13 model=64.1s wall=71.2s inv=[0, 14, 15] 
+E1_solo_boost      phone patterns  s1 valid1=1 valid=1 rep=0 beh=6/12   calls=3 model=11.2s wall=12.9s inv=[] 
+E1_solo_boost      phone patterns  s2 valid1=1 valid=1 rep=0 beh=5/12   calls=3 model=9.8s wall=11.4s inv=[] 
+E1_solo_boost      phone patterns  s3 valid1=1 valid=1 rep=0 beh=5/12   calls=3 model=10.4s wall=12.0s inv=[] 
+E2_radio_channels  phone patterns  s1 valid1=1 valid=1 rep=0 beh=15/20  calls=5 model=18.4s wall=21.1s inv=[] 
+E2_radio_channels  phone patterns  s2 valid1=1 valid=1 rep=0 beh=10/20  calls=5 model=16.7s wall=19.4s inv=[] 
+E2_radio_channels  phone patterns  s3 valid1=1 valid=1 rep=0 beh=12/20  calls=5 model=17.1s wall=19.8s inv=[] 
+E3_looper          phone patterns  s1 valid1=0 valid=1 rep=2 beh=12/19  calls=5 model=24.7s wall=27.4s inv=[] 
+E3_looper          phone patterns  s2 valid1=1 valid=1 rep=0 beh=13/19  calls=3 model=17.0s wall=18.6s inv=[] 
+E3_looper          phone patterns  s3 valid1=1 valid=1 rep=0 beh=15/19  calls=3 model=15.4s wall=17.1s inv=[] 
+E4_tap_subdiv      phone patterns  s1 valid1=1 valid=1 rep=0 beh=11/13  calls=3 model=12.1s wall=13.8s inv=[] 
+E4_tap_subdiv      phone patterns  s2 valid1=1 valid=1 rep=0 beh=11/13  calls=3 model=11.4s wall=13.0s inv=[] 
+E4_tap_subdiv      phone patterns  s3 valid1=1 valid=1 rep=0 beh=11/13  calls=3 model=11.3s wall=12.9s inv=[] 
+E10_panic          phone patterns  s1 valid1=1 valid=1 rep=0 beh=1/2    calls=2 model=6.5s wall=7.5s inv=[] 
+E10_panic          phone patterns  s2 valid1=1 valid=1 rep=0 beh=1/2    calls=2 model=7.0s wall=8.1s inv=[] 
+E10_panic          phone patterns  s3 valid1=1 valid=1 rep=0 beh=1/2    calls=2 model=7.2s wall=8.3s inv=[] 
+E1_solo_boost      phone staged    s1 valid1=1 valid=1 rep=0 beh=1/12   calls=7 model=81.8s wall=84.0s inv=[] 
+E1_solo_boost      phone staged    s2 valid1=1 valid=1 rep=0 beh=2/12   calls=6 model=72.7s wall=74.7s inv=[] 
+E1_solo_boost      phone staged    s3 valid1=1 valid=1 rep=0 beh=1/12   calls=6 model=77.3s wall=79.3s inv=[] 
+E2_radio_channels  phone staged    s1 valid1=0 valid=1 rep=2 beh=5/20   calls=10 model=132.5s wall=136.5s inv=[] 
+E2_radio_channels  phone staged    s2 valid1=0 valid=0 rep=2 beh=12/20  calls=13 model=160.4s wall=164.2s inv=[] 
+E2_radio_channels  phone staged    s3 valid1=1 valid=1 rep=0 beh=7/20   calls=9 model=103.5s wall=105.9s inv=[127] 
+E3_looper          phone staged    s1 valid1=1 valid=1 rep=0 beh=7/19   calls=7 model=61.0s wall=63.1s inv=[] 
+E3_looper          phone staged    s2 valid1=1 valid=1 rep=0 beh=7/19   calls=6 model=66.5s wall=68.5s inv=[] 
+E3_looper          phone staged    s3 valid1=1 valid=1 rep=0 beh=4/19   calls=6 model=62.4s wall=64.4s inv=[] 
+E4_tap_subdiv      phone staged    s1 valid1=1 valid=1 rep=0 beh=8/13   calls=4 model=44.6s wall=46.5s inv=[] 
+E4_tap_subdiv      phone staged    s2 valid1=0 valid=0 rep=0 beh=-      calls=2 model=8.6s wall=1809.9s inv=None TimeoutExpired(['xcrun', 'devicectl', 'device', 'process', 'launch', '--console', '--terminate-existing', '--device', '00008140-000205101ABB001C', 'io.github.dsrw.icapn.fmrunner', '--batch', 'batch-73043e3a.json'], 1800)
+E4_tap_subdiv      phone staged    s3 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.5s inv=None 
+E10_panic          phone staged    s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.4s inv=None 
+E10_panic          phone staged    s2 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.4s inv=None 
+E10_panic          phone staged    s3 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E0_demo            phone staged    s3 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E1_solo_boost      phone oneshot   s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E2_radio_channels  phone oneshot   s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E3_looper          phone oneshot   s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E4_tap_subdiv      phone oneshot   s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+E10_panic          phone oneshot   s1 valid1=0 valid=0 rep=0 beh=-      calls=1 model=0s wall=47.3s inv=None 
+phone done at Fri 11 Dec 2026 09:19:10 AST

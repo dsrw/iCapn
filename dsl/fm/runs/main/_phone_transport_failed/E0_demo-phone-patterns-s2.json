@@ -1,8 +1,8 @@
 {
- "case": "E4_tap_subdiv",
+ "case": "E0_demo",
  "target": "phone",
- "mode": "oneshot",
- "seed": 1,
+ "mode": "patterns",
+ "seed": 2,
  "calls": [
   {
    "id": null,
@@ -16,10 +16,11 @@
  "rounds": [
   {
    "round": 0,
+   "stage": "layout",
    "error": "phone transport failed"
   }
  ],
- "wall": 15.3,
+ "wall": 49.0,
  "tree": null,
  "valid_first": false,
  "valid_final": false,

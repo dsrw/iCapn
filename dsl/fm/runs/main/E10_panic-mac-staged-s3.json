@@ -1,0 +1,439 @@
+{
+ "case": "E10_panic",
+ "target": "mac",
+ "mode": "staged",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.15,
+   "wall": 6.23,
+   "tok": {
+    "instructions": 195,
+    "prompt": 80,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 5.51,
+   "wall": 5.59,
+   "tok": {
+    "instructions": 198,
+    "prompt": 189,
+    "schema": 593
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 19.21,
+   "wall": 19.3,
+   "tok": {
+    "instructions": 463,
+    "prompt": 350,
+    "schema": 3204
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "turns every effect off (reverb ch2 CC40, drive ch2 CC41, delay ch2 CC42) and resets the amp radio group to Clean (amp_clean ch2 CC50 / amp_lead ch2 CC51) in one press, without disturbing a separate 4-state selector"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "param_edit": false,
+    "bindings": [
+     {
+      "channel": 1,
+      "number": 0,
+      "id": "effect_off_reset",
+      "message": "on_off_cc"
+     },
+     {
+      "number": 1,
+      "channel": 1,
+      "message": "on_off_cc",
+      "id": "amp_reset"
+     }
+    ]
+   },
+   "design": {
+    "scenes": [
+     {
+      "amp": "Clean",
+      "effects_on": [
+       "effect_off_reset",
+       "amp_reset"
+      ],
+      "id": "panic_scene"
+     }
+    ],
+    "groups": [
+     {
+      "id": "amp_radio",
+      "values": [
+       "Clean",
+       "lead"
+      ],
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_reset"
+       },
+       {
+        "value": "lead",
+        "binding": "none"
+       }
+      ]
+     }
+    ],
+    "flags": [
+     {
+      "id": "scene_switch",
+      "default": false
+     }
+    ],
+    "selectors": [
+     {
+      "values": [
+       "reverb",
+       "drive",
+       "delay"
+      ],
+      "default": "reverb",
+      "id": "sw1"
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "label": {
+      "k": "str",
+      "v": "Panic Reset"
+     },
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "value": {
+          "k": "get",
+          "state": "sw1"
+         },
+         "op": "set",
+         "target": "effect_off_reset_on"
+        },
+        {
+         "op": "set",
+         "target": "amp_radio",
+         "value": {
+          "k": "get",
+          "state": "amp_radio"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "value": {
+           "k": "int",
+           "v": 0
+          },
+          "cc": 40
+         }
+        },
+        {
+         "midi": {
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "type": "cc",
+          "cc": 41,
+          "channel": 2
+         },
+         "op": "send"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "value": {
+           "k": "int",
+           "v": 0
+          },
+          "channel": 2,
+          "cc": 42,
+          "type": "cc"
+         }
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "sw1"
+         },
+         "target": "effect_off_reset_on"
+        },
+        {
+         "target": "amp_radio",
+         "value": {
+          "state": "amp_radio",
+          "k": "get"
+         },
+         "op": "set"
+        },
+        {
+         "midi": {
+          "type": "cc",
+          "cc": 50,
+          "value": {
+           "v": 127,
+           "k": "int"
+          },
+          "channel": 2
+         },
+         "op": "send"
+        },
+        {
+         "midi": {
+          "cc": 51,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "type": "cc",
+          "channel": 2
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "op": "toggle",
+         "target": "scene_switch"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "amp_reset",
+     "color": {
+      "v": "white",
+      "dim": false,
+      "k": "colour"
+     }
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 31.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "effect_off_reset": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    },
+    "state": "effect_off_reset_on"
+   },
+   "amp_reset": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 1
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "effect_off_reset_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "reverb",
+     "drive",
+     "delay"
+    ],
+    "default": "reverb"
+   },
+   {
+    "id": "amp_radio",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "scene_switch",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_radio",
+    "kind": "radio",
+    "state": "amp_radio",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Clean": "amp_reset"
+    }
+   }
+  ],
+  "scenes": {
+   "panic_scene": {
+    "effects_on": [
+     "effect_off_reset",
+     "amp_reset"
+    ],
+    "amp": "Clean"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "effect_off_reset_on",
+       "value": {
+        "get": "sw1"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_radio",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 40,
+        "value": 0
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 41,
+        "value": 0
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 42,
+        "value": 0
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "effect_off_reset_on",
+       "value": {
+        "get": "sw1"
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_radio",
+       "value": {
+        "get": "amp_radio"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 50,
+        "value": 127
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 51,
+        "value": 127
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "scene_switch"
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Panic Reset"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 30.9,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 0,
+  "fails": [
+   "press 1: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc40 0\", \"cc ch2 cc41 0\", \"cc ch2 cc42 0\"]",
+   "release 1: midi want @[] got @[\"cc ch2 cc50 127\", \"cc ch2 cc51 127\"]"
+  ]
+ },
+ "invented": [
+  0
+ ]
+}

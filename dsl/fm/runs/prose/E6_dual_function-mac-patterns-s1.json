@@ -1,0 +1,178 @@
+{
+ "case": "E6_dual_function",
+ "target": "mac",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 2.05,
+   "tok": {
+    "instructions": 149,
+    "prompt": 58,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.31,
+   "wall": 2.39,
+   "tok": {
+    "instructions": 454,
+    "prompt": 224,
+    "schema": 2136
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.1,
+   "wall": 3.18,
+   "tok": {
+    "instructions": 454,
+    "prompt": 442,
+    "schema": 2136
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": true,
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "switches": [
+     {
+      "number": 1,
+      "does": "single tap toggles delay (ch2 CC45); double-tap sends tap tempo (ch1 CC64 value 127); hold enters param-edit for delay time (ch2 CC84) and mix (ch2 CC85)"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "cc": 64,
+      "pattern": "send_on_press",
+      "value": 127,
+      "label": "tap tempo",
+      "colour": "off",
+      "channel": 1
+     }
+    },
+    null
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "layout": {
+    "param_edit": true,
+    "device": "MIDI foot controller",
+    "pedals": [],
+    "switches": [
+     {
+      "number": 1,
+      "does": "single tap toggles delay (ch2 CC45); double-tap sends tap tempo (ch1 CC64 value 127); hold enters param-edit for delay time (ch2 CC84) and mix (ch2 CC85)"
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "cc": 64,
+      "pattern": "send_on_press",
+      "value": 127,
+      "label": "tap tempo",
+      "colour": "off",
+      "channel": 1
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 7.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "000000",
+    "label": "tap tempo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.4,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": null,
+ "invented": []
+}

@@ -1,0 +1,882 @@
+{
+ "case": "E11_mute_group",
+ "target": "mac",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.83,
+   "wall": 5.9,
+   "tok": {
+    "instructions": 149,
+    "prompt": 57,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.06,
+   "wall": 3.15,
+   "tok": {
+    "instructions": 454,
+    "prompt": 260,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 2.96,
+   "wall": 3.04,
+   "tok": {
+    "instructions": 454,
+    "prompt": 260,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw3",
+   "ok": true,
+   "secs": 2.94,
+   "wall": 3.02,
+   "tok": {
+    "instructions": 454,
+    "prompt": 260,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw4",
+   "ok": true,
+   "secs": 3.04,
+   "wall": 3.13,
+   "tok": {
+    "instructions": 454,
+    "prompt": 260,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.08,
+   "wall": 3.17,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3.1,
+   "wall": 3.18,
+   "tok": {
+    "instructions": 454,
+    "prompt": 505,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw3",
+   "ok": true,
+   "secs": 3.12,
+   "wall": 3.21,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw4",
+   "ok": true,
+   "secs": 3.01,
+   "wall": 3.1,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.07,
+   "wall": 3.15,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3,
+   "wall": 3.09,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw3",
+   "ok": true,
+   "secs": 3.08,
+   "wall": 3.17,
+   "tok": {
+    "instructions": 454,
+    "prompt": 505,
+    "schema": 2148
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw4",
+   "ok": true,
+   "secs": 3.16,
+   "wall": 3.25,
+   "tok": {
+    "instructions": 454,
+    "prompt": 504,
+    "schema": 2148
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 2
+     },
+     {
+      "number": 3,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 4
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: red.",
+      "number": 1
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: blue.",
+      "number": 2
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: green.",
+      "number": 3
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: yellow.",
+      "number": 4
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "pattern": "toggle_effect"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "colour": "off"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/2/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/3/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "layout": {
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 2
+     },
+     {
+      "number": 3,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 4
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: red.",
+      "number": 1
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: blue.",
+      "number": 2
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: green.",
+      "number": 3
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: yellow.",
+      "number": 4
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "pattern": "toggle_effect"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "colour": "off"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/2/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/3/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "layout": {
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 2
+     },
+     {
+      "number": 3,
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)."
+     },
+     {
+      "does": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute).",
+      "number": 4
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: red.",
+      "number": 1
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: blue.",
+      "number": 2
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: green.",
+      "number": 3
+     },
+     {
+      "does": "Solo stem (the others mute) when held, restore when released. Colour: yellow.",
+      "number": 4
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "pattern": "toggle_effect"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none",
+      "colour": "off"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "colour": "off",
+      "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+      "effect": "none"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/2/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/3/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  }
+ ],
+ "wall": 43.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute)",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 42.5,
+ "n_calls": 13,
+ "overflow": false,
+ "behaviour": null,
+ "invented": []
+}

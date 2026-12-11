@@ -1,0 +1,2215 @@
+{
+ "case": "E2_radio_channels",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.04,
+   "wall": 9.1,
+   "tok": {
+    "instructions": 195,
+    "prompt": 63,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 5.53,
+   "wall": 5.6,
+   "tok": {
+    "instructions": 198,
+    "prompt": 256,
+    "schema": 611
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 15.22,
+   "wall": 15.29,
+   "tok": {
+    "instructions": 463,
+    "prompt": 435,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 13.91,
+   "wall": 14.01,
+   "tok": {
+    "instructions": 463,
+    "prompt": 435,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 15.54,
+   "wall": 15.64,
+   "tok": {
+    "instructions": 463,
+    "prompt": 435,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 16.15,
+   "wall": 16.25,
+   "tok": {
+    "instructions": 463,
+    "prompt": 437,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 8.22,
+   "wall": 8.32,
+   "tok": {
+    "instructions": 463,
+    "prompt": 426,
+    "schema": 3250
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 6.78,
+   "wall": 6.88,
+   "tok": {
+    "instructions": 463,
+    "prompt": 426,
+    "schema": 3250
+   },
+   "error": null
+  },
+  {
+   "id": "fill_enc",
+   "ok": true,
+   "secs": 9.5,
+   "wall": 9.6,
+   "tok": {
+    "instructions": 463,
+    "prompt": 431,
+    "schema": 3221
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 15.54,
+   "wall": 15.63,
+   "tok": {
+    "instructions": 463,
+    "prompt": 667,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 14.11,
+   "wall": 14.21,
+   "tok": {
+    "instructions": 463,
+    "prompt": 647,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 15.59,
+   "wall": 15.68,
+   "tok": {
+    "instructions": 463,
+    "prompt": 668,
+    "schema": 3317
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 15.31,
+   "wall": 15.41,
+   "tok": {
+    "instructions": 463,
+    "prompt": 646,
+    "schema": 3317
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "param_edit": true,
+    "pedals": [
+     {
+      "does": "expression pedal Exp 1: expression control",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "expression pedal Exp 2: expression control"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 0,
+      "id": "amp_clean",
+      "message": "program_change",
+      "channel": 1
+     },
+     {
+      "channel": 1,
+      "id": "amp_crunch",
+      "message": "program_change",
+      "number": 1
+     },
+     {
+      "message": "program_change",
+      "id": "amp_lead",
+      "channel": 1,
+      "number": 2
+     },
+     {
+      "number": 20,
+      "id": "boost_latch",
+      "channel": 2,
+      "message": "on_off_cc"
+     }
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "amp channel Clean: on_off_cc 0 on channel 1, lit"
+     },
+     {
+      "does": "amp channel Crunch: on_off_cc 1 on channel 1, lit",
+      "number": 2
+     },
+     {
+      "does": "amp channel Lead: on_off_cc 2 on channel 1, lit",
+      "number": 3
+     },
+     {
+      "number": 4,
+      "does": "independent latching boost: on_off_cc 20 on channel 2, lit"
+     }
+    ]
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "default": "Clean",
+      "id": "amp_channel"
+     },
+     {
+      "values": [
+       "Exp 1",
+       "Exp 2"
+      ],
+      "default": "Exp 1",
+      "id": "expression_pedal"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_clean"
+       },
+       {
+        "value": "Crunch",
+        "binding": "amp_crunch"
+       },
+       {
+        "value": "Lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "id": "amp_group"
+     },
+     {
+      "id": "boost_group",
+      "members": [
+       {
+        "value": "boost_latch",
+        "binding": "boost_latch"
+       }
+      ],
+      "values": [
+       "boost_latch",
+       "none"
+      ]
+     }
+    ],
+    "scenes": [],
+    "flags": [
+     {
+      "default": false,
+      "id": "sw1_state"
+     },
+     {
+      "default": false,
+      "id": "sw2_state"
+     },
+     {
+      "id": "sw3_state",
+      "default": false
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "edit_params_of": "amp_clean",
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "color": {
+      "v": "green",
+      "dim": false,
+      "k": "colour"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "v": "Clean",
+          "k": "name"
+         },
+         "op": "set"
+        },
+        {
+         "group": "amp_group",
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "select"
+        },
+        {
+         "midi": {
+          "program": 0,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "effect",
+         "ref": "amp_clean",
+         "on": {
+          "k": "bool",
+          "v": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "green"
+     },
+     "label": {
+      "v": "Crunch",
+      "k": "str"
+     },
+     "edit_params_of": "amp_crunch",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "set"
+        },
+        {
+         "op": "select",
+         "group": "amp_group",
+         "value": {
+          "v": "Crunch",
+          "k": "name"
+         }
+        },
+        {
+         "midi": {
+          "type": "pc",
+          "channel": 1,
+          "program": 1
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "ref": "amp_crunch",
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "edit_params_of": "amp_lead",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "v": "Lead",
+          "k": "name"
+         },
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "program": 2,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "none"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         }
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect",
+         "ref": "amp_lead"
+        }
+       ],
+       "on": "hold"
+      }
+     ],
+     "color": {
+      "k": "colour",
+      "v": "off",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Amp Channel: Lead"
+     }
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "op": "effect",
+         "on": {
+          "k": "bool",
+          "v": true
+         },
+         "ref": "boost_latch"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "boost_latch",
+     "color": {
+      "v": "off",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "v": "boost",
+      "k": "str"
+     }
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "set",
+         "target": "expression_pedal",
+         "value": {
+          "v": 127,
+          "k": "int"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "cc": 1
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 1,
+          "value": {
+           "v": 0,
+           "k": "int"
+          }
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "on": "rotate",
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ],
+       "on": "click"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         },
+         "op": "send"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/0/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Clean' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/1/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Crunch' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "param_edit": true,
+    "pedals": [
+     {
+      "does": "expression pedal Exp 1: expression control",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "expression pedal Exp 2: expression control"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 0,
+      "id": "amp_clean",
+      "message": "program_change",
+      "channel": 1
+     },
+     {
+      "channel": 1,
+      "id": "amp_crunch",
+      "message": "program_change",
+      "number": 1
+     },
+     {
+      "message": "program_change",
+      "id": "amp_lead",
+      "channel": 1,
+      "number": 2
+     },
+     {
+      "number": 20,
+      "id": "boost_latch",
+      "channel": 2,
+      "message": "on_off_cc"
+     }
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "amp channel Clean: on_off_cc 0 on channel 1, lit"
+     },
+     {
+      "does": "amp channel Crunch: on_off_cc 1 on channel 1, lit",
+      "number": 2
+     },
+     {
+      "does": "amp channel Lead: on_off_cc 2 on channel 1, lit",
+      "number": 3
+     },
+     {
+      "number": 4,
+      "does": "independent latching boost: on_off_cc 20 on channel 2, lit"
+     }
+    ]
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "default": "Clean",
+      "id": "amp_channel"
+     },
+     {
+      "values": [
+       "Exp 1",
+       "Exp 2"
+      ],
+      "default": "Exp 1",
+      "id": "expression_pedal"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_clean"
+       },
+       {
+        "value": "Crunch",
+        "binding": "amp_crunch"
+       },
+       {
+        "value": "Lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "id": "amp_group"
+     },
+     {
+      "id": "boost_group",
+      "members": [
+       {
+        "value": "boost_latch",
+        "binding": "boost_latch"
+       }
+      ],
+      "values": [
+       "boost_latch",
+       "none"
+      ]
+     }
+    ],
+    "scenes": [],
+    "flags": [
+     {
+      "default": false,
+      "id": "sw1_state"
+     },
+     {
+      "default": false,
+      "id": "sw2_state"
+     },
+     {
+      "id": "sw3_state",
+      "default": false
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "edit_params_of": "amp_clean",
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "color": {
+      "v": "green",
+      "dim": false,
+      "k": "colour"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "v": "Clean",
+          "k": "name"
+         },
+         "op": "set"
+        },
+        {
+         "group": "amp_group",
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "select"
+        },
+        {
+         "midi": {
+          "program": 0,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "effect",
+         "ref": "amp_clean",
+         "on": {
+          "k": "bool",
+          "v": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "green"
+     },
+     "label": {
+      "v": "Crunch",
+      "k": "str"
+     },
+     "edit_params_of": "amp_crunch",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "set"
+        },
+        {
+         "op": "select",
+         "group": "amp_group",
+         "value": {
+          "v": "Crunch",
+          "k": "name"
+         }
+        },
+        {
+         "midi": {
+          "type": "pc",
+          "channel": 1,
+          "program": 1
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "ref": "amp_crunch",
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "edit_params_of": "amp_lead",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "v": "Lead",
+          "k": "name"
+         },
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "program": 2,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "none"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         }
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect",
+         "ref": "amp_lead"
+        }
+       ],
+       "on": "hold"
+      }
+     ],
+     "color": {
+      "k": "colour",
+      "v": "off",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Amp Channel: Lead"
+     }
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "op": "effect",
+         "on": {
+          "k": "bool",
+          "v": true
+         },
+         "ref": "boost_latch"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "boost_latch",
+     "color": {
+      "v": "off",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "v": "boost",
+      "k": "str"
+     }
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "set",
+         "target": "expression_pedal",
+         "value": {
+          "v": 127,
+          "k": "int"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "cc": 1
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 1,
+          "value": {
+           "v": 0,
+           "k": "int"
+          }
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "on": "rotate",
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ],
+       "on": "click"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         },
+         "op": "send"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/0/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Clean' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/1/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Crunch' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "param_edit": true,
+    "pedals": [
+     {
+      "does": "expression pedal Exp 1: expression control",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "expression pedal Exp 2: expression control"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 0,
+      "id": "amp_clean",
+      "message": "program_change",
+      "channel": 1
+     },
+     {
+      "channel": 1,
+      "id": "amp_crunch",
+      "message": "program_change",
+      "number": 1
+     },
+     {
+      "message": "program_change",
+      "id": "amp_lead",
+      "channel": 1,
+      "number": 2
+     },
+     {
+      "number": 20,
+      "id": "boost_latch",
+      "channel": 2,
+      "message": "on_off_cc"
+     }
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "amp channel Clean: on_off_cc 0 on channel 1, lit"
+     },
+     {
+      "does": "amp channel Crunch: on_off_cc 1 on channel 1, lit",
+      "number": 2
+     },
+     {
+      "does": "amp channel Lead: on_off_cc 2 on channel 1, lit",
+      "number": 3
+     },
+     {
+      "number": 4,
+      "does": "independent latching boost: on_off_cc 20 on channel 2, lit"
+     }
+    ]
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "default": "Clean",
+      "id": "amp_channel"
+     },
+     {
+      "values": [
+       "Exp 1",
+       "Exp 2"
+      ],
+      "default": "Exp 1",
+      "id": "expression_pedal"
+     }
+    ],
+    "groups": [
+     {
+      "values": [
+       "Clean",
+       "Crunch",
+       "Lead"
+      ],
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_clean"
+       },
+       {
+        "value": "Crunch",
+        "binding": "amp_crunch"
+       },
+       {
+        "value": "Lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "id": "amp_group"
+     },
+     {
+      "id": "boost_group",
+      "members": [
+       {
+        "value": "boost_latch",
+        "binding": "boost_latch"
+       }
+      ],
+      "values": [
+       "boost_latch",
+       "none"
+      ]
+     }
+    ],
+    "scenes": [],
+    "flags": [
+     {
+      "default": false,
+      "id": "sw1_state"
+     },
+     {
+      "default": false,
+      "id": "sw2_state"
+     },
+     {
+      "id": "sw3_state",
+      "default": false
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "edit_params_of": "amp_clean",
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "color": {
+      "v": "green",
+      "dim": false,
+      "k": "colour"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "v": "Clean",
+          "k": "name"
+         },
+         "op": "set"
+        },
+        {
+         "group": "amp_group",
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "select"
+        },
+        {
+         "midi": {
+          "program": 0,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "effect",
+         "ref": "amp_clean",
+         "on": {
+          "k": "bool",
+          "v": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "green"
+     },
+     "label": {
+      "v": "Crunch",
+      "k": "str"
+     },
+     "edit_params_of": "amp_crunch",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "amp_channel",
+         "value": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "set"
+        },
+        {
+         "op": "select",
+         "group": "amp_group",
+         "value": {
+          "v": "Crunch",
+          "k": "name"
+         }
+        },
+        {
+         "midi": {
+          "type": "pc",
+          "channel": 1,
+          "program": 1
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "scene": {
+          "k": "name",
+          "v": "Crunch"
+         },
+         "op": "clear_scene"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "ref": "amp_crunch",
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "edit_params_of": "amp_lead",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "v": "Lead",
+          "k": "name"
+         },
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "program": 2,
+          "channel": 1,
+          "type": "pc"
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "none"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         }
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "on": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "effect",
+         "ref": "amp_lead"
+        }
+       ],
+       "on": "hold"
+      }
+     ],
+     "color": {
+      "k": "colour",
+      "v": "off",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Amp Channel: Lead"
+     }
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_state"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "sw1_state",
+         "op": "toggle"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw3_state"
+        },
+        {
+         "op": "toggle",
+         "target": "sw1_state"
+        },
+        {
+         "target": "sw2_state",
+         "op": "toggle"
+        }
+       ],
+       "on": "release"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "op": "effect",
+         "on": {
+          "k": "bool",
+          "v": true
+         },
+         "ref": "boost_latch"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "boost_latch",
+     "color": {
+      "v": "off",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "v": "boost",
+      "k": "str"
+     }
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "set",
+         "target": "expression_pedal",
+         "value": {
+          "v": 127,
+          "k": "int"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "cc": 1
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "type": "cc",
+          "cc": 1,
+          "value": {
+           "v": 0,
+           "k": "int"
+          }
+         }
+        }
+       ],
+       "on": "change"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "on": "rotate",
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "amp_channel"
+        }
+       ],
+       "on": "click"
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "Clean"
+         },
+         "op": "set",
+         "target": "amp_channel"
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "type": "pc",
+          "program": 0
+         },
+         "op": "send"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/0/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Clean' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "scene_ref_missing",
+     "path": "/controls/1/on/release/0/scene",
+     "message": "action 'clear_scene' references scene 'Crunch' which is not defined.",
+     "hint": "define it in `scenes` or reference one of []."
+    }
+   ],
+   "fill_errors": []
+  }
+ ],
+ "wall": 164.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    }
+   },
+   "amp_crunch": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    }
+   },
+   "amp_lead": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 2
+    }
+   },
+   "boost_latch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Crunch",
+     "Lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "expression_pedal",
+    "type": "enum",
+    "values": [
+     "Exp 1",
+     "Exp 2"
+    ],
+    "default": "Exp 1"
+   },
+   {
+    "id": "amp_group",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Crunch",
+     "Lead"
+    ],
+    "default": "Clean"
+   },
+   {
+    "id": "boost_group",
+    "type": "enum",
+    "values": [
+     "boost_latch",
+     "none"
+    ],
+    "default": "boost_latch"
+   },
+   {
+    "id": "sw1_state",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw2_state",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw3_state",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group",
+    "kind": "radio",
+    "state": "amp_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Clean": "amp_clean",
+     "Crunch": "amp_crunch",
+     "Lead": "amp_lead"
+    }
+   },
+   {
+    "id": "boost_group",
+    "kind": "radio",
+    "state": "boost_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "boost_latch": "boost_latch"
+    }
+   }
+  ],
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channel",
+       "value": "Clean"
+      },
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "Clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "clear_scene",
+       "scene": "Clean"
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "sw1_state"
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    },
+    "color": "00FF00",
+    "label": "Clean"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channel",
+       "value": "Crunch"
+      },
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "Crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "clear_scene",
+       "scene": "Crunch"
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "sw2_state"
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": true
+      }
+     ]
+    },
+    "color": "00FF00",
+    "label": "Crunch"
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channel",
+       "value": "Lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "amp_channel",
+       "value": "none"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "sw3_state"
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": true
+      }
+     ]
+    },
+    "color": "000000",
+    "label": "Amp Channel: Lead"
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw1_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw3_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw1_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_state"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "sw1_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw3_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw1_state"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_state"
+      }
+     ],
+     "hold": [
+      {
+       "op": "effect",
+       "ref": "boost_latch",
+       "on": true
+      }
+     ]
+    },
+    "color": "000000",
+    "label": "boost"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "expression_pedal",
+       "value": 127
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "enc",
+    "kind": "encoder",
+    "on": {
+     "rotate": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      }
+     ],
+     "click": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "amp_channel",
+       "value": "Clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 160.4,
+ "n_calls": 13,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 12,
+  "fails": [
+   "press 2: led 1 want dark got green (00FF00)",
+   "press 4: midi want @[\"cc ch2 cc20 127\"] got @[]",
+   "press 4: led 4 want lit got dark (000000)",
+   "press 3: led 2 want dark got green (00FF00)",
+   "press 3: led 3 want lit got dark (000000)",
+   "press 3: led 4 want lit got dark (000000)",
+   "release 3: midi want @[] got @[\"pc ch1 prog0\"]",
+   "press 4: midi want @[\"cc ch2 cc20 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

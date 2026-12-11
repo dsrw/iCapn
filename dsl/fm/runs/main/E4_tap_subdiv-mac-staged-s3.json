@@ -1,0 +1,663 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "mac",
+ "mode": "staged",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.19,
+   "wall": 9.27,
+   "tok": {
+    "instructions": 195,
+    "prompt": 70,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 8.93,
+   "wall": 9.02,
+   "tok": {
+    "instructions": 198,
+    "prompt": 236,
+    "schema": 643
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 12.85,
+   "wall": 12.94,
+   "tok": {
+    "instructions": 463,
+    "prompt": 452,
+    "schema": 3369
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 15.99,
+   "wall": 16.09,
+   "tok": {
+    "instructions": 463,
+    "prompt": 462,
+    "schema": 3369
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 9.97,
+   "wall": 10.08,
+   "tok": {
+    "instructions": 463,
+    "prompt": 427,
+    "schema": 3286
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 7.58,
+   "wall": 7.68,
+   "tok": {
+    "instructions": 463,
+    "prompt": 427,
+    "schema": 3286
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "does": "sends a tap-tempo CC on every press (channel 1 CC64, value 127), with a red colour",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31, with a green colour"
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "message": "on_off_cc",
+      "id": "tap_tempo",
+      "number": 64
+     },
+     {
+      "channel": 1,
+      "id": "delay_subdivision_1_quarter",
+      "number": 31,
+      "message": "on_off_cc"
+     },
+     {
+      "channel": 1,
+      "number": 31,
+      "message": "on_off_cc",
+      "id": "delay_subdivision_2_eighth"
+     },
+     {
+      "id": "delay_subdivision_3_dotted_eighth",
+      "channel": 1,
+      "number": 31,
+      "message": "on_off_cc"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "expression control"
+     },
+     {
+      "does": "expression control",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false
+   },
+   "design": {
+    "selectors": [
+     {
+      "values": [
+       "tap_tempo",
+       "delay_subdivision_1_quarter",
+       "delay_subdivision_2_eighth",
+       "delay_subdivision_3_dotted_eighth"
+      ],
+      "default": "tap_tempo",
+      "id": "sw1"
+     }
+    ],
+    "groups": [
+     {
+      "id": "delay_subdivision",
+      "members": [
+       {
+        "value": "1/4",
+        "binding": "delay_subdivision_1_quarter"
+       },
+       {
+        "binding": "delay_subdivision_2_eighth",
+        "value": "1/8"
+       },
+       {
+        "value": "dotted-1/8",
+        "binding": "delay_subdivision_3_dotted_eighth"
+       }
+      ],
+      "values": [
+       "1/4",
+       "1/8",
+       "dotted-1/8"
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "tap_tempo"
+      ],
+      "id": "scene1",
+      "amp": "main"
+     }
+    ],
+    "flags": [
+     {
+      "id": "tap_tempo_enabled",
+      "default": true
+     },
+     {
+      "id": "delay_subdivision_cycling",
+      "default": true
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "label": {
+      "k": "str",
+      "v": "Tap Tempo"
+     },
+     "edit_params_of": "tap_tempo",
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "red"
+     },
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 64,
+          "value": {
+           "state": "tap_tempo_on",
+           "k": "get"
+          }
+         }
+        },
+        {
+         "value": {
+          "v": true,
+          "k": "bool"
+         },
+         "op": "set",
+         "target": "tap_tempo_on"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "k": "bool",
+          "v": false
+         },
+         "target": "tap_tempo_on"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "tap_tempo_on",
+         "op": "toggle"
+        }
+       ],
+       "on": "hold"
+      }
+     ]
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "group": "delay_subdivision",
+         "op": "select",
+         "value": {
+          "state": "delay_subdivision",
+          "k": "get"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "cc": 31,
+          "value": {
+           "k": "get",
+           "state": "delay_subdivision"
+          },
+          "channel": 1,
+          "type": "cc"
+         }
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "value": {
+           "k": "get",
+           "state": "delay_subdivision"
+          },
+          "cc": 31,
+          "type": "cc"
+         }
+        },
+        {
+         "value": {
+          "k": "get",
+          "state": "delay_subdivision"
+         },
+         "op": "set",
+         "target": "delay_subdivision"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "delay_subdivision",
+         "op": "cycle"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "state": "delay_subdivision",
+           "k": "get"
+          },
+          "cc": 31
+         }
+        }
+       ],
+       "on": "hold"
+      }
+     ],
+     "label": {
+      "k": "str",
+      "v": "1/4"
+     },
+     "edit_params_of": "delay_subdivision_1_quarter",
+     "color": {
+      "v": "green",
+      "k": "colour",
+      "dim": false
+     }
+    },
+    {
+     "exp_mode": "momentary",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "tap_tempo_on",
+         "op": "set",
+         "value": {
+          "state": "tap_tempo_on",
+          "k": "get"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "value": {
+           "v": 127,
+           "k": "int"
+          },
+          "cc": 64,
+          "type": "cc"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "target": "delay_subdivision",
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "delay_subdivision_cycling"
+         }
+        }
+       ],
+       "on": "press"
+      }
+     ],
+     "exp_mode": "momentary"
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 65.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tap_tempo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 64
+    },
+    "state": "tap_tempo_on"
+   },
+   "delay_subdivision_1_quarter": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    }
+   },
+   "delay_subdivision_2_eighth": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    }
+   },
+   "delay_subdivision_3_dotted_eighth": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "tap_tempo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "tap_tempo",
+     "delay_subdivision_1_quarter",
+     "delay_subdivision_2_eighth",
+     "delay_subdivision_3_dotted_eighth"
+    ],
+    "default": "tap_tempo"
+   },
+   {
+    "id": "delay_subdivision",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8"
+    ],
+    "default": "1/4"
+   },
+   {
+    "id": "tap_tempo_enabled",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "id": "delay_subdivision_cycling",
+    "type": "bool",
+    "default": true
+   }
+  ],
+  "groups": [
+   {
+    "id": "delay_subdivision",
+    "kind": "radio",
+    "state": "delay_subdivision",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "1/4": "delay_subdivision_1_quarter",
+     "1/8": "delay_subdivision_2_eighth",
+     "dotted-1/8": "delay_subdivision_3_dotted_eighth"
+    }
+   }
+  ],
+  "scenes": {
+   "scene1": {
+    "effects_on": [
+     "tap_tempo"
+    ],
+    "amp": "main"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": {
+         "get": "tap_tempo_on"
+        }
+       }
+      },
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": true
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": false
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "tap_tempo_on"
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Tap Tempo"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_subdivision",
+       "value": {
+        "get": "delay_subdivision"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "get": "delay_subdivision"
+        }
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "get": "delay_subdivision"
+        }
+       }
+      },
+      {
+       "op": "set",
+       "target": "delay_subdivision",
+       "value": {
+        "get": "delay_subdivision"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "cycle",
+       "target": "delay_subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "get": "delay_subdivision"
+        }
+       }
+      }
+     ]
+    },
+    "color": "00FF00",
+    "label": "1/4"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "tap_tempo_on",
+       "value": {
+        "get": "tap_tempo_on"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_subdivision",
+       "value": {
+        "get": "delay_subdivision_cycling"
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 64.5,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 3,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc64 0\"]",
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc64 0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 127\"]",
+   "press 2: label 2 want one of [\"1/8\",\"eighth\",\"8th\"] got '1/4'",
+   "release 2: midi want @[] got @[\"cc ch1 cc31 0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 127\"]",
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got '1/4'",
+   "release 2: midi want @[] got @[\"cc ch1 cc31 0\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[\"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 0\", \"cc ch1 cc31 127\"]",
+   "release 2: midi want @[] got @[\"cc ch1 cc31 0\"]"
+  ]
+ },
+ "invented": []
+}

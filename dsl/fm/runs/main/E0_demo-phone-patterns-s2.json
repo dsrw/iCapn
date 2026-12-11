@@ -1,0 +1,1440 @@
+{
+ "case": "E0_demo",
+ "target": "phone",
+ "mode": "patterns",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.1,
+   "wall": 13.16,
+   "tok": {
+    "instructions": 149,
+    "prompt": 473,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.81,
+   "wall": 3.88,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1010,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3.84,
+   "wall": 3.91,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1022,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw3",
+   "ok": true,
+   "secs": 3.97,
+   "wall": 4.05,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1043,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw4",
+   "ok": true,
+   "secs": 4.04,
+   "wall": 4.12,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1057,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw5",
+   "ok": true,
+   "secs": 4.05,
+   "wall": 4.12,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1063,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw6",
+   "ok": true,
+   "secs": 4.03,
+   "wall": 4.1,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1043,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw7",
+   "ok": true,
+   "secs": 4.04,
+   "wall": 4.12,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1042,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw8",
+   "ok": true,
+   "secs": 4.07,
+   "wall": 4.14,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1042,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw9",
+   "ok": true,
+   "secs": 3.41,
+   "wall": 3.49,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1044,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw10",
+   "ok": true,
+   "secs": 4.05,
+   "wall": 4.12,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1093,
+    "schema": 2381
+   },
+   "error": null
+  },
+  {
+   "id": "pat_exp1",
+   "ok": true,
+   "secs": 1.63,
+   "wall": 1.7,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1042,
+    "schema": 286
+   },
+   "error": null
+  },
+  {
+   "id": "pat_exp2",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.83,
+   "tok": {
+    "instructions": 454,
+    "prompt": 1039,
+    "schema": 286
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [
+     {
+      "does": "wah on/off (MIDI 48, value 0-1)",
+      "number": 1
+     },
+     {
+      "does": "wah position (MIDI 1, value 0-1)",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": true,
+    "switches": [
+     {
+      "number": 1,
+      "does": "digital reverb (white) (MIDI 11, value 0-127, colour white)"
+     },
+     {
+      "number": 2,
+      "does": "optical tremolo (bright yellow) (MIDI 12, value 0-127, colour bright yellow)"
+     },
+     {
+      "number": 3,
+      "does": "amp selection (Fender Champ) (brownish orange) (MIDI 20, value 0-127, colour brownish orange) (active one of amp_champ or amp_jcm800)"
+     },
+     {
+      "number": 4,
+      "does": "amp selection (Marshall JCM800) (dark yellow) (MIDI 21, value 0-127, colour dark yellow) (active one of amp_champ or amp_jcm800)"
+     },
+     {
+      "number": 5,
+      "does": "4-state selector (cycling clear/off, blue, purple, white) (MIDI 30, value 0-127, colour depends on state) (controls button 10's state)"
+     },
+     {
+      "does": "tube screamer (green) (MIDI 42, value 0-127, colour green)",
+      "number": 6
+     },
+     {
+      "number": 7,
+      "does": "big muff (grey) (MIDI 43, value 0-127, colour grey)"
+     },
+     {
+      "does": "flanger (orange) (MIDI 44, value 0-127, colour orange)",
+      "number": 8
+     },
+     {
+      "number": 9,
+      "does": "delay (blue) (MIDI 45, value 0-127, colour blue)"
+     },
+     {
+      "does": "activate the state set by button 5 (on applies that color's effects and turns any effect not mentioned off; toggling off turns the mentioned effects off but does not switch the amp; on touches the amp) (MIDI 50, value 0-127, colour depends on button 5's state)",
+      "number": 10
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "group": "amp_selector",
+      "pattern": "choose",
+      "channel": 2,
+      "member": "amp_champ",
+      "label": "Fender Champ",
+      "value": "sw3",
+      "program": 0,
+      "colour": "brown"
+     }
+    },
+    {
+     "pattern": {
+      "value": "sw3",
+      "channel": 2,
+      "member": "amp_champ",
+      "group": "amp_selector",
+      "label": "Fender Champ",
+      "colour": "brown",
+      "program": 50,
+      "pattern": "choose"
+     }
+    },
+    {
+     "pattern": {
+      "group": "radio group amp_selector",
+      "value": "amp_champ",
+      "member": "amp_champ",
+      "pattern": "choose",
+      "colour": "brown",
+      "program": 50,
+      "label": "Fender Champ",
+      "channel": 2
+     }
+    },
+    {
+     "pattern": {
+      "group": "radio group amp_selector",
+      "label": "Marshall JCM800",
+      "colour": "dark_yellow",
+      "program": 0,
+      "pattern": "choose",
+      "channel": 2,
+      "member": "none",
+      "value": "amp_jcm800"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "value": "sw3",
+      "label": "activate amp",
+      "group": "radio group amp_selector",
+      "channel": 2,
+      "member": "amp_jcm800",
+      "colour": "white",
+      "program": 50
+     }
+    },
+    {
+     "pattern": {
+      "label": "amp selection",
+      "member": "amp_jcm800",
+      "pattern": "choose",
+      "channel": 2,
+      "group": "radio group amp_selector",
+      "program": 0,
+      "colour": "brown",
+      "value": "sw3"
+     }
+    },
+    {
+     "pattern": {
+      "channel": 4,
+      "pattern": "choose",
+      "group": "radio group amp_selector",
+      "program": 43,
+      "colour": "grey",
+      "label": "big muff",
+      "value": "sw3",
+      "member": "big_muff"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "member": "flanger",
+      "group": "radio group amp_selector",
+      "channel": 4,
+      "program": 44,
+      "label": "flanger (orange)",
+      "colour": "orange",
+      "value": "flanger"
+     }
+    },
+    {
+     "pattern": {
+      "label": "delay",
+      "colour": "blue",
+      "effect": "delay",
+      "pattern": "toggle_effect"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "program": 0,
+      "colour": "off",
+      "group": "radio group amp_selector",
+      "label": "choose",
+      "member": "none",
+      "channel": 5,
+      "value": "sw5"
+     }
+    },
+    {
+     "pattern": {
+      "effect": "wah",
+      "pattern": "pedal_toggle"
+     }
+    },
+    {
+     "pattern": {
+      "channel": 2,
+      "pattern": "pedal_position",
+      "cc": 1
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 62.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "params": [
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 70
+      },
+      "default": 40
+     },
+     {
+      "id": "decay",
+      "label": "Decay",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 71
+      },
+      "default": 64
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 72
+      },
+      "default": 64
+     }
+    ],
+    "state": "reverb_on"
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 73
+      },
+      "default": 64
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 74
+      },
+      "default": 80
+     }
+    ],
+    "state": "tremolo_on"
+   },
+   "tube_screamer": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "params": [
+     {
+      "id": "drive",
+      "label": "Drive",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 75
+      },
+      "default": 50
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 76
+      },
+      "default": 64
+     },
+     {
+      "id": "level",
+      "label": "Level",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 77
+      },
+      "default": 80
+     }
+    ],
+    "state": "tube_screamer_on"
+   },
+   "big_muff": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "params": [
+     {
+      "id": "sustain",
+      "label": "Sustain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 78
+      },
+      "default": 80
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 79
+      },
+      "default": 50
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 80
+      },
+      "default": 70
+     }
+    ],
+    "state": "big_muff_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 44
+    },
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 81
+      },
+      "default": 40
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 82
+      },
+      "default": 70
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 83
+      },
+      "default": 60
+     }
+    ]
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 45
+    },
+    "params": [
+     {
+      "id": "time",
+      "label": "Time",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 84
+      },
+      "default": 64
+     },
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 85
+      },
+      "default": 40
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 86
+      },
+      "default": 45
+     }
+    ],
+    "state": "delay_on"
+   },
+   "amp_champ": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 90
+      },
+      "default": 50
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 91
+      },
+      "default": 70
+     }
+    ]
+   },
+   "amp_jcm800": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 92
+      },
+      "default": 70
+     },
+     {
+      "id": "presence",
+      "label": "Presence",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 93
+      },
+      "default": 55
+     },
+     {
+      "id": "master",
+      "label": "Master",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 94
+      },
+      "default": 60
+     }
+    ]
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 48
+    },
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 1
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tube_screamer_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "big_muff_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_selector",
+    "type": "enum",
+    "values": [
+     "sw3"
+    ],
+    "default": "sw3"
+   },
+   {
+    "id": "radio group amp_selector",
+    "type": "enum",
+    "values": [
+     "amp_champ",
+     "amp_jcm800",
+     "sw3",
+     "flanger",
+     "sw5"
+    ],
+    "default": "amp_champ"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_selector",
+    "kind": "radio",
+    "state": "amp_selector",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "sw3": "amp_champ"
+    }
+   },
+   {
+    "id": "radio group amp_selector",
+    "kind": "radio",
+    "state": "radio group amp_selector",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_champ": "amp_champ",
+     "sw3": "amp_jcm800",
+     "flanger": "flanger"
+    }
+   }
+  ],
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 90
+      }
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 91
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_selector",
+          "prop": "active"
+         },
+         "sw3"
+        ]
+       },
+       "then": "CC5500"
+      }
+     ],
+     "else": "190A00"
+    },
+    "label": "Fender Champ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_selector",
+       "value": "sw3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 90
+      }
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 91
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_selector",
+          "prop": "active"
+         },
+         "sw3"
+        ]
+       },
+       "then": "CC5500"
+      }
+     ],
+     "else": "190A00"
+    },
+    "label": "Fender Champ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_selector",
+       "value": "sw3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 90
+      }
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 91
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "amp_champ"
+        ]
+       },
+       "then": "CC5500"
+      }
+     ],
+     "else": "190A00"
+    },
+    "label": "Fender Champ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "amp_champ"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "amp_jcm800"
+        ]
+       },
+       "then": "9A8000"
+      }
+     ],
+     "else": "131000"
+    },
+    "label": "Marshall JCM800",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "amp_jcm800"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 92
+      }
+     },
+     {
+      "id": "presence",
+      "label": "Presence",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 93
+      }
+     },
+     {
+      "id": "master",
+      "label": "Master",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 94
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "sw3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "activate amp",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "sw3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "params": [
+     {
+      "id": "gain",
+      "label": "Gain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 92
+      }
+     },
+     {
+      "id": "presence",
+      "label": "Presence",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 93
+      }
+     },
+     {
+      "id": "master",
+      "label": "Master",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 94
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "sw3"
+        ]
+       },
+       "then": "CC5500"
+      }
+     ],
+     "else": "190A00"
+    },
+    "label": "amp selection",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "sw3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "params": [
+     {
+      "id": "sustain",
+      "label": "Sustain",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 78
+      }
+     },
+     {
+      "id": "tone",
+      "label": "Tone",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 79
+      }
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 80
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "sw3"
+        ]
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "big muff",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "sw3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 43
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "params": [
+     {
+      "id": "rate",
+      "label": "Rate",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 81
+      }
+     },
+     {
+      "id": "depth",
+      "label": "Depth",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 82
+      }
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 83
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "flanger"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "flanger (orange)",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "flanger"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 44
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "params": [
+     {
+      "id": "time",
+      "label": "Time",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 84
+      }
+     },
+     {
+      "id": "mix",
+      "label": "Mix",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 85
+      }
+     },
+     {
+      "id": "feedback",
+      "label": "Feedback",
+      "midi": {
+       "type": "cc",
+       "channel": 2,
+       "cc": 86
+      }
+     }
+    ],
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group amp_selector",
+          "prop": "active"
+         },
+         "sw5"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "choose",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group amp_selector",
+       "value": "sw5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 55.8,
+ "n_calls": 13,
+ "overflow": false,
+ "behaviour": {
+  "checks": 47,
+  "passed": 26,
+  "fails": [
+   "press 5: midi want @[] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\", \"pc ch2 prog50\"]",
+   "press 5: led 5 want blue got neutral (FFFFFF)",
+   "press 5: midi want @[] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\", \"pc ch2 prog50\"]",
+   "press 5: led 5 want purple got neutral (FFFFFF)",
+   "press 10: midi want @[\"cc ch2 cc40 0\", \"cc ch2 cc42 127\", \"cc ch2 cc43 0\", \"cc ch2 cc44 127\", \"cc ch2 cc45 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 0\", \"pc ch5 prog0\"]",
+   "press 10: led 10 want purple got dark (000000)",
+   "press 10: led 4 want yellow got dark (131000)",
+   "press 10: led 6 want green got dark (190A00)",
+   "press 10: midi want @[\"cc ch2 cc42 0\", \"cc ch2 cc44 0\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 0\", \"pc ch5 prog0\"]",
+   "press 10: led 4 want yellow got dark (131000)",
+   "press 3: midi want @[\"cc ch2 cc50 127\", \"cc ch2 cc51 0\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 127\", \"cc ch2 cc51 0\", \"pc ch2 prog50\"]",
+   "press 4: midi want @[\"cc ch2 cc50 0\", \"cc ch2 cc51 127\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 0\", \"pc ch2 prog0\"]",
+   "press 6: midi want @[\"cc ch2 cc42 127\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\", \"pc ch2 prog0\"]",
+   "press 6: led 6 want green got orange (CC5500)",
+   "press 6: midi want @[\"cc ch2 cc42 0\"] got @[\"cc ch2 cc44 0\", \"cc ch2 cc50 0\", \"cc ch2 cc51 127\", \"pc ch2 prog0\"]",
+   "press 6: led 6 want dark got orange (CC5500)",
+   "press 2: midi want @[\"cc ch2 cc41 127\"] got @[\"cc ch2 cc50 127\", \"pc ch2 prog50\"]",
+   "press 2: led 2 want yellow got orange (CC5500)",
+   "rotate +3 edits mix: midi want @[\"cc ch2 cc70 67\"] got @[\"cc ch2 cc90 67\"]",
+   "rotate -5 edits decay: midi want @[\"cc ch2 cc71 59\"] got @[\"cc ch2 cc91 59\"]",
+   "hold 5: no edit: blink 5 want false"
+  ]
+ },
+ "invented": [
+  0
+ ]
+}

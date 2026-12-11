@@ -1,0 +1,809 @@
+{
+ "case": "E1_solo_boost",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.29,
+   "wall": 7.37,
+   "tok": {
+    "instructions": 195,
+    "prompt": 92,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 6.66,
+   "wall": 6.73,
+   "tok": {
+    "instructions": 198,
+    "prompt": 226,
+    "schema": 589
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 21.43,
+   "wall": 21.51,
+   "tok": {
+    "instructions": 463,
+    "prompt": 459,
+    "schema": 3323
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 12.57,
+   "wall": 12.67,
+   "tok": {
+    "instructions": 463,
+    "prompt": 429,
+    "schema": 3323
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 13.12,
+   "wall": 13.22,
+   "tok": {
+    "instructions": 463,
+    "prompt": 416,
+    "schema": 3267
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 11.66,
+   "wall": 11.75,
+   "tok": {
+    "instructions": 463,
+    "prompt": 416,
+    "schema": 3267
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "bindings": [
+     {
+      "channel": 2,
+      "message": "on_off_cc",
+      "id": "boost_clean",
+      "number": 0
+     },
+     {
+      "channel": 2,
+      "id": "boost_clean",
+      "message": "on_off_cc",
+      "number": 127
+     },
+     {
+      "message": "program_change",
+      "channel": 2,
+      "number": 30,
+      "id": "solo_lift"
+     }
+    ],
+    "switches": [
+     {
+      "does": "does latching clean boost (boost = ch2 CC2 0/127) and when SELECT is pressed, becomes momentary solo lift (solo lift = ch2 CC30) glowing amber to preview; releasing restores boost behavior",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "latching clean boost (boost = ch2 CC2 0/127)"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "pedals": [
+     {
+      "number": 1,
+      "does": "expression pedal Exp 1"
+     },
+     {
+      "number": 2,
+      "does": "expression pedal Exp 2"
+     }
+    ],
+    "param_edit": false
+   },
+   "design": {
+    "groups": [
+     {
+      "values": [
+       "sw1_boost_clean",
+       "sw1_solo_lift"
+      ],
+      "members": [
+       {
+        "value": "sw1_boost_clean",
+        "binding": "boost_clean"
+       },
+       {
+        "binding": "solo_lift",
+        "value": "sw1_solo_lift"
+       }
+      ],
+      "id": "group_sw1"
+     },
+     {
+      "members": [
+       {
+        "binding": "none",
+        "value": "exp1_expression"
+       },
+       {
+        "value": "exp1_expression_program_change",
+        "binding": "none"
+       }
+      ],
+      "id": "group_exp1",
+      "values": [
+       "exp1_expression",
+       "exp1_expression_program_change"
+      ]
+     }
+    ],
+    "selectors": [
+     {
+      "values": [
+       "sw1_boost_clean",
+       "sw1_solo_lift"
+      ],
+      "default": "sw1_boost_clean",
+      "id": "sw1"
+     },
+     {
+      "id": "sw2",
+      "default": "sw2_boost_clean",
+      "values": [
+       "sw2_boost_clean",
+       "sw2_boost_program_change"
+      ]
+     },
+     {
+      "values": [
+       "exp1_expression",
+       "exp1_expression_program_change"
+      ],
+      "id": "exp1",
+      "default": "exp1_expression"
+     }
+    ],
+    "scenes": [],
+    "flags": [
+     {
+      "default": false,
+      "id": "sw1_select"
+     },
+     {
+      "id": "sw2_boost",
+      "default": true
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "label": {
+      "v": "Boost / Select",
+      "k": "str"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "target": "sw1_select",
+         "op": "toggle"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "do": [
+        {
+         "target": "sw1_select",
+         "op": "toggle"
+        },
+        {
+         "op": "set",
+         "value": {
+          "v": "sw1_solo_lift",
+          "k": "name"
+         },
+         "target": "sw1"
+        },
+        {
+         "on": {
+          "v": 30,
+          "k": "int"
+         },
+         "ref": "solo_lift",
+         "op": "effect"
+        },
+        {
+         "midi": {
+          "type": "cc",
+          "cc": 30,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "channel": 2
+         },
+         "op": "send"
+        },
+        {
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "op": "effect",
+         "ref": "boost_clean"
+        }
+       ],
+       "on": "hold"
+      },
+      {
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "v": "sw1_boost_clean",
+          "k": "name"
+         },
+         "target": "sw1"
+        },
+        {
+         "ref": "boost_clean",
+         "op": "effect",
+         "on": {
+          "k": "int",
+          "v": 2
+         }
+        },
+        {
+         "midi": {
+          "value": {
+           "v": 2,
+           "k": "int"
+          },
+          "type": "cc",
+          "cc": 2,
+          "channel": 2
+         },
+         "op": "send"
+        },
+        {
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "ref": "solo_lift",
+         "op": "effect"
+        }
+       ],
+       "on": "release"
+      }
+     ],
+     "edit_params_of": "boost_clean",
+     "color": {
+      "v": "amber",
+      "k": "colour",
+      "dim": false
+     }
+    },
+    {
+     "edit_params_of": "boost_clean",
+     "label": {
+      "k": "str",
+      "v": "boost"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "op": "set",
+         "value": {
+          "k": "name",
+          "v": "sw2_boost_clean"
+         },
+         "target": "sw2"
+        },
+        {
+         "on": {
+          "v": 0,
+          "k": "int"
+         },
+         "ref": "boost_clean",
+         "op": "effect"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "value": {
+          "v": "sw2_boost_program_change",
+          "k": "name"
+         },
+         "target": "sw2",
+         "op": "set"
+        },
+        {
+         "on": {
+          "k": "int",
+          "v": 0
+         },
+         "op": "effect",
+         "ref": "boost_clean"
+        }
+       ]
+      }
+     ],
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "amber"
+     }
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "value": {
+          "v": true,
+          "k": "bool"
+         },
+         "target": "sw1_select",
+         "op": "set"
+        }
+       ],
+       "on": "change"
+      },
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw1_select"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_boost"
+        },
+        {
+         "target": "sw1",
+         "op": "cycle"
+        },
+        {
+         "on": {
+          "k": "int",
+          "v": 0
+         },
+         "op": "effect",
+         "ref": "boost_clean"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "target": "sw1_select",
+         "op": "toggle"
+        },
+        {
+         "op": "toggle",
+         "target": "sw2_boost"
+        },
+        {
+         "op": "effect",
+         "ref": "boost_clean",
+         "on": {
+          "k": "int",
+          "v": 127
+         }
+        }
+       ],
+       "on": "release"
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "events": [
+      {
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "value": {
+           "k": "int",
+           "v": 0
+          },
+          "cc": 2
+         }
+        }
+       ],
+       "on": "change"
+      },
+      {
+       "on": "change",
+       "do": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "channel": 2,
+          "cc": 2
+         }
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "do": [
+        {
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "value": {
+           "k": "int",
+           "v": 127
+          },
+          "cc": 30
+         },
+         "op": "send"
+        }
+       ]
+      }
+     ],
+     "exp_mode": "continuous"
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 74.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 127
+    }
+   },
+   "solo_lift": {
+    "select": {
+     "type": "pc",
+     "channel": 2,
+     "program": 30
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "sw1_boost_clean",
+     "sw1_solo_lift"
+    ],
+    "default": "sw1_boost_clean"
+   },
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "sw2_boost_clean",
+     "sw2_boost_program_change"
+    ],
+    "default": "sw2_boost_clean"
+   },
+   {
+    "id": "exp1",
+    "type": "enum",
+    "values": [
+     "exp1_expression",
+     "exp1_expression_program_change"
+    ],
+    "default": "exp1_expression"
+   },
+   {
+    "id": "group_sw1",
+    "type": "enum",
+    "values": [
+     "sw1_boost_clean",
+     "sw1_solo_lift"
+    ],
+    "default": "sw1_boost_clean"
+   },
+   {
+    "id": "group_exp1",
+    "type": "enum",
+    "values": [
+     "exp1_expression",
+     "exp1_expression_program_change"
+    ],
+    "default": "exp1_expression"
+   },
+   {
+    "id": "sw1_select",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw2_boost",
+    "type": "bool",
+    "default": true
+   }
+  ],
+  "groups": [
+   {
+    "id": "group_sw1",
+    "kind": "radio",
+    "state": "group_sw1",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "sw1_boost_clean": "boost_clean",
+     "sw1_solo_lift": "solo_lift"
+    }
+   },
+   {
+    "id": "group_exp1",
+    "kind": "radio",
+    "state": "group_exp1",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw1_select"
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "sw1_boost_clean"
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 2
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 2
+       }
+      },
+      {
+       "op": "effect",
+       "ref": "solo_lift",
+       "on": 0
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "sw1_select"
+      },
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "sw1_solo_lift"
+      },
+      {
+       "op": "effect",
+       "ref": "solo_lift",
+       "on": 30
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 0
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "Boost / Select"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sw2",
+       "value": "sw2_boost_clean"
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 0
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "sw2",
+       "value": "sw2_boost_program_change"
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 0
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "boost"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "sw1_select",
+       "value": true
+      }
+     ],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw1_select"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_boost"
+      },
+      {
+       "op": "cycle",
+       "target": "sw1"
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 0
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "sw1_select"
+      },
+      {
+       "op": "toggle",
+       "target": "sw2_boost"
+      },
+      {
+       "op": "effect",
+       "ref": "boost_clean",
+       "on": 127
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 0
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 127
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 72.7,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 2,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc127 0\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc127 0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[\"cc ch2 cc127 0\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc127 0\"]",
+   "B held 2 s: midi want @[] got @[\"cc ch2 cc127 0\", \"cc ch2 cc30 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc127 0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[\"cc ch2 cc127 0\"]",
+   "B released: midi want @[] got @[\"cc ch2 cc127 127\", \"cc ch2 cc2 2\"]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc127 0\"]",
+   "release 2: midi want @[] got @[\"cc ch2 cc127 0\"]"
+  ]
+ },
+ "invented": []
+}

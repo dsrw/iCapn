@@ -1,0 +1,249 @@
+{
+ "case": "E1_solo_boost",
+ "target": "phone",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.16,
+   "wall": 4.23,
+   "tok": {
+    "instructions": 149,
+    "prompt": 111,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 3.63,
+   "wall": 3.7,
+   "tok": {
+    "instructions": 454,
+    "prompt": 278,
+    "schema": 2143
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 3.46,
+   "wall": 3.54,
+   "tok": {
+    "instructions": 454,
+    "prompt": 290,
+    "schema": 2143
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "switches": [
+     {
+      "number": 1,
+      "does": "selects the footswitch function; when pressed, changes the function of footswitch 2 to a momentary solo lift (on while pressed, off on release) that glows amber to preview; releasing restores the original boost function"
+     },
+     {
+      "does": "latchs a clean boost (ch2 CC2 0/127) unless footswitch 1 is pressed; when footswitch 1 is pressed, becomes a momentary solo lift (ch2 CC30 momentary)",
+      "number": 2
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false,
+    "pedals": []
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "member": "boost",
+      "channel": 2,
+      "label": "clean boost",
+      "colour": "amber",
+      "value": "sw2",
+      "program": 0,
+      "pattern": "choose",
+      "group": "switch_group"
+     }
+    },
+    {
+     "pattern": {
+      "label": "clean boost",
+      "value": "boost",
+      "member": "boost",
+      "group": "radio group switch_group",
+      "pattern": "choose",
+      "program": 0,
+      "channel": 2,
+      "colour": "amber"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 12.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "switch_group",
+    "type": "enum",
+    "values": [
+     "sw2"
+    ],
+    "default": "sw2"
+   },
+   {
+    "id": "radio group switch_group",
+    "type": "enum",
+    "values": [
+     "boost"
+    ],
+    "default": "boost"
+   }
+  ],
+  "groups": [
+   {
+    "id": "switch_group",
+    "kind": "radio",
+    "state": "switch_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "sw2": "boost"
+    }
+   },
+   {
+    "id": "radio group switch_group",
+    "kind": "radio",
+    "state": "radio group switch_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "boost": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "switch_group",
+          "prop": "active"
+         },
+         "sw2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "clean boost",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "switch_group",
+       "value": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio group switch_group",
+          "prop": "active"
+         },
+         "boost"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "clean boost",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio group switch_group",
+       "value": "boost"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 11.2,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 6,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[\"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 127\", \"pc ch2 prog0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc2 127\", \"pc ch2 prog0\"]"
+  ]
+ },
+ "invented": []
+}

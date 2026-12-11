@@ -1,0 +1,355 @@
+{
+ "case": "E3_looper",
+ "target": "phone",
+ "mode": "patterns",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.23,
+   "wall": 3.3,
+   "tok": {
+    "instructions": 149,
+    "prompt": 97,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 6.62,
+   "wall": 6.71,
+   "tok": {
+    "instructions": 454,
+    "prompt": 266,
+    "schema": 2140
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 5.59,
+   "wall": 5.66,
+   "tok": {
+    "instructions": 454,
+    "prompt": 252,
+    "schema": 2676
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": true,
+    "pedals": [],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "cycles looper empty->record->play->overdub->play->overdub...; does CC60 (127), CC61 (127), CC62 (127)"
+     },
+     {
+      "does": "stops+clears to empty; does CC62 (127)",
+      "number": 2
+     }
+    ]
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "selector": "looper",
+      "channel": 1,
+      "cc": 60,
+      "pattern": "cycle",
+      "steps": [
+       {
+        "colour": "off",
+        "cc_value": 0,
+        "value": "empty",
+        "label": "start"
+       },
+       {
+        "label": "record",
+        "colour": "red",
+        "cc_value": 127,
+        "value": "record"
+       },
+       {
+        "label": "play",
+        "value": "play",
+        "cc_value": 127,
+        "colour": "green"
+       },
+       {
+        "cc_value": 127,
+        "value": "overdub",
+        "label": "overdub",
+        "colour": "yellow"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "play",
+        "cc_value": 127
+       },
+       {
+        "colour": "yellow",
+        "label": "overdub",
+        "cc_value": 127,
+        "value": "overdub"
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "scenes": [
+       {
+        "colour": "off",
+        "effects_on": [
+         "none"
+        ],
+        "amp": "none",
+        "value": "empty"
+       },
+       {
+        "effects_on": [
+         "none"
+        ],
+        "amp": "none",
+        "value": "overdub",
+        "colour": "off"
+       },
+       {
+        "amp": "none",
+        "value": "play",
+        "effects_on": [
+         "none"
+        ],
+        "colour": "off"
+       },
+       {
+        "effects_on": [
+         "none",
+         "none"
+        ],
+        "amp": "none",
+        "value": "record",
+        "colour": "off"
+       }
+      ],
+      "selector": "looper",
+      "pattern": "scene_switch"
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "wall": 17.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "sw2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "empty": {
+    "effects_on": []
+   },
+   "overdub": {
+    "effects_on": []
+   },
+   "play": {
+    "effects_on": []
+   },
+   "record": {
+    "effects_on": []
+   }
+  },
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "start",
+      "record": "record",
+      "play": "play",
+      "overdub": "overdub"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "looper"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 60,
+        "value": {
+         "match": {
+          "get": "looper"
+         },
+         "cases": {
+          "empty": 0,
+          "record": 127,
+          "play": 127,
+          "overdub": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw2_on"
+       },
+       "then": {
+        "match": {
+         "get": "looper"
+        },
+        "cases": {
+         "empty": "000000",
+         "overdub": "000000",
+         "play": "000000",
+         "record": "000000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "looper"
+      },
+      "cases": {
+       "empty": "000000",
+       "overdub": "000000",
+       "play": "000000",
+       "record": "000000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "looper"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw2_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "looper"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "looper"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.4,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 15,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc60 127\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc60 0\"]",
+   "press 1: led 1 want green got dark (000000)",
+   "press 2: midi want @[\"cc ch1 cc62 127\"] got @[]"
+  ]
+ },
+ "invented": []
+}

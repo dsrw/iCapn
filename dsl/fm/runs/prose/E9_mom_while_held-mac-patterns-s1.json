@@ -1,0 +1,365 @@
+{
+ "case": "E9_mom_while_held",
+ "target": "mac",
+ "mode": "patterns",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.53,
+   "tok": {
+    "instructions": 149,
+    "prompt": 33,
+    "schema": 273
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.3,
+   "wall": 2.38,
+   "tok": {
+    "instructions": 454,
+    "prompt": 151,
+    "schema": 2140
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw2",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.75,
+   "tok": {
+    "instructions": 454,
+    "prompt": 164,
+    "schema": 2140
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.53,
+   "tok": {
+    "instructions": 454,
+    "prompt": 369,
+    "schema": 2140
+   },
+   "error": null
+  },
+  {
+   "id": "pat_sw1",
+   "ok": true,
+   "secs": 2.51,
+   "wall": 2.59,
+   "tok": {
+    "instructions": 454,
+    "prompt": 369,
+    "schema": 2140
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "switches": [
+     {
+      "does": "MOM (MIDI CC1) latches normally, but behaves momentary while held down, colour: blue",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "boost (ch2 CC2) latches normally, but behaves momentary while switch 1 (MOM) is held down, MIDI CC2, colour: green"
+     }
+    ],
+    "device": "MIDI foot controller"
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "label": "none",
+      "colour": "blue",
+      "pattern": "toggle_effect",
+      "effect": "none"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "colour": "green",
+      "cc": 127,
+      "label": "boost (ch2 CC2)"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "switches": [
+     {
+      "does": "MOM (MIDI CC1) latches normally, but behaves momentary while held down, colour: blue",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "boost (ch2 CC2) latches normally, but behaves momentary while switch 1 (MOM) is held down, MIDI CC2, colour: green"
+     }
+    ],
+    "device": "MIDI foot controller"
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "label": "none",
+      "colour": "blue",
+      "pattern": "toggle_effect",
+      "effect": "none"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "colour": "green",
+      "cc": 127,
+      "label": "boost (ch2 CC2)"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "layout": {
+    "param_edit": false,
+    "pedals": [],
+    "switches": [
+     {
+      "does": "MOM (MIDI CC1) latches normally, but behaves momentary while held down, colour: blue",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "boost (ch2 CC2) latches normally, but behaves momentary while switch 1 (MOM) is held down, MIDI CC2, colour: green"
+     }
+    ],
+    "device": "MIDI foot controller"
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "label": "none",
+      "colour": "blue",
+      "pattern": "toggle_effect",
+      "effect": "none"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "colour": "green",
+      "cc": 127,
+      "label": "boost (ch2 CC2)"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ]
+  }
+ ],
+ "wall": 12.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "none",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "boost (ch2 CC2)",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 127,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 127,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 12.4,
+ "n_calls": 5,
+ "overflow": false,
+ "behaviour": null,
+ "invented": [
+  127
+ ]
+}

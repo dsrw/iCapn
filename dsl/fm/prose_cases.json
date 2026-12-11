@@ -1,0 +1,11 @@
+[
+ {"id": "E5_snapshot_nav", "prompt": "Two buttons = next/prev snapshot (CC69 value 8/9 on channel 1). Four buttons jump directly to snapshots 1-4 (CC69 values 0-3 on channel 1). The screen shows the current snapshot number, updated both when we send and when the Helix reports a change inbound."},
+ {"id": "E6_dual_function", "prompt": "One switch: single tap toggles delay (ch2 CC45); double-tap sends tap tempo (ch1 CC64 value 127); hold enters param-edit for delay time (ch2 CC84) and mix (ch2 CC85)."},
+ {"id": "E7_preset_combo", "prompt": "Four bank buttons (switches 1-4) each load a preset via Bank Select MSB 0 + Program Change 0/1/2/3 on channel 1 AND reset to snapshot 1 (CC69 value 0 on channel 1) in one action."},
+ {"id": "E8_multi_device", "prompt": "Switch 1 toggles reverb on the modeler (ch2 CC40) AND sends a bypass CC to a separate outboard delay on channel 3 CC20 simultaneously; its LED reflects the shared on/off."},
+ {"id": "E9_mom_while_held", "prompt": "Switch 2 is a boost (ch2 CC2) that latches normally, but behaves momentary while switch 1 (MOM) is held down."},
+ {"id": "E11_mute_group", "prompt": "Switches 1-4 mute backing-track stems (notes 60-63 on channel 10, velocity 127 = mute). Exactly one stem can be soloed: holding a switch solos its stem (the others mute) and releasing restores."},
+ {"id": "E12_encoder_modes", "prompt": "Rotating the encoder cycles 3 global modes (Stomp / Scene / Looper). The 8 footswitches change meaning per mode: in Stomp they toggle CC 20-27 on channel 2, in Scene they send CC69 values 0-7, in Looper switch 1 is record (CC60), 2 play (CC61), 3 stop (CC62). Each mode has its own LED colour."},
+ {"id": "E13_auto_wah", "prompt": "Expression pedal 1 auto-engages the wah (ch2 CC48) when pushed past the heel position and auto-disengages after sitting at full heel for 1 second; its position goes to ch2 CC1."},
+ {"id": "E14_store_scene", "prompt": "Eight stomp toggles (switches 1-8, ch2 CC 20-27) plus a SCENE button (switch 9): holding SCENE 2 s captures the current stomp states into a user slot; tapping SCENE recalls them."}
+]

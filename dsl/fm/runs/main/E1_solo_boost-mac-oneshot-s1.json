@@ -1,0 +1,634 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 16.16,
+   "wall": 18.87,
+   "tok": {
+    "instructions": 706,
+    "prompt": 92,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 13.93,
+   "wall": 16.58,
+   "tok": {
+    "instructions": 706,
+    "prompt": 644,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 11.82,
+   "wall": 14.55,
+   "tok": {
+    "instructions": 706,
+    "prompt": 720,
+    "schema": 4160
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "default_channel": 1,
+    "scenes": [
+     {
+      "id": "clean_boost",
+      "effects_on": [
+       "reverb_on"
+      ],
+      "amp": "amp"
+     },
+     {
+      "effects_on": [
+       "solo_lift"
+      ],
+      "amp": "amp",
+      "id": "solo_lift"
+     }
+    ],
+    "device": "amp",
+    "groups": [
+     {
+      "state": "select",
+      "id": "mirror_state",
+      "members": [
+       {
+        "value": "reverb_on",
+        "binding": "reverb_on"
+       },
+       {
+        "value": "solo_lift",
+        "binding": "solo_lift"
+       }
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "number": 0,
+      "message": "on_off_cc",
+      "channel": 2,
+      "id": "reverb_on"
+     },
+     {
+      "message": "position_cc",
+      "number": 127,
+      "channel": 2,
+      "id": "solo_lift"
+     }
+    ],
+    "param_edit": false,
+    "state": [
+     {
+      "mirrors": "mirrors_reverb",
+      "default": "false",
+      "id": "reverb_on",
+      "values": [
+       "false",
+       "true"
+      ],
+      "type": "bool"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "id": "A",
+      "index": 0,
+      "body": {
+       "release": [
+        {
+         "target": "solo_lift",
+         "op": "toggle"
+        }
+       ],
+       "hold": [
+        {
+         "target": "solo_lift",
+         "op": "toggle"
+        }
+       ],
+       "label": {
+        "v": "A",
+        "k": "str"
+       },
+       "edit_params_of": "solo_lift",
+       "press": [
+        {
+         "target": "reverb_on",
+         "op": "toggle"
+        }
+       ],
+       "doubletap": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       }
+      }
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'toggle', 'target': 'reverb_on'}], 'release': [{'op': 'toggle', 'target': 'solo_lift'}], 'hold': [{'op': 'toggle', 'target': 'solo_lift'}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/mirror_state/state",
+     "message": "radio group 'mirror_state' references state 'select' which is not declared.",
+     "hint": "declare an enum state 'select'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'toggle' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['reverb_on']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "groups": [
+     {
+      "state": "select",
+      "id": "mirror_state",
+      "members": [
+       {
+        "binding": "reverb_on",
+        "value": "reverb_on"
+       },
+       {
+        "value": "solo_lift",
+        "binding": "solo_lift"
+       }
+      ]
+     }
+    ],
+    "param_edit": false,
+    "default_channel": 1,
+    "controls": [
+     {
+      "id": "A",
+      "kind": "switch",
+      "index": 0,
+      "body": {
+       "label": {
+        "v": "A",
+        "k": "str"
+       },
+       "hold": [
+        {
+         "op": "toggle",
+         "target": "solo_lift"
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "release": [
+        {
+         "op": "set",
+         "value": {
+          "v": true,
+          "k": "bool"
+         },
+         "target": "solo_lift"
+        }
+       ],
+       "edit_params_of": "solo_lift",
+       "press": [
+        {
+         "op": "set",
+         "target": "solo_lift",
+         "value": {
+          "k": "bool",
+          "v": false
+         }
+        }
+       ],
+       "doubletap": []
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "reverb_on"
+      ],
+      "id": "clean_boost",
+      "amp": "amp"
+     },
+     {
+      "amp": "amp",
+      "id": "solo_lift",
+      "effects_on": [
+       "solo_lift"
+      ]
+     }
+    ],
+    "device": "amp",
+    "bindings": [
+     {
+      "number": 0,
+      "id": "reverb_on",
+      "channel": 2,
+      "message": "on_off_cc"
+     },
+     {
+      "id": "solo_lift",
+      "number": 127,
+      "channel": 2,
+      "message": "position_cc"
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "mirrors_reverb",
+      "type": "enum",
+      "default": "false",
+      "id": "reverb_on",
+      "values": [
+       "false",
+       "true"
+      ]
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'solo_lift', 'value': False}], 'release': [{'op': 'set', 'target': 'solo_lift', 'value': True}], 'hold': [{'op': 'toggle', 'target': 'solo_lift'}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/mirror_state/state",
+     "message": "radio group 'mirror_state' references state 'select' which is not declared.",
+     "hint": "declare an enum state 'select'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'set' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'toggle' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['reverb_on']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "device": "amp",
+    "controls": [
+     {
+      "body": {
+       "press": [
+        {
+         "target": "solo_lift",
+         "value": {
+          "v": false,
+          "k": "bool"
+         },
+         "op": "set"
+        }
+       ],
+       "edit_params_of": "solo_lift",
+       "hold": [
+        {
+         "op": "toggle",
+         "target": "solo_lift"
+        }
+       ],
+       "doubletap": [],
+       "label": {
+        "v": "A",
+        "k": "str"
+       },
+       "release": [
+        {
+         "target": "solo_lift",
+         "op": "set",
+         "value": {
+          "k": "bool",
+          "v": true
+         }
+        }
+       ],
+       "color": {
+        "dim": false,
+        "v": "amber",
+        "k": "colour"
+       }
+      },
+      "kind": "switch",
+      "id": ":A",
+      "index": 0
+     },
+     {
+      "id": ":B",
+      "index": 1,
+      "body": {
+       "release": [],
+       "press": [
+        {
+         "target": "select",
+         "op": "cycle"
+        }
+       ],
+       "label": {
+        "k": "str",
+        "v": "B"
+       },
+       "hold": [],
+       "edit_params_of": "",
+       "doubletap": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "white"
+       }
+      },
+      "kind": "switch"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "reverb_on",
+        "value": "reverb_on"
+       },
+       {
+        "binding": "solo_lift",
+        "value": "solo_lift"
+       }
+      ],
+      "state": "select",
+      "id": "mirror_state"
+     }
+    ],
+    "param_edit": false,
+    "bindings": [
+     {
+      "message": "on_off_cc",
+      "channel": 2,
+      "number": 0,
+      "id": "reverb_on"
+     },
+     {
+      "id": "solo_lift",
+      "channel": 2,
+      "number": 127,
+      "message": "position_cc"
+     }
+    ],
+    "scenes": [
+     {
+      "amp": "amp",
+      "id": "clean_boost",
+      "effects_on": [
+       "reverb_on"
+      ]
+     },
+     {
+      "effects_on": [
+       "solo_lift"
+      ],
+      "id": "solo_lift_mode",
+      "amp": "solo_lift"
+     }
+    ],
+    "default_channel": 1,
+    "state": [
+     {
+      "default": "default",
+      "id": "select",
+      "mirrors": "mirrors_select",
+      "values": [
+       "default",
+       "solo_lift"
+      ],
+      "type": "enum"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': ':A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'solo_lift', 'value': False}], 'release': [{'op': 'set', 'target': 'solo_lift', 'value': True}], 'hold': [{'op': 'toggle', 'target': 'solo_lift'}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "group_member_mismatch",
+     "path": "/groups/mirror_state/members/reverb_on",
+     "message": "group 'mirror_state' member key 'reverb_on' is not a value of enum state 'select' (['default', 'solo_lift']).",
+     "hint": "member keys must be exactly the enum's values."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['select']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'set' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['select']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'toggle' targets undeclared state 'solo_lift'.",
+     "hint": "declare it in `state` or target one of ['select']."
+    }
+   ]
+  }
+ ],
+ "wall": 50.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb_on": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 0
+    }
+   },
+   "solo_lift": {
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 127
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "select",
+    "type": "enum",
+    "values": [
+     "default",
+     "solo_lift"
+    ],
+    "default": "default"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mirror_state",
+    "kind": "radio",
+    "state": "select",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "reverb_on": "reverb_on",
+     "solo_lift": "solo_lift"
+    }
+   }
+  ],
+  "scenes": {
+   "clean_boost": {
+    "effects_on": [
+     "reverb_on"
+    ],
+    "amp": "amp"
+   },
+   "solo_lift_mode": {
+    "effects_on": [
+     "solo_lift"
+    ],
+    "amp": "solo_lift"
+   }
+  },
+  "controls": [
+   {
+    "id": ":A",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "solo_lift",
+       "value": false
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "solo_lift",
+       "value": true
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "solo_lift"
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "A"
+   },
+   {
+    "id": ":B",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "select"
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "B"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 41.9,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 3,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "B held 2 s: no control 2",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[] (switch 2)",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)"
+  ]
+ },
+ "invented": []
+}

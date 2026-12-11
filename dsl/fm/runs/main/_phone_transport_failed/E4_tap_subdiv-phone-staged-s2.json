@@ -5,27 +5,38 @@
  "seed": 2,
  "calls": [
   {
-   "id": null,
-   "ok": false,
-   "secs": null,
-   "wall": null,
-   "tok": null,
-   "error": "phone transport failed"
-  }
- ],
- "rounds": [
+   "id": "layout",
+   "ok": true,
+   "secs": 4.29,
+   "wall": 4.36,
+   "tok": {
+    "instructions": 195,
+    "prompt": 70,
+    "schema": 429
+   },
+   "error": null
+  },
   {
-   "round": 0,
-   "stage": "layout",
-   "error": "phone transport failed"
+   "id": "design",
+   "ok": true,
+   "secs": 4.28,
+   "wall": 4.35,
+   "tok": {
+    "instructions": 198,
+    "prompt": 168,
+    "schema": 579
+   },
+   "error": null
   }
  ],
- "wall": 15.3,
+ "rounds": [],
+ "crash": "TimeoutExpired(['xcrun', 'devicectl', 'device', 'process', 'launch', '--console', '--terminate-existing', '--device', '00008140-000205101ABB001C', 'io.github.dsrw.icapn.fmrunner', '--batch', 'batch-73043e3a.json'], 1800)",
+ "wall": 1809.9,
  "tree": null,
  "valid_first": false,
  "valid_final": false,
  "repairs": 0,
- "model_secs": 0,
- "n_calls": 1,
+ "model_secs": 8.6,
+ "n_calls": 2,
  "overflow": false
 }

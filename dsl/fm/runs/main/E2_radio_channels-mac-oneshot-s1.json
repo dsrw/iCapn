@@ -1,0 +1,712 @@
+{
+ "case": "E2_radio_channels",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 28.27,
+   "wall": 31.13,
+   "tok": {
+    "instructions": 706,
+    "prompt": 63,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 20.59,
+   "wall": 23.45,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1021,
+    "schema": 4160
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": false,
+   "secs": null,
+   "wall": 185.12,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1158,
+    "schema": 4160
+   },
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "groups": [
+     {
+      "state": "clean",
+      "id": "channel_selector",
+      "members": [
+       {
+        "binding": "amp_clean",
+        "value": "clean"
+       },
+       {
+        "value": "crunch",
+        "binding": "amp_crunch"
+       },
+       {
+        "binding": "amp_lead",
+        "value": "lead"
+       }
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "amp_clean_on",
+       "boost_ch2_active"
+      ],
+      "amp": "clean",
+      "id": "scene_1"
+     },
+     {
+      "id": "scene_2",
+      "amp": "crunch",
+      "effects_on": [
+       "amp_crunch",
+       "boost_ch2_active"
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "number": 0,
+      "id": "amp_clean",
+      "message": "program_change"
+     },
+     {
+      "id": "amp_crunch",
+      "channel": 1,
+      "number": 1,
+      "message": "program_change"
+     },
+     {
+      "channel": 1,
+      "message": "program_change",
+      "number": 2,
+      "id": "amp_lead"
+     },
+     {
+      "number": 20,
+      "message": "on_off_cc",
+      "id": "boost_ch2",
+      "channel": 1
+     }
+    ],
+    "device": "foot-controller",
+    "default_channel": 1,
+    "controls": [
+     {
+      "kind": "switch",
+      "index": 0,
+      "id": "switch_1",
+      "body": {
+       "release": [],
+       "edit_params_of": "amp_clean_on",
+       "hold": [],
+       "press": [
+        {
+         "op": "select",
+         "value": {
+          "which": "position",
+          "k": "input"
+         },
+         "group": "channel_selector"
+        }
+       ],
+       "label": {
+        "v": "Clean",
+        "k": "str"
+       },
+       "doubletap": [],
+       "color": {
+        "v": "white",
+        "k": "colour",
+        "dim": false
+       }
+      }
+     },
+     {
+      "body": {
+       "rotate": [],
+       "click": [],
+       "hold": []
+      },
+      "index": 1,
+      "kind": "encoder",
+      "id": "encoder_0"
+     },
+     {
+      "id": "expr_1",
+      "kind": "expression",
+      "index": 2,
+      "body": {
+       "release": [],
+       "exp_mode": "momentary",
+       "press": [],
+       "change": [
+        {
+         "op": "send",
+         "midi": {
+          "value": {
+           "which": "position",
+           "k": "input"
+          },
+          "cc": 20,
+          "channel": 1,
+          "type": "cc"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "body": {
+       "press": [],
+       "exp_mode": "continuous",
+       "change": [
+        {
+         "midi": {
+          "type": "cc",
+          "cc": 20,
+          "channel": 1,
+          "value": {
+           "state": "boost_ch2_active",
+           "k": "get"
+          }
+         },
+         "op": "send"
+        }
+       ],
+       "release": []
+      },
+      "kind": "expression",
+      "id": "expr_2",
+      "index": 3
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "amp_clean_on",
+      "id": "amp_clean",
+      "values": [
+       "false",
+       "true"
+      ],
+      "default": "false",
+      "type": "bool"
+     },
+     {
+      "default": "false",
+      "mirrors": "boost_ch2_active",
+      "values": [
+       "false",
+       "true"
+      ],
+      "id": "boost_ch2",
+      "type": "bool"
+     }
+    ],
+    "param_edit": false
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'switch_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'channel_selector', 'value': {'input': 'position'}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/channel_selector/state",
+     "message": "radio group 'channel_selector' references state 'clean' which is not declared.",
+     "hint": "declare an enum state 'clean'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/0",
+     "message": "scene 'scene_1' turns on effect 'amp_clean_on' which has no binding.",
+     "hint": "add a binding 'amp_clean_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/1",
+     "message": "scene 'scene_1' turns on effect 'boost_ch2_active' which has no binding.",
+     "hint": "add a binding 'boost_ch2_active' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_2/effects_on/1",
+     "message": "scene 'scene_2' turns on effect 'boost_ch2_active' which has no binding.",
+     "hint": "add a binding 'boost_ch2_active' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/change/0/midi/value",
+     "message": "{\"get\":\"boost_ch2_active\"} reads undeclared state 'boost_ch2_active'.",
+     "hint": "declare it in `state` or use one of ['amp_clean', 'boost_ch2']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "controls": [
+     {
+      "index": 0,
+      "id": "switch_1",
+      "body": {
+       "doubletap": [],
+       "label": {
+        "v": "Clean",
+        "k": "str"
+       },
+       "hold": [],
+       "edit_params_of": "amp_clean_on",
+       "release": [],
+       "press": [
+        {
+         "group": "channel_selector",
+         "value": {
+          "which": "position",
+          "k": "input"
+         },
+         "op": "select"
+        }
+       ],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "white"
+       }
+      },
+      "kind": "switch"
+     },
+     {
+      "id": "encoder_0",
+      "body": {
+       "click": [],
+       "hold": [],
+       "rotate": []
+      },
+      "kind": "encoder",
+      "index": 1
+     },
+     {
+      "body": {
+       "label": {
+        "v": "Boost",
+        "k": "str"
+       },
+       "press": [
+        {
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "state": "boost_ch2_active",
+           "k": "get"
+          },
+          "cc": 20
+         },
+         "op": "send"
+        }
+       ],
+       "hold": [],
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "red"
+       },
+       "edit_params_of": "amp_clean_on",
+       "doubletap": [],
+       "release": []
+      },
+      "kind": "expression",
+      "index": 2,
+      "id": "expr_1"
+     },
+     {
+      "id": "expr_2",
+      "body": {
+       "doubletap": [],
+       "color": {
+        "v": "green",
+        "k": "colour",
+        "dim": false
+       },
+       "edit_params_of": "amp_clean_on",
+       "label": {
+        "k": "str",
+        "v": "Position"
+       },
+       "press": [
+        {
+         "op": "send",
+         "midi": {
+          "cc": 20,
+          "value": {
+           "state": "boost_ch2_active",
+           "k": "get"
+          },
+          "channel": 1,
+          "type": "cc"
+         }
+        }
+       ],
+       "release": [],
+       "hold": []
+      },
+      "kind": "expression",
+      "index": 3
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "id": "amp_clean",
+      "number": 0,
+      "message": "program_change"
+     },
+     {
+      "number": 1,
+      "id": "amp_crunch",
+      "message": "program_change",
+      "channel": 1
+     },
+     {
+      "number": 2,
+      "message": "program_change",
+      "channel": 1,
+      "id": "amp_lead"
+     },
+     {
+      "message": "on_off_cc",
+      "channel": 1,
+      "number": 20,
+      "id": "boost_ch2"
+     }
+    ],
+    "state": [
+     {
+      "type": "bool",
+      "id": "amp_clean",
+      "values": [
+       "false",
+       "true"
+      ],
+      "mirrors": "amp_clean_on",
+      "default": "false"
+     },
+     {
+      "mirrors": "boost_ch2_active",
+      "default": "false",
+      "id": "boost_ch2",
+      "values": [
+       "false",
+       "true"
+      ],
+      "type": "bool"
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "amp_clean_on",
+       "boost_ch2_active"
+      ],
+      "id": "scene_1",
+      "amp": "clean"
+     },
+     {
+      "id": "scene_2",
+      "amp": "crunch",
+      "effects_on": [
+       "amp_crunch",
+       "boost_ch2_active"
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "id": "channel_selector",
+      "state": "clean",
+      "members": [
+       {
+        "binding": "amp_clean",
+        "value": "clean"
+       },
+       {
+        "value": "crunch",
+        "binding": "amp_crunch"
+       },
+       {
+        "binding": "amp_lead",
+        "value": "lead"
+       }
+      ]
+     }
+    ],
+    "param_edit": false,
+    "device": "foot-controller",
+    "default_channel": 1
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'switch_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'channel_selector', 'value': {'input': 'position'}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/channel_selector/state",
+     "message": "radio group 'channel_selector' references state 'clean' which is not declared.",
+     "hint": "declare an enum state 'clean'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/0",
+     "message": "scene 'scene_1' turns on effect 'amp_clean_on' which has no binding.",
+     "hint": "add a binding 'amp_clean_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_1/effects_on/1",
+     "message": "scene 'scene_1' turns on effect 'boost_ch2_active' which has no binding.",
+     "hint": "add a binding 'boost_ch2_active' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_2/effects_on/1",
+     "message": "scene 'scene_2' turns on effect 'boost_ch2_active' which has no binding.",
+     "hint": "add a binding 'boost_ch2_active' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/midi/value",
+     "message": "{\"get\":\"boost_ch2_active\"} reads undeclared state 'boost_ch2_active'.",
+     "hint": "declare it in `state` or use one of ['amp_clean', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/midi/value",
+     "message": "{\"get\":\"boost_ch2_active\"} reads undeclared state 'boost_ch2_active'.",
+     "hint": "declare it in `state` or use one of ['amp_clean', 'boost_ch2']."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "wall": 239.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "foot-controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    }
+   },
+   "amp_crunch": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    }
+   },
+   "amp_lead": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 2
+    }
+   },
+   "boost_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp_clean",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_ch2",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel_selector",
+    "kind": "radio",
+    "state": "clean",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_1": {
+    "effects_on": [
+     "amp_clean_on",
+     "boost_ch2_active"
+    ],
+    "amp": "clean"
+   },
+   "scene_2": {
+    "effects_on": [
+     "amp_crunch",
+     "boost_ch2_active"
+    ],
+    "amp": "crunch"
+   }
+  },
+  "controls": [
+   {
+    "id": "switch_1",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel_selector",
+       "value": {
+        "input": "position"
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Clean"
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder"
+   },
+   {
+    "id": "expr_1",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "get": "boost_ch2_active"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "expr_2",
+    "kind": "expression",
+    "index": 3,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "get": "boost_ch2_active"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 48.9,
+ "n_calls": 3,
+ "overflow": true,
+ "behaviour": {
+  "checks": 20,
+  "passed": 0,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[] (switch 2)",
+   "press 2: no control 1",
+   "press 2: no control 2",
+   "press 2: no control 3",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 4: midi want @[\"cc ch2 cc20 127\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[] (switch 3)",
+   "press 3: no control 2",
+   "press 3: no control 3",
+   "press 3: no control 4",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 4: midi want @[\"cc ch2 cc20 0\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 1: midi want @[\"pc ch1 prog0\"] got @[] (switch 1)",
+   "press 1: no control 1",
+   "press 1: no control 3",
+   "release 1: midi want @[] got @[] (switch 1)"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,680 @@
+{
+ "case": "E3_looper",
+ "target": "phone",
+ "mode": "staged",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.9,
+   "wall": 8.97,
+   "tok": {
+    "instructions": 195,
+    "prompt": 97,
+    "schema": 429
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 12.69,
+   "wall": 12.77,
+   "tok": {
+    "instructions": 198,
+    "prompt": 287,
+    "schema": 581
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 11.07,
+   "wall": 11.16,
+   "tok": {
+    "instructions": 463,
+    "prompt": 538,
+    "schema": 3335
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 21.07,
+   "wall": 21.18,
+   "tok": {
+    "instructions": 463,
+    "prompt": 472,
+    "schema": 3335
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 6.38,
+   "wall": 6.49,
+   "tok": {
+    "instructions": 463,
+    "prompt": 443,
+    "schema": 3283
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 6.34,
+   "wall": 6.44,
+   "tok": {
+    "instructions": 463,
+    "prompt": 443,
+    "schema": 3283
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "pedals": [
+     {
+      "does": "expression pedal Exp 1",
+      "number": 1
+     },
+     {
+      "number": 2,
+      "does": "expression pedal Exp 2"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "param_edit": false,
+    "switches": [
+     {
+      "number": 1,
+      "does": "cycles looper: empty=program_change CC60, record=program_change CC61, play=program_change CC61, overdub=program_change CC60, repeat: empty=program_change CC60, record=program_change CC61, play=program_change CC61, overdub=program_change CC60 (colours: dark=empty, red=recording, green=playing, yellow=overdubbing)"
+     },
+     {
+      "number": 2,
+      "does": "stops+clears: empty=program_change CC62 (colours: dark=empty, red=recording, green=playing, yellow=overdubbing)"
+     }
+    ],
+    "bindings": [
+     {
+      "number": 60,
+      "id": "looper_cycle",
+      "channel": 1,
+      "message": "program_change"
+     },
+     {
+      "number": 61,
+      "id": "looper_cycle",
+      "message": "program_change",
+      "channel": 1
+     },
+     {
+      "message": "program_change",
+      "id": "looper_cycle",
+      "channel": 1,
+      "number": 62
+     }
+    ]
+   },
+   "design": {
+    "flags": [
+     {
+      "default": false,
+      "id": "looper_mode"
+     },
+     {
+      "default": false,
+      "id": "sw2_active"
+     }
+    ],
+    "scenes": [
+     {
+      "effects_on": [
+       "looper_cycle"
+      ],
+      "id": "scene_1",
+      "amp": "default"
+     }
+    ],
+    "groups": [
+     {
+      "id": "looper_group",
+      "values": [
+       "looper_cycle",
+       "none"
+      ],
+      "members": [
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_empty"
+       },
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_record"
+       },
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_play"
+       },
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_overdub"
+       },
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_repeat_empty"
+       },
+       {
+        "binding": "looper_cycle",
+        "value": "sw1_repeat_record"
+       }
+      ]
+     },
+     {
+      "values": [
+       "sw2_empty",
+       "sw2_stop",
+       "sw2_clear"
+      ],
+      "members": [
+       {
+        "value": "sw2_empty",
+        "binding": "none"
+       },
+       {
+        "binding": "none",
+        "value": "sw2_stop"
+       },
+       {
+        "binding": "none",
+        "value": "sw2_clear"
+       }
+      ],
+      "id": "sw2_group"
+     }
+    ],
+    "selectors": [
+     {
+      "id": "sw1",
+      "default": "empty",
+      "values": [
+       "empty",
+       "record",
+       "play",
+       "overdub",
+       "repeat"
+      ]
+     },
+     {
+      "id": "sw2",
+      "default": "empty",
+      "values": [
+       "empty",
+       "stop",
+       "clear"
+      ]
+     },
+     {
+      "values": [
+       "none",
+       "expression_pedal"
+      ],
+      "id": "exp1",
+      "default": "none"
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "dark_yellow"
+     },
+     "events": [
+      {
+       "do": [
+        {
+         "op": "cycle",
+         "target": "sw1"
+        }
+       ],
+       "on": "press"
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "value": {
+          "v": "repeat",
+          "k": "name"
+         },
+         "op": "set",
+         "target": "sw1"
+        }
+       ]
+      },
+      {
+       "on": "hold",
+       "do": [
+        {
+         "target": "sw1",
+         "op": "cycle"
+        }
+       ]
+      }
+     ],
+     "edit_params_of": "looper_cycle",
+     "label": {
+      "k": "name",
+      "v": "looper_cycle"
+     }
+    },
+    {
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "target": "sw2_active",
+         "op": "toggle"
+        },
+        {
+         "value": {
+          "v": "empty",
+          "k": "name"
+         },
+         "op": "set",
+         "target": "sw2"
+        },
+        {
+         "midi": {
+          "cc": 62,
+          "type": "cc",
+          "channel": 1,
+          "value": {
+           "k": "int",
+           "v": 127
+          }
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw2_active"
+        },
+        {
+         "op": "set",
+         "target": "sw2",
+         "value": {
+          "v": "stop",
+          "k": "name"
+         }
+        },
+        {
+         "midi": {
+          "channel": 1,
+          "value": {
+           "v": 0,
+           "k": "int"
+          },
+          "cc": 62,
+          "type": "cc"
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "op": "toggle",
+         "target": "sw2_active"
+        },
+        {
+         "target": "sw2",
+         "op": "set",
+         "value": {
+          "k": "name",
+          "v": "clear"
+         }
+        },
+        {
+         "op": "send",
+         "midi": {
+          "channel": 1,
+          "value": {
+           "v": 127,
+           "k": "int"
+          },
+          "cc": 62,
+          "type": "cc"
+         }
+        }
+       ],
+       "on": "hold"
+      }
+     ],
+     "label": {
+      "k": "name",
+      "v": "stop"
+     },
+     "edit_params_of": "none",
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "dark_yellow"
+     }
+    },
+    {
+     "events": [
+      {
+       "on": "change",
+       "do": [
+        {
+         "target": "sw1",
+         "op": "set",
+         "value": {
+          "k": "name",
+          "v": "expression_pedal"
+         }
+        }
+       ]
+      }
+     ],
+     "exp_mode": "continuous"
+    },
+    {
+     "exp_mode": "continuous",
+     "events": [
+      {
+       "do": [
+        {
+         "value": {
+          "k": "name",
+          "v": "expression_pedal"
+         },
+         "target": "sw1",
+         "op": "set"
+        }
+       ],
+       "on": "change"
+      }
+     ]
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 68.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "looper_cycle": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 62
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub",
+     "repeat"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "empty",
+     "stop",
+     "clear"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "exp1",
+    "type": "enum",
+    "values": [
+     "none",
+     "expression_pedal"
+    ],
+    "default": "none"
+   },
+   {
+    "id": "looper_group",
+    "type": "enum",
+    "values": [
+     "looper_cycle",
+     "none"
+    ],
+    "default": "looper_cycle"
+   },
+   {
+    "id": "sw2_group",
+    "type": "enum",
+    "values": [
+     "sw2_empty",
+     "sw2_stop",
+     "sw2_clear"
+    ],
+    "default": "sw2_empty"
+   },
+   {
+    "id": "looper_mode",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw2_active",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "looper_group",
+    "kind": "radio",
+    "state": "looper_group",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "sw2_group",
+    "kind": "radio",
+    "state": "sw2_group",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "scene_1": {
+    "effects_on": [
+     "looper_cycle"
+    ],
+    "amp": "default"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "repeat"
+      }
+     ],
+     "hold": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      }
+     ]
+    },
+    "color": "9A8000",
+    "label": "looper_cycle"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_active"
+      },
+      {
+       "op": "set",
+       "target": "sw2",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 62,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "sw2_active"
+      },
+      {
+       "op": "set",
+       "target": "sw2",
+       "value": "stop"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 62,
+        "value": 0
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "sw2_active"
+      },
+      {
+       "op": "set",
+       "target": "sw2",
+       "value": "clear"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 62,
+        "value": 127
+       }
+      }
+     ]
+    },
+    "color": "9A8000",
+    "label": "stop"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "expression_pedal"
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "sw1",
+       "value": "expression_pedal"
+      }
+     ]
+    },
+    "exp_mode": "continuous"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 66.5,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 7,
+  "fails": [
+   "initial: led 1 want dark got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[]",
+   "press 1: led 1 want red got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[]",
+   "press 1: led 1 want green got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[]",
+   "press 1: led 1 want green got yellow (9A8000)",
+   "press 2: led 1 want dark got yellow (9A8000)",
+   "release 2: midi want @[] got @[\"cc ch1 cc62 0\"]",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[]",
+   "press 1: led 1 want red got yellow (9A8000)"
+  ]
+ },
+ "invented": []
+}
