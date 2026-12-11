@@ -28,13 +28,37 @@ change.
 Today a stored rules program takes over every switch, the encoder and the
 expression pedals. Instead:
 
-- Switches the program doesn't declare a control for stay on the normal
-  config engine (toggle, momentary, and so on).
-- A switch the program controls shows as "Advanced" (or similar) in the
-  pedal's switch settings. Its other settings are replaced by a note that it's
-  set up in the app or on the web.
-- Possibly a superset of the current config that the pedal's own editor can
-  handle, so more switches stay editable on the device.
+- "Advanced" appears as a choice in the switch's Mode list, but it's stored as
+  its own `advanced` flag. Choosing it sets the flag and keeps the rest of the
+  switch's config, which is the starting point for the advanced editor.
+  Switching back to another mode clears the flag; the old config is still there.
+- The flag alone decides where the switch goes. Advanced switches go to the
+  rules program, and every other switch stays on the config engine.
+- An advanced switch that the program has no control for yet keeps running on
+  its config, so nothing changes until the program covers it.
+- The web editor converts the kept config into an equivalent rules control
+  without being asked. That needs a SysEx command to read the config from the
+  pedal (today the protocol only uploads).
+- The switch settings for an advanced switch say it's set up in the app or on
+  the web.
+
+## Basic editor improvements
+
+Agreed, all without rules:
+
+- More than one extra message per switch (the config already holds a list; the
+  editor shows only the first).
+- Custom on/off values instead of 127/0.
+- Short name per switch.
+- Cycle mode: step through 2-4 values, each with its own colour.
+- Program change mode, with optional bank select; lit while it's the current
+  program.
+- Step up/down a CC or PC value, with min, max and wrap.
+- Expression output range and reverse.
+- Startup state: whether a toggle starts on, and whether it sends at boot.
+- Exclusive groups ("Group: A"), the one cross-switch feature allowed here.
+- Maybe tap tempo as a built-in mode.
+- Pages and bank up/down, after the pages discussion below.
 
 ## Pages and preset switching (discuss first)
 
