@@ -42,3 +42,8 @@ dsl/engine/eval_runner
 
 # Machine-specific toolchain env, sourced by build_pico.sh (see PICO_BUILD.md).
 local.env
+
+# FM spike
+dsl/authoring/.venv/
+dsl/fm/ios-runner/build/
+dsl/fm/ios-runner/*.xcodeproj/
