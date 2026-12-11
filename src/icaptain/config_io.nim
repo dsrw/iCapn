@@ -158,6 +158,10 @@ proc load_system*(text: string): SystemConfig =
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
   result["name"] = jstr(s.name)
+  if s.short_name.len > 0: result["short"] = jstr(s.short_name)
+  if s.advanced:
+    result["advanced"] = jbool(true)   # the rest is in the advanced source
+    return
   result["send_mode"] = jstr(($s.send_mode)[5 .. ^1].toLowerAscii)
   result["channel"] = chan_to_j(s.channel)
   if s.send_mode == SEND_PAD:
@@ -195,6 +199,10 @@ proc parse_feedback(s: string): FeedbackMode =
 proc switch_from_j(v: JVal, idx: int): Switch =
   result = default_switch($(idx + 1), uint8((idx + 1) and 0x7F))
   result.name = v.get_str("name", result.name)
+  result.short_name = v.get_str("short", "")
+  if v.get_bool("advanced", false):
+    result.advanced = true
+    return
   result.send_mode = parse_send_mode(v.get_str("send_mode", "momentary"))
   result.channel = chan_from_j(v.get("channel"))
   if result.send_mode == SEND_PAD:
@@ -218,6 +226,9 @@ proc switch_from_j(v: JVal, idx: int): Switch =
 proc encoder_to_j(e: Encoder): JVal =
   result = jobj()
   result["name"] = jstr(e.name)
+  if e.advanced:
+    result["advanced"] = jbool(true)
+    return
   result["mode"] = jstr(if e.mode == ENC_RELATIVE: "relative" else: "absolute")
   result["channel"] = chan_to_j(e.channel)
   result["cc"] = jint(int(e.cc))
@@ -230,6 +241,9 @@ proc encoder_from_j(v: JVal): Encoder =
   result = default_encoder()
   if v == nil: return
   result.name = v.get_str("name", result.name)
+  if v.get_bool("advanced", false):
+    result.advanced = true
+    return
   result.mode = (if v.get_str("mode", "absolute") == "relative": ENC_RELATIVE else: ENC_ABSOLUTE)
   result.channel = chan_from_j(v.get("channel"))
   result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
@@ -264,6 +278,9 @@ proc push_from_j(v: JVal): Push =
 proc exp_to_j(e: Expression): JVal =
   result = jobj()
   result["name"] = jstr(e.name)
+  if e.advanced:
+    result["advanced"] = jbool(true)
+    return
   result["mode"] = jstr(case e.mode
     of EXP_MOMENTARY: "momentary"
     of EXP_TOGGLE: "toggle"
@@ -277,6 +294,9 @@ proc exp_to_j(e: Expression): JVal =
 proc exp_from_j(v: JVal, idx: int): Expression =
   result = default_expression("Exp " & $(idx + 1), uint8(25 + idx), EXP_CONTINUOUS)
   result.name = v.get_str("name", result.name)
+  if v.get_bool("advanced", false):
+    result.advanced = true
+    return
   result.mode = (case v.get_str("mode", "continuous")
     of "momentary": EXP_MOMENTARY
     of "toggle": EXP_TOGGLE
@@ -319,51 +339,55 @@ proc load_controls*(text: string, into: var Config) =
 # --- whole-config blob (for flash persistence, SPEC §3) --------------------
 #
 # A single opaque payload = the three config JSONs, each length-prefixed with a
-# 4-hex-digit byte count. The HAL wraps this in a magic+len+hash header when it
-# writes to flash; here we only (de)frame it, reusing the per-file loaders so a
-# missing/short section safely leaves defaults in place.
+# 4-hex-digit byte count, then (if there is one) a fourth section: the advanced
+# source (UNIFIED-CONFIG.md), kept as bytes and never parsed here. The HAL wraps
+# this in a magic+len+hash header when it writes to flash; here we only
+# (de)frame it, reusing the per-file loaders so a missing/short section safely
+# leaves defaults in place.
+
+const ConfigSections = 3   ## the JSON ones; the advanced source is optional
 
 proc frame(s: string): string = toHex(uint16(s.len)) & s
 
 proc config_blob*(c: Config): string =
-  ## Serialize the full user config (system + controls + palette) to one blob.
-  frame(system_to_json(c.system)) & frame(controls_to_json(c)) &
+  ## Serialize the full user config (system + controls + palette, and the
+  ## advanced source if any) to one blob.
+  result = frame(system_to_json(c.system)) & frame(controls_to_json(c)) &
     frame(palette_to_json(c.palette))
+  if c.advanced_src.len > 0: result.add frame(c.advanced_src)
+
+proc blob_sections(text: string): tuple[parts: seq[string], ok: bool] =
+  ## Split a blob into its framed sections; ok is false if the framing breaks
+  ## (the sections before the break are still returned).
+  var i = 0
+  while i < text.len:
+    if i + 4 > text.len: return (result.parts, false)
+    var n = 0
+    try: n = parseHexInt(text[i ..< i + 4])
+    except ValueError: return (result.parts, false)
+    i += 4
+    if n == 0 or i + n > text.len: return (result.parts, false)
+    result.parts.add text[i ..< i + n]
+    i += n
+  result.ok = true
 
 proc load_config_blob*(text: string, into: var Config) =
   ## Apply a `config_blob` onto `into`. On any framing error it returns having
   ## applied whatever parsed so far (caller passes a defaults/preset config in).
-  var i = 0
-  proc take(): string =
-    if i + 4 > text.len: return ""
-    let n = parseHexInt(text[i ..< i + 4])
-    i += 4
-    if n == 0 or i + n > text.len:
-      i = text.len            # force subsequent takes to no-op
-      return ""
-    result = text[i ..< i + n]
-    i += n
-  let sysj = take()
-  let ctlj = take()
-  let palj = take()
-  if sysj.len > 0: into.system = load_system(sysj)
-  if ctlj.len > 0: load_controls(ctlj, into)
-  if palj.len > 0: into.palette = load_palette(palj)
+  let (parts, _) = blob_sections(text)
+  if parts.len > 0: into.system = load_system(parts[0])
+  if parts.len > 1: load_controls(parts[1], into)
+  if parts.len > 2: into.palette = load_palette(parts[2])
+  into.advanced_src = (if parts.len > 3: parts[3] else: "")
 
 proc config_blob_valid*(text: string): bool =
-  ## A `config_blob` from outside (a SysEx upload): three framed sections, each
-  ## parseable JSON, nothing after them.
-  var i = 0
-  for _ in 0 ..< 3:
-    if i + 4 > text.len: return false
-    var n = 0
-    try: n = parseHexInt(text[i ..< i + 4])
-    except ValueError: return false
-    i += 4
-    if n == 0 or i + n > text.len: return false
-    if parse_json(text[i ..< i + n]).is_err: return false
-    i += n
-  i == text.len
+  ## A `config_blob` from outside (a SysEx upload): three framed JSON sections,
+  ## optionally the advanced source, nothing after them.
+  let (parts, ok) = blob_sections(text)
+  if not ok or parts.len notin ConfigSections .. ConfigSections + 1: return false
+  for k in 0 ..< ConfigSections:
+    if parse_json(parts[k]).is_err: return false
+  true
 
 # --- board.json ------------------------------------------------------------
 

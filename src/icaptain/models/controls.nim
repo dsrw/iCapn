@@ -53,6 +53,8 @@ type
   Switch* = object
     ## A footswitch (SPEC §4a).
     name*: string
+    short_name*: string           ## up to 4 characters for the main screen ("" = from `name`)
+    advanced*: bool               ## run by the rules program; the rest is unused
     send_mode*: SendMode
     channel*: ChannelSel
     cc*: uint8
@@ -67,6 +69,7 @@ type
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
     name*: string
+    advanced*: bool               ## turns and clicks go to the rules program
     mode*: EncoderMode
     channel*: ChannelSel
     cc*: uint8
@@ -86,6 +89,7 @@ type
   Expression* = object
     ## Expression-jack input (SPEC §4d).
     name*: string
+    advanced*: bool               ## the rules program reads this pedal
     mode*: ExpressionMode
     channel*: ChannelSel
     cc*: uint8

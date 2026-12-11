@@ -47,6 +47,9 @@ type
     push*: Push
     expression*: seq[Expression]
     palette*: Palette
+    advanced_src*: string
+      ## The advanced editor's source for the advanced controls
+      ## (UNIFIED-CONFIG.md): stored and handed back, never read here.
 
 proc default_system*(): SystemConfig =
   SystemConfig(

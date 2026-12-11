@@ -507,6 +507,50 @@ suite "config persistence (SPEC §3)":
     check back.palette.entries[3].base == parse_hex("123456")
     check back.palette.entries[3].level == 7        # base hue + brightness level both survive
 
+  test "advanced controls, short names and the advanced source round-trip":
+    var c = default_config()
+    c.switches[0].short_name = "DRV"
+    c.switches[2].advanced = true
+    c.switches[2].name = "Scene"
+    c.switches[2].cc = 77                  # not kept: an advanced switch's rest is unused
+    c.encoder.advanced = true
+    c.expression[1].advanced = true
+    c.advanced_src = "\x00{\"controls\":[]}\xFF\x00binary"
+    let blob = config_blob(c)
+    check config_blob_valid(blob)
+    var back = default_config()
+    load_config_blob(blob, back)
+    check back.switches[0].short_name == "DRV"
+    check not back.switches[0].advanced
+    check back.switches[2].advanced
+    check back.switches[2].name == "Scene"
+    check back.switches[2].cc == default_config().switches[2].cc
+    check back.encoder.advanced and back.expression[1].advanced
+    check not back.expression[0].advanced
+    check back.advanced_src == c.advanced_src
+
+  test "a config without the advanced source loads with none":
+    var c = default_config()
+    var back = default_config()
+    back.advanced_src = "stale"
+    load_config_blob(config_blob(c), back)
+    check back.advanced_src == ""
+    check config_blob_valid(config_blob(c))
+    check not config_blob_valid(config_blob(c) & "0002{}0002{}")   # too many sections
+
+  test "the engine leaves advanced controls alone":
+    var c = default_config()
+    c.switches[0].advanced = true
+    c.encoder.advanced = true
+    var e = Engine.init(c, STD10)
+    check e.sw[0].led == 0
+    e.switch_edge(0, true)
+    e.encoder_rotate(1)
+    e.encoder_push(true)
+    check e.pending.len == 0
+    e.switch_edge(1, true)
+    check e.pending.len == 1
+
   test "flash save/load round-trips through the HAL":
     var hal = Hal.init(STD10)
     hal.flash_clear()

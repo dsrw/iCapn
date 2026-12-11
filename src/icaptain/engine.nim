@@ -57,7 +57,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.enc_value = config.encoder.init
   # Seed LEDs from each switch's off-state (SPEC §9a init).
   for i in 0 ..< config.switches.len:
-    result.sw[i].led = config.switches[i].off_color
+    result.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
     result.sw[i].rgb = -1
 
 # --- helpers ---------------------------------------------------------------
@@ -110,6 +110,7 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   ## `pending`/`sw` for results.
   if i < 0 or i >= self.config.switches.len: return
   let s = self.config.switches[i]
+  if s.advanced: return             # the rules program's, if it's running
   case s.send_mode
   of SEND_DISABLED:
     discard
@@ -141,6 +142,7 @@ proc rel_byte(delta: int): uint8 =
 
 proc encoder_rotate*(self: var Engine, delta: int) =
   let e = self.config.encoder
+  if e.advanced: return
   let ch = self.channel_of(e.channel)
   case e.mode
   of ENC_ABSOLUTE:
@@ -154,6 +156,7 @@ proc encoder_push*(self: var Engine, pressed: bool) =
   ## never emits MIDI (SPEC §4c, §9c). Caller distinguishes a click from a hold;
   ## this handles the click case.
   let p = self.config.push
+  if self.config.encoder.advanced: return   # the click is the program's too
   let ch = self.channel_of(p.channel)
   case p.send_mode
   of PUSH_DISABLED: discard
@@ -179,6 +182,7 @@ proc expression_input*(self: var Engine, jack, raw: int) =
   ## momentary/toggle de-chunk with hysteresis into a single clean 0/127 edge.
   if jack < 0 or jack >= self.config.expression.len: return
   let e = self.config.expression[jack]
+  if e.advanced: return
   let ch = self.channel_of(e.channel)
   let on_t = (127 * EXP_ON_PCT) div 100
   let off_t = (127 * EXP_OFF_PCT) div 100
@@ -223,7 +227,7 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
   # Switches with midi feedback on this cc+channel.
   for i in 0 ..< self.config.switches.len:
     let s = self.config.switches[i]
-    if s.feedback_mode != FB_MIDI or s.send_mode == SEND_PAD: continue
+    if s.advanced or s.feedback_mode != FB_MIDI or s.send_mode == SEND_PAD: continue
     if not s.cc_enabled: continue   # no standard CC to echo
     if int(s.cc) != int(m.data1): continue
     if self.channel_of(s.channel) != m.channel: continue
@@ -240,19 +244,19 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
     discard col
   # Absolute encoder tracking the host.
   let e = self.config.encoder
-  if e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and
+  if not e.advanced and e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and
       int(e.cc) == int(m.data1) and self.channel_of(e.channel) == m.channel:
     if v in [CC_OFF_SENTINEL, CC_ON_SENTINEL] or v in 1 .. 126:
       self.enc_value = clamp(v, e.min, e.max)
   # Toggle push / toggle expression state sync (0/127 only).
   let p = self.config.push
-  if p.send_mode == PUSH_TOGGLE and p.feedback_mode == FB_MIDI and
+  if not e.advanced and p.send_mode == PUSH_TOGGLE and p.feedback_mode == FB_MIDI and
       int(p.cc) == int(m.data1) and self.channel_of(p.channel) == m.channel:
     if v == CC_ON_SENTINEL: self.push_on = true
     elif v == CC_OFF_SENTINEL: self.push_on = false
   for j in 0 ..< self.config.expression.len:
     let ex = self.config.expression[j]
-    if ex.mode == EXP_TOGGLE and ex.feedback_mode == FB_MIDI and
+    if not ex.advanced and ex.mode == EXP_TOGGLE and ex.feedback_mode == FB_MIDI and
         int(ex.cc) == int(m.data1) and self.channel_of(ex.channel) == m.channel:
       if v == CC_ON_SENTINEL: self.exp[j].toggle_on = true
       elif v == CC_OFF_SENTINEL: self.exp[j].toggle_on = false
