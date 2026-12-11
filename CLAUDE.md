@@ -28,7 +28,14 @@ Two layers (see memory `icaptain-binding-layers`):
 - Build firmware: `./build_pico.sh` (toolchain paths come from the gitignored
   `local.env`, which it sources)
   (watch for `>> built:` — a stale `.uf2` otherwise flashes silently).
-- Host tests: `nim c -r --hints:off tests/test_all.nim`.
+- Host tests: `nim c -r --hints:off tests/test_all.nim`, and the rules runtime
+  against the DSL evals and the reference engine:
+  `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
+  reference engine, whose names clash with the firmware's).
+- Rules: `tools/rulesc.nim` compiles a DSL tree to a program; `build/icapn-upload`
+  (from `tools/icapn-upload.swift`) uploads it over SysEx (`SYSEX.md`);
+  `web/editor/build.sh` rebuilds the browser editor. `NIM_EXTRA=-d:rules_demo
+  ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.
 
