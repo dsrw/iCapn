@@ -1,5 +1,7 @@
 ## LC12S 2.4 GHz radio (SPEC §0, §5): a plain 31250-baud MIDI UART to the
-## user's already-configured Mate bridge. CS and SET are held high (run mode).
+## user's already-configured Mate bridge. Run mode: CS low (module enabled; high
+## puts it to sleep) and SET high (transparent, not config). The same GP16/GP17
+## UART also drives the 5-pin DIN ports.
 ##
 ## The module's RF config frame is deliberately not written: its byte layout
 ## isn't confirmed, and a wrong frame reconfigures the module. The stock setup
@@ -12,7 +14,9 @@ var ready = false
 
 proc radio_init*(tx, rx, cs, set_pin, midi_baud: cuint) =
   for p in [cs, set_pin]:
-    gpio_init(p); gpio_set_dir(p, true); gpio_put(p, true)
+    gpio_init(p); gpio_set_dir(p, true)
+  gpio_put(cs, false)       # enabled
+  gpio_put(set_pin, true)   # transparent mode
   uart_init(uart0, midi_baud)
   gpio_set_function(tx, GPIO_FUNC_UART)
   gpio_set_function(rx, GPIO_FUNC_UART)
