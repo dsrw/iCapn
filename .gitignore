@@ -47,3 +47,6 @@ local.env
 dsl/authoring/.venv/
 dsl/fm/ios-runner/build/
 dsl/fm/ios-runner/*.xcodeproj/
+dsl/fm/.build/
+dsl/fm/runs/tmp/
+__pycache__/

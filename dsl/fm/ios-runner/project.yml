@@ -1,16 +1,22 @@
 name: FMRunner
 options:
   deploymentTarget: { iOS: "27.0" }
+packages:
+  FMKit:
+    path: ..
 targets:
   FMRunner:
     type: application
     platform: iOS
     sources: [Sources]
+    dependencies:
+      - package: FMKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.dsrw.icapn.fmrunner
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 78XKJ5H5BX
         SWIFT_VERSION: "6.0"

@@ -1,36 +1,39 @@
+// iPhone side of the FM spike. Launched by the Mac with
+//   devicectl device process launch --console ... <bundle> --batch <file in Documents>
+// it runs the FMKit batch on the phone's system model, prints one
+// "@@RESULT@@ {json}" line per job (captured by --console), writes the same
+// lines to Documents/<file>.out, and exits. Launched by hand, it shows model info.
 import SwiftUI
-import FoundationModels
-
-@Generable struct Greeting {
-  @Guide(description: "a short greeting") var text: String
-  @Guide(.range(1...5)) var excitement: Int
-}
+import FMKit
 
 @main struct FMRunnerApp: App {
-  @State private var log = "running…"
+  @State private var log = "idle"
   var body: some Scene {
     WindowGroup {
       ScrollView { Text(log).font(.system(.footnote, design: .monospaced)).padding() }
-        .task { log = await probe(); print(log) }
+        .task { await start() }
     }
   }
-}
 
-func probe() async -> String {
-  var out: [String] = []
-  let m = SystemLanguageModel.default
-  out.append("availability: \(m.availability)")
-  out.append("variant: \(m.variant.displayName)  core3=\(m.variant == .core3)  ctx=\(m.contextSize)")
-  for (n, c) in [("vision", LanguageModelCapabilities.Capability.vision), ("guided", .guidedGeneration), ("reasoning", .reasoning), ("tools", .toolCalling)] {
-    out.append("cap \(n): \(m.capabilities.contains(c))")
+  @MainActor func start() async {
+    let args = CommandLine.arguments
+    guard let i = args.firstIndex(of: "--batch"), i + 1 < args.count else {
+      log = FMRunner.line(FMRunner.info())
+      return
+    }
+    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let inURL = docs.appendingPathComponent(args[i + 1])
+    log = "running \(inURL.lastPathComponent)…"
+    let data = (try? Data(contentsOf: inURL)) ?? Data()
+    var lines: [String] = []
+    for r in await FMRunner.runBatch(data) {
+      let l = FMRunner.line(r)
+      print(l)
+      lines.append(l)
+    }
+    try? (lines.joined(separator: "\n") + "\n").write(to: inURL.appendingPathExtension("out"), atomically: true, encoding: .utf8)
+    print("@@DONE@@")
+    fflush(stdout)
+    exit(0)
   }
-  do {
-    let t0 = Date()
-    let r = try await LanguageModelSession().respond(to: "Say hi in three words.")
-    out.append("plain: \(r.content)  \(String(format: "%.2f", Date().timeIntervalSince(t0)))s")
-    let t1 = Date()
-    let g = try await LanguageModelSession().respond(to: "Greet a guitarist.", generating: Greeting.self).content
-    out.append("guided: \(g)  \(String(format: "%.2f", Date().timeIntervalSince(t1)))s")
-  } catch { out.append("error: \(error)") }
-  return out.joined(separator: "\n")
 }
