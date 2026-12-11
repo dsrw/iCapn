@@ -26,21 +26,30 @@ change.
 ## Rules per switch, not global
 
 Today a stored rules program takes over every switch, the encoder and the
-expression pedals. Instead:
+expression pedals. Instead, "advanced" means "the on-pedal editor can't show
+this switch's setup":
 
-- "Advanced" appears as a choice in the switch's Mode list, but it's stored as
-  its own `advanced` flag. Choosing it sets the flag and keeps the rest of the
-  switch's config, which is the starting point for the advanced editor.
-  Switching back to another mode clears the flag; the old config is still there.
-- The flag alone decides where the switch goes. Advanced switches go to the
-  rules program, and every other switch stays on the config engine.
-- An advanced switch that the program has no control for yet keeps running on
-  its config, so nothing changes until the program covers it.
-- The web editor converts the kept config into an equivalent rules control
-  without being asked. That needs a SysEx command to read the config from the
-  pedal (today the protocol only uploads).
-- The switch settings for an advanced switch say it's set up in the app or on
-  the web.
+- The external editor (web, and later the visual editor) works on the whole
+  pedal. On upload it splits it: each switch whose setup fits the standard
+  config is sent as a standard switch, however it was built. The rest go into
+  the rules program and are marked advanced.
+- Advanced can't be turned on from the pedal. It's set only by an upload.
+- The external editor shows a Standard/Advanced badge per switch that updates
+  as you edit, and says when an edit tips a switch over.
+- On the pedal, an advanced switch's settings are replaced by a note that it's
+  set up in the editor; only the long and short names stay editable.
+- A one-way "disable advanced" on the pedal, behind an "are you sure?" prompt,
+  turns it back into a default standard switch (names kept). The pedal ignores
+  that switch's part of the rules program from then on.
+
+Proposed, to confirm:
+
+- If switch B watches or changes switch A, both become advanced, so the rules
+  program owns A's state and the two engines never share state. Disabling A on
+  the pedal would break B, so that prompt names the switches that depend on it.
+- Store the editor's source on the pedal next to the program (the demo pedal's
+  is about 1.8 KB compressed), so any computer can open what's on the pedal.
+  Needs a SysEx read command; the protocol only uploads today.
 
 ## Basic editor improvements
 
