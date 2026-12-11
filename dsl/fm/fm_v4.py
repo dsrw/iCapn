@@ -56,7 +56,8 @@ def midi_facts(prompt, given):
             if slot.get("type") == "cc":
                 cc.add(slot["cc"])
     ch.discard(None)
-    return {"channels": sorted(ch), "ccs": sorted(cc), "programs": sorted(pc)}
+    release_ok = bool(re.search(r"releas|let go|while (?:held|pressed|down)|momentary|lift", t, re.I))
+    return {"channels": sorted(ch), "ccs": sorted(cc), "programs": sorted(pc), "release_ok": release_ok}
 
 
 def facts_text(f):
@@ -67,6 +68,7 @@ def facts_text(f):
 
 INT_SLOTS = {"channel": "channels", "override_channel": "channels",
              "cc": "ccs", "override_cc": "ccs", "program": "programs"}
+INT_BACK = set(INT_SLOTS) | {"release_value"}
 
 
 def constrain(schema, f):
@@ -78,7 +80,9 @@ def constrain(schema, f):
             for p in n.get("properties", []):
                 key = INT_SLOTS.get(p["name"])
                 sch = p["schema"]
-                if key and sch.get("type") == "integer" and (f[key] or (key == "programs" and sch.get("min", 0) < 0)):
+                if p["name"] == "release_value" and not f.get("release_ok"):
+                    p["schema"] = s_str(["-1"], "the request says nothing about release")
+                elif key and sch.get("type") == "integer" and (f[key] or (key == "programs" and sch.get("min", 0) < 0)):
                     vals = [str(v) for v in f[key]]
                     if sch.get("min", 0) < 0:
                         vals.append("-1")
@@ -96,7 +100,7 @@ def constrain(schema, f):
 def ints_back(p):
     """Undo constrain(): numeric strings in INT_SLOTS fields -> int."""
     if isinstance(p, dict):
-        return {k: (int(v) if k in INT_SLOTS and isinstance(v, str) and re.fullmatch(r"-?\d+", v) else ints_back(v))
+        return {k: (int(v) if k in INT_BACK and isinstance(v, str) and re.fullmatch(r"-?\d+", v) else ints_back(v))
                 for k, v in p.items()}
     if isinstance(p, list):
         return [ints_back(x) for x in p]
@@ -189,6 +193,42 @@ def fill_job(prompt, ids, h, pattern, seed, facts, repair=None):
             "schema": sch, **H.job_common(seed)}
 
 
+def state_machine_fill(prompt, ids, h, seed, facts, repair, target, rec):
+    """States (with their looks) first, then transitions that can only use those state names."""
+    o = next(x for x in _menu(ids, h["kind"]) if _pattern_name(x) == "state_machine")
+    by = {x["name"]: x for x in o["properties"]}
+    look = by["looks"]["schema"]["items"]
+    a = obj("States", [by["selector"], prop("states", s_arr(look, 2, 8,
+                       "every state the switch can be in, the initial one first"))])
+    if repair:
+        prompt += "\n\nThe previous choice failed validation:\n" + repair + "\nFix it."
+    [r] = fm_device.run_jobs([{"id": f"states_{h['id']}", "instructions": P.PATTERN_INSTR, "schema": a,
+                               "prompt": prompt + "\n\nPattern: state_machine. First list its states.",
+                               **H.job_common(seed)}], target)
+    rec["calls"] += H.model_calls([r])
+    if not r.get("ok"):
+        return None
+    st = json.loads(r["json"])
+    names = list(dict.fromkeys(x["value"] for x in st["states"]))
+    tr = copy.deepcopy(by["transitions"])
+    for q in tr["schema"]["items"]["properties"]:
+        if q["name"] in ("from", "to"):
+            q["schema"] = s_str(names)
+    b = obj("Transitions", [tr, by["release_value"]])
+    if facts:
+        b = constrain(b, facts)
+    [r] = fm_device.run_jobs([{"id": f"transitions_{h['id']}", "instructions": P.PATTERN_INSTR, "schema": b,
+                               "prompt": prompt + f"\n\nPattern: state_machine with states {', '.join(names)} "
+                                         f"(initial: {names[0]}). Now write every transition, with the MIDI each sends.",
+                               **H.job_common(seed)}], target)
+    rec["calls"] += H.model_calls([r])
+    if not r.get("ok"):
+        return None
+    t = ints_back(json.loads(r["json"]))
+    return {"pattern": {"pattern": "state_machine", "selector": st["selector"], "looks": st["states"],
+                        "transitions": t["transitions"], "release_value": t.get("release_value", -1)}}
+
+
 def onecall_job(prompt, ids, h, seed, facts, repair=None):
     sch = P.pattern_schema(ids, h["kind"])
     if facts:
@@ -210,6 +250,8 @@ def configure(case, layout, pats, i, seed, target, rec, passes, votes, reqs, fac
             return None
         pattern = collections.Counter(picks).most_common(1)[0][0]
         rec.setdefault("choices", {})[h["id"]] = picks
+        if pattern == "state_machine":
+            return state_machine_fill(prompt, ids, h, seed, facts, repair, target, rec)
         [r] = fm_device.run_jobs([fill_job(prompt, ids, h, pattern, seed, facts, repair)], target)
     else:
         [r] = fm_device.run_jobs([onecall_job(prompt, ids, h, seed, facts, repair)], target)
@@ -225,16 +267,35 @@ def normalise(c):
     return c
 
 
+def counted_layout_job(case, seed, repair=None):
+    j = P.layout_job(case, seed, repair)
+    sch = copy.deepcopy(j["schema"])
+    sch["properties"].insert(1, prop("controls_mentioned", s_arr(
+        s_str(desc="the user's words for one footswitch or pedal, e.g. 'a second one'"), 1, 16,
+        "every footswitch and pedal the request mentions, one per item")))
+    return {**j, "schema": sch}
+
+
 def run_v4(case, target, seed, rec, passes, votes):
     given = case["given_bindings"]
     facts = midi_facts(case["prompt"], given) if "facts" in passes else None
     rec["facts"] = facts
-    [r] = fm_device.run_jobs([P.layout_job(case, seed)], target)
+    [r] = fm_device.run_jobs([counted_layout_job(case, seed)], target)
     rec["calls"] += H.model_calls([r])
     if not r.get("ok"):
         rec["rounds"].append({"round": 0, "stage": "layout", "error": r.get("error")})
         return None
-    layout = P.clean_layout(case, json.loads(r["json"]))
+    raw = json.loads(r["json"])
+    said = raw.get("controls_mentioned") or []
+    if len(said) > len(raw.get("switches", [])) + len(raw.get("pedals", [])):
+        msg = (f"The request mentions {len(said)} controls ({'; '.join(said)}) but only "
+               f"{len(raw.get('switches', [])) + len(raw.get('pedals', []))} were listed. List every one.")
+        [r2] = fm_device.run_jobs([counted_layout_job(case, seed, msg)], target)
+        rec["calls"] += H.model_calls([r2])
+        if r2.get("ok"):
+            raw = json.loads(r2["json"])
+        rec["layout_redone"] = msg
+    layout = P.clean_layout(case, raw)
     heads = C.v2_controls(layout)
     reqs = None
     if "split" in passes:

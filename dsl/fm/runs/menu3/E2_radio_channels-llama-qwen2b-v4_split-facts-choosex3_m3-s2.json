@@ -1,0 +1,349 @@
+{
+ "case": "E2_radio_channels",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m3",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.17,
+   "wall": 4.17,
+   "tok": {
+    "prompt": 504,
+    "output": 171
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 4.38,
+   "wall": 4.38,
+   "tok": {
+    "prompt": 384,
+    "output": 130
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.26,
+   "wall": 2.26,
+   "tok": {
+    "prompt": 1137,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1137,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 1137,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 4.51,
+   "wall": 4.51,
+   "tok": {
+    "prompt": 1106,
+    "output": 74
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 1144,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1144,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 1144,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.79,
+   "wall": 3.79,
+   "tok": {
+    "prompt": 975,
+    "output": 46
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI Foot Controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Pick amp channel: Clean (via Program Change 0), Crunch (via Program Change 1), or Lead (via Program Change 2) on channel 1. Pressing any button once lights exactly one button."
+     },
+     {
+      "number": 2,
+      "does": "Independent latching boost: Applies to Channel 2 and channels not set to Channel 2. When pressed, it sends Channel 2 CC20 data (boost level) regardless of the current channel setting. It persists across channel switches."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "boost",
+      "channel": 1,
+      "program": 0,
+      "colour": "off",
+      "label": "Clean"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "white",
+      "label": "boost"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ]
+ },
+ "requirements": [
+  {
+   "text": "Buttons 1-3 pick amp channel Clean/Crunch/Lead via Program Change 0/1/2 on channel 1, exactly one active and lit.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Button 4 is an independent latching boost (ch2 CC20) that stacks on any channel and keeps its state across channel switches.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 24.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "1": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 24.6,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 4,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[\"cc ch2 cc20 127\"]",
+   "press 2: no control 3",
+   "press 4: midi want @[\"cc ch2 cc20 127\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[] (switch 3)",
+   "press 3: led 2 want dark got neutral (FFFFFF)",
+   "press 3: no control 3",
+   "press 3: no control 4",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 4: midi want @[\"cc ch2 cc20 0\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 1: midi want @[\"pc ch1 prog0\"] got @[\"cc ch2 cc20 127\", \"pc ch1 prog0\"]",
+   "press 1: led 1 want lit got dark (000000)",
+   "press 1: no control 3"
+  ]
+ },
+ "invented": []
+}

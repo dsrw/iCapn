@@ -1,0 +1,367 @@
+{
+ "case": "E1_solo_boost",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m3",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.53,
+   "wall": 3.53,
+   "tok": {
+    "prompt": 532,
+    "output": 148
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 18.79,
+   "wall": 18.79,
+   "tok": {
+    "prompt": 390,
+    "output": 755
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 1285,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 1285,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1285,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.91,
+   "wall": 2.91,
+   "tok": {
+    "prompt": 1116,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.14,
+   "wall": 2.14,
+   "tok": {
+    "prompt": 1325,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1325,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 1325,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.67,
+   "wall": 2.67,
+   "tok": {
+    "prompt": 1156,
+    "output": 47
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI Foot Controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "SELECT (Button B): When pressed, switches to MOMENTARY solo lift; when released, reverts to CH2 CC2 LATCH boost. Preview is amber. (MIDI: 2, Value: 30, Color: Amber)"
+     },
+     {
+      "number": 2,
+      "does": "LATCH (Button A): Maintains CH2 CC2 LATCH boost while held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "SELECT"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "LATCH"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": []
+ },
+ "requirements": [
+  {
+   "text": "Button A is a latching clean boost that maintains CH2 CC2 (0/127 latch) while held, and changes to a momentary solo lift on press. The solo lift is defined as momentary, meaning it operates on while pressed, off on release. When released, Button A restores its boost behavior.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A acts as switch 2. It is a latching control that holds the CH2 CC2 (0/127) boost state while pressed, and switches to a momentary solo lift state (CC30) when pressed. Upon release, it returns to the latching boost state.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button A glows amber to preview the momentary solo lift state when pressed.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "While you HOLD button B (SELECT), Button A becomes a MOMENTARY solo lift (CC30) on while pressed, off on release.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "When Button B (SELECT) is released, Button A reverts to its CH2 CC2 LATCH boost behavior.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Button B (SELECT) is identified as switch 1. Pressing it switches the mode to momentary solo lift, and releasing it restores latching boost.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Button B is a switch that toggles between latching boost and momentary solo lift based on its state.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 1 (Button B) is the primary selector that enables the momentary solo lift mode when activated.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 (Button A) is the latching button that maintains the CH2 CC2 boost while held.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 2 (Button A) maintains the CH2 CC2 (0/127) boost state while held, and switches to CC30 momentary on press.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "The prompt explicitly identifies switch 1 as Button B and switch 2 as Button A.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 1 controls the mode transition from latching boost to momentary solo lift.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 controls the latching boost behavior and the momentary solo lift transition.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 36.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "SELECT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "LATCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 36.1,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 9,
+  "fails": [
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

@@ -23,8 +23,8 @@ import fm_harness as H
 import gen_schema as G
 from gen_schema import COLOURS, obj, prop, s_arr, s_bool, s_const, s_int, s_str
 
-COL = s_str(list(COLOURS))
-MENU_REV = 3  # 3: optional release values; 2: 2: per-step CC in cycle; cycle vs state_machine described by whether the sequence wraps
+COL = s_str(list(COLOURS) + ["dark"])  # "dark" = off: users say "dark" for an unlit LED
+MENU_REV = 4  # 4: release only if asked, state_machine states before transitions, layout counts controls, 'dark' colour; 3: optional release values; 2: per-step CC in cycle; cycle vs state_machine described by whether the sequence wraps
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +193,7 @@ def pattern_schema(ids, kind):
 # expansion to canonical
 # ---------------------------------------------------------------------------
 def hx(c, dim=False):
-    return C.colour_hex(c or "grey", dim)
+    return C.colour_hex("off" if c == "dark" else (c or "grey"), dim)
 
 
 def cc(ch, n, v):

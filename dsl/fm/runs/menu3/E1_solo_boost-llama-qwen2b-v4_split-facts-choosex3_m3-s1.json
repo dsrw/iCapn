@@ -1,0 +1,307 @@
+{
+ "case": "E1_solo_boost",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m3",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.11,
+   "wall": 5.11,
+   "tok": {
+    "prompt": 532,
+    "output": 194
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 8.52,
+   "wall": 8.52,
+   "tok": {
+    "prompt": 436,
+    "output": 311
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 4.34,
+   "wall": 4.34,
+   "tok": {
+    "prompt": 1328,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1328,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 1328,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.99,
+   "wall": 3.99,
+   "tok": {
+    "prompt": 1159,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.68,
+   "wall": 2.68,
+   "tok": {
+    "prompt": 1282,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1282,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.78,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1282,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.55,
+   "tok": {
+    "prompt": 1113,
+    "output": 47
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Button A / Select",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Pressing button B (SELECT) switches the footswitch from a latching boost to a momentary solo lift. Holding the switch glows amber to preview the solo lift; releasing it restores the boost behavior. When held, it triggers ch2 CC30 (momentary); when released, it triggers ch2 CC2 (latch)."
+     },
+     {
+      "number": 2,
+      "does": "Pressing button A activates the latching clean boost. It latches the value in ch2 CC2 (0/127) and bypasses the effect on release. Releasing the switch returns to normal bypass mode."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "solo lift"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "sw2"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": []
+ },
+ "requirements": [
+  {
+   "text": "Button A is a latching clean boost. While you HOLD button B (SELECT), A instead becomes a MOMENTARY solo lift (on while pressed, off on release) and glows amber to preview; releasing B restores A's boost behavior. Boost = ch2 CC2 (0/127 latch); solo lift = ch2 CC30 momentary.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Controls: - sw1 (switch 1): Pressing button B (SELECT) switches the footswitch from a latching boost to a momentary solo lift. Holding the switch glows amber to preview the solo lift; releasing it restores the boost behavior. When held, it triggers ch2 CC30 (momentary); when released, it triggers ch2 CC2 (latch).",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Controls: - sw2 (switch 2): Pressing button A activates the latching clean boost. It latches the value in ch2 CC2 (0/127) and bypasses the effect on release. Releasing the switch returns to normal bypass mode.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_with_override",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "momentary_cc"
+  ]
+ },
+ "wall": 30.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Button A / Select",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "solo lift",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "sw2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 30.7,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 9,
+  "fails": [
+   "B (sw1) goes down: midi want @[] got @[\"cc ch2 cc2 127\"]",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[\"cc ch2 cc2 0\"]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,313 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "llama-qwen2b",
+ "mode": "v4:split+facts+choosex3/m3",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.9,
+   "wall": 2.9,
+   "tok": {
+    "prompt": 491,
+    "output": 122
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 6.07,
+   "wall": 6.07,
+   "tok": {
+    "prompt": 345,
+    "output": 177
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 1132,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.75,
+   "tok": {
+    "prompt": 1132,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1132,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 6.29,
+   "wall": 6.29,
+   "tok": {
+    "prompt": 1169,
+    "output": 219
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Tap Tempo Delay Subdivision Controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "Pressing this footswitch sends a Continuous Control Change (CC) message to channel 1 with value 127. Holding it cycles the delay subdivision through 1/4 -> 1/8 -> dotted-1/8, updating the label on the controller to show the current subdivision."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_subdivision",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "off",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 31
+       },
+       {
+        "value": "1/8",
+        "colour": "off",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": 31
+       },
+       {
+        "value": "dotted-1/8",
+        "colour": "off",
+        "label": "dotted-1/8",
+        "cc_value": 2,
+        "cc": 31
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": []
+ },
+ "requirements": [
+  {
+   "text": "One button sends a tap-tempo CC on every press",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Each subdivision sends a distinct value on channel 1 CC31",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Its label shows the current subdivision",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 18.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Tap Tempo Delay Subdivision Controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "delay_subdivision",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted-1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "1/4": "000000",
+      "1/8": "000000",
+      "dotted-1/8": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8",
+      "dotted-1/8": "dotted-1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_subdivision"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "delay_subdivision"
+         },
+         "1/4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "delay_subdivision"
+         },
+         "1/8"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "delay_subdivision"
+         },
+         "dotted-1/8"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 18.8,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 2,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc31 1\"]",
+   "press 1: midi want @[\"cc ch1 cc64 127\"] got @[\"cc ch1 cc31 2\"]",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"1/8\",\"eighth\",\"8th\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch1 cc31 *\"] got @[] (switch 2)",
+   "press 2: label 2 want one of [\"1/4\",\"quarter\",\"4th\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)"
+  ]
+ },
+ "invented": []
+}
