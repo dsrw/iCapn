@@ -1,0 +1,910 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "plan_fill",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.98,
+   "wall": 11.34,
+   "tok": {
+    "instructions": 296,
+    "prompt": 92,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 5.39,
+   "wall": 5.47,
+   "tok": {
+    "instructions": 467,
+    "prompt": 277,
+    "schema": 3118
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 4.15,
+   "wall": 4.23,
+   "tok": {
+    "instructions": 467,
+    "prompt": 275,
+    "schema": 2994
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 4.87,
+   "wall": 4.94,
+   "tok": {
+    "instructions": 467,
+    "prompt": 275,
+    "schema": 3023
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.35,
+   "wall": 9.43,
+   "tok": {
+    "instructions": 296,
+    "prompt": 442,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 7.34,
+   "wall": 7.42,
+   "tok": {
+    "instructions": 467,
+    "prompt": 299,
+    "schema": 3130
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 2.73,
+   "wall": 2.82,
+   "tok": {
+    "instructions": 467,
+    "prompt": 297,
+    "schema": 3000
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 6.9,
+   "wall": 7,
+   "tok": {
+    "instructions": 467,
+    "prompt": 297,
+    "schema": 3029
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.49,
+   "wall": 9.59,
+   "tok": {
+    "instructions": 296,
+    "prompt": 450,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 7.62,
+   "wall": 7.71,
+   "tok": {
+    "instructions": 467,
+    "prompt": 297,
+    "schema": 3128
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 2.54,
+   "wall": 2.62,
+   "tok": {
+    "instructions": 467,
+    "prompt": 295,
+    "schema": 2999
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 4.14,
+   "wall": 4.22,
+   "tok": {
+    "instructions": 467,
+    "prompt": 295,
+    "schema": 3028
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "plan": {
+    "default_channel": 1,
+    "state": [
+     {
+      "type": "bool",
+      "mirrors": "reverb_on",
+      "id": "clean_boost_latch",
+      "default": "false",
+      "values": [
+       "false"
+      ]
+     },
+     {
+      "default": "false",
+      "type": "bool",
+      "values": [
+       "true"
+      ],
+      "mirrors": "mirrors",
+      "id": "solo_lift_momentary"
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "amp": "ch2",
+      "effects_on": [
+       "clean_boost"
+      ]
+     },
+     {
+      "id": "scene_2",
+      "amp": "ch2",
+      "effects_on": [
+       "solo_lift"
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "position_cc": -1,
+      "channel": 1,
+      "select_pc": -1,
+      "id": "clean_boost",
+      "bypass_cc": 0
+     },
+     {
+      "bypass_cc": 30,
+      "id": "solo_lift",
+      "select_pc": 1,
+      "channel": 1,
+      "position_cc": -1
+     }
+    ],
+    "param_edit": false,
+    "groups": [
+     {
+      "state": "ch2",
+      "id": "effect_groups",
+      "members": [
+       {
+        "value": "ch2 CC2 latch",
+        "binding": "ch2 CC2 0"
+       },
+       {
+        "value": "ch2 CC30 momentary",
+        "binding": "ch2 CC30"
+       }
+      ]
+     }
+    ],
+    "controls": [
+     {
+      "index": 2,
+      "intent": "latch clean boost",
+      "id": "button_a",
+      "kind": "switch"
+     },
+     {
+      "id": "encoder_0",
+      "intent": "none",
+      "kind": "encoder",
+      "index": 0
+     },
+     {
+      "index": 1,
+      "intent": "none",
+      "kind": "expression",
+      "id": "expression_1"
+     }
+    ],
+    "device": "MIDI Foot-Controller"
+   },
+   "bodies": [
+    {
+     "edit_params_of": "clean_boost",
+     "color": {
+      "dim": false,
+      "v": "amber",
+      "k": "colour"
+     },
+     "label": {
+      "v": "Clean Boost",
+      "k": "str"
+     },
+     "hold": [
+      {
+       "target": "solo_lift_momentary",
+       "op": "toggle"
+      }
+     ],
+     "press": [
+      {
+       "target": "clean_boost_latch",
+       "op": "set",
+       "value": {
+        "k": "get",
+        "state": "clean_boost_latch"
+       }
+      }
+     ],
+     "release": [],
+     "doubletap": []
+    },
+    {
+     "rotate": [],
+     "click": [],
+     "hold": [
+      {
+       "value": {
+        "state": "clean_boost_latch",
+        "k": "get"
+       },
+       "target": "clean_boost_latch",
+       "op": "set"
+      },
+      {
+       "target": "solo_lift_momentary",
+       "op": "set",
+       "value": {
+        "k": "get",
+        "state": "solo_lift_momentary"
+       }
+      }
+     ]
+    },
+    {
+     "exp_mode": "momentary",
+     "change": [],
+     "press": [
+      {
+       "midi": {
+        "cc": 127,
+        "type": "cc",
+        "value": {
+         "which": "position",
+         "k": "input"
+        },
+        "channel": 1
+       },
+       "op": "send"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "value": {
+         "k": "input",
+         "which": "position"
+        },
+        "type": "cc",
+        "channel": 1,
+        "cc": 0
+       }
+      }
+     ],
+     "release": []
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_groups/state",
+     "message": "radio group 'effect_groups' references state 'ch2' which is not declared.",
+     "hint": "declare an enum state 'ch2'."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 1,
+   "plan": {
+    "groups": [
+     {
+      "members": [
+       {
+        "binding": "ch2 CC2 0",
+        "value": "ch2 CC2 latch"
+       },
+       {
+        "binding": "ch2 CC30",
+        "value": "ch2 CC30 momentary"
+       }
+      ],
+      "state": "ch2",
+      "id": "effect_groups"
+     }
+    ],
+    "controls": [
+     {
+      "intent": "latch clean boost",
+      "id": "button_a",
+      "index": 2,
+      "kind": "switch"
+     },
+     {
+      "intent": "none",
+      "index": 0,
+      "kind": "encoder",
+      "id": "encoder_0"
+     },
+     {
+      "id": "expression_1",
+      "intent": "none",
+      "index": 1,
+      "kind": "expression"
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "position_cc": 0,
+      "id": "clean_boost_latch",
+      "bypass_cc": 0,
+      "select_pc": -1
+     },
+     {
+      "position_cc": 0,
+      "id": "solo_lift_momentary",
+      "bypass_cc": 30,
+      "channel": 1,
+      "select_pc": 1
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "effects_on": [
+       "clean_boost_latch"
+      ],
+      "amp": "ch2"
+     },
+     {
+      "effects_on": [
+       "solo_lift_momentary"
+      ],
+      "amp": "ch2",
+      "id": "scene_2"
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "mirrors",
+      "type": "bool",
+      "id": "clean_boost_latch",
+      "values": [
+       "false"
+      ],
+      "default": "false"
+     },
+     {
+      "mirrors": "mirrors",
+      "type": "bool",
+      "id": "solo_lift_momentary",
+      "values": [
+       "true"
+      ],
+      "default": "true"
+     }
+    ],
+    "param_edit": false,
+    "device": "MIDI Foot-Controller",
+    "default_channel": 1
+   },
+   "bodies": [
+    {
+     "edit_params_of": "clean_boost_latch",
+     "release": [
+      {
+       "op": "toggle",
+       "target": "solo_lift_momentary"
+      }
+     ],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "amber"
+     },
+     "label": {
+      "k": "str",
+      "v": "Clean Boost"
+     },
+     "doubletap": [],
+     "hold": [
+      {
+       "op": "send",
+       "midi": {
+        "channel": 1,
+        "type": "cc",
+        "cc": 0,
+        "value": {
+         "k": "get",
+         "state": "clean_boost_latch"
+        }
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "value": {
+         "k": "get",
+         "state": "solo_lift_momentary"
+        },
+        "channel": 1,
+        "cc": 30,
+        "type": "cc"
+       }
+      }
+     ],
+     "press": [
+      {
+       "target": "clean_boost_latch",
+       "op": "toggle"
+      }
+     ]
+    },
+    {
+     "click": [],
+     "rotate": [],
+     "hold": []
+    },
+    {
+     "change": [
+      {
+       "op": "set",
+       "target": "solo_lift_momentary",
+       "value": {
+        "k": "get",
+        "state": "solo_lift_momentary"
+       }
+      },
+      {
+       "midi": {
+        "value": {
+         "v": 127,
+         "k": "int"
+        },
+        "cc": 30,
+        "channel": 1,
+        "type": "cc"
+       },
+       "op": "send"
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "cc": 0,
+        "type": "cc",
+        "value": {
+         "k": "int",
+         "v": 0
+        },
+        "channel": 1
+       }
+      }
+     ],
+     "exp_mode": "momentary",
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "channel": 1,
+        "type": "cc",
+        "cc": 0,
+        "value": {
+         "v": 0,
+         "k": "int"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_groups/state",
+     "message": "radio group 'effect_groups' references state 'ch2' which is not declared.",
+     "hint": "declare an enum state 'ch2'."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 2,
+   "plan": {
+    "param_edit": false,
+    "device": "MIDI Foot-Controller",
+    "groups": [
+     {
+      "id": "effect_groups",
+      "members": [
+       {
+        "value": "ch2 CC2 latch",
+        "binding": "ch2 CC2 latch"
+       },
+       {
+        "value": "ch2 CC30 momentary",
+        "binding": "ch2 CC30 momentary"
+       }
+      ],
+      "state": "ch2"
+     }
+    ],
+    "bindings": [
+     {
+      "position_cc": 0,
+      "bypass_cc": 0,
+      "id": "ch2 CC2 latch",
+      "channel": 1,
+      "select_pc": -1
+     },
+     {
+      "bypass_cc": 30,
+      "position_cc": 0,
+      "select_pc": 1,
+      "id": "ch2 CC30 momentary",
+      "channel": 1
+     }
+    ],
+    "state": [
+     {
+      "values": [
+       "false"
+      ],
+      "type": "bool",
+      "id": "clean_boost_latch",
+      "mirrors": "mirrors",
+      "default": "false"
+     },
+     {
+      "mirrors": "mirrors",
+      "type": "bool",
+      "default": "true",
+      "id": "solo_lift_momentary",
+      "values": [
+       "true"
+      ]
+     }
+    ],
+    "default_channel": 1,
+    "scenes": [
+     {
+      "effects_on": [
+       "ch2 CC2 latch"
+      ],
+      "id": "scene_1",
+      "amp": "ch2"
+     },
+     {
+      "amp": "ch2",
+      "effects_on": [
+       "ch2 CC30 momentary"
+      ],
+      "id": "scene_2"
+     }
+    ],
+    "controls": [
+     {
+      "id": "button_a",
+      "kind": "switch",
+      "intent": "latch clean boost",
+      "index": 2
+     },
+     {
+      "id": "encoder_0",
+      "kind": "encoder",
+      "index": 0,
+      "intent": "none"
+     },
+     {
+      "id": "expression_1",
+      "kind": "expression",
+      "intent": "none",
+      "index": 1
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "release": [
+      {
+       "value": {
+        "k": "get",
+        "state": "solo_lift_momentary"
+       },
+       "target": "solo_lift_momentary",
+       "op": "set"
+      }
+     ],
+     "doubletap": [
+      {
+       "target": "clean_boost_latch",
+       "value": {
+        "k": "get",
+        "state": "clean_boost_latch"
+       },
+       "op": "set"
+      }
+     ],
+     "press": [
+      {
+       "op": "set",
+       "target": "clean_boost_latch",
+       "value": {
+        "state": "clean_boost_latch",
+        "k": "get"
+       }
+      }
+     ],
+     "color": {
+      "dim": false,
+      "v": "amber",
+      "k": "colour"
+     },
+     "edit_params_of": "ch2 CC2 latch",
+     "label": {
+      "k": "str",
+      "v": "Clean Boost"
+     },
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "solo_lift_momentary"
+      }
+     ]
+    },
+    {
+     "click": [],
+     "hold": [],
+     "rotate": []
+    },
+    {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "value": {
+         "which": "position",
+         "k": "input"
+        },
+        "cc": 127,
+        "type": "cc",
+        "channel": 1
+       }
+      }
+     ],
+     "change": [],
+     "exp_mode": "momentary",
+     "release": []
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/effect_groups/state",
+     "message": "radio group 'effect_groups' references state 'ch2' which is not declared.",
+     "hint": "declare an enum state 'ch2'."
+    }
+   ],
+   "fill_errors": []
+  }
+ ],
+ "wall": 77.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot-Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ch2 CC2 latch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   },
+   "ch2 CC30 momentary": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "clean_boost_latch",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "solo_lift_momentary",
+    "type": "bool",
+    "default": true
+   }
+  ],
+  "groups": [
+   {
+    "id": "effect_groups",
+    "kind": "radio",
+    "state": "ch2",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ch2 CC2 latch": "ch2 CC2 latch",
+     "ch2 CC30 momentary": "ch2 CC30 momentary"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_1": {
+    "effects_on": [
+     "ch2 CC2 latch"
+    ],
+    "amp": "ch2"
+   },
+   "scene_2": {
+    "effects_on": [
+     "ch2 CC30 momentary"
+    ],
+    "amp": "ch2"
+   }
+  },
+  "controls": [
+   {
+    "id": "button_a",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "clean_boost_latch",
+       "value": {
+        "get": "clean_boost_latch"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "solo_lift_momentary",
+       "value": {
+        "get": "solo_lift_momentary"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "solo_lift_momentary"
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "set",
+       "target": "clean_boost_latch",
+       "value": {
+        "get": "clean_boost_latch"
+       }
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "Clean Boost"
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder"
+   },
+   {
+    "id": "expression_1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 127,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 74.5,
+ "n_calls": 12,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 4,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[]",
+   "B (sw1) goes down: midi want @[] got @[] (switch 1)",
+   "B held 2 s: midi want @[] got @[] (switch 1)",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[]",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[]",
+   "B released: midi want @[] got @[] (switch 1)",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[]"
+  ]
+ },
+ "invented": []
+}

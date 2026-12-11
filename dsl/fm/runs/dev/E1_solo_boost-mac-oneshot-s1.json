@@ -1,0 +1,654 @@
+{
+ "case": "E1_solo_boost",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 15.87,
+   "wall": 15.96,
+   "tok": {
+    "instructions": 706,
+    "prompt": 92,
+    "schema": 4192
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 11.43,
+   "wall": 11.52,
+   "tok": {
+    "instructions": 706,
+    "prompt": 783,
+    "schema": 4192
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 20.25,
+   "wall": 20.34,
+   "tok": {
+    "instructions": 706,
+    "prompt": 589,
+    "schema": 4192
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "default_channel": 1,
+    "device": "Amp",
+    "scenes": [
+     {
+      "effects_on": [],
+      "id": "default_scene",
+      "amp": "clean_boost"
+     }
+    ],
+    "state": [
+     {
+      "values": [
+       "false",
+       "true"
+      ],
+      "default": "true",
+      "id": "clean_boost",
+      "mirrors": "clean_boost_state",
+      "type": "bool"
+     }
+    ],
+    "controls": [
+     {
+      "kind": "switch",
+      "body": {
+       "press": [
+        {
+         "target": "clean_boost_state",
+         "op": "toggle"
+        }
+       ],
+       "label": {
+        "v": "A",
+        "k": "str"
+       },
+       "release": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "doubletap": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "edit_params_of": "clean_boost",
+       "hold": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state"
+        }
+       ],
+       "color": {
+        "v": "amber",
+        "dim": false,
+        "k": "colour"
+       }
+      },
+      "index": 0,
+      "id": "A"
+     }
+    ],
+    "param_edit": false,
+    "bindings": [
+     {
+      "select_pc": 0,
+      "position_cc": 0,
+      "channel": 1,
+      "bypass_cc": 0,
+      "id": "clean_boost"
+     },
+     {
+      "position_cc": 0,
+      "select_pc": 0,
+      "channel": 1,
+      "id": "solo_lift",
+      "bypass_cc": 30
+     }
+    ],
+    "groups": [
+     {
+      "id": "amp_state",
+      "members": [
+       {
+        "value": "clean_boost",
+        "binding": "clean_boost"
+       }
+      ],
+      "state": "clean_boost"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'toggle', 'target': 'clean_boost_state'}], 'release': [{'op': 'toggle', 'target': 'clean_boost_state'}], 'hold': [{'op': 'toggle', 'target': 'clean_boost_state'}], 'doubletap': [{'op': 'toggle', 'target': 'clean_boost_state'}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "group_state_not_enum",
+     "path": "/groups/amp_state/state",
+     "message": "radio group 'amp_state' must bind an enum state, but 'clean_boost' is type 'bool'.",
+     "hint": "set that state's type to 'enum' with a 'values' list."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state'.",
+     "hint": "declare it in `state` or target one of ['clean_boost']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state'.",
+     "hint": "declare it in `state` or target one of ['clean_boost']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state'.",
+     "hint": "declare it in `state` or target one of ['clean_boost']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/doubletap/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state'.",
+     "hint": "declare it in `state` or target one of ['clean_boost']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "gen": {
+    "default_channel": 1,
+    "device": "Amp",
+    "param_edit": false,
+    "scenes": [
+     {
+      "effects_on": [],
+      "amp": "clean_boost",
+      "id": "default_scene"
+     }
+    ],
+    "bindings": [
+     {
+      "channel": 1,
+      "id": "clean_boost",
+      "position_cc": 0,
+      "select_pc": 0,
+      "bypass_cc": 0
+     },
+     {
+      "channel": 1,
+      "bypass_cc": 30,
+      "id": "solo_lift",
+      "position_cc": 0,
+      "select_pc": 0
+     }
+    ],
+    "state": [
+     {
+      "type": "enum",
+      "id": "clean_boost",
+      "values": [
+       "clean_boost"
+      ],
+      "mirrors": "clean_boost_state",
+      "default": "clean_boost"
+     },
+     {
+      "values": [
+       "solo_lift"
+      ],
+      "type": "enum",
+      "mirrors": "solo_lift_state",
+      "id": "solo_lift",
+      "default": "solo_lift"
+     }
+    ],
+    "groups": [
+     {
+      "id": "amp_state",
+      "members": [
+       {
+        "binding": "clean_boost",
+        "value": "clean_boost"
+       }
+      ],
+      "state": "clean_boost"
+     }
+    ],
+    "controls": [
+     {
+      "index": 0,
+      "body": {
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "edit_params_of": "clean_boost",
+       "release": [
+        {
+         "target": "clean_boost",
+         "op": "toggle"
+        }
+       ],
+       "doubletap": [],
+       "hold": [
+        {
+         "target": "clean_boost",
+         "op": "toggle"
+        }
+       ],
+       "press": [
+        {
+         "target": "clean_boost",
+         "op": "toggle"
+        }
+       ],
+       "label": {
+        "v": "A",
+        "k": "str"
+       }
+      },
+      "kind": "switch",
+      "id": ":A"
+     },
+     {
+      "kind": "switch",
+      "index": 1,
+      "id": ":B",
+      "body": {
+       "edit_params_of": "clean_boost",
+       "doubletap": [],
+       "press": [],
+       "label": {
+        "k": "str",
+        "v": "SELECT"
+       },
+       "release": [],
+       "hold": [],
+       "color": {
+        "k": "colour",
+        "v": "amber",
+        "dim": false
+       }
+      }
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': ':A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'toggle', 'target': 'clean_boost'}], 'release': [{'op': 'toggle', 'target': 'clean_boost'}], 'hold': [{'op': 'toggle', 'target': 'clean_boost'}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "gen": {
+    "device": "Amp",
+    "default_channel": 1,
+    "param_edit": false,
+    "controls": [
+     {
+      "kind": "switch",
+      "id": ":A",
+      "index": 0,
+      "body": {
+       "color": {
+        "k": "colour",
+        "dim": false,
+        "v": "amber"
+       },
+       "edit_params_of": "clean_boost",
+       "hold": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state.value == 'solo_lift'"
+        }
+       ],
+       "doubletap": [],
+       "release": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state.value == 'solo_lift' ? 'clean_boost_state.value' : 'solo_lift_state.value'"
+        }
+       ],
+       "press": [
+        {
+         "target": "clean_boost_state.value == 'solo_lift' ? 'solo_lift_state.value' : 'clean_boost_state.value'",
+         "op": "toggle"
+        }
+       ],
+       "label": {
+        "v": "A",
+        "k": "str"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "kind": "switch",
+      "id": ":B",
+      "body": {
+       "doubletap": [],
+       "hold": [],
+       "edit_params_of": "clean_boost",
+       "release": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state.value == 'solo_lift'"
+        }
+       ],
+       "press": [
+        {
+         "op": "toggle",
+         "target": "clean_boost_state.value == 'solo_lift'"
+        }
+       ],
+       "color": {
+        "v": "amber",
+        "k": "colour",
+        "dim": false
+       },
+       "label": {
+        "v": "SELECT",
+        "k": "str"
+       }
+      }
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "clean_boost",
+        "binding": "clean_boost"
+       }
+      ],
+      "id": "amp_state",
+      "state": "clean_boost"
+     }
+    ],
+    "state": [
+     {
+      "values": [
+       "clean_boost"
+      ],
+      "mirrors": "mirrors_clean_boost",
+      "type": "enum",
+      "id": "clean_boost_state",
+      "default": "clean_boost"
+     },
+     {
+      "default": "solo_lift",
+      "id": "solo_lift_state",
+      "type": "enum",
+      "mirrors": "mirrors_solo_lift",
+      "values": [
+       "solo_lift"
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "amp": "clean_boost",
+      "effects_on": [],
+      "id": "default_scene"
+     }
+    ],
+    "bindings": [
+     {
+      "select_pc": 0,
+      "id": "solo_lift",
+      "position_cc": 0,
+      "channel": 1,
+      "bypass_cc": 30
+     },
+     {
+      "bypass_cc": 0,
+      "select_pc": 0,
+      "id": "clean_boost",
+      "position_cc": 0,
+      "channel": 1
+     }
+    ]
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': ':A', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'toggle', 'target': \"clean_boost_state.value == 'solo_lift' ? 'solo_lift_state.value' : 'clean_boost_state.value'\"}], 'release': [{'op': 'toggle', 'target': \"clean_boost_state.value == 'solo_lift' ? 'clean_boost_state.value' : 'solo_lift_state.value'\"}], 'hold': [{'op': 'toggle', 'target': \"clean_boost_state.value == 'solo_lift'\"}]}, 'color': 'FFA000', 'label': 'A'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_state/state",
+     "message": "radio group 'amp_state' references state 'clean_boost' which is not declared.",
+     "hint": "declare an enum state 'clean_boost'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state.value == 'solo_lift' ? 'solo_lift_state.value' : 'clean_boost_state.value''.",
+     "hint": "declare it in `state` or target one of ['clean_boost_state', 'solo_lift_state']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state.value == 'solo_lift' ? 'clean_boost_state.value' : 'solo_lift_state.value''.",
+     "hint": "declare it in `state` or target one of ['clean_boost_state', 'solo_lift_state']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state.value == 'solo_lift''.",
+     "hint": "declare it in `state` or target one of ['clean_boost_state', 'solo_lift_state']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state.value == 'solo_lift''.",
+     "hint": "declare it in `state` or target one of ['clean_boost_state', 'solo_lift_state']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'clean_boost_state.value == 'solo_lift''.",
+     "hint": "declare it in `state` or target one of ['clean_boost_state', 'solo_lift_state']."
+    }
+   ]
+  }
+ ],
+ "wall": 47.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "solo_lift": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   },
+   "clean_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "clean_boost_state",
+    "type": "enum",
+    "values": [
+     "clean_boost"
+    ],
+    "default": "clean_boost"
+   },
+   {
+    "id": "solo_lift_state",
+    "type": "enum",
+    "values": [
+     "solo_lift"
+    ],
+    "default": "solo_lift"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_state",
+    "kind": "radio",
+    "state": "clean_boost",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean_boost": "clean_boost"
+    }
+   }
+  ],
+  "scenes": {
+   "default_scene": {
+    "effects_on": [],
+    "amp": "clean_boost"
+   }
+  },
+  "controls": [
+   {
+    "id": ":A",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state.value == 'solo_lift' ? 'solo_lift_state.value' : 'clean_boost_state.value'"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state.value == 'solo_lift' ? 'clean_boost_state.value' : 'solo_lift_state.value'"
+      }
+     ],
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state.value == 'solo_lift'"
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "A"
+   },
+   {
+    "id": ":B",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state.value == 'solo_lift'"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "clean_boost_state.value == 'solo_lift'"
+      }
+     ]
+    },
+    "color": "FFA000",
+    "label": "SELECT"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 47.5,
+ "n_calls": 3,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 3,
+  "fails": [
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch2 cc2 0\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "B held 2 s: no control 2",
+   "A down while B held: solo lift on: midi want @[\"cc ch2 cc30 127\"] got @[] (switch 2)",
+   "A up while B held: solo lift off: midi want @[\"cc ch2 cc30 0\"] got @[] (switch 2)",
+   "press 2: midi want @[\"cc ch2 cc2 127\"] got @[] (switch 2)",
+   "release 2: midi want @[] got @[] (switch 2)"
+  ]
+ },
+ "invented": []
+}

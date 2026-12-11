@@ -1,0 +1,625 @@
+{
+ "case": "E3_looper",
+ "target": "mac",
+ "mode": "staged",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.18,
+   "wall": 5.26,
+   "tok": {
+    "instructions": 165,
+    "prompt": 97,
+    "schema": 461
+   },
+   "error": null
+  },
+  {
+   "id": "design",
+   "ok": true,
+   "secs": 5.75,
+   "wall": 5.83,
+   "tok": {
+    "instructions": 214,
+    "prompt": 261,
+    "schema": 597
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 8.48,
+   "wall": 8.58,
+   "tok": {
+    "instructions": 463,
+    "prompt": 451,
+    "schema": 3258
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 6.96,
+   "wall": 7.05,
+   "tok": {
+    "instructions": 463,
+    "prompt": 422,
+    "schema": 3258
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 8.21,
+   "wall": 8.3,
+   "tok": {
+    "instructions": 463,
+    "prompt": 419,
+    "schema": 3198
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "bindings": [
+     {
+      "channel": 1,
+      "bypass_cc": 127,
+      "position_cc": 127,
+      "id": "record_overdub",
+      "select_pc": 127
+     },
+     {
+      "id": "play",
+      "select_pc": 127,
+      "bypass_cc": 127,
+      "channel": 1,
+      "position_cc": 127
+     },
+     {
+      "id": "stop_clear",
+      "position_cc": 127,
+      "bypass_cc": 127,
+      "select_pc": 127,
+      "channel": 1
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "expression pedal for parameter control"
+     }
+    ],
+    "device": "MIDI foot controller",
+    "switches": [
+     {
+      "number": 1,
+      "does": "cycles looper: empty->record->play->overdub->play->overdub... with dark LED for empty, red for recording, green for playing, yellow for overdubbing"
+     },
+     {
+      "does": "stops and clears to empty with dark LED",
+      "number": 2
+     }
+    ],
+    "param_edit": false
+   },
+   "design": {
+    "groups": [
+     {
+      "values": [
+       "amp A",
+       "amp B"
+      ],
+      "members": [
+       {
+        "binding": "record_overdub",
+        "value": "amp A"
+       },
+       {
+        "binding": "play",
+        "value": "amp B"
+       }
+      ],
+      "id": "channel"
+     },
+     {
+      "members": [
+       {
+        "binding": "stop_clear",
+        "value": "clean"
+       },
+       {
+        "value": "crunch",
+        "binding": "record_overdub"
+       },
+       {
+        "value": "lead",
+        "binding": "stop_clear"
+       }
+      ],
+      "id": "effect",
+      "values": [
+       "clean",
+       "crunch",
+       "lead"
+      ]
+     }
+    ],
+    "flags": [
+     {
+      "id": "scene_switch",
+      "default": false
+     },
+     {
+      "default": false,
+      "id": "led_colors"
+     },
+     {
+      "id": "cc_placeholder",
+      "default": false
+     }
+    ],
+    "selectors": [
+     {
+      "id": "looper",
+      "values": [
+       "empty",
+       "record",
+       "play",
+       "overdub"
+      ],
+      "default": "empty"
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene1",
+      "effects_on": [
+       "record_overdub"
+      ],
+      "amp": "amp A"
+     },
+     {
+      "amp": "amp B",
+      "id": "scene2",
+      "effects_on": [
+       "play"
+      ]
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "color": {
+      "v": "dark_yellow",
+      "k": "colour",
+      "dim": false
+     },
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "op": "select",
+         "value": {
+          "state": "looper",
+          "k": "get"
+         },
+         "group": "channel"
+        },
+        {
+         "target": "looper",
+         "op": "cycle"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "target": "led_colors",
+         "value": {
+          "k": "get",
+          "state": "looper"
+         },
+         "op": "set"
+        },
+        {
+         "target": "led_colors",
+         "value": {
+          "state": "channel",
+          "k": "get"
+         },
+         "op": "set"
+        }
+       ]
+      }
+     ],
+     "label": {
+      "k": "str",
+      "v": "Looper Cycle"
+     },
+     "edit_params_of": "none"
+    },
+    {
+     "edit_params_of": "none",
+     "events": [
+      {
+       "on": "release",
+       "do": [
+        {
+         "target": "led_colors",
+         "value": {
+          "state": "led_colors",
+          "k": "get"
+         },
+         "op": "set"
+        },
+        {
+         "op": "set",
+         "value": {
+          "k": "get",
+          "state": "looper"
+         },
+         "target": "led_colors"
+        }
+       ]
+      }
+     ],
+     "color": {
+      "dim": false,
+      "v": "off",
+      "k": "colour"
+     },
+     "label": {
+      "v": "empty",
+      "k": "str"
+     }
+    },
+    {
+     "exp_mode": "momentary",
+     "events": [
+      {
+       "on": "press",
+       "do": [
+        {
+         "midi": {
+          "type": "cc",
+          "value": {
+           "which": "position",
+           "k": "input"
+          },
+          "channel": 1,
+          "cc": 60
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "on": "release",
+       "do": [
+        {
+         "midi": {
+          "value": {
+           "k": "input",
+           "which": "position"
+          },
+          "cc": 0,
+          "type": "cc",
+          "channel": 1
+         },
+         "op": "send"
+        }
+       ]
+      },
+      {
+       "do": [
+        {
+         "value": {
+          "dim": false,
+          "v": "red",
+          "k": "colour"
+         },
+         "target": "led_colors",
+         "op": "set"
+        }
+       ],
+       "on": "change"
+      }
+     ]
+    }
+   ],
+   "errors": [],
+   "fill_errors": []
+  }
+ ],
+ "wall": 35.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "record_overdub": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 127
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    }
+   },
+   "play": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 127
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    }
+   },
+   "stop_clear": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 127
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 127
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "amp A",
+     "amp B"
+    ],
+    "default": "amp A"
+   },
+   {
+    "id": "effect",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "scene_switch",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "led_colors",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "cc_placeholder",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp A": "record_overdub",
+     "amp B": "play"
+    }
+   },
+   {
+    "id": "effect",
+    "kind": "radio",
+    "state": "effect",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "stop_clear",
+     "crunch": "record_overdub",
+     "lead": "stop_clear"
+    }
+   }
+  ],
+  "scenes": {
+   "scene1": {
+    "effects_on": [
+     "record_overdub"
+    ],
+    "amp": "amp A"
+   },
+   "scene2": {
+    "effects_on": [
+     "play"
+    ],
+    "amp": "amp B"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": {
+        "get": "looper"
+       }
+      },
+      {
+       "op": "cycle",
+       "target": "looper"
+      }
+     ],
+     "release": [
+      {
+       "op": "set",
+       "target": "led_colors",
+       "value": {
+        "get": "looper"
+       }
+      },
+      {
+       "op": "set",
+       "target": "led_colors",
+       "value": {
+        "get": "channel"
+       }
+      }
+     ]
+    },
+    "color": "9A8000",
+    "label": "Looper Cycle"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "release": [
+      {
+       "op": "set",
+       "target": "led_colors",
+       "value": {
+        "get": "led_colors"
+       }
+      },
+      {
+       "op": "set",
+       "target": "led_colors",
+       "value": {
+        "get": "looper"
+       }
+      }
+     ]
+    },
+    "color": "000000",
+    "label": "empty"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "led_colors",
+       "value": "FF0000"
+      }
+     ],
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 60,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 0,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 34.6,
+ "n_calls": 5,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 7,
+  "fails": [
+   "initial: led 1 want dark got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 0\", \"cc ch1 cc127 0\"]",
+   "press 1: led 1 want red got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc127 0\", \"cc ch1 cc127 0\"]",
+   "press 1: led 1 want green got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 0\", \"cc ch1 cc127 0\"]",
+   "press 1: midi want @[\"cc ch1 cc61 127\"] got @[\"cc ch1 cc127 0\", \"cc ch1 cc127 0\"]",
+   "press 1: led 1 want green got yellow (9A8000)",
+   "press 2: midi want @[\"cc ch1 cc62 127\"] got @[]",
+   "press 2: led 1 want dark got yellow (9A8000)",
+   "press 1: midi want @[\"cc ch1 cc60 127\"] got @[\"cc ch1 cc127 0\", \"cc ch1 cc127 0\"]",
+   "press 1: led 1 want red got yellow (9A8000)"
+  ]
+ },
+ "invented": [
+  0
+ ]
+}

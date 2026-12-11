@@ -111,9 +111,10 @@ def expr_defs(ids: Ids, max_items=4):
     br = []
     br.append(obj("ExBool", [prop("k", s_const("bool")), prop("v", s_bool())]))
     br.append(obj("ExInt", [prop("k", s_const("int")), prop("v", s_int(0, 127))]))
-    br.append(obj("ExStr", [prop("k", s_const("str")),
-                            prop("v", s_str(ids.literals or None,
-                                            "an enum value, scene name or label text"))]))
+    br.append(obj("ExStr", [prop("k", s_const("str")), prop("v", s_str(desc="free text, e.g. a label"))]))
+    if ids.literals:
+        br.append(obj("ExName", [prop("k", s_const("name")), prop("v", s_str(ids.literals))],
+                      "an enum value, group value or scene name"))
     br.append(obj("ExColour", [prop("k", s_const("colour")),
                                prop("v", s_str(list(COLOURS))),
                                prop("dim", s_bool("true = dim version, for an 'off' look"))]))
@@ -196,7 +197,7 @@ def action_defs(ids: Ids):
     acts.append(obj("ActClearScene", [prop("op", s_const("clear_scene")), prop("scene", E)],
                     "turn the scene's effects off; leaves the amp"))
     acts.append(obj("ActIf", [prop("op", s_const("if")), prop("cond", E),
-                              prop("then", s_arr(A, 0, 4)), prop("else", s_arr(A, 0, 4))]))
+                              prop("then", s_arr(A, 1, 4)), prop("else", s_arr(A, 0, 4, "empty if nothing"))]))
     return [{"anyOf": acts, "name": "Action"}, midi_schema()]
 
 
@@ -239,33 +240,36 @@ def binding_schema():
         prop("bypass_cc", s_int(-1, 127, "CC that switches it on/off, or -1")),
         prop("select_pc", s_int(-1, 127, "program change that selects it, or -1")),
         prop("position_cc", s_int(-1, 127, "CC carrying an expression position, or -1")),
-        prop("state", s_str(desc="bool state that mirrors this effect's on/off, or empty")),
     ])
 
 
-def state_schema():
+def state_schema(binding_ids=None):
     return obj("StateDecl", [
         prop("id", s_str(desc="snake_case")),
         prop("type", s_str(["bool", "int", "enum"])),
         prop("values", s_arr(s_str(), 0, 8, "enum values (enum only)")),
         prop("default", s_str(desc="initial value: true/false, a number, or an enum value")),
+        prop("mirrors", s_str((list(binding_ids) + ["none"]) if binding_ids else None,
+                              "bool only: the effect binding whose on/off this state tracks, or none")),
     ])
 
 
-def group_schema():
+def group_schema(binding_ids=None):
+    b = s_str((list(binding_ids) + ["none"]) if binding_ids else None)
     return obj("Group", [
         prop("id", s_str()),
         prop("state", s_str(desc="the enum state this radio group sets")),
-        prop("members", s_arr(obj("Member", [prop("value", s_str()), prop("binding", s_str())]), 0, 8,
+        prop("members", s_arr(obj("Member", [prop("value", s_str()), prop("binding", b)]), 0, 8,
                               "enum value -> binding switched on when selected (optional)")),
     ], "exactly-one-of radio group")
 
 
-def scene_schema():
+def scene_schema(binding_ids=None):
     return obj("Scene", [
         prop("id", s_str()),
-        prop("amp", s_str(desc="group value applied with the scene, or empty")),
-        prop("effects_on", s_arr(s_str(), 0, 8, "binding ids turned on")),
+        prop("amp", s_str(desc="group value applied with the scene, or none")),
+        prop("effects_on", s_arr(s_str(list(binding_ids) if binding_ids else None), 0, 8,
+                                 "binding ids turned on")),
     ])
 
 
@@ -278,17 +282,18 @@ def control_head():
     ])
 
 
-def plan_schema(max_controls=14):
-    return obj("Plan", [
-        prop("device", s_str(desc="device name")),
-        prop("default_channel", s_int(1, 16)),
-        prop("bindings", s_arr(binding_schema(), 0, 12)),
-        prop("state", s_arr(state_schema(), 0, 12)),
-        prop("groups", s_arr(group_schema(), 0, 3)),
-        prop("scenes", s_arr(scene_schema(), 0, 6)),
+def plan_schema(given_binding_ids=None, max_controls=14):
+    props = [prop("device", s_str(desc="device name")), prop("default_channel", s_int(1, 16))]
+    if not given_binding_ids:
+        props.append(prop("bindings", s_arr(binding_schema(), 0, 12)))
+    props += [
+        prop("state", s_arr(state_schema(given_binding_ids), 0, 12)),
+        prop("groups", s_arr(group_schema(given_binding_ids), 0, 3)),
+        prop("scenes", s_arr(scene_schema(given_binding_ids), 0, 6)),
         prop("param_edit", s_bool("hold a switch to edit params")),
         prop("controls", s_arr(control_head(), 1, max_controls)),
-    ])
+    ]
+    return obj("Plan", props)
 
 
 # ---- one shot: the whole tree in one call ----------------------------------
@@ -317,3 +322,72 @@ def fill_job(ids: Ids, kind: str):
     body = {"switch": switch_body, "encoder": lambda i: encoder_body(),
             "expression": lambda i: expression_body()}[kind](ids)
     return {"schema": body, "defs": expr_defs(ids) + action_defs(ids)}
+
+
+# ---- v2: layout -> design -> fill (fewer slots, derived ids) ---------------
+
+EVENTS = {"switch": ["press", "release", "hold", "doubletap"],
+          "encoder": ["rotate", "click", "hold"],
+          "expression": ["change", "press", "release"]}
+
+
+def layout_schema(given_binding_ids=None):
+    props = [prop("device", s_str(desc="device name"))]
+    if not given_binding_ids:
+        props.append(prop("bindings", s_arr(binding_schema(), 0, 12,
+                                            "every effect/amp/function with the MIDI numbers the user gave")))
+    props += [
+        prop("switches", s_arr(obj("SwitchLine", [
+            prop("number", s_int(1, 16, "footswitch number, from 1")),
+            prop("does", s_str(desc="one precise line: what pressing/holding it does, its MIDI and colours"))]),
+            1, 12, "only the footswitches the user describes")),
+        prop("pedals", s_arr(obj("PedalLine", [
+            prop("number", s_int(1, 4)), prop("does", s_str())]), 0, 2,
+            "expression pedals the user describes; empty if none")),
+        prop("param_edit", s_bool("true only if holding a switch edits parameters")),
+    ]
+    return obj("Layout", props)
+
+
+def design_schema(binding_ids):
+    b = s_str(list(binding_ids)) if binding_ids else s_str()
+    bn = s_str(list(binding_ids) + ["none"]) if binding_ids else s_str()
+    return obj("Design", [
+        prop("selectors", s_arr(obj("Selector", [
+            prop("id", s_str(desc="snake_case")),
+            prop("values", s_arr(s_str(), 2, 8, "in cycle order")),
+            prop("default", s_str())]), 0, 3,
+            "multi-value states: a selector, subdivision or state machine. Empty if none.")),
+        prop("groups", s_arr(obj("RadioGroup", [
+            prop("id", s_str(desc="snake_case, e.g. amp or channel")),
+            prop("values", s_arr(s_str(), 2, 6)),
+            prop("members", s_arr(obj("Member", [prop("value", s_str()), prop("binding", bn)]), 0, 6,
+                                  "value -> binding switched on when chosen; empty when choosing sends a program change"))]),
+            0, 2, "exactly-one-of choices. Empty if none.")),
+        prop("scenes", s_arr(obj("Scene", [
+            prop("id", s_str()), prop("amp", s_str(desc="radio group value it selects, or none")),
+            prop("effects_on", s_arr(b, 0, 8))]), 0, 6,
+            "only if the user defines named sets of effects. Empty if none.")),
+        prop("flags", s_arr(obj("Flag", [prop("id", s_str()), prop("default", s_bool())]), 0, 3,
+                            "extra on/off memory not tied to one effect (e.g. a scene switch's on state). Empty if none.")),
+    ])
+
+
+def body_v2(ids: Ids, kind: str):
+    ev = obj("Event", [prop("on", s_str(EVENTS[kind])), prop("do", s_arr(ref("Action"), 1, 5))])
+    props = []
+    if kind == "expression":
+        props.append(prop("exp_mode", s_str(["continuous", "toggle", "momentary"])))
+    props.append(prop("events", s_arr(ev, 0, 3, "only the events this control uses")))
+    if kind == "switch":
+        props += [
+            prop("edit_params_of", s_str((ids.bindings + ["none"]) if ids.bindings else ["none"],
+                                         "binding whose params hold-to-edit adjusts, or none")),
+            prop("color", ref("Expr"), "LED colour"),
+            prop("label", ref("Expr"), "display text"),
+        ]
+    return obj(kind.capitalize() + "Body", props)
+
+
+def fill_job_v2(ids: Ids, kind: str):
+    return {"schema": body_v2(ids, kind), "defs": expr_defs(ids) + action_defs(ids)}

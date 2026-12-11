@@ -1,0 +1,2122 @@
+{
+ "case": "E2_radio_channels",
+ "target": "mac",
+ "mode": "plan_fill",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 15.42,
+   "wall": 15.51,
+   "tok": {
+    "instructions": 296,
+    "prompt": 63,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 6.31,
+   "wall": 6.39,
+   "tok": {
+    "instructions": 467,
+    "prompt": 388,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 5.44,
+   "wall": 5.52,
+   "tok": {
+    "instructions": 467,
+    "prompt": 388,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 5.38,
+   "wall": 5.46,
+   "tok": {
+    "instructions": 467,
+    "prompt": 388,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "fill3",
+   "ok": true,
+   "secs": 4.26,
+   "wall": 4.34,
+   "tok": {
+    "instructions": 467,
+    "prompt": 381,
+    "schema": 3056
+   },
+   "error": null
+  },
+  {
+   "id": "fill4",
+   "ok": true,
+   "secs": 4.75,
+   "wall": 4.84,
+   "tok": {
+    "instructions": 467,
+    "prompt": 391,
+    "schema": 3085
+   },
+   "error": null
+  },
+  {
+   "id": "fill5",
+   "ok": true,
+   "secs": 5.82,
+   "wall": 5.9,
+   "tok": {
+    "instructions": 467,
+    "prompt": 382,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "fill6",
+   "ok": true,
+   "secs": 8.96,
+   "wall": 9.04,
+   "tok": {
+    "instructions": 467,
+    "prompt": 382,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "fill7",
+   "ok": true,
+   "secs": 6.92,
+   "wall": 7,
+   "tok": {
+    "instructions": 467,
+    "prompt": 382,
+    "schema": 3185
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 27.86,
+   "wall": 27.93,
+   "tok": {
+    "instructions": 296,
+    "prompt": 848,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 5.71,
+   "wall": 5.8,
+   "tok": {
+    "instructions": 467,
+    "prompt": 405,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 6.49,
+   "wall": 6.58,
+   "tok": {
+    "instructions": 467,
+    "prompt": 405,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 6.55,
+   "wall": 6.63,
+   "tok": {
+    "instructions": 467,
+    "prompt": 405,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "fill3",
+   "ok": true,
+   "secs": 4.22,
+   "wall": 4.32,
+   "tok": {
+    "instructions": 467,
+    "prompt": 398,
+    "schema": 3066
+   },
+   "error": null
+  },
+  {
+   "id": "fill4",
+   "ok": true,
+   "secs": 4.97,
+   "wall": 5.05,
+   "tok": {
+    "instructions": 467,
+    "prompt": 408,
+    "schema": 3095
+   },
+   "error": null
+  },
+  {
+   "id": "fill5",
+   "ok": true,
+   "secs": 8.31,
+   "wall": 8.4,
+   "tok": {
+    "instructions": 467,
+    "prompt": 399,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "fill6",
+   "ok": true,
+   "secs": 6.38,
+   "wall": 6.46,
+   "tok": {
+    "instructions": 467,
+    "prompt": 399,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "fill7",
+   "ok": true,
+   "secs": 7.37,
+   "wall": 7.45,
+   "tok": {
+    "instructions": 467,
+    "prompt": 399,
+    "schema": 3205
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 27.23,
+   "wall": 27.31,
+   "tok": {
+    "instructions": 296,
+    "prompt": 913,
+    "schema": 885
+   },
+   "error": null
+  },
+  {
+   "id": "fill0",
+   "ok": true,
+   "secs": 6.27,
+   "wall": 6.36,
+   "tok": {
+    "instructions": 467,
+    "prompt": 417,
+    "schema": 3249
+   },
+   "error": null
+  },
+  {
+   "id": "fill1",
+   "ok": true,
+   "secs": 7.03,
+   "wall": 7.11,
+   "tok": {
+    "instructions": 467,
+    "prompt": 417,
+    "schema": 3249
+   },
+   "error": null
+  },
+  {
+   "id": "fill2",
+   "ok": true,
+   "secs": 6.42,
+   "wall": 6.5,
+   "tok": {
+    "instructions": 467,
+    "prompt": 417,
+    "schema": 3249
+   },
+   "error": null
+  },
+  {
+   "id": "fill3",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 4.01,
+   "tok": {
+    "instructions": 467,
+    "prompt": 410,
+    "schema": 3104
+   },
+   "error": null
+  },
+  {
+   "id": "fill4",
+   "ok": true,
+   "secs": 4.67,
+   "wall": 4.76,
+   "tok": {
+    "instructions": 467,
+    "prompt": 420,
+    "schema": 3133
+   },
+   "error": null
+  },
+  {
+   "id": "fill5",
+   "ok": true,
+   "secs": 8.09,
+   "wall": 8.17,
+   "tok": {
+    "instructions": 467,
+    "prompt": 411,
+    "schema": 3249
+   },
+   "error": null
+  },
+  {
+   "id": "fill6",
+   "ok": true,
+   "secs": 6.08,
+   "wall": 6.16,
+   "tok": {
+    "instructions": 467,
+    "prompt": 411,
+    "schema": 3249
+   },
+   "error": null
+  },
+  {
+   "id": "fill7",
+   "ok": true,
+   "secs": 8.73,
+   "wall": 8.81,
+   "tok": {
+    "instructions": 467,
+    "prompt": 411,
+    "schema": 3249
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "plan": {
+    "bindings": [
+     {
+      "bypass_cc": -1,
+      "position_cc": -1,
+      "channel": 1,
+      "select_pc": 0,
+      "id": "amp_clean"
+     },
+     {
+      "select_pc": 1,
+      "bypass_cc": -1,
+      "channel": 1,
+      "id": "amp_crunch",
+      "position_cc": -1
+     },
+     {
+      "position_cc": -1,
+      "select_pc": 2,
+      "bypass_cc": -1,
+      "id": "amp_lead",
+      "channel": 1
+     }
+    ],
+    "controls": [
+     {
+      "id": "button_1",
+      "intent": "select amp channel 0 via MIDI 0",
+      "kind": "switch",
+      "index": 0
+     },
+     {
+      "intent": "select amp channel 1 via MIDI 1",
+      "kind": "switch",
+      "id": "button_2",
+      "index": 1
+     },
+     {
+      "kind": "switch",
+      "index": 2,
+      "intent": "select amp channel 2 via MIDI 2",
+      "id": "button_3"
+     },
+     {
+      "intent": "no action",
+      "id": "encoder_0",
+      "kind": "encoder",
+      "index": 0
+     },
+     {
+      "index": 3,
+      "intent": "toggle boost on channel 1 via MIDI 20",
+      "id": "expr_20",
+      "kind": "expression"
+     },
+     {
+      "index": 0,
+      "id": "color_clean",
+      "intent": "set clean colour",
+      "kind": "switch"
+     },
+     {
+      "intent": "set crunch colour",
+      "index": 1,
+      "id": "color_crunch",
+      "kind": "switch"
+     },
+     {
+      "intent": "set lead colour",
+      "id": "color_lead",
+      "index": 2,
+      "kind": "switch"
+     }
+    ],
+    "device": "MIDI Foot-Controller",
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_clean"
+       }
+      ],
+      "state": "Clean",
+      "id": "scene_group"
+     },
+     {
+      "members": [
+       {
+        "binding": "amp_crunch",
+        "value": "Crunch"
+       }
+      ],
+      "state": "Crunch",
+      "id": "scene_group"
+     },
+     {
+      "members": [
+       {
+        "value": "Lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "state": "Lead",
+      "id": "scene_group"
+     }
+    ],
+    "default_channel": 1,
+    "state": [
+     {
+      "values": [
+       "true"
+      ],
+      "default": "true",
+      "mirrors": "amp_clean",
+      "id": "amp_clean_on",
+      "type": "bool"
+     },
+     {
+      "type": "bool",
+      "id": "amp_crunch_on",
+      "values": [
+       "true"
+      ],
+      "default": "false",
+      "mirrors": "amp_crunch"
+     },
+     {
+      "mirrors": "amp_lead",
+      "type": "bool",
+      "default": "false",
+      "id": "amp_lead_on",
+      "values": [
+       "true"
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "amp": "Clean",
+      "id": "scene_01",
+      "effects_on": [
+       "amp_clean_on"
+      ]
+     },
+     {
+      "effects_on": [
+       "amp_crunch_on"
+      ],
+      "id": "scene_02",
+      "amp": "Crunch"
+     },
+     {
+      "amp": "Lead",
+      "effects_on": [
+       "amp_lead_on"
+      ],
+      "id": "scene_03"
+     }
+    ],
+    "param_edit": false
+   },
+   "bodies": [
+    {
+     "color": {
+      "k": "colour",
+      "v": "white",
+      "dim": false
+     },
+     "release": [],
+     "doubletap": [],
+     "label": {
+      "v": "Clean",
+      "k": "str"
+     },
+     "press": [
+      {
+       "group": "scene_group",
+       "value": {
+        "state": "amp_clean_on",
+        "k": "get"
+       },
+       "op": "select"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "program": 0,
+        "channel": 1
+       }
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "amp_clean"
+    },
+    {
+     "doubletap": [],
+     "label": {
+      "v": "Crunch",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "k": "colour",
+      "v": "white",
+      "dim": false
+     },
+     "hold": [],
+     "press": [
+      {
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       },
+       "op": "select",
+       "group": "scene_group"
+      }
+     ],
+     "edit_params_of": "amp_crunch"
+    },
+    {
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "red"
+     },
+     "release": [],
+     "doubletap": [],
+     "label": {
+      "v": "Lead Channel",
+      "k": "str"
+     },
+     "press": [
+      {
+       "value": {
+        "state": "amp_lead_on",
+        "k": "get"
+       },
+       "op": "select",
+       "group": "scene_group"
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "amp_lead"
+    },
+    {
+     "rotate": [],
+     "hold": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "cc": 20,
+        "type": "cc",
+        "value": {
+         "k": "get",
+         "state": "amp_clean_on"
+        },
+        "channel": 1
+       }
+      }
+     ],
+     "click": []
+    },
+    {
+     "change": [
+      {
+       "midi": {
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "state": "amp_clean_on",
+         "k": "get"
+        },
+        "type": "cc"
+       },
+       "op": "send"
+      },
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ],
+     "exp_mode": "momentary",
+     "press": [],
+     "release": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ]
+    },
+    {
+     "doubletap": [],
+     "label": {
+      "v": "Clean",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "k": "colour",
+      "v": "white",
+      "dim": false
+     },
+     "hold": [],
+     "press": [
+      {
+       "value": {
+        "group": "scene_group",
+        "k": "group_active"
+       },
+       "op": "select",
+       "group": "scene_group"
+      },
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ],
+     "edit_params_of": "amp_clean"
+    },
+    {
+     "color": {
+      "v": "red",
+      "k": "colour",
+      "dim": false
+     },
+     "release": [
+      {
+       "op": "toggle",
+       "target": "amp_clean_on"
+      }
+     ],
+     "doubletap": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ],
+     "label": {
+      "k": "str",
+      "v": "Crunch"
+     },
+     "press": [
+      {
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       },
+       "group": "scene_group",
+       "op": "select"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "channel": 1,
+        "program": 0,
+        "type": "pc"
+       }
+      }
+     ],
+     "hold": [
+      {
+       "midi": {
+        "value": {
+         "k": "get",
+         "state": "amp_clean_on"
+        },
+        "type": "cc",
+        "cc": 20,
+        "channel": 2
+       },
+       "op": "send"
+      }
+     ],
+     "edit_params_of": "amp_crunch"
+    },
+    {
+     "press": [
+      {
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       },
+       "op": "select",
+       "group": "scene_group"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "program": 3,
+        "channel": 1,
+        "type": "pc"
+       }
+      },
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "red"
+     },
+     "label": {
+      "v": "Lead Boost",
+      "k": "str"
+     },
+     "release": [],
+     "doubletap": [],
+     "edit_params_of": "amp_lead",
+     "hold": []
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'button_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'scene_group', 'value': {'get': 'amp_clean_on'}}, {'op': 'send', 'midi': {'type': 'pc', 'channel': 1, 'program': 0}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/5",
+     "message": "{'id': 'color_clean', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'scene_group', 'value': {'group': 'scene_group', 'prop': 'active'}}, {'op': 'toggle', 'target': 'amp_clean_on'}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/scene_group/state",
+     "message": "radio group 'scene_group' references state 'Lead' which is not declared.",
+     "hint": "declare an enum state 'Lead'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_01/effects_on/0",
+     "message": "scene 'scene_01' turns on effect 'amp_clean_on' which has no binding.",
+     "hint": "add a binding 'amp_clean_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_02/effects_on/0",
+     "message": "scene 'scene_02' turns on effect 'amp_crunch_on' which has no binding.",
+     "hint": "add a binding 'amp_crunch_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_03/effects_on/0",
+     "message": "scene 'scene_03' turns on effect 'amp_lead_on' which has no binding.",
+     "hint": "add a binding 'amp_lead_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead']."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/5/index",
+     "message": "switch index 0 is used by both 'button_1' and 'color_clean'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/6/index",
+     "message": "switch index 1 is used by both 'button_2' and 'color_crunch'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/7/index",
+     "message": "switch index 2 is used by both 'button_3' and 'color_lead'.",
+     "hint": "each physical control needs a unique index."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 1,
+   "plan": {
+    "bindings": [
+     {
+      "select_pc": 0,
+      "channel": 1,
+      "bypass_cc": -1,
+      "position_cc": -1,
+      "id": "amp_clean"
+     },
+     {
+      "id": "amp_crunch",
+      "bypass_cc": -1,
+      "channel": 1,
+      "position_cc": -1,
+      "select_pc": 1
+     },
+     {
+      "id": "amp_lead",
+      "bypass_cc": -1,
+      "channel": 1,
+      "select_pc": 2,
+      "position_cc": -1
+     },
+     {
+      "position_cc": -1,
+      "select_pc": 20,
+      "id": "boost_ch2_cc20",
+      "channel": 1,
+      "bypass_cc": -1
+     }
+    ],
+    "default_channel": 1,
+    "scenes": [
+     {
+      "effects_on": [
+       "amp_clean_on"
+      ],
+      "amp": "Clean",
+      "id": "scene_01"
+     },
+     {
+      "effects_on": [
+       "amp_crunch_on"
+      ],
+      "amp": "Crunch",
+      "id": "scene_02"
+     },
+     {
+      "effects_on": [
+       "amp_lead_on"
+      ],
+      "amp": "Lead",
+      "id": "scene_03"
+     }
+    ],
+    "groups": [
+     {
+      "state": "Clean",
+      "members": [
+       {
+        "binding": "amp_clean",
+        "value": "Clean"
+       }
+      ],
+      "id": "scene_group"
+     },
+     {
+      "state": "Crunch",
+      "members": [
+       {
+        "binding": "amp_crunch",
+        "value": "Crunch"
+       }
+      ],
+      "id": "scene_group"
+     },
+     {
+      "members": [
+       {
+        "value": "Lead",
+        "binding": "amp_lead"
+       }
+      ],
+      "id": "scene_group",
+      "state": "Lead"
+     }
+    ],
+    "device": "MIDI Foot-Controller",
+    "state": [
+     {
+      "mirrors": "amp_clean",
+      "id": "amp_clean_on",
+      "values": [
+       "true"
+      ],
+      "default": "true",
+      "type": "bool"
+     },
+     {
+      "mirrors": "amp_crunch",
+      "type": "bool",
+      "values": [
+       "true"
+      ],
+      "id": "amp_crunch_on",
+      "default": "false"
+     },
+     {
+      "default": "false",
+      "mirrors": "amp_lead",
+      "values": [
+       "true"
+      ],
+      "type": "bool",
+      "id": "amp_lead_on"
+     }
+    ],
+    "param_edit": false,
+    "controls": [
+     {
+      "kind": "switch",
+      "index": 0,
+      "id": "button_1",
+      "intent": "select amp channel 0 via MIDI 0"
+     },
+     {
+      "index": 1,
+      "intent": "select amp channel 1 via MIDI 1",
+      "kind": "switch",
+      "id": "button_2"
+     },
+     {
+      "id": "button_3",
+      "kind": "switch",
+      "intent": "select amp channel 2 via MIDI 2",
+      "index": 2
+     },
+     {
+      "id": "encoder_0",
+      "kind": "encoder",
+      "intent": "no action",
+      "index": 0
+     },
+     {
+      "kind": "expression",
+      "index": 3,
+      "id": "expr_20",
+      "intent": "toggle boost on channel 1 via MIDI 20"
+     },
+     {
+      "index": 0,
+      "id": "color_clean",
+      "intent": "set clean colour",
+      "kind": "switch"
+     },
+     {
+      "id": "color_crunch",
+      "kind": "switch",
+      "intent": "set crunch colour",
+      "index": 1
+     },
+     {
+      "kind": "switch",
+      "intent": "set lead colour",
+      "id": "color_lead",
+      "index": 2
+     }
+    ]
+   },
+   "bodies": [
+    {
+     "color": {
+      "v": "white",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "release": [],
+     "press": [
+      {
+       "group": "scene_group",
+       "value": {
+        "k": "get",
+        "state": "amp_clean_on"
+       },
+       "op": "select"
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "amp_clean",
+     "doubletap": []
+    },
+    {
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "white"
+     },
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "release": [],
+     "press": [
+      {
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       },
+       "group": "scene_group",
+       "op": "select"
+      },
+      {
+       "midi": {
+        "channel": 1,
+        "type": "pc",
+        "program": 0
+       },
+       "op": "send"
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "amp_clean",
+     "doubletap": []
+    },
+    {
+     "color": {
+      "k": "colour",
+      "dim": false,
+      "v": "red"
+     },
+     "label": {
+      "k": "str",
+      "v": "Lead"
+     },
+     "release": [],
+     "press": [
+      {
+       "group": "scene_group",
+       "value": {
+        "group": "scene_group",
+        "k": "group_active"
+       },
+       "op": "select"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "channel": 1,
+        "type": "pc",
+        "program": 2
+       }
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "amp_lead",
+     "doubletap": []
+    },
+    {
+     "click": [],
+     "hold": [
+      {
+       "group": "scene_group",
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       },
+       "op": "select"
+      },
+      {
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 20
+       },
+       "op": "send"
+      }
+     ],
+     "rotate": []
+    },
+    {
+     "press": [],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "cc": 20,
+        "channel": 1,
+        "value": {
+         "k": "get",
+         "state": "amp_clean_on"
+        },
+        "type": "cc"
+       }
+      },
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ],
+     "exp_mode": "momentary",
+     "release": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ]
+    },
+    {
+     "color": {
+      "v": "white",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "release": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      }
+     ],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_clean_on"
+      }
+     ],
+     "hold": [
+      {
+       "target": "amp_clean_on",
+       "op": "set",
+       "value": {
+        "state": "amp_clean_on",
+        "k": "get"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "state": "amp_clean_on",
+         "k": "get"
+        }
+       }
+      }
+     ],
+     "edit_params_of": "amp_clean",
+     "doubletap": []
+    },
+    {
+     "color": {
+      "v": "white",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "release": [],
+     "press": [
+      {
+       "op": "select",
+       "group": "scene_group",
+       "value": {
+        "k": "group_active",
+        "group": "scene_group"
+       }
+      },
+      {
+       "midi": {
+        "channel": 1,
+        "program": 0,
+        "type": "pc"
+       },
+       "op": "send"
+      }
+     ],
+     "hold": [],
+     "edit_params_of": "none",
+     "doubletap": []
+    },
+    {
+     "color": {
+      "v": "red",
+      "k": "colour",
+      "dim": false
+     },
+     "label": {
+      "k": "colour",
+      "dim": false,
+      "v": "red"
+     },
+     "release": [
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "state": "amp_lead_on",
+         "k": "get"
+        }
+       }
+      }
+     ],
+     "edit_params_of": "amp_lead",
+     "doubletap": []
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'button_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'scene_group', 'value': {'get': 'amp_clean_on'}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/5",
+     "message": "{'id': 'color_clean', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'toggle', 'target': 'amp_clean_on'}], 'release': [{'op': 'toggle', 'target': 'amp_clean_on'}], 'hold': [{'op': 'set', 'target': 'amp_clean_on', 'value': {'get': 'amp_clean_on'}}, {'op': 'send', 'midi': {'type': 'cc', 'channel': 1, 'cc': 20, 'value': {'get': 'amp_clean_on'}}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/scene_group/state",
+     "message": "radio group 'scene_group' references state 'Lead' which is not declared.",
+     "hint": "declare an enum state 'Lead'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_01/effects_on/0",
+     "message": "scene 'scene_01' turns on effect 'amp_clean_on' which has no binding.",
+     "hint": "add a binding 'amp_clean_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2_cc20']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_02/effects_on/0",
+     "message": "scene 'scene_02' turns on effect 'amp_crunch_on' which has no binding.",
+     "hint": "add a binding 'amp_crunch_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2_cc20']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_03/effects_on/0",
+     "message": "scene 'scene_03' turns on effect 'amp_lead_on' which has no binding.",
+     "hint": "add a binding 'amp_lead_on' or reference one of ['amp_clean', 'amp_crunch', 'amp_lead', 'boost_ch2_cc20']."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/5/index",
+     "message": "switch index 0 is used by both 'button_1' and 'color_clean'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/6/index",
+     "message": "switch index 1 is used by both 'button_2' and 'color_crunch'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/7/index",
+     "message": "switch index 2 is used by both 'button_3' and 'color_lead'.",
+     "hint": "each physical control needs a unique index."
+    }
+   ],
+   "fill_errors": []
+  },
+  {
+   "round": 2,
+   "plan": {
+    "bindings": [
+     {
+      "bypass_cc": -1,
+      "select_pc": 0,
+      "channel": 1,
+      "position_cc": -1,
+      "id": "select_pc_0"
+     },
+     {
+      "channel": 1,
+      "id": "select_pc_1",
+      "select_pc": 1,
+      "bypass_cc": -1,
+      "position_cc": -1
+     },
+     {
+      "id": "select_pc_2",
+      "select_pc": 2,
+      "channel": 1,
+      "position_cc": -1,
+      "bypass_cc": -1
+     },
+     {
+      "channel": 1,
+      "bypass_cc": 20,
+      "id": "boost_ch2_cc20",
+      "select_pc": -1,
+      "position_cc": -1
+     }
+    ],
+    "param_edit": false,
+    "default_channel": 1,
+    "state": [
+     {
+      "id": "amp_clean_on",
+      "type": "bool",
+      "default": "true",
+      "values": [
+       "true"
+      ],
+      "mirrors": "amp_clean"
+     },
+     {
+      "default": "false",
+      "values": [
+       "true"
+      ],
+      "id": "amp_crunch_on",
+      "type": "bool",
+      "mirrors": "amp_crunch"
+     },
+     {
+      "values": [
+       "true"
+      ],
+      "mirrors": "amp_lead",
+      "id": "amp_lead_on",
+      "default": "false",
+      "type": "bool"
+     }
+    ],
+    "controls": [
+     {
+      "id": "button_1",
+      "index": 0,
+      "kind": "switch",
+      "intent": "select amp channel 0 via MIDI 0"
+     },
+     {
+      "index": 1,
+      "id": "button_2",
+      "intent": "select amp channel 1 via MIDI 1",
+      "kind": "switch"
+     },
+     {
+      "id": "button_3",
+      "intent": "select amp channel 2 via MIDI 2",
+      "kind": "switch",
+      "index": 2
+     },
+     {
+      "id": "encoder_0",
+      "index": 0,
+      "intent": "no action",
+      "kind": "encoder"
+     },
+     {
+      "kind": "expression",
+      "id": "expr_20",
+      "intent": "toggle boost on channel 1 via MIDI 20",
+      "index": 3
+     },
+     {
+      "intent": "set clean colour",
+      "id": "color_clean",
+      "kind": "switch",
+      "index": 0
+     },
+     {
+      "id": "color_crunch",
+      "kind": "switch",
+      "intent": "set crunch colour",
+      "index": 1
+     },
+     {
+      "intent": "set lead colour",
+      "index": 2,
+      "id": "color_lead",
+      "kind": "switch"
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_01",
+      "effects_on": [
+       "amp_clean_on"
+      ],
+      "amp": "Clean"
+     },
+     {
+      "amp": "Crunch",
+      "id": "scene_02",
+      "effects_on": [
+       "amp_crunch_on"
+      ]
+     },
+     {
+      "id": "scene_03",
+      "effects_on": [
+       "amp_lead_on"
+      ],
+      "amp": "Lead"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "Clean",
+        "binding": "amp_clean"
+       }
+      ],
+      "id": "scene_group_clean",
+      "state": "Clean"
+     },
+     {
+      "members": [
+       {
+        "binding": "amp_crunch",
+        "value": "Crunch"
+       }
+      ],
+      "id": "scene_group_crunch",
+      "state": "Crunch"
+     },
+     {
+      "state": "Lead",
+      "members": [
+       {
+        "binding": "amp_lead",
+        "value": "Lead"
+       }
+      ],
+      "id": "scene_group_lead"
+     }
+    ],
+    "device": "MIDI Foot-Controller"
+   },
+   "bodies": [
+    {
+     "hold": [],
+     "press": [
+      {
+       "group": "scene_group_clean",
+       "op": "select",
+       "value": {
+        "state": "amp_clean_on",
+        "k": "get"
+       }
+      }
+     ],
+     "doubletap": [],
+     "edit_params_of": "select_pc_0",
+     "label": {
+      "v": "Clean",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "white"
+     }
+    },
+    {
+     "hold": [],
+     "press": [
+      {
+       "group": "scene_group_clean",
+       "op": "select",
+       "value": {
+        "state": "amp_clean_on",
+        "k": "get"
+       }
+      },
+      {
+       "midi": {
+        "program": 0,
+        "type": "pc",
+        "channel": 1
+       },
+       "op": "send"
+      }
+     ],
+     "doubletap": [],
+     "edit_params_of": "select_pc_0",
+     "label": {
+      "k": "str",
+      "v": "Clean"
+     },
+     "release": [],
+     "color": {
+      "k": "colour",
+      "v": "white",
+      "dim": false
+     }
+    },
+    {
+     "hold": [],
+     "press": [
+      {
+       "group": "scene_group_clean",
+       "op": "select",
+       "value": {
+        "state": "amp_lead_on",
+        "k": "get"
+       }
+      }
+     ],
+     "doubletap": [],
+     "edit_params_of": "select_pc_0",
+     "label": {
+      "v": "Lead Channel",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "red"
+     }
+    },
+    {
+     "rotate": [],
+     "hold": [
+      {
+       "target": "amp_clean_on",
+       "op": "toggle"
+      },
+      {
+       "target": "amp_crunch_on",
+       "op": "toggle"
+      },
+      {
+       "target": "amp_lead_on",
+       "op": "toggle"
+      }
+     ],
+     "click": []
+    },
+    {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_clean_on"
+      }
+     ],
+     "change": [
+      {
+       "midi": {
+        "type": "cc",
+        "cc": 20,
+        "channel": 1,
+        "value": {
+         "k": "get",
+         "state": "amp_clean_on"
+        }
+       },
+       "op": "send"
+      }
+     ],
+     "exp_mode": "toggle",
+     "release": []
+    },
+    {
+     "hold": [],
+     "press": [
+      {
+       "value": {
+        "state": "amp_clean_on",
+        "k": "get"
+       },
+       "op": "set",
+       "target": "amp_clean_on"
+      }
+     ],
+     "doubletap": [],
+     "edit_params_of": "select_pc_0",
+     "label": {
+      "v": "Clean",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "white"
+     }
+    },
+    {
+     "hold": [],
+     "press": [
+      {
+       "value": {
+        "k": "get",
+        "state": "amp_crunch_on"
+       },
+       "op": "select",
+       "group": "scene_group_crunch"
+      }
+     ],
+     "doubletap": [],
+     "edit_params_of": "none",
+     "label": {
+      "v": "Crunch",
+      "k": "str"
+     },
+     "release": [],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "white"
+     }
+    },
+    {
+     "hold": [
+      {
+       "op": "send",
+       "midi": {
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "k": "get",
+         "state": "amp_lead_on"
+        },
+        "type": "cc"
+       }
+      },
+      {
+       "target": "amp_lead_on",
+       "value": {
+        "k": "get",
+        "state": "amp_lead_on"
+       },
+       "op": "set"
+      }
+     ],
+     "doubletap": [],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "edit_params_of": "boost_ch2_cc20",
+     "label": {
+      "k": "str",
+      "v": "Channel 1 Boost"
+     },
+     "release": [
+      {
+       "target": "amp_lead_on",
+       "op": "toggle"
+      }
+     ],
+     "color": {
+      "dim": false,
+      "k": "colour",
+      "v": "red"
+     }
+    }
+   ],
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'button_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'select', 'group': 'scene_group_clean', 'value': {'get': 'amp_clean_on'}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/5",
+     "message": "{'id': 'color_clean', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'amp_clean_on', 'value': {'get': 'amp_clean_on'}}]}, 'color': 'FFFFFF', 'label': 'Clean'} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/scene_group_clean/state",
+     "message": "radio group 'scene_group_clean' references state 'Clean' which is not declared.",
+     "hint": "declare an enum state 'Clean'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/scene_group_crunch/state",
+     "message": "radio group 'scene_group_crunch' references state 'Crunch' which is not declared.",
+     "hint": "declare an enum state 'Crunch'."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/scene_group_lead/state",
+     "message": "radio group 'scene_group_lead' references state 'Lead' which is not declared.",
+     "hint": "declare an enum state 'Lead'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_01/effects_on/0",
+     "message": "scene 'scene_01' turns on effect 'amp_clean_on' which has no binding.",
+     "hint": "add a binding 'amp_clean_on' or reference one of ['boost_ch2_cc20', 'select_pc_0', 'select_pc_1', 'select_pc_2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_02/effects_on/0",
+     "message": "scene 'scene_02' turns on effect 'amp_crunch_on' which has no binding.",
+     "hint": "add a binding 'amp_crunch_on' or reference one of ['boost_ch2_cc20', 'select_pc_0', 'select_pc_1', 'select_pc_2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/scene_03/effects_on/0",
+     "message": "scene 'scene_03' turns on effect 'amp_lead_on' which has no binding.",
+     "hint": "add a binding 'amp_lead_on' or reference one of ['boost_ch2_cc20', 'select_pc_0', 'select_pc_1', 'select_pc_2']."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/5/index",
+     "message": "switch index 0 is used by both 'button_1' and 'color_clean'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/6/index",
+     "message": "switch index 1 is used by both 'button_2' and 'color_crunch'.",
+     "hint": "each physical control needs a unique index."
+    },
+    {
+     "severity": "error",
+     "code": "duplicate_index",
+     "path": "/controls/7/index",
+     "message": "switch index 2 is used by both 'button_3' and 'color_lead'.",
+     "hint": "each physical control needs a unique index."
+    }
+   ],
+   "fill_errors": []
+  }
+ ],
+ "wall": 222.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot-Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "select_pc_0": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    }
+   },
+   "select_pc_1": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    }
+   },
+   "select_pc_2": {
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 2
+    }
+   },
+   "boost_ch2_cc20": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "scene_group_clean",
+    "kind": "radio",
+    "state": "Clean",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Clean": "amp_clean"
+    }
+   },
+   {
+    "id": "scene_group_crunch",
+    "kind": "radio",
+    "state": "Crunch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Crunch": "amp_crunch"
+    }
+   },
+   {
+    "id": "scene_group_lead",
+    "kind": "radio",
+    "state": "Lead",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "scene_01": {
+    "effects_on": [
+     "amp_clean_on"
+    ],
+    "amp": "Clean"
+   },
+   "scene_02": {
+    "effects_on": [
+     "amp_crunch_on"
+    ],
+    "amp": "Crunch"
+   },
+   "scene_03": {
+    "effects_on": [
+     "amp_lead_on"
+    ],
+    "amp": "Lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "button_1",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene_group_clean",
+       "value": {
+        "get": "amp_clean_on"
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Clean"
+   },
+   {
+    "id": "button_2",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene_group_clean",
+       "value": {
+        "get": "amp_clean_on"
+       }
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Clean"
+   },
+   {
+    "id": "button_3",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene_group_clean",
+       "value": {
+        "get": "amp_lead_on"
+       }
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Lead Channel"
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder",
+    "on": {
+     "hold": [
+      {
+       "op": "toggle",
+       "target": "amp_clean_on"
+      },
+      {
+       "op": "toggle",
+       "target": "amp_crunch_on"
+      },
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ]
+    }
+   },
+   {
+    "id": "expr_20",
+    "kind": "expression",
+    "index": 3,
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "get": "amp_clean_on"
+        }
+       }
+      }
+     ],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_clean_on"
+      }
+     ]
+    },
+    "exp_mode": "toggle"
+   },
+   {
+    "id": "color_clean",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": {
+        "get": "amp_clean_on"
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Clean"
+   },
+   {
+    "id": "color_crunch",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene_group_crunch",
+       "value": {
+        "get": "amp_crunch_on"
+       }
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": "Crunch"
+   },
+   {
+    "id": "color_lead",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "amp_lead_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 20,
+        "value": {
+         "get": "amp_lead_on"
+        }
+       }
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": {
+        "get": "amp_lead_on"
+       }
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": "Channel 1 Boost"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 219.6,
+ "n_calls": 27,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 5,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[]",
+   "press 2: led 1 want dark got neutral (FFFFFF)",
+   "press 2: no control 3",
+   "press 4: midi want @[\"cc ch2 cc20 127\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[] (switch 3)",
+   "press 3: led 2 want dark got red (FF0000)",
+   "press 3: no control 3",
+   "press 3: no control 4",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 4: midi want @[\"cc ch2 cc20 0\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 1: no control 3"
+  ]
+ },
+ "invented": []
+}

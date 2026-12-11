@@ -1,0 +1,798 @@
+{
+ "case": "E2_radio_channels",
+ "target": "mac",
+ "mode": "oneshot",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "oneshot",
+   "ok": true,
+   "secs": 61.08,
+   "wall": 61.17,
+   "tok": {
+    "instructions": 706,
+    "prompt": 63,
+    "schema": 4192
+   },
+   "error": null
+  },
+  {
+   "id": "oneshot",
+   "ok": false,
+   "secs": null,
+   "wall": 175,
+   "tok": {
+    "instructions": 706,
+    "prompt": 1550,
+    "schema": 4192
+   },
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "gen": {
+    "default_channel": 1,
+    "controls": [
+     {
+      "body": {
+       "edit_params_of": "boost_ch2",
+       "color": {
+        "k": "colour",
+        "v": "white",
+        "dim": false
+       },
+       "label": {
+        "k": "input",
+        "which": "position"
+       },
+       "release": [
+        {
+         "target": "reverb_on",
+         "op": "toggle"
+        }
+       ],
+       "doubletap": [
+        {
+         "op": "toggle",
+         "target": "mirrors"
+        }
+       ],
+       "press": [
+        {
+         "op": "set",
+         "target": "amp_channels",
+         "value": {
+          "k": "group_active",
+          "group": "amp_channels"
+         }
+        }
+       ],
+       "hold": [
+        {
+         "op": "set",
+         "value": {
+          "k": "input",
+          "which": "position"
+         },
+         "target": "boost_ch2"
+        }
+       ]
+      },
+      "index": 0,
+      "id": "button_1",
+      "kind": "switch"
+     },
+     {
+      "kind": "switch",
+      "body": {
+       "press": [
+        {
+         "target": "amp_channels",
+         "op": "set",
+         "value": {
+          "k": "group_active",
+          "group": "amp_channels"
+         }
+        }
+       ],
+       "color": {
+        "v": "red",
+        "k": "colour",
+        "dim": false
+       },
+       "release": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        }
+       ],
+       "label": {
+        "k": "input",
+        "which": "position"
+       },
+       "edit_params_of": "boost_ch2",
+       "doubletap": [
+        {
+         "op": "toggle",
+         "target": "mirrors"
+        }
+       ],
+       "hold": [
+        {
+         "value": {
+          "k": "input",
+          "which": "position"
+         },
+         "op": "set",
+         "target": "boost_ch2"
+        }
+       ]
+      },
+      "index": 1,
+      "id": "button_2"
+     },
+     {
+      "index": 2,
+      "body": {
+       "hold": [
+        {
+         "target": "boost_ch2",
+         "value": {
+          "k": "input",
+          "which": "position"
+         },
+         "op": "set"
+        }
+       ],
+       "release": [
+        {
+         "target": "reverb_on",
+         "op": "toggle"
+        }
+       ],
+       "edit_params_of": "boost_ch2",
+       "color": {
+        "k": "colour",
+        "v": "orange",
+        "dim": false
+       },
+       "label": {
+        "which": "position",
+        "k": "input"
+       },
+       "doubletap": [
+        {
+         "op": "toggle",
+         "target": "mirrors"
+        }
+       ],
+       "press": [
+        {
+         "value": {
+          "group": "amp_channels",
+          "k": "group_active"
+         },
+         "target": "amp_channels",
+         "op": "set"
+        }
+       ]
+      },
+      "kind": "switch",
+      "id": "button_3"
+     },
+     {
+      "kind": "encoder",
+      "index": 0,
+      "id": "encoder_0",
+      "body": {
+       "hold": [
+        {
+         "target": "boost_ch2",
+         "op": "set",
+         "value": {
+          "v": 64,
+          "k": "int"
+         }
+        }
+       ],
+       "click": [
+        {
+         "op": "toggle",
+         "target": "boost_ch2"
+        }
+       ],
+       "rotate": [
+        {
+         "target": "boost_ch2",
+         "value": {
+          "v": 127,
+          "k": "int"
+         },
+         "op": "set"
+        }
+       ]
+      }
+     },
+     {
+      "index": 1,
+      "body": {
+       "change": [
+        {
+         "op": "set",
+         "value": {
+          "k": "int",
+          "v": 127
+         },
+         "target": "boost_ch2"
+        }
+       ],
+       "exp_mode": "momentary",
+       "release": [
+        {
+         "target": "boost_ch2",
+         "op": "toggle"
+        }
+       ],
+       "press": [
+        {
+         "op": "toggle",
+         "target": "boost_ch2"
+        }
+       ]
+      },
+      "id": "expression_1",
+      "kind": "expression"
+     }
+    ],
+    "scenes": [
+     {
+      "id": "clean_set",
+      "amp": "amp",
+      "effects_on": [
+       "reverb_on"
+      ]
+     },
+     {
+      "id": "crunch_set",
+      "effects_on": [
+       "reverb_on"
+      ],
+      "amp": "amp"
+     },
+     {
+      "id": "lead_set",
+      "effects_on": [
+       "reverb_on"
+      ],
+      "amp": "amp"
+     }
+    ],
+    "bindings": [
+     {
+      "id": "amp_channel_clean",
+      "position_cc": 0,
+      "channel": 1,
+      "select_pc": 0,
+      "bypass_cc": 0
+     },
+     {
+      "bypass_cc": 1,
+      "select_pc": 1,
+      "position_cc": 0,
+      "id": "amp_channel_crunch",
+      "channel": 1
+     },
+     {
+      "select_pc": 2,
+      "channel": 1,
+      "id": "amp_channel_lead",
+      "position_cc": 0,
+      "bypass_cc": 2
+     },
+     {
+      "id": "boost_ch2",
+      "select_pc": -1,
+      "bypass_cc": 20,
+      "channel": 1,
+      "position_cc": -1
+     }
+    ],
+    "state": [
+     {
+      "mirrors": "reverb_on",
+      "values": [
+       "false",
+       "true"
+      ],
+      "id": "reverb_on",
+      "type": "bool",
+      "default": "false"
+     },
+     {
+      "default": "false",
+      "mirrors": "mirrors",
+      "id": "mirrors",
+      "values": [
+       "false",
+       "true"
+      ],
+      "type": "bool"
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       {
+        "value": "clean",
+        "binding": "amp_channel_clean"
+       },
+       {
+        "binding": "amp_channel_crunch",
+        "value": "crunch"
+       },
+       {
+        "binding": "amp_channel_lead",
+        "value": "lead"
+       }
+      ],
+      "state": "clean",
+      "id": "amp_channels"
+     }
+    ],
+    "device": "Amp",
+    "param_edit": false
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "schema",
+     "path": "/controls/0",
+     "message": "{'id': 'button_1', 'kind': 'switch', 'index': 0, 'on': {'press': [{'op': 'set', 'target': 'amp_channels', 'value': {'group': 'amp_channels', 'prop': 'active'}}], 'release': [{'op': 'toggle', 'target': 'reverb_on'}], 'hold': [{'op': 'set', 'target': 'boost_ch2', 'value': {'input': 'position'}}], 'doubletap': [{'op': 'toggle', 'target': 'mirrors'}]}, 'color': 'FFFFFF', 'label': {'input': 'position'}} is not valid under any of the given schemas",
+     "hint": "violates `oneOf` constraint at schema path properties/controls/items/oneOf"
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/groups/amp_channels/state",
+     "message": "radio group 'amp_channels' references state 'clean' which is not declared.",
+     "hint": "declare an enum state 'clean'."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/clean_set/effects_on/0",
+     "message": "scene 'clean_set' turns on effect 'reverb_on' which has no binding.",
+     "hint": "add a binding 'reverb_on' or reference one of ['amp_channel_clean', 'amp_channel_crunch', 'amp_channel_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/crunch_set/effects_on/0",
+     "message": "scene 'crunch_set' turns on effect 'reverb_on' which has no binding.",
+     "hint": "add a binding 'reverb_on' or reference one of ['amp_channel_clean', 'amp_channel_crunch', 'amp_channel_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/scenes/lead_set/effects_on/0",
+     "message": "scene 'lead_set' turns on effect 'reverb_on' which has no binding.",
+     "hint": "add a binding 'reverb_on' or reference one of ['amp_channel_clean', 'amp_channel_crunch', 'amp_channel_lead', 'boost_ch2']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'amp_channels'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'amp_channels'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'amp_channels'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/rotate/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/click/0/target",
+     "message": "action 'toggle' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/hold/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/4/on/change/0/target",
+     "message": "action 'set' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/4/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/4/on/release/0/target",
+     "message": "action 'toggle' targets undeclared state 'boost_ch2'.",
+     "hint": "declare it in `state` or target one of ['mirrors', 'reverb_on']."
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "error": "Content contains 8193 tokens, which exceeds the maximum allowed context size of 8192."
+  }
+ ],
+ "wall": 236.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_channel_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 0
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   },
+   "amp_channel_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 1
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 1
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   },
+   "amp_channel_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 2
+    },
+    "select": {
+     "type": "pc",
+     "channel": 1,
+     "program": 2
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 0
+    }
+   },
+   "boost_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mirrors",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channels",
+    "kind": "radio",
+    "state": "clean",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_channel_clean",
+     "crunch": "amp_channel_crunch",
+     "lead": "amp_channel_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "clean_set": {
+    "effects_on": [
+     "reverb_on"
+    ],
+    "amp": "amp"
+   },
+   "crunch_set": {
+    "effects_on": [
+     "reverb_on"
+    ],
+    "amp": "amp"
+   },
+   "lead_set": {
+    "effects_on": [
+     "reverb_on"
+    ],
+    "amp": "amp"
+   }
+  },
+  "controls": [
+   {
+    "id": "button_1",
+    "kind": "switch",
+    "index": 0,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channels",
+       "value": {
+        "group": "amp_channels",
+        "prop": "active"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": {
+        "input": "position"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "toggle",
+       "target": "mirrors"
+      }
+     ]
+    },
+    "color": "FFFFFF",
+    "label": {
+     "input": "position"
+    }
+   },
+   {
+    "id": "button_2",
+    "kind": "switch",
+    "index": 1,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channels",
+       "value": {
+        "group": "amp_channels",
+        "prop": "active"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": {
+        "input": "position"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "toggle",
+       "target": "mirrors"
+      }
+     ]
+    },
+    "color": "FF0000",
+    "label": {
+     "input": "position"
+    }
+   },
+   {
+    "id": "button_3",
+    "kind": "switch",
+    "index": 2,
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_channels",
+       "value": {
+        "group": "amp_channels",
+        "prop": "active"
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": {
+        "input": "position"
+       }
+      }
+     ],
+     "doubletap": [
+      {
+       "op": "toggle",
+       "target": "mirrors"
+      }
+     ]
+    },
+    "color": "FF8000",
+    "label": {
+     "input": "position"
+    }
+   },
+   {
+    "id": "encoder_0",
+    "kind": "encoder",
+    "on": {
+     "rotate": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": 127
+      }
+     ],
+     "click": [
+      {
+       "op": "toggle",
+       "target": "boost_ch2"
+      }
+     ],
+     "hold": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": 64
+      }
+     ]
+    }
+   },
+   {
+    "id": "expression_1",
+    "kind": "expression",
+    "index": 1,
+    "on": {
+     "change": [
+      {
+       "op": "set",
+       "target": "boost_ch2",
+       "value": 127
+      }
+     ],
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_ch2"
+      }
+     ],
+     "release": [
+      {
+       "op": "toggle",
+       "target": "boost_ch2"
+      }
+     ]
+    },
+    "exp_mode": "momentary"
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 1,
+ "model_secs": 61.1,
+ "n_calls": 2,
+ "overflow": true,
+ "behaviour": {
+  "checks": 20,
+  "passed": 4,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[]",
+   "press 2: led 1 want dark got red (FF0000)",
+   "press 2: no control 3",
+   "press 4: midi want @[\"cc ch2 cc20 127\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[] (switch 3)",
+   "press 3: led 2 want dark got orange (FF8000)",
+   "press 3: no control 3",
+   "press 3: no control 4",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 4: midi want @[\"cc ch2 cc20 0\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 1: midi want @[\"pc ch1 prog0\"] got @[]",
+   "press 1: no control 3"
+  ]
+ },
+ "invented": []
+}
