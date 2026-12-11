@@ -18,8 +18,18 @@ proc usb_init*() =
 proc usb_task*() = tud_task()
 
 proc midi_write*(data: openArray[uint8]) =
-  if data.len > 0 and tud_midi_mounted():
-    tud_midi_stream_write(0, unsafeAddr data[0], uint32(data.len))
+  ## The TX FIFO is small (CFG_TUD_MIDI_TX_BUFSIZE) and a write takes only
+  ## what fits, so pump the stack until a long SysEx reply is all out (or the
+  ## host stops reading).
+  if data.len == 0 or not tud_midi_mounted(): return
+  var sent = 0
+  let deadline = make_timeout_time_ms(100)
+  while sent < data.len and tud_midi_mounted():
+    let n = int(tud_midi_stream_write(0, unsafeAddr data[sent], uint32(data.len - sent)))
+    sent += n
+    if sent < data.len:
+      if time_reached(deadline): break
+      tud_task()
 
 proc midi_read*(buf: var openArray[uint8]): int =
   ## Drain up to buf.len bytes of incoming USB-MIDI stream; returns the count.

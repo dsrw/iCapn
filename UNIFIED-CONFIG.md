@@ -235,7 +235,12 @@ channel looked up at run time, and the red hint line. Still to do:
 
 - In the advanced editor: the recognizers, per-control badges in the text,
   and compression.
-- Testing on the real pedal.
+- On the real pedal (2026-12-11, over USB, hands-free): INFO, READ of both
+  targets, a byte-identical config round trip, a program's MIDI handler, the
+  bridge setting a standard switch and hearing it change, and the default
+  channel changed by config alone all work. Still to try by hand: the
+  switches themselves, the new settings screens and prompts, the red hint
+  line, and the web editor over WebMIDI.
 
 1. Models and `config_io`: `short`, `advanced`, section 4 passthrough,
    migration.
