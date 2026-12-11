@@ -41,6 +41,16 @@ proc sev*() {.importc: "__sev".}
 {.pop.}
 
 type
+  SpinLock* {.importc: "spin_lock_t", header: "hardware/sync.h".} = object
+
+{.push header: "hardware/sync.h".}
+proc spin_lock_claim_unused*(required: bool): cint {.importc.}
+proc spin_lock_init*(lock_num: cuint): ptr SpinLock {.importc.}
+proc spin_lock_blocking*(lock: ptr SpinLock): uint32 {.importc.}
+proc spin_unlock*(lock: ptr SpinLock, saved_irq: uint32) {.importc.}
+{.pop.}
+
+type
   Mutex* {.importc: "mutex_t", header: "pico/mutex.h".} = object
 
 {.push header: "pico/mutex.h".}

@@ -1,0 +1,275 @@
+## Core0: the hardware and the engine. Reads the switches, encoder and pedals,
+## turns them into MIDI, polls incoming MIDI, drives the LEDs, senses the
+## battery and saves the config. It knows nothing about the UI beyond the
+## `UiState` core1 publishes (which screen, which LED preview); every input is
+## forwarded to core1 as an event, whatever core0 also does with it.
+
+import ./[core, engine, config_io, xcore]
+import ./models/[config, palette]
+import ./hal/hal
+import ./ui/model
+
+const
+  CONFIG_SAVE_MS = 2500'u32
+    ## Debounce: save this long after the last config change, so a burst of
+    ## edits (or a brightness sweep) becomes one flash write.
+  SENSE_MS = 250'u32
+    ## Battery % / USB-power refresh: each is ~73 blocking ADC conversions, and
+    ## the values only move on human timescales.
+  BACKLIGHT_CUT = 40
+    ## Below this brightness the display goes fully dark (MAX parity) so the
+    ## user can kill the screen while the footswitch LEDs stay usably lit.
+
+const LogForwardCap = 64
+  ## Core0's log: one pass's entries at most (the ring to core1 is as big).
+
+type IoApp* = object
+  hal*: Hal
+  engine*: Engine
+  prev_switches: seq[bool]
+  enc_prev_pushed: bool
+  ui: UiState              ## core1's last published UiState
+  last_status: Status
+  sent_writes: uint32      ## log entries forwarded to core1 so far
+  bl_last: int             ## last backlight % applied (-1 = none yet)
+  charge_last: int         ## last charge-enable applied (-1 none, 0 off, 1 on)
+  batt_probe_at: uint32    ## next battery-presence probe (ticks_ms)
+  batt_phase: int          ## probe: 0 idle, 1 awaiting early read, 2 awaiting late
+  batt_early_at: uint32
+  batt_late_at: uint32
+  batt_v_early: int
+  sense_at: uint32         ## next battery % + USB-power refresh
+  saved_cfg: Config        ## what's in flash
+  cfg_save_at: uint32      ## save deadline (0 = nothing pending)
+  probe_sent: bool         ## hardware-probe report written this visit
+  inputs: seq[InputEvent]  ## this pass's inputs, for core1
+
+proc display_backlight(brightness: int): int =
+  ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
+  ## across the active CUT..100 range, so the screen bottoms out at a faint ~1%
+  ## right at the cut and the drop to 0 is imperceptible.
+  if brightness < BACKLIGHT_CUT: return 0
+  let x = (brightness - BACKLIGHT_CUT) * 100 div (100 - BACKLIGHT_CUT)
+  max(1, (gamma8(x) * 100 + 127) div 255)
+
+proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
+  ## Bring up the hardware and the engine. The config is what's persisted in
+  ## flash, over `defaults`; core1 starts from `engine.config`.
+  result.hal = Hal.init(board)
+  var cfg = defaults
+  let blob = result.hal.flash_load()
+  if blob.len > 0:
+    load_config_blob(blob, cfg)
+  # Core0's log only holds entries until they're forwarded to core1 (every
+  # pass), which keeps the full history.
+  result.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
+  result.prev_switches = newSeq[bool](board.switch_count)
+  result.ui = UiState(screen: SC_MAIN, led_one: -1)
+  result.bl_last = -1          # force the first frame to apply the backlight
+  result.saved_cfg = cfg       # mirrors flash: no save until the user changes it
+  # The backlight stays off (the HAL inits it off) until core1 has drawn its
+  # first frame, so boot never shows panel RAM garbage.
+  result.hal.charge_enable(cfg.system.battery_charging)
+  result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
+  result.engine.send_ready_ping()
+
+proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
+             down = false, delta = 0) =
+  ## Queue an input for core1. Sent after the pass's MIDI is out, so the UI
+  ## never sits on the switch -> MIDI path.
+  self.inputs.add InputEvent(kind: kind, index: uint8(index), down: down,
+                             delta: int16(delta), ticks_ms: now)
+
+proc push_pixels(self: var IoApp) =
+  ## Each switch's LED colour onto its NeoPixels, with core1's preview on top.
+  let off = Color(r: 0, g: 0, b: 0)
+  let per = max(1, self.hal.board.leds.per_switch)
+  for i in 0 ..< self.engine.config.switches.len:
+    var col =
+      case self.ui.led_base
+      of LB_ENGINE: self.engine.led_color(i)
+      of LB_OFF: off
+      of LB_ALL: self.ui.led_all
+    if i == self.ui.led_one: col = self.ui.led_one_color
+    for p in 0 ..< per:
+      self.hal.set_pixel(i * per + p, col)
+  self.hal.show_pixels()
+
+proc flush_midi(self: var IoApp) =
+  for outm in self.engine.pending:
+    for port in outm.ports:
+      self.hal.midi_send(outm.msg.to_bytes, port)
+  self.engine.pending.setLen(0)
+
+proc forward_log(self: var IoApp) =
+  ## Send core1 the log entries pushed since the last pass (all of them, unless
+  ## more arrived than the ring holds: then the newest).
+  template log: untyped = self.engine.log   # an alias: a `let` copies 12 KB
+  let fresh = int(log.writes - self.sent_writes)
+  if fresh <= 0: return
+  for e in log.window_items(log.writes, min(fresh, log.len)):
+    send_log e
+  self.sent_writes = log.writes
+
+proc publish_status(self: var IoApp): bool =
+  ## Publish the status block if anything in it changed. True if it did.
+  var s: Status
+  template eng: untyped = self.engine   # an alias: a `let` copies the engine
+  for i in 0 ..< min(eng.sw.len, MaxSwitches):
+    s.sw_on[i] = eng.sw[i].is_on
+    s.sw_led[i] = int16(eng.sw[i].led)
+  for j in 0 ..< min(eng.exp.len, MaxPedals):
+    s.exp_latched[j] = eng.exp[j].latched_on
+    s.exp_toggle[j] = eng.exp[j].toggle_on
+    s.exp_sent[j] = int16(eng.exp[j].last_sent)
+  if self.ui.screen == SC_CONTROLS:
+    # Raw pedal readings only matter to Controls' sweep detection; elsewhere
+    # their noise would republish the status every pass.
+    for j in 0 ..< min(eng.config.expression.len, MaxPedals):
+      s.exp_raw[j] = int16(self.hal.read_adc(j))
+    s.exp_raw_valid = true
+  s.enc_value = int32(eng.enc_value)
+  s.push_on = eng.push_on
+  s.battery_pct = int16(eng.battery_pct)
+  s.battery_present = eng.battery_present
+  s.on_usb = eng.on_usb
+  s.local_seq = eng.log.local_seq
+  if s != self.last_status:
+    send_status s
+    self.last_status = s
+    return true
+
+proc tick*(self: var IoApp): bool =
+  ## One core0 pass. True if it sent core1 anything (so it should wake).
+  self.hal.usb_task()
+  let now = self.hal.ticks_ms
+  self.engine.ticks_ms = now
+  var sent = false
+
+  # Core1's side: the UI state, and a new config if one was sent.
+  io_link_tick()
+  discard take_ui_state(self.ui)
+  if take_config(self.engine.config):
+    if self.engine.config != self.saved_cfg:
+      self.cfg_save_at = now + CONFIG_SAVE_MS   # (re)start the save debounce
+    else:
+      self.cfg_save_at = 0                      # back to what's in flash
+  var cmd: Command
+  while take_command(cmd):
+    case cmd
+    of CMD_ENCODER_PUSH: self.engine.encoder_push(true)
+
+  # Hardware-probe screen: dump the board report once on entry; inputs are
+  # echoed below until the user leaves.
+  let probing = self.ui.screen == SC_PROBE
+  if probing and not self.probe_sent:
+    self.hal.serial_write(probe_report(self.hal.board))
+  self.probe_sent = probing
+
+  # Switches: MIDI on the main screen; every edge also goes to core1.
+  let switches = self.hal.read_switches()
+  for i in 0 ..< switches.len:
+    if i < self.prev_switches.len and switches[i] != self.prev_switches[i]:
+      if self.ui.screen == SC_MAIN:
+        self.engine.switch_edge(i, switches[i])
+      elif probing:
+        self.hal.serial_write("probe SW" & $(i + 1) &
+          (if switches[i]: " DOWN\n" else: " up\n"))
+      self.forward(now, IN_SWITCH, index = i, down = switches[i])
+      sent = true
+      self.prev_switches[i] = switches[i]
+
+  # Encoder: on the main screen with "Encoder: MIDI" a turn is a control; core1
+  # gets every turn and button edge regardless (its push control fires on a
+  # click, which only core1 can tell from a hold).
+  let enc = self.hal.read_encoder()
+  if enc.delta != 0:
+    if self.ui.screen == SC_MAIN and
+        self.engine.config.system.encoder_use == EU_MIDI:
+      self.engine.encoder_rotate(enc.delta)
+    elif probing:
+      self.hal.serial_write("probe ENC " &
+        (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
+    self.forward(now, IN_ENC_TURN, delta = enc.delta)
+    sent = true
+  if enc.pushed != self.enc_prev_pushed:
+    self.forward(now, if enc.pushed: IN_ENC_DOWN else: IN_ENC_UP)
+    sent = true
+    self.enc_prev_pushed = enc.pushed
+
+  # Expression pedals -> engine.
+  for j in 0 ..< self.engine.config.expression.len:
+    self.engine.expression_input(j, self.hal.read_adc(j))
+
+  # Incoming MIDI -> feedback.
+  for m in self.hal.midi_poll():
+    self.engine.on_midi_in(m.msg, m.port)
+
+  self.flush_midi()
+  for ev in self.inputs: send_input ev
+  self.inputs.setLen(0)
+  self.push_pixels()
+
+  # Battery charge-enable follows the setting (except mid presence-probe, which
+  # holds it low for the measurement and restores it itself).
+  if self.batt_phase == 0:
+    let ch = (if self.engine.config.system.battery_charging: 1 else: 0)
+    if ch != self.charge_last:
+      self.hal.charge_enable(ch == 1)
+      self.charge_last = ch
+  if self.sense_at == 0 or now >= self.sense_at:
+    self.engine.battery_pct = self.hal.read_battery_pct()
+    self.engine.on_usb = self.hal.usb_powered()
+    self.sense_at = now + SENSE_MS
+  when defined(pico):
+    # Battery-presence probe by decay slope, non-blocking: drop charge-enable,
+    # read the sense node early and late; an empty socket's cap bleeds, a real
+    # pack holds flat (see hal_pico). Spread across passes, never a busy wait.
+    case self.batt_phase
+    of 0:
+      if self.batt_probe_at == 0:
+        # Defer the first probe until the charger has topped the input cap: a
+        # cold cap can't show the bleed and would read a false "present".
+        self.batt_probe_at = now + BATT_FIRST_PROBE_MS
+      elif now >= self.batt_probe_at:
+        self.hal.charge_enable(false)
+        self.batt_phase = 1
+        self.batt_early_at = now + BATT_EARLY_MS
+        self.batt_late_at = now + BATT_LATE_MS
+    of 1:
+      if now >= self.batt_early_at:
+        self.batt_v_early = self.hal.read_battery_mv()
+        self.batt_phase = 2
+    else:
+      if now >= self.batt_late_at:
+        let v_late = self.hal.read_battery_mv()
+        self.engine.battery_present = battery_present_slope(self.batt_v_early, v_late)
+        self.batt_phase = 0
+        let want = self.engine.config.system.battery_charging
+        self.hal.charge_enable(want)
+        self.charge_last = (if want: 1 else: 0)
+        self.batt_probe_at = now + BATT_PROBE_MS
+  self.hal.usb_task()
+
+  let before = self.sent_writes
+  self.forward_log()
+  if self.sent_writes != before: sent = true
+  if self.publish_status(): sent = true
+  io_link_tick()
+
+  # Debounced config save. The write stalls USB ~40 ms, so it waits until the
+  # edits settle. (Only a config from core1 starts the debounce: core0 never
+  # changes the config itself.)
+  if self.cfg_save_at != 0 and now >= self.cfg_save_at:
+    self.hal.flash_save(config_blob(self.engine.config))
+    self.saved_cfg = self.engine.config
+    self.cfg_save_at = 0
+  sent
+
+proc apply_backlight*(self: var IoApp) =
+  ## Call once core1 has drawn a frame: the backlight follows brightness (the
+  ## screen dimming, and going dark below the cut, is the feedback).
+  let bl = display_backlight(self.engine.config.system.brightness)
+  if bl != self.bl_last:
+    self.hal.backlight_set(bl)
+    self.bl_last = bl
