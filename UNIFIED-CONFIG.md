@@ -214,13 +214,21 @@ number, which can become page + number.
 
 ## Work, roughly in order
 
-Steps 1–4 are built (`v2/rules-runtime`); 6 is partly built. What's done:
+Steps 1–5 are built (`v2/rules-runtime`); 6 is partly built. What's done:
 the config model and storage, per-control routing, the hash check, the bridge,
 `rules/document` (split and merge), SysEx v2, `rulesc split|merge`,
 `icapn-upload read|send`, and in the web editor reading the pedal, uploading
 by splitting against its config, the conflict check, simulated standard
-switches and the Standard/Advanced lists. Still to do: step 5, and in step 6
-the recognizers, per-control badges in the text, and compression.
+switches and the Standard/Advanced lists, and on the pedal the advanced
+control screen, "Make standard..." and "Used by". Still to do:
+
+- On the pedal: the "Make standard" prompt doesn't name dependent switches
+  (the pedal can't tell which advanced switches read another's states without
+  the source), and changing a bridged switch to disabled or pad isn't warned
+  about yet; the "Used by" line is the only sign.
+- In the advanced editor: the recognizers, per-control badges in the text,
+  and compression.
+- Testing on the real pedal.
 
 1. Models and `config_io`: `short`, `advanced`, section 4 passthrough,
    migration.
