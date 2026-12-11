@@ -1,0 +1,249 @@
+## Core1: the whole UI. Turns core0's input events into navigation and edits,
+## owns the config (core0 gets a copy whenever it changes), works out the LED
+## preview, and draws.
+##
+## The renderer draws from an `Engine`, so core1 keeps one as a view: its
+## config is core1's own, and the rest (switch/pedal state, battery, the log) is
+## filled in from what core0 sends. Nothing in it runs engine logic.
+
+import ./[core, engine, xcore]
+import ./models/[board, config, palette]
+import ./ui/[model, nav, render]
+
+const
+  BRIGHTNESS_POPUP_MS = 1200'u32
+    ## How long the "Brightness: N%" overlay stays up after a change.
+  CONFIG_CHECK_MS = 50'u32
+    ## Fallback cadence for noticing a config change that no input caused.
+  EXP_DETECT_SWING = 40
+    ## Controls "touch to configure": a pedal must sweep this far (0..127 raw
+    ## swing) to count, so ADC noise never opens the pedal editor.
+
+type UiApp* = object
+  ui*: Ui
+  view*: Engine            ## for drawing: core1's config + core0's state
+  enc_pushed: bool         ## encoder button, as of the last event
+  hold_fired: bool         ## a hold already fired in this press (no click)
+  ctrl_active: bool        ## sweep detection is tracking (on Controls)
+  exp_lo, exp_hi: seq[int] ## per-pedal raw swing since entering Controls
+  sent_cfg: Config         ## the config core0 last got
+  cfg_check_at: uint32
+  status_version: uint32
+  last_ui_state: UiState
+  sig: uint32              ## last drawn frame's content signature
+
+proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
+  ## Built on core0 before core1 starts; core1 owns it from then on.
+  result.ui = Ui.init()
+  result.view = Engine.init(cfg, board)
+  result.exp_lo = newSeq[int](cfg.expression.len)
+  result.exp_hi = newSeq[int](cfg.expression.len)
+  result.sent_cfg = cfg
+  result.last_ui_state = UiState(screen: SC_MAIN, led_one: -1)
+  result.sig = not 0'u32   # force the first frame
+
+proc apply_status(self: var UiApp, s: Status) =
+  template v: untyped = self.view
+  for i in 0 ..< min(v.sw.len, MaxSwitches):
+    v.sw[i].is_on = s.sw_on[i]
+    v.sw[i].led = int(s.sw_led[i])
+  for j in 0 ..< min(v.exp.len, MaxPedals):
+    v.exp[j].latched_on = s.exp_latched[j]
+    v.exp[j].toggle_on = s.exp_toggle[j]
+    v.exp[j].last_sent = int(s.exp_sent[j])
+  v.enc_value = int(s.enc_value)
+  v.push_on = s.push_on
+  v.battery_pct = int(s.battery_pct)
+  v.battery_present = s.battery_present
+  v.on_usb = s.on_usb
+  v.log.local_seq = s.local_seq
+
+  # Controls "touch to configure": a deliberate pedal sweep opens its editor.
+  if self.ui.screen == SC_CONTROLS and s.exp_raw_valid:
+    for j in 0 ..< min(self.exp_lo.len, MaxPedals):
+      let raw = int(s.exp_raw[j])
+      if not self.ctrl_active:
+        self.exp_lo[j] = raw; self.exp_hi[j] = raw
+      else:
+        self.exp_lo[j] = min(self.exp_lo[j], raw)
+        self.exp_hi[j] = max(self.exp_hi[j], raw)
+        if self.exp_hi[j] - self.exp_lo[j] >= EXP_DETECT_SWING:
+          self.ui.open_exp_editor(j)
+    self.ctrl_active = true
+
+proc on_input(self: var UiApp, ev: InputEvent) =
+  template cfg: untyped = self.view.config
+  let at = ev.ticks_ms
+  case ev.kind
+  of IN_SWITCH:
+    if self.ui.screen == SC_CONTROLS and ev.down:
+      self.ui.open_switch_editor(int(ev.index))
+  of IN_ENC_TURN:
+    let delta = int(ev.delta)
+    case self.ui.screen
+    of SC_MAIN:
+      case cfg.system.encoder_use
+      of EU_BRIGHTNESS:
+        cfg.system.brightness = clamp(cfg.system.brightness + delta * 5, 0, 100)
+        self.ui.brightness_popup_until = at + BRIGHTNESS_POPUP_MS
+      of EU_LOG:
+        let rows = log_rows(cfg.system.show_state)
+        let dir = (if delta > 0: 1 else: -1)
+        var lines = 0
+        for _ in 1 .. abs(delta): lines += self.ui.scroll_step(at, dir, rows)
+        self.ui.scroll_log(self.view.log, rows, dir * lines)
+      of EU_MIDI:
+        discard   # core0 sent the MIDI
+    of SC_CONTROLS:
+      # A turn detects the encoder, but only when it sends MIDI. (Its push
+      # still opens the editor, and double-click still reaches all controls.)
+      if cfg.system.encoder_use == EU_MIDI:
+        self.ui.open_encoder_editor()
+    of SC_PROBE:
+      discard   # core0 echoes it
+    else:
+      self.ui.rotate(cfg, delta)
+  of IN_ENC_DOWN:
+    # A press starts the hold timer; a long hold fires setup/back, a short one
+    # is a click. Every click registers on release, so an aborted press never
+    # clicks.
+    self.ui.begin_hold(at)
+    self.hold_fired = false
+    self.enc_pushed = true
+  of IN_ENC_UP:
+    # A hold that ran out before the release fired first.
+    if self.ui.poll_hold(cfg, at): self.hold_fired = true
+    # Once the hold ring has appeared, the user committed to a hold, so an early
+    # release aborts rather than clicks. (The home screen's push control still
+    # fires: aborting hold-to-setup sends its MIDI.)
+    let ring_shown = self.ui.hold_ring_visible(at)
+    self.ui.cancel_hold()
+    if not self.hold_fired:
+      case self.ui.screen
+      of SC_MAIN:
+        commands.push CMD_ENCODER_PUSH
+      of SC_CONTROLS:
+        if not ring_shown: self.ui.controls_click(at)
+      else:
+        if not ring_shown: self.ui.click(cfg)
+    self.enc_pushed = false
+
+proc led_preview(self: UiApp): UiState =
+  ## What the footswitch LEDs should show. In setup they're dark, except the
+  ## live previews: the colour under focus on the palette screens (on every
+  ## switch), and the highlighted colour on the switch whose colour is being
+  ## picked.
+  template cfg: untyped = self.view.config
+  result.screen = self.ui.screen
+  result.led_one = -1
+  result.led_base = (if self.ui.screen == SC_MAIN: LB_ENGINE else: LB_OFF)
+  if self.ui.screen == SC_COLOR_PICK and
+     self.ui.color_pick_for in {AC_SW_ON_COLOR, AC_SW_OFF_COLOR}:
+    result.led_one = int16(self.ui.edit_index)
+    result.led_one_color = cfg.palette.resolve_led(self.ui.sel + 1)
+  let pal_idx = (if self.ui.screen == SC_COLOR_DETAIL: self.ui.color_detail_index
+                 elif self.ui.screen == SC_PALETTE: self.ui.sel + 1
+                 else: 0)
+  if pal_idx > 0:
+    result.led_base = LB_ALL
+    result.led_all = cfg.palette.resolve_led(pal_idx)
+                       .scale_brightness(cfg.system.brightness)
+
+proc render_sig(self: UiApp, now: uint32): uint32 =
+  ## A cheap hash of everything the frame draws, so a redraw happens only when
+  ## the picture would differ. Time-based overlays fold in their visible state
+  ## (ring fill %, popup up or not), not raw ticks, so a still screen is stable.
+  ## Setup-screen edits this can't see force a redraw in `tick`.
+  var h = 2166136261'u32
+  template mix(x: uint32) =
+    h = (h xor (x)) * 16777619'u32
+  template ui: untyped = self.ui
+  template eng: untyped = self.view
+  template s: untyped = self.view.config.system
+  mix(uint32(ord(ui.screen)))
+  mix(uint32(ui.sel))
+  mix(uint32(ord(ui.editing)) or (uint32(ui.edit_index) shl 1))
+  mix(uint32(ord(ui.edit_kind)))
+  mix(uint32(ui.color_detail_index))
+  mix(uint32(ord(ui.color_pick_for)))
+  mix(uint32(ord(ui.msg_target)))
+  mix(uint32(ui.confirm_sel))
+  mix(uint32(eng.battery_pct))
+  mix(uint32(ord(eng.battery_present)))
+  mix(uint32(ord(eng.on_usb)))
+  mix(uint32(s.brightness))
+  mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
+      (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4))
+  mix(eng.log.writes)
+  mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
+  mix(uint32(eng.enc_value))
+  mix(uint32(ord(eng.push_on)))
+  var swbits = 0'u32
+  for i in 0 ..< eng.sw.len:
+    if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
+    mix(uint32(eng.sw[i].led))
+  mix(swbits)
+  for e in eng.exp:
+    mix((uint32(ord(e.latched_on))) or (uint32(ord(e.toggle_on)) shl 1) or
+        (uint32(e.last_sent) shl 2))
+  if ui.hold_ring_visible(now):
+    mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+  if now < ui.brightness_popup_until:
+    mix(0x8000_0000'u32)
+  h
+
+proc tick*(self: var UiApp, now: uint32): bool =
+  ## One core1 pass. True if the frame needs redrawing.
+  self.view.ticks_ms = now
+
+  # The log first, then the status published after it: the status's local_seq
+  # is the authority (entries pushed here would bump it themselves).
+  let seen_local = self.view.log.local_seq
+  var e: LogEntry
+  while log_entries.pop(e):
+    self.view.log.push(e.kind, e.msg, e.ticks_ms)
+  self.view.log.local_seq = seen_local
+  if status.version != self.status_version:
+    self.status_version = status.version
+    self.apply_status(status.read)
+  if self.ui.screen != SC_CONTROLS:
+    self.ctrl_active = false
+
+  # Setup-screen input the signature can't see (a value edit) forces a redraw.
+  var forced = false
+  var got_input = false
+  var ev: InputEvent
+  while inputs.pop(ev):
+    if self.ui.screen != SC_MAIN: forced = true
+    self.on_input(ev)
+    got_input = true
+  if self.ui.poll_hold(self.view.config, now):
+    self.hold_fired = true
+    forced = true
+  # Fire a delayed single-click on Controls once the double-click window passes
+  # and the button is up (so a hold-to-go-back never trips it).
+  self.ui.controls_poll(now, self.enc_pushed)
+  # Anything the player did snaps a scrolled-back log to the bottom; incoming
+  # MIDI alone doesn't.
+  self.ui.sync_log(self.view.log)
+
+  # Hand core0 the config when it changes: straight after input (brightness
+  # should track the knob), otherwise on a slow cadence.
+  if got_input or now >= self.cfg_check_at:
+    self.cfg_check_at = now + CONFIG_CHECK_MS
+    if self.view.config != self.sent_cfg:
+      send_config(self.view.config)
+      self.sent_cfg = self.view.config
+
+  let ui_now = self.led_preview
+  if ui_now != self.last_ui_state:
+    ui_state.write ui_now
+    self.last_ui_state = ui_now
+
+  let sig = self.render_sig(now)
+  if sig != self.sig or forced:
+    self.sig = sig
+    return true
+
+proc draw*(self: UiApp) =
+  self.ui.draw(self.view)

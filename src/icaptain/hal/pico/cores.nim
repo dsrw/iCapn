@@ -1,16 +1,14 @@
-## Dual-core support. The display render loop (LVGL + ST7789 SPI) runs on core1;
-## core0 runs the real-time I/O loop (switch/encoder scan, engine, USB MIDI,
-## LEDs, config). Keeping the ~100 ms full-screen redraw off core0 means a switch
-## press becomes MIDI within one fast core0 pass, whatever the display is doing.
+## Dual-core support: launching core1, waking and parking each core, and the
+## flash lockout. Core1 runs the UI (navigation, editing, LVGL + ST7789 SPI);
+## core0 runs the real-time I/O loop (switches, encoder, engine, USB MIDI, LEDs,
+## config saves). Keeping the UI and its ~100 ms full-screen redraw off core0
+## means a switch press becomes MIDI within one fast core0 pass, whatever the
+## display is doing.
 ##
-## Shared state (the App/engine/config) is read by core1 and written by core0.
-## The build uses --mm:atomicArc so refcount ops are atomic; the remaining hazard
-## is a shared seq being REALLOCATED (palette/control add or delete) while core1
-## copies it. Those edits happen on setup screens only, so core0 takes the render
-## lock around setup-screen input routing and core1 holds it while it snapshots
-## the state; on the main screen core0 never locks, so performance is lock-free.
-## -d:useMalloc routes allocations to the pico-sdk malloc, whose multicore mutex
-## is enabled in CMakeLists (PICO_USE_MALLOC_MUTEX).
+## The cores share no app state: what crosses between them goes through
+## `xcore` (rings, seqlocks and a config mailbox). Both allocate, so the build
+## uses -d:useMalloc with the pico-sdk malloc's multicore mutex enabled in
+## CMakeLists (PICO_USE_MALLOC_MUTEX).
 ##
 ## Cross-core flags are `{.volatile.}`: one core spins on a value the other
 ## writes, and without volatile the compiler keeps the read in a register. Each
@@ -20,7 +18,6 @@ import std/bitops
 import ./sdk
 
 var
-  render_mtx: Mutex
   core1_ready {.volatile.}: bool
   core1_main: proc () {.nimcall.}
   core1_stack {.align(8).}: array[4096, uint32]
@@ -56,10 +53,6 @@ proc core1_present(): bool =
   if not multicore_fifo_pop_timeout_us(20_000, addr resp): return false
   resp == probe
 
-proc cores_init*() =
-  ## Call once on core0 before launching core1.
-  mutex_init(addr render_mtx)
-
 proc core1_try_launch*(main: proc () {.nimcall.}): bool =
   ## Run `main` on core1 if there is one. True = dual-core (silicon); false =
   ## single-core host (emulator), and the caller renders inline on core0.
@@ -70,9 +63,6 @@ proc core1_try_launch*(main: proc () {.nimcall.}): bool =
     csize_t(sizeof(core1_stack)))
   while not core1_ready: tight_loop_contents()
   true
-
-proc render_lock*()   = mutex_enter_blocking(addr render_mtx)
-proc render_unlock*() = mutex_exit(addr render_mtx)
 
 proc lockout_start*() =
   ## Park core1 for a flash erase/program (it must not run from flash meanwhile).

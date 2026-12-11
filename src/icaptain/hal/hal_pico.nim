@@ -60,7 +60,6 @@ type
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
     enc_accum: int                ## accumulated quarter-steps
-    start_us: uint64
 
 # --- helpers ---------------------------------------------------------------
 
@@ -166,8 +165,6 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # the stack until the host mounts us (short cap) before the main loop takes over.
   usb_init()
 
-  result.start_us = time_us_64()
-
 proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) =
@@ -175,7 +172,9 @@ proc usb_task*(self: var Hal) =
   usb.usb_task()
 
 proc ticks_ms*(self: Hal): uint32 =
-  uint32((time_us_64() - self.start_us) div 1000'u64)
+  ## Milliseconds since boot: the hardware timer, which both cores read, so
+  ## core1's clock and the timestamps core0 puts on input events agree.
+  uint32(time_us_64() div 1000'u64)
 
 # --- switches --------------------------------------------------------------
 

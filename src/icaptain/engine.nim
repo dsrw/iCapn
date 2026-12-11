@@ -41,10 +41,11 @@ type
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
 
-proc init*(_: typedesc[Engine], config: Config, board: Board): Engine =
+proc init*(_: typedesc[Engine], config: Config, board: Board,
+           log_capacity = EVENT_LOG_CAP): Engine =
   result.config = config
   result.board = board
-  result.log.init()
+  result.log.init(log_capacity)
   result.battery_pct = 100
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.

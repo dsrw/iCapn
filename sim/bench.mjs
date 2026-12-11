@@ -56,7 +56,7 @@ const sym = (re) => {
 const [, sizeLine] = execFileSync(tool('size'), [ELF]).toString().trim().split('\n');
 const [text, data, bss] = sizeLine.trim().split(/\s+/).map(Number);
 
-const TICK = sym(/^tick_u\d+__icaptain$/) & ~1;
+const TICK = sym(/^tick_u\d+__icaptain(Zio95core)?$/) & ~1;  // core0's pass (io_core since the core split)
 const MIDI_WRITE = sym(/^(midi_write_u\d+__icaptainZhalZpicoZusb|icap_midi_write)$/) & ~1;  // (C name: pre-c-to-nim builds)
 const MAX_SBRK = sym(/^__malloc_max_sbrked_mem$/);
 const MAX_TOTAL = sym(/^__malloc_max_total_mem$/);
