@@ -394,3 +394,7 @@ suite "documents":
     check sp.advanced.len == 13
     check sp.source.len < 12_000
     check load(sp.program).verify == ""
+
+  test "the source hash is standard FNV-1a (and the browser computes the same)":
+    check fnv1a("a") == 0xE40C292C'u32
+    check fnv1a("foobar") == 0xBF9CF968'u32

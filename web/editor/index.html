@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .ring{width:clamp(44px,7vw,64px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#3b4352 0 34%,#232935 36% 54%,var(--led,#000) 57% 70%,#0b0e14 73%);box-shadow:0 0 18px -2px var(--led,transparent),inset 0 -3px 0 #00000055;transition:box-shadow .08s}
 .sw.down .ring{transform:translateY(2px)}
 .lab{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:4px;background:#0b0e14;min-height:20px}
+.sw.std .lab{background:none;outline:1px dashed #5a6476;outline-offset:-1px;font-weight:600}
 .num{font-size:13px;color:#8d97a8}
 .mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:14px 0;align-items:stretch}
 .screen{background:#05070a;border:3px solid #0b0e14;border-radius:8px;padding:8px 10px;font:13px/1.45 "JetBrains Mono",monospace;height:170px;overflow:auto;color:#cfe0ff}
@@ -121,11 +122,12 @@ kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-rad
     <h2>Upload to the pedal</h2>
     <div class="bar">
       <button id="connect">Connect</button>
+      <button id="read" disabled>Read from pedal</button>
       <button id="upload" disabled>Upload</button>
-      <button id="clear" disabled>Remove program</button>
     </div>
     <div class="prog"><i id="pbar"></i></div>
     <p class="note" id="mstat">Over USB-MIDI with SysEx. Needs Chrome or Edge with MIDI allowed; Safari has no Web MIDI.</p>
+    <p class="note">Controls with a <code>mode</code> and no handlers are standard: the pedal's own settings can edit them (dashed labels here). The rest are advanced and run as a rules program.</p>
   </section>
 </div>
 
@@ -137,7 +139,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EX = window.ICAPN_EXAMPLES || {};
 const api = window.icapn;
-let compiled = null, log = [], downAt = {};
+let compiled = null, log = [], downAt = {}, stdNames = [];
 
 // --- pedal ------------------------------------------------------------------------
 const mk = i => `<button class="sw" id="sw${i}" data-i="${i}"><span class="ring"></span><span class="lab" id="l${i}"></span><span class="num">${i + 1}</span></button>`;
@@ -192,7 +194,12 @@ function frame() {
     const sig = JSON.stringify(leds);
     if (sig !== lastLeds) {
       lastLeds = sig;
-      leds.forEach((l, i) => { $('sw' + i).style.setProperty('--led', l.color); $('l' + i).textContent = l.label; });
+      leds.forEach((l, i) => {
+        const el = $('sw' + i);
+        el.style.setProperty('--led', l.color);
+        el.classList.toggle('std', !!l.standard);
+        $('l' + i).textContent = l.standard ? (stdNames[i] || '') : l.label;
+      });
       $('states').innerHTML = api.states().map(s => `<span>${esc(s.id)}</span><span class="v">${esc(s.value)}</span>`).join('') || '<span class="note">No state</span>';
       const ed = api.edit();
       $('editing').textContent = ed ? `Editing ${ed.label}: ${ed.value}` : '';
@@ -205,7 +212,8 @@ function status(text, ok) { const s = $('status'); s.textContent = text; s.class
 function check() {
   if (!api) return null;
   const r = api.compile($('src').value);
-  if (r.ok) status(`Compiles: ${r.bytes.length} bytes, ${r.controls.length} controls, ${r.states.length} states${r.timers.length ? ', ' + r.timers.length + ' timers' : ''}.`, true);
+  const list = xs => xs.length ? xs.join(', ') : 'none';
+  if (r.ok) status(`Compiles: ${r.bytes.length} bytes, ${r.states.length} states${r.timers.length ? ', ' + r.timers.length + ' timers' : ''}. Standard: ${list(r.standard)}. Advanced: ${list(r.advanced)}.`, true);
   else status(r.error, false);
   return r;
 }
@@ -213,6 +221,11 @@ function play() {
   const r = api.load($('src').value);
   if (!r.ok) { status(r.error, false); compiled = null; return; }
   compiled = r; lastLeds = ''; log = [];
+  stdNames = [];
+  try {
+    for (const c of JSON.parse($('src').value).controls || [])
+      if (c.kind === 'switch' && c.index >= 1) stdNames[c.index - 1] = (c.short || c.name || '').slice(0, 4);
+  } catch (e) {}
   say('program loaded', 'sys');
   check();
   updateMidiButtons();
@@ -245,7 +258,8 @@ const crc32 = d => { let c = ~0; for (const b of d) { c ^= b; for (let k = 0; k 
 const frameOf = (cmd, body = []) => { seq = (seq + 1) & 0x7F; return [0xF0, ...ID, cmd, seq, ...body, 0xF7]; };
 const ERR = {1: 'malformed frame', 2: 'CRC mismatch', 3: 'wrong offset', 4: 'too large', 5: 'no upload in progress', 6: 'failed validation', 7: "couldn't store", 8: 'unknown target', 9: 'incomplete'};
 function mstat(t) { $('mstat').textContent = t; }
-function updateMidiButtons() { $('upload').disabled = !(out && compiled); $('clear').disabled = !out; }
+function updateMidiButtons() { $('upload').disabled = !(out && compiled); $('read').disabled = !out; }
+let pedalCrc = null;   // the pedal's config CRC when it was last read or written
 function request(f, timeout = 1000, tries = 4) {
   return new Promise((resolve, reject) => {
     let left = tries, timer;
@@ -263,11 +277,39 @@ function onMessage(e) {
   const i = waiters.findIndex(w => w.seq === d[5]);
   if (i >= 0) { const w = waiters.splice(i, 1)[0]; w.done({ cmd: d[4], body: d.slice(6, -1) }); }
 }
-async function hello() {
+async function hello(quiet = false) {
   const r = await request(frameOf(0x01));
-  const b = r.body, n = getNum(b, 9, 3);
-  const fw = String.fromCharCode(...b.slice(17));
-  mstat(`${fw} connected. ${n ? `Stored program: ${n} bytes.` : 'No program stored.'}`);
+  const b = r.body;
+  if (b[0] < 2) throw new Error(`the pedal speaks protocol ${b[0]}: update its firmware`);
+  const info = { rules: getNum(b, 9, 3), cfgLen: getNum(b, 17, 3), cfgCrc: getNum(b, 20, 5), fw: String.fromCharCode(...b.slice(25)) };
+  if (!quiet) mstat(`${info.fw} connected. ${info.rules ? `Stored program: ${info.rules} bytes.` : 'No program stored.'}`);
+  return info;
+}
+const unpack7 = d => { const o = []; for (let i = 0; i < d.length; ) { const hi = d[i], n = Math.min(7, d.length - i - 1); for (let k = 0; k < n; k++) o.push(d[i + 1 + k] | (((hi >> k) & 1) << 7)); i += 1 + n; } return o; };
+async function readAll(target) {
+  const data = [];
+  for (;;) {
+    const r = await request(frameOf(0x16, [target, ...num(data.length, 3)]));
+    if (r.cmd !== 0x43) throw new Error(ERR[r.body[0]] || 'read refused');
+    const chunk = unpack7(r.body.slice(6));
+    if (!chunk.length) return data;
+    data.push(...chunk);
+    $('pbar').style.width = (100 * data.length / getNum(r.body, 3, 3)) + '%';
+  }
+}
+async function send(target, data) {
+  let r = await request(frameOf(0x10, [target, ...num(data.length, 5), ...num(crc32(data), 5)]));
+  if (r.cmd !== 0x40) throw new Error(ERR[r.body[0]] || 'refused');
+  let off = 0;
+  while (off < data.length) {
+    const n = Math.min(CHUNK, data.length - off);
+    r = await request(frameOf(0x11, [...num(off, 3), ...pack7(data.slice(off, off + n))]));
+    if (r.cmd === 0x40 || r.body[0] === 3) off = getNum(r.body, 1, 5);
+    else throw new Error(ERR[r.body[0]] || 'refused');
+    $('pbar').style.width = (100 * off / data.length) + '%';
+  }
+  r = await request(frameOf(0x12), 3000);
+  if (r.cmd !== 0x40) throw new Error(ERR[r.body[0]] || 'refused');
 }
 $('connect').onclick = async () => {
   try {
@@ -282,31 +324,30 @@ $('connect').onclick = async () => {
   } catch (e) { out = null; updateMidiButtons(); mstat('Couldn\'t connect: ' + e.message); }
 };
 $('upload').onclick = async () => {
-  const data = compiled.bytes;
-  const fail = m => { mstat('Upload failed: ' + m); };
   try {
     $('upload').disabled = true;
-    let r = await request(frameOf(0x10, [1, ...num(data.length, 5), ...num(crc32(data), 5)]));
-    if (r.cmd !== 0x40) return fail(ERR[r.body[0]] || 'refused');
-    let off = 0;
-    while (off < data.length) {
-      const n = Math.min(CHUNK, data.length - off);
-      r = await request(frameOf(0x11, [...num(off, 3), ...pack7(data.slice(off, off + n))]));
-      if (r.cmd === 0x40 || r.body[0] === 3) off = getNum(r.body, 1, 5);
-      else return fail(ERR[r.body[0]] || 'refused');
-      $('pbar').style.width = (100 * off / data.length) + '%';
-    }
-    r = await request(frameOf(0x12), 3000);
-    if (r.cmd !== 0x40) return fail(ERR[r.body[0]] || 'refused');
-    mstat(`Uploaded ${data.length} bytes: the pedal is running it.`);
-  } catch (e) { fail(e.message); } finally { updateMidiButtons(); }
+    const info = await hello(true);
+    if (pedalCrc !== null && info.cfgCrc !== pedalCrc)
+      throw new Error('the pedal\'s settings changed since you read them: read it again first');
+    const sp = api.split($('src').value, await readAll(2));   // the pedal's own config is the base
+    if (!sp.ok) throw new Error(sp.error);
+    if (sp.program.length) await send(1, sp.program);
+    else await request(frameOf(0x14, [1]), 3000);             // nothing advanced: no program
+    await send(2, sp.config);
+    pedalCrc = (await hello(true)).cfgCrc;
+    mstat(`Uploaded. Advanced: ${sp.advanced.length ? sp.advanced.join(', ') : 'none'}; the rest are standard switches on the pedal.`);
+  } catch (e) { mstat('Upload failed: ' + e.message); } finally { updateMidiButtons(); }
 };
-$('clear').onclick = async () => {
+$('read').onclick = async () => {
   try {
-    const r = await request(frameOf(0x14, [1]), 3000);
-    mstat(r.cmd === 0x40 ? 'Program removed: the pedal is back to its own settings.' : 'Couldn\'t remove it.');
-    $('pbar').style.width = '0';
-  } catch (e) { mstat(e.message); }
+    const m = api.merge(await readAll(2));
+    if (!m.ok) throw new Error(m.error);
+    pedalCrc = (await hello(true)).cfgCrc;
+    $('src').value = m.text;
+    $('ex').value = '';
+    play();
+    mstat('Read the pedal\'s settings.' + (m.dropped.length ? ` Made standard on the pedal since: ${m.dropped.join(', ')}.` : ''));
+  } catch (e) { mstat('Read failed: ' + e.message); }
 };
 
 // --- start ------------------------------------------------------------------------------

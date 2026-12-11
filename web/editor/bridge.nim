@@ -5,17 +5,37 @@
 ##   nim js -d:release --hints:off -o:web/editor/icapn.js web/editor/bridge.nim
 ##
 ## Exposes `window.icapn` (see `install` at the bottom).
+##
+## The editor's text is a whole-pedal document (UNIFIED-CONFIG.md): standard
+## controls are simulated here the way the config engine runs them (toggle
+## and momentary CCs), advanced ones by the rules program, joined by the
+## bridge as on the pedal.
 
 import std/[json, jsffi, strutils]
-import ../../src/icaptain/rules/[compiler, player]
+import ../../src/icaptain/rules/[document, player]
 import ../../src/icaptain/models/midi
 
 const SimSwitches = 10
 const SimPedals = 2
 
+type Standard = object
+  ## A standard switch in the simulation: what the config engine would do.
+  mode: string           ## "" = not standard (or nothing configured)
+  channel, cc: int
+  on: bool
+
 var sim: Player
 var sim_syms: Symbols
 var sim_loaded = false
+var sim_has_program = false
+var std_sw: array[SimSwitches, Standard]
+var std_out: seq[MidiMsg]
+
+proc bytes_of(s: string): seq[int] =
+  for c in s: result.add ord(c)
+
+proc string_of(b: JsObject): string =
+  for x in b.to(seq[int]): result.add char(x and 0xFF)
 
 proc to_js_strings(xs: seq[string]): JsObject =
   result = newJsObject()
@@ -23,11 +43,28 @@ proc to_js_strings(xs: seq[string]): JsObject =
   for x in xs: a.add cstring(x)
   result = toJs(a)
 
+proc advanced_tree(doc: JsonNode): JsonNode =
+  ## The document without its standard controls: what's compiled.
+  result = doc.copy
+  var ctls = newJArray()
+  for c in doc{"controls"}.getElems:
+    if not c.is_standard: ctls.add c
+  result["controls"] = ctls
+
 proc js_compile(text: cstring): JsObject =
-  ## {ok, error, bytes, controls: [{id, kind, index}], states, timers}
+  ## {ok, error, bytes, controls: [{id, kind, index}], states, timers,
+  ##  advanced: ["switch 3", ...], standard: [...]}
   result = newJsObject()
   try:
-    let (bytes, syms) = compile(parseJson($text))
+    let doc = parseJson($text)
+    var adv, std: seq[cstring]
+    for c in doc{"controls"}.getElems:
+      let kind = c{"kind"}.getStr
+      let what = cstring(if kind == "encoder": "encoder" else: kind & " " & $c{"index"}.getInt(0))
+      if c.is_standard: std.add what else: adv.add what
+    result.advanced = toJs(adv)
+    result.standard = toJs(std)
+    let (bytes, syms) = compile(advanced_tree(doc))
     let prog = Program.init(bytes)
     let bad = prog.verify
     if bad != "":
@@ -64,16 +101,64 @@ proc js_load(text: cstring): JsObject =
   ## Compile and start the simulated pedal from it.
   result = js_compile(text)
   if not result.ok.to(bool): return
-  let (bytes, syms) = compile(parseJson($text))
+  let doc = parseJson($text)
+  let channel = doc{"device", "default_channel"}.getInt(1)
+  let (bytes, syms) = compile(advanced_tree(doc))
   sim = Player.init(Program.init(bytes), SimSwitches, SimPedals)
   sim_syms = syms
+  var adv_sw = newSeq[bool](SimSwitches)
+  var adv_exp = newSeq[bool](SimPedals)
+  var adv_enc = false
+  for i in 0 ..< SimSwitches: std_sw[i] = Standard()
+  for c in doc{"controls"}.getElems:
+    let k = c{"index"}.getInt(0) - 1
+    case c{"kind"}.getStr
+    of "switch":
+      if k notin 0 ..< SimSwitches: continue
+      if c.is_standard:
+        let ch = c{"channel"}
+        std_sw[k] = Standard(mode: c["mode"].getStr, cc: c{"cc"}.getInt(k + 1),
+          channel: (if ch != nil and ch.kind == JInt: ch.getInt else: channel))
+      else: adv_sw[k] = true
+    of "expression":
+      if k in 0 ..< SimPedals and not c.is_standard: adv_exp[k] = true
+    of "encoder": adv_enc = not c.is_standard
+    else: discard
+  sim.restrict(adv_sw, adv_enc, adv_exp)
+  for i in 0 ..< SimSwitches: sim.bridge_seed(i, false, 0)
+  std_out = @[]
   sim_loaded = true
 
+proc set_standard(i: int, on: bool) =
+  ## Like the engine's set_switch: send the switch's CC if its state changes.
+  template s: untyped = std_sw[i]
+  if s.mode notin ["toggle", "momentary"] or s.on == on: return
+  s.on = on
+  std_out.add cc(s.channel, uint8(s.cc), if on: 127 else: 0)
+
+proc sync_bridge() =
+  ## The program's requests to standard switches, then their state back to it.
+  for r in sim.take_switch_sets():
+    if r.index in 0 ..< SimSwitches:
+      set_standard(r.index, if r.by_value: r.value >= 64 else: r.on)
+  for i in 0 ..< SimSwitches:
+    if std_sw[i].mode.len > 0:
+      sim.bridge_update(i, std_sw[i].on, if std_sw[i].on: 127 else: 0)
+
 proc js_edge(i: int, down: bool, now: float) =
-  if sim_loaded: sim.switch_edge(i, down, int64(now))
+  if not sim_loaded or i notin 0 ..< SimSwitches: return
+  case std_sw[i].mode
+  of "toggle":
+    if down: set_standard(i, not std_sw[i].on)
+  of "momentary": set_standard(i, down)
+  of "": sim.switch_edge(i, down, int64(now))
+  else: discard
+  sync_bridge()
 
 proc js_tick(now: float) =
-  if sim_loaded: sim.tick(int64(now))
+  if sim_loaded:
+    sim.tick(int64(now))
+    sync_bridge()
 
 proc js_encoder(delta: int) =
   if sim_loaded: sim.encoder_rotate(delta)
@@ -96,7 +181,10 @@ proc js_take_midi(): JsObject =
   ## Sent MIDI as text lines.
   var lines: seq[cstring]
   if sim_loaded:
-    for m in sim.take_midi():
+    var msgs = move std_out
+    std_out = @[]
+    msgs.add sim.take_midi()
+    for m in msgs:
       let s = case m.kind
         of MIDI_CC: "CC " & $m.data1 & " = " & $m.data2
         of MIDI_PROGRAM_CHANGE: "PC " & $m.data1
@@ -110,7 +198,12 @@ proc js_leds(now: float): JsObject =
   var out_leds: seq[JsObject]
   for i in 0 ..< SimSwitches:
     let o = newJsObject()
-    if sim_loaded:
+    if sim_loaded and std_sw[i].mode.len > 0:
+      # The pedal shows a standard switch in its palette colours; here, white.
+      o.color = cstring(if std_sw[i].on: "#FFFFFF" else: "#202020")
+      o.label = cstring("")
+      o.standard = true
+    elif sim_loaded:
       let c = sim.switch_led(i, int64(now))
       o.color = cstring("#" & toHex(int(c.r), 2) & toHex(int(c.g), 2) & toHex(int(c.b), 2))
       o.label = cstring(sim.switch_label(i))
@@ -145,6 +238,47 @@ proc js_edit(): JsObject =
 proc js_next_due(): float =
   if sim_loaded: float(sim.next_due) else: -1.0
 
+proc js_split(text: cstring, blob: JsObject): JsObject =
+  ## The document against the pedal's config blob (bytes): {ok, error,
+  ## config: bytes, program: bytes (empty: clear the pedal's), advanced}.
+  result = newJsObject()
+  try:
+    let parts = blob_parts(string_of(blob))
+    if parts.len < 3: raise newException(DocumentError, "the pedal's config is incomplete")
+    let channel = parseJson(parts[0]){"default_channel"}.getInt(1)
+    let sp = split(parseJson($text), parseJson(parts[1]), channel)
+    result.config = toJs(bytes_of(build_blob(parts[0], sp.controls, parts[2], sp.source)))
+    var prog: seq[int]
+    for b in sp.program: prog.add int(b)
+    result.program = toJs(prog)
+    var adv: seq[cstring]
+    for a in sp.advanced: adv.add cstring(a)
+    result.advanced = toJs(adv)
+    result.ok = true
+  except CatchableError as e:
+    result.ok = false
+    result.error = cstring(e.msg)
+
+proc js_merge(blob: JsObject): JsObject =
+  ## The pedal's config blob (bytes) as one document: {ok, error, text, dropped}.
+  result = newJsObject()
+  try:
+    let parts = blob_parts(string_of(blob))
+    if parts.len < 3: raise newException(DocumentError, "the pedal's config is incomplete")
+    let sys = parseJson(parts[0])
+    let device = %*{"name": sys{"name"}.getStr(""),
+                    "default_channel": sys{"default_channel"}.getInt(1)}
+    let src = if parts.len > 3: source_json(parts[3]) else: nil
+    let (doc, dropped) = merge(parts[1], src, device)
+    result.text = cstring(doc.pretty)
+    var d: seq[cstring]
+    for x in dropped: d.add cstring(x)
+    result.dropped = toJs(d)
+    result.ok = true
+  except CatchableError as e:
+    result.ok = false
+    result.error = cstring(e.msg)
+
 proc install() =
   let api = newJsObject()
   api.compile = js_compile
@@ -160,6 +294,8 @@ proc install() =
   api.states = js_states
   api.edit = js_edit
   api.next_due = js_next_due
+  api.split = js_split
+  api.merge = js_merge
   {.emit: "window.icapn = `api`;".}
 
 install()

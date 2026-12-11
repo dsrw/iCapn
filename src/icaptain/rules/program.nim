@@ -254,9 +254,12 @@ proc bridge_mask*(p: Program): uint32 = uint32(p.hdr(H_BRIDGE) and 0xFFFF)
 
 proc fnv1a*(data: openArray[char]): uint32 =
   ## FNV-1a, 32-bit: the advanced source's fingerprint.
+  ## (The multiply by the FNV prime, 2^24 + 403, is written as shifts and adds:
+  ## the browser's numbers can't hold the full product.)
   result = 2166136261'u32
   for ch in data:
-    result = (result xor uint32(ord(ch))) * 16777619'u32
+    let h = result xor uint32(ord(ch))
+    result = h + (h shl 1) + (h shl 4) + (h shl 7) + (h shl 8) + (h shl 24)
 proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
 
 # --- strings -------------------------------------------------------------------

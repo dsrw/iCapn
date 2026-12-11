@@ -10,7 +10,8 @@ python3 - "$ROOT" "$HERE/examples.js" <<'PY'
 import json, sys, glob, os
 root, out = sys.argv[1], sys.argv[2]
 ex = {}
-files = [os.path.join(root, "dsl/examples/demo-pedal.json")] + sorted(glob.glob(os.path.join(root, "dsl/evals/eval-*.json")))
+files = [os.path.join(root, "dsl/examples/demo-pedal.json"),
+         os.path.join(root, "dsl/examples/bridge-demo.json")] + sorted(glob.glob(os.path.join(root, "dsl/evals/eval-*.json")))
 for f in files:
     t = json.load(open(f))
     name = os.path.basename(f)[:-5].replace("eval-", "")

@@ -3,9 +3,14 @@
 //
 //   swiftc -O tools/icapn-upload.swift -o build/icapn-upload
 //   build/icapn-upload <port>                    INFO: what's stored
-//   build/icapn-upload <port> rules prog.bin     upload a rules program (tools/rulesc)
+//   build/icapn-upload <port> read config f      read the pedal's config into f
+//   build/icapn-upload <port> read rules f       ...or its rules program
+//   build/icapn-upload <port> send out           upload out.rules (or clear the
+//                                                program if there's none), then out.cfg
+//                                                (from `rulesc split`)
+//   build/icapn-upload <port> rules prog.bin     upload a rules program alone
+//   build/icapn-upload <port> config blob        upload a config_blob alone
 //   build/icapn-upload <port> clear              remove the rules program
-//   build/icapn-upload <port> config blob        upload a config_blob, then reboot
 //   build/icapn-upload <port> reboot
 //
 // <port> is part of the MIDI port name, e.g. "icap". Each frame waits for its
@@ -29,6 +34,18 @@ func pack7(_ d: ArraySlice<UInt8>) -> [UInt8] {
     out.append(hi)
     for k in 0..<n { out.append(d[i + k] & 0x7F) }
     i += n
+  }
+  return out
+}
+
+func unpack7(_ d: ArraySlice<UInt8>) -> [UInt8] {
+  var out: [UInt8] = []
+  var i = d.startIndex
+  while i < d.endIndex {
+    let hi = d[i]
+    let n = min(7, d.endIndex - i - 1)
+    for k in 0..<max(0, n) { out.append(d[i + 1 + k] | ((hi >> UInt8(k)) & 1) << 7) }
+    i += 1 + max(0, n)
   }
   return out
 }
@@ -156,12 +173,26 @@ func nextSeq() -> UInt8 { seq = (seq + 1) & 0x7F; return seq }
 func hello() {
   guard let r = request(frame(0x01, nextSeq())), r[4] == 0x41 else { print("no INFO reply"); exit(1) }
   let b = Array(r[6..<(r.count - 1)])
-  let fw = String(bytes: b[17...], encoding: .ascii) ?? "?"
+  if b[0] < 2 { print("the pedal speaks protocol \(b[0]); this tool needs 2"); exit(1) }
+  let fw = String(bytes: b[25...], encoding: .ascii) ?? "?"
   print("\(fw): protocol \(b[0]), chunk \(getNum(b, 1, 2)), rules max \(getNum(b, 3, 3)), " +
         "config max \(getNum(b, 6, 3))")
   let n = getNum(b, 9, 3)
   print(n == 0 ? "no rules program stored" :
         String(format: "rules program: %d bytes, crc %08x", n, getNum(b, 12, 5)))
+  print(String(format: "config: %d bytes, crc %08x", getNum(b, 17, 3), getNum(b, 20, 5)))
+}
+
+func read(_ target: UInt8) -> [UInt8] {
+  var out: [UInt8] = []
+  while true {
+    let r = request(frame(0x16, nextSeq(), [target] + num(UInt32(out.count), 3)))
+    guard let rr = r, rr[4] == 0x43 else { print("READ @\(out.count): \(describe(r))"); exit(1) }
+    let body = Array(rr[6..<(rr.count - 1)])
+    let chunk = unpack7(body[6...])
+    if chunk.isEmpty { return out }
+    out += chunk
+  }
 }
 
 func upload(_ target: UInt8, _ data: [UInt8]) {
@@ -194,9 +225,20 @@ func readFile(_ path: String) -> [UInt8] {
 switch args.count > 2 ? args[2] : "info" {
 case "info": hello()
 case "rules": upload(1, readFile(args[3])); hello()
-case "config":
-  upload(2, readFile(args[3]))
-  print("REBOOT: \(describe(request(frame(0x15, nextSeq()))))")
+case "config": upload(2, readFile(args[3])); hello()
+case "read":
+  guard args.count > 4, let t: UInt8 = ["rules": 1, "config": 2][args[3]] else {
+    print("usage: read rules|config file"); exit(2)
+  }
+  let data = read(t)
+  FileManager.default.createFile(atPath: args[4], contents: Data(data))
+  print("\(data.count) bytes -> \(args[4])")
+case "send":
+  let base = args[3]
+  if FileManager.default.fileExists(atPath: base + ".rules") { upload(1, readFile(base + ".rules")) }
+  else { print("CLEAR: \(describe(request(frame(0x14, nextSeq(), [1]), timeout: 3.0)))") }
+  upload(2, readFile(base + ".cfg"))
+  hello()
 case "clear": print("CLEAR: \(describe(request(frame(0x14, nextSeq(), [1]), timeout: 3.0)))")
 case "reboot": print("REBOOT: \(describe(request(frame(0x15, nextSeq()))))")
 default: print("unknown command \(args[2])"); exit(2)
