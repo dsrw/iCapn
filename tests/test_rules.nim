@@ -10,7 +10,7 @@
 ##   nim c -r --hints:off tests/test_rules.nim
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables]
-import ../src/icaptain/rules/[compiler, runtime, gestures, player]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player, document]
 import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
 
@@ -273,3 +273,124 @@ suite "player":
     let a = pl.switch_led(sw, (t div BlinkMs) * BlinkMs)
     let b = pl.switch_led(sw, (t div BlinkMs + 1) * BlinkMs)
     check a != b                            # blinking
+
+# --- the bridge to standard switches, and whole-pedal documents ----------------
+
+const BridgeTree = """
+{ "icapn_dsl": "0.2",
+  "controls": [
+    { "id": "sw3", "kind": "switch", "index": 3,
+      "on": {
+        "press": [ { "op": "set_switch", "switch": 1, "on": { "not": { "switch": 1 } } } ],
+        "switch": [ { "match": 1, "do": [
+          { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 50,
+                                    "value": { "switch": 1, "prop": "value" } } } ] } ] },
+      "color": { "cond": [ { "when": { "switch": 1, "prop": "on" }, "then": "00FF00" } ],
+                 "else": "FF0000" } } ] }
+"""
+
+proc load(bytes: seq[uint8]): Program =
+  Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+
+suite "the bridge":
+  test "a program reads, sets and hears a standard switch":
+    var (bytes, _) = compile(parseJson(BridgeTree))
+    let prog = load(bytes)
+    check prog.verify == ""
+    check prog.bridge_mask == 1'u32
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.bridge_seed(0, false, 0)
+    check pl.switch_rgb(2) == 0xFF0000
+    pl.switch_edge(2, true, 0)
+    let sets = pl.take_switch_sets()
+    check sets.len == 1 and sets[0].index == 0 and sets[0].on and not sets[0].by_value
+    check pl.take_midi().len == 0           # nothing until the switch changes
+    pl.bridge_update(0, true, 127)          # the engine pressed it
+    let m = pl.take_midi()
+    check m.len == 1 and m[0].data1 == 50 and m[0].data2 == 127
+    check pl.switch_rgb(2) == 0x00FF00
+    pl.bridge_update(0, true, 127)          # no change: no handler
+    check pl.take_midi().len == 0
+
+  test "a program can't reach its own advanced switches through the bridge":
+    var tree = parseJson(BridgeTree)
+    tree["controls"][0]["on"]["press"][0]["switch"] = %3
+    expect CompileError: discard compile(tree)
+
+  test "controls made standard on the pedal are ignored":
+    var (bytes, _) = compile(parseJson(BridgeTree))
+    var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+    var adv = newSeq[bool](10)              # switch 3 isn't advanced any more
+    pl.restrict(adv, false, [false, false])
+    pl.switch_edge(2, true, 0)
+    check pl.take_switch_sets().len == 0
+    pl.bridge_update(0, true, 127)
+    check pl.take_midi().len == 0           # its switch handler is off too
+
+suite "documents":
+  proc base_controls(): JsonNode =
+    %*{"switches": [{"name": "1", "send_mode": "momentary", "cc": 1},
+                    {"name": "2", "send_mode": "momentary", "cc": 2},
+                    {"name": "3", "send_mode": "momentary", "cc": 3}],
+       "encoder": {"name": "Enc", "mode": "absolute"},
+       "expression": [{"name": "Exp 1", "mode": "continuous"}]}
+
+  test "split keeps standard controls standard and stamps the program":
+    var doc = parseJson(BridgeTree)
+    doc["controls"].add %*{"kind": "switch", "index": 1, "name": "Drive",
+                           "short": "DRV", "mode": "toggle", "cc": 20}
+    let sp = split(doc, base_controls())
+    let ctl = parseJson(sp.controls)
+    check ctl["switches"][0]["send_mode"].getStr == "toggle"
+    check ctl["switches"][0]["short"].getStr == "DRV"
+    check ctl["switches"][1]["name"].getStr == "2"          # untouched
+    check ctl["switches"][2] == %*{"advanced": true, "name": "sw3"}
+    check sp.advanced == @["switch 3"]
+    let prog = load(sp.program)
+    check prog.verify == ""
+    check prog.source_hash == fnv1a(sp.source)
+    check source_json(sp.source)["controls"].len == 1      # only the advanced one
+
+  test "a document with nothing advanced has no source or program":
+    let doc = %*{"controls": [{"kind": "switch", "index": 2, "mode": "toggle", "cc": 9}]}
+    let sp = split(doc, base_controls())
+    check sp.source == "" and sp.program.len == 0
+    var prev = base_controls()
+    prev["switches"].elems[0] = %*{"name": "Old", "advanced": true}
+    check not parseJson(split(doc, prev).controls)["switches"][0]{"advanced"}.getBool(false)
+
+  test "merge reads a pedal back as one document":
+    var doc = parseJson(BridgeTree)
+    doc["controls"].add %*{"kind": "switch", "index": 1, "mode": "toggle", "cc": 20}
+    let sp = split(doc, base_controls())
+    var ctl = parseJson(sp.controls)
+    ctl["switches"][2]["name"] = %"Scene"                   # renamed on the pedal
+    let (back, dropped) = merge($ctl, source_json(sp.source))
+    check dropped.len == 0
+    var kinds: seq[string]
+    for c in back["controls"]:
+      if c["kind"].getStr == "switch":
+        kinds.add $c["index"].getInt & (if c.is_standard: "s" else: "a")
+    check kinds == @["1s", "2s", "3a"]
+    let sw3 = back["controls"][2]
+    check sw3["name"].getStr == "Scene" and sw3.hasKey("on")
+    # ...and it splits to the same program (the new name changes only the hash)
+    var again = split(back, base_controls()).program
+    var orig = sp.program
+    stamp(again, ""); stamp(orig, "")
+    check again == orig
+
+  test "a switch made standard on the pedal drops out of the document":
+    let sp = split(parseJson(BridgeTree), base_controls())
+    var ctl = parseJson(sp.controls)
+    ctl["switches"].elems[2] = %*{"name": "3", "send_mode": "toggle", "cc": 3}
+    let (back, dropped) = merge($ctl, source_json(sp.source))
+    check dropped == @["switch 3"]
+    for c in back["controls"]: check c.is_standard
+
+  test "the demo pedal is all advanced and fits":
+    let sp = split(parseFile(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"),
+                   base_controls())
+    check sp.advanced.len == 13
+    check sp.source.len < 12_000
+    check load(sp.program).verify == ""

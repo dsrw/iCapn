@@ -93,7 +93,8 @@ proc text*(e: LogEntry): string =
     of 0: "rules removed"
     of 1: "rules loaded"
     of 2: "rules rejected"
-    else: "config received"
+    of 3: "config received"
+    else: "rules out of date"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =

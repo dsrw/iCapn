@@ -44,6 +44,43 @@ proc init*(_: type Player, prog: Program, switches, pedals: int): Player =
   result.blinks = newSeq[bool](switches)
   result.labels = newSeq[string](switches)
 
+proc runs*(self: Player, kind: ControlKind, index: int): bool =
+  ## The program has a control for this (1-based; the encoder: any).
+  self.rt.control_at(kind, index) >= 0
+
+proc restrict*(self: var Player, switches: openArray[bool], encoder: bool,
+               pedals: openArray[bool]) =
+  ## Run only the controls marked advanced; the program's others are ignored
+  ## (their switches were made standard on the pedal).
+  var mask = 0'u32
+  for i, on in switches:
+    if i < self.switch_ctl.len:
+      if on and self.switch_ctl[i] >= 0: mask = mask or (1'u32 shl self.switch_ctl[i])
+      elif not on:
+        self.switch_ctl[i] = -1
+        self.gest.set_doubletap(i, false)
+  if encoder and self.encoder_ctl >= 0: mask = mask or (1'u32 shl self.encoder_ctl)
+  elif not encoder: self.encoder_ctl = -1
+  for j, on in pedals:
+    if j < self.exp_ctl.len:
+      if on and self.exp_ctl[j] >= 0: mask = mask or (1'u32 shl self.exp_ctl[j])
+      elif not on: self.exp_ctl[j] = -1
+  self.rt.enabled = mask
+  self.rt.dirty = true
+
+proc bridge_seed*(self: var Player, i: int, on: bool, value: int) =
+  self.rt.bridge_seed(i, on, value)
+
+proc bridge_update*(self: var Player, i: int, on: bool, value: int) =
+  ## Standard switch i (0-based) is in this state now (pressed, set by MIDI, or
+  ## by the program): the program's `switch` handlers run if it changed.
+  self.rt.bridge_update(i, on, value)
+
+proc take_switch_sets*(self: var Player): seq[SwitchSet] =
+  ## The program's requests to change standard switches, for the engine.
+  result = move self.rt.switch_sets
+  self.rt.switch_sets.setLen(0)
+
 proc deliver(self: var Player, evs: seq[GestureEvent]) =
   for e in evs:
     let ev = case e.gesture
@@ -61,6 +98,7 @@ proc tick*(self: var Player, now: int64) =
   self.rt.advance_to(now)
 
 proc switch_edge*(self: var Player, i: int, down: bool, now: int64) =
+  if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.tick(now)
   var evs: seq[GestureEvent]
   self.gest.edge(i, down, now, evs)

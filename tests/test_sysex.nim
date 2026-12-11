@@ -5,13 +5,24 @@ import std/[unittest, random]
 from std/json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
-import ../src/icaptain/rules/compiler
+import ../src/icaptain/rules/[compiler, document]
 import ../src/icaptain/[io_core, config_io, boards, presets]
 import ../src/icaptain/hal/hal
 
 const DemoTree = staticRead("../dsl/examples/demo-pedal.json")
 
 proc demo_program(): seq[uint8] = compile(json.parseJson(DemoTree)).bytes
+
+proc to_bytes(s: string): seq[uint8] =
+  for c in s: result.add uint8(ord(c))
+
+proc demo_upload(): tuple[program, config: seq[uint8]] =
+  ## The demo pedal as the advanced editor would send it: its program, and a
+  ## config whose switches are advanced and which holds its source.
+  let base = default_config()
+  let sp = document.split(json.parseJson(DemoTree), json.parseJson(controls_to_json(base)))
+  (sp.program, build_blob(system_to_json(base.system), sp.controls,
+                          palette_to_json(base.palette), sp.source).to_bytes)
 
 proc app_rules_reset(): bool =
   ## The host HAL's rules "flash" is a global: start each test without one.
@@ -64,10 +75,29 @@ suite "sysex receiver":
   test "HELLO answers with INFO":
     var rx = rx_for_test()
     let o = rx.handle(encode(Frame(cmd: CMD_HELLO, seq: 9)), 0)
-    let f = reply_frame(o.reply)
+    check o.action == RA_INFO
+    let f = reply_frame(rx.info(o.seq, 1234, 0xDEADBEEF'u32))
     check f.cmd == CMD_INFO and f.seq == 9
     check f.body[0] == ProtocolVersion
     check get_num(f.body, 1, 2) == ChunkBytes
+    check get_num(f.body, 17, 3) == 1234
+    check get_num(f.body, 20, 5) == 0xDEADBEEF'u32
+
+  test "READ asks for a target from an offset; DATA_OUT carries it":
+    var rx = rx_for_test()
+    let o = rx.handle(read_frame(TARGET_CONFIG, 256, 5), 0)
+    check o.action == RA_READ and o.target == TARGET_CONFIG and o.offset == 256
+    let data = item(600)
+    var f = reply_frame(read_reply(o.seq, data, 256))
+    check f.cmd == CMD_DATA_OUT and f.seq == 5
+    check get_num(f.body, 0, 3) == 256 and get_num(f.body, 3, 3) == 600
+    check unpack7(f.body.toOpenArray(6, f.body.len - 1)) == data[256 ..< 512]
+    f = reply_frame(read_reply(0, data, 600))
+    check f.cmd == CMD_DATA_OUT and f.body.len == 6     # the end: no bytes
+    f = reply_frame(read_reply(0, data, 601))
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_SIZE))
+    f = reply_frame(rx.handle(read_frame(9, 0), 0).reply)
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_TARGET))
 
   test "a whole upload arrives intact and asks to be stored":
     var rx = rx_for_test()
@@ -144,51 +174,89 @@ suite "sysex uploads on core0 (host HAL)":
       app.hal.sysex_in_queue.add HalSysex(bytes: fr, port: PORT_USB)
       discard app.tick()
 
-  test "a rules program uploads, runs, and can be removed":
+  proc read_all(app: var IoApp, target: uint8): seq[uint8] =
+    var off = 0
+    while true:
+      app.send_all(@[read_frame(target, off)])
+      let f = app.replies()[0]
+      doAssert f.cmd == CMD_DATA_OUT
+      let chunk = unpack7(f.body.toOpenArray(6, f.body.len - 1))
+      if chunk.len == 0: break
+      result.add chunk
+      off += chunk.len
+
+  test "a program runs only with the config it belongs to":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
     check not app.rules_on
-    let prog = demo_program()
+    let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     let r = app.replies()
     check r.len == 2 + (prog.len + ChunkBytes - 1) div ChunkBytes
     for f in r: check f.cmd == CMD_ACK
-    check app.rules_on
-    # it answers HELLO with what's stored
+    check not app.rules_on                   # no advanced switches yet
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.rules_on                       # the config applied at once
+    check app.engine.config.switches[0].advanced
+    # it answers HELLO with what's stored, and reads both back
     app.send_all(@[encode(Frame(cmd: CMD_HELLO))])
     let info = app.replies()[0]
     check get_num(info.body, 9, 3) == uint32(prog.len)
     check get_num(info.body, 12, 5) == crc32(prog)
+    check app.read_all(TARGET_RULES) == prog
+    let back = app.read_all(TARGET_CONFIG)     # the live config, as the pedal writes it
+    check get_num(info.body, 17, 3) == uint32(back.len)
+    check get_num(info.body, 20, 5) == crc32(back)
+    var text = ""
+    for b in back: text.add char(b)
+    var again = default_config()
+    load_config_blob(text, again)
+    check again == app.engine.config
     app.send_all(@[encode(Frame(cmd: CMD_CLEAR, body: @[TARGET_RULES]))])
     check app.replies()[0].cmd == CMD_ACK
     check not app.rules_on
 
+  test "a program with someone else's source doesn't run":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    var (prog, cfg) = demo_upload()
+    stamp(prog, "\0{}")                      # points at a different source
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check not app.rules_on
+    app.engine.pending.setLen(0)
+    app.hal.sw_down[0] = true             # an advanced switch: inert
+    discard app.tick()
+    check app.hal.midi_out.len == 0
+
   test "a program that fails verification is refused; the old one stays":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
-    app.send_all(host_frames(TARGET_RULES, demo_program()))
+    let (prog, cfg) = demo_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
     check app.rules_on
     discard app.replies()
-    var bad = demo_program()
+    var bad = prog
     bad[0] = 0                               # wrong magic
     app.send_all(host_frames(TARGET_RULES, bad))
     let r = app.replies()
     check r[^1].cmd == CMD_NAK and r[^1].body[0] == uint8(ord(SE_INVALID))
     check app.rules_on
 
-  test "a config upload is checked, stored, and REBOOT restarts":
+  test "a config upload is checked, stored and applied; REBOOT restarts":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
     var cfg = default_config()
     cfg.system.brightness = 42
-    let blob = config_blob(cfg)
-    var bytes: seq[uint8]
-    for c in blob: bytes.add uint8(ord(c))
-    app.send_all(host_frames(TARGET_CONFIG, bytes))
+    app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
     var back = default_config()
     load_config_blob(app.hal.flash_load(), back)
     check back.system.brightness == 42
+    check app.engine.config.system.brightness == 42
     app.send_all(host_frames(TARGET_CONFIG, @[0x30'u8, 0x30, 0x30, 0x31, 0x7B]))
     check app.replies()[^1].body[0] == uint8(ord(SE_INVALID))
     app.send_all(@[encode(Frame(cmd: CMD_REBOOT))])

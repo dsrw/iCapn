@@ -46,15 +46,13 @@ proc apply_status(self: var UiApp, s: Status) =
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
-    if s.rules_on:
-      v.sw[i].rgb = int(s.sw_rgb[i])
+    v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it
+    if s.sw_rgb[i] >= 0:
       var l = ""
       for ch in s.sw_label[i]:
         if ch == '\0': break
         l.add ch
       if l != v.sw[i].label: v.sw[i].label = l
-    else:
-      v.sw[i].rgb = -1
   for j in 0 ..< min(v.exp.len, MaxPedals):
     v.exp[j].latched_on = s.exp_latched[j]
     v.exp[j].toggle_on = s.exp_toggle[j]
@@ -207,6 +205,11 @@ proc tick*(self: var UiApp, now: uint32): bool =
   # The log first, then the status published after it: the status's local_seq
   # is the authority (entries pushed here would bump it themselves).
   ui_link_tick(now)
+  var uploaded: Config
+  if take_uploaded_config(uploaded):
+    # A config sent over SysEx replaces ours (core0 has applied and saved it).
+    self.view.config = uploaded
+    self.sent_cfg = uploaded
   let seen_local = self.view.log.local_seq
   var e: LogEntry
   while take_log(e):

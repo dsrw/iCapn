@@ -13,10 +13,13 @@ import ./sysex/receiver
 import ./dfu/crc32
 
 when defined(rules_demo):
-  # Sim/bench builds: run the demo pedal's program when flash holds none.
+  # Sim/bench builds: the demo pedal, all advanced, when flash holds no
+  # program (and its config, when flash holds no config).
   import std/json
-  import ./rules/compiler
-  const DemoRules = compile(parseJson(staticRead("../../dsl/examples/demo-pedal.json"))).bytes
+  import ./rules/document
+  const DemoSplit = split(parseJson(staticRead("../../dsl/examples/demo-pedal.json")),
+                          newJObject())
+  const DemoRules = DemoSplit.program
   var demo_rules: seq[uint8]
 
 const
@@ -62,8 +65,11 @@ type IoApp* = object
   radio_at: uint32         ## when to apply changed radio settings (0 = none)
   inputs: seq[InputEvent]  ## this pass's inputs, for core1
   rules*: Player           ## the rules program, when one is loaded
-  rules_on*: bool
+  rules_loaded: bool       ## a verified program is in `rules`
+  rules_on*: bool          ## ...and it matches the config: it runs the advanced controls
+  adv_sig: string          ## the advanced flags + source last checked against
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
+  read_cache: seq[uint8]   ## the config blob being read back over SysEx
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -84,9 +90,61 @@ proc apply_radio(self: var IoApp) =
   self.engine.log.push(EV_RADIO, MidiMsg(data1: uint8(sys.radio_id), data2: state),
                        self.hal.ticks_ms)
 
+proc log_rules(self: var IoApp, what: int) =
+  self.engine.log.push(EV_RULES, MidiMsg(data2: uint8(what)), self.hal.ticks_ms)
+
+proc adv_signature(c: Config): string =
+  ## What decides whether the program fits the config: the advanced flags and
+  ## the advanced source.
+  for s in c.switches: result.add char(ord(s.advanced))
+  result.add char(ord(c.encoder.advanced))
+  for e in c.expression: result.add char(ord(e.advanced))
+  result.add c.advanced_src
+
+proc any_advanced(c: Config): bool =
+  for s in c.switches:
+    if s.advanced: return true
+  if c.encoder.advanced: return true
+  for e in c.expression:
+    if e.advanced: return true
+
+proc check_rules(self: var IoApp) =
+  ## Run the program for the advanced controls if it belongs to the stored
+  ## source and covers every one of them; otherwise they're inert
+  ## (UNIFIED-CONFIG.md).
+  template cfg: untyped = self.engine.config
+  self.adv_sig = adv_signature(cfg)
+  self.rules_on = false
+  if not self.rules_loaded: return
+  var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.advanced_src)
+  for i, s in cfg.switches:
+    if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
+  if cfg.encoder.advanced and not self.rules.runs(CK_ENCODER, 1): ok = false
+  for j, e in cfg.expression:
+    if e.advanced and not self.rules.runs(CK_EXPRESSION, j + 1): ok = false
+  if not ok:
+    if any_advanced(cfg): self.log_rules(4)      # out of date
+    return
+  var sw = newSeq[bool](cfg.switches.len)
+  for i, s in cfg.switches: sw[i] = s.advanced
+  var ex = newSeq[bool](cfg.expression.len)
+  for j, e in cfg.expression: ex[j] = e.advanced
+  self.rules.restrict(sw, cfg.encoder.advanced, ex)
+  for i in 0 ..< cfg.switches.len:
+    let st = self.engine.bridge_state(i)
+    self.rules.bridge_seed(i, st.on, st.value)
+  self.rules_on = true
+
+proc sw_advanced(self: IoApp, i: int): bool =
+  i < self.engine.config.switches.len and self.engine.config.switches[i].advanced
+
+proc rules_owns_encoder(self: IoApp): bool =
+  ## The encoder is advanced, or a switch is borrowing it for param edit.
+  self.rules_on and (self.engine.config.encoder.advanced or self.rules.rt.editing >= 0)
+
 proc load_rules*(self: var IoApp) =
-  ## Run the program stored in flash, if there's a valid one; otherwise the
-  ## switches go back to the config's behaviour.
+  ## Load the program stored in flash, if there's a valid one, and run it if
+  ## it fits the config.
   var (data, n) = self.hal.rules_load()
   when defined(rules_demo):
     if n == 0:
@@ -94,23 +152,22 @@ proc load_rules*(self: var IoApp) =
       data = cast[ptr UncheckedArray[uint8]](demo_rules[0].addr)
       n = demo_rules.len
   self.rules_on = false
+  self.rules_loaded = false
   self.sysex.stored_len = 0
   self.sysex.stored_crc = 0
-  if n == 0: return
-  let prog = Program.init(data, n)
-  if prog.verify != "": return
-  self.sysex.stored_len = n
-  self.sysex.stored_crc = crc32(data.toOpenArray(0, n - 1))
-  self.rules = Player.init(prog, self.hal.board.switch_count,
-                           self.engine.config.expression.len)
-  self.rules_on = true
+  if n > 0:
+    let prog = Program.init(data, n)
+    if prog.verify == "":
+      self.sysex.stored_len = n
+      self.sysex.stored_crc = crc32(data.toOpenArray(0, n - 1))
+      self.rules = Player.init(prog, self.hal.board.switch_count,
+                               self.engine.config.expression.len)
+      self.rules_loaded = true
+  self.check_rules()
 
 const
   RulesMax = 16 * 1024 - 12   ## each flash region less its header
   ConfigMax = 16 * 1024 - 12
-
-proc log_rules(self: var IoApp, what: int) =
-  self.engine.log.push(EV_RULES, MidiMsg(data2: uint8(what)), self.hal.ticks_ms)
 
 proc store_upload(self: var IoApp, target: uint8): SysexError =
   ## A complete, CRC-checked upload: validate it, store it, apply it.
@@ -123,17 +180,28 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
       self.log_rules(2)
       return SE_INVALID
     self.rules_on = false    # the old program's flash is about to be rewritten
+    self.rules_loaded = false
     if not self.hal.rules_save(copy): return SE_STORE
     self.load_rules()
-    self.log_rules(if self.rules_on: 1 else: 2)
-    if not self.rules_on: return SE_STORE
+    if not self.rules_loaded: return SE_STORE
+    self.log_rules(1)
   of TARGET_CONFIG:
     var text = newString(data.len)
     for i, b in data: text[i] = char(b)
     if not config_blob_valid(text): return SE_INVALID
     self.hal.flash_save(text)
     self.cfg_save_at = 0     # don't let a pending save overwrite it
-    self.log_rules(3)        # applies on the next boot (REBOOT)
+    # It applies at once: here, on core1, and to the rules program.
+    var cfg = self.engine.config
+    load_config_blob(text, cfg)
+    for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
+      cfg.switches.add default_switch($(i + 1), uint8(i + 1))
+    self.engine.reconfigure(cfg)
+    self.saved_cfg = cfg
+    send_uploaded_config(cfg)
+    self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
+    self.log_rules(3)
+    self.check_rules()
   else: return SE_TARGET
   SE_NONE
 
@@ -141,11 +209,17 @@ proc clear_upload(self: var IoApp, target: uint8): SysexError =
   case target
   of TARGET_RULES:
     self.rules_on = false
+    self.rules_loaded = false
     discard self.hal.rules_save([])
     self.load_rules()
     self.log_rules(0)
   else: return SE_TARGET     # the config can be replaced, not removed
   SE_NONE
+
+proc config_bytes(c: Config): seq[uint8] =
+  let blob = config_blob(c)
+  result = newSeq[uint8](blob.len)
+  for i, ch in blob: result[i] = uint8(ord(ch))
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -155,6 +229,18 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     case o.action
     of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
     of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
+    of RA_INFO:
+      self.read_cache = config_bytes(self.engine.config)
+      reply = self.sysex.info(o.seq, self.read_cache.len, crc32(self.read_cache))
+    of RA_READ:
+      if o.target == TARGET_CONFIG:
+        if o.offset == 0 or self.read_cache.len == 0:
+          self.read_cache = config_bytes(self.engine.config)   # the live config
+        reply = read_reply(o.seq, self.read_cache, o.offset)
+      else:
+        let (data, n) = self.hal.rules_load()
+        if n == 0: reply = read_reply(o.seq, [], o.offset)
+        else: reply = read_reply(o.seq, data.toOpenArray(0, n - 1), o.offset)
     else: discard
     if reply.len > 0: self.hal.midi_send(reply, sx.port)
     if o.action == RA_REBOOT: self.hal.reboot()
@@ -167,6 +253,10 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   let blob = result.hal.flash_load()
   if blob.len > 0:
     load_config_blob(blob, cfg)
+  else:
+    when defined(rules_demo):
+      load_controls(DemoSplit.controls, cfg)
+      cfg.advanced_src = DemoSplit.source
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   result.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
@@ -200,9 +290,11 @@ proc push_pixels(self: var IoApp) =
     var col =
       case self.ui.led_base
       of LB_ENGINE:
-        if self.rules_on:
-          self.rules.switch_led(i, int64(self.engine.ticks_ms)).led_correct
-            .scale_brightness(self.engine.config.system.brightness)
+        if self.sw_advanced(i):
+          if self.rules_on:
+            self.rules.switch_led(i, int64(self.engine.ticks_ms)).led_correct
+              .scale_brightness(self.engine.config.system.brightness)
+          else: off               # out of date: inert
         else: self.engine.led_color(i)
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
@@ -250,11 +342,13 @@ proc publish_status(self: var IoApp): bool =
   s.battery_present = eng.battery_present
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
-  if self.rules_on:
-    s.rules_on = true
-    for i in 0 ..< min(eng.sw.len, MaxSwitches):
+  s.rules_on = self.rules_on
+  for i in 0 ..< min(eng.sw.len, MaxSwitches):
+    if self.rules_on and self.sw_advanced(i):
       s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
       self.rules.copy_label(i, s.sw_label[i])
+    else:
+      s.sw_rgb[i] = -1
   if s != self.last_status:
     send_status s
     self.last_status = s
@@ -278,11 +372,13 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = now + CONFIG_SAVE_MS   # (re)start the save debounce
     else:
       self.cfg_save_at = 0                      # back to what's in flash
+    if adv_signature(self.engine.config) != self.adv_sig:
+      self.check_rules()                        # a control was made standard
   var cmd: Command
   while take_command(cmd):
     case cmd
     of CMD_ENCODER_PUSH:
-      if self.rules_on and self.ui.screen == SC_MAIN: self.rules.encoder_click()
+      if self.rules_owns_encoder and self.ui.screen == SC_MAIN: self.rules.encoder_click()
       else: self.engine.encoder_push(true)
   if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
@@ -298,7 +394,8 @@ proc tick*(self: var IoApp): bool =
   for i in 0 ..< switches.len:
     if i < self.prev_switches.len and switches[i] != self.prev_switches[i]:
       if self.ui.screen == SC_MAIN:
-        if self.rules_on: self.rules.switch_edge(i, switches[i], int64(now))
+        if self.sw_advanced(i):
+          if self.rules_on: self.rules.switch_edge(i, switches[i], int64(now))
         else: self.engine.switch_edge(i, switches[i])
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
@@ -312,10 +409,11 @@ proc tick*(self: var IoApp): bool =
   # click, which only core1 can tell from a hold).
   let enc = self.hal.read_encoder()
   if enc.delta != 0:
+    let editing = self.rules_on and self.rules.rt.editing >= 0
     if self.ui.screen == SC_MAIN and
-        self.engine.config.system.encoder_use == EU_MIDI:
-      if self.rules_on: self.rules.encoder_rotate(enc.delta)
-      else: self.engine.encoder_rotate(enc.delta)
+        (editing or self.engine.config.system.encoder_use == EU_MIDI):
+      if self.rules_owns_encoder: self.rules.encoder_rotate(enc.delta)
+      elif not self.engine.config.encoder.advanced: self.engine.encoder_rotate(enc.delta)
     elif probing:
       self.hal.serial_write("probe ENC " &
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
@@ -328,7 +426,8 @@ proc tick*(self: var IoApp): bool =
 
   # Expression pedals -> engine.
   for j in 0 ..< self.engine.config.expression.len:
-    if self.rules_on: self.rules.expression_input(j, self.hal.read_adc(j))
+    if self.engine.config.expression[j].advanced:
+      if self.rules_on: self.rules.expression_input(j, self.hal.read_adc(j))
     else: self.engine.expression_input(j, self.hal.read_adc(j))
 
   # Incoming MIDI -> feedback.
@@ -338,6 +437,15 @@ proc tick*(self: var IoApp): bool =
   self.handle_sysex(now)
 
   if self.rules_on:
+    # The bridge: the program's requests to standard switches, then every
+    # standard switch's state back to it (its `switch` handlers run on a change).
+    for r in self.rules.take_switch_sets():
+      if r.by_value: self.engine.set_switch_value(r.index, r.value)
+      else: self.engine.set_switch(r.index, r.on)
+    for i, sc in self.engine.config.switches:
+      if not sc.advanced:
+        let st = self.engine.bridge_state(i)
+        self.rules.bridge_update(i, st.on, st.value)
     for m in self.rules.take_midi(): self.engine.send(m)
   self.flush_midi()
   for ev in self.inputs: send_input ev

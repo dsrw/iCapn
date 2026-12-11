@@ -16,11 +16,15 @@ type
     RA_COMMIT    ## `data()` holds the whole item for `target`: store it, then finish()
     RA_CLEAR     ## remove the stored item for `target`, then finish()
     RA_REBOOT    ## send `reply`, then restart
+    RA_INFO      ## answer with info(), given the config's length and CRC
+    RA_READ      ## answer with read_reply(), given `target`'s bytes
 
   RxOut* = object
     reply*: seq[uint8]
     action*: RxAction
     target*: uint8
+    offset*: int               ## RA_READ: where from
+    seq*: uint8                ## RA_INFO / RA_READ: the request's seq
 
   Receiver* = object
     max_len*: array[3, int]    ## per target (index 1 rules, 2 config); 0 = none
@@ -58,7 +62,9 @@ proc drop(self: var Receiver) =
 proc tick*(self: var Receiver, now: int64) =
   if self.active and now - self.last_ms > SessionTimeoutMs: self.drop()
 
-proc info(self: Receiver, sq: uint8): seq[uint8] =
+proc info*(self: Receiver, sq: uint8, config_len: int, config_crc: uint32): seq[uint8] =
+  ## INFO: what the pedal holds. The config is passed in: it's the live one,
+  ## which the caller serializes.
   var b: seq[uint8]
   b.add ProtocolVersion
   b.put_num(ChunkBytes, 2)
@@ -66,8 +72,20 @@ proc info(self: Receiver, sq: uint8): seq[uint8] =
   b.put_num(uint32(self.max_len[TARGET_CONFIG]), 3)
   b.put_num(uint32(self.stored_len), 3)
   b.put_num(self.stored_crc, 5)
+  b.put_num(uint32(config_len), 3)
+  b.put_num(config_crc, 5)
   for c in self.firmware: b.add(uint8(ord(c)) and 0x7F)
   reply(CMD_INFO, sq, b)
+
+proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
+  ## DATA_OUT: up to ChunkBytes of `item` from `offset` (none at the end).
+  if offset < 0 or offset > item.len: return nak(sq, SE_SIZE, item.len)
+  var b: seq[uint8]
+  b.put_num(uint32(offset), 3)
+  b.put_num(uint32(item.len), 3)
+  let n = min(ChunkBytes, item.len - offset)
+  if n > 0: b.add pack7(item.toOpenArray(offset, offset + n - 1))
+  reply(CMD_DATA_OUT, sq, b)
 
 proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
   ## One complete SysEx message from the host. Messages that aren't ours are
@@ -79,7 +97,15 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
   let body = f.body
   case f.cmd
   of CMD_HELLO:
-    result.reply = self.info(sq)
+    result.action = RA_INFO
+    result.seq = sq
+  of CMD_READ:
+    if body.len < 4 or body[0] notin [TARGET_RULES, TARGET_CONFIG]:
+      return RxOut(reply: nak(sq, SE_TARGET))
+    result.action = RA_READ
+    result.target = body[0]
+    result.offset = int(get_num(body, 1, 3))
+    result.seq = sq
   of CMD_BEGIN:
     if body.len < 11: return RxOut(reply: nak(sq, SE_FRAME))
     let target = body[0]
@@ -160,3 +186,9 @@ proc host_frames*(target: uint8, item: openArray[uint8]): seq[seq[uint8]] =
     off += n
   sq = (sq + 1) and 0x7F
   result.add encode(Frame(cmd: CMD_COMMIT, seq: sq))
+
+proc read_frame*(target: uint8, offset: int, sq = 0'u8): seq[uint8] =
+  ## READ: ask for `target` from `offset`.
+  var b = @[target]
+  b.put_num(uint32(offset), 3)
+  encode(Frame(cmd: CMD_READ, seq: sq, body: b))

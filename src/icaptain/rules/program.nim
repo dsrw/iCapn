@@ -20,7 +20,8 @@
 ##   controls    ControlWords each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
 ##                                  first param, param count
-##   inbound     InboundWords each: event, channel (0 = any), number, code offset
+##   inbound     InboundWords each: event, channel (0 = any), number, code offset,
+##                                  owning control (-1: global)
 ##   params      ParamWords each:   channel, cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
@@ -32,7 +33,7 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 1
+  FormatVersion* = 2
   HeaderWords* = 32
   StateWords* = 7
   BindingWords* = 8
@@ -40,10 +41,11 @@ const
   SceneWords* = 4
   SnapshotWords* = 4
   ControlWords* = 11
-  InboundWords* = 4
+  InboundWords* = 5
   ParamWords* = 7
   MaxControls* = 32
   MaxStack* = 32
+  MaxBridged* = 16           ## standard switches a program can reach (bridge)
 
   # header slots
   H_MAGIC* = 0
@@ -75,13 +77,18 @@ const
   H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
   H_HOLD_MS* = 27
   H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
+  H_SRC_HASH_LO* = 29      ## FNV-1a of the stored advanced source: low 16 bits,
+  H_SRC_HASH_HI* = 30      ## high 16 bits (UNIFIED-CONFIG.md)
+  H_BRIDGE* = 31           ## bit per standard switch (0-based) the program reads or sets
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
   MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
   ControlKind* = enum CK_SWITCH, CK_ENCODER, CK_EXPRESSION
-  InboundEvent* = enum IE_CC, IE_PC, IE_NOTE
-  RuleInput* = enum IK_POSITION, IK_VALUE, IK_ROTATE
+  InboundEvent* = enum
+    IE_CC, IE_PC, IE_NOTE
+    IE_SWITCH       ## a standard switch changed; number = its index + 1 (0: any)
+  RuleInput* = enum IK_POSITION, IK_VALUE, IK_ROTATE, IK_SWITCH
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -121,6 +128,10 @@ type
     OP_CANCEL        ## t
     OP_STORE         ## snapshot: pop the slot
     OP_RECALL        ## snapshot: pop the slot
+    OP_SW_ON         ## i: push 1 if standard switch i (0-based) is on
+    OP_SW_VALUE      ## i: push the value standard switch i last sent
+    OP_SET_SW_ON     ## i: pop on/off; put standard switch i in that state
+    OP_SET_SW_VALUE  ## i: pop a value for standard switch i
 
 const OpOperands*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -131,7 +142,8 @@ const OpOperands*: array[Op, int] = [
   OP_STR_BOOL: 0, OP_CONCAT: 1, OP_SET: 1, OP_TOGGLE: 1, OP_CYCLE: 1,
   OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
-  OP_STORE: 1, OP_RECALL: 1]
+  OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
+  OP_SET_SW_VALUE: 1]
   ## -1: variable (OP_MAP: 1 + n)
 
 # handler slots, per control kind
@@ -222,6 +234,7 @@ proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_
 proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 1)
 proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 2)
 proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 3)
+proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 4)
 
 proc param_channel*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 0)
 proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 1)
@@ -232,6 +245,18 @@ proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 5
 proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 6)
 
 proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
+
+proc source_hash*(p: Program): uint32 =
+  ## The advanced source this program was compiled from (its FNV-1a).
+  uint32(p.hdr(H_SRC_HASH_LO) and 0xFFFF) or (uint32(p.hdr(H_SRC_HASH_HI) and 0xFFFF) shl 16)
+
+proc bridge_mask*(p: Program): uint32 = uint32(p.hdr(H_BRIDGE) and 0xFFFF)
+
+proc fnv1a*(data: openArray[char]): uint32 =
+  ## FNV-1a, 32-bit: the advanced source's fingerprint.
+  result = 2166136261'u32
+  for ch in data:
+    result = (result xor uint32(ord(ch))) * 16777619'u32
 proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
 
 # --- strings -------------------------------------------------------------------
@@ -314,6 +339,8 @@ proc verify*(p: Program): string =
       if a < 0 or a >= ng: return "group index at " & $pc
     of OP_STORE, OP_RECALL:
       if a < 0 or a >= nsn: return "snapshot index at " & $pc
+    of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
+      if a < 0 or a >= MaxBridged: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
       if a <= pc or a > code_len or (a < code_len and not starts[a]):
         return "jump at " & $pc
@@ -333,6 +360,9 @@ proc verify*(p: Program): string =
       return "params range"
   for i in 0 ..< p.count(H_INBOUND):
     if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
+    if p.in_control(i) < -1 or p.in_control(i) >= nc: return "inbound control"
+    let ev = p.rec(H_INBOUND_OFF, InboundWords, i, 0)
+    if ev < 0 or ev > ord(high(InboundEvent)): return "inbound event"
   for s in 0 ..< ns:
     let m = p.state_mirror(s)
     if m < -1 or m >= nb: return "mirror index"

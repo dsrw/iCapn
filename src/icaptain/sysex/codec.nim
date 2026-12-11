@@ -10,7 +10,7 @@
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 1
+  ProtocolVersion* = 2
   MaxFrame* = 600              ## longest frame the device accepts, F0..F7
   ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
 
@@ -21,14 +21,16 @@ const
   CMD_COMMIT* = 0x12'u8        ## -> ACK (stored) / NAK
   CMD_ABORT* = 0x13'u8         ## -> ACK
   CMD_CLEAR* = 0x14'u8         ## target -> ACK: remove the stored item
-  CMD_REBOOT* = 0x15'u8        ## -> ACK, then restart (a new config applies)
+  CMD_REBOOT* = 0x15'u8        ## -> ACK, then restart
+  CMD_READ* = 0x16'u8          ## target, offset(3) -> DATA_OUT / NAK
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
   CMD_NAK* = 0x42'u8           ## error code, value(5): the offset expected
+  CMD_DATA_OUT* = 0x43'u8      ## offset(3), total(3), packed bytes (none: the end)
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
-  TARGET_CONFIG* = 2'u8        ## the config JSON (config_io); applies on reboot
+  TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once
 
 type
   SysexError* = enum

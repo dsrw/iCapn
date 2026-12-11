@@ -60,6 +60,18 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
     result.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
     result.sw[i].rgb = -1
 
+proc reconfigure*(self: var Engine, config: Config) =
+  ## Swap in a whole new config (an upload): every control starts off again,
+  ## the log and the battery readings stay.
+  self.config = config
+  self.sw = newSeq[SwitchRuntime](config.switches.len)
+  self.exp = newSeq[ExpRuntime](config.expression.len)
+  self.enc_value = config.encoder.init
+  self.push_on = false
+  for i in 0 ..< config.switches.len:
+    self.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
+    self.sw[i].rgb = -1
+
 # --- helpers ---------------------------------------------------------------
 
 proc channel_of(self: Engine, c: ChannelSel): MidiChannel =
@@ -131,6 +143,31 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
     self.sw[i].is_on = pressed
     self.send_switch(i, pressed)
     self.apply_feedback_local(i)
+
+# --- the bridge: a rules program reaching a standard switch -----------------
+
+proc bridge_state*(self: Engine, i: int): tuple[on: bool, value: int] =
+  ## Standard switch i's state for a rules program: on, and the value it last
+  ## sent (127 / 0 for toggles and momentaries).
+  if i < 0 or i >= self.sw.len: return
+  let on = self.sw[i].is_on
+  (on, if on: 127 else: 0)
+
+proc set_switch*(self: var Engine, i: int, on: bool) =
+  ## Put standard switch i in a state as if it had been pressed into it: it
+  ## sends its own messages and shows its own colours. Nothing if it's
+  ## already there, disabled, a pad or advanced.
+  if i < 0 or i >= self.config.switches.len: return
+  let s = self.config.switches[i]
+  if s.advanced or s.send_mode notin {SEND_TOGGLE, SEND_MOMENTARY}: return
+  if self.sw[i].is_on == on: return
+  self.sw[i].is_on = on
+  self.send_switch(i, on)
+  self.apply_feedback_local(i)
+
+proc set_switch_value*(self: var Engine, i, value: int) =
+  ## The value form: toggles and momentaries are on from 64 up.
+  self.set_switch(i, value >= 64)
 
 # --- outgoing: encoder (SPEC §4b) ------------------------------------------
 

@@ -32,6 +32,14 @@ type
     order: int       ## start order, for ties
     code: int        ## -1: not running
 
+  SwitchSet* = object
+    ## A request to put standard switch `index` (0-based) in a state; the
+    ## caller hands it to the config engine (the bridge, UNIFIED-CONFIG.md).
+    index*: int
+    by_value*: bool  ## true: `value`; false: `on`
+    on*: bool
+    value*: int
+
   Led* = object
     color*: int      ## 0xRRGGBB
     label*: string
@@ -49,7 +57,11 @@ type
     timer_order: int
     snap_values: seq[int32]     ## all snapshots' slots, flattened
     snap_stored: seq[uint8]     ## bit per slot, per snapshot
-    position, value, rotate: int  ## the current event's inputs
+    position, value, rotate, switch_no: int  ## the current event's inputs
+    enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
+    bridge_on: uint32           ## standard switches' state, as last reported
+    bridge_value: array[MaxBridged, int32]
+    switch_sets*: seq[SwitchSet]  ## bridge requests for the caller
     stack: array[MaxStack, int32]
     sp: int
     scratch: seq[string]        ## label text built by CONCAT / STR_*
@@ -71,6 +83,7 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.snap_values = newSeq[int32](prog.hdr(H_SNAP_VALUES))
   result.snap_stored = newSeq[uint8](prog.count(H_SNAPSHOTS))
   result.editing = -1
+  result.enabled = not 0'u32
   result.dirty = true
 
 proc value*(self: Runtime, s: int): int = int(self.values[s])
@@ -216,7 +229,8 @@ proc run(self: var Runtime, entry: int): int =
       self.push(case RuleInput(a)
                 of IK_POSITION: self.position
                 of IK_VALUE: self.value
-                of IK_ROTATE: self.rotate)
+                of IK_ROTATE: self.rotate
+                of IK_SWITCH: self.switch_no)
     of OP_EQ, OP_NE, OP_LT, OP_LE, OP_GT, OP_GE, OP_ADD, OP_SUB:
       let y = self.pop()
       let x = self.pop()
@@ -281,6 +295,12 @@ proc run(self: var Runtime, entry: int): int =
       self.timers[a].code = -1
     of OP_STORE: self.store(a, self.pop())
     of OP_RECALL: self.recall(a, self.pop())
+    of OP_SW_ON: self.push(int((self.bridge_on shr a) and 1))
+    of OP_SW_VALUE: self.push(int(self.bridge_value[a]))
+    of OP_SET_SW_ON:
+      self.switch_sets.add SwitchSet(index: a, on: self.pop() != 0)
+    of OP_SET_SW_VALUE:
+      self.switch_sets.add SwitchSet(index: a, by_value: true, value: self.pop())
     if self.sp < 0 or self.sp > MaxStack:
       inc self.faults
       self.sp = base_sp
@@ -309,7 +329,10 @@ proc set_bit(x: var uint32, c: int, on: bool) =
   if on: x = x or (1'u32 shl c) else: x = x and not (1'u32 shl c)
 
 proc clear_inputs(self: var Runtime) =
-  self.position = 0; self.value = 0; self.rotate = 0
+  self.position = 0; self.value = 0; self.rotate = 0; self.switch_no = 0
+
+proc enabled_ctl(self: Runtime, c: int): bool =
+  c < 0 or ((self.enabled shr c) and 1) != 0
 
 proc switch_event*(self: var Runtime, c, ev: int) =
   ## A recognised gesture (EV_PRESS .. EV_DOUBLETAP) on switch control c.
@@ -373,13 +396,40 @@ proc inbound*(self: var Runtime, event: InboundEvent, channel, number, value: in
   ## Incoming MIDI: runs every handler for this event, channel and number, in
   ## program order (global ones first).
   let p = self.prog
+  if event == IE_SWITCH: return    # (bridge_update's)
   for i in 0 ..< p.count(H_INBOUND):
-    if p.in_event(i) != event: continue
+    if p.in_event(i) != event or not self.enabled_ctl(p.in_control(i)): continue
     if p.in_channel(i) != 0 and p.in_channel(i) != channel: continue
     if p.in_number(i) != number: continue
     self.clear_inputs()
     self.value = value
     self.handler(p.in_code(i))
+
+proc bridge_seed*(self: var Runtime, i: int, on: bool, value: int) =
+  ## Standard switch i's (0-based) starting state: no handlers run.
+  if i < 0 or i >= MaxBridged: return
+  if on: self.bridge_on = self.bridge_on or (1'u32 shl i)
+  else: self.bridge_on = self.bridge_on and not (1'u32 shl i)
+  self.bridge_value[i] = int32(value)
+  self.dirty = true
+
+proc bridge_update*(self: var Runtime, i: int, on: bool, value: int) =
+  ## Standard switch i (0-based) is now in this state, however it got there.
+  ## If that's a change, the program's `switch` handlers for it run.
+  if i < 0 or i >= MaxBridged: return
+  if ((self.bridge_on shr i) and 1) == uint32(ord(on)) and
+      self.bridge_value[i] == int32(value):
+    return
+  self.bridge_seed(i, on, value)
+  if ((self.prog.bridge_mask shr i) and 1) == 0: return
+  let p = self.prog
+  for k in 0 ..< p.count(H_INBOUND):
+    if p.in_event(k) != IE_SWITCH or not self.enabled_ctl(p.in_control(k)): continue
+    if p.in_number(k) != 0 and p.in_number(k) != i + 1: continue
+    self.clear_inputs()
+    self.switch_no = i + 1
+    self.value = value
+    self.handler(p.in_code(k))
 
 proc advance_to*(self: var Runtime, now_ms: int64) =
   ## Move the clock to now_ms, firing due timers in deadline order (ties: the

@@ -5,6 +5,7 @@
 ##
 ## - core0 -> core1: input events, log entries, and a status block (switch,
 ##   pedal and battery state).
+## - core0 -> core1: also a whole new config when one is uploaded over SysEx.
 ## - core1 -> core0: the config (on change), the UI state (the screen and the
 ##   LED preview), and commands that need the engine, like firing the encoder's
 ##   push control.
@@ -63,8 +64,8 @@ type
     battery_pct*: int16
     battery_present*, on_usb*: bool
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
-    rules_on*: bool      ## a rules program runs the switches: show sw_rgb/sw_label
-    sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB (rules)
+    rules_on*: bool      ## a rules program runs the advanced controls
+    sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
     sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
 
   LedBase* = enum
@@ -160,7 +161,9 @@ when defined(pico):
 else:
   template locked(body: untyped) = body
 
-var mailbox: ptr Config  ## the newest config core0 hasn't taken yet
+var
+  mailbox: ptr Config     ## the newest config core0 hasn't taken yet
+  ui_mailbox: ptr Config  ## ...and an uploaded one core1 hasn't
 
 proc xcore_init*(cfg: Config) =
   ## Call once on core0 before core1 starts. (`cfg` is the starting config,
@@ -172,29 +175,44 @@ proc free_config(p: ptr Config) =
   `=destroy`(p[])
   dealloc(p)
 
-proc send_config*(cfg: Config) =
-  ## core1: hand core0 a copy of `cfg`. If core0 hasn't taken the previous one
-  ## yet, it's replaced: only the newest matters.
+proc post(slot: var ptr Config, cfg: Config) =
+  ## Put a copy of `cfg` in a mailbox. If the reader hasn't taken the previous
+  ## one yet, it's replaced: only the newest matters.
   let p = create(Config)
   p[] = cfg
   var stale: ptr Config
   locked:
-    stale = mailbox
-    mailbox = p
+    stale = slot
+    slot = p
   if stale != nil:
     free_config(stale)
 
-proc take_config*(cfg: var Config): bool =
-  ## core0: if core1 sent a newer config, move it into `cfg`.
+proc collect(slot: var ptr Config, cfg: var Config): bool =
   var p: ptr Config
   locked:
-    p = mailbox
-    mailbox = nil
+    p = slot
+    slot = nil
   if p == nil:
     return false
   cfg = move p[]
   dealloc(p)
   true
+
+proc send_config*(cfg: Config) =
+  ## core1: hand core0 a copy of `cfg`.
+  post(mailbox, cfg)
+
+proc take_config*(cfg: var Config): bool =
+  ## core0: if core1 sent a newer config, move it into `cfg`.
+  collect(mailbox, cfg)
+
+proc send_uploaded_config*(cfg: Config) =
+  ## core0: hand core1 a config that arrived over SysEx (it replaces core1's).
+  post(ui_mailbox, cfg)
+
+proc take_uploaded_config*(cfg: var Config): bool =
+  ## core1: if an uploaded config arrived, move it into `cfg`.
+  collect(ui_mailbox, cfg)
 
 # --- the API ---------------------------------------------------------------------
 #

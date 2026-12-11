@@ -48,6 +48,8 @@ type
     enum_names: seq[int]          ## per state: first name's string index
     code: seq[int]
     pending: seq[tuple[patch: int, body: JsonNode]]   ## timer bodies to emit
+    advanced_switches: set[0 .. 255]   ## switch indices (1-based) this tree runs
+    bridge: int                   ## bit per standard switch reached (0-based)
     syms: Symbols
 
 proc fail(msg: string) {.noreturn.} =
@@ -97,6 +99,17 @@ proc parse_color(s: string, where: string): int =
   if h.len != 6: fail(where & ": colour '" & s & "' isn't RRGGBB")
   try: parseHexInt(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
 
+proc bridged(c: var Compiler, n: JsonNode, where: string): int =
+  ## A standard switch the program reaches through the bridge: its 0-based
+  ## index, after checking it's on the pedal and not one of this tree's own.
+  if n == nil or n.kind != JInt: fail(where & ": \"switch\" takes a switch number")
+  let k = n.getInt
+  if k < 1 or k > MaxBridged: fail(where & ": switch " & $k & " is out of range (1.." & $MaxBridged & ")")
+  if k in c.advanced_switches:
+    fail(where & ": switch " & $k & " is advanced: use its states instead")
+  c.bridge = c.bridge or (1 shl (k - 1))
+  k - 1
+
 # --- static types ----------------------------------------------------------------
 
 proc infer(c: Compiler, n: JsonNode): Ty =
@@ -111,6 +124,8 @@ proc infer(c: Compiler, n: JsonNode): Ty =
     if n["get"].getStr in c.state_ix: return c.state_ty(c.state_ix[n["get"].getStr])
     return ty(T_ANY)
   if n.hasKey("ctl") or n.hasKey("timer"): return ty(T_BOOL)
+  if n.hasKey("switch"):
+    return (if n{"prop"}.getStr("on") == "value": ty(T_INT) else: ty(T_BOOL))
   if n.hasKey("group"):
     let g = n["group"].getStr
     if g in c.group_ix:
@@ -226,6 +241,16 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     if id notin c.timer_ix: fail(where & ": timer '" & id & "' is never started")
     c.emit_op(OP_TIMER, c.timer_ix[id])
     return ty(T_BOOL)
+  if n.hasKey("switch"):
+    let i = c.bridged(n["switch"], where)
+    case n{"prop"}.getStr("on")
+    of "on":
+      c.emit_op(OP_SW_ON, i)
+      return ty(T_BOOL)
+    of "value":
+      c.emit_op(OP_SW_VALUE, i)
+      return ty(T_INT)
+    else: fail(where & ": a switch's prop is \"on\" or \"value\"")
   if n.hasKey("group"):
     let id = n["group"].getStr
     if id notin c.group_ix: fail(where & ": unknown group '" & id & "'")
@@ -237,6 +262,7 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       of "position": IK_POSITION
       of "value": IK_VALUE
       of "rotate": IK_ROTATE
+      of "switch": IK_SWITCH
       else: fail(where & ": unknown input")
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
@@ -430,6 +456,15 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if a.hasKey("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
     else: c.push_int(0)
     c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
+  of "set_switch":
+    let i = c.bridged(a["switch"], at)
+    if a.hasKey("value"):
+      discard c.cexpr(a["value"], ty(T_INT), at)
+      c.emit_op(OP_SET_SW_VALUE, i)
+    else:
+      if not a.hasKey("on"): fail(at & ": set_switch needs \"on\" or \"value\"")
+      discard c.cexpr(a["on"], ty(T_BOOL), at)
+      c.emit_op(OP_SET_SW_ON, i)
   of "script": fail(at & ": the script escape hatch isn't supported")
   else: fail(at & ": unknown action")
 
@@ -490,9 +525,11 @@ proc msg_record(c: Compiler, m: JsonNode): array[5, int] =
   of "note": [ord(MK_NOTE), ch, m["note"].getInt, -1, -1]
   else: fail("unknown message type")
 
-proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
+proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
   ## Compile a DSL tree. Raises CompileError with a path on anything it can't
   ## represent; the tree should already have passed the schema validator.
+  ## `source_hash` is the FNV-1a of the stored advanced source the program
+  ## belongs to (`rules/document`); the pedal runs it only with that source.
   var c = Compiler(tree: tree)
   c.channel = tree{"device", "default_channel"}.getInt(1)
   let states = tree{"state"}
@@ -518,6 +555,9 @@ proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
   for ct in tree["controls"]:
     c.control_ix[ct["id"].getStr] = c.syms.controls.len
     c.syms.controls.add ct["id"].getStr
+    if ct{"kind"}.getStr == "switch":
+      let k = ct{"index"}.getInt(0)
+      if k in 1 .. 255: c.advanced_switches.incl k
   if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
   c.collect_timers(tree)
 
@@ -625,20 +665,21 @@ proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
       snap_total += ss.len * slots
 
   # Code: inbound handlers (global first), then controls.
-  type InRec = tuple[event, channel, number, code: int]
+  type InRec = tuple[event, channel, number, code, owner: int]
   var inbound: seq[InRec]
   proc ev_of(s: string): int =
     case s
     of "cc": ord(IE_CC)
     of "pc": ord(IE_PC)
     of "note": ord(IE_NOTE)
+    of "switch": ord(IE_SWITCH)
     else: fail("unknown inbound event '" & s & "'")
   if tree{"on_midi"} != nil:
     for i, h in tree["on_midi"].elems:
       for k, cs in h{"cases"}.getElems:
         let code = c.chandler(cs["do"], "on_midi/" & $i & "/" & $k)
         if code >= 0:
-          inbound.add (ev_of(h["event"].getStr), h{"channel"}.getInt(0), cs["match"].getInt, code)
+          inbound.add (ev_of(h["event"].getStr), h{"channel"}.getInt(0), cs["match"].getInt, code, -1)
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     let id = ct["id"].getStr
@@ -656,11 +697,16 @@ proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
     if on != nil:
       for k, name in names:
         handlers[k] = c.chandler(on{name}, "controls/" & id & "/" & name)
-      for evname in ["cc", "pc", "note"]:
+      for evname in ["cc", "pc", "note", "switch"]:
         if on{evname} != nil:
           for cs in on[evname]:
-            let code = c.chandler(cs["do"], "controls/" & id & "/" & evname)
-            if code >= 0: inbound.add (ev_of(evname), 0, cs["match"].getInt, code)
+            let at = "controls/" & id & "/" & evname
+            var number = cs{"match"}.getInt(0)
+            if evname == "switch":
+              if cs{"match"} != nil: number = c.bridged(cs["match"], at) + 1
+            elif cs{"match"} == nil: fail(at & ": needs \"match\"")
+            let code = c.chandler(cs["do"], at)
+            if code >= 0: inbound.add (ev_of(evname), 0, number, code, ci)
     let color = c.cexpr_block(ct{"color"}, ty(T_COLOR), "controls/" & id & "/color")
     let label = c.cexpr_block(ct{"label"}, ty(T_STR), "controls/" & id & "/label")
     let blink = c.cexpr_block(ct{"blink"}, ty(T_BOOL), "controls/" & id & "/blink")
@@ -675,7 +721,7 @@ proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
                       handlers[2], handlers[3], color, label, blink, first_param,
                       params.len - first_param]
   c.flush_pending()
-  for r in inbound: inbound_recs.add [r.event, r.channel, r.number, r.code]
+  for r in inbound: inbound_recs.add [r.event, r.channel, r.number, r.code, r.owner]
   for p in params: param_recs.add p
 
   # --- assemble ---
@@ -737,6 +783,9 @@ proc compile*(tree: JsonNode): tuple[bytes: seq[uint8], syms: Symbols] =
   words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.getBool(true))
   words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.getInt(2000)
   words[H_SNAP_VALUES] = snap_total
+  words[H_SRC_HASH_LO] = int(source_hash and 0xFFFF)
+  words[H_SRC_HASH_HI] = int(source_hash shr 16)
+  words[H_BRIDGE] = c.bridge
   var bytes = newSeq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)
