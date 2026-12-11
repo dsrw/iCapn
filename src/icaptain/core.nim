@@ -59,7 +59,7 @@ type
     ## engine object stays small however big the log is.
     entries*: seq[LogEntry]
     head*: int     ## index of the oldest entry
-    len*: int      ## number of valid entries (<= EVENT_LOG_CAP)
+    len*: int      ## number of valid entries (<= capacity)
     writes*: uint32  ## monotonic push count — lets the render loop cheaply detect
                      ## new entries (head+len alone can repeat when the ring is full).
                      ## Entry number `w` (1-based) is the w-th push ever made.
@@ -68,9 +68,11 @@ type
                         ## isn't logged), so a scrolled-back log can jump to the
                         ## bottom on it
 
-proc init*(self: var EventLog) =
-  ## Allocate the ring. Call once, before the render core can read it.
-  if self.entries.len == 0: self.entries.setLen(EVENT_LOG_CAP)
+proc init*(self: var EventLog, capacity = EVENT_LOG_CAP) =
+  ## Allocate the ring (once; later calls keep it).
+  if self.entries.len == 0: self.entries.setLen(capacity)
+
+proc capacity*(self: EventLog): int = self.entries.len
 
 proc msg*(e: LogEntry): MidiMsg =
   MidiMsg(kind: e.midi_kind, channel: int(e.channel), data1: e.data1, data2: e.data2)
@@ -84,20 +86,20 @@ proc text*(e: LogEntry): string =
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =
   ## Append a line, dropping the oldest when full.
   self.init()
-  let slot = (self.head + self.len) mod EVENT_LOG_CAP
+  let slot = (self.head + self.len) mod self.capacity
   self.entries[slot] = LogEntry(ticks_ms: ticks_ms, kind: kind, midi_kind: m.kind,
     channel: uint8(m.channel), data1: m.data1, data2: m.data2)
   inc self.writes
   if kind != EV_MIDI_IN: inc self.local_seq
-  if self.len < EVENT_LOG_CAP:
+  if self.len < self.capacity:
     inc self.len
   else:
-    self.head = (self.head + 1) mod EVENT_LOG_CAP
+    self.head = (self.head + 1) mod self.capacity
 
 iterator items*(self: EventLog): LogEntry =
   ## Oldest first.
   for i in 0 ..< self.len:
-    yield self.entries[(self.head + i) mod EVENT_LOG_CAP]
+    yield self.entries[(self.head + i) mod self.capacity]
 
 proc mark_local*(self: var EventLog) =
   ## The player did something that wasn't logged (outgoing MIDI logging off).
@@ -113,7 +115,7 @@ iterator window_items*(self: EventLog, bottom: uint32, count: int): LogEntry =
     let b = clamp(int64(bottom), int64(self.oldest_write), int64(self.writes))
     let last = int(b - int64(self.oldest_write))       # offset from head
     for i in max(0, last - count + 1) .. last:
-      yield self.entries[(self.head + i) mod EVENT_LOG_CAP]
+      yield self.entries[(self.head + i) mod self.capacity]
 
 proc window*(self: EventLog, bottom: uint32, count: int): seq[LogEntry] =
   for e in self.window_items(bottom, count): result.add e
