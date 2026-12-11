@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCap'n rules editor</title>
+<meta name="claude:search" content="An editor for footswitch pedal rules: write the rules as JSON, compile them, and play them on a simulated ten-switch pedal whose LEDs, labels and MIDI output update live. A finished program uploads to the pedal over Web MIDI SysEx. Looks like a dark floor pedal beside a code editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a player tweaking their rig, calm and exact
+   IDEA the pedal itself, sat on the bench beside its program
+   PICTURE the ten-switch enclosure: LED rings and labels live, a screen with the MIDI it sends, the encoder and two pedals
+   COLOUR graphite enclosure #1c2230 (the pedal's header grey), its UI blue #2f81ff, LED colours from the program; white / near-black ground
+   TYPE Archivo wide 800 for titles + Archivo; JetBrains Mono for the rules
+   LAYOUT laptop: pedal left (55%), editor right, same height; phone: title, pedal, editor */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f13);--ink:light-dark(#14171c,#e9edf3);--dim:light-dark(#5b6472,#9aa4b3);--line:light-dark(#d9dee6,#262c36);--panel:light-dark(#f3f5f8,#151920);--case:#1c2230;--case2:#121722;--accent:#2f81ff;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1e7a3c,#7fd69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;padding:20px max(3vw,16px) 12px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0;flex:1 1 auto}
+h2{font-size:17px;margin:0 0 8px;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:0 max(3vw,16px) 24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.pedal{background:linear-gradient(180deg,var(--case),var(--case2));border-radius:18px;padding:18px;color:#e9edf3;box-shadow:inset 0 1px 0 #ffffff22,0 10px 0 -4px #00000033}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw{display:grid;justify-items:center;gap:6px;padding:6px 0;background:none;border:0;color:inherit;min-height:0;cursor:pointer;touch-action:none;user-select:none}
+.ring{width:clamp(44px,7vw,64px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#3b4352 0 34%,#232935 36% 54%,var(--led,#000) 57% 70%,#0b0e14 73%);box-shadow:0 0 18px -2px var(--led,transparent),inset 0 -3px 0 #00000055;transition:box-shadow .08s}
+.sw.down .ring{transform:translateY(2px)}
+.lab{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:4px;background:#0b0e14;min-height:20px}
+.num{font-size:13px;color:#8d97a8}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:14px 0;align-items:stretch}
+.screen{background:#05070a;border:3px solid #0b0e14;border-radius:8px;padding:8px 10px;font:13px/1.45 "JetBrains Mono",monospace;height:170px;overflow:auto;color:#cfe0ff}
+.screen .in{color:#9aa4b3}.screen .sys{color:#7fd69a}
+.knobs{display:grid;gap:8px;align-content:start;justify-items:center}
+.enc{display:flex;gap:6px}
+.enc button{background:#0b0e14;border-color:#2d3542;color:#e9edf3;min-width:44px;padding:0 10px}
+.exp{display:grid;grid-template-columns:auto minmax(0,1fr) 3ch;gap:8px;align-items:center;font-size:13px;color:#8d97a8}
+.exp input{min-height:24px;padding:0;accent-color:var(--accent)}
+.editing{font-size:13px;color:#ffd27f;min-height:20px;text-align:center}
+.side{display:grid;grid-template-rows:auto minmax(320px,1fr) auto;gap:10px}
+textarea{width:100%;height:100%;min-height:320px;resize:vertical;font:13.5px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);tab-size:2}
+.status{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.status.ok{color:var(--good)}.status.err{color:var(--bad)}
+.lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;padding:0 max(3vw,16px) 32px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.states{display:grid;grid-template-columns:auto auto;gap:2px 16px;font:13.5px/1.5 "JetBrains Mono",monospace;justify-content:start}
+.states .v{color:var(--accent);font-weight:600}
+.inb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inb input{width:5.5em}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+.note{font-size:14px;color:var(--dim);margin:8px 0 0}
+@media(max-width:600px){.mid{grid-template-columns:minmax(0,1fr)}.screen{height:130px}.row{gap:4px}.pedal{padding:12px}.knobs{grid-template-columns:minmax(0,1fr);justify-items:stretch}.enc{justify-content:center}.lab{font-size:12px;padding:1px 3px}header .bar{width:100%}#ex{flex:1 1 8em}}
+kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){.ring{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>iCap'n rules editor</h1>
+  <div class="bar">
+    <label for="ex" class="num" style="color:var(--dim)">Example</label>
+    <select id="ex"></select>
+    <button id="run" class="primary">Compile and play</button>
+  </div>
+</header>
+
+<main>
+  <section class="pedal" aria-label="Simulated pedal">
+    <div class="row" id="top"></div>
+    <div class="mid">
+      <div class="screen" id="screen" aria-live="polite"></div>
+      <div class="knobs">
+        <div class="num">Encoder</div>
+        <div class="enc"><button id="ccw" aria-label="Turn left">◀</button><button id="clk">Click</button><button id="cw" aria-label="Turn right">▶</button></div>
+        <div class="exp"><span>Exp 1</span><input id="e0" type="range" min="0" max="127" value="0"><span id="e0v">0</span></div>
+        <div class="exp"><span>Exp 2</span><input id="e1" type="range" min="0" max="127" value="0"><span id="e1v">0</span></div>
+        <div class="editing" id="editing"></div>
+      </div>
+    </div>
+    <div class="row" id="bottom"></div>
+  </section>
+
+  <section class="side">
+    <div class="bar" style="justify-content:space-between">
+      <h2 style="margin:0">Rules (DSL JSON)</h2>
+      <span class="note" style="margin:0">Compiles as you type</span>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Rules JSON"></textarea>
+    <div class="status" id="status">Loading the compiler…</div>
+  </section>
+</main>
+
+<div class="lower">
+  <section class="card">
+    <h2>State</h2>
+    <div class="states" id="states"></div>
+    <p class="note">Switches: press, hold for 2 s, or double-tap. Keys <kbd>1</kbd>–<kbd>0</kbd> work too.</p>
+  </section>
+  <section class="card">
+    <h2>Send MIDI to the pedal</h2>
+    <form class="inb" id="inb">
+      <select id="ik" aria-label="Message"><option value="cc">CC</option><option value="pc">PC</option><option value="note">Note</option></select>
+      <input id="ich" type="number" min="1" max="16" value="1" aria-label="Channel">
+      <input id="inum" type="number" min="0" max="127" value="20" aria-label="Number">
+      <input id="ival" type="number" min="0" max="127" value="127" aria-label="Value">
+      <button>Send</button>
+    </form>
+    <p class="note">Channel, number, value: as if it came from your gear (feedback).</p>
+  </section>
+  <section class="card">
+    <h2>Upload to the pedal</h2>
+    <div class="bar">
+      <button id="connect">Connect</button>
+      <button id="upload" disabled>Upload</button>
+      <button id="clear" disabled>Remove program</button>
+    </div>
+    <div class="prog"><i id="pbar"></i></div>
+    <p class="note" id="mstat">Over USB-MIDI with SysEx. Needs Chrome or Edge with MIDI allowed; Safari has no Web MIDI.</p>
+  </section>
+</div>
+
+<script src="examples.js"></script>
+<script src="icapn.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EX = window.ICAPN_EXAMPLES || {};
+const api = window.icapn;
+let compiled = null, log = [], downAt = {};
+
+// --- pedal ------------------------------------------------------------------------
+const mk = i => `<button class="sw" id="sw${i}" data-i="${i}"><span class="ring"></span><span class="lab" id="l${i}"></span><span class="num">${i + 1}</span></button>`;
+$('top').innerHTML = [0,1,2,3,4].map(mk).join('');
+$('bottom').innerHTML = [5,6,7,8,9].map(mk).join('');
+
+function edge(i, down) {
+  if (!api) return;
+  const el = $('sw' + i);
+  if (down === el.classList.contains('down')) return;
+  el.classList.toggle('down', down);
+  api.edge(i, down, performance.now());
+}
+document.querySelectorAll('.sw').forEach(el => {
+  const i = +el.dataset.i;
+  el.addEventListener("pointerdown", e => { try { el.setPointerCapture(e.pointerId); } catch (_) {} edge(i, true); });
+  el.addEventListener('pointerup', () => edge(i, false));
+  el.addEventListener('pointercancel', () => edge(i, false));
+  el.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); edge(i, true); } });
+  el.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') edge(i, false); });
+});
+const keyIx = k => '1234567890'.indexOf(k);
+addEventListener('keydown', e => { if (e.target === $('src') || e.target.tagName === 'INPUT' || e.repeat) return; const i = keyIx(e.key); if (i >= 0) edge(i, true); });
+addEventListener('keyup', e => { const i = keyIx(e.key); if (i >= 0) edge(i, false); });
+
+$('cw').onclick = () => api && api.encoder(1);
+$('ccw').onclick = () => api && api.encoder(-1);
+$('clk').onclick = () => api && api.click();
+[0, 1].forEach(j => $('e' + j).addEventListener('input', e => { $('e' + j + 'v').textContent = e.target.value; api && api.expression(j, +e.target.value); }));
+$('inb').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = $('ik').value, ch = +$('ich').value, n = +$('inum').value, v = +$('ival').value;
+  api.midi_in(k, ch, n, v);
+  say(`ch${ch}  ${k.toUpperCase()} ${n}${k === 'pc' ? '' : ' = ' + v}`, 'in');
+});
+
+function say(text, cls = '') {
+  log.push(`<div class="${cls}">${cls === 'in' ? '◀ ' : cls ? '' : '▶ '}${esc(text)}</div>`);
+  if (log.length > 200) log = log.slice(-200);
+  const s = $('screen');
+  s.innerHTML = log.join('');
+  s.scrollTop = s.scrollHeight;
+}
+
+let lastLeds = '';
+function frame() {
+  if (api && compiled) {
+    const now = performance.now();
+    api.tick(now);
+    for (const m of api.take_midi()) say(m);
+    const leds = api.leds(now);
+    const sig = JSON.stringify(leds);
+    if (sig !== lastLeds) {
+      lastLeds = sig;
+      leds.forEach((l, i) => { $('sw' + i).style.setProperty('--led', l.color); $('l' + i).textContent = l.label; });
+      $('states').innerHTML = api.states().map(s => `<span>${esc(s.id)}</span><span class="v">${esc(s.value)}</span>`).join('') || '<span class="note">No state</span>';
+      const ed = api.edit();
+      $('editing').textContent = ed ? `Editing ${ed.label}: ${ed.value}` : '';
+    }
+  }
+}
+
+// --- editor -----------------------------------------------------------------------
+function status(text, ok) { const s = $('status'); s.textContent = text; s.className = 'status ' + (ok ? 'ok' : 'err'); }
+function check() {
+  if (!api) return null;
+  const r = api.compile($('src').value);
+  if (r.ok) status(`Compiles: ${r.bytes.length} bytes, ${r.controls.length} controls, ${r.states.length} states${r.timers.length ? ', ' + r.timers.length + ' timers' : ''}.`, true);
+  else status(r.error, false);
+  return r;
+}
+function play() {
+  const r = api.load($('src').value);
+  if (!r.ok) { status(r.error, false); compiled = null; return; }
+  compiled = r; lastLeds = ''; log = [];
+  say('program loaded', 'sys');
+  check();
+  updateMidiButtons();
+}
+let typing;
+$('src').addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(() => { check(); try { localStorage.setItem('icapn-draft', $('src').value); } catch (e) {} }, 300);
+});
+$('src').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) play();
+});
+$('run').onclick = play;
+$('ex').innerHTML = Object.keys(EX).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') + '<option value="">My draft</option>';
+$('ex').onchange = () => {
+  const k = $('ex').value;
+  if (k) $('src').value = JSON.stringify(EX[k], null, 2);
+  else { try { $('src').value = localStorage.getItem('icapn-draft') || ''; } catch (e) {} }
+  play();
+};
+
+// --- Web MIDI upload (SYSEX.md) ---------------------------------------------------------
+const ID = [0x7D, 0x49, 0x43], CHUNK = 256;
+let midi = null, out = null, inp = null, waiters = [], seq = 0;
+const num = (v, g) => Array.from({length: g}, (_, k) => Math.floor(v / 2 ** (7 * k)) & 0x7F);
+const getNum = (b, at, g) => { let v = 0; for (let k = 0; k < g; k++) v += (b[at + k] & 0x7F) * 2 ** (7 * k); return v; };
+const pack7 = d => { const o = []; for (let i = 0; i < d.length; i += 7) { const n = Math.min(7, d.length - i); let hi = 0; for (let k = 0; k < n; k++) if (d[i + k] & 0x80) hi |= 1 << k; o.push(hi); for (let k = 0; k < n; k++) o.push(d[i + k] & 0x7F); } return o; };
+const crc32 = d => { let c = ~0; for (const b of d) { c ^= b; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return (~c) >>> 0; };
+const frameOf = (cmd, body = []) => { seq = (seq + 1) & 0x7F; return [0xF0, ...ID, cmd, seq, ...body, 0xF7]; };
+const ERR = {1: 'malformed frame', 2: 'CRC mismatch', 3: 'wrong offset', 4: 'too large', 5: 'no upload in progress', 6: 'failed validation', 7: "couldn't store", 8: 'unknown target', 9: 'incomplete'};
+function mstat(t) { $('mstat').textContent = t; }
+function updateMidiButtons() { $('upload').disabled = !(out && compiled); $('clear').disabled = !out; }
+function request(f, timeout = 1000, tries = 4) {
+  return new Promise((resolve, reject) => {
+    let left = tries, timer;
+    const w = { seq: f[5], done: r => { clearTimeout(timer); resolve(r); } };
+    const attempt = () => {
+      if (left-- <= 0) { waiters = waiters.filter(x => x !== w); return reject(new Error('the pedal did not answer')); }
+      out.send(f); timer = setTimeout(attempt, timeout);
+    };
+    waiters.push(w); attempt();
+  });
+}
+function onMessage(e) {
+  const d = Array.from(e.data);
+  if (d[0] !== 0xF0 || d.length < 7 || d[1] !== ID[0] || d[2] !== ID[1] || d[3] !== ID[2]) return;
+  const i = waiters.findIndex(w => w.seq === d[5]);
+  if (i >= 0) { const w = waiters.splice(i, 1)[0]; w.done({ cmd: d[4], body: d.slice(6, -1) }); }
+}
+async function hello() {
+  const r = await request(frameOf(0x01));
+  const b = r.body, n = getNum(b, 9, 3);
+  const fw = String.fromCharCode(...b.slice(17));
+  mstat(`${fw} connected. ${n ? `Stored program: ${n} bytes.` : 'No program stored.'}`);
+}
+$('connect').onclick = async () => {
+  try {
+    if (!navigator.requestMIDIAccess) throw new Error('this browser has no Web MIDI (use Chrome or Edge)');
+    midi = await navigator.requestMIDIAccess({ sysex: true });
+    out = [...midi.outputs.values()].find(p => /icap/i.test(p.name));
+    inp = [...midi.inputs.values()].find(p => /icap/i.test(p.name));
+    if (!out || !inp) throw new Error('no iCap\'n found: is it plugged in over USB?');
+    inp.onmidimessage = onMessage;
+    updateMidiButtons();
+    await hello();
+  } catch (e) { out = null; updateMidiButtons(); mstat('Couldn\'t connect: ' + e.message); }
+};
+$('upload').onclick = async () => {
+  const data = compiled.bytes;
+  const fail = m => { mstat('Upload failed: ' + m); };
+  try {
+    $('upload').disabled = true;
+    let r = await request(frameOf(0x10, [1, ...num(data.length, 5), ...num(crc32(data), 5)]));
+    if (r.cmd !== 0x40) return fail(ERR[r.body[0]] || 'refused');
+    let off = 0;
+    while (off < data.length) {
+      const n = Math.min(CHUNK, data.length - off);
+      r = await request(frameOf(0x11, [...num(off, 3), ...pack7(data.slice(off, off + n))]));
+      if (r.cmd === 0x40 || r.body[0] === 3) off = getNum(r.body, 1, 5);
+      else return fail(ERR[r.body[0]] || 'refused');
+      $('pbar').style.width = (100 * off / data.length) + '%';
+    }
+    r = await request(frameOf(0x12), 3000);
+    if (r.cmd !== 0x40) return fail(ERR[r.body[0]] || 'refused');
+    mstat(`Uploaded ${data.length} bytes: the pedal is running it.`);
+  } catch (e) { fail(e.message); } finally { updateMidiButtons(); }
+};
+$('clear').onclick = async () => {
+  try {
+    const r = await request(frameOf(0x14, [1]), 3000);
+    mstat(r.cmd === 0x40 ? 'Program removed: the pedal is back to its own settings.' : 'Couldn\'t remove it.');
+    $('pbar').style.width = '0';
+  } catch (e) { mstat(e.message); }
+};
+
+// --- start ------------------------------------------------------------------------------
+if (!api) status('The compiler (icapn.js) did not load: run web/editor/build.sh.', false);
+else { $('ex').value = 'demo-pedal'; $('ex').onchange(); }
+setInterval(frame, 16);   // not rAF: timers and holds keep running in a background tab
+}
+</script>
+</body>
+</html>

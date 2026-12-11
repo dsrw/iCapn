@@ -147,19 +147,30 @@ const
   EV_EXP_PRESS* = 1
   EV_EXP_RELEASE* = 2
 
-type
-  Program* = object
-    ## A view of a program's words: flash on the device, a seq on the host.
-    data*: ptr UncheckedArray[uint8]
-    words*: int
+when defined(js):
+  type
+    Program* = object
+      ## A program's words. In the browser it owns a copy of the bytes.
+      data*: seq[uint8]
+      words*: int
 
-proc init*(_: type Program, data: ptr UncheckedArray[uint8], bytes: int): Program =
-  Program(data: data, words: bytes div 2)
+  proc init*(_: type Program, bytes: seq[uint8]): Program =
+    Program(data: bytes, words: bytes.len div 2)
+else:
+  type
+    Program* = object
+      ## A view of a program's words: flash on the device, a seq on the host.
+      data*: ptr UncheckedArray[uint8]
+      words*: int
+
+  proc init*(_: type Program, data: ptr UncheckedArray[uint8], bytes: int): Program =
+    Program(data: data, words: bytes div 2)
 
 proc w*(p: Program, i: int): int {.inline.} =
   ## Word i as a signed 16-bit value (0 outside the program).
   if i < 0 or i >= p.words: return 0
-  int(cast[int16](uint16(p.data[2 * i]) or (uint16(p.data[2 * i + 1]) shl 8)))
+  let u = int(p.data[2 * i]) or (int(p.data[2 * i + 1]) shl 8)
+  if u >= 0x8000: u - 0x10000 else: u
 
 proc hdr*(p: Program, slot: int): int {.inline.} = p.w(slot)
 
