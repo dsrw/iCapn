@@ -63,8 +63,7 @@ Decided:
   standard switch config.
 - Needs SysEx read (and whole-document write) commands.
 
-Next step: a short design note for the unified format, reviewed before any
-code.
+Design note: `UNIFIED-CONFIG.md` (draft, for review before any code).
 
 ## Basic editor improvements
 
