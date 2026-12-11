@@ -19,6 +19,12 @@ import ../models/[config, controls, palette, midi]
 import ../presets
 
 
+const
+  LinkEncoder* = 16          ## `Ui.links` slots: switches 0..15, then these
+  LinkPedal* = 17            ## ..20, one per pedal
+  LinkCount* = 21
+  BrokenHint* = "Advanced: connect the editor"
+
 type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
@@ -66,6 +72,7 @@ type
     AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
     AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
     AC_DO_MAKE_STANDARD
+    AC_DO_UNDO_MODE
 
   ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
 
@@ -125,6 +132,12 @@ type
     scroll_dir*: int           ## its direction (-1 / +1)
     scroll_run*: int           ## consecutive fast detents so far (acceleration)
     bridged*: uint32           ## standard switches a running rules program uses (bit per switch)
+    links*: array[LinkCount, uint32]
+      ## per control (`LinkEncoder`, `LinkPedal`): for a standard switch, the
+      ## advanced controls that use it; for an advanced control, the ones that
+      ## depend on it. Bits in the same layout.
+    rules_broken*: bool        ## advanced controls with no program to run them
+    mode_before*: SendMode     ## a switch's mode when its Mode edit began
 
 proc init*(_: typedesc[Ui]): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
@@ -184,7 +197,20 @@ proc enc_use_str*(u: EncoderUse): string =
   of EU_MIDI: "send MIDI"
 
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
-proc send_str(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
+proc send_str*(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
+
+proc link_names*(cfg: Config, mask: uint32): string =
+  ## "SW3, SW4": the controls in a `links` mask, by short name where there is one.
+  var names: seq[string]
+  for b in 0 ..< LinkCount:
+    if ((mask shr b) and 1) == 0: continue
+    if b < LinkEncoder:
+      if b < cfg.switches.len:
+        let s = cfg.switches[b]
+        names.add(if s.short_name.len > 0: s.short_name else: s.name)
+    elif b == LinkEncoder: names.add cfg.encoder.name
+    elif b - LinkPedal < cfg.expression.len: names.add cfg.expression[b - LinkPedal].name
+  names.join(", ")
 
 proc advanced_items(result: var seq[MenuItem]) =
   ## What's left of an advanced control's settings: it's set up elsewhere.
@@ -201,7 +227,8 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     advanced_items(result)
     return
   if ((self.bridged shr self.edit_index) and 1) != 0:
-    result.add note_item("Used by an advanced switch")
+    let by = link_names(cfg, self.links[self.edit_index])
+    result.add note_item("Used by " & (if by.len > 0: by else: "a MIDI rule"))
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode == SEND_PAD:
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)

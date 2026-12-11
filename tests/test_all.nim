@@ -482,12 +482,51 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[2].send_mode == SEND_MOMENTARY
     check ui.items(cfg).len > 5        # the full settings again
 
-  test "a standard switch a rules program uses says so":
+  test "a standard switch a rules program uses says who":
+    cfg.switches[2].short_name = "BOTH"
     ui.bridged = 0b10
+    ui.links[1] = 0b100 or (1'u32 shl LinkEncoder)
     ui.open_switch_editor(1)
-    check ui.items(cfg)[2].label == "Used by an advanced switch"
+    check ui.items(cfg)[2].label == "Used by BOTH, " & cfg.encoder.name
+    ui.links[1] = 0                    # only a global MIDI handler
+    check ui.items(cfg)[2].label == "Used by a MIDI rule"
     ui.open_switch_editor(0)
     check ui.items(cfg)[2].label == "Mode"
+
+  test "disabling a switch an advanced one uses asks first, and No undoes it":
+    cfg.switches[3].short_name = "MIR"
+    ui.bridged = 0b1
+    ui.links[0] = 0b1000
+    ui.open_switch_editor(0)
+    cfg.switches[0].send_mode = SEND_TOGGLE
+    ui.sel = 3                         # Mode (under the "Used by" note)
+    ui.click(cfg)
+    ui.rotate(cfg, 1)                  # toggle -> pad
+    ui.rotate(cfg, 1)                  # -> disabled
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    check ui.confirm.msg == "Keep it disabled?"
+    check ui.confirm.detail.startsWith("MIR uses this switch")
+    ui.confirm_sel = 1                 # No
+    ui.click(cfg)
+    check cfg.switches[0].send_mode == SEND_TOGGLE
+    ui.sel = 3; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)   # toggle -> pad, Yes
+    check ui.screen == SC_CONFIRM
+    ui.click(cfg)
+    check cfg.switches[0].send_mode == SEND_PAD
+    ui.bridged = 0                     # nobody uses switch 2: no question
+    ui.open_switch_editor(1)
+    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    check ui.screen == SC_EDIT
+
+  test "Make standard names the controls that depend on it":
+    cfg.switches[2].advanced = true
+    cfg.switches[4].short_name = "MIR"
+    ui.links[2] = 0b10000
+    ui.open_switch_editor(2)
+    ui.sel = 4; ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    check "MIR depends on it" in ui.confirm.detail
 
   test "boot message editor (System) edits system.boot_message":
     # cfg starts as Clovis -> boot message is the CC119 ping

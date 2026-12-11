@@ -148,10 +148,15 @@ New DSL nodes, referring to a standard switch by its number:
   set requests through the engine, then hands every standard switch's state
   back to the program, which runs its `switch` handlers on a change. Four
   opcodes read and set the mirrored state.
-- **Default channel:** a program bakes in the system default channel it was
-  compiled with. Changing the default channel on the pedal doesn't reach it
-  until the next upload. (To fix later: the advanced editor could warn, or the
-  program could resolve "default" at run time.)
+- **Default channel:** a message with no channel is stored as channel 0,
+  "the default", and the pedal looks up its current default channel when it
+  sends. Changing it on the pedal needs no new program.
+- **Anything else set on the pedal** must also work without a new program.
+  Where it can't (a program that doesn't fit the config, or no program at
+  all), the advanced controls go inert and the hint line at the bottom of
+  the main and settings screens ("Hold for setup", "Hold to go back") turns
+  bright red: "Advanced: connect the editor". It stays until a program that
+  fits arrives or the controls are made standard.
 
 ## Turning advanced off on the pedal
 
@@ -165,6 +170,10 @@ confirmation:
 - Section 4 isn't touched, so the source hash still matches.
 - If other advanced switches read or set its states, the prompt names them
   first. They keep running, but nothing drives those states any more.
+- The pedal doesn't read the source for this (it's the editor's, and may be
+  compressed). The compiler writes it into the program instead: per control,
+  the controls that depend on it (they read or set states it sets, or read
+  it directly) and the standard switches it reaches.
 
 The next time the advanced editor reads the pedal, it sees the switch is
 standard. It drops that control from the source and offers to repair anything
@@ -220,12 +229,10 @@ the config model and storage, per-control routing, the hash check, the bridge,
 `icapn-upload read|send`, and in the web editor reading the pedal, uploading
 by splitting against its config, the conflict check, simulated standard
 switches and the Standard/Advanced lists, and on the pedal the advanced
-control screen, "Make standard..." and "Used by". Still to do:
+control screen, "Make standard..." naming its dependents, "Used by SW3",
+the question when a used switch is made disabled or a pad, the default
+channel looked up at run time, and the red hint line. Still to do:
 
-- On the pedal: the "Make standard" prompt doesn't name dependent switches
-  (the pedal can't tell which advanced switches read another's states without
-  the source), and changing a bridged switch to disabled or pad isn't warned
-  about yet; the "Used by" line is the only sign.
 - In the advanced editor: the recognizers, per-control badges in the text,
   and compression.
 - Testing on the real pedal.

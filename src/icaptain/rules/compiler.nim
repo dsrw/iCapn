@@ -31,8 +31,18 @@ type
     bindings*: seq[string]
     timers*: seq[string]
 
+  Track = ref object
+    ## Who uses what, for the pedal's prompts: per control, the states its
+    ## code reads or sets, the states it sets, the other controls it reads
+    ## (bit per control) and the standard switches it reaches (bit per switch).
+    owner: int                    ## the control being compiled, -1: none
+    reads, writes: seq[seq[int]]
+    ctls, uses: seq[int]
+
   Compiler = object
     tree: JsonNode
+    track: Track
+    scene_states: seq[int]        ## what applying a scene may set
     channel: int
     state_ix: Table[string, int]
     state_decl: seq[JsonNode]
@@ -47,7 +57,7 @@ type
     string_ix: Table[string, int]
     enum_names: seq[int]          ## per state: first name's string index
     code: seq[int]
-    pending: seq[tuple[patch: int, body: JsonNode]]   ## timer bodies to emit
+    pending: seq[tuple[patch: int, body: JsonNode, owner: int]]   ## timer bodies to emit
     advanced_switches: set[0 .. 255]   ## switch indices (1-based) this tree runs
     bridge: int                   ## bit per standard switch reached (0-based)
     syms: Symbols
@@ -91,7 +101,21 @@ proc state_ty(c: Compiler, s: int): Ty =
 
 proc state_of(c: Compiler, id: string, where: string): int =
   if id notin c.state_ix: fail(where & ": unknown state '" & id & "'")
-  c.state_ix[id]
+  result = c.state_ix[id]
+  let t = c.track
+  if t.owner >= 0 and result notin t.reads[t.owner]: t.reads[t.owner].add result
+
+proc wrote(c: Compiler, s: int) =
+  ## The control being compiled sets state s (-1: nothing).
+  let t = c.track
+  if s >= 0 and t.owner >= 0:
+    if s notin t.writes[t.owner]: t.writes[t.owner].add s
+    if s notin t.reads[t.owner]: t.reads[t.owner].add s
+
+proc binding_state(c: Compiler, b: int): int =
+  let id = c.syms.bindings[b]
+  let st = c.tree["bindings"][id]{"state"}
+  if st == nil: -1 else: c.state_ix.getOrDefault(st.getStr, -1)
 
 proc parse_color(s: string, where: string): int =
   var h = s
@@ -108,6 +132,7 @@ proc bridged(c: var Compiler, n: JsonNode, where: string): int =
   if k in c.advanced_switches:
     fail(where & ": switch " & $k & " is advanced: use its states instead")
   c.bridge = c.bridge or (1 shl (k - 1))
+  if c.track.owner >= 0: c.track.uses[c.track.owner] = c.track.uses[c.track.owner] or (1 shl (k - 1))
   k - 1
 
 # --- static types ----------------------------------------------------------------
@@ -235,6 +260,8 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     let id = n["ctl"].getStr
     if id notin c.control_ix: fail(where & ": unknown control '" & id & "'")
     c.emit_op(if n{"prop"}.getStr == "held": OP_CTL_HELD else: OP_CTL_DOWN, c.control_ix[id])
+    if c.track.owner >= 0:
+      c.track.ctls[c.track.owner] = c.track.ctls[c.track.owner] or (1 shl c.control_ix[id])
     return ty(T_BOOL)
   if n.hasKey("timer"):
     let id = n["timer"].getStr
@@ -348,7 +375,9 @@ proc value_expr(c: var Compiler, n: JsonNode, where: string) =
 
 proc channel_of(c: Compiler, m: JsonNode): int =
   let ch = m{"channel"}
-  if ch == nil or ch.kind == JNull: c.channel else: ch.getInt
+  ## 0: the pedal's default channel, looked up when the message is sent, so
+  ## changing it on the pedal needs no new program.
+  if ch == nil or ch.kind == JNull: 0 else: ch.getInt
 
 proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
   ## A scene: a name, or an enum whose values are scene names.
@@ -372,12 +401,16 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
   case op
   of "set":
     let s = c.state_of(a["target"].getStr, at)
+    c.wrote(s)
     discard c.cexpr(a["value"], c.state_ty(s), at)
     c.emit_op(OP_SET, s)
   of "toggle":
-    c.emit_op(OP_TOGGLE, c.state_of(a["target"].getStr, at))
+    let s = c.state_of(a["target"].getStr, at)
+    c.wrote(s)
+    c.emit_op(OP_TOGGLE, s)
   of "cycle":
     let s = c.state_of(a["target"].getStr, at)
+    c.wrote(s)
     if c.state_ty(s).kind != T_ENUM: fail(at & ": cycle needs an enum")
     c.emit_op(OP_CYCLE, s)
   of "select":
@@ -385,6 +418,10 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if id notin c.group_ix: fail(at & ": unknown group '" & id & "'")
     let g = c.group_ix[id]
     let s = c.state_of(c.group_decl[g]["state"].getStr, at)
+    c.wrote(s)
+    if c.group_decl[g]{"members"} != nil:
+      for _, eff in c.group_decl[g]["members"].pairs:
+        if eff.getStr in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.getStr]))
     discard c.cexpr(a["value"], ty(T_ENUM, s), at)
     c.emit_op(OP_SELECT, g)
   of "send":
@@ -409,10 +446,13 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if id notin c.binding_ix: fail(at & ": unknown binding '" & id & "'")
     discard c.cexpr(a["on"], ty(T_BOOL), at)
     c.emit_op(OP_EFFECT, c.binding_ix[id])
+    c.wrote(c.binding_state(c.binding_ix[id]))
   of "apply_scene":
+    for s in c.scene_states: c.wrote(s)
     c.scene_expr(a["scene"], at)
     c.emit_op(OP_APPLY_SCENE, ord(a{"touch_amp"}.getBool(true)))
   of "clear_scene":
+    for s in c.scene_states: c.wrote(s)
     c.scene_expr(a["scene"], at)
     c.emit_op(OP_CLEAR_SCENE)
   of "if":
@@ -445,7 +485,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     let t = c.timer_ix[a["timer"].getStr]
     let ms = a["ms"].getInt
     let pos = c.emit_op(OP_AFTER, t, (ms shr 16) and 0xFFFF, ms and 0xFFFF, -1)
-    c.pending.add (patch: pos + 4, body: a["do"])
+    c.pending.add (patch: pos + 4, body: a["do"], owner: c.track.owner)
   of "cancel":
     let id = a["timer"].getStr
     if id notin c.timer_ix: fail(at & ": timer '" & id & "' is never started")
@@ -455,6 +495,9 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if id notin c.snap_ix: fail(at & ": unknown snapshot '" & id & "'")
     if a.hasKey("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
     else: c.push_int(0)
+    for x in c.tree["snapshots"][c.snap_ix[id]]["states"]:
+      let s = c.state_of(x.getStr, at)
+      if op == "recall": c.wrote(s)
     c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
   of "set_switch":
     let i = c.bridged(a["switch"], at)
@@ -490,11 +533,13 @@ proc flush_pending(c: var Compiler) =
   ## Emit timer bodies (which may start timers of their own).
   var i = 0
   while i < c.pending.len:
-    let (at, body) = c.pending[i]
+    let (at, body, owner) = c.pending[i]
     c.code[at] = c.code.len
+    c.track.owner = owner
     c.cactions(body, "timer")
     c.emit_op(OP_RET)
     inc i
+  c.track.owner = -1
 
 # --- the whole tree --------------------------------------------------------------
 
@@ -530,7 +575,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   ## represent; the tree should already have passed the schema validator.
   ## `source_hash` is the FNV-1a of the stored advanced source the program
   ## belongs to (`rules/document`); the pedal runs it only with that source.
-  var c = Compiler(tree: tree)
+  var c = Compiler(tree: tree, track: Track(owner: -1))
   c.channel = tree{"device", "default_channel"}.getInt(1)
   let states = tree{"state"}
   if states != nil:
@@ -559,6 +604,11 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       let k = ct{"index"}.getInt(0)
       if k in 1 .. 255: c.advanced_switches.incl k
   if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
+  let nctl = c.syms.controls.len
+  c.track.reads = newSeq[seq[int]](nctl)
+  c.track.writes = newSeq[seq[int]](nctl)
+  c.track.ctls = newSeq[int](nctl)
+  c.track.uses = newSeq[int](nctl)
   c.collect_timers(tree)
 
   # Enum value names first, each enum's names consecutive (OP_STR_ENUM).
@@ -653,6 +703,17 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
         if b notin managed: managed.add b
     scene_recs.add [amp_group, amp_value, (if effs.len > 0: lists.len else: -1), effs.len]
     lists.add effs
+    if amp_group >= 0:
+      let gd = c.group_decl[amp_group]
+      var xs = @[c.state_ix[gd["state"].getStr]]
+      if gd{"members"} != nil:
+        for _, e in gd["members"].pairs:
+          if e.getStr in c.binding_ix: xs.add c.binding_state(c.binding_ix[e.getStr])
+      for s in xs:
+        if s >= 0 and s notin c.scene_states: c.scene_states.add s
+  for b in managed:
+    let s = c.binding_state(b)
+    if s >= 0 and s notin c.scene_states: c.scene_states.add s
 
   var snap_total = 0
   if tree{"snapshots"} != nil:
@@ -682,6 +743,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
           inbound.add (ev_of(h["event"].getStr), h{"channel"}.getInt(0), cs["match"].getInt, code, -1)
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
+    c.track.owner = ci
     let id = ct["id"].getStr
     let on = ct{"on"}
     var handlers = [-1, -1, -1, -1]
@@ -719,8 +781,23 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
                     c.intern(p{"label"}.getStr(p["id"].getStr))]
     control_recs.add [ord(kind), ct{"index"}.getInt(0), handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
-                      params.len - first_param]
+                      params.len - first_param, 0, 0, 0]
+  c.track.owner = -1
   c.flush_pending()
+  # Who depends on whom: a control depends on another whose states it reads
+  # or sets, or that it reads directly (its "Make standard" prompt names them).
+  for x in 0 ..< nctl:
+    var deps = 0
+    for o in 0 ..< nctl:
+      if o == x: continue
+      var hit = (c.track.ctls[o] and (1 shl x)) != 0
+      for s in c.track.writes[x]:
+        if s in c.track.reads[o]: hit = true
+      if hit: deps = deps or (1 shl o)
+    let r = x * ControlWords
+    control_recs[r + 11] = deps and 0xFFFF
+    control_recs[r + 12] = (deps shr 16) and 0xFFFF
+    control_recs[r + 13] = c.track.uses[x]
   for r in inbound: inbound_recs.add [r.event, r.channel, r.number, r.code, r.owner]
   for p in params: param_recs.add p
 

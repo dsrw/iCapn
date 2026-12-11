@@ -172,7 +172,7 @@ encoder rotate adjusts value (sends `midi`); encoder click → next param; press
 
 ### 2.7 MIDI message node (tagged by `type`)
 ```jsonc
-{ "type":"cc",   "channel":2, "cc":40, "value":<valueExpr> }       // channel null -> device.default_channel
+{ "type":"cc",   "channel":2, "cc":40, "value":<valueExpr> }       // channel null -> the pedal's default channel, looked up when sent
 { "type":"pc",   "channel":1, "program":5, "bank":{"msb":0,"lsb":0} }   // bank optional
 { "type":"note", "channel":1, "note":60, "velocity":<valueExpr> }
 ```

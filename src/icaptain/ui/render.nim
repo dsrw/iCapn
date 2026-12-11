@@ -156,6 +156,7 @@ const
   PadCellC = Color(r: 0x22, g: 0x22, b: 0x22)
   WideC    = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
   BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
+  WarnC    = Color(r: 0xff, g: 0x2a, b: 0x2a)      # the "connect the editor" hint
 
 type
   ListRow = object
@@ -330,6 +331,8 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
 proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
+  v.hint.text(if ui.rules_broken: BrokenHint else: "Hold to go back")
+  v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)
     let se = eng.config.palette.swatch_edge(ui.color_detail_index)
@@ -490,7 +493,8 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     v.chans.text(chans)
     v.log.text(lines)
     v.ages.text(ages)
-  v.hint.text(main_hint(ui, eng))
+  v.hint.text(if ui.rules_broken: BrokenHint else: main_hint(ui, eng))
+  v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
 
 proc glow_cb(obj: pointer, v: int32) {.cdecl.} =
   ## Animation step: drive an object's glow (shadow) width.

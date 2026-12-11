@@ -327,6 +327,44 @@ suite "the bridge":
     pl.bridge_update(0, true, 127)
     check pl.take_midi().len == 0           # its switch handler is off too
 
+  test "who uses what: dependents and the switches each control reaches":
+    let tree = %*{"icapn_dsl": "0.2",
+      "state": [{"id": "boost", "type": "bool"}, {"id": "n", "type": "int"}],
+      "controls": [
+        {"id": "a", "kind": "switch", "index": 3,
+         "on": {"press": [{"op": "toggle", "target": "boost"}]}},
+        {"id": "b", "kind": "switch", "index": 4,           # reads a's state
+         "color": {"cond": [{"when": {"get": "boost"}, "then": "00FF00"}], "else": "000000"}},
+        {"id": "c", "kind": "switch", "index": 5,           # reads a directly, after a timer
+         "on": {"press": [{"op": "after", "timer": "t", "ms": 100, "do": [
+           {"op": "if", "cond": {"ctl": "a"}, "then": [{"op": "set", "target": "n", "value": 1}]}]}]}},
+        {"id": "d", "kind": "switch", "index": 6,           # reaches standard switches 1 and 2
+         "on": {"press": [{"op": "set_switch", "switch": 2, "on": {"switch": 1}}]}}]}
+    let (bytes, _) = compile(tree)
+    let p = load(bytes)
+    check p.verify == ""
+    check p.ctl_dependents(0) == 0b0110'u32   # b and c
+    check p.ctl_dependents(1) == 0'u32
+    check p.ctl_dependents(2) == 0'u32        # nobody reads n
+    check p.ctl_reaches(3) == 0b11'u32
+    check p.ctl_reaches(0) == 0'u32
+
+  test "the default channel is the pedal's, looked up when sending":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 3},
+      "controls": [{"id": "a", "kind": "switch", "index": 1, "on": {"press": [
+        {"op": "send", "midi": {"type": "cc", "cc": 7, "value": 127}},
+        {"op": "send", "midi": {"type": "cc", "channel": 9, "cc": 8, "value": 127}}]}}]}
+    let (bytes, _) = compile(tree)
+    var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    var m = pl.take_midi()
+    check m.len == 2 and m[0].channel == 3 and m[1].channel == 9   # the tree's until told
+    pl.rt.default_channel = 12                                      # changed on the pedal
+    pl.switch_edge(0, false, 10)
+    pl.switch_edge(0, true, 20)
+    m = pl.take_midi()
+    check m.len == 2 and m[0].channel == 12 and m[1].channel == 9
+
 suite "documents":
   proc base_controls(): JsonNode =
     %*{"switches": [{"name": "1", "send_mode": "momentary", "cc": 1},

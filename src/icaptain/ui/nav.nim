@@ -77,6 +77,8 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_DELETE_REPLACE:
     cfg.palette.delete_replace(self.color_detail_index)
     self.pop()
+  of AC_DO_UNDO_MODE:
+    cfg.switches[self.edit_index].send_mode = self.mode_before
   of AC_DO_MAKE_STANDARD:
     # One way: a default standard control with the same names. The rules
     # program's part for it is ignored from now on (core0 sees the flag go).
@@ -308,8 +310,16 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.open_keyboard(false, cfg.switches[self.edit_index].short_name)
     self.kbd.short = true
   of AC_MAKE_STANDARD:
+    let slot = case self.edit_kind
+      of EK_SWITCH: self.edit_index
+      of EK_ENCODER, EK_PUSH: LinkEncoder
+      of EK_EXP: LinkPedal + self.edit_index
+    let deps = link_names(cfg, self.links[slot])
     self.ask_confirm("Make it standard?",
-      "Its advanced setup stops for good: only the editor can bring it back. It becomes a plain control you can set up here.",
+      "Its advanced setup stops for good: only the editor can bring it back." &
+      (if deps.len > 0: " " & deps & " depend" & (if ',' in deps: "" else: "s") &
+         " on it and will stop working right."
+       else: " It becomes a plain control you can set up here."),
       AC_DO_MAKE_STANDARD)
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
@@ -351,7 +361,22 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_MIDI_DEFAULT_CHAN, AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
      AC_DISP_LOG:
     self.editing = true  # enter value-edit
+    if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
+
+proc finish_edit(self: var Ui, cfg: var Config) =
+  ## Leave value-edit. A switch an advanced one uses, newly disabled or a pad,
+  ## can't be read or set any more: say who that breaks and offer to undo.
+  self.editing = false
+  if self.edit_kind != EK_SWITCH or self.screen != SC_EDIT: return
+  let i = self.edit_index
+  let m = cfg.switches[i].send_mode
+  if m in {SEND_DISABLED, SEND_PAD} and m != self.mode_before and
+     ((self.bridged shr i) and 1) != 0:
+    let by = link_names(cfg, self.links[i])
+    self.ask_confirm("Keep it " & send_str(m) & "?",
+      (if by.len > 0: by else: "An advanced rule") & " uses this switch, and can't once it's " &
+      send_str(m) & ".", AC_NONE, AC_DO_UNDO_MODE)
 
 # --- public gesture handlers -----------------------------------------------
 
@@ -411,7 +436,7 @@ proc click*(self: var Ui, cfg: var Config) =
       self.open_control_at(cfg, self.sel)
   else:
     if self.editing:
-      self.editing = false
+      self.finish_edit(cfg)
     else:
       let its = self.items(cfg)
       if self.sel < its.len and its[self.sel].kind != II_NOTE:
@@ -448,7 +473,7 @@ proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
   of SC_KEYBOARD, SC_CONFIRM: self.pop()
   of SC_MAIN: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
   else:
-    if self.editing: self.editing = false
+    if self.editing: self.finish_edit(cfg)
     else: self.pop()
   true
 

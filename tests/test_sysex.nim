@@ -258,6 +258,50 @@ suite "sysex uploads on core0 (host HAL)":
     let two = app.press(1)
     check two.len > 0 and two[0] != @[0xB0'u8, 7, 127]       # still the program's
 
+  test "the pedal knows who uses whom, follows its default channel, and says when it can't run":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    const text = staticRead("../dsl/examples/bridge-demo.json")
+    let doc = json.parseJson(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
+    let base = default_config()
+    let sp = document.split(doc, json.parseJson(controls_to_json(base)))
+    let cfg = build_blob(system_to_json(base.system), sp.controls,
+                         palette_to_json(base.palette), sp.source).to_bytes
+    app.send_all(host_frames(TARGET_RULES, sp.program))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.rules_on
+    discard app.tick()
+    var st: Status
+    check take_status(st)
+    check not st.rules_broken
+    check st.links[0] == 0b1100'u32          # Drive: used by BOTH and MIR
+    check st.links[1] == 0b0100'u32          # Boost: by BOTH
+    check st.links[2] == 0 and st.links[3] == 0   # nothing depends on BOTH or MIR
+    proc press(app: var IoApp, i: int): seq[seq[uint8]] =
+      app.hal.midi_out = @[]
+      app.hal.sw_down[i] = true
+      for _ in 0 .. 3: discard app.tick()
+      app.hal.sw_down[i] = false
+      for _ in 0 .. 3: discard app.tick()
+      app.hal.midi_out
+    check @[0xB0'u8, 20, 127] in app.press(0) # Drive on: the engine's and MIR's CC20, channel 1
+    var edited = app.engine.config            # the default channel changed on the pedal
+    edited.system.default_channel = 5
+    xcore.send_config(edited)
+    discard app.tick()
+    let out5 = app.press(0)                   # Drive off: both now on channel 5
+    check out5.len > 0
+    for m in out5: check m[0] == 0xB4'u8
+    var prog2 = sp.program                    # a program for some other source
+    stamp(prog2, "\0{}")
+    app.send_all(host_frames(TARGET_RULES, prog2))
+    discard app.replies()
+    check not app.rules_on
+    discard app.tick()
+    check take_status(st)
+    check st.rules_broken                     # the red "connect the editor" line
+
   test "a program that fails verification is refused; the old one stays":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())

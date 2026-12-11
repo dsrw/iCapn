@@ -66,6 +66,8 @@ type
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
     rules_on*: bool      ## a rules program runs the advanced controls
     bridge_mask*: uint32 ## ...and reaches these standard switches (bit per switch)
+    links*: array[LinkCount, uint32]  ## who uses whom (`Ui.links`)
+    rules_broken*: bool  ## advanced controls, but no program that fits them
     sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
     sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
 

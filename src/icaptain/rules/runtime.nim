@@ -68,11 +68,13 @@ type
     sent*: seq[OutMsg]
     dirty*: bool                ## something an LED reads may have changed
     faults*: int                ## handlers stopped by a stack fault
+    default_channel*: int       ## what channel 0 sends on: the pedal's setting
 
 proc init*(_: type Runtime, prog: Program): Runtime =
   ## A fresh runtime with every state at its default. `prog` must have passed
   ## `verify`.
   result.prog = prog
+  result.default_channel = prog.hdr(H_CHANNEL).clamp(1, 16)
   let ns = prog.count(H_STATES)
   result.values = newSeq[int32](ns)
   for s in 0 ..< ns: result.values[s] = int32(prog.state_default(s))
@@ -104,6 +106,7 @@ proc pop(self: var Runtime): int {.inline.} =
 
 proc emit(self: var Runtime, kind: MsgKind, channel, number, value: int,
           msb = -1, lsb = -1) =
+  let channel = if channel == 0: self.default_channel else: channel
   self.sent.add OutMsg(kind: kind, channel: channel, number: number and 0x7F,
                       value: value.clamp(0, 127), msb: msb, lsb: lsb)
 

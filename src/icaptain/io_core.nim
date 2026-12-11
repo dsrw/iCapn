@@ -68,6 +68,7 @@ type IoApp* = object
   rules_loaded: bool       ## a verified program is in `rules`
   rules_on*: bool          ## ...and it matches the config: it runs the advanced controls
   adv_sig: string          ## the advanced flags + source last checked against
+  links: array[LinkCount, uint32]   ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   read_cache: seq[uint8]   ## the config blob being read back over SysEx
 
@@ -115,7 +116,9 @@ proc check_rules(self: var IoApp) =
   template cfg: untyped = self.engine.config
   self.adv_sig = adv_signature(cfg)
   self.rules_on = false
+  self.links = default(array[LinkCount, uint32])
   if not self.rules_loaded: return
+  self.rules.rt.default_channel = int(cfg.system.default_channel)
   var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.advanced_src)
   for i, s in cfg.switches:
     if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
@@ -130,6 +133,27 @@ proc check_rules(self: var IoApp) =
   var ex = newSeq[bool](cfg.expression.len)
   for j, e in cfg.expression: ex[j] = e.advanced
   self.rules.restrict(sw, cfg.encoder.advanced, ex)
+  # Who uses whom, by control slot (`Ui.links`): the program's dependents for
+  # an advanced control, and for a standard switch the controls reaching it.
+  let p = self.rules.rt.prog
+  proc slot(p: Program, c: int): int =
+    let k = p.ctl_index(c)
+    case p.ctl_kind(c)
+    of CK_SWITCH: (if k in 1 .. LinkEncoder: k - 1 else: -1)
+    of CK_ENCODER: LinkEncoder
+    of CK_EXPRESSION: (if k in 1 .. LinkCount - LinkPedal: LinkPedal + k - 1 else: -1)
+  for c in 0 ..< p.count(H_CONTROLS):
+    let me = slot(p, c)
+    if me < 0 or ((self.rules.rt.enabled shr c) and 1) == 0: continue
+    let deps = p.ctl_dependents(c)
+    for o in 0 ..< p.count(H_CONTROLS):
+      let os = slot(p, o)
+      if ((deps shr o) and 1) != 0 and os >= 0 and ((self.rules.rt.enabled shr o) and 1) != 0:
+        self.links[me] = self.links[me] or (1'u32 shl os)
+    let reach = p.ctl_reaches(c)
+    for i in 0 ..< MaxBridged:
+      if ((reach shr i) and 1) != 0 and i < LinkEncoder:
+        self.links[i] = self.links[i] or (1'u32 shl me)
   for i in 0 ..< cfg.switches.len:
     let st = self.engine.bridge_state(i)
     self.rules.bridge_seed(i, st.on, st.value)
@@ -343,7 +367,10 @@ proc publish_status(self: var IoApp): bool =
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
   s.rules_on = self.rules_on
-  if self.rules_on: s.bridge_mask = self.rules.rt.prog.bridge_mask
+  s.rules_broken = not self.rules_on and any_advanced(eng.config)
+  if self.rules_on:
+    s.bridge_mask = self.rules.rt.prog.bridge_mask
+    s.links = self.links
   for i in 0 ..< min(eng.sw.len, MaxSwitches):
     if self.rules_on and self.sw_advanced(i):
       s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
@@ -375,6 +402,8 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
+    if self.rules_loaded:                       # "default" follows the pedal's setting
+      self.rules.rt.default_channel = int(sys.default_channel)
   var cmd: Command
   while take_command(cmd):
     case cmd
