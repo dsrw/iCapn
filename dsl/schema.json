@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://icapn.dev/dsl/schema-0.1.json",
-  "title": "iCap'n DSL v0 — bounded reactive-rules typed-node-tree",
+  "$id": "https://icapn.dev/dsl/schema-0.2.json",
+  "title": "iCap'n DSL v0.2 — bounded reactive-rules typed-node-tree",
   "description": "Canonical JSON IR for iCap'n scripted controllers. Bounded (non-Turing-complete): only control flow is 'if'; no loops/recursion/user-functions. Tagged-union nodes (discriminators: type/kind/op) are chosen so a GBNF grammar can be generated. See schema.md.",
   "type": "object",
   "required": ["icapn_dsl", "device", "controls"],
   "additionalProperties": false,
   "patternProperties": { "^_": { "description": "underscore-prefixed keys are free-form comments, ignored by the runtime" } },
   "properties": {
-    "icapn_dsl": { "const": "0.1" },
+    "icapn_dsl": { "enum": ["0.1", "0.2"] },
     "device": {
       "type": "object",
       "required": ["name"],
@@ -36,7 +36,8 @@
       }
     },
     "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
-    "on_midi": { "type": "array", "items": { "$ref": "#/$defs/inboundHandler" } }
+    "on_midi": { "type": "array", "items": { "$ref": "#/$defs/inboundHandler" } },
+    "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." }
   },
 
   "$defs": {
@@ -65,6 +66,18 @@
         "min": { "type": "integer" },
         "max": { "type": "integer" },
         "default": {},
+        "persist": { "type": "boolean", "default": false }
+      }
+    },
+
+    "snapshot": {
+      "type": "object",
+      "required": ["id", "states"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "states": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 32 },
+        "slots": { "type": "integer", "minimum": 1, "maximum": 8, "default": 1 },
         "persist": { "type": "boolean", "default": false }
       }
     },
@@ -273,6 +286,11 @@
         { "properties": { "op": { "const": "apply_scene" }, "scene": { "$ref": "#/$defs/expr" }, "touch_amp": { "type": "boolean", "default": true } }, "required": ["op", "scene"], "additionalProperties": false },
         { "properties": { "op": { "const": "clear_scene" }, "scene": { "$ref": "#/$defs/expr" } }, "required": ["op", "scene"], "additionalProperties": false },
         { "properties": { "op": { "const": "if" }, "cond": { "$ref": "#/$defs/expr" }, "then": { "$ref": "#/$defs/actionList" }, "else": { "$ref": "#/$defs/actionList" } }, "required": ["op", "cond", "then"], "additionalProperties": false },
+        { "properties": { "op": { "const": "match" }, "value": { "$ref": "#/$defs/expr" }, "cases": { "type": "object", "additionalProperties": { "$ref": "#/$defs/actionList" } }, "else": { "$ref": "#/$defs/actionList" } }, "required": ["op", "value", "cases"], "additionalProperties": false, "description": "Run exactly one case: the one whose key equals the value (enum name, int, or true/false), else `else`." },
+        { "properties": { "op": { "const": "after" }, "timer": { "type": "string" }, "ms": { "type": "integer", "minimum": 10, "maximum": 600000 }, "do": { "$ref": "#/$defs/actionList" } }, "required": ["op", "timer", "ms", "do"], "additionalProperties": false, "description": "Start (or restart) the one-shot timer `timer`; after `ms` it runs `do` once." },
+        { "properties": { "op": { "const": "cancel" }, "timer": { "type": "string" } }, "required": ["op", "timer"], "additionalProperties": false },
+        { "properties": { "op": { "const": "store" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Copy the snapshot's states into `slot` (default 0)." },
+        { "properties": { "op": { "const": "recall" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Restore the snapshot's states from `slot`; a state a binding mirrors also sends that binding's bypass. A never-stored slot does nothing." },
         { "properties": { "op": { "const": "script" }, "lang": { "type": "string" }, "src": { "type": "string" }, "note": { "type": "string" } }, "required": ["op", "src"], "additionalProperties": false, "description": "ESCAPE HATCH — Turing-complete, OFF the required path. May be unimplemented in v0." }
       ]
     },
@@ -284,6 +302,7 @@
         { "type": "object", "properties": { "get": { "type": "string" } }, "required": ["get"], "additionalProperties": false },
         { "type": "object", "properties": { "ctl": { "type": "string" }, "prop": { "enum": ["held", "pressed", "down"] } }, "required": ["ctl", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "group": { "type": "string" }, "prop": { "const": "active" } }, "required": ["group", "prop"], "additionalProperties": false },
+        { "type": "object", "properties": { "timer": { "type": "string" }, "prop": { "const": "running" } }, "required": ["timer", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "input": { "enum": ["position", "value", "rotate"] } }, "required": ["input"], "additionalProperties": false },
         { "type": "object", "properties": { "eq": { "$ref": "#/$defs/exprPair" } }, "required": ["eq"], "additionalProperties": false },
         { "type": "object", "properties": { "ne": { "$ref": "#/$defs/exprPair" } }, "required": ["ne"], "additionalProperties": false },
@@ -294,6 +313,8 @@
         { "type": "object", "properties": { "and": { "type": "array", "items": { "$ref": "#/$defs/expr" } } }, "required": ["and"], "additionalProperties": false },
         { "type": "object", "properties": { "or": { "type": "array", "items": { "$ref": "#/$defs/expr" } } }, "required": ["or"], "additionalProperties": false },
         { "type": "object", "properties": { "not": { "$ref": "#/$defs/expr" } }, "required": ["not"], "additionalProperties": false },
+        { "type": "object", "properties": { "add": { "$ref": "#/$defs/exprPair" } }, "required": ["add"], "additionalProperties": false },
+        { "type": "object", "properties": { "sub": { "$ref": "#/$defs/exprPair" } }, "required": ["sub"], "additionalProperties": false },
         { "type": "object", "properties": { "concat": { "type": "array", "items": { "$ref": "#/$defs/expr" } } }, "required": ["concat"], "additionalProperties": false },
         {
           "type": "object",

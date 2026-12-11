@@ -1,0 +1,46 @@
+{
+  "name": "E7 preset combo: bank+PC then snapshot reset, radio LEDs",
+  "tree": "../../evals/eval-preset-combo.json",
+  "steps": [
+    {
+      "comment": "bank 3",
+      "switch": "bank3",
+      "action": "press",
+      "expect_midi": [
+        "pc ch1 prog2 bank0/1",
+        "cc ch1 cc69 0"
+      ],
+      "check_state": {
+        "preset_sel": "p3"
+      },
+      "check_led": {
+        "bank3": {
+          "color": "FFD000"
+        },
+        "bank1": {
+          "color": "201A00"
+        }
+      }
+    },
+    {
+      "comment": "bank 1",
+      "switch": "bank1",
+      "action": "press",
+      "expect_midi": [
+        "pc ch1 prog0 bank0/1",
+        "cc ch1 cc69 0"
+      ],
+      "check_state": {
+        "preset_sel": "p1"
+      },
+      "check_led": {
+        "bank1": {
+          "color": "FFD000"
+        },
+        "bank3": {
+          "color": "201A00"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
-# iCap'n DSL v0 — bounded reactive-rules typed-node-tree
+# iCap'n DSL v0.2 — bounded reactive-rules typed-node-tree
 
-**Status:** v0 draft (2026-12-08), first-pass de-risking. Canonical serialization = **JSON**
+**Status:** v0.2 (2026-12-11): v0 (2026-12-08) plus `match`, timers, snapshots, `add`/`sub`
+and the execution rules in §5, which close the gaps found while encoding the evals (see
+`evals/README.md`). Trees declaring `"icapn_dsl": "0.1"` stay valid. Canonical serialization = **JSON**
 (`schema.json` is the JSON-Schema). YAML is a human view only (see `examples/*.yaml`).
 
 **What this is (per SCRIPTING-DRAFT §4i):** a **typed node tree / IR** that is the single source of
@@ -35,7 +37,8 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "scenes":   { /* sceneId -> composed effect/amp set */ },
   "param_edit": { "enabled": true, "enter": "hold", "hold_ms": 2000 },
   "controls": [ /* switches, encoder, expression inputs */ ],
-  "on_midi":  [ /* optional: global inbound feedback handlers */ ]
+  "on_midi":  [ /* optional: global inbound feedback handlers */ ],
+  "snapshots": [ /* optional: user scenes, see §2.8 */ ]
 }
 ```
 
@@ -155,6 +158,14 @@ encoder rotate adjusts value (sends `midi`); encoder click → next param; press
 ```
 `value`/`velocity` accept an int (0–127), the strings `"on"`/`"off"` (→127/0), or an expr node.
 
+### 2.8 `snapshots[]` — user scenes (capture live state)
+```jsonc
+{ "id":"user", "states":["s1_on","s2_on","s3_on","s4_on"], "slots":1, "persist":true }
+```
+`store` copies the listed states into a slot; `recall` restores them. Recalling a state that a
+binding's `state` mirrors **sends that binding's bypass**, so the device follows. A slot never
+stored recalls nothing. Up to 8 slots and 32 states per snapshot.
+
 ---
 
 ## 3. Actions (statement nodes, tagged by `op`)
@@ -169,10 +180,17 @@ encoder rotate adjusts value (sends `midi`); encoder click → next param; press
 | `effect` | `{"op":"effect","ref":effectId,"on":expr}` | send `bindings[ref].bypass` with on/off |
 | `apply_scene` | `{"op":"apply_scene","scene":expr,"touch_amp":true}` | turn scene's effects on, others (scene-managed) off; set amp if `touch_amp` |
 | `clear_scene` | `{"op":"clear_scene","scene":expr}` | turn the scene's listed effects **off**; leave amp |
-| `if` | `{"op":"if","cond":expr,"then":[action...],"else":[action...]}` | the only branch; `else` optional |
+| `if` | `{"op":"if","cond":expr,"then":[action...],"else":[action...]}` | branch; `else` optional |
+| `match` | `{"op":"match","value":expr,"cases":{"k":[action...],...},"else":[...]}` | run exactly one case (key = enum name, int, or `true`/`false`); the way to write state machines |
+| `after` | `{"op":"after","timer":id,"ms":10..600000,"do":[action...]}` | start or restart the one-shot timer `id`; `do` runs once when it falls due |
+| `cancel` | `{"op":"cancel","timer":id}` | stop a running timer (no-op if not running) |
+| `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
+| `recall` | `{"op":"recall","snapshot":id,"slot":expr}` | restore them (see §2.8) |
 | `script` | `{"op":"script","lang":"nim","src":"...","note":"escape hatch"}` | **STUB, off required path** |
 
-`then`/`else`/handler bodies are ordered action lists executed top-to-bottom. No loops.
+`then`/`else`/handler bodies are ordered action lists executed top-to-bottom. No loops. A timer's
+`do` may start timers (including itself), so periodic behaviour is possible, but each run is
+bounded by the tree's size and timers are at least 10 ms apart.
 
 ---
 
@@ -190,6 +208,8 @@ tagged object below.
 | equality | `{"eq":[a,b]}` / `{"ne":[a,b]}` | bool |
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |
 | logic | `{"and":[...]}` `{"or":[...]}` `{"not":a}` | bool |
+| arithmetic | `{"add":[a,b]}` `{"sub":[a,b]}` | int (`set` clamps to the state's `min`/`max`) |
+| timer | `{"timer":id,"prop":"running"}` | bool: the timer is running |
 | cond (ladder) | `{"cond":[{"when":a,"then":b},...],"else":z}` | first matching `then`, else `z` |
 | match (enum) | `{"match":expr,"cases":{"v1":b1,...},"else":z}` | branch for the value |
 | concat | `{"concat":[a,b,...]}` | string (labels) |
@@ -208,13 +228,29 @@ canonical tree stores hex.
   all reactive blocks after any handler that mutated state.
 - **Inbound MIDI** (`on_midi`, or a control's `on.cc/pc/note`) updates state → drives reactivity =
   host feedback.
-- **Ordering** when several handlers react to one inbound event: document order (open question, §6).
+- **Ordering** when several handlers react to one inbound event: document order — global `on_midi`
+  handlers first, then controls in `controls` order.
+- **State reads are live and sequential.** An action sees the effects of the actions before it in
+  the same handler (`toggle x` then `send … {"get":"x"}` sends the new value). Write state
+  machines with `match` (exactly one case runs) or nested `if/else`, never a flat list of `if`s
+  that each test and change the same state.
+- **`set` keeps state in range:** int states clamp to `min`/`max`; an enum ignores a value that
+  isn't one of its `values` (the validator flags literal ones).
+- **`held` during release:** `{"ctl":id,"prop":"held"}` still reads true inside that switch's
+  own `release` handler when the press became a hold, so `release` can tell a tap from the end
+  of a hold. It clears afterwards.
+- **Gestures (the runtime's job, before the engine sees events):** `hold` fires after
+  `param_edit.hold_ms` (default 2000) with the switch still down. On a switch with a `doubletap`
+  handler, `press` is delayed until the double-tap window (300 ms) passes without a second
+  press; a second press fires `doubletap` instead, never `press`. Switches without `doubletap`
+  get `press` immediately.
+- **Timers** fire in deadline order (ties: the one started first). Re-starting a running timer
+  moves its deadline. Timers don't survive a power cycle; snapshots with `persist:true` do.
 
 ---
 
 ## 6. Open questions / deferred
-- Exact doubletap window + hold durations → reuse v1 SPEC (`HOLD_MS=2000`).
-- Concurrency/order when multiple controls handle the same inbound MIDI (SCRIPTING-DRAFT §5).
+- Whether the double-tap window should be configurable per switch.
 - Whether `mode:"momentary"|"latch"` convenience is sugar over explicit handlers (lean: yes — the
   compiler expands them) or first-class.
 - `script` escape-hatch language + sandbox (only if a real computation case lands; off the small-model
@@ -239,4 +275,8 @@ canonical tree stores hex.
 | events press/release/hold/doubletap/rotate/click/change + inbound | control `on.*` + `on_midi` |
 | reactive color (+blink) + label | `color`/`blink`/`label` exprs |
 | state bool/enum-cycle/shared/live-props/group | `state` + `cycle` + `get`/`ctl`/`group` |
+| state machine, exactly one branch | `match` action |
+| time-based behaviour (auto-off, debounce) | `after` / `cancel` + `{"timer":…}` |
+| capture live state into a user scene | `snapshots` + `store` / `recall` |
+| counters, next/prev | `add` / `sub` + int `min`/`max` clamping |
 | escape hatch (off required path) | `script` action + script-expr |

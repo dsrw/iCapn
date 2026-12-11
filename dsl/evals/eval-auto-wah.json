@@ -1,0 +1,112 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E13: An expression pedal that auto-engages the wah when pushed past the heel position and auto-disengages after sitting at full heel for 1 second.",
+  "bindings": {
+    "wah": {
+      "state": "wah_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 48
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "wah_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "exp1",
+      "kind": "expression",
+      "index": 1,
+      "exp_mode": "continuous",
+      "on": {
+        "change": [
+          {
+            "op": "if",
+            "cond": {
+              "gt": [
+                {
+                  "input": "position"
+                },
+                8
+              ]
+            },
+            "then": [
+              {
+                "op": "cancel",
+                "timer": "wah_idle"
+              },
+              {
+                "op": "if",
+                "cond": {
+                  "not": {
+                    "get": "wah_on"
+                  }
+                },
+                "then": [
+                  {
+                    "op": "effect",
+                    "ref": "wah",
+                    "on": true
+                  }
+                ]
+              },
+              {
+                "op": "send",
+                "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 1,
+                  "value": {
+                    "input": "position"
+                  }
+                }
+              }
+            ],
+            "else": [
+              {
+                "op": "if",
+                "cond": {
+                  "and": [
+                    {
+                      "get": "wah_on"
+                    },
+                    {
+                      "not": {
+                        "timer": "wah_idle",
+                        "prop": "running"
+                      }
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "after",
+                    "timer": "wah_idle",
+                    "ms": 1000,
+                    "do": [
+                      {
+                        "op": "effect",
+                        "ref": "wah",
+                        "on": false
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

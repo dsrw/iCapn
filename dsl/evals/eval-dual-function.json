@@ -1,0 +1,93 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E6: One switch: single tap toggles delay; double-tap sends tap tempo; hold enters param-edit for delay time/mix.",
+  "bindings": {
+    "delay": {
+      "state": "delay_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 43
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "delay_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "_gesture_note": "The runtime's gesture layer delays `press` on a switch that has a `doubletap` handler until the double-tap window passes, so a double-tap never also toggles. The engine receives recognised gestures.",
+  "controls": [
+    {
+      "id": "dly",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "delay_on"
+          },
+          {
+            "op": "effect",
+            "ref": "delay",
+            "on": {
+              "get": "delay_on"
+            }
+          }
+        ],
+        "doubletap": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 64,
+              "value": 127
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "delay_on"
+            },
+            "then": "0040FF"
+          }
+        ],
+        "else": "000818"
+      },
+      "label": "Delay",
+      "params": [
+        {
+          "id": "time",
+          "label": "Time",
+          "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 72
+          },
+          "default": 64
+        },
+        {
+          "id": "mix",
+          "label": "Mix",
+          "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 73
+          },
+          "default": 40
+        }
+      ]
+    }
+  ]
+}

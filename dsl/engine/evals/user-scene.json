@@ -1,0 +1,99 @@
+{
+  "name": "E14 user scene: hold stores, tap recalls",
+  "tree": "../../evals/eval-user-scene.json",
+  "steps": [
+    {
+      "comment": "tap scene before storing: nothing",
+      "switch": "scene",
+      "action": "press",
+      "expect_midi": []
+    },
+    {
+      "comment": "release: nothing stored yet",
+      "switch": "scene",
+      "action": "release",
+      "expect_midi": []
+    },
+    {
+      "comment": "s1 on",
+      "switch": "s1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc20 127"
+      ]
+    },
+    {
+      "comment": "s3 on",
+      "switch": "s3",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc22 127"
+      ]
+    },
+    {
+      "comment": "hold scene: store",
+      "switch": "scene",
+      "action": "press",
+      "expect_midi": []
+    },
+    {
+      "comment": "held",
+      "switch": "scene",
+      "action": "hold",
+      "expect_midi": []
+    },
+    {
+      "comment": "release after hold: no recall",
+      "switch": "scene",
+      "action": "release",
+      "expect_midi": []
+    },
+    {
+      "comment": "s1 off",
+      "switch": "s1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc20 0"
+      ]
+    },
+    {
+      "comment": "s2 on",
+      "switch": "s2",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc21 127"
+      ]
+    },
+    {
+      "comment": "tap scene",
+      "switch": "scene",
+      "action": "press",
+      "expect_midi": []
+    },
+    {
+      "comment": "release: recall s1+s3",
+      "switch": "scene",
+      "action": "release",
+      "expect_midi": [
+        "cc ch2 cc20 127",
+        "cc ch2 cc21 0",
+        "cc ch2 cc22 127",
+        "cc ch2 cc23 0"
+      ],
+      "check_state": {
+        "s1_on": true,
+        "s2_on": false,
+        "s3_on": true,
+        "s4_on": false
+      },
+      "check_led": {
+        "s2": {
+          "color": "002000"
+        },
+        "s3": {
+          "color": "00FF00"
+        }
+      }
+    }
+  ]
+}

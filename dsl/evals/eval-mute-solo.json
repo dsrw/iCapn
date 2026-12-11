@@ -1,0 +1,414 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Backing tracks (Loopy-style note mutes)",
+    "default_channel": 1
+  },
+  "_prompt": "E11: Four buttons mute backing-track stems (tap toggles). Holding one solos it (others mute); releasing restores the previous mutes.",
+  "bindings": {
+    "stem_drums": {
+      "state": "drums_muted",
+      "bypass": {
+        "type": "note",
+        "channel": 1,
+        "note": 36
+      }
+    },
+    "stem_bass": {
+      "state": "bass_muted",
+      "bypass": {
+        "type": "note",
+        "channel": 1,
+        "note": 37
+      }
+    },
+    "stem_keys": {
+      "state": "keys_muted",
+      "bypass": {
+        "type": "note",
+        "channel": 1,
+        "note": 38
+      }
+    },
+    "stem_vox": {
+      "state": "vox_muted",
+      "bypass": {
+        "type": "note",
+        "channel": 1,
+        "note": 39
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "drums_muted",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "bass_muted",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "keys_muted",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "vox_muted",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "mutes",
+      "states": [
+        "drums_muted",
+        "bass_muted",
+        "keys_muted",
+        "vox_muted"
+      ]
+    }
+  ],
+  "_note": "A hold starts with a press, which toggles the stem; the snapshot is taken after it, so the release recalls that state and toggles it back. Bindings: stem mute = note on (127 muted, 0 playing).",
+  "controls": [
+    {
+      "id": "m_drums",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "drums_muted"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_drums",
+            "on": {
+              "get": "drums_muted"
+            }
+          }
+        ],
+        "hold": [
+          {
+            "op": "store",
+            "snapshot": "mutes"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_drums",
+            "on": false
+          },
+          {
+            "op": "effect",
+            "ref": "stem_bass",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_keys",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_vox",
+            "on": true
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "m_drums",
+              "prop": "held"
+            },
+            "then": [
+              {
+                "op": "recall",
+                "snapshot": "mutes"
+              },
+              {
+                "op": "toggle",
+                "target": "drums_muted"
+              },
+              {
+                "op": "effect",
+                "ref": "stem_drums",
+                "on": {
+                  "get": "drums_muted"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "drums_muted"
+            },
+            "then": "300000"
+          }
+        ],
+        "else": "00FF40"
+      },
+      "label": "Drums"
+    },
+    {
+      "id": "m_bass",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "bass_muted"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_bass",
+            "on": {
+              "get": "bass_muted"
+            }
+          }
+        ],
+        "hold": [
+          {
+            "op": "store",
+            "snapshot": "mutes"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_drums",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_bass",
+            "on": false
+          },
+          {
+            "op": "effect",
+            "ref": "stem_keys",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_vox",
+            "on": true
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "m_bass",
+              "prop": "held"
+            },
+            "then": [
+              {
+                "op": "recall",
+                "snapshot": "mutes"
+              },
+              {
+                "op": "toggle",
+                "target": "bass_muted"
+              },
+              {
+                "op": "effect",
+                "ref": "stem_bass",
+                "on": {
+                  "get": "bass_muted"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "bass_muted"
+            },
+            "then": "300000"
+          }
+        ],
+        "else": "00FF40"
+      },
+      "label": "Bass"
+    },
+    {
+      "id": "m_keys",
+      "kind": "switch",
+      "index": 3,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "keys_muted"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_keys",
+            "on": {
+              "get": "keys_muted"
+            }
+          }
+        ],
+        "hold": [
+          {
+            "op": "store",
+            "snapshot": "mutes"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_drums",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_bass",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_keys",
+            "on": false
+          },
+          {
+            "op": "effect",
+            "ref": "stem_vox",
+            "on": true
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "m_keys",
+              "prop": "held"
+            },
+            "then": [
+              {
+                "op": "recall",
+                "snapshot": "mutes"
+              },
+              {
+                "op": "toggle",
+                "target": "keys_muted"
+              },
+              {
+                "op": "effect",
+                "ref": "stem_keys",
+                "on": {
+                  "get": "keys_muted"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "keys_muted"
+            },
+            "then": "300000"
+          }
+        ],
+        "else": "00FF40"
+      },
+      "label": "Keys"
+    },
+    {
+      "id": "m_vox",
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "vox_muted"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_vox",
+            "on": {
+              "get": "vox_muted"
+            }
+          }
+        ],
+        "hold": [
+          {
+            "op": "store",
+            "snapshot": "mutes"
+          },
+          {
+            "op": "effect",
+            "ref": "stem_drums",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_bass",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_keys",
+            "on": true
+          },
+          {
+            "op": "effect",
+            "ref": "stem_vox",
+            "on": false
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "m_vox",
+              "prop": "held"
+            },
+            "then": [
+              {
+                "op": "recall",
+                "snapshot": "mutes"
+              },
+              {
+                "op": "toggle",
+                "target": "vox_muted"
+              },
+              {
+                "op": "effect",
+                "ref": "stem_vox",
+                "on": {
+                  "get": "vox_muted"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "vox_muted"
+            },
+            "then": "300000"
+          }
+        ],
+        "else": "00FF40"
+      },
+      "label": "Vox"
+    }
+  ]
+}

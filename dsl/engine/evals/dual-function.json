@@ -1,0 +1,93 @@
+{
+  "name": "E6 dual-function: tap toggles, double-tap taps tempo, hold edits params",
+  "tree": "../../evals/eval-dual-function.json",
+  "steps": [
+    {
+      "comment": "tap: delay on",
+      "switch": "dly",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc43 127"
+      ],
+      "check_state": {
+        "delay_on": true
+      },
+      "check_led": {
+        "dly": {
+          "color": "0040FF"
+        }
+      }
+    },
+    {
+      "comment": "double-tap: tap tempo only",
+      "switch": "dly",
+      "action": "doubletap",
+      "expect_midi": [
+        "cc ch1 cc64 127"
+      ],
+      "check_state": {
+        "delay_on": true
+      }
+    },
+    {
+      "comment": "hold: param edit",
+      "switch": "dly",
+      "action": "hold",
+      "expect_midi": [],
+      "check_led": {
+        "dly": {
+          "blink": true
+        }
+      }
+    },
+    {
+      "comment": "rotate: time 64 -> 67",
+      "encoder": "enc",
+      "action": "rotate",
+      "delta": 3,
+      "expect_midi": [
+        "cc ch2 cc72 67"
+      ]
+    },
+    {
+      "comment": "click: next param",
+      "encoder": "enc",
+      "action": "click",
+      "expect_midi": []
+    },
+    {
+      "comment": "rotate: mix 40 -> 38",
+      "encoder": "enc",
+      "action": "rotate",
+      "delta": -2,
+      "expect_midi": [
+        "cc ch2 cc73 38"
+      ]
+    },
+    {
+      "comment": "press: leave param edit, delay unchanged",
+      "switch": "dly",
+      "action": "press",
+      "expect_midi": [],
+      "check_state": {
+        "delay_on": true
+      },
+      "check_led": {
+        "dly": {
+          "blink": false
+        }
+      }
+    },
+    {
+      "comment": "tap: delay off",
+      "switch": "dly",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc43 0"
+      ],
+      "check_state": {
+        "delay_on": false
+      }
+    }
+  ]
+}

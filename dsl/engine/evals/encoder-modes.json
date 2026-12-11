@@ -1,0 +1,88 @@
+{
+  "name": "E12 encoder mode selector drives the grid",
+  "tree": "../../evals/eval-encoder-modes.json",
+  "steps": [
+    {
+      "comment": "stomp: sw2 toggles fx2",
+      "switch": "sw2",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc51 127"
+      ],
+      "check_state": {
+        "fx2_on": true
+      },
+      "check_led": {
+        "sw2": {
+          "color": "00FF00",
+          "label": "FX 2"
+        }
+      }
+    },
+    {
+      "comment": "rotate: scene mode",
+      "encoder": "enc",
+      "action": "rotate",
+      "delta": 1,
+      "expect_midi": [],
+      "check_state": {
+        "mode": "scene"
+      },
+      "check_led": {
+        "sw2": {
+          "color": "4060FF",
+          "label": "Scene 2"
+        }
+      }
+    },
+    {
+      "comment": "scene: sw2 = scene 2",
+      "switch": "sw2",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 1"
+      ],
+      "check_state": {
+        "fx2_on": true
+      }
+    },
+    {
+      "comment": "rotate: looper",
+      "encoder": "enc",
+      "action": "rotate",
+      "delta": 1,
+      "expect_midi": [],
+      "check_state": {
+        "mode": "looper"
+      },
+      "check_led": {
+        "sw1": {
+          "label": "Rec"
+        }
+      }
+    },
+    {
+      "comment": "looper: sw1 = record",
+      "switch": "sw1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc60 127"
+      ]
+    },
+    {
+      "comment": "rotate: back to stomp, fx2 still on",
+      "encoder": "enc",
+      "action": "rotate",
+      "delta": 1,
+      "expect_midi": [],
+      "check_state": {
+        "mode": "stomp"
+      },
+      "check_led": {
+        "sw2": {
+          "color": "00FF00"
+        }
+      }
+    }
+  ]
+}

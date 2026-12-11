@@ -1,0 +1,98 @@
+{
+  "name": "E9 momentary while MOM is held, latching otherwise",
+  "tree": "../../evals/eval-momentary-while-held.json",
+  "steps": [
+    {
+      "comment": "latch on",
+      "switch": "boost",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc2 127"
+      ],
+      "check_state": {
+        "boost_on": true
+      }
+    },
+    {
+      "comment": "release: still on",
+      "switch": "boost",
+      "action": "release",
+      "expect_midi": [],
+      "check_state": {
+        "boost_on": true
+      }
+    },
+    {
+      "comment": "latch off",
+      "switch": "boost",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc2 0"
+      ],
+      "check_state": {
+        "boost_on": false
+      }
+    },
+    {
+      "comment": "release",
+      "switch": "boost",
+      "action": "release",
+      "expect_midi": []
+    },
+    {
+      "comment": "hold MOM down",
+      "switch": "mom",
+      "action": "press",
+      "expect_midi": [],
+      "check_led": {
+        "mom": {
+          "color": "FF8000"
+        }
+      }
+    },
+    {
+      "comment": "momentary on",
+      "switch": "boost",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc2 127"
+      ],
+      "check_state": {
+        "boost_on": true
+      }
+    },
+    {
+      "comment": "momentary off",
+      "switch": "boost",
+      "action": "release",
+      "expect_midi": [
+        "cc ch2 cc2 0"
+      ],
+      "check_state": {
+        "boost_on": false
+      }
+    },
+    {
+      "comment": "MOM up",
+      "switch": "mom",
+      "action": "release",
+      "expect_midi": [],
+      "check_led": {
+        "mom": {
+          "color": "201000"
+        }
+      }
+    },
+    {
+      "comment": "latching again",
+      "switch": "boost",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc2 127"
+      ],
+      "check_state": {
+        "boost_on": true
+      }
+    }
+  ]
+}

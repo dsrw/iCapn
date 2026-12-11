@@ -51,6 +51,10 @@ type
     paramVals: Table[string, int]  ## key "ctlId/paramId" -> current value
     ctx: EvalCtx
     midiLog*: seq[string]      ## emitted MIDI, as compact strings
+    nowMs*: int                ## the engine clock (advanced by `advance`)
+    timers: OrderedTable[string, tuple[due: int, actions: JsonNode]]
+    snapDecl: Table[string, JsonNode]
+    snapSlots: Table[string, Table[int, seq[Value]]]  ## snapshot id -> slot -> values
     warnings*: seq[string]
 
 # ---------------------------------------------------------------------------
@@ -97,8 +101,17 @@ proc coerceToDecl(decl: JsonNode, v: Value): Value =
   ## Coerce a value to a state declaration's type.
   case decl["type"].getStr
   of "bool": vb(valBool(v))
-  of "int":  vi(valInt(v))
-  of "enum": vs(valStr(v))
+  of "int":
+    var x = valInt(v)
+    if decl.hasKey("min"): x = max(x, decl["min"].getInt)
+    if decl.hasKey("max"): x = min(x, decl["max"].getInt)
+    vi(x)
+  of "enum":
+    # an enum only takes one of its values; anything else is ignored
+    let s = valStr(v)
+    for x in decl{"values"}:
+      if x.getStr == s: return vs(s)
+    Value(kind: vkStr, s: "\0invalid")
   else: v
 
 proc jsonToValue(decl: JsonNode, j: JsonNode): Value =
@@ -159,6 +172,12 @@ proc newEngine*(tree: JsonNode): Engine =
   result.held = initTable[string, bool]()
   result.midiLog = @[]
   result.warnings = @[]
+  result.timers = initOrderedTable[string, tuple[due: int, actions: JsonNode]]()
+  result.snapDecl = initTable[string, JsonNode]()
+  result.snapSlots = initTable[string, Table[int, seq[Value]]]()
+  if tree.hasKey("snapshots"):
+    for sn in tree["snapshots"]:
+      result.snapDecl[sn["id"].getStr] = sn
 
 proc loadEngineFromFile*(path: string): Engine =
   newEngine(parseFile(path))
@@ -239,6 +258,8 @@ proc evalExpr(e: Engine, n: JsonNode): Value =
     of "down", "pressed": return vb(e.down.getOrDefault(id, false))
     of "held": return vb(e.held.getOrDefault(id, false))
     else: return vb(false)
+  if n.hasKey("timer") and n.hasKey("prop"):
+    return vb(n["timer"].getStr in e.timers)
   if n.hasKey("group") and n.hasKey("prop"):
     let g = e.groupById(n["group"].getStr)
     if g != nil: return e.getState(g["state"].getStr)
@@ -264,6 +285,8 @@ proc evalExpr(e: Engine, n: JsonNode): Value =
       if valBool(e.evalExpr(x)): return vb(true)
     return vb(false)
   if n.hasKey("not"): return vb(not valBool(e.evalExpr(n["not"])))
+  if n.hasKey("add"): return vi(valInt(e.evalExpr(n["add"][0])) + valInt(e.evalExpr(n["add"][1])))
+  if n.hasKey("sub"): return vi(valInt(e.evalExpr(n["sub"][0])) - valInt(e.evalExpr(n["sub"][1])))
   if n.hasKey("concat"):
     var s = ""
     for x in n["concat"]: s.add valStr(e.evalExpr(x))
@@ -289,7 +312,11 @@ proc evalExpr(e: Engine, n: JsonNode): Value =
 
 proc setState(e: Engine, id: string, v: Value) =
   if id in e.stateDecl:
-    e.state[id] = coerceToDecl(e.stateDecl[id], v)
+    let c = coerceToDecl(e.stateDecl[id], v)
+    if c.kind == vkStr and c.s == "\0invalid":
+      e.warnings.add "set: '" & valStr(v) & "' isn't a value of " & id
+      return
+    e.state[id] = c
   else:
     e.state[id] = v
 
@@ -366,6 +393,36 @@ proc cycleEnum(e: Engine, id: string) =
     if vals[k].getStr == cur: idx = k; break
   e.setState(id, vs(vals[(idx + 1) mod vals.len].getStr))
 
+proc bindingMirroring(e: Engine, stateId: string): string =
+  ## The binding whose `state` mirrors this state, or "".
+  for id, b in e.bindings.pairs:
+    if b{"state"}.getStr("") == stateId: return id
+  ""
+
+proc storeSnapshot(e: Engine, id: string, slot: int) =
+  let d = e.snapDecl.getOrDefault(id, nil)
+  if d == nil:
+    e.warnings.add "store: unknown snapshot '" & id & "'"; return
+  if slot < 0 or slot >= d{"slots"}.getInt(1): return
+  var vals: seq[Value]
+  for st in d["states"]: vals.add e.getState(st.getStr)
+  if id notin e.snapSlots: e.snapSlots[id] = initTable[int, seq[Value]]()
+  e.snapSlots[id][slot] = vals
+
+proc recallSnapshot(e: Engine, id: string, slot: int) =
+  let d = e.snapDecl.getOrDefault(id, nil)
+  if d == nil:
+    e.warnings.add "recall: unknown snapshot '" & id & "'"; return
+  if id notin e.snapSlots or slot notin e.snapSlots[id]: return
+  let vals = e.snapSlots[id][slot]
+  for k, st in d["states"].elems:
+    let sid = st.getStr
+    let b = e.bindingMirroring(sid)
+    if b != "": e.sendEffect(b, valBool(vals[k]))   # sends + sets the state
+    else: e.setState(sid, vals[k])
+
+proc matchKey(v: Value): string = valStr(v)
+
 proc runAction(e: Engine, a: JsonNode) =
   case a["op"].getStr
   of "set":
@@ -391,6 +448,23 @@ proc runAction(e: Engine, a: JsonNode) =
       e.runActions(a["then"])
     elif a.hasKey("else"):
       e.runActions(a["else"])
+  of "match":
+    let key = matchKey(e.evalExpr(a["value"]))
+    let cases = a["cases"]
+    if cases.hasKey(key): e.runActions(cases[key])
+    elif a.hasKey("else"): e.runActions(a["else"])
+  of "after":
+    let id = a["timer"].getStr
+    e.timers.del(id)                       # restart: re-queue at the end
+    e.timers[id] = (due: e.nowMs + a["ms"].getInt, actions: a["do"])
+  of "cancel":
+    e.timers.del(a["timer"].getStr)
+  of "store":
+    let slot = if a.hasKey("slot"): valInt(e.evalExpr(a["slot"])) else: 0
+    e.storeSnapshot(a["snapshot"].getStr, slot)
+  of "recall":
+    let slot = if a.hasKey("slot"): valInt(e.evalExpr(a["slot"])) else: 0
+    e.recallSnapshot(a["snapshot"].getStr, slot)
   of "script":
     raise newException(ScriptUnimplemented, "script action escape hatch is unimplemented (off required path)")
   else:
@@ -441,9 +515,11 @@ proc switchEvent*(e: Engine, id: string, kind: string) =
       e.exitParamEdit(); return
     if on != nil and on.hasKey("press"): e.runActions(on["press"])
   of "release":
+    # `held` still reads true inside the release handler, so it can tell a
+    # hold's release from a tap's; it clears afterwards.
     e.down[id] = false
-    e.held[id] = false
     if on != nil and on.hasKey("release"): e.runActions(on["release"])
+    e.held[id] = false
   of "hold":
     let hasParams = ctl.hasKey("params") and ctl["params"].len > 0
     if hasParams and e.paramEditEnabled and e.paramEditEnter == "hold":
@@ -557,6 +633,25 @@ proc led*(e: Engine, ctlId: string): Led =
     except ScriptUnimplemented: result.blink = false
   else:
     result.blink = false
+
+proc advance*(e: Engine, ms: int) =
+  ## Move the clock forward, firing due timers in deadline order (ties: the
+  ## one started first). A timer's actions may start timers; those fire too
+  ## if they fall due within the same advance.
+  let target = e.nowMs + ms
+  while true:
+    var best = ""
+    var bestDue = high(int)
+    for id, t in e.timers.pairs:
+      if t.due <= target and t.due < bestDue:
+        best = id; bestDue = t.due
+    if best == "": break
+    let acts = e.timers[best].actions
+    e.timers.del(best)
+    e.nowMs = bestDue
+    e.clearCtx()
+    e.runActions(acts)
+  e.nowMs = target
 
 proc stateSnapshot*(e: Engine): string =
   var parts: seq[string] = @[]

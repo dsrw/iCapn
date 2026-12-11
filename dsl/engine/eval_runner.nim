@@ -15,6 +15,7 @@
 ##     "encoder": "<id>", "action": "rotate|click|hold", "delta": <int>
 ##     "expression": "<id>", "action": "change|press|release", "position": <int>
 ##     "inbound": { "event":"cc|pc|note", "channel":<n>, "number":<n>, "value":<n> }
+##     "advance_ms": <n>   (move the clock forward; due timers fire)
 ##   expectations (all optional):
 ##     "expect_midi":  [ "<midi str>", ... ]   (compared as a sorted multiset)
 ##     "check_led":    { "<ctl>": { "color":"..","label":"..","blink":bool }, ... }
@@ -58,6 +59,8 @@ proc runStep(e: Engine, evalName: string, idx: int, step: JsonNode) =
   elif step.hasKey("expression"):
     e.expressionEvent(step["expression"].getStr, step{"action"}.getStr("change"),
                       step{"position"}.getInt(-1))
+  elif step.hasKey("advance_ms"):
+    e.advance(step["advance_ms"].getInt)
   elif step.hasKey("inbound"):
     let ib = step["inbound"]
     e.inboundEvent(ib["event"].getStr, ib{"channel"}.getInt(1),

@@ -1,0 +1,140 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix (demo looper)",
+    "default_channel": 1
+  },
+  "_prompt": "E3 again, written with the v0.2 `match` action: exactly one case runs, so a flat case list can't cascade.",
+  "state": [
+    {
+      "id": "loop",
+      "type": "enum",
+      "values": [
+        "empty",
+        "rec",
+        "play",
+        "over"
+      ],
+      "default": "empty"
+    }
+  ],
+  "controls": [
+    {
+      "id": "sw1",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "match",
+            "value": {
+              "get": "loop"
+            },
+            "cases": {
+              "empty": [
+                {
+                  "op": "set",
+                  "target": "loop",
+                  "value": "rec"
+                },
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 60,
+                    "value": 127
+                  }
+                }
+              ],
+              "rec": [
+                {
+                  "op": "set",
+                  "target": "loop",
+                  "value": "play"
+                },
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 61,
+                    "value": 127
+                  }
+                }
+              ],
+              "play": [
+                {
+                  "op": "set",
+                  "target": "loop",
+                  "value": "over"
+                },
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 60,
+                    "value": 127
+                  }
+                }
+              ],
+              "over": [
+                {
+                  "op": "set",
+                  "target": "loop",
+                  "value": "play"
+                },
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 61,
+                    "value": 127
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "color": {
+        "match": {
+          "get": "loop"
+        },
+        "cases": {
+          "empty": "0A0A0A",
+          "rec": "FF0000",
+          "play": "00FF00",
+          "over": "FFEE00"
+        }
+      }
+    },
+    {
+      "id": "sw2",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "set",
+            "target": "loop",
+            "value": "empty"
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 62,
+              "value": 127
+            }
+          }
+        ]
+      },
+      "color": "303030",
+      "label": "Stop/Clear"
+    }
+  ]
+}
