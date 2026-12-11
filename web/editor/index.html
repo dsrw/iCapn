@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iCap'n rules editor</title>
-<meta name="claude:search" content="An editor for footswitch pedal rules: write the rules as JSON, compile them, and play them on a simulated ten-switch pedal whose LEDs, labels and MIDI output update live. A finished program uploads to the pedal over Web MIDI SysEx. Looks like a dark floor pedal beside a code editor.">
+<meta name="claude:search" content="An editor for footswitch pedal rules: write the rules as JSON or snap them together as blocks, compile them, and play them on a simulated ten-switch pedal whose LEDs, labels and MIDI output update live. A finished program uploads to the pedal over Web MIDI SysEx. Looks like a dark floor pedal beside a code editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,13 @@ textarea{width:100%;height:100%;min-height:320px;resize:vertical;font:13.5px/1.5
 .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
 .note{font-size:14px;color:var(--dim);margin:8px 0 0}
 @media(max-width:600px){.mid{grid-template-columns:minmax(0,1fr)}.screen{height:130px}.row{gap:4px}.pedal{padding:12px}.knobs{grid-template-columns:minmax(0,1fr);justify-items:stretch}.enc{justify-content:center}.lab{font-size:12px;padding:1px 3px}header .bar{width:100%}#ex{flex:1 1 8em}}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0;min-height:36px;background:none;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+#blocks{display:none;height:max(480px,calc(100vh - 230px));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+main.visual{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr)}
+main.visual #src{display:none}main.visual #blocks{display:block}
+@media(max-width:900px){main.visual{grid-template-columns:minmax(0,1fr)}}
 kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){.ring{transition:none}}
 </style>
@@ -93,10 +100,12 @@ kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-rad
 
   <section class="side">
     <div class="bar" style="justify-content:space-between">
-      <h2 style="margin:0">Rules (DSL JSON)</h2>
-      <span class="note" style="margin:0">Compiles as you type</span>
+      <h2 style="margin:0">Rules</h2>
+      <div class="tabs" role="group" aria-label="Editor"><button id="as-text" aria-pressed="true">Text</button><button id="as-blocks" aria-pressed="false">Blocks</button></div>
+      <span class="note" style="margin:0">Compiles as you edit</span>
     </div>
     <textarea id="src" spellcheck="false" aria-label="Rules JSON"></textarea>
+    <div id="blocks" aria-label="Rules as blocks"></div>
     <div class="status" id="status">Loading the compiler…</div>
   </section>
 </main>
@@ -131,6 +140,9 @@ kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-rad
   </section>
 </div>
 
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/msg-en.js"></script>
+<script src="visual.js"></script>
 <script src="examples.js"></script>
 <script src="icapn.js"></script>
 <script>
@@ -162,7 +174,7 @@ document.querySelectorAll('.sw').forEach(el => {
   el.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') edge(i, false); });
 });
 const keyIx = k => '1234567890'.indexOf(k);
-addEventListener('keydown', e => { if (e.target === $('src') || e.target.tagName === 'INPUT' || e.repeat) return; const i = keyIx(e.key); if (i >= 0) edge(i, true); });
+addEventListener('keydown', e => { if (e.target === $('src') || e.target.tagName === 'INPUT' || e.target.closest?.('#blocks, .blocklyWidgetDiv') || e.repeat) return; const i = keyIx(e.key); if (i >= 0) edge(i, true); });
 addEventListener('keyup', e => { const i = keyIx(e.key); if (i >= 0) edge(i, false); });
 
 $('cw').onclick = () => api && api.encoder(1);
@@ -246,7 +258,76 @@ $('ex').onchange = () => {
   if (k) $('src').value = JSON.stringify(EX[k], null, 2);
   else { try { $('src').value = localStorage.getItem('icapn-draft') || ''; } catch (e) {} }
   play();
+  if (inBlocks()) loadBlocks();
 };
+
+// --- the visual editor (visual.js): blocks that write the same JSON -----------------------
+let ws = null, loading = false, blockTimer;
+const V = window.icapnVisual;
+function blockTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark' ||
+    (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  return Blockly.Theme.defineTheme(dark ? 'icapn-dark' : 'icapn-light', {
+    name: dark ? 'icapn-dark' : 'icapn-light', base: Blockly.Themes.Classic,
+    componentStyles: dark
+      ? { workspaceBackgroundColour: '#151920', toolboxBackgroundColour: '#1c2230', toolboxForegroundColour: '#e9edf3',
+          flyoutBackgroundColour: '#222a38', flyoutForegroundColour: '#e9edf3', flyoutOpacity: 0.96,
+          scrollbarColour: '#4a5466', scrollbarOpacity: 0.7, insertionMarkerColour: '#ffffff', insertionMarkerOpacity: 0.3 }
+      : { workspaceBackgroundColour: '#f3f5f8', toolboxBackgroundColour: '#e6eaf0', toolboxForegroundColour: '#14171c',
+          flyoutBackgroundColour: '#dde2ea', flyoutForegroundColour: '#14171c', flyoutOpacity: 0.96 },
+    fontStyle: { family: 'Archivo, system-ui, sans-serif', size: 11 },
+  });
+}
+function loadBlocks() {
+  if (!ws) return true;
+  let doc;
+  try { doc = JSON.parse($('src').value); } catch (e) { status('Fix the JSON before showing it as blocks: ' + e.message, false); return false; }
+  loading = true;
+  Blockly.Events.disable();
+  try { ws.clear(); Blockly.serialization.workspaces.load(V.to_state(doc), ws); V.arrange(ws); }
+  finally { Blockly.Events.enable(); loading = false; }
+  scrollHome();
+  return true;
+}
+function scrollHome() {
+  // The pedal block's corner at the view's top-left.
+  const m = ws.getMetricsManager().getContentMetrics(true);
+  ws.scroll(-m.left + 10, -m.top + 10);
+}
+function onBlocks(e) {
+  if (loading || e.isUiEvent) return;
+  clearTimeout(blockTimer);
+  blockTimer = setTimeout(() => {
+    const doc = V.from_state(Blockly.serialization.workspaces.save(ws));
+    if (!doc) return;
+    $('src').value = JSON.stringify(doc, null, 2);
+    check();
+    try { localStorage.setItem('icapn-draft', $('src').value); } catch (err) {}
+  }, 250);
+}
+function setMode(blocks) {
+  if (blocks && !window.Blockly) { status('Blockly (vendor/blockly) did not load.', false); return; }
+  if (blocks && !ws) {
+    V.define();
+    document.querySelector('main').classList.add('visual');
+    ws = Blockly.inject('blocks', {
+      toolbox: V.toolbox, media: 'vendor/blockly/media/', sounds: false, renderer: 'thrasos', theme: blockTheme(),
+      trashcan: true, zoom: { controls: true, wheel: true, startScale: 0.75 }, move: { scrollbars: true, drag: true, wheel: false },
+    });
+    ws.addChangeListener(onBlocks);
+    window.icapnWorkspace = ws;
+  }
+  if (blocks && !loadBlocks()) blocks = false;
+  document.querySelector('main').classList.toggle('visual', blocks);
+  $('as-text').setAttribute('aria-pressed', String(!blocks));
+  $('as-blocks').setAttribute('aria-pressed', String(blocks));
+  if (blocks) Blockly.svgResize(ws);
+  try { localStorage.setItem('icapn-mode', blocks ? 'blocks' : 'text'); } catch (e) {}
+}
+const inBlocks = () => document.querySelector('main').classList.contains('visual');
+$('as-text').onclick = () => setMode(false);
+$('as-blocks').onclick = () => setMode(true);
+addEventListener('resize', () => ws && inBlocks() && Blockly.svgResize(ws));
 
 // --- Web MIDI upload (SYSEX.md) ---------------------------------------------------------
 const ID = [0x7D, 0x49, 0x43], CHUNK = 256;
@@ -346,13 +427,17 @@ $('read').onclick = async () => {
     $('src').value = m.text;
     $('ex').value = '';
     play();
+    if (inBlocks()) loadBlocks();
     mstat('Read the pedal\'s settings.' + (m.dropped.length ? ` Made standard on the pedal since: ${m.dropped.join(', ')}.` : ''));
   } catch (e) { mstat('Read failed: ' + e.message); }
 };
 
 // --- start ------------------------------------------------------------------------------
 if (!api) status('The compiler (icapn.js) did not load: run web/editor/build.sh.', false);
-else { $('ex').value = 'demo-pedal'; $('ex').onchange(); }
+else {
+  $('ex').value = 'demo-pedal'; $('ex').onchange();
+  try { if (localStorage.getItem('icapn-mode') === 'blocks') setMode(true); } catch (e) {}
+}
 setInterval(frame, 16);   // not rAF: timers and holds keep running in a background tab
 }
 </script>

@@ -19,9 +19,18 @@ for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
 ## Visual rules editor
 
-A block-based editor (Blockly or similar) next to the text editor in
-`web/editor/`. It builds the same DSL tree, so the compiler and runtime don't
-change.
+A first version is in `web/editor/` (the Blocks tab): Blockly 13 (Apache 2.0,
+vendored in `web/editor/vendor/blockly`), blocks for the whole DSL in
+`visual.js`, converting both ways with the JSON document, so the compiler,
+simulator and upload don't change. `node web/editor/test-visual.mjs` round-trips
+every example through it. Still to do:
+
+- Use it for real and rework the blocks that feel clumsy (the effect and param
+  blocks are wide; the pedal block's empty sections take room).
+- Pick names from lists where text fields remain (scene amp and effects,
+  snapshot states, enum values).
+- Warn on blocks left loose on the workspace (they're ignored).
+- Undo across a switch between Text and Blocks (each keeps its own).
 
 ## Rules per switch, not global
 
