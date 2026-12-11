@@ -11,6 +11,7 @@ import ../src/icaptain/presets
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
 import ../src/icaptain/hal/hal
+import ../src/icaptain/io_core
 
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 
@@ -600,6 +601,25 @@ suite "event log scroll":
     var ui = Ui.init()
     ui.scroll_log(log, 8, -3)
     check ui.log_follow
+
+suite "radio settings":
+  test "default on, ID 8; round-trip; out-of-range clamps":
+    var s = default_system()
+    check s.radio_on and s.radio_id == 8
+    s.radio_on = false
+    s.radio_id = 42
+    let back = load_system(system_to_json(s))
+    check not back.radio_on and back.radio_id == 42
+    check load_system("""{"radio_id": 999}""").radio_id == 255
+    check load_system("{}").radio_on
+
+  test "applied at boot and logged":
+    var app = IoApp.init(STD10, default_config())
+    check app.hal.radio_on and app.hal.radio_id == 8
+    var found = false
+    for e in app.engine.log:
+      if e.kind == EV_RADIO: found = e.text == "radio ID 8 ok"
+    check found
 
 suite "encoder scrolls setting":
   test "legacy bool loads; new key round-trips":

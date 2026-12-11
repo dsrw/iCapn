@@ -16,6 +16,8 @@ type
     battery_pct*: int
     backlight_pct*: int           ## TBD-HW: recorded only
     charge_on*: bool              ## TBD-HW: recorded only
+    radio_on*: bool               ## recorded only
+    radio_id*: int
     midi_out*: seq[seq[uint8]]    ## captured outgoing MIDI frames
     midi_in_queue*: seq[HalMidiIn]
     serial*: string               ## captured serial (probe output)
@@ -68,6 +70,12 @@ proc backlight_set*(self: var Hal, percent: int) =
   ## TBD-HW (SPEC §12a #1): the backlight GPIO is unknown, so this only records
   ## the request. Wire it once the probe finds the pin.
   self.backlight_pct = percent
+
+proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
+  ## Host sim: record the settings; "replies" when on and the board has a radio.
+  self.radio_on = on
+  self.radio_id = id
+  on and self.board.radio.present
 
 proc charge_enable*(self: var Hal, on: bool) =
   ## Host sim: the real STD10 drives GP6 (active-high); here we just record it.

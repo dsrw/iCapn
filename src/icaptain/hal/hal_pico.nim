@@ -128,8 +128,8 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     if not adc_up: adc_init(); adc_up = true
     adc_gpio_init(cuint(board.battery_adc))
 
-  # LC12S radio: run-mode bring-up + UART0 at 31250 MIDI (SPEC §0). The module's
-  # RF config frame is left to a probe-confirmed step (see hal/pico/radio.nim).
+  # LC12S radio: UART0 at 31250 MIDI (SPEC §0), module asleep until the app
+  # applies the radio settings (`radio_set`).
   if board.radio.present and board.radio.uart_tx.is_known and
       board.radio.uart_rx.is_known:
     radio_init(cuint(board.radio.uart_tx), cuint(board.radio.uart_rx),
@@ -363,6 +363,15 @@ proc backlight_set*(self: var Hal, percent: int) =
   ## PWM-dim the LCD backlight (STD10: GP8, active-high).
   if self.board.display.present and self.board.display.backlight.is_known:
     backlight.backlight_set(percent)
+
+proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
+  ## Apply the radio settings: configure and wake it, or put it to sleep. Off,
+  ## or no radio, returns false. Blocks ~350 ms when on (see radio.nim).
+  if not self.board.radio.present: return false
+  if not on:
+    radio_enable(false)
+    return false
+  radio_configure(id, power)
 
 proc charge_enable*(self: var Hal, on: bool) =
   ## Drive the battery charge-enable GPIO. STD10: GP6, ACTIVE-HIGH — confirmed

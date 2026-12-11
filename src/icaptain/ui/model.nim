@@ -35,7 +35,8 @@ type
     # setup top level
     AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM
     # midi
-    AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN
+    AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
+    AC_MIDI_RADIO_ID
     # display
     AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_BRIGHT
     # system
@@ -310,6 +311,8 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_MIDI_DEFAULT_CHAN, "Default channel", $int(s.default_channel))
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
+    result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
+    result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_DISPLAY:
     let s = cfg.system
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)

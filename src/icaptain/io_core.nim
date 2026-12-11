@@ -11,6 +11,11 @@ import ./ui/model
 
 const
   CONFIG_SAVE_MS = 2500'u32
+  RADIO_APPLY_MS = 1000'u32
+    ## Radio settings apply this long after the last change, so scrolling
+    ## through IDs doesn't rewrite the module (and stall core0) every detent.
+  RADIO_POWER = 6
+    ## LC12S transmit-power index: 6 = 0 dBm, the Mate's default.
     ## Debounce: save this long after the last config change, so a burst of
     ## edits (or a brightness sweep) becomes one flash write.
   SENSE_MS = 250'u32
@@ -42,6 +47,9 @@ type IoApp* = object
   saved_cfg: Config        ## what's in flash
   cfg_save_at: uint32      ## save deadline (0 = nothing pending)
   probe_sent: bool         ## hardware-probe report written this visit
+  radio_on: bool           ## the radio settings last applied
+  radio_id: int
+  radio_at: uint32         ## when to apply changed radio settings (0 = none)
   inputs: seq[InputEvent]  ## this pass's inputs, for core1
 
 proc display_backlight(brightness: int): int =
@@ -51,6 +59,17 @@ proc display_backlight(brightness: int): int =
   if brightness < BACKLIGHT_CUT: return 0
   let x = (brightness - BACKLIGHT_CUT) * 100 div (100 - BACKLIGHT_CUT)
   max(1, (gamma8(x) * 100 + 127) div 255)
+
+proc apply_radio(self: var IoApp) =
+  ## Configure and wake the radio, or put it to sleep, and log the outcome.
+  let sys = self.engine.config.system
+  self.radio_on = sys.radio_on
+  self.radio_id = sys.radio_id
+  if not self.hal.board.radio.present: return
+  let ok = self.hal.radio_set(sys.radio_on, sys.radio_id, RADIO_POWER)
+  let state = (if not sys.radio_on: 0'u8 elif ok: 1'u8 else: 2'u8)
+  self.engine.log.push(EV_RADIO, MidiMsg(data1: uint8(sys.radio_id), data2: state),
+                       self.hal.ticks_ms)
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## Bring up the hardware and the engine. The config is what's persisted in
@@ -72,6 +91,7 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.hal.charge_enable(cfg.system.battery_charging)
   result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   result.engine.send_ready_ping()
+  result.apply_radio()
 
 proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
              down = false, delta = 0) =
@@ -150,6 +170,9 @@ proc tick*(self: var IoApp): bool =
   io_link_tick()
   discard take_ui_state(self.ui)
   if take_config(self.engine.config):
+    let sys = self.engine.config.system
+    if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
+      self.radio_at = now + RADIO_APPLY_MS
     if self.engine.config != self.saved_cfg:
       self.cfg_save_at = now + CONFIG_SAVE_MS   # (re)start the save debounce
     else:
@@ -260,6 +283,9 @@ proc tick*(self: var IoApp): bool =
   # Debounced config save. The write stalls USB ~40 ms, so it waits until the
   # edits settle. (Only a config from core1 starts the debounce: core0 never
   # changes the config itself.)
+  if self.radio_at != 0 and now >= self.radio_at:
+    self.radio_at = 0
+    self.apply_radio()
   if self.cfg_save_at != 0 and now >= self.cfg_save_at:
     self.hal.flash_save(config_blob(self.engine.config))
     self.saved_cfg = self.engine.config

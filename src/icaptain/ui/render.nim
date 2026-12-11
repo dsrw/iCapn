@@ -78,7 +78,7 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, str
       result[0].add '\n'; result[1].add '\n'; result[2].add '\n'
     first = false
     result[0].add mark & e.text
-    if e.kind != EV_READY: result[1].add "ch" & $e.channel
+    if e.kind in {EV_MIDI_IN, EV_MIDI_OUT}: result[1].add "ch" & $e.channel
     result[2].add stamp_text(e.ticks_ms)
 
 proc main_hint(ui: Ui, eng: Engine): string =

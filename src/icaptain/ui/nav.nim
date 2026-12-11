@@ -162,6 +162,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   case act
   of AC_MIDI_DEFAULT_CHAN:
     cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
+  of AC_MIDI_RADIO_ID:
+    cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
   of AC_DISP_LOG:
@@ -263,6 +265,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row
   of AC_MIDI_THRU_USB: cfg.system.thru_usb = not cfg.system.thru_usb
   of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
+  of AC_MIDI_RADIO: cfg.system.radio_on = not cfg.system.radio_on
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
   of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
   of AC_SYS_CHARGE:
@@ -320,7 +323,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_DEFAULT_CHAN, AC_DISP_BRIGHT, AC_SYS_ENC_USE, AC_DISP_LOG:
+     AC_MIDI_DEFAULT_CHAN, AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
+     AC_DISP_LOG:
     self.editing = true  # enter value-edit
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 

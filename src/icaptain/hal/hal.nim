@@ -8,7 +8,7 @@
 ## Backends expose an identical proc set operating on a `Hal` value:
 ##   init, deinit, ticks_ms, read_switches, pixel/show, read_adc,
 ##   read_battery_pct, midi_send, midi_poll, serial_write,
-##   backlight_set (TBD-HW no-op), charge_enable (TBD-HW no-op).
+##   backlight_set (TBD-HW no-op), charge_enable (TBD-HW no-op), radio_set.
 
 import ../models/[board, palette, midi]
 export board, palette, midi

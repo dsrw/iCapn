@@ -110,6 +110,8 @@ proc system_to_json*(s: SystemConfig): string =
   o["min_brightness"] = jint(s.min_brightness)
   o["thru_usb"] = jbool(s.thru_usb)
   o["thru_din"] = jbool(s.thru_din)
+  o["radio_on"] = jbool(s.radio_on)
+  o["radio_id"] = jint(s.radio_id)
   if s.boot_message.len > 0:
     let bm = jarr()
     for m in s.boot_message: bm.add midi_to_j(m)
@@ -144,6 +146,8 @@ proc load_system*(text: string): SystemConfig =
   result.min_brightness = o.get_int("min_brightness", result.min_brightness).clamp(0, 100)
   result.thru_usb = o.get_bool("thru_usb", result.thru_usb)
   result.thru_din = o.get_bool("thru_din", result.thru_din)
+  result.radio_on = o.get_bool("radio_on", result.radio_on)
+  result.radio_id = o.get_int("radio_id", result.radio_id).clamp(0, 255)
   let bm = o.get("boot_message")
   if bm != nil and bm.kind == JArray:
     result.boot_message = @[]

@@ -41,6 +41,7 @@ type
     EV_READY      ## "ready  iCap'n v1", the first line after boot
     EV_MIDI_OUT
     EV_MIDI_IN
+    EV_RADIO      ## the radio settings were applied: data1 = ID, data2 = RadioState
 
   LogEntry* = object
     ## One log line, 12 bytes. Plain data (the message itself, not its text,
@@ -81,6 +82,11 @@ proc text*(e: LogEntry): string =
   ## The line's text (without the in/out arrow).
   case e.kind
   of EV_READY: "ready  iCap'n v1"
+  of EV_RADIO:
+    case e.data2
+    of 0: "radio off"
+    of 1: "radio ID " & $e.data1 & " ok"
+    else: "radio ID " & $e.data1 & " no reply"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =

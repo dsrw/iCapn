@@ -162,6 +162,8 @@ proc uart_set_fifo_enabled*(uart: ptr UartInst, enabled: bool) {.importc.}
 proc uart_write_blocking*(uart: ptr UartInst, src: ptr uint8, len: csize_t) {.importc.}
 proc uart_is_readable*(uart: ptr UartInst): bool {.importc.}
 proc uart_getc*(uart: ptr UartInst): char {.importc.}
+proc uart_set_baudrate*(uart: ptr UartInst, baudrate: cuint): cuint {.importc, discardable.}
+proc uart_tx_wait_blocking*(uart: ptr UartInst) {.importc.}
 {.pop.}
 
 # --- PIO ------------------------------------------------------------------------

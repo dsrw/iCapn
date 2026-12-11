@@ -34,6 +34,9 @@ type
     min_brightness*: int
     thru_usb*: bool            ## echo USB->USB (def off) (SPEC §5)
     thru_din*: bool            ## DIN<->USB (def off)
+    radio_on*: bool            ## the 2.4 GHz radio (def on)
+    radio_id*: int             ## its Wireless ID, 0..255: units sharing one
+                               ## hear each other (def 8, the Mate's default)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
 
@@ -58,7 +61,9 @@ proc default_system*(): SystemConfig =
     max_brightness: 100,
     min_brightness: 10,
     thru_usb: false,
-    thru_din: false)
+    thru_din: false,
+    radio_on: true,
+    radio_id: 8)
 
 proc default_switch*(name: string, cc: uint8): Switch =
   Switch(
