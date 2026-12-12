@@ -23,10 +23,19 @@ MODELS = {
     "gemma-e2b": "gemma-4-E2B-it-Q4_0.gguf",
     "gemma-e4b": "gemma-4-E4B_q4_0-it.gguf",
 }
+# LookAtMyQuant-packed models, served by lamq_server.py in its own venv (.venv-lamq);
+# same API, with the JSON schema enforced by llguidance instead of llama.cpp's grammar.
+LAMQ_MODELS = {
+    "inkling54": "shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB",
+}
 PORT = 8089
-URL = f"http://127.0.0.1:{PORT}"
+LAMQ_PORT = 8090
 CTX = 32768
 _server: dict = {"model": None, "proc": None}
+
+
+def url(model: str) -> str:
+    return f"http://127.0.0.1:{LAMQ_PORT if model in LAMQ_MODELS else PORT}"
 
 
 def to_json_schema(node: dict, defs: dict | None = None) -> dict:
@@ -84,27 +93,31 @@ def job_schema(job: dict) -> dict | None:
     return s
 
 
-def _up() -> bool:
+def _up(model: str) -> bool:
     try:
-        with urllib.request.urlopen(URL + "/health", timeout=2) as r:
+        with urllib.request.urlopen(url(model) + "/health", timeout=2) as r:
             return r.status == 200
     except Exception:
         return False
 
 
 def ensure_server(model: str):
-    if _server["model"] == model and _up():
+    if _server["model"] == model and _up(model):
         return
     stop_server()
     subprocess.run(["pkill", "-f", f"llama-server.*--port {PORT}"], capture_output=True)
-    path = HERE / "models" / MODELS[model]
+    subprocess.run(["pkill", "-f", f"lamq_server.py.*--port {LAMQ_PORT}"], capture_output=True)
     log = open(HERE / "runs" / f"llama-server-{model}.log", "w")
-    _server["proc"] = subprocess.Popen(
-        ["llama-server", "-m", str(path), "--port", str(PORT), "-c", str(CTX), "-ngl", "99",
-         "--jinja", "-np", "1", "--no-webui"], stdout=log, stderr=subprocess.STDOUT)
+    if model in LAMQ_MODELS:
+        cmd = [str(HERE / ".venv-lamq" / "bin" / "python"), "-I", str(HERE / "lamq_server.py"),
+               LAMQ_MODELS[model], "--port", str(LAMQ_PORT)]
+    else:
+        cmd = ["llama-server", "-m", str(HERE / "models" / MODELS[model]), "--port", str(PORT),
+               "-c", str(CTX), "-ngl", "99", "--jinja", "-np", "1", "--no-webui"]
+    _server["proc"] = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
     _server["model"] = model
-    for _ in range(240):
-        if _up():
+    for _ in range(1200):
+        if _up(model):
             return
         if _server["proc"].poll() is not None:
             raise RuntimeError(f"llama-server exited; see runs/llama-server-{model}.log")
@@ -139,7 +152,7 @@ def run_one(job: dict, model: str) -> dict:
         body.update(temperature=job.get("temperature", 0.7), top_p=0.9, seed=job["seed"])
     if schema is not None:
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "schema": schema}}
-    req = urllib.request.Request(URL + "/v1/chat/completions", data=json.dumps(body).encode(),
+    req = urllib.request.Request(url(model) + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     try:
         t0 = time.time()

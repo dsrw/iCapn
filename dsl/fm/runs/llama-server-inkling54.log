@@ -1,0 +1,23 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Fetching 63 files:   0%|          | 0/63 [00:00<?, ?it/s]Fetching 63 files: 100%|██████████| 63/63 [00:00<00:00, 10232.39it/s]
+ready
+{"prompt": 782, "out": 126, "secs": 14.27, "active_gb": 5.26, "peak_gb": 6.8}
+{"prompt": 416, "out": 95, "secs": 9.71, "active_gb": 5.16, "peak_gb": 6.57}
+{"prompt": 1343, "out": 38, "secs": 9.52, "active_gb": 5.31, "peak_gb": 7.04}
+{"prompt": 1343, "out": 51, "secs": 10.85, "active_gb": 5.31, "peak_gb": 7.04}
+{"prompt": 1343, "out": 50, "secs": 10.74, "active_gb": 5.31, "peak_gb": 7.04}
+{"prompt": 1352, "out": 77, "secs": 12.92, "active_gb": 5.31, "peak_gb": 7.05}
+{"prompt": 782, "out": 157, "secs": 16.75, "active_gb": 5.26, "peak_gb": 6.82}
+{"prompt": 825, "out": 142, "secs": 15.44, "active_gb": 5.26, "peak_gb": 6.87}
+{"prompt": 421, "out": 95, "secs": 9.73, "active_gb": 5.22, "peak_gb": 6.58}
+{"prompt": 1353, "out": 45, "secs": 10.69, "active_gb": 5.31, "peak_gb": 7.05}
+{"prompt": 1353, "out": 49, "secs": 11.1, "active_gb": 5.31, "peak_gb": 7.05}
+{"prompt": 1353, "out": 52, "secs": 11.45, "active_gb": 5.31, "peak_gb": 7.05}
+{"prompt": 1362, "out": 74, "secs": 12.94, "active_gb": 5.31, "peak_gb": 7.0}
+{"prompt": 782, "out": 135, "secs": 15.02, "active_gb": 5.26, "peak_gb": 6.82}
+{"prompt": 820, "out": 149, "secs": 16.42, "active_gb": 5.26, "peak_gb": 6.87}
+{"prompt": 433, "out": 95, "secs": 9.8, "active_gb": 5.22, "peak_gb": 6.6}
+{"prompt": 1377, "out": 48, "secs": 10.98, "active_gb": 5.31, "peak_gb": 7.01}
+{"prompt": 1377, "out": 52, "secs": 11.6, "active_gb": 5.31, "peak_gb": 7.01}
+{"prompt": 1377, "out": 52, "secs": 11.42, "active_gb": 5.31, "peak_gb": 7.01}
+{"prompt": 1386, "out": 74, "secs": 13.12, "active_gb": 5.31, "peak_gb": 7.02}

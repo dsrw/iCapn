@@ -13,6 +13,7 @@ fine-tune of it) behind the same pipeline.**
 
 | model (Mac, same pipeline + specs, menu rev 4) | behaviour checks passed | fully correct runs | small config / demo |
 |---|---|---|---|
+| Inkling 2 Mini, LookAtMyQuant 1.65-bit (Apache 2.0 weights, 5.4 GB; Mac only, see 6.5) | 99.7% | 17/18 | 141 s / 14 min |
 | **Gemma 4 E4B** (Apache 2.0, 4-bit 5.2 GB) | **95%** | **11/18** | 53 s / 4 min |
 | Qwen3.5-4B (Apache 2.0, 3.0 GB) | 84% | 7/18 | 65 s / 5.6 min |
 | Gemma 4 E2B (Apache 2.0, 2.8 GB) | 76% | 4/18 | 28 s / 2.2 min |
@@ -337,6 +338,29 @@ rest from `runs/menu4/`. Model times are on a fanless M4 MacBook Air (one model 
 a time; one earlier run overlapped a thermal shutdown and is excluded from timing).
 The phone (3B) wasn't rerun on rev 4; its rev-1 numbers are in the TL;DR.
 
+### 6.5 Inkling 2 Mini (added 2026-12-11 evening)
+
+Thinking Machines' Inkling 2 Mini (26.4B-parameter looped MoE, 3.4–5.4B active, Apache 2.0)
+as compressed to 1.65 bits/parameter by LookAtMyQuant
+(`shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB`). Not a GGUF: it needs the LookAtMyQuant
+MLX runtime, which has no structured output, so `lamq_server.py` drives the model token by token
+with every step masked by an llguidance matcher compiled from the job's JSON schema (the same
+guarantee as llama.cpp's grammar). Same suite, same passes, menu rev 4:
+
+| | E1 | E2 | E3 looper | E4 | E10* | demo | overall | fully correct |
+|---|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini 5.4 GB | 100% (3) | 100% (3) | 100% (3) | 100% (3) | 100% (3) | 99% (2) | **99.7%** | **17/18** |
+| Gemma 4 E4B (for comparison) | 94% (1) | 86% (2) | 100% (3) | 97% (2) | 100% (3) | 96% | 95% | 11/18 |
+
+The one miss: the demo's expression-pedal wah toggle sent CC 40 instead of CC 48 (seed 3).
+Cost: ~2.4 min per small config and ~14 min for the demo on the M4 Air (~2.7× Gemma E4B; this
+token-by-token path skips the runtime's fused decoder and drafter), ~7–7.7 GB peak memory. It
+does not fit an 8 GB phone; the author's phone build (3.9 GB in RAM + 5.6 GB streamed from flash,
+~9 tok/s on an iPhone Air) and a requantization of the full model are the follow-ups if this is
+pursued. Caution when running: the first version of `lamq_server.py` used a generic prefill that
+swapped the Mac into a hard lock; the current one uses the runtime's own prefill, caps MLX memory,
+and `mem_watchdog.sh` kills the server near exhaustion.
+
 ## 7. Verdict
 
 | | Apple FM | own open model (Gemma 4 E4B) |
@@ -384,6 +408,7 @@ needed before trusting the numbers); prose evals E5–E14 were only run in part 
 | `fm_patterns.py` | v3 pattern pipeline |
 | `fm_eval.nim`, `make_specs.py`, `specs/` | id-agnostic behaviour scoring |
 | `fm_v4.py` | v4: patterns + split / facts / choose passes, menu rev 4 fixes |
+| `lamq_server.py`, `mem_watchdog.sh`, `run_inkling.sh` | LookAtMyQuant models (Inkling 2 Mini) with llguidance schema enforcement, served to `llama.py` as `--target llama-inkling54`; needs `.venv-lamq` (`lookatmyquant`, `llguidance`) |
 | `llama.py` | open-weight models via llama-server with schema-enforced output (`--target llama-<model>`; GGUFs in `models/`, gitignored) |
 | `LOOPER_MIDI.md` | how 10 real loopers are controlled over MIDI |
 | `run_menu.sh`, `run_e10.sh` | the rev-4 runs |

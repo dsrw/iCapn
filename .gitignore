@@ -52,3 +52,4 @@ dsl/fm/runs/tmp/
 __pycache__/
 dsl/fm/fm_eval
 dsl/fm/models/
+dsl/fm/.venv-lamq/
