@@ -81,7 +81,7 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site
-          cp sim/web/index.html sim/web/sim.bundle.js _site/
+          cp sim/web/index.html sim/web/sim.bundle.js sim/web/sim.js sim/web/pedal.css _site/
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3

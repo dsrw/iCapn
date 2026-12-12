@@ -5,8 +5,9 @@
 #   ./build_pico.sh
 #
 # This embeds that uf2 as base64 (web/uf2-data.mjs) and bundles the driver +
-# rp2040js into a single self-contained IIFE the page loads. Both generated
-# files are gitignored; re-run this after rebuilding the firmware.
+# rp2040js into a single self-contained IIFE, then builds the page itself
+# (web/sim_page.nim -> web/sim.js, with the shared pedal from ../web/pedal).
+# The generated files are gitignored; re-run this after rebuilding the firmware.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE/.."
@@ -23,5 +24,9 @@ node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';writeFil
 echo ">> bundling -> web/sim.bundle.js"
 node_modules/.bin/esbuild web/sim-entry.mjs --bundle --format=iife --platform=browser --outfile=web/sim.bundle.js
 
-ls -la web/sim.bundle.js
-echo ">> done. Open web/index.html in a browser, or publish web/{index.html,sim.bundle.js}."
+echo ">> the page (Nim + Karax) -> web/sim.js, and the shared pedal styles"
+nim js -d:release --hints:off --path:../web/vendor/karax -o:web/sim.js web/sim_page.nim
+cp ../web/pedal/pedal.css web/pedal.css
+
+ls -la web/sim.bundle.js web/sim.js
+echo ">> done. Open web/index.html in a browser, or publish web/{index.html,sim.bundle.js,sim.js,pedal.css}."

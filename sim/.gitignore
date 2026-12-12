@@ -3,3 +3,5 @@ node_modules/
 *.png
 web/uf2-data.mjs
 web/sim.bundle.js
+web/sim.js
+web/pedal.css

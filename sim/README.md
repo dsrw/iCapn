@@ -37,6 +37,8 @@ cd sim && npm install
 - `mcp/driver.mjs` — headless: core + PNG decoder + "act, then run until the
   screen settles". Used by the MCP server, `render.mjs` and `drive_demo.mjs`.
 - `web/sim-entry.mjs` — browser: core paced against the wall clock + canvas.
+- `web/sim_page.nim` — the page (Nim, Karax): the shared pedal from
+  `../web/pedal/` (also the editor's), wired to the emulator.
 
 ## Headless: render a frame
 
@@ -48,7 +50,8 @@ node drive_demo.mjs                  # scripted: home -> SW1 -> literal encoder 
 ## Browser
 
 ```sh
-./web/build.sh          # embeds the uf2 + bundles rp2040js -> web/sim.bundle.js
+./web/build.sh          # embeds the uf2 + bundles rp2040js -> web/sim.bundle.js,
+                        # builds the page -> web/sim.js (+ pedal.css)
 # then serve web/ over http (e.g. python3 -m http.server -d web) and open index.html
 ```
 
@@ -59,7 +62,7 @@ the device is operated **directly**: click a footswitch or the knob to press it,
 hold to hold (hold the knob ~1 s for setup/back — the firmware times it). The
 only indirect controls are the **encoder rotation** (the arrows; click = one
 detent, hold = repeat; or scroll on the knob) and the **expression pedals**
-(sliders under the device). The down arrow turns clockwise, up counter-clockwise.
+(under the device: drag up and down). The down arrow turns clockwise, up counter-clockwise.
 Keys: `1-5` top row, `6-0` bottom row, `↓`/`→` clockwise, `↑`/`←`
 counter-clockwise, `Enter`/`Space` = knob (held as long as the key is).
 
