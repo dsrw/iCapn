@@ -15,7 +15,8 @@
 ##                                  on value, off value, mirrored state
 ##   groups      GroupWords each:   state, members offset (-1: none)
 ##                                  -> one binding index (or -1) per enum value
-##   scenes      SceneWords each:   amp group, amp value, effects offset, count
+##   scenes      SceneWords each:   picks offset, pick count, effects offset, count
+##                                  -> picks: (group, value) word pairs
 ##   snapshots   SnapshotWords each: states offset, count, slots, persist
 ##   controls    ControlWords each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
@@ -36,7 +37,7 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 2
+  FormatVersion* = 3
   HeaderWords* = 32
   StateWords* = 7
   BindingWords* = 8
@@ -215,8 +216,8 @@ proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, 
 proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 0)
 proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 1)
 
-proc scene_amp_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 0)
-proc scene_amp_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 1)
+proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 0)
+proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 1)
 proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 2)
 proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 3)
 
@@ -285,7 +286,7 @@ proc str*(p: Program, idx: int): string =
   for _ in 0 ..< idx:
     at += 1 + (p.w(at) + 1) div 2
   let n = p.w(at)
-  result = newString(n)
+  result = new_string(n)
   for k in 0 ..< n:
     let word = uint16(p.w(at + 1 + k div 2))
     result[k] = char(if k mod 2 == 0: word and 0xFF else: word shr 8)
@@ -323,7 +324,7 @@ proc verify*(p: Program): string =
     if n < 0 or p.hdr(h_off) < HeaderWords or p.hdr(h_off) + n * size > p.words:
       return "table out of range"
   # Instruction boundaries, then operands.
-  var starts = newSeq[bool](code_len + 1)
+  var starts = new_seq[bool](code_len + 1)
   var pc = 0
   while pc < code_len:
     let n = p.op_len(pc)
@@ -401,8 +402,14 @@ proc verify*(p: Program): string =
       for k in 0 ..< p.scene_effect_count(sc):
         let b = p.w(e + k)
         if b < 0 or b >= nb: return "scene effect binding"
-    let ag = p.scene_amp_group(sc)
-    if ag < -1 or ag >= ng: return "scene amp group"
+    let pk = p.scene_picks(sc)
+    if p.scene_pick_count(sc) > 0:
+      if pk < HeaderWords or pk + 2 * p.scene_pick_count(sc) > p.words: return "scene picks"
+      for k in 0 ..< p.scene_pick_count(sc):
+        let g = p.w(pk + 2 * k)
+        if g < 0 or g >= ng: return "scene pick group"
+        let v = p.w(pk + 2 * k + 1)
+        if v < 0 or v > p.state_max(p.group_state(g)): return "scene pick value"
   let m = p.hdr(H_MANAGED_OFF)
   if p.count(H_MANAGED) > 0:
     if m < HeaderWords or m + p.count(H_MANAGED) > p.words: return "managed list"

@@ -141,6 +141,10 @@
             "$ref": "#/$defs/param"
           },
           "maxItems": 8
+        },
+        "name": {
+          "type": "string",
+          "description": "shown in the editor; the id stays the same when it's renamed"
         }
       }
     },
@@ -223,8 +227,7 @@
       "type": "object",
       "required": [
         "id",
-        "kind",
-        "state"
+        "kind"
       ],
       "additionalProperties": false,
       "properties": {
@@ -233,12 +236,14 @@
         },
         "kind": {
           "enum": [
-            "radio"
-          ]
+            "radio",
+            "set"
+          ],
+          "description": "radio: one member on at a time (needs state); set: members just kept together, nothing enforced"
         },
         "state": {
           "type": "string",
-          "description": "the enum stateDecl this group constrains"
+          "description": "the enum stateDecl this group constrains (radio; absent while the group is empty)"
         },
         "members": {
           "type": "object",
@@ -254,6 +259,9 @@
         "max_active": {
           "type": "integer",
           "default": 1
+        },
+        "name": {
+          "type": "string"
         }
       }
     },
@@ -263,13 +271,24 @@
       "properties": {
         "amp": {
           "type": "string",
-          "description": "effectId selected when applied with touch_amp"
+          "description": "older form of picks: a member value of whichever one-at-a-time group owns it"
         },
         "effects_on": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        },
+        "name": {
+          "type": "string",
+          "description": "shown in the editor; the id stays the same when it's renamed"
+        },
+        "picks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "group id -> member value: the choice the scene makes in each one-at-a-time group, applied with touch_amp"
         }
       }
     },

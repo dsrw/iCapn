@@ -37,29 +37,29 @@ const
                    "continuous"]                                    # expression
   PlaceholderKeys = ["name", "short"]
 
-proc fail(msg: string) {.noreturn.} = raise newException(DocumentError, msg)
+proc fail(msg: string) {.noreturn.} = raise new_exception(DocumentError, msg)
 
 proc is_standard*(ct: JsonNode): bool =
   ## A control in the standard shape: a standard mode and no advanced keys.
   if ct.kind != JObject: return false
   for k in AdvancedKeys:
-    if ct.hasKey(k): return false
-  ct{"mode"}.getStr("") in StandardModes
+    if ct.has_key(k): return false
+  ct{"mode"}.get_str("") in StandardModes
 
 proc describe(ct: JsonNode): string =
-  let kind = ct{"kind"}.getStr("control")
-  if kind == "encoder": "encoder" else: kind & " " & $ct{"index"}.getInt(0)
+  let kind = ct{"kind"}.get_str("control")
+  if kind == "encoder": "encoder" else: kind & " " & $ct{"index"}.get_int(0)
 
 # --- standard records <-> controls.json --------------------------------------------
 
 proc to_record(ct: JsonNode): JsonNode =
   ## A standard control as its controls.json record.
-  result = newJObject()
+  result = new_j_object()
   for k, v in ct.pairs:
     case k
     of "kind", "index", "id", "push": discard
     of "mode":
-      result[if ct["kind"].getStr == "switch": "send_mode" else: "mode"] = v
+      result[if ct["kind"].get_str == "switch": "send_mode" else: "mode"] = v
     else: result[k] = v
 
 proc from_record(kind: string, index: int, rec: JsonNode): JsonNode =
@@ -73,8 +73,8 @@ proc from_record(kind: string, index: int, rec: JsonNode): JsonNode =
 proc placeholder(ct: JsonNode): JsonNode =
   result = %*{"advanced": true}
   for k in PlaceholderKeys:
-    if ct.hasKey(k): result[k] = ct[k]
-  if not result.hasKey("name") and ct.hasKey("id"): result["name"] = ct["id"]
+    if ct.has_key(k): result[k] = ct[k]
+  if not result.has_key("name") and ct.has_key("id"): result["name"] = ct["id"]
 
 # --- the stored source -------------------------------------------------------------
 
@@ -83,7 +83,7 @@ proc source_json*(stored: string): JsonNode =
   ## A compressed one must be inflated by the caller first.
   if stored.len == 0: return nil
   case stored[0]
-  of SourceJson: parseJson(stored[1 .. ^1])
+  of SourceJson: parse_json(stored[1 .. ^1])
   of SourceDeflate: fail("the advanced source is compressed: inflate it first")
   else: fail("unknown advanced source format")
 
@@ -106,27 +106,27 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
   ## CompileError.
   if doc == nil or doc.kind != JObject: fail("the document isn't an object")
   if doc{"controls"} == nil or doc["controls"].kind != JArray: fail("the document has no controls")
-  var ctl = if base_controls != nil: base_controls.copy else: newJObject()
+  var ctl = if base_controls != nil: base_controls.copy else: new_j_object()
   for key in ["switches", "expression"]:
-    if ctl{key} == nil: ctl[key] = newJArray()
+    if ctl{key} == nil: ctl[key] = new_j_array()
     for i in 0 ..< ctl[key].len:
-      if ctl[key][i]{"advanced"}.getBool(false):
-        var rec = newJObject()
+      if ctl[key][i]{"advanced"}.get_bool(false):
+        var rec = new_j_object()
         for k in PlaceholderKeys:
-          if ctl[key][i].hasKey(k): rec[k] = ctl[key][i][k]
+          if ctl[key][i].has_key(k): rec[k] = ctl[key][i][k]
         ctl[key].elems[i] = rec
-  if ctl{"encoder"}{"advanced"}.getBool(false):
-    ctl["encoder"] = %*{"name": ctl["encoder"]{"name"}.getStr("Enc")}
+  if ctl{"encoder"}{"advanced"}.get_bool(false):
+    ctl["encoder"] = %*{"name": ctl["encoder"]{"name"}.get_str("Enc")}
 
-  var adv = newJArray()
+  var adv = new_j_array()
   for ct in doc["controls"]:
-    let kind = ct{"kind"}.getStr
-    let index = ct{"index"}.getInt(1)
+    let kind = ct{"kind"}.get_str
+    let index = ct{"index"}.get_int(1)
     case kind
     of "switch", "expression":
       let key = if kind == "switch": "switches" else: "expression"
       if index < 1: fail(describe(ct) & ": index starts at 1")
-      while ctl[key].len < index: ctl[key].add newJObject()
+      while ctl[key].len < index: ctl[key].add new_j_object()
       if ct.is_standard: ctl[key].elems[index - 1] = to_record(ct)
       else:
         ctl[key].elems[index - 1] = placeholder(ct)
@@ -135,7 +135,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
     of "encoder":
       if ct.is_standard:
         ctl["encoder"] = to_record(ct)
-        if ct.hasKey("push"): ctl["push"] = ct["push"]
+        if ct.has_key("push"): ctl["push"] = ct["push"]
       else:
         ctl["encoder"] = placeholder(ct)
         adv.add ct
@@ -144,7 +144,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
   result.controls = $ctl
 
   if adv.len == 0: return
-  var src = newJObject()
+  var src = new_j_object()
   for k, v in doc.pairs:
     if k notin ["controls", "device"]: src[k] = v
   src["controls"] = adv
@@ -158,57 +158,57 @@ proc merge*(controls_json: string, source: JsonNode,
   ## A pedal's stored config as one document. Advanced controls come from the
   ## source, with the names the pedal holds now; one the pedal has made
   ## standard since is left out and listed in `dropped`.
-  let ctl = parseJson(controls_json)
-  var doc = newJObject()
+  let ctl = parse_json(controls_json)
+  var doc = new_j_object()
   doc["icapn_dsl"] = %"0.2"
   if device != nil: doc["device"] = device
   if source != nil:
     for k, v in source.pairs:
       if k != "controls": doc[k] = v
-  var controls = newJArray()
+  var controls = new_j_array()
   proc advanced_for(kind: string, index: int): JsonNode =
     if source == nil or source{"controls"} == nil: return nil
     for ct in source["controls"]:
-      if ct{"kind"}.getStr == kind and (kind == "encoder" or ct{"index"}.getInt(0) == index):
+      if ct{"kind"}.get_str == kind and (kind == "encoder" or ct{"index"}.get_int(0) == index):
         return ct
   proc add_control(kind: string, index: int, rec: JsonNode) =
     if rec == nil or rec.kind != JObject: return
-    if rec{"advanced"}.getBool(false):
+    if rec{"advanced"}.get_bool(false):
       let a = advanced_for(kind, index)
       if a == nil: return            # out of date: the source doesn't have it
       var c = a.copy
       for k in PlaceholderKeys:
-        if rec.hasKey(k): c[k] = rec[k]
+        if rec.has_key(k): c[k] = rec[k]
       controls.add c
     else:
       var c = from_record(kind, index, rec)
       if kind == "encoder" and ctl{"push"} != nil: c["push"] = ctl["push"]
       controls.add c
-  for i, rec in ctl{"switches"}.getElems: add_control("switch", i + 1, rec)
+  for i, rec in ctl{"switches"}.get_elems: add_control("switch", i + 1, rec)
   add_control("encoder", 1, ctl{"encoder"})
-  for j, rec in ctl{"expression"}.getElems: add_control("expression", j + 1, rec)
+  for j, rec in ctl{"expression"}.get_elems: add_control("expression", j + 1, rec)
   if source != nil and source{"controls"} != nil:
     for ct in source["controls"]:
-      let kind = ct{"kind"}.getStr
-      let index = ct{"index"}.getInt(1)
+      let kind = ct{"kind"}.get_str
+      let index = ct{"index"}.get_int(1)
       let rec = case kind
         of "switch": ctl{"switches"}{index - 1}
         of "expression": ctl{"expression"}{index - 1}
         else: ctl{"encoder"}
-      if rec == nil or not rec{"advanced"}.getBool(false):
+      if rec == nil or not rec{"advanced"}.get_bool(false):
         result.dropped.add describe(ct)
   doc["controls"] = controls
   result.doc = doc
 
 # --- the config blob ------------------------------------------------------------------
 
-proc frame(s: string): string = toHex(s.len, 4) & s
+proc frame(s: string): string = to_hex(s.len, 4) & s
 
 proc blob_parts*(blob: string): seq[string] =
   ## A config blob's sections (system, controls, palette, advanced source).
   var i = 0
   while i + 4 <= blob.len:
-    let n = parseHexInt(blob[i ..< i + 4])
+    let n = parse_hex_int(blob[i ..< i + 4])
     i += 4
     if n == 0 or i + n > blob.len: fail("broken config blob")
     result.add blob[i ..< i + n]

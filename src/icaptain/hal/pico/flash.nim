@@ -18,7 +18,7 @@ var staging: array[FLASH_REGION, uint8]   # in BSS, not on the small MCU stack
 
 proc flash_read*(dst: var openArray[uint8]) =
   let n = min(dst.len, FLASH_REGION)
-  if n > 0: copyMem(addr dst[0], cast[pointer](XIP_BASE + FLASH_OFFSET), n)
+  if n > 0: copy_mem(addr dst[0], cast[pointer](XIP_BASE + FLASH_OFFSET), n)
 
 proc flash_ptr*(offset: uint32): ptr UncheckedArray[uint8] =
   ## Memory-mapped (XIP) view of flash at `offset`: read in place, no copy.
@@ -41,7 +41,7 @@ proc flash_write_at(offset: uint32, region: int, src: openArray[uint8]) =
   ## is parked (a no-op until core1 exists).
   let n = min(src.len, region)
   for b in staging.mitems: b = 0xFF
-  if n > 0: copyMem(addr staging[0], unsafeAddr src[0], n)
+  if n > 0: copy_mem(addr staging[0], unsafe_addr src[0], n)
   let sector = FLASH_SECTOR_SIZE
   let page = FLASH_PAGE_SIZE
   let erase = clamp((uint32(n) + sector - 1) and not (sector - 1), sector, uint32(region))

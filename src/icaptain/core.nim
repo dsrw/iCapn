@@ -72,7 +72,7 @@ type
 
 proc init*(self: var EventLog, capacity = EVENT_LOG_CAP) =
   ## Allocate the ring (once; later calls keep it).
-  if self.entries.len == 0: self.entries.setLen(capacity)
+  if self.entries.len == 0: self.entries.set_len(capacity)
 
 proc capacity*(self: EventLog): int = self.entries.len
 
@@ -140,7 +140,7 @@ proc stamp_text*(ticks_ms: uint32): string =
   let s = (ticks_ms div 1000) mod 6000
   let m = s div 60
   let sec = s mod 60
-  result = newStringOfCap(5)
+  result = new_string_of_cap(5)
   result.add char(ord('0') + int(m div 10)); result.add char(ord('0') + int(m mod 10))
   result.add ':'
   result.add char(ord('0') + int(sec div 10)); result.add char(ord('0') + int(sec mod 10))

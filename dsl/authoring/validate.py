@@ -121,6 +121,9 @@ def _semantic_errors(tree):
 
     # ---- groups: radio state must be enum; members subset of enum + bindings ----
     for gid, g in groups.items():
+        # A group that just keeps effects together, or an empty one, has no state.
+        if g.get("kind", "radio") != "radio" or (not g.get("state") and not g.get("members")):
+            continue
         st = g.get("state")
         if st not in state_ids:
             errs.append(_err("error", "state_ref_missing",
@@ -169,6 +172,19 @@ def _semantic_errors(tree):
                              f"/scenes/{sid}/amp",
                              f"scene '{sid}' amp '{amp}' is neither a radio-group member value nor a binding id.",
                              "amp should be an enum member of the amp radio group (e.g. 'champ')."))
+        picks = sc.get("picks") or {}
+        for gid, value in picks.items():
+            g = groups.get(gid)
+            if not isinstance(g, dict) or g.get("kind", "radio") != "radio":
+                errs.append(_err("error", "scene_pick_group_missing",
+                                 f"/scenes/{sid}/picks/{gid}",
+                                 f"scene '{sid}' picks in '{gid}', which isn't a one-at-a-time group.",
+                                 f"use one of {sorted(k for k, x in groups.items() if isinstance(x, dict) and x.get('kind', 'radio') == 'radio')}."))
+            elif value not in (g.get("members") or {}):
+                errs.append(_err("error", "scene_pick_value_missing",
+                                 f"/scenes/{sid}/picks/{gid}",
+                                 f"scene '{sid}' picks '{value}' in group '{gid}', which has no such member.",
+                                 f"use one of {sorted((g.get('members') or {}).keys())}."))
 
     # ---- snapshots: states exist ----
     for sid, sn in snapshots.items():

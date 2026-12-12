@@ -52,8 +52,8 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
   result.battery_present = false
-  result.sw = newSeq[SwitchRuntime](config.switches.len)
-  result.exp = newSeq[ExpRuntime](config.expression.len)
+  result.sw = new_seq[SwitchRuntime](config.switches.len)
+  result.exp = new_seq[ExpRuntime](config.expression.len)
   result.enc_value = config.encoder.init
   # Seed LEDs from each switch's off-state (SPEC §9a init).
   for i in 0 ..< config.switches.len:
@@ -64,8 +64,8 @@ proc reconfigure*(self: var Engine, config: Config) =
   ## Swap in a whole new config (an upload): every control starts off again,
   ## the log and the battery readings stay.
   self.config = config
-  self.sw = newSeq[SwitchRuntime](config.switches.len)
-  self.exp = newSeq[ExpRuntime](config.expression.len)
+  self.sw = new_seq[SwitchRuntime](config.switches.len)
+  self.exp = new_seq[ExpRuntime](config.expression.len)
   self.enc_value = config.encoder.init
   self.push_on = false
   for i in 0 ..< config.switches.len:

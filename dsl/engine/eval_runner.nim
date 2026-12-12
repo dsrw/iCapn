@@ -26,123 +26,123 @@
 import std/[json, os, strutils, algorithm, tables]
 import icapn_engine
 
-var totalChecks = 0
-var totalFail = 0
-var totalEvals = 0
-var failedEvals = 0
+var total_checks = 0
+var total_fail = 0
+var total_evals = 0
+var failed_evals = 0
 
-proc fail(evalName, stepLabel, msg: string) =
-  inc totalFail
-  echo "    FAIL [", evalName, " / ", stepLabel, "] ", msg
+proc fail(eval_name, step_label, msg: string) =
+  inc total_fail
+  echo "    FAIL [", eval_name, " / ", step_label, "] ", msg
 
-proc ok() = inc totalChecks
+proc ok() = inc total_checks
 
-proc sortedStrs(xs: seq[string]): seq[string] =
+proc sorted_strs(xs: seq[string]): seq[string] =
   result = xs
   result.sort()
 
-proc jsonToStr(j: JsonNode): string =
+proc json_to_str(j: JsonNode): string =
   case j.kind
-  of JString: j.getStr
-  of JInt: $j.getInt
-  of JBool: (if j.getBool: "true" else: "false")
+  of JString: j.get_str
+  of JInt: $j.get_int
+  of JBool: (if j.get_bool: "true" else: "false")
   else: $j
 
-proc runStep(e: Engine, evalName: string, idx: int, step: JsonNode) =
-  let label = step{"comment"}.getStr("step " & $idx)
+proc run_step(e: Engine, eval_name: string, idx: int, step: JsonNode) =
+  let label = step{"comment"}.get_str("step " & $idx)
   # --- fire event ---
-  if step.hasKey("switch"):
-    e.switchEvent(step["switch"].getStr, step{"action"}.getStr("press"))
-  elif step.hasKey("encoder"):
-    e.encoderEvent(step["encoder"].getStr, step{"action"}.getStr("rotate"),
-                   step{"delta"}.getInt(0))
-  elif step.hasKey("expression"):
-    e.expressionEvent(step["expression"].getStr, step{"action"}.getStr("change"),
-                      step{"position"}.getInt(-1))
-  elif step.hasKey("advance_ms"):
-    e.advance(step["advance_ms"].getInt)
-  elif step.hasKey("inbound"):
+  if step.has_key("switch"):
+    e.switch_event(step["switch"].get_str, step{"action"}.get_str("press"))
+  elif step.has_key("encoder"):
+    e.encoder_event(step["encoder"].get_str, step{"action"}.get_str("rotate"),
+                   step{"delta"}.get_int(0))
+  elif step.has_key("expression"):
+    e.expression_event(step["expression"].get_str, step{"action"}.get_str("change"),
+                      step{"position"}.get_int(-1))
+  elif step.has_key("advance_ms"):
+    e.advance(step["advance_ms"].get_int)
+  elif step.has_key("inbound"):
     let ib = step["inbound"]
-    e.inboundEvent(ib["event"].getStr, ib{"channel"}.getInt(1),
-                   ib{"number"}.getInt(0), ib{"value"}.getInt(0))
+    e.inbound_event(ib["event"].get_str, ib{"channel"}.get_int(1),
+                   ib{"number"}.get_int(0), ib{"value"}.get_int(0))
 
-  let emitted = e.takeMidi()
+  let emitted = e.take_midi()
 
   # --- check emitted MIDI (sorted multiset) ---
-  if step.hasKey("expect_midi"):
+  if step.has_key("expect_midi"):
     var want: seq[string] = @[]
-    for m in step["expect_midi"]: want.add m.getStr
-    let gotS = sortedStrs(emitted)
-    let wantS = sortedStrs(want)
-    if gotS == wantS: ok()
+    for m in step["expect_midi"]: want.add m.get_str
+    let got_s = sorted_strs(emitted)
+    let want_s = sorted_strs(want)
+    if got_s == want_s: ok()
     else:
-      fail(evalName, label, "midi mismatch\n        want: " & $wantS &
-           "\n        got:  " & $gotS)
+      fail(eval_name, label, "midi mismatch\n        want: " & $want_s &
+           "\n        got:  " & $got_s)
 
   # --- check LEDs ---
-  if step.hasKey("check_led"):
-    for ctlId, spec in step["check_led"].pairs:
-      let l = e.led(ctlId)
-      if spec.hasKey("color"):
-        if l.color == spec["color"].getStr: ok()
-        else: fail(evalName, label, ctlId & ".color want " &
-                   spec["color"].getStr & " got " & l.color)
-      if spec.hasKey("label"):
-        if l.label == spec["label"].getStr: ok()
-        else: fail(evalName, label, ctlId & ".label want '" &
-                   spec["label"].getStr & "' got '" & l.label & "'")
-      if spec.hasKey("blink"):
-        if l.blink == spec["blink"].getBool: ok()
-        else: fail(evalName, label, ctlId & ".blink want " &
-                   $spec["blink"].getBool & " got " & $l.blink)
+  if step.has_key("check_led"):
+    for ctl_id, spec in step["check_led"].pairs:
+      let l = e.led(ctl_id)
+      if spec.has_key("color"):
+        if l.color == spec["color"].get_str: ok()
+        else: fail(eval_name, label, ctl_id & ".color want " &
+                   spec["color"].get_str & " got " & l.color)
+      if spec.has_key("label"):
+        if l.label == spec["label"].get_str: ok()
+        else: fail(eval_name, label, ctl_id & ".label want '" &
+                   spec["label"].get_str & "' got '" & l.label & "'")
+      if spec.has_key("blink"):
+        if l.blink == spec["blink"].get_bool: ok()
+        else: fail(eval_name, label, ctl_id & ".blink want " &
+                   $spec["blink"].get_bool & " got " & $l.blink)
 
   # --- check state ---
-  if step.hasKey("check_state"):
+  if step.has_key("check_state"):
     for sid, want in step["check_state"].pairs:
-      let got = valStr(e.state.getOrDefault(sid, Value(kind: vkStr, s: "<unset>")))
-      if got == jsonToStr(want): ok()
-      else: fail(evalName, label, "state " & sid & " want " &
-                 jsonToStr(want) & " got " & got)
+      let got = val_str(e.state.get_or_default(sid, Value(kind: vk_str, s: "<unset>")))
+      if got == json_to_str(want): ok()
+      else: fail(eval_name, label, "state " & sid & " want " &
+                 json_to_str(want) & " got " & got)
 
-proc resolveTree(spec: JsonNode, specPath: string): JsonNode =
+proc resolve_tree(spec: JsonNode, spec_path: string): JsonNode =
   let t = spec["tree"]
   if t.kind == JString:
-    let p = specPath.parentDir / t.getStr
-    result = parseFile(p)
+    let p = spec_path.parent_dir / t.get_str
+    result = parse_file(p)
   else:
     result = t
 
-proc runEval(specPath: string) =
-  inc totalEvals
-  let spec = parseFile(specPath)
-  let name = spec{"name"}.getStr(specPath.extractFilename)
-  let before = totalFail
-  echo "== ", name, "  (", specPath.extractFilename, ")"
-  let tree = resolveTree(spec, specPath)
-  let e = newEngine(tree)
+proc run_eval(spec_path: string) =
+  inc total_evals
+  let spec = parse_file(spec_path)
+  let name = spec{"name"}.get_str(spec_path.extract_filename)
+  let before = total_fail
+  echo "== ", name, "  (", spec_path.extract_filename, ")"
+  let tree = resolve_tree(spec, spec_path)
+  let e = new_engine(tree)
   var i = 0
   for step in spec["steps"]:
-    runStep(e, name, i, step)
+    run_step(e, name, i, step)
     inc i
   if e.warnings.len > 0:
     for w in e.warnings: echo "    warn: ", w
-  if totalFail > before: inc failedEvals
+  if total_fail > before: inc failed_evals
 
-when isMainModule:
+when is_main_module:
   var specs: seq[string] = @[]
-  for i in 1 .. paramCount():
-    specs.add paramStr(i)
+  for i in 1 .. param_count():
+    specs.add param_str(i)
   if specs.len == 0:
     # default: every *.json in the evals/ dir next to this binary's source
-    let dir = currentSourcePath().parentDir / "evals"
-    for f in walkFiles(dir / "*.json"):
+    let dir = current_source_path().parent_dir / "evals"
+    for f in walk_files(dir / "*.json"):
       specs.add f
     specs.sort()
   for s in specs:
-    runEval(s)
+    run_eval(s)
   echo ""
   echo "-----------------------------------------------------------"
-  echo "evals: ", totalEvals, "   eval failures: ", failedEvals
-  echo "assertions: ", totalChecks + totalFail, "   passed: ", totalChecks,
-       "   failed: ", totalFail
-  if totalFail > 0: quit(1)
+  echo "evals: ", total_evals, "   eval failures: ", failed_evals
+  echo "assertions: ", total_checks + total_fail, "   passed: ", total_checks,
+       "   failed: ", total_fail
+  if total_fail > 0: quit(1)

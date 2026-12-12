@@ -14,7 +14,7 @@ import ../src/icaptain/rules/[compiler, runtime, gestures, player, document]
 import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
 
-const EvalDir = currentSourcePath().parentDir / ".." / "dsl" / "engine" / "evals"
+const EvalDir = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
 
 proc midi_str(m: OutMsg): string =
   case m.kind
@@ -26,7 +26,7 @@ proc midi_str(m: OutMsg): string =
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
   of MK_NONE: "none"
 
-proc hex(c: int): string = toHex(c and 0xFFFFFF, 6)
+proc hex(c: int): string = to_hex(c and 0xFFFFFF, 6)
 
 proc state_str(rt: Runtime, syms: Symbols, s: int): string =
   let v = rt.value(s)
@@ -37,68 +37,68 @@ proc state_str(rt: Runtime, syms: Symbols, s: int): string =
 
 proc json_str(j: JsonNode): string =
   case j.kind
-  of JString: j.getStr
-  of JInt: $j.getInt
-  of JBool: (if j.getBool: "true" else: "false")
+  of JString: j.get_str
+  of JInt: $j.get_int
+  of JBool: (if j.get_bool: "true" else: "false")
   else: $j
 
 proc ix(xs: seq[string], x: string): int =
   result = xs.find(x)
-  doAssert result >= 0, "unknown id " & x
+  do_assert result >= 0, "unknown id " & x
 
 proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
-  if step.hasKey("switch"):
-    let c = syms.controls.ix(step["switch"].getStr)
-    let ev = case step{"action"}.getStr("press")
+  if step.has_key("switch"):
+    let c = syms.controls.ix(step["switch"].get_str)
+    let ev = case step{"action"}.get_str("press")
       of "press": EV_PRESS
       of "release": EV_RELEASE
       of "hold": EV_HOLD
       else: EV_DOUBLETAP
     rt.switch_event(c, ev)
-  elif step.hasKey("encoder"):
-    let c = syms.controls.find(step["encoder"].getStr)   # may be absent (param edit)
-    let ev = case step{"action"}.getStr("rotate")
+  elif step.has_key("encoder"):
+    let c = syms.controls.find(step["encoder"].get_str)   # may be absent (param edit)
+    let ev = case step{"action"}.get_str("rotate")
       of "rotate": EV_ROTATE
       of "click": EV_CLICK
       else: EV_ENC_HOLD
-    rt.encoder_event(c, ev, step{"delta"}.getInt(0))
-  elif step.hasKey("expression"):
-    let c = syms.controls.ix(step["expression"].getStr)
-    let ev = case step{"action"}.getStr("change")
+    rt.encoder_event(c, ev, step{"delta"}.get_int(0))
+  elif step.has_key("expression"):
+    let c = syms.controls.ix(step["expression"].get_str)
+    let ev = case step{"action"}.get_str("change")
       of "change": EV_CHANGE
       of "press": EV_EXP_PRESS
       else: EV_EXP_RELEASE
-    rt.expression_event(c, ev, step{"position"}.getInt(0))
-  elif step.hasKey("advance_ms"):
-    rt.advance_to(rt.now_ms + step["advance_ms"].getInt)
-  elif step.hasKey("inbound"):
+    rt.expression_event(c, ev, step{"position"}.get_int(0))
+  elif step.has_key("advance_ms"):
+    rt.advance_to(rt.now_ms + step["advance_ms"].get_int)
+  elif step.has_key("inbound"):
     let ib = step["inbound"]
-    let ev = case ib["event"].getStr
+    let ev = case ib["event"].get_str
       of "cc": IE_CC
       of "pc": IE_PC
       else: IE_NOTE
-    rt.inbound(ev, ib{"channel"}.getInt(1), ib{"number"}.getInt(0), ib{"value"}.getInt(0))
+    rt.inbound(ev, ib{"channel"}.get_int(1), ib{"number"}.get_int(0), ib{"value"}.get_int(0))
 
 proc fire_ref(e: Engine, step: JsonNode) =
-  if step.hasKey("switch"):
-    e.switchEvent(step["switch"].getStr, step{"action"}.getStr("press"))
-  elif step.hasKey("encoder"):
-    e.encoderEvent(step["encoder"].getStr, step{"action"}.getStr("rotate"), step{"delta"}.getInt(0))
-  elif step.hasKey("expression"):
-    e.expressionEvent(step["expression"].getStr, step{"action"}.getStr("change"),
-                      step{"position"}.getInt(-1))
-  elif step.hasKey("advance_ms"):
-    e.advance(step["advance_ms"].getInt)
-  elif step.hasKey("inbound"):
+  if step.has_key("switch"):
+    e.switch_event(step["switch"].get_str, step{"action"}.get_str("press"))
+  elif step.has_key("encoder"):
+    e.encoder_event(step["encoder"].get_str, step{"action"}.get_str("rotate"), step{"delta"}.get_int(0))
+  elif step.has_key("expression"):
+    e.expression_event(step["expression"].get_str, step{"action"}.get_str("change"),
+                      step{"position"}.get_int(-1))
+  elif step.has_key("advance_ms"):
+    e.advance(step["advance_ms"].get_int)
+  elif step.has_key("inbound"):
     let ib = step["inbound"]
-    e.inboundEvent(ib["event"].getStr, ib{"channel"}.getInt(1), ib{"number"}.getInt(0),
-                   ib{"value"}.getInt(0))
+    e.inbound_event(ib["event"].get_str, ib{"channel"}.get_int(1), ib{"number"}.get_int(0),
+                   ib{"value"}.get_int(0))
 
 proc run_spec(path: string): seq[string] =
   ## Problems found (empty = pass).
-  let spec = parseFile(path)
+  let spec = parse_file(path)
   let tree =
-    if spec["tree"].kind == JString: parseFile(path.parentDir / spec["tree"].getStr)
+    if spec["tree"].kind == JString: parse_file(path.parent_dir / spec["tree"].get_str)
     else: spec["tree"]
   let (bytes, syms) = compile(tree)
   var buf = bytes
@@ -106,21 +106,21 @@ proc run_spec(path: string): seq[string] =
   let bad = prog.verify
   if bad != "": return @["verify: " & bad]
   var rt = Runtime.init(prog)
-  let reference = newEngine(tree)
+  let reference = new_engine(tree)
   for i, step in spec["steps"].elems:
-    let label = step{"comment"}.getStr("step " & $i)
+    let label = step{"comment"}.get_str("step " & $i)
     rt.fire(syms, step)
     reference.fire_ref(step)
     var got: seq[string]
     for m in rt.sent: got.add m.midi_str
-    rt.sent.setLen(0)
-    var ref_got = reference.takeMidi()
+    rt.sent.set_len(0)
+    var ref_got = reference.take_midi()
     got.sort(); ref_got.sort()
     if got != ref_got:
       result.add &"{label}: runtime sent {got}, reference sent {ref_got}"
-    if step.hasKey("expect_midi"):
+    if step.has_key("expect_midi"):
       var want: seq[string]
-      for m in step["expect_midi"]: want.add m.getStr
+      for m in step["expect_midi"]: want.add m.get_str
       want.sort()
       if got != want: result.add &"{label}: sent {got}, want {want}"
     # Every control's LED and every state must match the reference, not just
@@ -128,26 +128,26 @@ proc run_spec(path: string): seq[string] =
     for c, id in syms.controls:
       let mine = rt.led(c)
       let theirs = reference.led(id)
-      if mine.color.hex != theirs.color.toUpperAscii and not (mine.color == 0 and theirs.color == ""):
+      if mine.color.hex != theirs.color.to_upper_ascii and not (mine.color == 0 and theirs.color == ""):
         result.add &"{label}: {id} colour {mine.color.hex} vs reference {theirs.color}"
       if mine.label != theirs.label:
         result.add &"{label}: {id} label '{mine.label}' vs reference '{theirs.label}'"
       if mine.blink != theirs.blink:
         result.add &"{label}: {id} blink {mine.blink} vs reference {theirs.blink}"
     for s, id in syms.states:
-      let theirs = valStr(reference.state[id])
+      let theirs = val_str(reference.state[id])
       if rt.state_str(syms, s) != theirs:
         result.add &"{label}: state {id} = {rt.state_str(syms, s)}, reference {theirs}"
-    if step.hasKey("check_led"):
+    if step.has_key("check_led"):
       for id, want in step["check_led"].pairs:
         let l = rt.led(syms.controls.ix(id))
-        if want.hasKey("color") and l.color.hex != want["color"].getStr.toUpperAscii:
+        if want.has_key("color") and l.color.hex != want["color"].get_str.to_upper_ascii:
           result.add &"{label}: {id} colour {l.color.hex}, want {want[\"color\"].getStr}"
-        if want.hasKey("label") and l.label != want["label"].getStr:
+        if want.has_key("label") and l.label != want["label"].get_str:
           result.add &"{label}: {id} label '{l.label}', want '{want[\"label\"].getStr}'"
-        if want.hasKey("blink") and l.blink != want["blink"].getBool:
+        if want.has_key("blink") and l.blink != want["blink"].get_bool:
           result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"].getBool}"
-    if step.hasKey("check_state"):
+    if step.has_key("check_state"):
       for id, want in step["check_state"].pairs:
         let s = syms.states.ix(id)
         if rt.state_str(syms, s) != want.json_str:
@@ -155,15 +155,15 @@ proc run_spec(path: string): seq[string] =
   if rt.faults > 0: result.add &"{rt.faults} stack faults"
 
 suite "rules runtime vs the DSL evals":
-  for path in walkFiles(EvalDir / "*.json"):
-    test path.extractFilename:
+  for path in walk_files(EvalDir / "*.json"):
+    test path.extract_filename:
       let problems = run_spec(path)
       for p in problems: echo "    ", p
       check problems.len == 0
 
 suite "program verification":
   test "every eval tree verifies; corrupting it is caught":
-    let tree = parseFile(EvalDir / ".." / ".." / "examples" / "demo-pedal.json")
+    let tree = parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json")
     var (bytes, _) = compile(tree)
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
     check prog.verify == ""
@@ -237,7 +237,7 @@ suite "gestures":
 
 suite "player":
   proc demo(): (seq[uint8], Symbols) =
-    compile(parseFile(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"))
+    compile(parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"))
 
   test "switch edges become MIDI and LED colours":
     var (bytes, _) = demo()
@@ -294,7 +294,7 @@ proc load(bytes: seq[uint8]): Program =
 
 suite "the bridge":
   test "a program reads, sets and hears a standard switch":
-    var (bytes, _) = compile(parseJson(BridgeTree))
+    var (bytes, _) = compile(parse_json(BridgeTree))
     let prog = load(bytes)
     check prog.verify == ""
     check prog.bridge_mask == 1'u32
@@ -313,14 +313,14 @@ suite "the bridge":
     check pl.take_midi().len == 0
 
   test "a program can't reach its own advanced switches through the bridge":
-    var tree = parseJson(BridgeTree)
+    var tree = parse_json(BridgeTree)
     tree["controls"][0]["on"]["press"][0]["switch"] = %3
     expect CompileError: discard compile(tree)
 
   test "controls made standard on the pedal are ignored":
-    var (bytes, _) = compile(parseJson(BridgeTree))
+    var (bytes, _) = compile(parse_json(BridgeTree))
     var pl = Player.init(load(bytes), switches = 10, pedals = 2)
-    var adv = newSeq[bool](10)              # switch 3 isn't advanced any more
+    var adv = new_seq[bool](10)              # switch 3 isn't advanced any more
     pl.restrict(adv, false, [false, false])
     pl.switch_edge(2, true, 0)
     check pl.take_switch_sets().len == 0
@@ -365,6 +365,39 @@ suite "the bridge":
     m = pl.take_midi()
     check m.len == 2 and m[0].channel == 12 and m[1].channel == 9
 
+suite "groups and scenes":
+  test "a scene picks in several groups; empty and plain groups don't compile":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "bindings": {"champ": {"bypass": {"type": "cc", "cc": 50}},
+                   "plexi": {"bypass": {"type": "cc", "cc": 51}},
+                   "cab1": {"bypass": {"type": "cc", "cc": 60}},
+                   "cab2": {"bypass": {"type": "cc", "cc": 61}},
+                   "ts": {"bypass": {"type": "cc", "cc": 70}}},
+      "state": [{"id": "amp", "type": "enum", "values": ["champ", "plexi"], "default": "champ"},
+                {"id": "cab", "type": "enum", "values": ["cab1", "cab2"], "default": "cab1"}],
+      "groups": [{"id": "a", "kind": "radio", "state": "amp", "members": {"champ": "champ", "plexi": "plexi"}},
+                 {"id": "b", "kind": "radio", "state": "cab", "members": {"cab1": "cab1", "cab2": "cab2"}},
+                 {"id": "c", "kind": "radio", "members": {}},
+                 {"id": "drives", "kind": "set", "members": {"ts": "ts"}}],
+      "scenes": {"lead": {"picks": {"a": "plexi", "b": "cab2"}, "effects_on": ["ts"]}},
+      "controls": [{"id": "s", "kind": "switch", "index": 1, "on": {"press": [
+        {"op": "apply_scene", "scene": "lead"}]}}]}
+    let (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == ""
+    check prog.count(H_GROUPS) == 2          # c is empty, drives just keeps effects together
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    var on: seq[int]
+    for m in pl.take_midi():
+      if m.data2 == 127: on.add int(m.data1)
+    check 51 in on and 61 in on and 70 in on
+    check 50 notin on and 60 notin on
+    var bad = tree.copy
+    bad["scenes"]["lead"]["picks"]["b"] = %"plexi"   # not a value of group b
+    expect CatchableError:
+      discard compile(bad)
+
 suite "documents":
   proc base_controls(): JsonNode =
     %*{"switches": [{"name": "1", "send_mode": "momentary", "cc": 1},
@@ -374,14 +407,14 @@ suite "documents":
        "expression": [{"name": "Exp 1", "mode": "continuous"}]}
 
   test "split keeps standard controls standard and stamps the program":
-    var doc = parseJson(BridgeTree)
+    var doc = parse_json(BridgeTree)
     doc["controls"].add %*{"kind": "switch", "index": 1, "name": "Drive",
                            "short": "DRV", "mode": "toggle", "cc": 20}
     let sp = split(doc, base_controls())
-    let ctl = parseJson(sp.controls)
-    check ctl["switches"][0]["send_mode"].getStr == "toggle"
-    check ctl["switches"][0]["short"].getStr == "DRV"
-    check ctl["switches"][1]["name"].getStr == "2"          # untouched
+    let ctl = parse_json(sp.controls)
+    check ctl["switches"][0]["send_mode"].get_str == "toggle"
+    check ctl["switches"][0]["short"].get_str == "DRV"
+    check ctl["switches"][1]["name"].get_str == "2"          # untouched
     check ctl["switches"][2] == %*{"advanced": true, "name": "sw3"}
     check sp.advanced == @["switch 3"]
     let prog = load(sp.program)
@@ -395,23 +428,23 @@ suite "documents":
     check sp.source == "" and sp.program.len == 0
     var prev = base_controls()
     prev["switches"].elems[0] = %*{"name": "Old", "advanced": true}
-    check not parseJson(split(doc, prev).controls)["switches"][0]{"advanced"}.getBool(false)
+    check not parse_json(split(doc, prev).controls)["switches"][0]{"advanced"}.get_bool(false)
 
   test "merge reads a pedal back as one document":
-    var doc = parseJson(BridgeTree)
+    var doc = parse_json(BridgeTree)
     doc["controls"].add %*{"kind": "switch", "index": 1, "mode": "toggle", "cc": 20}
     let sp = split(doc, base_controls())
-    var ctl = parseJson(sp.controls)
+    var ctl = parse_json(sp.controls)
     ctl["switches"][2]["name"] = %"Scene"                   # renamed on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source))
     check dropped.len == 0
     var kinds: seq[string]
     for c in back["controls"]:
-      if c["kind"].getStr == "switch":
-        kinds.add $c["index"].getInt & (if c.is_standard: "s" else: "a")
+      if c["kind"].get_str == "switch":
+        kinds.add $c["index"].get_int & (if c.is_standard: "s" else: "a")
     check kinds == @["1s", "2s", "3a"]
     let sw3 = back["controls"][2]
-    check sw3["name"].getStr == "Scene" and sw3.hasKey("on")
+    check sw3["name"].get_str == "Scene" and sw3.has_key("on")
     # ...and it splits to the same program (the new name changes only the hash)
     var again = split(back, base_controls()).program
     var orig = sp.program
@@ -419,15 +452,15 @@ suite "documents":
     check again == orig
 
   test "a switch made standard on the pedal drops out of the document":
-    let sp = split(parseJson(BridgeTree), base_controls())
-    var ctl = parseJson(sp.controls)
+    let sp = split(parse_json(BridgeTree), base_controls())
+    var ctl = parse_json(sp.controls)
     ctl["switches"].elems[2] = %*{"name": "3", "send_mode": "toggle", "cc": 3}
     let (back, dropped) = merge($ctl, source_json(sp.source))
     check dropped == @["switch 3"]
     for c in back["controls"]: check c.is_standard
 
   test "the demo pedal is all advanced and fits":
-    let sp = split(parseFile(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"),
+    let sp = split(parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"),
                    base_controls())
     check sp.advanced.len == 13
     check sp.source.len < 12_000

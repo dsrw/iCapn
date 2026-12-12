@@ -129,13 +129,13 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   if k == "DONE":
     self.kbd_commit(cfg); self.pop()
   elif k == "BKSP":
-    if self.kbd.buffer.len > 0: self.kbd.buffer.setLen(self.kbd.buffer.len - 1)
+    if self.kbd.buffer.len > 0: self.kbd.buffer.set_len(self.kbd.buffer.len - 1)
   else:
     let maxlen = if self.kbd.hex: 6 elif self.kbd.short: 4 else: 16
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
-proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
-  self.color_pick_for = forAct
+proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
+  self.color_pick_for = for_act
   self.stack.add NavEntry(screen: SC_COLOR_PICK, sel: max(0, cur - 1))
 
 # --- message editor helpers (switch extra msg + system boot msg) -----------

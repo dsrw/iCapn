@@ -84,7 +84,7 @@ proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
   b.put_num(uint32(offset), 3)
   b.put_num(uint32(item.len), 3)
   let n = min(ChunkBytes, item.len - offset)
-  if n > 0: b.add pack7(item.toOpenArray(offset, offset + n - 1))
+  if n > 0: b.add pack7(item.to_open_array(offset, offset + n - 1))
   reply(CMD_DATA_OUT, sq, b)
 
 proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
@@ -118,7 +118,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     self.target = target
     self.length = length
     self.crc = get_num(body, 6, 5)
-    self.data = newSeqOfCap[uint8](length)
+    self.data = new_seq_of_cap[uint8](length)
     self.last_ms = now
     result.reply = ack(sq, 0)
   of CMD_DATA:
@@ -126,7 +126,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     if body.len < 3: return RxOut(reply: nak(sq, SE_FRAME))
     self.last_ms = now
     let offset = int(get_num(body, 0, 3))
-    let chunk = unpack7(body.toOpenArray(3, body.len - 1))
+    let chunk = unpack7(body.to_open_array(3, body.len - 1))
     if offset < self.data.len and offset + chunk.len <= self.data.len:
       return RxOut(reply: ack(sq, self.data.len))      # a resend we already have
     if offset != self.data.len:
@@ -181,7 +181,7 @@ proc host_frames*(target: uint8, item: openArray[uint8]): seq[seq[uint8]] =
     let n = min(ChunkBytes, item.len - off)
     var d: seq[uint8]
     d.put_num(uint32(off), 3)
-    d.add pack7(item.toOpenArray(off, off + n - 1))
+    d.add pack7(item.to_open_array(off, off + n - 1))
     result.add encode(Frame(cmd: CMD_DATA, seq: sq, body: d))
     off += n
   sq = (sq + 1) and 0x7F

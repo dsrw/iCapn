@@ -162,7 +162,7 @@ proc switch_to_j(s: Switch): JVal =
   if s.advanced:
     result["advanced"] = jbool(true)   # the rest is in the advanced source
     return
-  result["send_mode"] = jstr(($s.send_mode)[5 .. ^1].toLowerAscii)
+  result["send_mode"] = jstr(($s.send_mode)[5 .. ^1].to_lower_ascii)
   result["channel"] = chan_to_j(s.channel)
   if s.send_mode == SEND_PAD:
     let pad = jobj()
@@ -179,7 +179,7 @@ proc switch_to_j(s: Switch): JVal =
       for m in s.off_messages: off.add midi_to_j(m)
       result["on_messages"] = on
       result["off_messages"] = off
-    result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].toLowerAscii)
+    result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].to_lower_ascii)
     result["on_color"] = jint(s.on_color)
     result["off_color"] = jint(s.off_color)
 
@@ -235,7 +235,7 @@ proc encoder_to_j(e: Encoder): JVal =
   result["min"] = jint(e.min)
   result["max"] = jint(e.max)
   result["init"] = jint(e.init)
-  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].toLowerAscii)
+  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
 
 proc encoder_from_j(v: JVal): Encoder =
   result = default_encoder()
@@ -261,7 +261,7 @@ proc push_to_j(p: Push): JVal =
     else: "momentary")
   result["channel"] = chan_to_j(p.channel)
   result["cc"] = jint(int(p.cc))
-  result["feedback_mode"] = jstr(($p.feedback_mode)[3 .. ^1].toLowerAscii)
+  result["feedback_mode"] = jstr(($p.feedback_mode)[3 .. ^1].to_lower_ascii)
 
 proc push_from_j(v: JVal): Push =
   result = default_push()
@@ -289,7 +289,7 @@ proc exp_to_j(e: Expression): JVal =
   result["cc"] = jint(int(e.cc))
   result["cal_min"] = jint(e.cal_min)
   result["cal_max"] = jint(e.cal_max)
-  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].toLowerAscii)
+  result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
 
 proc exp_from_j(v: JVal, idx: int): Expression =
   result = default_expression("Exp " & $(idx + 1), uint8(25 + idx), EXP_CONTINUOUS)
@@ -347,7 +347,7 @@ proc load_controls*(text: string, into: var Config) =
 
 const ConfigSections = 3   ## the JSON ones; the advanced source is optional
 
-proc frame(s: string): string = toHex(uint16(s.len)) & s
+proc frame(s: string): string = to_hex(uint16(s.len)) & s
 
 proc config_blob*(c: Config): string =
   ## Serialize the full user config (system + controls + palette, and the
@@ -363,7 +363,7 @@ proc blob_sections(text: string): tuple[parts: seq[string], ok: bool] =
   while i < text.len:
     if i + 4 > text.len: return (result.parts, false)
     var n = 0
-    try: n = parseHexInt(text[i ..< i + 4])
+    try: n = parse_hex_int(text[i ..< i + 4])
     except ValueError: return (result.parts, false)
     i += 4
     if n == 0 or i + n > text.len: return (result.parts, false)

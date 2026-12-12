@@ -161,7 +161,7 @@ suite "engine: encoder + expression de-chunk (M4)":
 
   test "continuous expression sends on change, coalescing sub-deadband jitter":
     eng.config.expression[0].mode = EXP_CONTINUOUS
-    eng.pending.setLen(0)
+    eng.pending.set_len(0)
     eng.expression_input(0, 40)  # send
     eng.expression_input(0, 40)  # no change
     eng.expression_input(0, 41)  # within the deadband (<2) -> suppressed
@@ -506,7 +506,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     check ui.confirm.msg == "Keep it disabled?"
-    check ui.confirm.detail.startsWith("MIR uses this switch")
+    check ui.confirm.detail.starts_with("MIR uses this switch")
     ui.confirm_sel = 1                 # No
     ui.click(cfg)
     check cfg.switches[0].send_mode == SEND_TOGGLE
@@ -886,7 +886,7 @@ suite "log scroll acceleration":
     check got[0 ..< 8] == @[1, 1, 1, 1, 1, 1, 1, 1]
     check got[8 ..< 16] == @[2, 2, 2, 2, 2, 2, 2, 2]
     check got[16 ..< 24] == @[4, 4, 4, 4, 4, 4, 4, 4]
-    check got[24 .. ^1].allIt(it == 12)
+    check got[24 .. ^1].all_it(it == 12)
 
   test "a pause or a reversal drops back to one line":
     var ui = Ui.init()

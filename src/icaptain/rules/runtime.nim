@@ -76,14 +76,14 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.prog = prog
   result.default_channel = prog.hdr(H_CHANNEL).clamp(1, 16)
   let ns = prog.count(H_STATES)
-  result.values = newSeq[int32](ns)
+  result.values = new_seq[int32](ns)
   for s in 0 ..< ns: result.values[s] = int32(prog.state_default(s))
-  result.params = newSeq[int16](prog.count(H_PARAMS))
+  result.params = new_seq[int16](prog.count(H_PARAMS))
   for i in 0 ..< result.params.len: result.params[i] = int16(prog.param_default(i))
-  result.timers = newSeq[Timer](prog.count(H_TIMERS))
+  result.timers = new_seq[Timer](prog.count(H_TIMERS))
   for t in result.timers.mitems: t.code = -1
-  result.snap_values = newSeq[int32](prog.hdr(H_SNAP_VALUES))
-  result.snap_stored = newSeq[uint8](prog.count(H_SNAPSHOTS))
+  result.snap_values = new_seq[int32](prog.hdr(H_SNAP_VALUES))
+  result.snap_stored = new_seq[uint8](prog.count(H_SNAPSHOTS))
   result.editing = -1
   result.enabled = not 0'u32
   result.dirty = true
@@ -158,8 +158,10 @@ proc apply_scene(self: var Runtime, sc: int, touch_amp: bool) =
     for j in 0 ..< n:
       if p.w(e + j) == b: on = true
     self.send_effect(b, on)
-  if touch_amp and p.scene_amp_group(sc) >= 0:
-    self.select_group(p.scene_amp_group(sc), p.scene_amp_value(sc))
+  if touch_amp:
+    let pk = p.scene_picks(sc)
+    for k in 0 ..< p.scene_pick_count(sc):
+      self.select_group(p.w(pk + 2 * k), p.w(pk + 2 * k + 1))
 
 proc clear_scene(self: var Runtime, sc: int) =
   let p = self.prog
@@ -270,7 +272,7 @@ proc run(self: var Runtime, entry: int): int =
       self.push(p.state_names(a) + v)   # names are consecutive strings
     of OP_STR_BOOL: self.push_text(if self.pop() != 0: "true" else: "false")
     of OP_CONCAT:
-      var parts = newSeq[int](a)
+      var parts = new_seq[int](a)
       for k in countdown(a - 1, 0): parts[k] = self.pop()
       var s = ""
       for v in parts: s.add self.text_of(v)
@@ -314,9 +316,9 @@ proc run(self: var Runtime, entry: int): int =
   self.sp = base_sp
 
 proc handler(self: var Runtime, code: int) =
-  self.scratch.setLen(0)
+  self.scratch.set_len(0)
   discard self.run(code)
-  self.scratch.setLen(0)
+  self.scratch.set_len(0)
 
 # --- events --------------------------------------------------------------------
 
@@ -464,7 +466,7 @@ proc next_due*(self: Runtime): int64 =
 # --- reactive outputs ------------------------------------------------------------
 
 proc eval_expr(self: var Runtime, code: int): int =
-  self.scratch.setLen(0)
+  self.scratch.set_len(0)
   result = self.run(code)
 
 proc led*(self: var Runtime, c: int, with_label = true): Led =
@@ -475,12 +477,12 @@ proc led*(self: var Runtime, c: int, with_label = true): Led =
   if with_label and p.ctl_label(c) >= 0:
     let v = self.eval_expr(p.ctl_label(c))
     result.label = self.text_of(v)
-  self.scratch.setLen(0)
+  self.scratch.set_len(0)
   result.blink =
     if self.editing == c: true
     elif p.ctl_blink(c) >= 0: self.eval_expr(p.ctl_blink(c)) != 0
     else: false
-  self.scratch.setLen(0)
+  self.scratch.set_len(0)
 
 proc edit_status*(self: Runtime): tuple[label: string, value: int] =
   ## The param being edited (for the screen), or ("", 0).

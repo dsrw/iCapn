@@ -29,20 +29,20 @@ proc init*(_: type Player, prog: Program, switches, pedals: int): Player =
   ## `prog` must have passed `verify`.
   result.rt = Runtime.init(prog)
   result.gest = Gestures.init(switches, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
-  result.switch_ctl = newSeq[int](switches)
+  result.switch_ctl = new_seq[int](switches)
   for i in 0 ..< switches:
     let c = result.rt.control_at(CK_SWITCH, i + 1)
     result.switch_ctl[i] = c
     result.gest.set_doubletap(i, c >= 0 and prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
-  result.exp_ctl = newSeq[int](pedals)
-  result.exp_last = newSeq[int](pedals)
+  result.exp_ctl = new_seq[int](pedals)
+  result.exp_last = new_seq[int](pedals)
   for j in 0 ..< pedals:
     result.exp_ctl[j] = result.rt.control_at(CK_EXPRESSION, j + 1)
     result.exp_last[j] = -100
   result.encoder_ctl = result.rt.control_at(CK_ENCODER, 1)
-  result.colors = newSeq[int](switches)
-  result.blinks = newSeq[bool](switches)
-  result.labels = newSeq[string](switches)
+  result.colors = new_seq[int](switches)
+  result.blinks = new_seq[bool](switches)
+  result.labels = new_seq[string](switches)
 
 proc runs*(self: Player, kind: ControlKind, index: int): bool =
   ## The program has a control for this (1-based; the encoder: any).
@@ -79,7 +79,7 @@ proc bridge_update*(self: var Player, i: int, on: bool, value: int) =
 proc take_switch_sets*(self: var Player): seq[SwitchSet] =
   ## The program's requests to change standard switches, for the engine.
   result = move self.rt.switch_sets
-  self.rt.switch_sets.setLen(0)
+  self.rt.switch_sets.set_len(0)
 
 proc deliver(self: var Player, evs: seq[GestureEvent]) =
   for e in evs:
@@ -142,7 +142,7 @@ proc take_midi*(self: var Player): seq[MidiMsg] =
         result.add cc(ch, 32, uint8(o.lsb and 0x7F))
       result.add program_change(ch, uint8(o.number))
     of MK_NONE: discard
-  self.rt.sent.setLen(0)
+  self.rt.sent.set_len(0)
 
 proc next_due*(self: Player): int64 =
   ## When `tick` next has work, or -1 (lets the caller sleep).

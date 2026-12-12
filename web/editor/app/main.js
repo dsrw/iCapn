@@ -9,14 +9,14 @@ const api = window.icapn;
 const EX = window.ICAPN_EXAMPLES || {};
 const DRAFT = 'icapn-draft';
 
-function load_draft() {
+function loadDraft() {
   try {
     const t = localStorage.getItem(DRAFT);
     if (t) return JSON.parse(t);
   } catch (e) {}
   return M.fresh();
 }
-function save_draft(doc) {
+function saveDraft(doc) {
   try { localStorage.setItem(DRAFT, JSON.stringify(doc, null, 2)); } catch (e) {}
 }
 
@@ -27,7 +27,7 @@ function tint(id) {
   return `light-dark(hsl(${h % 360} 30% 92%), hsl(${h % 360} 22% 17%))`;
 }
 
-function msg_text(m) {
+function msgText(m) {
   if (!m) return 'no message';
   const ch = m.channel ? ' · ch ' + m.channel : '';
   if (m.type === 'pc') return 'PC ' + m.program + ch;
@@ -73,50 +73,89 @@ function TypePick({ value, onCommit, label }) {
 
 // --- the rig strip -------------------------------------------------------------
 
-function Stomp({ doc, id, sel, pick, small }) {
+function Stomp({ doc, id, sel, pick, small, dragging, dnd }) {
   const b = doc.bindings[id];
   const n = (b.params || []).length;
-  return html`<button class=${'stomp' + (small ? ' small' : '') + (sel ? ' sel' : '')}
-    style=${{ '--tint': tint(id) }} onClick=${pick} aria-pressed=${sel}>
+  return html`<button class=${'stomp' + (small ? ' small' : '') + (sel ? ' sel' : '') + (dragging ? ' dragging' : '')}
+    style=${{ '--tint': tint(id) }} onClick=${pick} aria-pressed=${sel} ...${dnd}>
     <span class="led"></span>
-    <b>${M.effect_name(doc, id)}</b>
-    ${!small && html`<small>${msg_text(M.effect_message(b))}</small>
+    <b>${M.effectName(doc, id)}</b>
+    ${!small && html`<small>${msgText(M.effectMessage(b))}</small>
       <span class="knobs" aria-hidden="true">${Array.from({ length: n }, () => html`<i></i>`)}</span>`}
   </button>`;
 }
 
+const nextGroupName = (d) => String.fromCharCode(65 + (d.groups || []).length);
+
+// The rig: loose effects, the groups (empty ones only while dragging or
+// selected) and the scenes. Effects are dragged between them.
 function Rig({ doc, sel, select, edit }) {
-  const loose = Object.keys(doc.bindings || {}).filter((id) => !M.group_of(doc, id));
+  const [drag, setDrag] = useState(null);   // the effect being dragged
+  const [over, setOver] = useState(null);   // the box it's over
+  const loose = Object.keys(doc.bindings || {}).filter((id) => !M.groupOf(doc, id));
   const is = (kind, id) => sel && sel.kind === kind && sel.id === id;
-  const new_effect = (gid) => edit((d) => {
-    const r = M.add_effect(d, 'Effect ' + (Object.keys(d.bindings || {}).length + 1), gid);
+  const newEffect = (gid) => edit((d) => {
+    const r = M.addEffect(d, 'Effect ' + (Object.keys(d.bindings || {}).length + 1), gid);
     return { doc: r.doc, sel: { kind: 'effect', id: r.id } };
   });
-  return html`<section class="rig" aria-label="Your rig">
-    <div class="box">
+  const end = () => { setDrag(null); setOver(null); };
+  // Drop into a group (null: no group, '+': a new one), before an effect or at the end.
+  const drop = (gid, before) => (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const id = drag || e.dataTransfer.getData('text/plain');
+    end();
+    if (!id || id === before) return;
+    edit((d) => {
+      if (gid !== '+') return M.moveEffect(d, id, gid, before);
+      const g = M.addGroup(d, nextGroupName(d));
+      const m = M.moveEffect(g.doc, id, g.id);
+      return m.refused ? m : { doc: m, sel: { kind: 'group', id: g.id } };
+    });
+  };
+  const target = (key, gid) => ({
+    onDragOver: (e) => { if (!drag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (over !== key) setOver(key); },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver((o) => (o === key ? null : o)); },
+    onDrop: drop(gid),
+  });
+  const stomp = (id, gid, small) => html`<${Stomp} doc=${doc} id=${id} small=${small} sel=${is('effect', id)}
+    dragging=${drag === id} pick=${() => select({ kind: 'effect', id })}
+    dnd=${{
+      draggable: true,
+      onDragStart: (e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; setDrag(id); },
+      onDragEnd: end,
+      onDragOver: (e) => { if (drag) { e.preventDefault(); e.stopPropagation(); setOver(gid || '-'); } },
+      onDrop: drop(gid, id),
+    }} />`;
+  const boxCls = (key, extra) => 'box' + (extra || '') + (over === key ? ' over' : '');
+  const shown = (doc.groups || []).filter((g) => Object.keys(g.members || {}).length || drag || is('group', g.id));
+  return html`<section class=${'rig' + (drag ? ' dragging' : '')} aria-label="Your rig">
+    <div class=${boxCls('-')} ...${target('-', null)}>
       <h3>Effects</h3>
       <div class="row">
-        ${loose.map((id) => html`<${Stomp} doc=${doc} id=${id} sel=${is('effect', id)}
-          pick=${() => select({ kind: 'effect', id })} />`)}
-        <button class="add tall" onClick=${() => new_effect()} aria-label="Add an effect">+</button>
+        ${loose.map((id) => stomp(id, null, false))}
+        <button class="add tall" onClick=${() => newEffect()} aria-label="Add an effect">+</button>
       </div>
     </div>
-    ${(doc.groups || []).map((g) => html`<div class=${'box' + (is('group', g.id) ? ' sel' : '')}>
-      <h3><button onClick=${() => select({ kind: 'group', id: g.id })}>${M.group_name(g)} · one at a time</button></h3>
-      <div class="row">
-        ${Object.values(g.members || {}).map((id) => html`<${Stomp} small doc=${doc} id=${id}
-          sel=${is('effect', id)} pick=${() => select({ kind: 'effect', id })} />`)}
-        <button class="add" onClick=${() => new_effect(g.id)} aria-label=${'Add an effect to ' + M.group_name(g)}>+</button>
-      </div>
-    </div>`)}
-    <button class="add wide" onClick=${() => select({ kind: 'add-group' })}>+ group</button>
+    ${shown.map((g) => {
+      const members = Object.values(g.members || {});
+      return html`<div class=${boxCls(g.id, (is('group', g.id) ? ' sel' : '') + (members.length ? '' : ' empty'))} ...${target(g.id, g.id)}>
+        <h3><button onClick=${() => select({ kind: 'group', id: g.id })}>${M.groupName(g)}</button></h3>
+        <div class="row">
+          ${members.map((id) => stomp(id, g.id, true))}
+          ${!drag && html`<button class="add" onClick=${() => newEffect(g.id)} aria-label=${'Add an effect to ' + M.groupName(g)}>+</button>`}
+        </div>
+      </div>`;
+    })}
+    <button class=${'add wide' + (over === '+' ? ' over' : '')} ...${target('+', '+')}
+      onClick=${() => edit((d) => { const r = M.addGroup(d, nextGroupName(d)); return { doc: r.doc, sel: { kind: 'group', id: r.id } }; })}>
+      ${drag ? 'New group' : '+ group'}</button>
     <div class=${'box' + (sel && sel.kind === 'scene' ? ' sel' : '')}>
-      <h3>Scenes · which effects are on, and the amp</h3>
+      <h3>Scenes</h3>
       <div class="row">
         ${Object.keys(doc.scenes || {}).map((sid) => html`<button class=${'chip' + (is('scene', sid) ? ' sel' : '')}
-          onClick=${() => select({ kind: 'scene', id: sid })}>${M.scene_name(doc, sid)}</button>`)}
+          onClick=${() => select({ kind: 'scene', id: sid })}>${M.sceneName(doc, sid)}</button>`)}
         <button class="add" aria-label="Add a scene" onClick=${() => edit((d) => {
-          const r = M.add_scene(d, 'Scene ' + (Object.keys(d.scenes || {}).length + 1));
+          const r = M.addScene(d, 'Scene ' + (Object.keys(d.scenes || {}).length + 1));
           return { doc: r.doc, sel: { kind: 'scene', id: r.id } };
         })}>+</button>
       </div>
@@ -134,48 +173,45 @@ function UsedBy({ list }) {
 function EffectPanel({ doc, id, edit, select }) {
   const b = doc.bindings[id];
   if (!b) return null;
-  const m = M.effect_message(b) || { type: 'cc', cc: 0 };
+  const m = M.effectMessage(b) || { type: 'cc', cc: 0 };
   const kind = b.select && !b.bypass ? 'select' : 'bypass';
-  const g = M.group_of(doc, id);
+  const g = M.groupOf(doc, id);
   const u = M.uses(doc).effects[id];
-  const set_msg = (patch) => edit((d) => M.update_message(d, id, patch));
-  const num_key = M.number_key(m.type);
-  return html`<div class="kicker">Effect${g ? ' in ' + M.group_name(g) : ''}</div>
-    <h2>${M.effect_name(doc, id)}</h2>
+  const setMsg = (patch) => edit((d) => M.updateMessage(d, id, patch));
+  const numKey = M.numberKey(m.type);
+  return html`<div class="kicker">Effect${g ? ' in ' + M.groupName(g) : ''}</div>
+    <h2>${M.effectName(doc, id)}</h2>
     <div class="form">
       <span>Name</span>
-      <${Text} label="Name" value=${M.effect_name(doc, id)} onCommit=${(v) => v && edit((d) => M.update_effect(d, id, { name: v }))} />
+      <${Text} label="Name" value=${M.effectName(doc, id)} onCommit=${(v) => v && edit((d) => M.updateEffect(d, id, { name: v }))} />
       <span>Group</span>
-      <select class="in" aria-label="Group" value=${g ? g.id : ''} onChange=${(e) => edit((d) => {
-        const to = e.target.value;
-        if (!to) return g ? M.remove_member(d, g.id, id) : d;
-        return M.add_member(d, to, id);
-      })}>
-        <option value="">None: on and off by itself</option>
-        ${(doc.groups || []).map((x) => html`<option value=${x.id}>${M.group_name(x)}</option>`)}
+      <select class="in" aria-label="Group" value=${g ? g.id : ''}
+        onChange=${(e) => edit((d) => M.moveEffect(d, id, e.target.value || null))}>
+        <option value="">None</option>
+        ${(doc.groups || []).map((x) => html`<option value=${x.id}>${M.groupName(x)}</option>`)}
       </select>
       <span>Sends</span>
       <div class="row">
-        <${TypePick} label="Message type" value=${m.type} onCommit=${(t) => set_msg({ type: t })} />
-        <${Num} label=${m.type === 'pc' ? 'Program' : m.type === 'note' ? 'Note' : 'CC number'} value=${m[num_key]}
-          onCommit=${(v) => set_msg({ number: v ?? 0 })} />
-        <${Channel} value=${m.channel} onCommit=${(v) => set_msg({ channel: v })} />
+        <${TypePick} label="Message type" value=${m.type} onCommit=${(t) => setMsg({ type: t })} />
+        <${Num} label=${m.type === 'pc' ? 'Program' : m.type === 'note' ? 'Note' : 'CC number'} value=${m[numKey]}
+          onCommit=${(v) => setMsg({ number: v ?? 0 })} />
+        <${Channel} value=${m.channel} onCommit=${(v) => setMsg({ channel: v })} />
       </div>
       ${kind === 'bypass' && m.type === 'cc' && html`
         <span>On / off</span>
         <div class="row">
-          <${Num} label="Value for on" placeholder="127" value=${b.on_value} onCommit=${(v) => edit((d) => M.update_effect(d, id, { on_value: v }))} />
-          <${Num} label="Value for off" placeholder="0" value=${b.off_value} onCommit=${(v) => edit((d) => M.update_effect(d, id, { off_value: v }))} />
+          <${Num} label="Value for on" placeholder="127" value=${b.on_value} onCommit=${(v) => edit((d) => M.updateEffect(d, id, { on_value: v }))} />
+          <${Num} label="Value for off" placeholder="0" value=${b.off_value} onCommit=${(v) => edit((d) => M.updateEffect(d, id, { off_value: v }))} />
         </div>`}
       <span>Pedal</span>
       <div class="row">
         ${b.position
           ? html`<${Num} label="Position CC" value=${b.position.cc} onCommit=${(v) => edit((d) => v === null
-              ? M.update_effect(d, id, { position: null })
-              : M.update_effect(d, id, { position: M.set_message(b.position, { number: v }) }))} />
+              ? M.updateEffect(d, id, { position: null })
+              : M.updateEffect(d, id, { position: M.setMessage(b.position, { number: v }) }))} />
             <span class="note">CC an expression pedal sends its position on</span>`
-          : html`<button class="btn link" onClick=${() => edit((d) => M.update_effect(d, id,
-              { position: Object.assign({ type: 'cc', cc: M.free_cc(d) }, m.channel ? { channel: m.channel } : {}) }))}>
+          : html`<button class="btn link" onClick=${() => edit((d) => M.updateEffect(d, id,
+              { position: Object.assign({ type: 'cc', cc: M.freeCc(d) }, m.channel ? { channel: m.channel } : {}) }))}>
               + an expression pedal controls it</button>`}
       </div>
     </div>
@@ -185,18 +221,18 @@ function EffectPanel({ doc, id, edit, select }) {
     ${(b.params || []).length > 0 && html`<table class="params">
       <thead><tr><th>Name</th><th>CC</th><th>Min</th><th>Max</th><th>Start</th><th></th></tr></thead>
       <tbody>${b.params.map((p, i) => html`<tr>
-        <td><${Text} label="Param name" value=${p.label || p.id} onCommit=${(v) => v && edit((d) => M.update_param(d, id, i, { label: v }))} /></td>
-        <td><${Num} label="Param CC" value=${p.midi && (p.midi.cc ?? p.midi.program ?? p.midi.note)} onCommit=${(v) => edit((d) => M.update_param(d, id, i, { midi: { number: v ?? 0 } }))} /></td>
-        <td><${Num} label="Min" placeholder="0" value=${p.min} onCommit=${(v) => edit((d) => M.update_param(d, id, i, { min: v }))} /></td>
-        <td><${Num} label="Max" placeholder="127" value=${p.max} onCommit=${(v) => edit((d) => M.update_param(d, id, i, { max: v }))} /></td>
-        <td><${Num} label="Starting value" placeholder="64" value=${p.default} onCommit=${(v) => edit((d) => M.update_param(d, id, i, { default: v }))} /></td>
-        <td><button class="btn link" aria-label=${'Remove ' + (p.label || p.id)} onClick=${() => edit((d) => M.remove_param(d, id, i))}>✕</button></td>
+        <td><${Text} label="Param name" value=${p.label || p.id} onCommit=${(v) => v && edit((d) => M.updateParam(d, id, i, { label: v }))} /></td>
+        <td><${Num} label="Param CC" value=${p.midi && (p.midi.cc ?? p.midi.program ?? p.midi.note)} onCommit=${(v) => edit((d) => M.updateParam(d, id, i, { midi: { number: v ?? 0 } }))} /></td>
+        <td><${Num} label="Min" placeholder="0" value=${p.min} onCommit=${(v) => edit((d) => M.updateParam(d, id, i, { min: v }))} /></td>
+        <td><${Num} label="Max" placeholder="127" value=${p.max} onCommit=${(v) => edit((d) => M.updateParam(d, id, i, { max: v }))} /></td>
+        <td><${Num} label="Starting value" placeholder="64" value=${p.default} onCommit=${(v) => edit((d) => M.updateParam(d, id, i, { default: v }))} /></td>
+        <td><button class="btn link" aria-label=${'Remove ' + (p.label || p.id)} onClick=${() => edit((d) => M.removeParam(d, id, i))}>✕</button></td>
       </tr>`)}</tbody></table>`}
-    <div><button class="btn" onClick=${() => edit((d) => M.add_param(d, id, 'Param ' + ((b.params || []).length + 1)))}>+ param</button></div>
+    <div><button class="btn" onClick=${() => edit((d) => M.addParam(d, id, 'Param ' + ((b.params || []).length + 1)))}>+ param</button></div>
 
     <${UsedBy} list=${u} />
     <div><button class="btn danger" onClick=${() => edit((d) => {
-      const r = M.remove_effect(d, id);
+      const r = M.removeEffect(d, id);
       return r.refused ? r : { doc: r.doc, sel: null };
     })}>Delete effect</button></div>`;
 }
@@ -204,78 +240,56 @@ function EffectPanel({ doc, id, edit, select }) {
 function GroupPanel({ doc, id, edit }) {
   const g = (doc.groups || []).find((x) => x.id === id);
   if (!g) return null;
-  const members = Object.values(g.members || {});
-  const others = Object.keys(doc.bindings || {}).filter((e) => !members.includes(e));
-  const u = M.uses(doc);
-  return html`<div class="kicker">Group · one at a time</div>
-    <h2>${M.group_name(g)}</h2>
-    <p class="note">Picking one of these turns the others off, like choosing an amp or a channel.</p>
+  return html`<div class="kicker">Group</div>
+    <h2>${M.groupName(g)}</h2>
     <div class="form">
       <span>Name</span>
-      <${Text} label="Group name" value=${M.group_name(g)} onCommit=${(v) => v && edit((d) => M.rename_group(d, id, v))} />
-    </div>
-    <h4>In this group</h4>
-    ${members.length
-      ? html`<table><tbody>${members.map((e) => html`<tr>
-          <td>${M.effect_name(doc, e)}</td>
-          <td style="text-align:right"><button class="btn link" onClick=${() => edit((d) => M.remove_member(d, id, e))}>Take out</button></td>
-        </tr>`)}</tbody></table>`
-      : html`<p class="note">Empty. An empty group isn't sent to the pedal.</p>`}
-    ${others.length > 0 && html`<div class="row">
-      <select class="in" aria-label="Add an effect to this group" value="" onChange=${(e) => e.target.value && edit((d) => M.add_member(d, id, e.target.value))}>
-        <option value="">Move an effect in…</option>
-        ${others.map((e) => html`<option value=${e}>${M.effect_name(doc, e)}${M.group_of(doc, e) ? ' (from ' + M.group_name(M.group_of(doc, e)) + ')' : ''}</option>`)}
+      <${Text} label="Group name" value=${M.groupName(g)} onCommit=${(v) => v && edit((d) => M.renameGroup(d, id, v))} />
+      <span>Effects</span>
+      <select class="in" aria-label="How the group's effects go on" value=${g.kind || 'radio'}
+        onChange=${(e) => edit((d) => M.setGroupKind(d, id, e.target.value))}>
+        <option value="radio">One at a time</option>
+        <option value="set">Any combination</option>
       </select>
-    </div>`}
-    <${UsedBy} list=${[...new Set([...(u.groups[id] || []), ...(g.state ? u.states[g.state] || [] : [])])]} />
+    </div>
+    ${!Object.keys(g.members || {}).length && html`<p class="note">Drag effects here, or pick this group on an effect.</p>`}
+    <${UsedBy} list=${M.groupUses(doc, g)} />
     <div><button class="btn danger" onClick=${() => edit((d) => {
-      const r = M.remove_group(d, id);
+      const r = M.removeGroup(d, id);
       return r.refused ? r : { doc: r.doc, sel: null };
     })}>Delete group</button></div>`;
 }
 
-function AddGroupPanel({ doc, edit }) {
-  return html`<div class="kicker">New group</div>
-    <h2>One at a time</h2>
-    <p class="note">A group holds effects where only one is on at once: amps, amp channels, a set of drives.</p>
-    <div><button class="btn" onClick=${() => edit((d) => {
-      const name = 'Group ' + String.fromCharCode(65 + (d.groups || []).length);
-      const nd = M.add_group(d, name);
-      return { doc: nd, sel: { kind: 'group', id: nd.groups[nd.groups.length - 1].id } };
-    })}>Add a group</button></div>`;
-}
-
 function ScenePanel({ doc, id, edit, select }) {
   const sids = Object.keys(doc.scenes || {});
-  const effects = Object.keys(doc.bindings || {}).filter((e) => !M.group_of(doc, e));
-  const choices = (doc.groups || []).filter((g) => Object.keys(g.members || {}).length);
+  // Effects of one-at-a-time groups are picked per group; the rest are on or off.
+  const effects = Object.keys(doc.bindings || {}).filter((e) => { const g = M.groupOf(doc, e); return !g || !M.isRadio(g); });
+  const choices = (doc.groups || []).filter((g) => M.isRadio(g) && Object.keys(g.members || {}).length);
   const u = M.uses(doc).scenes;
   const next = { on: false, off: true, leave: true };
   return html`<div class="kicker">Scenes</div>
     <h2>Which effects each scene turns on</h2>
-    <p class="note">Applying a scene turns on what it lists and turns off the other effects the scenes use. Effects no scene uses are left alone.</p>
+    <p class="note">Applying a scene turns on what it lists and turns off the other effects the scenes use. Effects no scene uses are left alone. For each one-at-a-time group, it can pick one.</p>
     <div class="grid" style=${{ '--n': sids.length }}><table>
       <thead><tr><th></th>${sids.map((sid) => html`<th class=${'sc' + (sid === id ? ' sel' : '')}>
-        <${Text} label="Scene name" value=${M.scene_name(doc, sid)} onCommit=${(v) => v && edit((d) => M.rename_scene(d, sid, v))} />
+        <${Text} label="Scene name" value=${M.sceneName(doc, sid)} onCommit=${(v) => v && edit((d) => M.renameScene(d, sid, v))} />
       </th>`)}</tr></thead>
       <tbody>
-        ${choices.length > 0 && html`<tr><td>Pick</td>${sids.map((sid) => html`<td>
-          <select class="in" aria-label=${'Amp in ' + M.scene_name(doc, sid)} value=${doc.scenes[sid].amp ?? ''}
-            onChange=${(e) => edit((d) => M.set_scene_amp(d, sid, e.target.value || null))}>
+        ${choices.map((g) => html`<tr><td title=${M.groupName(g)}>${M.groupName(g)}</td>${sids.map((sid) => html`<td>
+          <select class="in" aria-label=${M.groupName(g) + ' in ' + M.sceneName(doc, sid)} value=${M.scenePick(doc, sid, g.id) ?? ''}
+            onChange=${(e) => edit((d) => M.setScenePick(d, sid, g.id, e.target.value || null))}>
             <option value="">Leave</option>
-            ${choices.map((g) => html`<optgroup label=${M.group_name(g)}>
-              ${Object.entries(g.members).map(([v, e]) => html`<option value=${v}>${M.effect_name(doc, e)}</option>`)}
-            </optgroup>`)}
-          </select></td>`)}</tr>`}
-        ${effects.map((e) => html`<tr><td>${M.effect_name(doc, e)}</td>${sids.map((sid) => {
-          const c = M.scene_cell(doc, sid, e);
-          return html`<td><button class=${'cell ' + c} aria-label=${M.effect_name(doc, e) + ' in ' + M.scene_name(doc, sid) + ': ' + c}
-            onClick=${() => edit((d) => M.set_scene_effect(d, sid, e, next[c]))}>${c === 'on' ? 'On' : c === 'off' ? 'Off' : 'Leave'}</button></td>`;
+            ${Object.entries(g.members).map(([v, e]) => html`<option value=${v}>${M.effectName(doc, e)}</option>`)}
+          </select></td>`)}</tr>`)}
+        ${effects.map((e) => html`<tr><td>${M.effectName(doc, e)}</td>${sids.map((sid) => {
+          const c = M.sceneCell(doc, sid, e);
+          return html`<td><button class=${'cell ' + c} aria-label=${M.effectName(doc, e) + ' in ' + M.sceneName(doc, sid) + ': ' + c}
+            onClick=${() => edit((d) => M.setSceneEffect(d, sid, e, next[c]))}>${c === 'on' ? 'On' : c === 'off' ? 'Off' : 'Leave'}</button></td>`;
         })}</tr>`)}
         <tr><td></td>${sids.map((sid) => html`<td>
           <button class="btn link danger" title=${u[sid] ? 'Used by ' + u[sid].join(', ') : ''}
             onClick=${() => edit((d) => {
-              const r = M.remove_scene(d, sid);
+              const r = M.removeScene(d, sid);
               return r.refused ? r : { doc: r.doc, sel: null };
             })}>Delete</button></td>`)}</tr>
       </tbody>
@@ -288,7 +302,6 @@ function Panel(props) {
   if (!sel) return html`<p class="note">Pick an effect, a group or a scene to set it up.</p>`;
   if (sel.kind === 'effect') return html`<${EffectPanel} ...${props} id=${sel.id} />`;
   if (sel.kind === 'group') return html`<${GroupPanel} ...${props} id=${sel.id} />`;
-  if (sel.kind === 'add-group') return html`<${AddGroupPanel} ...${props} />`;
   if (sel.kind === 'scene') return html`<${ScenePanel} ...${props} id=${sel.id} />`;
   return null;
 }
@@ -296,34 +309,34 @@ function Panel(props) {
 // --- the app ---------------------------------------------------------------------
 
 function App() {
-  const [st, set_st] = useState(() => ({ doc: load_draft(), past: [], future: [], sel: null }));
-  const [toast, set_toast] = useState(null);
-  const toast_timer = useRef(0);
+  const [st, setSt] = useState(() => ({ doc: loadDraft(), past: [], future: [], sel: null }));
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(0);
   const { doc } = st;
 
   const say = (text) => {
-    set_toast(text);
-    clearTimeout(toast_timer.current);
-    toast_timer.current = setTimeout(() => set_toast(null), 4000);
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
   };
 
   // Apply an edit: fn(doc) gives a document, or {doc, sel}, or {refused: [...]}.
-  const edit = (fn) => set_st((s) => {
+  const edit = (fn) => setSt((s) => {
     let r = fn(s.doc);
     if (r && r.refused) { say('Can’t yet: used by ' + r.refused.join(', ') + '.'); return s; }
     const out = r && r.doc && !r.icapn_dsl ? r : { doc: r };
     if (JSON.stringify(out.doc) === JSON.stringify(s.doc)) return 'sel' in out ? { ...s, sel: out.sel } : s;
     return { doc: out.doc, past: [...s.past.slice(-199), s.doc], future: [], sel: 'sel' in out ? out.sel : s.sel };
   });
-  const undo = () => set_st((s) => s.past.length
+  const undo = () => setSt((s) => s.past.length
     ? { ...s, doc: s.past[s.past.length - 1], past: s.past.slice(0, -1), future: [s.doc, ...s.future] } : s);
-  const redo = () => set_st((s) => s.future.length
+  const redo = () => setSt((s) => s.future.length
     ? { ...s, doc: s.future[0], past: [...s.past, s.doc], future: s.future.slice(1) } : s);
-  const select = (sel) => set_st((s) => ({ ...s, sel }));
+  const select = (sel) => setSt((s) => ({ ...s, sel }));
 
   // Not on first load: a draft that didn't parse stays until something is edited.
   const loaded = useRef(true);
-  useEffect(() => { if (loaded.current) { loaded.current = false; return; } save_draft(doc); }, [doc]);
+  useEffect(() => { if (loaded.current) { loaded.current = false; return; } saveDraft(doc); }, [doc]);
   useEffect(() => {
     const key = (e) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;

@@ -34,7 +34,7 @@ type
     sw: seq[SwitchTrack]
 
 proc init*(_: type Gestures, switches: int, hold_ms = 2000): Gestures =
-  Gestures(hold_ms: hold_ms, sw: newSeq[SwitchTrack](switches))
+  Gestures(hold_ms: hold_ms, sw: new_seq[SwitchTrack](switches))
 
 proc set_doubletap*(self: var Gestures, i: int, on: bool) =
   if i >= 0 and i < self.sw.len: self.sw[i].has_doubletap = on

@@ -25,7 +25,7 @@ proc midi_write*(data: openArray[uint8]) =
   var sent = 0
   let deadline = make_timeout_time_ms(100)
   while sent < data.len and tud_midi_mounted():
-    let n = int(tud_midi_stream_write(0, unsafeAddr data[sent], uint32(data.len - sent)))
+    let n = int(tud_midi_stream_write(0, unsafe_addr data[sent], uint32(data.len - sent)))
     sent += n
     if sent < data.len:
       if time_reached(deadline): break
@@ -41,5 +41,5 @@ proc midi_read*(buf: var openArray[uint8]): int =
 
 proc cdc_write*(text: string) =
   if text.len > 0 and tud_cdc_connected():
-    tud_cdc_write(unsafeAddr text[0], uint32(text.len))
+    tud_cdc_write(unsafe_addr text[0], uint32(text.len))
     tud_cdc_write_flush()

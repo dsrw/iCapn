@@ -17,8 +17,8 @@ when defined(rules_demo):
   # program (and its config, when flash holds no config).
   import std/json
   import ./rules/document
-  const DemoSplit = split(parseJson(staticRead("../../dsl/examples/demo-pedal.json")),
-                          newJObject())
+  const DemoSplit = split(parse_json(static_read("../../dsl/examples/demo-pedal.json")),
+                          new_j_object())
   const DemoRules = DemoSplit.program
   var demo_rules: seq[uint8]
 
@@ -128,9 +128,9 @@ proc check_rules(self: var IoApp) =
   if not ok:
     if any_advanced(cfg): self.log_rules(4)      # out of date
     return
-  var sw = newSeq[bool](cfg.switches.len)
+  var sw = new_seq[bool](cfg.switches.len)
   for i, s in cfg.switches: sw[i] = s.advanced
-  var ex = newSeq[bool](cfg.expression.len)
+  var ex = new_seq[bool](cfg.expression.len)
   for j, e in cfg.expression: ex[j] = e.advanced
   self.rules.restrict(sw, cfg.encoder.advanced, ex)
   # Who uses whom, by control slot (`Ui.links`): the program's dependents for
@@ -183,7 +183,7 @@ proc load_rules*(self: var IoApp) =
     let prog = Program.init(data, n)
     if prog.verify == "":
       self.sysex.stored_len = n
-      self.sysex.stored_crc = crc32(data.toOpenArray(0, n - 1))
+      self.sysex.stored_crc = crc32(data.to_open_array(0, n - 1))
       self.rules = Player.init(prog, self.hal.board.switch_count,
                                self.engine.config.expression.len)
       self.rules_loaded = true
@@ -210,7 +210,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     if not self.rules_loaded: return SE_STORE
     self.log_rules(1)
   of TARGET_CONFIG:
-    var text = newString(data.len)
+    var text = new_string(data.len)
     for i, b in data: text[i] = char(b)
     if not config_blob_valid(text): return SE_INVALID
     self.hal.flash_save(text)
@@ -242,7 +242,7 @@ proc clear_upload(self: var IoApp, target: uint8): SysexError =
 
 proc config_bytes(c: Config): seq[uint8] =
   let blob = config_blob(c)
-  result = newSeq[uint8](blob.len)
+  result = new_seq[uint8](blob.len)
   for i, ch in blob: result[i] = uint8(ord(ch))
 
 proc handle_sysex(self: var IoApp, now: uint32) =
@@ -264,7 +264,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
       else:
         let (data, n) = self.hal.rules_load()
         if n == 0: reply = read_reply(o.seq, [], o.offset)
-        else: reply = read_reply(o.seq, data.toOpenArray(0, n - 1), o.offset)
+        else: reply = read_reply(o.seq, data.to_open_array(0, n - 1), o.offset)
     else: discard
     if reply.len > 0: self.hal.midi_send(reply, sx.port)
     if o.action == RA_REBOOT: self.hal.reboot()
@@ -284,7 +284,7 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   result.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
-  result.prev_switches = newSeq[bool](board.switch_count)
+  result.prev_switches = new_seq[bool](board.switch_count)
   result.ui = UiState(screen: SC_MAIN, led_one: -1)
   result.bl_last = -1          # force the first frame to apply the backlight
   result.saved_cfg = cfg       # mirrors flash: no save until the user changes it
@@ -331,7 +331,7 @@ proc flush_midi(self: var IoApp) =
   for outm in self.engine.pending:
     for port in outm.ports:
       self.hal.midi_send(outm.msg.to_bytes, port)
-  self.engine.pending.setLen(0)
+  self.engine.pending.set_len(0)
 
 proc forward_log(self: var IoApp) =
   ## Send core1 the log entries pushed since the last pass (all of them, unless
@@ -479,7 +479,7 @@ proc tick*(self: var IoApp): bool =
     for m in self.rules.take_midi(): self.engine.send(m)
   self.flush_midi()
   for ev in self.inputs: send_input ev
-  self.inputs.setLen(0)
+  self.inputs.set_len(0)
   self.push_pixels()
 
   # Battery charge-enable follows the setting (except mid presence-probe, which

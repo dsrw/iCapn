@@ -42,9 +42,9 @@ function diff(a, b, path = '') {
 let failed = 0;
 for (const [name, doc] of Object.entries(globalThis.ICAPN_EXAMPLES)) {
   const ws = new Blockly.Workspace();
-  Blockly.serialization.workspaces.load(V.to_state(doc), ws);
-  const back = V.from_state(Blockly.serialization.workspaces.save(ws));
-  const again = V.from_state((() => { const w2 = new Blockly.Workspace(); Blockly.serialization.workspaces.load(V.to_state(back), w2); return Blockly.serialization.workspaces.save(w2); })());
+  Blockly.serialization.workspaces.load(V.toState(doc), ws);
+  const back = V.fromState(Blockly.serialization.workspaces.save(ws));
+  const again = V.fromState((() => { const w2 = new Blockly.Workspace(); Blockly.serialization.workspaces.load(V.toState(back), w2); return Blockly.serialization.workspaces.save(w2); })());
   const d = diff(norm(doc), norm(back));
   const a = api.compile(JSON.stringify(doc)), b = api.compile(JSON.stringify(back));
   const same = a.ok && b.ok && a.bytes.length === b.bytes.length && a.bytes.every((x, i) => x === b.bytes[i]);
@@ -75,7 +75,7 @@ for (const [name, doc] of Object.entries(globalThis.ICAPN_EXAMPLES)) {
   V.preload = { state: ['on'] };
   const w2 = new Blockly.Workspace();
   Blockly.serialization.workspaces.load(st, w2);
-  const doc = V.from_state(Blockly.serialization.workspaces.save(w2));
+  const doc = V.fromState(Blockly.serialization.workspaces.save(w2));
   const r = api.compile(JSON.stringify(doc));
   if (process.env.DEBUG) console.log(JSON.stringify(doc), JSON.stringify(r).slice(0, 300));
   const ok = r.ok && r.advanced.length === 1 && r.standard.length === 1 && doc.controls.map(c => c.index).join() === '1,3';

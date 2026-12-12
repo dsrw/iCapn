@@ -45,6 +45,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "name": { "type": "string", "description": "shown in the editor; renaming keeps the id" },
         "bypass": { "$ref": "#/$defs/midi" },
         "select": { "$ref": "#/$defs/midi" },
         "position": { "$ref": "#/$defs/midi" },
@@ -84,12 +85,13 @@
 
     "group": {
       "type": "object",
-      "required": ["id", "kind", "state"],
+      "required": ["id", "kind"],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string" },
-        "kind": { "enum": ["radio"] },
-        "state": { "type": "string", "description": "the enum stateDecl this group constrains" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["radio", "set"], "description": "radio: one member on at a time (needs state); set: members kept together, nothing enforced" },
+        "state": { "type": "string", "description": "the enum stateDecl this group constrains (radio; absent while the group is empty)" },
         "members": { "type": "object", "additionalProperties": { "type": "string" }, "description": "enum value -> effectId (binding). On group-state change the runtime sends each member's bypass: selected=on, others=off." },
         "min_active": { "type": "integer", "default": 1 },
         "max_active": { "type": "integer", "default": 1 }
@@ -100,7 +102,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "amp": { "type": "string", "description": "effectId selected when applied with touch_amp" },
+        "name": { "type": "string", "description": "shown in the editor; renaming keeps the id" },
+        "picks": { "type": "object", "additionalProperties": { "type": "string" }, "description": "group id -> member value: the scene's choice in each one-at-a-time group, applied with touch_amp" },
+        "amp": { "type": "string", "description": "older form of picks: a member value of whichever group owns it" },
         "effects_on": { "type": "array", "items": { "type": "string" } }
       }
     },

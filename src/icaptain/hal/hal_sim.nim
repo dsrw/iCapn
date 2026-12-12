@@ -27,19 +27,19 @@ type
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
-  result.sw_down = newSeq[bool](board.switch_count)
-  result.pixels = newSeq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
-  result.adc = newSeq[int](board.expression.len)
+  result.sw_down = new_seq[bool](board.switch_count)
+  result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+  result.adc = new_seq[int](board.expression.len)
   result.battery_pct = 82
   result.backlight_pct = 100
-  result.start = getMonoTime()
+  result.start = get_mono_time()
 
 proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) = discard ## no USB stack to pump on the host
 
 proc ticks_ms*(self: Hal): uint32 =
-  uint32((getMonoTime() - self.start).inMilliseconds)
+  uint32((get_mono_time() - self.start).in_milliseconds)
 
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 

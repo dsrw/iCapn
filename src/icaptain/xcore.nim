@@ -95,24 +95,24 @@ type Ring*[T; N: static int] = object
 
 proc push*[T; N: static int](r: var Ring[T, N], v: T): bool {.discardable.} =
   ## Producer. False (and counted) if the consumer hasn't kept up.
-  let head = volatileLoad(addr r.head)
-  if head - volatileLoad(addr r.tail) >= uint32(N):
+  let head = volatile_load(addr r.head)
+  if head - volatile_load(addr r.tail) >= uint32(N):
     inc r.dropped
     return false
   r.buf[head mod uint32(N)] = v
   fence()
-  volatileStore(addr r.head, head + 1)
+  volatile_store(addr r.head, head + 1)
   true
 
 proc pop*[T; N: static int](r: var Ring[T, N], v: var T): bool =
   ## Consumer. False if empty.
-  let tail = volatileLoad(addr r.tail)
-  if volatileLoad(addr r.head) == tail:
+  let tail = volatile_load(addr r.tail)
+  if volatile_load(addr r.head) == tail:
     return false
   fence()
   v = r.buf[tail mod uint32(N)]
   fence()
-  volatileStore(addr r.tail, tail + 1)
+  volatile_store(addr r.tail, tail + 1)
   true
 
 # --- seqlock: a small plain-data block, one writer ------------------------------
@@ -123,26 +123,26 @@ type Seqlocked*[T] = object
 
 proc write*[T](s: var Seqlocked[T], v: T) =
   ## Writer. An odd sequence number means a write is in progress.
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
+  volatile_store(addr s.seq_no, volatile_load(addr s.seq_no) + 1)
   fence()
   s.data = v
   fence()
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
+  volatile_store(addr s.seq_no, volatile_load(addr s.seq_no) + 1)
 
 proc read*[T](s: var Seqlocked[T]): T =
   ## Reader. Retries until it gets a copy no write overlapped.
   while true:
-    let before = volatileLoad(addr s.seq_no)
+    let before = volatile_load(addr s.seq_no)
     if (before and 1) == 0:
       fence()
       result = s.data
       fence()
-      if volatileLoad(addr s.seq_no) == before:
+      if volatile_load(addr s.seq_no) == before:
         return
 
 proc version*[T](s: var Seqlocked[T]): uint32 =
   ## Changes with every write: a cheap "anything new?" check.
-  volatileLoad(addr s.seq_no)
+  volatile_load(addr s.seq_no)
 
 var
   inputs: Ring[InputEvent, 64]      ## core0 -> core1

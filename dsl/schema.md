@@ -92,6 +92,11 @@ maps each enum value to an effect binding; **on any change of the group's state 
 each member's `bypass` — selected = on, the rest = off** (so switching amps is one `select`, and a
 scene's `touch_amp` reuses the same path). `scenes[*].amp` holds an enum value (e.g. `"champ"`).
 
+A group with `"kind":"set"` just keeps its members together (the editor draws them as one box);
+nothing is enforced and it has no `state`. A radio group with no members yet has no `state`
+either. Neither is compiled. Groups, bindings and scenes may carry a `name` for the editor to show;
+the id stays the same when it's renamed.
+
 ### 2.4 `scenes{}` — controller-composed scenes
 ```jsonc
 "scenes": {
@@ -102,10 +107,13 @@ scene's `touch_amp` reuses the same path). `scenes[*].amp` holds an enum value (
 }
 ```
 - `effects_on[]` — effect bindings to turn **on**.
+- `picks{}` — the scene's choice in each one-at-a-time group, by group id:
+  `"picks": {"amp_select": "jcm800", "cabs": "v30"}`. `amp` is the older form of one pick: a value
+  of whichever group owns it. Both may appear; `picks` wins for the same group.
 - **Scene-managed set** = the union of all `effects_on` across all scenes. Applying a scene turns its
   listed effects on and **every other scene-managed effect off** ("any effect not mentioned is turned
-  off"). `amp` is applied only by `apply_scene` with `touch_amp:true` (default), never by
-  `clear_scene`. See actions below.
+  off"). The picks (and `amp`) are applied only by `apply_scene` with `touch_amp:true` (default),
+  never by `clear_scene`. See actions below.
 
 ### 2.5 `controls[]` — the switches/encoder/expression
 Tagged by `kind`:

@@ -78,7 +78,7 @@ proc adc_input_of(gpio: Pin): int =
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
-  result.pixels = newSeq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+  result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.pixels_dirty = true            # stream the first frame even if all-off
 
   stdio_init_all()
@@ -181,7 +181,7 @@ proc ticks_ms*(self: Hal): uint32 =
 # --- switches --------------------------------------------------------------
 
 proc read_switches*(self: Hal): seq[bool] =
-  result = newSeq[bool](self.board.switch_count)
+  result = new_seq[bool](self.board.switch_count)
   for i in 0 ..< self.board.switches.len:
     let p = self.board.switches[i]
     if p.is_known:
@@ -418,7 +418,7 @@ proc flash_save*(self: Hal, payload: string) =
   let region = FLASH_REGION
   let total = 12 + payload.len
   if total > region: return            # oversized config; refuse rather than corrupt
-  var buf = newSeq[uint8](total)
+  var buf = new_seq[uint8](total)
   for i in 0 .. 3: buf[i] = uint8(FLASH_MAGIC[i])
   let n = uint32(payload.len)
   buf[4] = uint8(n); buf[5] = uint8(n shr 8)
@@ -431,7 +431,7 @@ proc flash_save*(self: Hal, payload: string) =
 
 proc flash_load*(self: Hal): string =
   let region = FLASH_REGION
-  var buf = newSeq[uint8](region)
+  var buf = new_seq[uint8](region)
   flash_read(buf)
   for i in 0 .. 3:
     if buf[i] != uint8(FLASH_MAGIC[i]): return ""
@@ -440,7 +440,7 @@ proc flash_load*(self: Hal): string =
   if n <= 0 or 12 + n > region: return ""
   let h = uint32(buf[8]) or (uint32(buf[9]) shl 8) or
           (uint32(buf[10]) shl 16) or (uint32(buf[11]) shl 24)
-  var payload = newString(n)
+  var payload = new_string(n)
   for i in 0 ..< n: payload[i] = char(buf[12 + i])
   if fnv1a(payload) != h: return ""
   payload
@@ -476,7 +476,7 @@ proc rules_save*(self: Hal, program: openArray[uint8]): bool =
     rules_write([uint8(0)])
     return true
   if 12 + program.len > RULES_REGION: return false
-  var buf = newSeq[uint8](12 + program.len)
+  var buf = new_seq[uint8](12 + program.len)
   for i in 0 .. 3: buf[i] = uint8(RULES_MAGIC[i])
   let n = uint32(program.len)
   for k in 0 .. 3: buf[4 + k] = uint8(n shr (8 * k))

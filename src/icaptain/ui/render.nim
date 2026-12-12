@@ -16,7 +16,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-when defined(useLvgl): import ../hal/pico/display
+when defined(use_lvgl): import ../hal/pico/display
 
 const
   W = 240'i16
@@ -122,7 +122,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
 proc init_display*() =
   ## Bring up LVGL + the display driver once at boot (no-op on the host shim and
   ## on headless boards). Safe to call unconditionally; `draw` guards headless.
-  when defined(useLvgl): display_init()
+  when defined(use_lvgl): display_init()
 
 var last_tick_ms: uint32
 
@@ -265,7 +265,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   var root = screen_root()
   build_header(g_header, root)
 
-  var listTop = 26'i16
+  var list_top = 26'i16
   v.has_preview = ui.screen == SC_COLOR_DETAIL
   if v.has_preview:
     const pw = 120'i16
@@ -273,10 +273,10 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
     v.preview = mk_obj(root)
     v.preview.pos((W - pw) div 2, 30); v.preview.size(pw, ph)
     v.preview.radius(5); v.preview.no_scroll()
-    listTop = 30'i16 + ph + 6'i16
+    list_top = 30'i16 + ph + 6'i16
 
   v.cont = mk_obj(root)
-  v.cont.pos(0, listTop); v.cont.size(W, H - listTop - 22)
+  v.cont.pos(0, list_top); v.cont.size(W, H - list_top - 22)
   v.cont.hide_scrollbar()
 
   const RH = 26
@@ -384,13 +384,13 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WhiteC)
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
-  let ringVisible = ui.hold_ring_visible(eng.ticks_ms)
-  v.ring.hidden(not ringVisible)
-  if ringVisible:
+  let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
+  v.ring.hidden(not ring_visible)
+  if ring_visible:
     v.ring.arc_value(int(ui.hold_progress(eng.ticks_ms) * 100))
-  let popupVisible = eng.ticks_ms < ui.brightness_popup_until
-  v.popup.hidden(not popupVisible)
-  if popupVisible:
+  let popup_visible = eng.ticks_ms < ui.brightness_popup_until
+  v.popup.hidden(not popup_visible)
+  if popup_visible:
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
 
 # --- main screen (retained; enc/exp values in the title bar with show_state) --
@@ -413,7 +413,7 @@ proc build_main(v: var MainView, eng: Engine) =
   v.has_log = s.log_midi != LM_NONE
   v.cells = @[]
   var top = 26'i16
-  var logBottom = 24'i16
+  var log_bottom = 24'i16
   # The title bar is the same as everywhere else; with show_state its title is
   # the live encoder / expression values instead of the rig name (header_title).
   build_header(g_header, root)
@@ -434,16 +434,16 @@ proc build_main(v: var MainView, eng: Engine) =
       c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
       c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
       v.cells.add c
-    top = HeaderH + 32; logBottom = 44'i16
+    top = HeaderH + 32; log_bottom = 44'i16
 
   if v.has_log:
     v.log = mk_label(root)
-    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
+    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - log_bottom)
     v.chans = mk_label(root)                    # channel column: same rows
-    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - logBottom)
+    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - log_bottom)
     v.chans.text_color(DimC)
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
-    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - logBottom)
+    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - log_bottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
@@ -690,10 +690,10 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 
   v.show_idx = ui.screen == SC_PALETTE
   const cols = 5
-  const visRows = 4
+  const vis_rows = 4
   let cell = int16(W div cols)
   v.cells = @[]
-  for vr in 0 ..< visRows:
+  for vr in 0 ..< vis_rows:
     for c in 0 ..< cols:
       var s: SwatchCell
       s.box = mk_obj(root)
@@ -715,19 +715,19 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
   let p = eng.config.palette
   const cols = 5
-  const visRows = 4
+  const vis_rows = 4
   let cell = int16(W div cols)
   let total = p.count
   let rows = (total + cols - 1) div cols
-  let selRow = ui.sel div cols
-  let maxStart = max(0, rows - visRows)
-  var startRow = selRow - 1
-  if startRow < 0: startRow = 0
-  if startRow > maxStart: startRow = maxStart
-  for vr in 0 ..< visRows:
+  let sel_row = ui.sel div cols
+  let max_start = max(0, rows - vis_rows)
+  var start_row = sel_row - 1
+  if start_row < 0: start_row = 0
+  if start_row > max_start: start_row = max_start
+  for vr in 0 ..< vis_rows:
     for c in 0 ..< cols:
       let ci = vr * cols + c
-      let r = startRow + vr
+      let r = start_row + vr
       let gi = r * cols + c
       if r >= rows or gi >= total:
         v.cells[ci].box.hidden(true)
@@ -738,11 +738,11 @@ proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
         v.cells[ci].box.border(p.swatch_edge(idx), 2)
         if v.show_idx and v.cells[ci].has_idx:
           v.cells[ci].idx.text($idx)
-  let selVr = selRow - startRow
-  let selC = ui.sel mod cols
-  if selVr >= 0 and selVr < visRows and ui.sel < total:
+  let sel_vr = sel_row - start_row
+  let sel_c = ui.sel mod cols
+  if sel_vr >= 0 and sel_vr < vis_rows and ui.sel < total:
     v.ring.hidden(false)
-    v.ring.pos(int16(selC) * cell + 2, 28'i16 + int16(selVr) * cell - 1)
+    v.ring.pos(int16(sel_c) * cell + 2, 28'i16 + int16(sel_vr) * cell - 1)
   else:
     v.ring.hidden(true)
 

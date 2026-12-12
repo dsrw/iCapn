@@ -63,7 +63,7 @@ type
     syms: Symbols
 
 proc fail(msg: string) {.noreturn.} =
-  raise newException(CompileError, msg)
+  raise new_exception(CompileError, msg)
 
 proc ty(k: TypeKind, s = -1): Ty = Ty(kind: k, state: s)
 
@@ -90,11 +90,11 @@ proc enum_index(c: Compiler, s: int, name: string): int =
   let vals = c.state_decl[s]{"values"}
   if vals != nil:
     for k in 0 ..< vals.len:
-      if vals[k].getStr == name: return k
+      if vals[k].get_str == name: return k
   -1
 
 proc state_ty(c: Compiler, s: int): Ty =
-  case c.state_decl[s]["type"].getStr
+  case c.state_decl[s]["type"].get_str
   of "bool": ty(T_BOOL)
   of "int": ty(T_INT)
   else: ty(T_ENUM, s)
@@ -115,19 +115,19 @@ proc wrote(c: Compiler, s: int) =
 proc binding_state(c: Compiler, b: int): int =
   let id = c.syms.bindings[b]
   let st = c.tree["bindings"][id]{"state"}
-  if st == nil: -1 else: c.state_ix.getOrDefault(st.getStr, -1)
+  if st == nil: -1 else: c.state_ix.get_or_default(st.get_str, -1)
 
 proc parse_color(s: string, where: string): int =
   var h = s
-  if h.startsWith("#"): h = h[1 .. ^1]
+  if h.starts_with("#"): h = h[1 .. ^1]
   if h.len != 6: fail(where & ": colour '" & s & "' isn't RRGGBB")
-  try: parseHexInt(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
+  try: parse_hex_int(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
 
 proc bridged(c: var Compiler, n: JsonNode, where: string): int =
   ## A standard switch the program reaches through the bridge: its 0-based
   ## index, after checking it's on the pedal and not one of this tree's own.
   if n == nil or n.kind != JInt: fail(where & ": \"switch\" takes a switch number")
-  let k = n.getInt
+  let k = n.get_int
   if k < 1 or k > MaxBridged: fail(where & ": switch " & $k & " is out of range (1.." & $MaxBridged & ")")
   if k in c.advanced_switches:
     fail(where & ": switch " & $k & " is advanced: use its states instead")
@@ -145,28 +145,28 @@ proc infer(c: Compiler, n: JsonNode): Ty =
   of JString: return ty(T_STR)
   of JObject: discard
   else: return ty(T_ANY)
-  if n.hasKey("get"):
-    if n["get"].getStr in c.state_ix: return c.state_ty(c.state_ix[n["get"].getStr])
+  if n.has_key("get"):
+    if n["get"].get_str in c.state_ix: return c.state_ty(c.state_ix[n["get"].get_str])
     return ty(T_ANY)
-  if n.hasKey("ctl") or n.hasKey("timer"): return ty(T_BOOL)
-  if n.hasKey("switch"):
-    return (if n{"prop"}.getStr("on") == "value": ty(T_INT) else: ty(T_BOOL))
-  if n.hasKey("group"):
-    let g = n["group"].getStr
+  if n.has_key("ctl") or n.has_key("timer"): return ty(T_BOOL)
+  if n.has_key("switch"):
+    return (if n{"prop"}.get_str("on") == "value": ty(T_INT) else: ty(T_BOOL))
+  if n.has_key("group"):
+    let g = n["group"].get_str
     if g in c.group_ix:
-      let s = c.group_decl[c.group_ix[g]]["state"].getStr
+      let s = c.group_decl[c.group_ix[g]]["state"].get_str
       if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
     return ty(T_ANY)
-  if n.hasKey("input") or n.hasKey("add") or n.hasKey("sub"): return ty(T_INT)
+  if n.has_key("input") or n.has_key("add") or n.has_key("sub"): return ty(T_INT)
   for k in ["eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not"]:
-    if n.hasKey(k): return ty(T_BOOL)
-  if n.hasKey("concat"): return ty(T_STR)
-  if n.hasKey("cond"):
+    if n.has_key(k): return ty(T_BOOL)
+  if n.has_key("concat"): return ty(T_STR)
+  if n.has_key("cond"):
     for arm in n["cond"]:
       let t = c.infer(arm["then"])
       if t.kind notin {T_ANY, T_STR}: return t
     return ty(T_STR)
-  if n.hasKey("match"):
+  if n.has_key("match"):
     for _, v in n["cases"].pairs:
       let t = c.infer(v)
       if t.kind notin {T_ANY, T_STR}: return t
@@ -188,13 +188,13 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty
 proc literal(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
   case n.kind
   of JBool:
-    c.push_int(ord(n.getBool))
+    c.push_int(ord(n.get_bool))
     return (if want.kind in {T_ANY, T_STR}: ty(T_BOOL) else: want)
   of JInt:
-    c.push_int(n.getInt)
+    c.push_int(n.get_int)
     return (if want.kind in {T_ANY, T_STR}: ty(T_INT) else: want)
   of JString:
-    let s = n.getStr
+    let s = n.get_str
     case want.kind
     of T_ENUM:
       let k = c.enum_index(want.state, s)
@@ -215,7 +215,7 @@ proc literal(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       of "on": c.push_int(127)
       of "off": c.push_int(0)
       else:
-        try: c.push_int(parseInt(s))
+        try: c.push_int(parse_int(s))
         except ValueError: fail(where & ": '" & s & "' isn't a number")
     of T_STR, T_ANY:
       c.push_int(c.intern(s))
@@ -234,7 +234,7 @@ proc key_value(c: Compiler, key: string, t: Ty, where: string): int =
     elif key == "false": result = 0
     else: fail(where & ": case '" & key & "' isn't true/false")
   of T_INT:
-    try: result = parseInt(key)
+    try: result = parse_int(key)
     except ValueError: fail(where & ": case '" & key & "' isn't a number")
   else: fail(where & ": can't match on this value")
 
@@ -252,25 +252,25 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
   ## Emit code leaving the expression's value on the stack; returns its type.
   if n.is_literal: return c.literal(n, want, where)
   if n.kind != JObject: fail(where & ": bad expression")
-  if n.hasKey("get"):
-    let s = c.state_of(n["get"].getStr, where)
+  if n.has_key("get"):
+    let s = c.state_of(n["get"].get_str, where)
     c.emit_op(OP_GET, s)
     return c.state_ty(s)
-  if n.hasKey("ctl"):
-    let id = n["ctl"].getStr
+  if n.has_key("ctl"):
+    let id = n["ctl"].get_str
     if id notin c.control_ix: fail(where & ": unknown control '" & id & "'")
-    c.emit_op(if n{"prop"}.getStr == "held": OP_CTL_HELD else: OP_CTL_DOWN, c.control_ix[id])
+    c.emit_op(if n{"prop"}.get_str == "held": OP_CTL_HELD else: OP_CTL_DOWN, c.control_ix[id])
     if c.track.owner >= 0:
       c.track.ctls[c.track.owner] = c.track.ctls[c.track.owner] or (1 shl c.control_ix[id])
     return ty(T_BOOL)
-  if n.hasKey("timer"):
-    let id = n["timer"].getStr
+  if n.has_key("timer"):
+    let id = n["timer"].get_str
     if id notin c.timer_ix: fail(where & ": timer '" & id & "' is never started")
     c.emit_op(OP_TIMER, c.timer_ix[id])
     return ty(T_BOOL)
-  if n.hasKey("switch"):
+  if n.has_key("switch"):
     let i = c.bridged(n["switch"], where)
-    case n{"prop"}.getStr("on")
+    case n{"prop"}.get_str("on")
     of "on":
       c.emit_op(OP_SW_ON, i)
       return ty(T_BOOL)
@@ -278,14 +278,14 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       c.emit_op(OP_SW_VALUE, i)
       return ty(T_INT)
     else: fail(where & ": a switch's prop is \"on\" or \"value\"")
-  if n.hasKey("group"):
-    let id = n["group"].getStr
+  if n.has_key("group"):
+    let id = n["group"].get_str
     if id notin c.group_ix: fail(where & ": unknown group '" & id & "'")
-    let s = c.state_of(c.group_decl[c.group_ix[id]]["state"].getStr, where)
+    let s = c.state_of(c.group_decl[c.group_ix[id]]["state"].get_str, where)
     c.emit_op(OP_GET, s)
     return ty(T_ENUM, s)
-  if n.hasKey("input"):
-    let k = case n["input"].getStr
+  if n.has_key("input"):
+    let k = case n["input"].get_str
       of "position": IK_POSITION
       of "value": IK_VALUE
       of "rotate": IK_ROTATE
@@ -294,7 +294,7 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
   for (key, op) in [("eq", OP_EQ), ("ne", OP_NE)]:
-    if n.hasKey(key):
+    if n.has_key(key):
       let a = n[key][0]
       let b = n[key][1]
       let t = unify(c.infer(a), c.infer(b))
@@ -306,27 +306,27 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       return ty(T_BOOL)
   for (key, op) in [("lt", OP_LT), ("le", OP_LE), ("gt", OP_GT), ("ge", OP_GE),
                     ("add", OP_ADD), ("sub", OP_SUB)]:
-    if n.hasKey(key):
+    if n.has_key(key):
       discard c.cexpr(n[key][0], ty(T_INT), where)
       discard c.cexpr(n[key][1], ty(T_INT), where)
       c.emit_op(op)
       return (if key in ["add", "sub"]: ty(T_INT) else: ty(T_BOOL))
   for (key, op) in [("and", OP_AND), ("or", OP_OR)]:
-    if n.hasKey(key):
+    if n.has_key(key):
       for x in n[key]: discard c.cexpr(x, ty(T_BOOL), where)
       c.emit_op(op, n[key].len)
       return ty(T_BOOL)
-  if n.hasKey("not"):
+  if n.has_key("not"):
     discard c.cexpr(n["not"], ty(T_BOOL), where)
     c.emit_op(OP_NOT)
     return ty(T_BOOL)
-  if n.hasKey("concat"):
+  if n.has_key("concat"):
     for x in n["concat"]:
       let t = c.cexpr(x, ty(T_ANY), where)
       c.to_text(t)
     c.emit_op(OP_CONCAT, n["concat"].len)
     return ty(T_STR)
-  if n.hasKey("cond"):
+  if n.has_key("cond"):
     let r = if want.kind != T_ANY: want else: c.infer(n)
     var ends: seq[int]
     for arm in n["cond"]:
@@ -336,14 +336,14 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       if r.kind == T_STR: c.to_text(t)
       ends.add c.emit_op(OP_JMP, 0) + 1
       c.patch(jz, c.code.len)
-    if n.hasKey("else"):
+    if n.has_key("else"):
       let t = c.cexpr(n["else"], r, where)
       if r.kind == T_STR: c.to_text(t)
     else:
       c.push_int(if r.kind == T_STR: c.intern("") else: 0)
     for e in ends: c.patch(e, c.code.len)
     return r
-  if n.hasKey("match"):
+  if n.has_key("match"):
     let r = if want.kind != T_ANY: want else: c.infer(n)
     let tv = c.cexpr(n["match"], ty(T_ANY), where)
     var ends: seq[int]
@@ -358,14 +358,14 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       ends.add c.emit_op(OP_JMP, 0) + 1
       c.patch(jz, c.code.len)
     c.emit_op(OP_POP)
-    if n.hasKey("else"):
+    if n.has_key("else"):
       let t = c.cexpr(n["else"], r, where)
       if r.kind == T_STR: c.to_text(t)
     else:
       c.push_int(if r.kind == T_STR: c.intern("") else: 0)
     for e in ends: c.patch(e, c.code.len)
     return r
-  if n.hasKey("script"): fail(where & ": the script escape hatch isn't supported")
+  if n.has_key("script"): fail(where & ": the script escape hatch isn't supported")
   fail(where & ": unknown expression " & $n)
 
 proc value_expr(c: var Compiler, n: JsonNode, where: string) =
@@ -377,7 +377,7 @@ proc channel_of(c: Compiler, m: JsonNode): int =
   let ch = m{"channel"}
   ## 0: the pedal's default channel, looked up when the message is sent, so
   ## changing it on the pedal needs no new program.
-  if ch == nil or ch.kind == JNull: 0 else: ch.getInt
+  if ch == nil or ch.kind == JNull: 0 else: ch.get_int
 
 proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
   ## A scene: a name, or an enum whose values are scene names.
@@ -385,7 +385,7 @@ proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
   if t.kind == T_ENUM:
     let vals = c.state_decl[t.state]["values"]
     var table: seq[int]
-    for v in vals: table.add c.scene_ix.getOrDefault(v.getStr, -1)
+    for v in vals: table.add c.scene_ix.get_or_default(v.get_str, -1)
     c.emit_op(OP_MAP, table.len)
     for x in table: c.emit(x)
   elif t.kind != T_SCENE:
@@ -396,53 +396,53 @@ proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
 proc cactions(c: var Compiler, acts: JsonNode, where: string)
 
 proc caction(c: var Compiler, a: JsonNode, where: string) =
-  let op = a["op"].getStr
+  let op = a["op"].get_str
   let at = where & "/" & op
   case op
   of "set":
-    let s = c.state_of(a["target"].getStr, at)
+    let s = c.state_of(a["target"].get_str, at)
     c.wrote(s)
     discard c.cexpr(a["value"], c.state_ty(s), at)
     c.emit_op(OP_SET, s)
   of "toggle":
-    let s = c.state_of(a["target"].getStr, at)
+    let s = c.state_of(a["target"].get_str, at)
     c.wrote(s)
     c.emit_op(OP_TOGGLE, s)
   of "cycle":
-    let s = c.state_of(a["target"].getStr, at)
+    let s = c.state_of(a["target"].get_str, at)
     c.wrote(s)
     if c.state_ty(s).kind != T_ENUM: fail(at & ": cycle needs an enum")
     c.emit_op(OP_CYCLE, s)
   of "select":
-    let id = a["group"].getStr
+    let id = a["group"].get_str
     if id notin c.group_ix: fail(at & ": unknown group '" & id & "'")
     let g = c.group_ix[id]
-    let s = c.state_of(c.group_decl[g]["state"].getStr, at)
+    let s = c.state_of(c.group_decl[g]["state"].get_str, at)
     c.wrote(s)
     if c.group_decl[g]{"members"} != nil:
       for _, eff in c.group_decl[g]["members"].pairs:
-        if eff.getStr in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.getStr]))
+        if eff.get_str in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.get_str]))
     discard c.cexpr(a["value"], ty(T_ENUM, s), at)
     c.emit_op(OP_SELECT, g)
   of "send":
     let m = a["midi"]
     let ch = c.channel_of(m)
-    case m["type"].getStr
+    case m["type"].get_str
     of "cc":
       c.value_expr(m{"value"}, at)
-      c.emit_op(OP_SEND_CC, ch, m["cc"].getInt)
+      c.emit_op(OP_SEND_CC, ch, m["cc"].get_int)
     of "pc":
       let bank = m{"bank"}
       if bank != nil and bank.kind == JObject:
-        c.emit_op(OP_SEND_PC, ch, m["program"].getInt, bank{"msb"}.getInt(0), bank{"lsb"}.getInt(0))
+        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0))
       else:
-        c.emit_op(OP_SEND_PC, ch, m["program"].getInt, -1, -1)
+        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, -1, -1)
     of "note":
       c.value_expr(m{"velocity"}, at)
-      c.emit_op(OP_SEND_NOTE, ch, m["note"].getInt)
+      c.emit_op(OP_SEND_NOTE, ch, m["note"].get_int)
     else: fail(at & ": unknown message type")
   of "effect":
-    let id = a["ref"].getStr
+    let id = a["ref"].get_str
     if id notin c.binding_ix: fail(at & ": unknown binding '" & id & "'")
     discard c.cexpr(a["on"], ty(T_BOOL), at)
     c.emit_op(OP_EFFECT, c.binding_ix[id])
@@ -450,7 +450,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
   of "apply_scene":
     for s in c.scene_states: c.wrote(s)
     c.scene_expr(a["scene"], at)
-    c.emit_op(OP_APPLY_SCENE, ord(a{"touch_amp"}.getBool(true)))
+    c.emit_op(OP_APPLY_SCENE, ord(a{"touch_amp"}.get_bool(true)))
   of "clear_scene":
     for s in c.scene_states: c.wrote(s)
     c.scene_expr(a["scene"], at)
@@ -459,7 +459,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     discard c.cexpr(a["cond"], ty(T_BOOL), at)
     let jz = c.emit_op(OP_JZ, 0) + 1
     c.cactions(a["then"], at & "/then")
-    if a.hasKey("else"):
+    if a.has_key("else"):
       let jmp = c.emit_op(OP_JMP, 0) + 1
       c.patch(jz, c.code.len)
       c.cactions(a["else"], at & "/else")
@@ -479,33 +479,33 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
       ends.add c.emit_op(OP_JMP, 0) + 1
       c.patch(jz, c.code.len)
     c.emit_op(OP_POP)
-    if a.hasKey("else"): c.cactions(a["else"], at & "/else")
+    if a.has_key("else"): c.cactions(a["else"], at & "/else")
     for e in ends: c.patch(e, c.code.len)
   of "after":
-    let t = c.timer_ix[a["timer"].getStr]
-    let ms = a["ms"].getInt
+    let t = c.timer_ix[a["timer"].get_str]
+    let ms = a["ms"].get_int
     let pos = c.emit_op(OP_AFTER, t, (ms shr 16) and 0xFFFF, ms and 0xFFFF, -1)
     c.pending.add (patch: pos + 4, body: a["do"], owner: c.track.owner)
   of "cancel":
-    let id = a["timer"].getStr
+    let id = a["timer"].get_str
     if id notin c.timer_ix: fail(at & ": timer '" & id & "' is never started")
     c.emit_op(OP_CANCEL, c.timer_ix[id])
   of "store", "recall":
-    let id = a["snapshot"].getStr
+    let id = a["snapshot"].get_str
     if id notin c.snap_ix: fail(at & ": unknown snapshot '" & id & "'")
-    if a.hasKey("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
+    if a.has_key("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
     else: c.push_int(0)
     for x in c.tree["snapshots"][c.snap_ix[id]]["states"]:
-      let s = c.state_of(x.getStr, at)
+      let s = c.state_of(x.get_str, at)
       if op == "recall": c.wrote(s)
     c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
   of "set_switch":
     let i = c.bridged(a["switch"], at)
-    if a.hasKey("value"):
+    if a.has_key("value"):
       discard c.cexpr(a["value"], ty(T_INT), at)
       c.emit_op(OP_SET_SW_VALUE, i)
     else:
-      if not a.hasKey("on"): fail(at & ": set_switch needs \"on\" or \"value\"")
+      if not a.has_key("on"): fail(at & ": set_switch needs \"on\" or \"value\"")
       discard c.cexpr(a["on"], ty(T_BOOL), at)
       c.emit_op(OP_SET_SW_ON, i)
   of "script": fail(at & ": the script escape hatch isn't supported")
@@ -546,8 +546,8 @@ proc flush_pending(c: var Compiler) =
 proc collect_timers(c: var Compiler, n: JsonNode) =
   case n.kind
   of JObject:
-    if n{"op"}.getStr == "after":
-      let id = n["timer"].getStr
+    if n{"op"}.get_str == "after":
+      let id = n["timer"].get_str
       if id notin c.timer_ix:
         c.timer_ix[id] = c.syms.timers.len
         c.syms.timers.add id
@@ -560,14 +560,14 @@ proc msg_record(c: Compiler, m: JsonNode): array[5, int] =
   ## kind, channel, number, bank msb, bank lsb
   if m == nil: return [ord(MK_NONE), 0, 0, -1, -1]
   let ch = c.channel_of(m)
-  case m["type"].getStr
-  of "cc": [ord(MK_CC), ch, m["cc"].getInt, -1, -1]
+  case m["type"].get_str
+  of "cc": [ord(MK_CC), ch, m["cc"].get_int, -1, -1]
   of "pc":
     let bank = m{"bank"}
     if bank != nil and bank.kind == JObject:
-      [ord(MK_PC), ch, m["program"].getInt, bank{"msb"}.getInt(0), bank{"lsb"}.getInt(0)]
-    else: [ord(MK_PC), ch, m["program"].getInt, -1, -1]
-  of "note": [ord(MK_NOTE), ch, m["note"].getInt, -1, -1]
+      [ord(MK_PC), ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0)]
+    else: [ord(MK_PC), ch, m["program"].get_int, -1, -1]
+  of "note": [ord(MK_NOTE), ch, m["note"].get_int, -1, -1]
   else: fail("unknown message type")
 
 proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
@@ -576,42 +576,42 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   ## `source_hash` is the FNV-1a of the stored advanced source the program
   ## belongs to (`rules/document`); the pedal runs it only with that source.
   var c = Compiler(tree: tree, track: Track(owner: -1))
-  c.channel = tree{"device", "default_channel"}.getInt(1)
+  c.channel = tree{"device", "default_channel"}.get_int(1)
   let states = tree{"state"}
   if states != nil:
     for d in states:
-      let id = d["id"].getStr
+      let id = d["id"].get_str
       if id in c.state_ix: fail("state '" & id & "' declared twice")
       c.state_ix[id] = c.state_decl.len
       c.state_decl.add d
       c.syms.states.add id
-  let bindings = if tree{"bindings"} != nil: tree["bindings"] else: newJObject()
+  let bindings = if tree{"bindings"} != nil: tree["bindings"] else: new_j_object()
   for id, _ in bindings.pairs:
     c.binding_ix[id] = c.syms.bindings.len
     c.syms.bindings.add id
   if tree{"groups"} != nil:
     for g in tree["groups"]:
-      # A group the editor made but hasn't filled yet has no state: kept in
-      # the source, not compiled.
-      if g{"state"} == nil: continue
-      c.group_ix[g["id"].getStr] = c.group_decl.len
+      # Only one-at-a-time groups with a state compile. An empty group, or one
+      # that just keeps effects together (kind "set"), is kept in the source.
+      if g{"state"} == nil or g{"kind"}.get_str("radio") != "radio": continue
+      c.group_ix[g["id"].get_str] = c.group_decl.len
       c.group_decl.add g
-  let scenes = if tree{"scenes"} != nil: tree["scenes"] else: newJObject()
+  let scenes = if tree{"scenes"} != nil: tree["scenes"] else: new_j_object()
   for id, _ in scenes.pairs: c.scene_ix[id] = c.scene_ix.len
   if tree{"snapshots"} != nil:
-    for sn in tree["snapshots"]: c.snap_ix[sn["id"].getStr] = c.snap_ix.len
+    for sn in tree["snapshots"]: c.snap_ix[sn["id"].get_str] = c.snap_ix.len
   for ct in tree["controls"]:
-    c.control_ix[ct["id"].getStr] = c.syms.controls.len
-    c.syms.controls.add ct["id"].getStr
-    if ct{"kind"}.getStr == "switch":
-      let k = ct{"index"}.getInt(0)
+    c.control_ix[ct["id"].get_str] = c.syms.controls.len
+    c.syms.controls.add ct["id"].get_str
+    if ct{"kind"}.get_str == "switch":
+      let k = ct{"index"}.get_int(0)
       if k in 1 .. 255: c.advanced_switches.incl k
   if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
   let nctl = c.syms.controls.len
-  c.track.reads = newSeq[seq[int]](nctl)
-  c.track.writes = newSeq[seq[int]](nctl)
-  c.track.ctls = newSeq[int](nctl)
-  c.track.uses = newSeq[int](nctl)
+  c.track.reads = new_seq[seq[int]](nctl)
+  c.track.writes = new_seq[seq[int]](nctl)
+  c.track.ctls = new_seq[int](nctl)
+  c.track.uses = new_seq[int](nctl)
   c.collect_timers(tree)
 
   # Enum value names first, each enum's names consecutive (OP_STR_ENUM).
@@ -619,15 +619,15 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   for s, d in c.state_decl:
     var names: seq[string]
     var first = -1
-    if d["type"].getStr == "enum":
+    if d["type"].get_str == "enum":
       if d{"values"} == nil or d["values"].len == 0: fail("enum '" & c.syms.states[s] & "' has no values")
       first = c.strings.len
       for v in d["values"]:
-        c.strings.add v.getStr          # not interned: must stay consecutive
-        names.add v.getStr
+        c.strings.add v.get_str          # not interned: must stay consecutive
+        names.add v.get_str
     c.enum_names.add first
     c.syms.enum_values.add names
-    c.syms.state_types.add (case d["type"].getStr
+    c.syms.state_types.add (case d["type"].get_str
                             of "bool": ST_BOOL
                             of "int": ST_INT
                             of "enum": ST_ENUM
@@ -644,18 +644,18 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     case st
     of ST_BOOL:
       lo = 0; hi = 1
-      def = ord(d{"default"}.getBool(false))
+      def = ord(d{"default"}.get_bool(false))
     of ST_INT:
-      lo = d{"min"}.getInt(-32767); hi = d{"max"}.getInt(32767)
-      def = d{"default"}.getInt(lo.max(0).min(hi))
+      lo = d{"min"}.get_int(-32767); hi = d{"max"}.get_int(32767)
+      def = d{"default"}.get_int(lo.max(0).min(hi))
     of ST_ENUM:
       lo = 0; hi = d["values"].len - 1
-      def = max(0, c.enum_index(s, d{"default"}.getStr("")))
+      def = max(0, c.enum_index(s, d{"default"}.get_str("")))
     var mirror = -1
     for id, b in bindings.pairs:
-      if mirror < 0 and b{"state"}.getStr("") == c.syms.states[s]:
+      if mirror < 0 and b{"state"}.get_str("") == c.syms.states[s]:
         mirror = c.binding_ix[id]
-    state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.getBool(false)),
+    state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.get_bool(false)),
                     c.enum_names[s], mirror]
 
   for id, b in bindings.pairs:
@@ -663,55 +663,71 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     if m == nil: m = b{"select"}
     let r = c.msg_record(m)
     var st = -1
-    if b{"state"} != nil: st = c.state_of(b["state"].getStr, "bindings/" & id)
-    binding_recs.add [r[0], r[1], r[2], r[3], r[4], b{"on_value"}.getInt(127),
-                      b{"off_value"}.getInt(0), st]
+    if b{"state"} != nil: st = c.state_of(b["state"].get_str, "bindings/" & id)
+    binding_recs.add [r[0], r[1], r[2], r[3], r[4], b{"on_value"}.get_int(127),
+                      b{"off_value"}.get_int(0), st]
 
   for g in c.group_decl:
-    let s = c.state_of(g["state"].getStr, "groups/" & g["id"].getStr)
-    if c.state_ty(s).kind != T_ENUM: fail("group '" & g["id"].getStr & "' needs an enum state")
+    let s = c.state_of(g["state"].get_str, "groups/" & g["id"].get_str)
+    if c.state_ty(s).kind != T_ENUM: fail("group '" & g["id"].get_str & "' needs an enum state")
     var members = -1
     if g{"members"} != nil:
       members = lists.len
       for v in c.state_decl[s]["values"]:
-        let eff = g["members"]{v.getStr}
+        let eff = g["members"]{v.get_str}
         if eff == nil: lists.add -1
         else:
-          if eff.getStr notin c.binding_ix: fail("group member '" & eff.getStr & "' has no binding")
-          lists.add c.binding_ix[eff.getStr]
+          if eff.get_str notin c.binding_ix: fail("group member '" & eff.get_str & "' has no binding")
+          lists.add c.binding_ix[eff.get_str]
     group_recs.add [s, members]
 
   for id, sc in scenes.pairs:
-    var amp_group = -1
-    var amp_value = -1
+    # The scene's picks: a value per one-at-a-time group. `picks` names the
+    # group; the older `amp` is a value whichever group owns it.
+    var picks: seq[(int, int)]
+    proc add_pick(g, v: int) =
+      for k in 0 ..< picks.len:
+        if picks[k][0] == g: picks[k][1] = v; return
+      picks.add (g, v)
     if sc{"amp"} != nil:
-      let amp = sc["amp"].getStr
+      let amp = sc["amp"].get_str
+      var found = false
       for g, gd in c.group_decl:
-        if amp_group >= 0: break
-        let s = c.state_ix[gd["state"].getStr]
+        let s = c.state_ix[gd["state"].get_str]
         if gd{"members"} != nil and gd["members"]{amp} != nil:
-          amp_group = g; amp_value = c.enum_index(s, amp)
-      if amp_group < 0:
+          add_pick(g, c.enum_index(s, amp)); found = true; break
+      if not found:
         for g, gd in c.group_decl:
-          let s = c.state_ix[gd["state"].getStr]
+          let s = c.state_ix[gd["state"].get_str]
           if c.enum_index(s, amp) >= 0:
-            amp_group = g; amp_value = c.enum_index(s, amp); break
-      if amp_group < 0: fail("scenes/" & id & ": no radio group owns amp '" & amp & "'")
+            add_pick(g, c.enum_index(s, amp)); found = true; break
+      if not found: fail("scenes/" & id & ": no radio group owns amp '" & amp & "'")
+    if sc{"picks"} != nil:
+      for gid, v in sc["picks"].pairs:
+        if gid notin c.group_ix: fail("scenes/" & id & ": no one-at-a-time group '" & gid & "'")
+        let g = c.group_ix[gid]
+        let k = c.enum_index(c.state_ix[c.group_decl[g]["state"].get_str], v.get_str)
+        if k < 0: fail("scenes/" & id & ": group '" & gid & "' has no '" & v.get_str & "'")
+        add_pick(g, k)
     var effs: seq[int]
     if sc{"effects_on"} != nil:
       for e in sc["effects_on"]:
-        if e.getStr notin c.binding_ix: fail("scenes/" & id & ": unknown effect '" & e.getStr & "'")
-        let b = c.binding_ix[e.getStr]
+        if e.get_str notin c.binding_ix: fail("scenes/" & id & ": unknown effect '" & e.get_str & "'")
+        let b = c.binding_ix[e.get_str]
         effs.add b
         if b notin managed: managed.add b
-    scene_recs.add [amp_group, amp_value, (if effs.len > 0: lists.len else: -1), effs.len]
+    var pick_words: seq[int]
+    for (g, v) in picks: pick_words.add [g, v]
+    scene_recs.add [(if picks.len > 0: lists.len else: -1), picks.len,
+                    (if effs.len > 0: lists.len + pick_words.len else: -1), effs.len]
+    lists.add pick_words
     lists.add effs
-    if amp_group >= 0:
-      let gd = c.group_decl[amp_group]
-      var xs = @[c.state_ix[gd["state"].getStr]]
+    for (g, _) in picks:
+      let gd = c.group_decl[g]
+      var xs = @[c.state_ix[gd["state"].get_str]]
       if gd{"members"} != nil:
         for _, e in gd["members"].pairs:
-          if e.getStr in c.binding_ix: xs.add c.binding_state(c.binding_ix[e.getStr])
+          if e.get_str in c.binding_ix: xs.add c.binding_state(c.binding_ix[e.get_str])
       for s in xs:
         if s >= 0 and s notin c.scene_states: c.scene_states.add s
   for b in managed:
@@ -722,9 +738,9 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   if tree{"snapshots"} != nil:
     for sn in tree["snapshots"]:
       var ss: seq[int]
-      for x in sn["states"]: ss.add c.state_of(x.getStr, "snapshots/" & sn["id"].getStr)
-      let slots = sn{"slots"}.getInt(1)
-      snap_recs.add [lists.len, ss.len, slots, ord(sn{"persist"}.getBool(false))]
+      for x in sn["states"]: ss.add c.state_of(x.get_str, "snapshots/" & sn["id"].get_str)
+      let slots = sn{"slots"}.get_int(1)
+      snap_recs.add [lists.len, ss.len, slots, ord(sn{"persist"}.get_bool(false))]
       lists.add ss
       snap_total += ss.len * slots
 
@@ -740,17 +756,17 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     else: fail("unknown inbound event '" & s & "'")
   if tree{"on_midi"} != nil:
     for i, h in tree["on_midi"].elems:
-      for k, cs in h{"cases"}.getElems:
+      for k, cs in h{"cases"}.get_elems:
         let code = c.chandler(cs["do"], "on_midi/" & $i & "/" & $k)
         if code >= 0:
-          inbound.add (ev_of(h["event"].getStr), h{"channel"}.getInt(0), cs["match"].getInt, code, -1)
+          inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), cs["match"].get_int, code, -1)
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
-    let id = ct["id"].getStr
+    let id = ct["id"].get_str
     let on = ct{"on"}
     var handlers = [-1, -1, -1, -1]
-    let kind = case ct["kind"].getStr
+    let kind = case ct["kind"].get_str
       of "switch": CK_SWITCH
       of "encoder": CK_ENCODER
       of "expression": CK_EXPRESSION
@@ -766,7 +782,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
         if on{evname} != nil:
           for cs in on[evname]:
             let at = "controls/" & id & "/" & evname
-            var number = cs{"match"}.getInt(0)
+            var number = cs{"match"}.get_int(0)
             if evname == "switch":
               if cs{"match"} != nil: number = c.bridged(cs["match"], at) + 1
             elif cs{"match"} == nil: fail(at & ": needs \"match\"")
@@ -779,10 +795,10 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     if ct{"params"} != nil:
       for p in ct["params"]:
         let m = p["midi"]
-        params.add [c.channel_of(m), m{"cc"}.getInt(0), p{"min"}.getInt(0),
-                    p{"max"}.getInt(127), p{"default"}.getInt(64), p{"step"}.getInt(1),
-                    c.intern(p{"label"}.getStr(p["id"].getStr))]
-    control_recs.add [ord(kind), ct{"index"}.getInt(0), handlers[0], handlers[1],
+        params.add [c.channel_of(m), m{"cc"}.get_int(0), p{"min"}.get_int(0),
+                    p{"max"}.get_int(127), p{"default"}.get_int(64), p{"step"}.get_int(1),
+                    c.intern(p{"label"}.get_str(p["id"].get_str))]
+    control_recs.add [ord(kind), ct{"index"}.get_int(0), handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
                       params.len - first_param, 0, 0, 0]
   c.track.owner = -1
@@ -825,11 +841,12 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   for g in 0 ..< group_recs.len div GroupWords:
     if group_recs[g * GroupWords + 1] >= 0: group_recs[g * GroupWords + 1] += lists_off
   for sc in 0 ..< scene_recs.len div SceneWords:
-    if scene_recs[sc * SceneWords + 2] >= 0: scene_recs[sc * SceneWords + 2] += lists_off
+    for f in [0, 2]:   # picks, effects
+      if scene_recs[sc * SceneWords + f] >= 0: scene_recs[sc * SceneWords + f] += lists_off
   for sn in 0 ..< snap_recs.len div SnapshotWords:
     snap_recs[sn * SnapshotWords] += lists_off
 
-  var words = newSeq[int](HeaderWords)
+  var words = new_seq[int](HeaderWords)
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs; words.add managed
@@ -860,13 +877,13 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_CODE_OFF] = code_off; words[H_CODE_LEN] = c.code.len
   words[H_STRINGS_OFF] = strings_off
   words[H_MANAGED] = managed.len; words[H_MANAGED_OFF] = managed_off
-  words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.getBool(true))
-  words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.getInt(2000)
+  words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.get_bool(true))
+  words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.get_int(2000)
   words[H_SNAP_VALUES] = snap_total
   words[H_SRC_HASH_LO] = int(source_hash and 0xFFFF)
   words[H_SRC_HASH_HI] = int(source_hash shr 16)
   words[H_BRIDGE] = c.bridge
-  var bytes = newSeq[uint8](words.len * 2)
+  var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)
     bytes[2 * i + 1] = uint8((x shr 8) and 0xFF)

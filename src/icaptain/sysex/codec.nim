@@ -97,7 +97,7 @@ proc decode*(msg: openArray[uint8], f: var Frame): bool =
     if (msg[k] and 0x80) != 0: return false
   f.cmd = msg[4]
   f.seq = msg[5]
-  f.body = @(msg.toOpenArray(6, msg.len - 2))
+  f.body = @(msg.to_open_array(6, msg.len - 2))
   true
 
 # --- the assembler: raw MIDI bytes -> whole SysEx messages ------------------------
@@ -114,7 +114,7 @@ proc feed*(a: var SysexAssembler, b: uint8): bool =
   ## through; any other status byte abandons a message in progress.
   if b >= 0xF8: return false
   if b == 0xF0:
-    a.buf.setLen(0); a.buf.add b
+    a.buf.set_len(0); a.buf.add b
     a.active = true; a.overflow = false
     return false
   if not a.active: return false

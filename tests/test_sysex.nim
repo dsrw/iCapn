@@ -9,9 +9,9 @@ import ../src/icaptain/rules/[compiler, document]
 import ../src/icaptain/[io_core, config_io, boards, presets, xcore]
 import ../src/icaptain/hal/hal
 
-const DemoTree = staticRead("../dsl/examples/demo-pedal.json")
+const DemoTree = static_read("../dsl/examples/demo-pedal.json")
 
-proc demo_program(): seq[uint8] = compile(json.parseJson(DemoTree)).bytes
+proc demo_program(): seq[uint8] = compile(json.parse_json(DemoTree)).bytes
 
 proc to_bytes(s: string): seq[uint8] =
   for c in s: result.add uint8(ord(c))
@@ -20,7 +20,7 @@ proc demo_upload(): tuple[program, config: seq[uint8]] =
   ## The demo pedal as the advanced editor would send it: its program, and a
   ## config whose switches are advanced and which holds its source.
   let base = default_config()
-  let sp = document.split(json.parseJson(DemoTree), json.parseJson(controls_to_json(base)))
+  let sp = document.split(json.parse_json(DemoTree), json.parse_json(controls_to_json(base)))
   (sp.program, build_blob(system_to_json(base.system), sp.controls,
                           palette_to_json(base.palette), sp.source).to_bytes)
 
@@ -35,10 +35,10 @@ proc rx_for_test(): Receiver =
   result.firmware = "iCap'n test"
 
 proc reply_frame(bytes: seq[uint8]): Frame =
-  doAssert decode(bytes, result)
+  do_assert decode(bytes, result)
 
 proc item(n: int, seed = 1): seq[uint8] =
-  var r = initRand(seed)
+  var r = init_rand(seed)
   for _ in 0 ..< n: result.add uint8(r.rand(255))
 
 suite "sysex codec":
@@ -91,7 +91,7 @@ suite "sysex receiver":
     var f = reply_frame(read_reply(o.seq, data, 256))
     check f.cmd == CMD_DATA_OUT and f.seq == 5
     check get_num(f.body, 0, 3) == 256 and get_num(f.body, 3, 3) == 600
-    check unpack7(f.body.toOpenArray(6, f.body.len - 1)) == data[256 ..< 512]
+    check unpack7(f.body.to_open_array(6, f.body.len - 1)) == data[256 ..< 512]
     f = reply_frame(read_reply(0, data, 600))
     check f.cmd == CMD_DATA_OUT and f.body.len == 6     # the end: no bytes
     f = reply_frame(read_reply(0, data, 601))
@@ -179,8 +179,8 @@ suite "sysex uploads on core0 (host HAL)":
     while true:
       app.send_all(@[read_frame(target, off)])
       let f = app.replies()[0]
-      doAssert f.cmd == CMD_DATA_OUT
-      let chunk = unpack7(f.body.toOpenArray(6, f.body.len - 1))
+      do_assert f.cmd == CMD_DATA_OUT
+      let chunk = unpack7(f.body.to_open_array(6, f.body.len - 1))
       if chunk.len == 0: break
       result.add chunk
       off += chunk.len
@@ -226,7 +226,7 @@ suite "sysex uploads on core0 (host HAL)":
     app.send_all(host_frames(TARGET_CONFIG, cfg))
     discard app.replies()
     check not app.rules_on
-    app.engine.pending.setLen(0)
+    app.engine.pending.set_len(0)
     app.hal.sw_down[0] = true             # an advanced switch: inert
     discard app.tick()
     check app.hal.midi_out.len == 0
@@ -261,10 +261,10 @@ suite "sysex uploads on core0 (host HAL)":
   test "the pedal knows who uses whom, follows its default channel, and says when it can't run":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
-    const text = staticRead("../dsl/examples/bridge-demo.json")
-    let doc = json.parseJson(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
+    const text = static_read("../dsl/examples/bridge-demo.json")
+    let doc = json.parse_json(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
     let base = default_config()
-    let sp = document.split(doc, json.parseJson(controls_to_json(base)))
+    let sp = document.split(doc, json.parse_json(controls_to_json(base)))
     let cfg = build_blob(system_to_json(base.system), sp.controls,
                          palette_to_json(base.palette), sp.source).to_bytes
     app.send_all(host_frames(TARGET_RULES, sp.program))

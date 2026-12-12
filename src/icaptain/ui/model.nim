@@ -196,8 +196,8 @@ proc enc_use_str*(u: EncoderUse): string =
   of EU_LOG: "scroll log"
   of EU_MIDI: "send MIDI"
 
-proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
-proc send_str*(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
+proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
+proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
 
 proc link_names*(cfg: Config, mask: uint32): string =
   ## "SW3, SW4": the controls in a `links` mask, by short name where there is one.
@@ -240,8 +240,8 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     if s.cc_enabled:
       result.add value_item(AC_SW_CC, "CC", $int(s.cc))
     # With the CC disabled, the extra message IS the switch's only message.
-    let msgLabel = (if s.cc_enabled: "Extra message" else: "Custom message")
-    result.add value_item(AC_SW_CUSTOM, msgLabel,
+    let msg_label = (if s.cc_enabled: "Extra message" else: "Custom message")
+    result.add value_item(AC_SW_CUSTOM, msg_label,
       (if s.on_messages.len > 0: s.on_messages[0].short_token else: "disabled"),
       editable = false, openable = true)
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
@@ -273,14 +273,14 @@ proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
   let m = msgs[0]
   result.add value_item(AC_CU_TYPE, "Type", cu_type_str(m.kind))
   result.add value_item(AC_CU_CHANNEL, "Channel", $m.channel)
-  let numLabel = (case m.kind
+  let num_label = (case m.kind
     of MIDI_PROGRAM_CHANGE: "Program"
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
     else: "CC #")
-  result.add value_item(AC_CU_NUM, numLabel, $int(m.data1))
+  result.add value_item(AC_CU_NUM, num_label, $int(m.data1))
   if m.kind != MIDI_PROGRAM_CHANGE:
-    let valLabel = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
-    result.add value_item(AC_CU_VAL, valLabel, $int(m.data2))
+    let val_label = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
+    result.add value_item(AC_CU_VAL, val_label, $int(m.data2))
 
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder

@@ -30,7 +30,7 @@ const STD_MODES = {
   expression: ['continuous', 'momentary', 'toggle'],
 };
 const ADVANCED_KEYS = ['on', 'color', 'label', 'blink', 'params', 'exp_mode'];
-const is_standard = c => {
+const isStandard = c => {
   const modes = STD_MODES[c.kind] || [];
   return modes.includes(c.mode) && !ADVANCED_KEYS.some(k => k in c);
 };
@@ -40,7 +40,7 @@ const EVENTS = {
   expression: [['CHANGE', 'change', 'move'], ['PRESS', 'press', 'press'], ['RELEASE', 'release', 'release']],
 };
 const INBOUND = ['cc', 'pc', 'note', 'switch'];
-const is_hex = s => typeof s === 'string' && /^#?[0-9a-fA-F]{6}$/.test(s);
+const isHex = s => typeof s === 'string' && /^#?[0-9a-fA-F]{6}$/.test(s);
 const shown = hex => {
   // A colour block wears its colour, darkened when it's too light for white text.
   const n = parseInt(hex, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -61,7 +61,7 @@ const DECLS = {
 };
 V.preload = {};   // names from the document being loaded, before its blocks exist
 
-function names_of(kind, ws) {
+function namesOf(kind, ws) {
   const out = new Set(V.preload[kind] || []);
   if (ws) for (const [type, field] of DECLS[kind])
     for (const b of ws.getBlocksByType(type, false)) { const v = b.getFieldValue(field); if (v) out.add(v); }
@@ -69,18 +69,18 @@ function names_of(kind, ws) {
 }
 
 let FieldRef = null;
-function make_ref_field() {
+function makeRefField() {
   const B = root.Blockly;
   FieldRef = class extends B.FieldDropdown {
     constructor(kind, value = '') {
-      super(function () { return this.ref_options(); });
+      super(function () { return this.refOptions(); });
       this.kind = kind;
       this.value_ = value;
       this.selectedOption = [value || '?', value];
     }
-    ref_options() {
+    refOptions() {
       const blk = this.getSourceBlock && this.getSourceBlock();
-      const ids = names_of(this.kind, blk ? blk.workspace : null);
+      const ids = namesOf(this.kind, blk ? blk.workspace : null);
       const cur = this.value_ || '';
       if (cur && !ids.includes(cur)) ids.unshift(cur);
       return ids.length ? ids.map(x => [x, x]) : [['?', '']];
@@ -98,7 +98,7 @@ const ref = (kind, v) => new FieldRef(kind, v);
 function define() {
   const B = root.Blockly;
   if (B.Blocks.pedal) return;
-  make_ref_field();
+  makeRefField();
   const text = (v = '') => new B.FieldTextInput(v);
   const num = (v = 0, min, max) => new B.FieldNumber(v, min, max, 1);
   const drop = opts => new B.FieldDropdown(opts.map(o => Array.isArray(o) ? o : [o, o]));
@@ -189,17 +189,17 @@ function define() {
   // -- declarations ----------------------------------------------------------------
   def('state_decl', C.state, function () {
     const self = this;
-    const type = new B.FieldDropdown([['on/off', 'bool'], ['number', 'int'], ['one of', 'enum']], function (t) { self.update_shape_(t); return t; });
+    const type = new B.FieldDropdown([['on/off', 'bool'], ['number', 'int'], ['one of', 'enum']], function (t) { self.updateShape(t); return t; });
     this.appendDummyInput().appendField('state').appendField(text('x'), 'ID').appendField(type, 'TYPE')
       .appendField(text(''), 'VALUES')
       .appendField('from', 'L_MIN').appendField(text(''), 'MIN').appendField('to', 'L_MAX').appendField(text(''), 'MAX')
       .appendField('starts').appendField(text(''), 'DEFAULT')
       .appendField('remember').appendField(check(), 'PERSIST');
     item(this, 'State');
-    this.update_shape_('bool');
+    this.updateShape('bool');
     this.setTooltip('Named state any control can read and change. For "one of", list its values, comma-separated.');
   }, {
-    update_shape_(t) {
+    updateShape(t) {
       this.getField('VALUES').setVisible(t === 'enum');
       for (const f of ['L_MIN', 'MIN', 'L_MAX', 'MAX']) this.getField(f).setVisible(t === 'int');
     },
@@ -256,7 +256,7 @@ function define() {
   });
   def('midi_msg', C.midi, function () {
     const self = this;
-    const type = new B.FieldDropdown([['CC', 'cc'], ['PC', 'pc'], ['note', 'note']], function (t) { self.update_shape_(t); return t; });
+    const type = new B.FieldDropdown([['CC', 'cc'], ['PC', 'pc'], ['note', 'note']], function (t) { self.updateShape(t); return t; });
     this.appendDummyInput()
       .appendField(type, 'TYPE')
       .appendField(num(0, 0, 127), 'NUM')
@@ -265,10 +265,10 @@ function define() {
     this.appendDummyInput('BANK').appendField('bank').appendField(text(''), 'MSB').appendField(text(''), 'LSB');
     this.setInputsInline(true);
     value(this, 'Midi');
-    this.update_shape_('cc');
+    this.updateShape('cc');
     this.setTooltip('A MIDI message. Channel blank: the pedal\'s default channel. Value: CC value or note velocity. Bank (PC only): MSB, LSB, blank for none.');
   }, {
-    update_shape_(t) {
+    updateShape(t) {
       this.getInput('VALUE').setVisible(t !== 'pc');
       this.getInput('BANK').setVisible(t === 'pc');
       this.setFieldValue(t === 'note' ? 'velocity' : 'value', 'VLABEL');
@@ -395,14 +395,14 @@ function define() {
   const counted = (type, colour, head, row, tail) => def(type, colour, function () {
     this.n_ = 0;
     const self = this;
-    const count = new B.FieldNumber(2, 1, 16, 1, function (v) { self.update_shape_(Math.round(v)); return v; });
+    const count = new B.FieldNumber(2, 1, 16, 1, function (v) { self.updateShape(Math.round(v)); return v; });
     head.call(this, count);
-    this.update_shape_(2);
+    this.updateShape(2);
     value(this);
   }, {
     saveExtraState() { return { n: this.n_ }; },
-    loadExtraState(s) { this.update_shape_(s.n); this.setFieldValue(s.n, 'N'); },
-    update_shape_(n) {
+    loadExtraState(s) { this.updateShape(s.n); this.setFieldValue(s.n, 'N'); },
+    updateShape(n) {
       n = Math.max(1, Math.min(16, n | 0));
       if (n === this.n_) return;
       if (tail && this.getInput('ELSE')) this.removeInput('ELSE');
@@ -452,17 +452,17 @@ const chain = list => {
 };
 const tf = v => (v ? 'TRUE' : 'FALSE');
 const str = v => (v === undefined || v === null ? '' : String(v));
-const raw_action = a => blk('a_raw', { JSON: JSON.stringify(a) });
-const raw_expr = e => blk('e_raw', { JSON: JSON.stringify(e) });
+const rawAction = a => blk('a_raw', { JSON: JSON.stringify(a) });
+const rawExpr = e => blk('e_raw', { JSON: JSON.stringify(e) });
 const only = (o, keys) => Object.keys(o).every(k => keys.includes(k));
 
 function expr(e) {
   if (e === undefined || e === null) return null;
   if (typeof e === 'boolean') return blk('e_bool', { BOOL: String(e) });
   if (typeof e === 'number') return blk('e_number', { NUM: e });
-  if (typeof e === 'string') return is_hex(e) ? blk('e_color', { COLOR: e.replace(/^#/, '').toUpperCase() }, null, e.startsWith('#') || e !== e.toUpperCase() ? { raw: e } : null)
+  if (typeof e === 'string') return isHex(e) ? blk('e_color', { COLOR: e.replace(/^#/, '').toUpperCase() }, null, e.startsWith('#') || e !== e.toUpperCase() ? { raw: e } : null)
                                               : blk('e_text', { TEXT: e });
-  if (typeof e !== 'object' || Array.isArray(e)) return raw_expr(e);
+  if (typeof e !== 'object' || Array.isArray(e)) return rawExpr(e);
   const k = Object.keys(e);
   if ('get' in e && only(e, ['get'])) return blk('e_get', { STATE: e.get });
   if ('ctl' in e && only(e, ['ctl', 'prop'])) return blk('e_ctl', { CTL: e.ctl, PROP: e.prop || 'down' }, null, e.prop ? null : { noprop: 1 });
@@ -504,7 +504,7 @@ function expr(e) {
       return b;
     }
   }
-  return raw_expr(e);
+  return rawExpr(e);
 }
 
 function midi(m) {
@@ -523,20 +523,20 @@ function midi(m) {
 }
 
 function act(a) {
-  if (!a || typeof a !== 'object') return raw_action(a);
-  const A = (type, keys, fields, inputs) => only(a, ['op', ...keys]) ? blk(type, fields, inputs) : raw_action(a);
+  if (!a || typeof a !== 'object') return rawAction(a);
+  const A = (type, keys, fields, inputs) => only(a, ['op', ...keys]) ? blk(type, fields, inputs) : rawAction(a);
   switch (a.op) {
     case 'set': return A('a_set', ['target', 'value'], { TARGET: a.target }, { VALUE: expr(a.value) });
     case 'toggle': return A('a_toggle', ['target'], { TARGET: a.target });
     case 'cycle': return A('a_cycle', ['target'], { TARGET: a.target });
     case 'select': return A('a_select', ['group', 'value'], { GROUP: a.group }, { VALUE: expr(a.value) });
-    case 'send': return midi(a.midi) ? A('a_send', ['midi'], null, { MIDI: midi(a.midi) }) : raw_action(a);
+    case 'send': return midi(a.midi) ? A('a_send', ['midi'], null, { MIDI: midi(a.midi) }) : rawAction(a);
     case 'effect': return A('a_effect', ['ref', 'on'], { REF: a.ref }, { ON: expr(a.on) });
     case 'apply_scene': return A('a_apply_scene', ['scene', 'touch_amp'], { TOUCH_AMP: tf(a.touch_amp !== false) }, { SCENE: expr(a.scene) });
     case 'clear_scene': return A('a_clear_scene', ['scene'], null, { SCENE: expr(a.scene) });
     case 'if': return A('a_if', ['cond', 'then', 'else'], null, { COND: expr(a.cond), THEN: chain((a.then || []).map(act)), ELSE: chain((a.else || []).map(act)) });
     case 'match':
-      if (!a.cases || typeof a.cases !== 'object') return raw_action(a);
+      if (!a.cases || typeof a.cases !== 'object') return rawAction(a);
       return A('a_match', ['value', 'cases', 'else'], null, {
         VALUE: expr(a.value),
         CASES: chain(Object.keys(a.cases).map(k => blk('match_case', { KEY: k }, { DO: chain((a.cases[k] || []).map(act)) }))),
@@ -547,9 +547,9 @@ function act(a) {
     case 'store': case 'recall':
       return A('a_' + a.op, ['snapshot', 'slot'], { SNAPSHOT: a.snapshot }, { SLOT: expr(a.slot) });
     case 'set_switch':
-      if ('on' in a === 'value' in a) return raw_action(a);
+      if ('on' in a === 'value' in a) return rawAction(a);
       return A('a_set_switch', ['switch', 'on', 'value'], { SWITCH: a.switch, WHAT: 'on' in a ? 'on' : 'value' }, { VALUE: expr('on' in a ? a.on : a.value) });
-    default: return raw_action(a);
+    default: return rawAction(a);
   }
 }
 const acts = list => chain((list || []).map(act));
@@ -563,7 +563,7 @@ function param(p) {
 const PARAM_DEFAULTS = { min: 0, max: 127, default: 64, step: 1 };
 
 function control(c) {
-  if (is_standard(c)) {
+  if (isStandard(c)) {
     return blk('std_control', {
       KIND: c.kind, INDEX: c.index || 1, NAME: str(c.name), SHORT: str(c.short), MODE: c.mode,
       CHANNEL: c.channel === undefined ? 'default' : str(c.channel), CC: c.cc || 0,
@@ -578,25 +578,25 @@ function control(c) {
   const inputs = {};
   const handlers = [];
   for (const [, ev] of EVENTS[kind]) if (on[ev]) handlers.push(blk('on_event', { EVENT: ev }, { DO: acts(on[ev]) }));
-  const on_extra = {};
+  const onExtra = {};
   for (const ev of INBOUND) for (const h of on[ev] || []) {
     handlers.push(blk('inbound', { EVENT: ev, MATCH: h.match === undefined ? '' : str(h.match) },
                       { DO: acts(h.do) }, omit(h, ['match', 'do'])));
   }
   inputs.HANDLERS = chain(handlers);
-  for (const ev in on) if (!EVENTS[kind].some(e => e[1] === ev) && !INBOUND.includes(ev)) on_extra[ev] = on[ev];
+  for (const ev in on) if (!EVENTS[kind].some(e => e[1] === ev) && !INBOUND.includes(ev)) onExtra[ev] = on[ev];
   if (kind === 'switch') {
     inputs.COLOR = expr(c.color); inputs.LABEL = expr(c.label); inputs.BLINK = expr(c.blink);
     inputs.PARAMS = chain((c.params || []).map(param));
   }
   const extra = omit(c, ['kind', 'index', 'id', 'name', 'short', 'on', 'exp_mode',
                          ...(kind === 'switch' ? ['color', 'label', 'blink', 'params'] : [])]);
-  if (!empty(on_extra)) extra.on_extra = on_extra;
-  if (c.exp_mode === undefined && kind === 'expression') extra.no_exp_mode = 1;
+  if (!empty(onExtra)) extra.onExtra = onExtra;
+  if (c.exp_mode === undefined && kind === 'expression') extra.noExpMode = 1;
   return blk(kind, fields, inputs, extra);
 }
 
-function to_state(doc) {
+function toState(doc) {
   doc = doc || {};
   const device = doc.device || {};
   const pe = doc.param_edit;
@@ -609,13 +609,13 @@ function to_state(doc) {
     state: ids(doc.state), binding: Object.keys(bindings), group: ids(doc.groups),
     scene: Object.keys(doc.scenes || {}), snapshot: ids(doc.snapshots), timer: timers, control: ids(doc.controls),
   };
-  const root_data = omit(doc, ['device', 'param_edit', 'controls', 'state', 'bindings', 'groups', 'scenes', 'snapshots', 'on_midi']);
-  const dev_extra = omit(device, ['name', 'default_channel']);
-  if (!empty(dev_extra)) root_data.device_extra = dev_extra;
-  if (pe) root_data.param_edit = omit(pe, ['enabled', 'hold_ms']), root_data.has_pe = 1;
-  if (pe && pe.enabled === undefined) root_data.pe_no_enabled = 1;
-  if (pe && pe.hold_ms === undefined) root_data.pe_no_hold = 1;
-  if (device.default_channel === undefined) root_data.no_channel = 1;
+  const rootData = omit(doc, ['device', 'param_edit', 'controls', 'state', 'bindings', 'groups', 'scenes', 'snapshots', 'on_midi']);
+  const devExtra = omit(device, ['name', 'default_channel']);
+  if (!empty(devExtra)) rootData.deviceExtra = devExtra;
+  if (pe) rootData.param_edit = omit(pe, ['enabled', 'hold_ms']), rootData.hasPe = 1;
+  if (pe && pe.enabled === undefined) rootData.peNoEnabled = 1;
+  if (pe && pe.hold_ms === undefined) rootData.peNoHold = 1;
+  if (device.default_channel === undefined) rootData.noChannel = 1;
 
   const state = (doc.state || []).map(s => blk('state_decl', {
     ID: str(s.id), TYPE: s.type || 'bool', VALUES: (s.values || []).join(', '),
@@ -629,7 +629,7 @@ function to_state(doc) {
   });
   const groups = (doc.groups || []).map(g => blk('group', { ID: str(g.id), STATE: str(g.state) },
     { MEMBERS: chain(Object.keys(g.members || {}).map(v => blk('member', { VALUE: v, BINDING: str(g.members[v]) }))) },
-    Object.assign(omit(g, ['id', 'state', 'members']), g.members ? {} : { no_members: 1 })));
+    Object.assign(omit(g, ['id', 'state', 'members']), g.members ? {} : { noMembers: 1 })));
   const scenes = Object.keys(doc.scenes || {}).map(id => {
     const s = doc.scenes[id] || {};
     return blk('scene', { ID: id, AMP: str(s.amp), EFFECTS: (s.effects_on || []).join(', ') }, null,
@@ -638,7 +638,7 @@ function to_state(doc) {
   const snaps = (doc.snapshots || []).map(s => blk('snapshot', {
     ID: str(s.id), SLOTS: s.slots ?? 1, PERSIST: tf(s.persist), STATES: (s.states || []).join(', '),
   }, null, omit(s, ['id', 'slots', 'persist', 'states'])));
-  const on_midi = (doc.on_midi || []).map(h => blk('on_midi', { EVENT: h.event || 'cc', CHANNEL: h.channel || 0 },
+  const onMidi = (doc.on_midi || []).map(h => blk('on_midi', { EVENT: h.event || 'cc', CHANNEL: h.channel || 0 },
     { CASES: chain((h.cases || []).map(cs => blk('midi_case', { MATCH: cs.match ?? 0 }, { DO: acts(cs.do) }, omit(cs, ['match', 'do'])))) },
     omit(h, ['event', 'channel', 'cases'])));
   const controls = (doc.controls || []).map(control).filter(Boolean);
@@ -649,23 +649,23 @@ function to_state(doc) {
     b.x = 20 + (i % 5) * 420; b.y = 400 + Math.floor(i / 5) * 500;
   });
 
-  const root_block = blk('pedal', {
+  const rootBlock = blk('pedal', {
     NAME: str(device.name), CHANNEL: device.default_channel || 1,
     PE_ON: tf(!pe || pe.enabled !== false), HOLD_MS: (pe && pe.hold_ms) || 2000,
   }, {
     STATE: chain(state), BINDINGS: chain(binds), GROUPS: chain(groups),
-    SCENES: chain(scenes), SNAPSHOTS: chain(snaps), ON_MIDI: chain(on_midi),
-  }, root_data);
-  root_block.x = 20; root_block.y = 20;
-  return { blocks: { languageVersion: 0, blocks: [root_block, ...controls] } };
+    SCENES: chain(scenes), SNAPSHOTS: chain(snaps), ON_MIDI: chain(onMidi),
+  }, rootData);
+  rootBlock.x = 20; rootBlock.y = 20;
+  return { blocks: { languageVersion: 0, blocks: [rootBlock, ...controls] } };
 }
-V.to_state = to_state;
+V.toState = toState;
 
 V.arrange = function (ws) {
   // Rows like the pedal: settings on top, switches 1-5, 6-10, then the
   // encoder and pedals. Each row is as tall as its tallest block.
   const tops = ws.getTopBlocks(false);
-  const root_b = tops.find(b => b.type === 'pedal');
+  const rootB = tops.find(b => b.type === 'pedal');
   const ctls = tops.filter(b => ['switch', 'std_control', 'encoder', 'expression'].includes(b.type));
   const kind = b => b.type === 'std_control' ? b.getFieldValue('KIND') : b.type;
   const index = b => +(b.getFieldValue('INDEX') || 0);
@@ -677,7 +677,7 @@ V.arrange = function (ws) {
   for (const r of rows) r.sort((a, b) => (kind(a) === kind(b) ? 0 : kind(a) === 'encoder' ? -1 : 1) || index(a) - index(b));
   const gap = 40;
   let y = 20;
-  if (root_b) { root_b.moveTo(new root.Blockly.utils.Coordinate(20, y)); y += root_b.getHeightWidth().height + gap * 2; }
+  if (rootB) { rootB.moveTo(new root.Blockly.utils.Coordinate(20, y)); y += rootB.getHeightWidth().height + gap * 2; }
   for (const r of rows) {
     let x = 20, h = 0;
     for (const b of r) {
@@ -692,13 +692,13 @@ V.arrange = function (ws) {
 // --- blocks -> document ---------------------------------------------------------------
 const F = (b, k) => (b.fields || {})[k];
 const IN = (b, k) => { const i = (b.inputs || {})[k]; return i && i.block ? i.block : null; };
-const list_of = b => { const out = []; for (let x = b; x; x = x.next && x.next.block) out.push(x); return out; };
+const listOf = b => { const out = []; for (let x = b; x; x = x.next && x.next.block) out.push(x); return out; };
 const D = b => { try { return b.data ? JSON.parse(b.data) : {}; } catch (e) { return {}; } };
 const numish = s => { const t = String(s).trim(); return t === '' ? undefined : /^-?\d+$/.test(t) ? +t : t; };
 const csv = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
 const put = (o, k, v) => { if (v !== undefined && v !== null) o[k] = v; return o; };
 
-function e_of(b) {
+function eOf(b) {
   if (!b) return undefined;
   const d = D(b);
   switch (b.type) {
@@ -712,69 +712,69 @@ function e_of(b) {
     case 'e_input': return { input: F(b, 'INPUT') };
     case 'e_switch': return d.noprop && F(b, 'PROP') === 'on' ? { switch: +F(b, 'SWITCH') } : { switch: +F(b, 'SWITCH'), prop: F(b, 'PROP') };
     case 'e_timer': return d.noprop ? { timer: F(b, 'TIMER') } : { timer: F(b, 'TIMER'), prop: 'running' };
-    case 'e_compare': case 'e_arith': return { [F(b, 'OP')]: [e_of(IN(b, 'A')), e_of(IN(b, 'B'))] };
-    case 'e_not': return { not: e_of(IN(b, 'A')) };
+    case 'e_compare': case 'e_arith': return { [F(b, 'OP')]: [eOf(IN(b, 'A')), eOf(IN(b, 'B'))] };
+    case 'e_not': return { not: eOf(IN(b, 'A')) };
     case 'e_logic': case 'e_concat': {
       const n = (b.extraState && b.extraState.n) || 2, xs = [];
-      for (let i = 0; i < n; i++) { const x = e_of(IN(b, 'I' + i)); if (x !== undefined) xs.push(x); }
+      for (let i = 0; i < n; i++) { const x = eOf(IN(b, 'I' + i)); if (x !== undefined) xs.push(x); }
       return { [b.type === 'e_concat' ? 'concat' : F(b, 'OP')]: xs };
     }
     case 'e_cond': {
       const n = (b.extraState && b.extraState.n) || 2, cs = [];
       for (let i = 0; i < n; i++) {
-        const w = e_of(IN(b, 'W' + i)), t = e_of(IN(b, 'T' + i));
+        const w = eOf(IN(b, 'W' + i)), t = eOf(IN(b, 'T' + i));
         if (w !== undefined || t !== undefined) cs.push({ when: w, then: t });
       }
-      return put({ cond: cs }, 'else', e_of(IN(b, 'ELSE')));
+      return put({ cond: cs }, 'else', eOf(IN(b, 'ELSE')));
     }
     case 'e_match': {
       const n = (b.extraState && b.extraState.n) || 2, cases = {};
-      for (let i = 0; i < n; i++) cases[F(b, 'KEY' + i)] = e_of(IN(b, 'K' + i));
-      return put({ match: e_of(IN(b, 'VALUE')), cases }, 'else', e_of(IN(b, 'ELSE')));
+      for (let i = 0; i < n; i++) cases[F(b, 'KEY' + i)] = eOf(IN(b, 'K' + i));
+      return put({ match: eOf(IN(b, 'VALUE')), cases }, 'else', eOf(IN(b, 'ELSE')));
     }
     case 'e_raw': try { return JSON.parse(F(b, 'JSON')); } catch (e) { return F(b, 'JSON'); }
     default: return undefined;
   }
 }
 
-function midi_of(b) {
+function midiOf(b) {
   if (!b || b.type !== 'midi_msg') return undefined;
   const t = F(b, 'TYPE'), m = { type: t };
   const ch = numish(F(b, 'CHANNEL'));
   if (ch !== undefined) m.channel = ch;
   m[t === 'cc' ? 'cc' : t === 'pc' ? 'program' : 'note'] = +F(b, 'NUM');
-  const v = e_of(IN(b, 'VALUE'));
+  const v = eOf(IN(b, 'VALUE'));
   if (t !== 'pc' && v !== undefined) m[t === 'note' ? 'velocity' : 'value'] = v;
   const msb = numish(F(b, 'MSB')), lsb = numish(F(b, 'LSB'));
   if (t === 'pc' && (msb !== undefined || lsb !== undefined)) m.bank = put(put({}, 'msb', msb), 'lsb', lsb);
   return Object.assign(m, D(b));
 }
 
-function a_of(b) {
-  const body = k => acts_of(IN(b, k));
+function aOf(b) {
+  const body = k => actsOf(IN(b, k));
   switch (b.type) {
-    case 'a_set': return { op: 'set', target: F(b, 'TARGET'), value: e_of(IN(b, 'VALUE')) };
+    case 'a_set': return { op: 'set', target: F(b, 'TARGET'), value: eOf(IN(b, 'VALUE')) };
     case 'a_toggle': return { op: 'toggle', target: F(b, 'TARGET') };
     case 'a_cycle': return { op: 'cycle', target: F(b, 'TARGET') };
-    case 'a_select': return { op: 'select', group: F(b, 'GROUP'), value: e_of(IN(b, 'VALUE')) };
-    case 'a_send': return { op: 'send', midi: midi_of(IN(b, 'MIDI')) };
-    case 'a_effect': return { op: 'effect', ref: F(b, 'REF'), on: e_of(IN(b, 'ON')) };
+    case 'a_select': return { op: 'select', group: F(b, 'GROUP'), value: eOf(IN(b, 'VALUE')) };
+    case 'a_send': return { op: 'send', midi: midiOf(IN(b, 'MIDI')) };
+    case 'a_effect': return { op: 'effect', ref: F(b, 'REF'), on: eOf(IN(b, 'ON')) };
     case 'a_apply_scene': {
-      const a = { op: 'apply_scene', scene: e_of(IN(b, 'SCENE')) };
+      const a = { op: 'apply_scene', scene: eOf(IN(b, 'SCENE')) };
       if (!truthy(F(b, 'TOUCH_AMP'))) a.touch_amp = false;
       return a;
     }
-    case 'a_clear_scene': return { op: 'clear_scene', scene: e_of(IN(b, 'SCENE')) };
+    case 'a_clear_scene': return { op: 'clear_scene', scene: eOf(IN(b, 'SCENE')) };
     case 'a_if': {
-      const a = { op: 'if', cond: e_of(IN(b, 'COND')), then: body('THEN') };
+      const a = { op: 'if', cond: eOf(IN(b, 'COND')), then: body('THEN') };
       const e = body('ELSE');
       if (e.length) a.else = e;
       return a;
     }
     case 'a_match': {
       const cases = {};
-      for (const c of list_of(IN(b, 'CASES'))) cases[F(c, 'KEY')] = acts_of(IN(c, 'DO'));
-      const a = { op: 'match', value: e_of(IN(b, 'VALUE')), cases };
+      for (const c of listOf(IN(b, 'CASES'))) cases[F(c, 'KEY')] = actsOf(IN(c, 'DO'));
+      const a = { op: 'match', value: eOf(IN(b, 'VALUE')), cases };
       const e = body('ELSE');
       if (e.length) a.else = e;
       return a;
@@ -782,19 +782,19 @@ function a_of(b) {
     case 'a_after': return { op: 'after', timer: F(b, 'TIMER'), ms: +F(b, 'MS'), do: body('DO') };
     case 'a_cancel': return { op: 'cancel', timer: F(b, 'TIMER') };
     case 'a_store': case 'a_recall':
-      return put({ op: b.type.slice(2), snapshot: F(b, 'SNAPSHOT') }, 'slot', e_of(IN(b, 'SLOT')));
-    case 'a_set_switch': return { op: 'set_switch', switch: +F(b, 'SWITCH'), [F(b, 'WHAT')]: e_of(IN(b, 'VALUE')) };
+      return put({ op: b.type.slice(2), snapshot: F(b, 'SNAPSHOT') }, 'slot', eOf(IN(b, 'SLOT')));
+    case 'a_set_switch': return { op: 'set_switch', switch: +F(b, 'SWITCH'), [F(b, 'WHAT')]: eOf(IN(b, 'VALUE')) };
     case 'a_raw': try { return JSON.parse(F(b, 'JSON')); } catch (e) { return { op: 'script', src: F(b, 'JSON') }; }
     default: return undefined;
   }
 }
-function acts_of(b) { return list_of(b).map(a_of).filter(Boolean); }
+function actsOf(b) { return listOf(b).map(aOf).filter(Boolean); }
 
-function param_of(b) {
+function paramOf(b) {
   const d = D(b), had = d.had || [];
   const p = { id: F(b, 'ID') };
   if (F(b, 'LABEL')) p.label = F(b, 'LABEL');
-  put(p, 'midi', midi_of(IN(b, 'MIDI')));
+  put(p, 'midi', midiOf(IN(b, 'MIDI')));
   for (const k of ['min', 'max', 'default', 'step']) {
     const v = +F(b, k.toUpperCase());
     if (had.includes(k) || v !== PARAM_DEFAULTS[k]) p[k] = v;
@@ -802,7 +802,7 @@ function param_of(b) {
   return Object.assign(p, omit(d, ['had']));
 }
 
-function control_of(b) {
+function controlOf(b) {
   const d = D(b);
   if (b.type === 'std_control') {
     const c = { kind: F(b, 'KIND'), index: +F(b, 'INDEX') };
@@ -821,60 +821,60 @@ function control_of(b) {
   if (kind !== 'encoder') c.index = +F(b, 'INDEX');
   if (F(b, 'NAME')) c.name = F(b, 'NAME');
   if (F(b, 'SHORT')) c.short = F(b, 'SHORT');
-  if (kind === 'expression' && !(d.no_exp_mode && F(b, 'EXP_MODE') === 'continuous')) c.exp_mode = F(b, 'EXP_MODE');
+  if (kind === 'expression' && !(d.noExpMode && F(b, 'EXP_MODE') === 'continuous')) c.exp_mode = F(b, 'EXP_MODE');
   const on = {};
-  for (const h of list_of(IN(b, 'HANDLERS'))) {
-    if (h.type === 'on_event') { const ev = F(h, 'EVENT'); on[ev] = (on[ev] || []).concat(acts_of(IN(h, 'DO'))); continue; }
+  for (const h of listOf(IN(b, 'HANDLERS'))) {
+    if (h.type === 'on_event') { const ev = F(h, 'EVENT'); on[ev] = (on[ev] || []).concat(actsOf(IN(h, 'DO'))); continue; }
     if (h.type !== 'inbound') continue;
     const ev = F(h, 'EVENT');
     const rec = {};
     const m = numish(F(h, 'MATCH'));
     if (m !== undefined) rec.match = m;
     Object.assign(rec, D(h));
-    rec.do = acts_of(IN(h, 'DO'));
+    rec.do = actsOf(IN(h, 'DO'));
     (on[ev] = on[ev] || []).push(rec);
   }
-  Object.assign(on, d.on_extra || {});
+  Object.assign(on, d.onExtra || {});
   if (!empty(on)) c.on = on;
   if (kind === 'switch') {
-    put(c, 'color', e_of(IN(b, 'COLOR')));
-    put(c, 'label', e_of(IN(b, 'LABEL')));
-    put(c, 'blink', e_of(IN(b, 'BLINK')));
-    const ps = list_of(IN(b, 'PARAMS')).map(param_of);
+    put(c, 'color', eOf(IN(b, 'COLOR')));
+    put(c, 'label', eOf(IN(b, 'LABEL')));
+    put(c, 'blink', eOf(IN(b, 'BLINK')));
+    const ps = listOf(IN(b, 'PARAMS')).map(paramOf);
     if (ps.length) c.params = ps;
   }
-  return Object.assign(c, omit(d, ['on_extra', 'no_exp_mode', 'ord']));
+  return Object.assign(c, omit(d, ['onExtra', 'noExpMode', 'ord']));
 }
 
-function from_state(st) {
+function fromState(st) {
   const tops = (st && st.blocks && st.blocks.blocks) || [];
-  const root_b = tops.find(b => b.type === 'pedal');
-  if (!root_b) return null;
-  const d = D(root_b);
+  const rootB = tops.find(b => b.type === 'pedal');
+  if (!rootB) return null;
+  const d = D(rootB);
   const doc = {};
-  for (const k in d) if (!['device_extra', 'param_edit', 'has_pe', 'pe_no_enabled', 'pe_no_hold', 'no_channel'].includes(k)) doc[k] = d[k];
+  for (const k in d) if (!['deviceExtra', 'param_edit', 'hasPe', 'peNoEnabled', 'peNoHold', 'noChannel'].includes(k)) doc[k] = d[k];
   if (!doc.icapn_dsl) doc.icapn_dsl = '0.2';
-  const device = { name: F(root_b, 'NAME') };
-  if (!(d.no_channel && +F(root_b, 'CHANNEL') === 1)) device.default_channel = +F(root_b, 'CHANNEL');
-  doc.device = Object.assign(device, d.device_extra || {});
+  const device = { name: F(rootB, 'NAME') };
+  if (!(d.noChannel && +F(rootB, 'CHANNEL') === 1)) device.default_channel = +F(rootB, 'CHANNEL');
+  doc.device = Object.assign(device, d.deviceExtra || {});
 
-  const binds = list_of(IN(root_b, 'BINDINGS'));
+  const binds = listOf(IN(rootB, 'BINDINGS'));
   if (binds.length) {
     doc.bindings = {};
     for (const b of binds) {
       const r = {};
-      put(r, 'bypass', midi_of(IN(b, 'BYPASS')));
-      put(r, 'select', midi_of(IN(b, 'SELECT')));
-      put(r, 'position', midi_of(IN(b, 'POSITION')));
+      put(r, 'bypass', midiOf(IN(b, 'BYPASS')));
+      put(r, 'select', midiOf(IN(b, 'SELECT')));
+      put(r, 'position', midiOf(IN(b, 'POSITION')));
       if (F(b, 'STATE')) r.state = F(b, 'STATE');
       if (+F(b, 'ON_VALUE') !== 127) r.on_value = +F(b, 'ON_VALUE');
       if (+F(b, 'OFF_VALUE') !== 0) r.off_value = +F(b, 'OFF_VALUE');
-      const ps = list_of(IN(b, 'PARAMS')).map(param_of);
+      const ps = listOf(IN(b, 'PARAMS')).map(paramOf);
       if (ps.length) r.params = ps;
       doc.bindings[F(b, 'ID')] = Object.assign(r, D(b));
     }
   }
-  const state = list_of(IN(root_b, 'STATE')).map(b => {
+  const state = listOf(IN(rootB, 'STATE')).map(b => {
     const t = F(b, 'TYPE'), s = { id: F(b, 'ID'), type: t };
     if (t === 'enum') s.values = csv(F(b, 'VALUES'));
     const def = String(F(b, 'DEFAULT') ?? '').trim();
@@ -884,17 +884,17 @@ function from_state(st) {
     return Object.assign(s, D(b));
   });
   if (state.length) doc.state = state;
-  const groups = list_of(IN(root_b, 'GROUPS')).map(b => {
+  const groups = listOf(IN(rootB, 'GROUPS')).map(b => {
     const dg = D(b);
     const g = { id: F(b, 'ID') };
-    Object.assign(g, omit(dg, ['no_members']));
+    Object.assign(g, omit(dg, ['noMembers']));
     g.state = F(b, 'STATE');
-    const ms = list_of(IN(b, 'MEMBERS'));
-    if (ms.length || !dg.no_members) { g.members = {}; for (const m of ms) g.members[F(m, 'VALUE')] = F(m, 'BINDING'); }
+    const ms = listOf(IN(b, 'MEMBERS'));
+    if (ms.length || !dg.noMembers) { g.members = {}; for (const m of ms) g.members[F(m, 'VALUE')] = F(m, 'BINDING'); }
     return g;
   });
   if (groups.length) doc.groups = groups;
-  const scenes = list_of(IN(root_b, 'SCENES'));
+  const scenes = listOf(IN(rootB, 'SCENES'));
   if (scenes.length) {
     doc.scenes = {};
     for (const b of scenes) {
@@ -904,30 +904,30 @@ function from_state(st) {
       doc.scenes[F(b, 'ID')] = Object.assign(s, D(b));
     }
   }
-  if (d.has_pe || !truthy(F(root_b, 'PE_ON')) || +F(root_b, 'HOLD_MS') !== 2000) {
+  if (d.hasPe || !truthy(F(rootB, 'PE_ON')) || +F(rootB, 'HOLD_MS') !== 2000) {
     const pe = {};
-    if (!(d.pe_no_enabled && truthy(F(root_b, 'PE_ON')))) pe.enabled = truthy(F(root_b, 'PE_ON'));
+    if (!(d.peNoEnabled && truthy(F(rootB, 'PE_ON')))) pe.enabled = truthy(F(rootB, 'PE_ON'));
     Object.assign(pe, d.param_edit || {});
-    if (!(d.pe_no_hold && +F(root_b, 'HOLD_MS') === 2000)) pe.hold_ms = +F(root_b, 'HOLD_MS');
+    if (!(d.peNoHold && +F(rootB, 'HOLD_MS') === 2000)) pe.hold_ms = +F(rootB, 'HOLD_MS');
     doc.param_edit = pe;
   }
   // Controls: every control block on the workspace, in the document's order;
   // new ones after, by kind and number.
   const KORDER = { switch: 0, std_control: 0, encoder: 1, expression: 2 };
-  const ctl_blocks = tops.filter(b => b.type in KORDER).map(b => {
+  const ctlBlocks = tops.filter(b => b.type in KORDER).map(b => {
     const d = D(b);
     return { b, ord: d.ord ?? 1e9, k: KORDER[b.type === 'std_control' ? F(b, 'KIND') : b.type] ?? 0, i: +(F(b, 'INDEX') ?? 0) };
   });
-  ctl_blocks.sort((x, y) => x.ord - y.ord || x.k - y.k || x.i - y.i);
-  doc.controls = ctl_blocks.map(x => control_of(x.b));
-  const on_midi = list_of(IN(root_b, 'ON_MIDI')).map(b => {
+  ctlBlocks.sort((x, y) => x.ord - y.ord || x.k - y.k || x.i - y.i);
+  doc.controls = ctlBlocks.map(x => controlOf(x.b));
+  const onMidi = listOf(IN(rootB, 'ON_MIDI')).map(b => {
     const h = { event: F(b, 'EVENT') };
     if (+F(b, 'CHANNEL')) h.channel = +F(b, 'CHANNEL');
-    h.cases = list_of(IN(b, 'CASES')).map(c => Object.assign({ match: +F(c, 'MATCH') }, D(c), { do: acts_of(IN(c, 'DO')) }));
+    h.cases = listOf(IN(b, 'CASES')).map(c => Object.assign({ match: +F(c, 'MATCH') }, D(c), { do: actsOf(IN(c, 'DO')) }));
     return Object.assign(h, D(b));
   });
-  if (on_midi.length) doc.on_midi = on_midi;
-  const snaps = list_of(IN(root_b, 'SNAPSHOTS')).map(b => {
+  if (onMidi.length) doc.on_midi = onMidi;
+  const snaps = listOf(IN(rootB, 'SNAPSHOTS')).map(b => {
     const s = { id: F(b, 'ID'), states: csv(F(b, 'STATES')) };
     if (+F(b, 'SLOTS') !== 1 || 'slots' in D(b)) s.slots = +F(b, 'SLOTS');
     if (truthy(F(b, 'PERSIST'))) s.persist = true;
@@ -936,7 +936,7 @@ function from_state(st) {
   if (snaps.length) doc.snapshots = snaps;
   return doc;
 }
-V.from_state = from_state;
+V.fromState = fromState;
 
 // --- toolbox ----------------------------------------------------------------------------
 const B = (type, inputs, fields) => {
@@ -946,21 +946,21 @@ const B = (type, inputs, fields) => {
   return b;
 };
 const sh = (type, fields) => ({ shadow: { type, fields } });
-const blk_in = (type, fields) => ({ block: { type, fields } });
+const blkIn = (type, fields) => ({ block: { type, fields } });
 V.toolbox = {
   kind: 'categoryToolbox',
   contents: [
     { kind: 'category', name: 'Controls', colour: C.control, contents: [
       B('switch'), B('std_control'), B('encoder'), B('expression'), B('on_event'), B('inbound'),
-      B('param', { MIDI: blk_in('midi_msg', { TYPE: 'cc', NUM: 70 }) }),
+      B('param', { MIDI: blkIn('midi_msg', { TYPE: 'cc', NUM: 70 }) }),
     ] },
     { kind: 'category', name: 'State', colour: C.state, contents: [
       B('state_decl'), B('a_set', { VALUE: sh('e_bool', { BOOL: 'true' }) }), B('a_toggle'), B('a_cycle'), B('e_get'),
     ] },
     { kind: 'category', name: 'MIDI', colour: C.midi, contents: [
-      B('a_send', { MIDI: blk_in('midi_msg', { TYPE: 'cc', NUM: 20 }) }),
+      B('a_send', { MIDI: blkIn('midi_msg', { TYPE: 'cc', NUM: 20 }) }),
       B('midi_msg', { VALUE: sh('e_number', { NUM: 127 }) }, { TYPE: 'cc', NUM: 20 }),
-      B('binding', { BYPASS: blk_in('midi_msg', { TYPE: 'cc', NUM: 40 }) }),
+      B('binding', { BYPASS: blkIn('midi_msg', { TYPE: 'cc', NUM: 40 }) }),
       B('a_effect', { ON: sh('e_bool', { BOOL: 'true' }) }),
       B('on_midi'), B('midi_case'),
     ] },
