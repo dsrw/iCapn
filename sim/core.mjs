@@ -64,7 +64,7 @@ export function storeToFlash(mcu, offset, magic, bytes) {
 export class IcapCore {
   // `store`: {program, config} (Uint8Arrays) to boot with, as if uploaded:
   // the rules program and the config blob (UNIFIED-CONFIG.md, SYSEX.md).
-  constructor({ uf2, lcd, onLeds, store } = {}) {
+  constructor({ uf2, lcd, onLeds, store, jit = true } = {}) {
     this.sim = new Simulator();
     this.clock = this.sim.clock;
     this.mcu = this.sim.rp2040;
@@ -113,6 +113,7 @@ export class IcapCore {
     this._applyAdc();
 
     this.mcu.core.PC = FLASH_START; // boot2; bootrom resident for ROM lookups
+    if (jit) this.mcu.core.enableJIT();   // compile hot code (vendor/rp2040js; README "Fast core")
     this.instrs = 0;
     this.faulted = null;
     this._encQueue = [];
@@ -142,7 +143,8 @@ export class IcapCore {
     const { clock, mcu } = this, core = mcu.core;
     const t0 = performance.now();
     while (clock.nanos < untilNs && performance.now() - t0 < maxWallMs) {
-      for (let i = 0; i < batch && clock.nanos < untilNs; i++) {
+      // `left` counts steps: an instruction, or one fast-forward of a parked core.
+      for (let left = batch; left > 0 && clock.nanos < untilNs;) {
         if (this._encQueue.length && clock.nanos >= this._encNextNs) {
           const s = this._encQueue.shift();
           mcu.gpio[ENC_A].setInputValue(!!(s & 2));
@@ -160,12 +162,16 @@ export class IcapCore {
             let dt = Number.isFinite(na) && na > 0 ? na : 1000;
             if (clock.nanos + dt > untilNs) dt = Math.max(1, untilNs - clock.nanos);
             clock.tick(dt);
+            left--; this.instrs++;
           } else {
             if (!this._running) { this._running = true; this._runStartNs = clock.nanos; }
-            clock.tick(core.executeInstruction() * CYC_NS);
+            // Run instructions until the core parks, `untilNs`, or the next encoder edge
+            // is due (it is applied between instructions, above).
+            const stopNs = this._encQueue.length ? Math.min(untilNs, this._encNextNs) : untilNs;
+            const n = core.executeBatch(left, clock, CYC_NS, stopNs);
+            left -= n; this.instrs += n;
           }
         } catch (e) { this.faulted = e.message; return; }
-        this.instrs++;
       }
       this._firePending();
       if (stop && stop()) return;

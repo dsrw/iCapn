@@ -1,0 +1,3203 @@
+diff --git a/src/clock/simulation-clock.ts b/src/clock/simulation-clock.ts
+index 7b9a08c..d1a6677 100644
+--- a/src/clock/simulation-clock.ts
++++ b/src/clock/simulation-clock.ts
+@@ -96,6 +96,19 @@ export class SimulationClock implements IClock {
+     this.nanosCounter = targetNanos;
+   }
+ 
++  /** When the next alarm is due (Infinity if none is scheduled). */
++  get nextAlarmNanos() {
++    return this.nextAlarm ? this.nextAlarm.nanos : Infinity;
++  }
++
++  /**
++   * Moves the clock to `nanos` without firing alarms: the fast path of `tick` for a caller
++   * that has checked that no alarm is due before `nanos` (see `nextAlarmNanos`).
++   */
++  setNanos(nanos: number) {
++    this.nanosCounter = nanos;
++  }
++
+   get nanosToNextAlarm() {
+     if (this.nextAlarm) {
+       return this.nextAlarm.nanos - this.nanos;
+diff --git a/src/cortex-m0-core.ts b/src/cortex-m0-core.ts
+index 6c1727d..5bc7f1e 100644
+--- a/src/cortex-m0-core.ts
++++ b/src/cortex-m0-core.ts
+@@ -1,5 +1,15 @@
++import { SimulationClock } from './clock/simulation-clock.js';
+ import { MAX_HARDWARE_IRQ } from './irq.js';
+-import { APB_START_ADDRESS, RP2040, SIO_START_ADDRESS } from './rp2040.js';
++import {
++  APB_START_ADDRESS,
++  FLASH_END_ADDRESS,
++  FLASH_START_ADDRESS,
++  RAM_START_ADDRESS,
++  RP2040,
++  SIO_START_ADDRESS,
++} from './rp2040.js';
++import { bitCount9, decodeTable, FLASH_SIZE, Op, SRAM_SIZE } from './thumb-decode.js';
++import { PAGE_SHIFT, ThumbJIT } from './thumb-jit.js';
+ 
+ /* eslint-disable @typescript-eslint/no-unused-vars */
+ const EXC_RESET = 1;
+@@ -39,6 +49,11 @@ function signExtend16(value: number) {
+   return (value << 16) >> 16;
+ }
+ 
++function noBlTakenHook(core: CortexM0Core, blx: boolean) {
++  void core; // surpress unused variable warnings
++  void blx;
++}
++
+ const spRegister = 13;
+ const pcRegister = 15;
+ 
+@@ -88,13 +103,40 @@ export class CortexM0Core {
+   SHPR2 = 0;
+   SHPR3 = 0;
+ 
+-  /** Hook to listen for function calls - branch-link (BL/BLX) instructions */
+-  blTaken = (core: CortexM0Core, blx: boolean) => {
+-    void core; // surpress unused variable warnings
+-    void blx;
+-  };
++  /**
++   * Hook to listen for function calls - branch-link (BL/BLX) instructions. (While it is set,
++   * the block compiler stays off: compiled code doesn't call it.)
++   */
++  blTaken = noBlTakenHook;
++
++  // Views of the RP2040's SRAM and flash, for the fast paths in the memory accessors
++  readonly sram8: Uint8Array;
++  readonly sram16: Uint16Array;
++  readonly sram32: Uint32Array;
++  readonly flash8: Uint8Array;
++  readonly flash16: Uint16Array;
++  readonly flash32: Uint32Array;
++
++  /** The block compiler, when enabled (see `enableJIT`) */
++  jit: ThumbJIT | null = null;
++  /** Set by compiled code that stopped before an instruction it leaves to the interpreter */
++  jitBail = false;
++  /** For compiled code: the clock's time, and when to stop */
++  jitTime = 0;
++  jitStop = 0;
++  /** For compiled code: the cycles of a load or store it left to the bus */
++  jitCycles = 0;
++  /** Per 256-byte SRAM page: set while compiled code was read from it */
++  readonly sramCodePages = new Uint8Array(SRAM_SIZE >> PAGE_SHIFT);
+ 
+   constructor(readonly rp2040: RP2040) {
++    const { sram, flash } = rp2040;
++    this.sram8 = sram;
++    this.sram16 = new Uint16Array(sram.buffer, sram.byteOffset, sram.length >> 1);
++    this.sram32 = new Uint32Array(sram.buffer, sram.byteOffset, sram.length >> 2);
++    this.flash8 = flash;
++    this.flash16 = new Uint16Array(flash.buffer, flash.byteOffset, flash.length >> 1);
++    this.flash32 = new Uint32Array(flash.buffer, flash.byteOffset, flash.length >> 2);
+     this.SP = 0xfffffffc;
+     this.bankedSP = 0xfffffffc;
+   }
+@@ -104,6 +146,10 @@ export class CortexM0Core {
+   }
+ 
+   reset() {
++    if (this.jit) {
++      this.jit.invalidateAll();
++    }
++    this.jitBail = false;
+     this.SP = this.rp2040.readUint32(this.VTOR);
+     this.PC = this.rp2040.readUint32(this.VTOR + 4) & 0xfffffffe;
+     this.cycles = 0;
+@@ -190,27 +236,124 @@ export class CortexM0Core {
+     return cond & 0b1 && cond != 0b1111 ? !result : result;
+   }
+ 
++  // Memory access. SRAM and flash (XIP) are read and written straight from their arrays;
++  // everything else goes through the RP2040's address decoding. Same results either way.
++
++  /**
++   * Turns the block compiler on or off. With it on, `executeBatch` runs hot code as compiled
++   * JavaScript; the results are identical to the interpreter's.
++   */
++  enableJIT(enabled = true) {
++    if (enabled && !this.jit) {
++      this.jit = new ThumbJIT(this);
++    } else if (!enabled && this.jit) {
++      this.jit = null;
++      this.sramCodePages.fill(0);
++    }
++    this.jitBail = false;
++  }
++
++  /**
++   * Forgets all compiled code. Writes through the bus are tracked, but call this after
++   * changing code by writing `rp2040.flash`, `rp2040.sram` or `rp2040.bootrom` directly
++   * while the block compiler is on.
++   */
++  invalidateCompiledCode() {
++    if (this.jit) {
++      this.jit.invalidateAll();
++    }
++  }
++
++  /** Memory at `address` was written through the bus: forget code compiled from it. */
++  jitCodeWritten(address: number) {
++    if (this.jit) {
++      this.jit.codeWritten(address);
++    }
++  }
++
++  /** Instruction fetch: a halfword-aligned read of the code at `address`. */
++  fetchUint16(address: number) {
++    const a = address >>> 0;
++    if (a >= FLASH_START_ADDRESS && a < FLASH_START_ADDRESS + FLASH_SIZE && !(a & 1)) {
++      return this.flash16[(a - FLASH_START_ADDRESS) >>> 1];
++    }
++    if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE && !(a & 1)) {
++      return this.sram16[(a - RAM_START_ADDRESS) >>> 1];
++    }
++    return this.rp2040.readUint16(address);
++  }
++
+   readUint32(address: number) {
++    const a = address >>> 0;
++    if (!(a & 3)) {
++      if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE) {
++        return this.sram32[(a - RAM_START_ADDRESS) >>> 2];
++      }
++      // XIP and its three mirrors (0x10000000..0x13ffffff)
++      if (a >= FLASH_START_ADDRESS && a < FLASH_END_ADDRESS) {
++        return this.flash32[(a & 0x00ffffff) >>> 2];
++      }
++    }
+     return this.rp2040.readUint32(address);
+   }
+ 
+   readUint16(address: number) {
++    const a = address >>> 0;
++    if (!(a & 1)) {
++      if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE) {
++        return this.sram16[(a - RAM_START_ADDRESS) >>> 1];
++      }
++      if (a >= FLASH_START_ADDRESS && a < FLASH_START_ADDRESS + FLASH_SIZE) {
++        return this.flash16[(a - FLASH_START_ADDRESS) >>> 1];
++      }
++    }
+     return this.rp2040.readUint16(address);
+   }
+ 
+   readUint8(address: number) {
++    const a = address >>> 0;
++    if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE) {
++      return this.sram8[a - RAM_START_ADDRESS];
++    }
++    if (a >= FLASH_START_ADDRESS && a < FLASH_START_ADDRESS + FLASH_SIZE) {
++      return this.flash8[a - FLASH_START_ADDRESS];
++    }
+     return this.rp2040.readUint8(address);
+   }
+ 
+   writeUint32(address: number, value: number) {
++    const a = address >>> 0;
++    if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE && !(a & 3)) {
++      this.sram32[(a - RAM_START_ADDRESS) >>> 2] = value;
++      if (this.sramCodePages[(a - RAM_START_ADDRESS) >>> PAGE_SHIFT]) {
++        this.jitCodeWritten(a);
++      }
++      return;
++    }
+     this.rp2040.writeUint32(address, value);
+   }
+ 
+   writeUint16(address: number, value: number) {
++    const a = address >>> 0;
++    if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE && !(a & 1)) {
++      this.sram16[(a - RAM_START_ADDRESS) >>> 1] = value;
++      if (this.sramCodePages[(a - RAM_START_ADDRESS) >>> PAGE_SHIFT]) {
++        this.jitCodeWritten(a);
++      }
++      return;
++    }
+     this.rp2040.writeUint16(address, value);
+   }
+ 
+   writeUint8(address: number, value: number) {
++    const a = address >>> 0;
++    if (a >= RAM_START_ADDRESS && a < RAM_START_ADDRESS + SRAM_SIZE) {
++      this.sram8[a - RAM_START_ADDRESS] = value;
++      if (this.sramCodePages[(a - RAM_START_ADDRESS) >>> PAGE_SHIFT]) {
++        this.jitCodeWritten(a);
++      }
++      return;
++    }
+     this.rp2040.writeUint8(address, value);
+   }
+ 
+@@ -585,6 +728,10 @@ export class CortexM0Core {
+     return 1;
+   }
+ 
++  /**
++   * Executes one instruction and returns the cycles it took. The clock is not advanced:
++   * that is the caller's job (see `executeBatch` for a loop that does both).
++   */
+   executeInstruction() {
+     if (this.interruptsUpdated) {
+       if (this.checkForInterrupts()) {
+@@ -592,146 +739,678 @@ export class CortexM0Core {
+       }
+     }
+     // ARM Thumb instruction encoding - 16 bits / 2 bytes
+-    const opcodePC = this.PC & ~1; //ensure no LSB set PC are executed
+-    const opcode = this.readUint16(opcodePC);
+-    const wideInstruction = opcode >> 12 === 0b1111 || opcode >> 11 === 0b11101;
+-    const opcode2 = wideInstruction ? this.readUint16(opcodePC + 2) : 0;
+-    this.PC += 2;
++    const registers = this.registers;
++    const opcodePC = registers[15] & ~1; //ensure no LSB set PC are executed
++    const opcode = this.fetchUint16(opcodePC);
++    registers[15] += 2;
+     let deltaCycles = 1;
+-    // ADCS
+-    if (opcode >> 6 === 0b0100000101) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      this.registers[Rdn] = this.addUpdateFlags(
+-        this.registers[Rdn],
+-        this.registers[Rm],
+-        this.C ? 1 : 0,
+-      );
+-    }
+-    // ADD (register = SP plus immediate)
+-    else if (opcode >> 11 === 0b10101) {
+-      const imm8 = opcode & 0xff;
+-      const Rd = (opcode >> 8) & 0x7;
+-      this.registers[Rd] = this.SP + (imm8 << 2);
+-    }
+-    // ADD (SP plus immediate)
+-    else if (opcode >> 7 === 0b101100000) {
+-      const imm32 = (opcode & 0x7f) << 2;
+-      this.SP += imm32;
+-    }
+-    // ADDS (Encoding T1)
+-    else if (opcode >> 9 === 0b0001110) {
+-      const imm3 = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.addUpdateFlags(this.registers[Rn], imm3);
+-    }
+-    // ADDS (Encoding T2)
+-    else if (opcode >> 11 === 0b00110) {
+-      const imm8 = opcode & 0xff;
+-      const Rdn = (opcode >> 8) & 0x7;
+-      this.registers[Rdn] = this.addUpdateFlags(this.registers[Rdn], imm8);
+-    }
+-    // ADDS (register)
+-    else if (opcode >> 9 === 0b0001100) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.addUpdateFlags(this.registers[Rn], this.registers[Rm]);
+-    }
+-    // ADD (register)
+-    else if (opcode >> 8 === 0b01000100) {
+-      const Rm = (opcode >> 3) & 0xf;
+-      const Rdn = ((opcode & 0x80) >> 4) | (opcode & 0x7);
+-      const leftValue = Rdn === pcRegister ? this.PC + 2 : this.registers[Rdn];
+-      const rightValue = Rm === pcRegister ? this.PC + 2 : this.registers[Rm];
+-      const result = leftValue + rightValue;
+-      if (Rdn !== spRegister && Rdn !== pcRegister) {
+-        this.registers[Rdn] = result;
+-      } else if (Rdn === pcRegister) {
+-        this.registers[Rdn] = result & ~0x1;
++    switch (decodeTable[opcode]) {
++      case Op.ADCS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        registers[Rdn] = this.addUpdateFlags(registers[Rdn], registers[Rm], this.C ? 1 : 0);
++        break;
++      }
++      case Op.ADD_RD_SP_IMM: {
++        const imm8 = opcode & 0xff;
++        const Rd = (opcode >> 8) & 0x7;
++        registers[Rd] = this.SP + (imm8 << 2);
++        break;
++      }
++      case Op.ADD_SP_IMM: {
++        const imm32 = (opcode & 0x7f) << 2;
++        this.SP += imm32;
++        break;
++      }
++      case Op.ADDS_T1: {
++        const imm3 = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = this.addUpdateFlags(registers[Rn], imm3);
++        break;
++      }
++      case Op.ADDS_T2: {
++        const imm8 = opcode & 0xff;
++        const Rdn = (opcode >> 8) & 0x7;
++        registers[Rdn] = this.addUpdateFlags(registers[Rdn], imm8);
++        break;
++      }
++      case Op.ADDS_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = this.addUpdateFlags(registers[Rn], registers[Rm]);
++        break;
++      }
++      case Op.ADD_REG: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rdn = ((opcode & 0x80) >> 4) | (opcode & 0x7);
++        const leftValue = Rdn === pcRegister ? registers[15] + 2 : registers[Rdn];
++        const rightValue = Rm === pcRegister ? registers[15] + 2 : registers[Rm];
++        const result = leftValue + rightValue;
++        if (Rdn !== spRegister && Rdn !== pcRegister) {
++          registers[Rdn] = result;
++        } else if (Rdn === pcRegister) {
++          registers[Rdn] = result & ~0x1;
++          deltaCycles++;
++        } else if (Rdn === spRegister) {
++          registers[Rdn] = result & ~0x3;
++        }
++        break;
++      }
++      case Op.ADR: {
++        const imm8 = opcode & 0xff;
++        const Rd = (opcode >> 8) & 0x7;
++        registers[Rd] = (opcodePC & 0xfffffffc) + 4 + (imm8 << 2);
++        break;
++      }
++      case Op.ANDS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const result = registers[Rdn] & registers[Rm];
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = (result & 0xffffffff) === 0;
++        break;
++      }
++      case Op.ASRS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        const shiftN = imm5 ? imm5 : 32;
++        const result = shiftN < 32 ? input >> shiftN : (input & 0x80000000) >> 31;
++        registers[Rd] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = (result & 0xffffffff) === 0;
++        this.C = input & (1 << (shiftN - 1)) ? true : false;
++        break;
++      }
++      case Op.ASRS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const input = registers[Rdn];
++        const shiftN = (registers[Rm] & 0xff) < 32 ? registers[Rm] & 0xff : 32;
++        const result = shiftN < 32 ? input >> shiftN : (input & 0x80000000) >> 31;
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = (result & 0xffffffff) === 0;
++        this.C = shiftN ? !!(input & (1 << (shiftN - 1))) : this.C;
++        break;
++      }
++      case Op.B_COND: {
++        let imm8 = (opcode & 0xff) << 1;
++        const cond = (opcode >> 8) & 0xf;
++        if (imm8 & (1 << 8)) {
++          imm8 = (imm8 & 0x1ff) - 0x200;
++        }
++        if (this.checkCondition(cond)) {
++          registers[15] += imm8 + 2;
++          deltaCycles++;
++        }
++        break;
++      }
++      case Op.B: {
++        let imm11 = (opcode & 0x7ff) << 1;
++        if (imm11 & (1 << 11)) {
++          imm11 = (imm11 & 0x7ff) - 0x800;
++        }
++        registers[15] += imm11 + 2;
+         deltaCycles++;
+-      } else if (Rdn === spRegister) {
+-        this.registers[Rdn] = result & ~0x3;
++        break;
+       }
+-    }
+-    // ADR
+-    else if (opcode >> 11 === 0b10100) {
+-      const imm8 = opcode & 0xff;
+-      const Rd = (opcode >> 8) & 0x7;
+-      this.registers[Rd] = (opcodePC & 0xfffffffc) + 4 + (imm8 << 2);
+-    }
+-    // ANDS (Encoding T2)
+-    else if (opcode >> 6 === 0b0100000000) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const result = this.registers[Rdn] & this.registers[Rm];
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = (result & 0xffffffff) === 0;
+-    }
+-    // ASRS (immediate)
+-    else if (opcode >> 11 === 0b00010) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      const shiftN = imm5 ? imm5 : 32;
+-      const result = shiftN < 32 ? input >> shiftN : (input & 0x80000000) >> 31;
+-      this.registers[Rd] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = (result & 0xffffffff) === 0;
+-      this.C = input & (1 << (shiftN - 1)) ? true : false;
+-    }
+-    // ASRS (register)
+-    else if (opcode >> 6 === 0b0100000100) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const input = this.registers[Rdn];
+-      const shiftN = (this.registers[Rm] & 0xff) < 32 ? this.registers[Rm] & 0xff : 32;
+-      const result = shiftN < 32 ? input >> shiftN : (input & 0x80000000) >> 31;
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = (result & 0xffffffff) === 0;
+-      this.C = shiftN ? !!(input & (1 << (shiftN - 1))) : this.C;
+-    }
+-    // B (with cond)
+-    else if (opcode >> 12 === 0b1101 && ((opcode >> 9) & 0x7) !== 0b111) {
+-      let imm8 = (opcode & 0xff) << 1;
+-      const cond = (opcode >> 8) & 0xf;
+-      if (imm8 & (1 << 8)) {
+-        imm8 = (imm8 & 0x1ff) - 0x200;
+-      }
+-      if (this.checkCondition(cond)) {
+-        this.PC += imm8 + 2;
++      case Op.BICS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const result = (registers[Rdn] &= ~registers[Rm]);
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        break;
++      }
++      case Op.BKPT: {
++        const imm8 = opcode & 0xff;
++        this.breakRewind = 2;
++        this.rp2040.onBreak(imm8);
++        break;
++      }
++      case Op.BLX: {
++        const Rm = (opcode >> 3) & 0xf;
++        this.LR = registers[15] | 0x1;
++        registers[15] = registers[Rm] & ~1;
+         deltaCycles++;
++        this.blTaken(this, true);
++        break;
++      }
++      case Op.BX: {
++        const Rm = (opcode >> 3) & 0xf;
++        this.BXWritePC(registers[Rm]);
++        deltaCycles++;
++        break;
++      }
++      case Op.CMN: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        this.addUpdateFlags(registers[Rn], registers[Rm]);
++        break;
++      }
++      case Op.CMP_IMM: {
++        const Rn = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        this.substractUpdateFlags(registers[Rn], imm8);
++        break;
++      }
++      case Op.CMP_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        this.substractUpdateFlags(registers[Rn], registers[Rm]);
++        break;
++      }
++      case Op.CMP_REG_T2: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rn = ((opcode >> 4) & 0x8) | (opcode & 0x7);
++        this.substractUpdateFlags(registers[Rn], registers[Rm]);
++        break;
++      }
++      case Op.CPSID:
++        this.PM = true;
++        break;
++      case Op.CPSIE:
++        this.PM = false;
++        this.interruptsUpdated = true;
++        break;
++      case Op.EORS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const result = registers[Rm] ^ registers[Rdn];
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        break;
++      }
++      case Op.LDMIA: {
++        const Rn = (opcode >> 8) & 0x7;
++        const regList = opcode & 0xff;
++        let address = registers[Rn];
++        for (let i = 0; i < 8; i++) {
++          if (regList & (1 << i)) {
++            registers[i] = this.readUint32(address);
++            address += 4;
++            deltaCycles++;
++          }
++        }
++        // Write back
++        if (!(regList & (1 << Rn))) {
++          registers[Rn] = address;
++        }
++        break;
++      }
++      case Op.LDR_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 2;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rn] + imm5;
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint32(addr);
++        break;
++      }
++      case Op.LDR_SP_IMM: {
++        const Rt = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        const addr = this.SP + (imm8 << 2);
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint32(addr);
++        break;
++      }
++      case Op.LDR_LIT: {
++        const imm8 = (opcode & 0xff) << 2;
++        const Rt = (opcode >> 8) & 7;
++        const nextPC = registers[15] + 2;
++        const addr = (nextPC & 0xfffffffc) + imm8;
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint32(addr);
++        break;
++      }
++      case Op.LDR_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint32(addr);
++        break;
++      }
++      case Op.LDRB_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rn] + imm5;
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint8(addr);
++        break;
++      }
++      case Op.LDRB_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint8(addr);
++        break;
++      }
++      case Op.LDRH_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rn] + (imm5 << 1);
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint16(addr);
++        break;
++      }
++      case Op.LDRH_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = this.readUint16(addr);
++        break;
++      }
++      case Op.LDRSB: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = signExtend8(this.readUint8(addr));
++        break;
++      }
++      case Op.LDRSH: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const addr = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(addr);
++        registers[Rt] = signExtend16(this.readUint16(addr));
++        break;
++      }
++      case Op.LSLS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        const result = input << imm5;
++        registers[Rd] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        this.C = imm5 ? !!(input & (1 << (32 - imm5))) : this.C;
++        break;
++      }
++      case Op.LSLS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const input = registers[Rdn];
++        const shiftCount = registers[Rm] & 0xff;
++        const result = shiftCount >= 32 ? 0 : input << shiftCount;
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        this.C = shiftCount ? shiftCount <= 32 && !!(input & (1 << (32 - shiftCount))) : this.C;
++        break;
++      }
++      case Op.LSRS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        const result = imm5 ? input >>> imm5 : 0;
++        registers[Rd] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        this.C = !!((input >>> (imm5 ? imm5 - 1 : 31)) & 0x1);
++        break;
++      }
++      case Op.LSRS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const shiftAmount = registers[Rm] & 0xff;
++        const input = registers[Rdn];
++        const result = shiftAmount < 32 ? input >>> shiftAmount : 0;
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        this.C = shiftAmount
++          ? shiftAmount <= 32 && !!((input >>> (shiftAmount - 1)) & 0x1)
++          : this.C;
++        break;
++      }
++      case Op.MOV: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rd = ((opcode >> 4) & 0x8) | (opcode & 0x7);
++        let value = Rm === pcRegister ? registers[15] + 2 : registers[Rm];
++        if (Rd === pcRegister) {
++          deltaCycles++;
++          value &= ~1;
++        } else if (Rd === spRegister) {
++          value &= ~3;
++        }
++        registers[Rd] = value;
++        break;
++      }
++      case Op.MOVS: {
++        const value = opcode & 0xff;
++        const Rd = (opcode >> 8) & 7;
++        registers[Rd] = value;
++        this.N = !!(value & 0x80000000);
++        this.Z = value === 0;
++        break;
++      }
++      case Op.MULS: {
++        const Rn = (opcode >> 3) & 0x7;
++        const Rdm = opcode & 0x7;
++        const result = Math.imul(registers[Rn], registers[Rdm]);
++        registers[Rdm] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = (result & 0xffffffff) === 0;
++        break;
++      }
++      case Op.MVNS: {
++        const Rm = (opcode >> 3) & 7;
++        const Rd = opcode & 7;
++        const result = ~registers[Rm];
++        registers[Rd] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        break;
++      }
++      case Op.ORRS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const result = registers[Rdn] | registers[Rm];
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = (result & 0xffffffff) === 0;
++        break;
++      }
++      case Op.POP: {
++        const P = (opcode >> 8) & 1;
++        let address = this.SP;
++        for (let i = 0; i <= 7; i++) {
++          if (opcode & (1 << i)) {
++            registers[i] = this.readUint32(address);
++            address += 4;
++            deltaCycles++;
++          }
++        }
++        if (P) {
++          this.SP = address + 4;
++          this.BXWritePC(this.readUint32(address));
++          deltaCycles += 2;
++        } else {
++          this.SP = address;
++        }
++        break;
++      }
++      case Op.PUSH: {
++        const bitCount = bitCount9[opcode & 0x1ff];
++        let address = this.SP - 4 * bitCount;
++        for (let i = 0; i <= 7; i++) {
++          if (opcode & (1 << i)) {
++            this.writeUint32(address, registers[i]);
++            deltaCycles++;
++            address += 4;
++          }
++        }
++        if (opcode & (1 << 8)) {
++          this.writeUint32(address, registers[14]);
++        }
++        this.SP -= 4 * bitCount;
++        break;
++      }
++      case Op.REV: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        registers[Rd] =
++          ((input & 0xff) << 24) |
++          (((input >> 8) & 0xff) << 16) |
++          (((input >> 16) & 0xff) << 8) |
++          ((input >> 24) & 0xff);
++        break;
++      }
++      case Op.REV16: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        registers[Rd] =
++          (((input >> 16) & 0xff) << 24) |
++          (((input >> 24) & 0xff) << 16) |
++          ((input & 0xff) << 8) |
++          ((input >> 8) & 0xff);
++        break;
++      }
++      case Op.REVSH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const input = registers[Rm];
++        registers[Rd] = signExtend16(((input & 0xff) << 8) | ((input >> 8) & 0xff));
++        break;
++      }
++      case Op.ROR: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        const input = registers[Rdn];
++        const shiftN = registers[Rm] & 0xff;
++        const shift = shiftN % 32;
++        const result = (input >>> shift) | (input << (32 - shift));
++        registers[Rdn] = result;
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        this.C = shiftN ? !!(result & 0x80000000) : this.C;
++        break;
++      }
++      case Op.NEGS: {
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = this.substractUpdateFlags(0, registers[Rn]);
++        break;
++      }
++      case Op.NOP:
++        break;
++      case Op.SBCS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        registers[Rdn] = this.substractUpdateFlags(registers[Rdn], registers[Rm], this.C ? 0 : 1);
++        break;
++      }
++      case Op.SEV:
++        this.logger.info(LOG_NAME, 'SEV');
++        break;
++      case Op.STMIA: {
++        const Rn = (opcode >> 8) & 0x7;
++        const regList = opcode & 0xff;
++        let address = registers[Rn];
++        for (let i = 0; i < 8; i++) {
++          if (regList & (1 << i)) {
++            this.writeUint32(address, registers[i]);
++            address += 4;
++            deltaCycles++;
++          }
++        }
++        // Write back
++        if (!(regList & (1 << Rn))) {
++          registers[Rn] = address;
++        }
++        break;
++      }
++      case Op.STR_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 2;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rn] + imm5;
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint32(address, registers[Rt]);
++        break;
++      }
++      case Op.STR_SP_IMM: {
++        const Rt = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        const address = this.SP + (imm8 << 2);
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint32(address, registers[Rt]);
++        break;
++      }
++      case Op.STR_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint32(address, registers[Rt]);
++        break;
++      }
++      case Op.STRB_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rn] + imm5;
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint8(address, registers[Rt]);
++        break;
++      }
++      case Op.STRB_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint8(address, registers[Rt]);
++        break;
++      }
++      case Op.STRH_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 1;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rn] + imm5;
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint16(address, registers[Rt]);
++        break;
++      }
++      case Op.STRH_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        const address = registers[Rm] + registers[Rn];
++        deltaCycles += this.cyclesIO(address, true);
++        this.writeUint16(address, registers[Rt]);
++        break;
++      }
++      case Op.SUB_SP_IMM: {
++        const imm32 = (opcode & 0x7f) << 2;
++        this.SP -= imm32;
++        break;
++      }
++      case Op.SUBS_T1: {
++        const imm3 = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = this.substractUpdateFlags(registers[Rn], imm3);
++        break;
++      }
++      case Op.SUBS_T2: {
++        const imm8 = opcode & 0xff;
++        const Rdn = (opcode >> 8) & 0x7;
++        registers[Rdn] = this.substractUpdateFlags(registers[Rdn], imm8);
++        break;
++      }
++      case Op.SUBS_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = this.substractUpdateFlags(registers[Rn], registers[Rm]);
++        break;
++      }
++      case Op.SVC:
++        this.pendingSVCall = true;
++        this.interruptsUpdated = true;
++        break;
++      case Op.SXTB: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = signExtend8(registers[Rm]);
++        break;
++      }
++      case Op.SXTH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = signExtend16(registers[Rm]);
++        break;
++      }
++      case Op.TST: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        const result = registers[Rn] & registers[Rm];
++        this.N = !!(result & 0x80000000);
++        this.Z = result === 0;
++        break;
++      }
++      case Op.UDF: {
++        const imm8 = opcode & 0xff;
++        this.breakRewind = 2;
++        this.rp2040.onBreak(imm8);
++        break;
++      }
++      case Op.UXTB: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = registers[Rm] & 0xff;
++        break;
++      }
++      case Op.UXTH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        registers[Rd] = registers[Rm] & 0xffff;
++        break;
++      }
++      case Op.WFE:
++        deltaCycles++;
++        if (this.eventRegistered) {
++          this.eventRegistered = false;
++        } else {
++          this.waiting = true;
++        }
++        break;
++      case Op.WFI:
++        deltaCycles++;
++        this.waiting = true;
++        break;
++      case Op.YIELD:
++        // do nothing for now. Wait for event!
++        this.logger.info(LOG_NAME, 'Yield');
++        break;
++      case Op.WIDE:
++        deltaCycles = this.executeWide(opcode, opcodePC);
++        break;
++      default: {
++        const wide = opcode >> 12 === 0b1111 || opcode >> 11 === 0b11101;
++        const opcode2 = wide ? this.readUint16(opcodePC + 2) : 0;
++        this.logger.warn(
++          LOG_NAME,
++          `Warning: Instruction at ${opcodePC.toString(16)} is not implemented yet!`,
++        );
++        this.logger.warn(LOG_NAME, `Opcode: 0x${opcode.toString(16)} (0x${opcode2.toString(16)})`);
+       }
+     }
+-    // B
+-    else if (opcode >> 11 === 0b11100) {
+-      let imm11 = (opcode & 0x7ff) << 1;
+-      if (imm11 & (1 << 11)) {
+-        imm11 = (imm11 & 0x7ff) - 0x800;
+-      }
+-      this.PC += imm11 + 2;
+-      deltaCycles++;
+-    }
+-    // BICS
+-    else if (opcode >> 6 === 0b0100001110) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const result = (this.registers[Rdn] &= ~this.registers[Rm]);
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-    }
+-    // BKPT
+-    else if (opcode >> 8 === 0b10111110) {
+-      const imm8 = opcode & 0xff;
+-      this.breakRewind = 2;
+-      this.rp2040.onBreak(imm8);
+-    }
++
++    this.cycles += deltaCycles;
++    return deltaCycles;
++  }
++
++  /** The 32-bit instructions (first halfword 0b11110xxx_xxxxxxxx). PC already points past the first halfword. */
++  private executeWide(opcode: number, opcodePC: number) {
++    const opcode2 = this.fetchUint16(opcodePC + 2);
++    let deltaCycles = 1;
+     // BL
+-    else if (opcode >> 11 === 0b11110 && opcode2 >> 14 === 0b11 && ((opcode2 >> 12) & 0x1) == 1) {
++    if (opcode2 >> 14 === 0b11 && ((opcode2 >> 12) & 0x1) == 1) {
+       const imm11 = opcode2 & 0x7ff;
+       const J2 = (opcode2 >> 11) & 0x1;
+       const J1 = (opcode2 >> 13) & 0x1;
+@@ -746,53 +1425,6 @@ export class CortexM0Core {
+       deltaCycles += 2;
+       this.blTaken(this, false);
+     }
+-    // BLX
+-    else if (opcode >> 7 === 0b010001111 && (opcode & 0x7) === 0) {
+-      const Rm = (opcode >> 3) & 0xf;
+-      this.LR = this.PC | 0x1;
+-      this.PC = this.registers[Rm] & ~1;
+-      deltaCycles++;
+-      this.blTaken(this, true);
+-    }
+-    // BX
+-    else if (opcode >> 7 === 0b010001110 && (opcode & 0x7) === 0) {
+-      const Rm = (opcode >> 3) & 0xf;
+-      this.BXWritePC(this.registers[Rm]);
+-      deltaCycles++;
+-    }
+-    // CMN (register)
+-    else if (opcode >> 6 === 0b0100001011) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rn = opcode & 0x7;
+-      this.addUpdateFlags(this.registers[Rn], this.registers[Rm]);
+-    }
+-    // CMP immediate
+-    else if (opcode >> 11 === 0b00101) {
+-      const Rn = (opcode >> 8) & 0x7;
+-      const imm8 = opcode & 0xff;
+-      this.substractUpdateFlags(this.registers[Rn], imm8);
+-    }
+-    // CMP (register)
+-    else if (opcode >> 6 === 0b0100001010) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rn = opcode & 0x7;
+-      this.substractUpdateFlags(this.registers[Rn], this.registers[Rm]);
+-    }
+-    // CMP (register) encoding T2
+-    else if (opcode >> 8 === 0b01000101) {
+-      const Rm = (opcode >> 3) & 0xf;
+-      const Rn = ((opcode >> 4) & 0x8) | (opcode & 0x7);
+-      this.substractUpdateFlags(this.registers[Rn], this.registers[Rm]);
+-    }
+-    // CPSID i
+-    else if (opcode === 0xb672) {
+-      this.PM = true;
+-    }
+-    // CPSIE i
+-    else if (opcode === 0xb662) {
+-      this.PM = false;
+-      this.interruptsUpdated = true;
+-    }
+     // DMB SY
+     else if (opcode === 0xf3bf && (opcode2 & 0xfff0) === 0x8f50) {
+       this.PC += 2;
+@@ -803,195 +1435,11 @@ export class CortexM0Core {
+       this.PC += 2;
+       deltaCycles += 2;
+     }
+-    // EORS
+-    else if (opcode >> 6 === 0b0100000001) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const result = this.registers[Rm] ^ this.registers[Rdn];
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-    }
+     // ISB SY
+     else if (opcode === 0xf3bf && (opcode2 & 0xfff0) === 0x8f60) {
+       this.PC += 2;
+       deltaCycles += 2;
+     }
+-    // LDMIA
+-    else if (opcode >> 11 === 0b11001) {
+-      const Rn = (opcode >> 8) & 0x7;
+-      const registers = opcode & 0xff;
+-      let address = this.registers[Rn];
+-      for (let i = 0; i < 8; i++) {
+-        if (registers & (1 << i)) {
+-          this.registers[i] = this.readUint32(address);
+-          address += 4;
+-          deltaCycles++;
+-        }
+-      }
+-      // Write back
+-      if (!(registers & (1 << Rn))) {
+-        this.registers[Rn] = address;
+-      }
+-    }
+-    // LDR (immediate)
+-    else if (opcode >> 11 === 0b01101) {
+-      const imm5 = ((opcode >> 6) & 0x1f) << 2;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rn] + imm5;
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint32(addr);
+-    }
+-    // LDR (sp + immediate)
+-    else if (opcode >> 11 === 0b10011) {
+-      const Rt = (opcode >> 8) & 0x7;
+-      const imm8 = opcode & 0xff;
+-      const addr = this.SP + (imm8 << 2);
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint32(addr);
+-    }
+-    // LDR (literal)
+-    else if (opcode >> 11 === 0b01001) {
+-      const imm8 = (opcode & 0xff) << 2;
+-      const Rt = (opcode >> 8) & 7;
+-      const nextPC = this.PC + 2;
+-      const addr = (nextPC & 0xfffffffc) + imm8;
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint32(addr);
+-    }
+-    // LDR (register)
+-    else if (opcode >> 9 === 0b0101100) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint32(addr);
+-    }
+-    // LDRB (immediate)
+-    else if (opcode >> 11 === 0b01111) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rn] + imm5;
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint8(addr);
+-    }
+-    // LDRB (register)
+-    else if (opcode >> 9 === 0b0101110) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint8(addr);
+-    }
+-    // LDRH (immediate)
+-    else if (opcode >> 11 === 0b10001) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rn] + (imm5 << 1);
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint16(addr);
+-    }
+-    // LDRH (register)
+-    else if (opcode >> 9 === 0b0101101) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = this.readUint16(addr);
+-    }
+-    // LDRSB
+-    else if (opcode >> 9 === 0b0101011) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = signExtend8(this.readUint8(addr));
+-    }
+-    // LDRSH
+-    else if (opcode >> 9 === 0b0101111) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const addr = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(addr);
+-      this.registers[Rt] = signExtend16(this.readUint16(addr));
+-    }
+-    // LSLS (immediate)
+-    else if (opcode >> 11 === 0b00000) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      const result = input << imm5;
+-      this.registers[Rd] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-      this.C = imm5 ? !!(input & (1 << (32 - imm5))) : this.C;
+-    }
+-    // LSLS (register)
+-    else if (opcode >> 6 === 0b0100000010) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const input = this.registers[Rdn];
+-      const shiftCount = this.registers[Rm] & 0xff;
+-      const result = shiftCount >= 32 ? 0 : input << shiftCount;
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-      this.C = shiftCount ? shiftCount <= 32 && !!(input & (1 << (32 - shiftCount))) : this.C;
+-    }
+-    // LSRS (immediate)
+-    else if (opcode >> 11 === 0b00001) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      const result = imm5 ? input >>> imm5 : 0;
+-      this.registers[Rd] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-      this.C = !!((input >>> (imm5 ? imm5 - 1 : 31)) & 0x1);
+-    }
+-    // LSRS (register)
+-    else if (opcode >> 6 === 0b0100000011) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const shiftAmount = this.registers[Rm] & 0xff;
+-      const input = this.registers[Rdn];
+-      const result = shiftAmount < 32 ? input >>> shiftAmount : 0;
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-      this.C = shiftAmount ? shiftAmount <= 32 && !!((input >>> (shiftAmount - 1)) & 0x1) : this.C;
+-    }
+-    // MOV
+-    else if (opcode >> 8 === 0b01000110) {
+-      const Rm = (opcode >> 3) & 0xf;
+-      const Rd = ((opcode >> 4) & 0x8) | (opcode & 0x7);
+-      let value = Rm === pcRegister ? this.PC + 2 : this.registers[Rm];
+-      if (Rd === pcRegister) {
+-        deltaCycles++;
+-        value &= ~1;
+-      } else if (Rd === spRegister) {
+-        value &= ~3;
+-      }
+-      this.registers[Rd] = value;
+-    }
+-    // MOVS
+-    else if (opcode >> 11 === 0b00100) {
+-      const value = opcode & 0xff;
+-      const Rd = (opcode >> 8) & 7;
+-      this.registers[Rd] = value;
+-      this.N = !!(value & 0x80000000);
+-      this.Z = value === 0;
+-    }
+     // MRS
+     else if (opcode === 0b1111001111101111 && opcode2 >> 12 == 0b1000) {
+       const SYSm = opcode2 & 0xff;
+@@ -1008,274 +1456,6 @@ export class CortexM0Core {
+       this.PC += 2;
+       deltaCycles += 2;
+     }
+-    // MULS
+-    else if (opcode >> 6 === 0b0100001101) {
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rdm = opcode & 0x7;
+-      const result = Math.imul(this.registers[Rn], this.registers[Rdm]);
+-      this.registers[Rdm] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = (result & 0xffffffff) === 0;
+-    }
+-    // MVNS
+-    else if (opcode >> 6 === 0b0100001111) {
+-      const Rm = (opcode >> 3) & 7;
+-      const Rd = opcode & 7;
+-      const result = ~this.registers[Rm];
+-      this.registers[Rd] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-    }
+-    // ORRS (Encoding T2)
+-    else if (opcode >> 6 === 0b0100001100) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const result = this.registers[Rdn] | this.registers[Rm];
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = (result & 0xffffffff) === 0;
+-    }
+-    // POP
+-    else if (opcode >> 9 === 0b1011110) {
+-      const P = (opcode >> 8) & 1;
+-      let address = this.SP;
+-      for (let i = 0; i <= 7; i++) {
+-        if (opcode & (1 << i)) {
+-          this.registers[i] = this.readUint32(address);
+-          address += 4;
+-          deltaCycles++;
+-        }
+-      }
+-      if (P) {
+-        this.SP = address + 4;
+-        this.BXWritePC(this.readUint32(address));
+-        deltaCycles += 2;
+-      } else {
+-        this.SP = address;
+-      }
+-    }
+-    // PUSH
+-    else if (opcode >> 9 === 0b1011010) {
+-      let bitCount = 0;
+-      for (let i = 0; i <= 8; i++) {
+-        if (opcode & (1 << i)) {
+-          bitCount++;
+-        }
+-      }
+-      let address = this.SP - 4 * bitCount;
+-      for (let i = 0; i <= 7; i++) {
+-        if (opcode & (1 << i)) {
+-          this.writeUint32(address, this.registers[i]);
+-          deltaCycles++;
+-          address += 4;
+-        }
+-      }
+-      if (opcode & (1 << 8)) {
+-        this.writeUint32(address, this.registers[14]);
+-      }
+-      this.SP -= 4 * bitCount;
+-    }
+-    // REV
+-    else if (opcode >> 6 === 0b1011101000) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      this.registers[Rd] =
+-        ((input & 0xff) << 24) |
+-        (((input >> 8) & 0xff) << 16) |
+-        (((input >> 16) & 0xff) << 8) |
+-        ((input >> 24) & 0xff);
+-    }
+-    // REV16
+-    else if (opcode >> 6 === 0b1011101001) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      this.registers[Rd] =
+-        (((input >> 16) & 0xff) << 24) |
+-        (((input >> 24) & 0xff) << 16) |
+-        ((input & 0xff) << 8) |
+-        ((input >> 8) & 0xff);
+-    }
+-    // REVSH
+-    else if (opcode >> 6 === 0b1011101011) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      const input = this.registers[Rm];
+-      this.registers[Rd] = signExtend16(((input & 0xff) << 8) | ((input >> 8) & 0xff));
+-    }
+-    // ROR
+-    else if (opcode >> 6 === 0b0100000111) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      const input = this.registers[Rdn];
+-      const shiftN = this.registers[Rm] & 0xff;
+-      const shift = shiftN % 32;
+-      const result = (input >>> shift) | (input << (32 - shift));
+-      this.registers[Rdn] = result;
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-      this.C = shiftN ? !!(result & 0x80000000) : this.C;
+-    }
+-    // NEGS / RSBS
+-    else if (opcode >> 6 === 0b0100001001) {
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.substractUpdateFlags(0, this.registers[Rn]);
+-    }
+-    // NOP
+-    else if (opcode === 0b1011111100000000) {
+-      // Do nothing!
+-    }
+-    // SBCS (Encoding T1)
+-    else if (opcode >> 6 === 0b0100000110) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rdn = opcode & 0x7;
+-      this.registers[Rdn] = this.substractUpdateFlags(
+-        this.registers[Rdn],
+-        this.registers[Rm],
+-        this.C ? 0 : 1,
+-      );
+-    }
+-    // SEV
+-    else if (opcode === 0b1011111101000000) {
+-      this.logger.info(LOG_NAME, 'SEV');
+-    }
+-    // STMIA
+-    else if (opcode >> 11 === 0b11000) {
+-      const Rn = (opcode >> 8) & 0x7;
+-      const registers = opcode & 0xff;
+-      let address = this.registers[Rn];
+-      for (let i = 0; i < 8; i++) {
+-        if (registers & (1 << i)) {
+-          this.writeUint32(address, this.registers[i]);
+-          address += 4;
+-          deltaCycles++;
+-        }
+-      }
+-      // Write back
+-      if (!(registers & (1 << Rn))) {
+-        this.registers[Rn] = address;
+-      }
+-    }
+-    // STR (immediate)
+-    else if (opcode >> 11 === 0b01100) {
+-      const imm5 = ((opcode >> 6) & 0x1f) << 2;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rn] + imm5;
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint32(address, this.registers[Rt]);
+-    }
+-    // STR (sp + immediate)
+-    else if (opcode >> 11 === 0b10010) {
+-      const Rt = (opcode >> 8) & 0x7;
+-      const imm8 = opcode & 0xff;
+-      const address = this.SP + (imm8 << 2);
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint32(address, this.registers[Rt]);
+-    }
+-    // STR (register)
+-    else if (opcode >> 9 === 0b0101000) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint32(address, this.registers[Rt]);
+-    }
+-    // STRB (immediate)
+-    else if (opcode >> 11 === 0b01110) {
+-      const imm5 = (opcode >> 6) & 0x1f;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rn] + imm5;
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint8(address, this.registers[Rt]);
+-    }
+-    // STRB (register)
+-    else if (opcode >> 9 === 0b0101010) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint8(address, this.registers[Rt]);
+-    }
+-    // STRH (immediate)
+-    else if (opcode >> 11 === 0b10000) {
+-      const imm5 = ((opcode >> 6) & 0x1f) << 1;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rn] + imm5;
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint16(address, this.registers[Rt]);
+-    }
+-    // STRH (register)
+-    else if (opcode >> 9 === 0b0101001) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rt = opcode & 0x7;
+-      const address = this.registers[Rm] + this.registers[Rn];
+-      deltaCycles += this.cyclesIO(address, true);
+-      this.writeUint16(address, this.registers[Rt]);
+-    }
+-    // SUB (SP minus immediate)
+-    else if (opcode >> 7 === 0b101100001) {
+-      const imm32 = (opcode & 0x7f) << 2;
+-      this.SP -= imm32;
+-    }
+-    // SUBS (Encoding T1)
+-    else if (opcode >> 9 === 0b0001111) {
+-      const imm3 = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.substractUpdateFlags(this.registers[Rn], imm3);
+-    }
+-    // SUBS (Encoding T2)
+-    else if (opcode >> 11 === 0b00111) {
+-      const imm8 = opcode & 0xff;
+-      const Rdn = (opcode >> 8) & 0x7;
+-      this.registers[Rdn] = this.substractUpdateFlags(this.registers[Rdn], imm8);
+-    }
+-    // SUBS (register)
+-    else if (opcode >> 9 === 0b0001101) {
+-      const Rm = (opcode >> 6) & 0x7;
+-      const Rn = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.substractUpdateFlags(this.registers[Rn], this.registers[Rm]);
+-    }
+-    // SVC
+-    else if (opcode >> 8 === 0b11011111) {
+-      this.pendingSVCall = true;
+-      this.interruptsUpdated = true;
+-    }
+-    // SXTB
+-    else if (opcode >> 6 === 0b1011001001) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = signExtend8(this.registers[Rm]);
+-    }
+-    // SXTH
+-    else if (opcode >> 6 === 0b1011001000) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = signExtend16(this.registers[Rm]);
+-    }
+-    // TST
+-    else if (opcode >> 6 == 0b0100001000) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rn = opcode & 0x7;
+-      const result = this.registers[Rn] & this.registers[Rm];
+-      this.N = !!(result & 0x80000000);
+-      this.Z = result === 0;
+-    }
+-    // UDF
+-    else if (opcode >> 8 == 0b11011110) {
+-      const imm8 = opcode & 0xff;
+-      this.breakRewind = 2;
+-      this.rp2040.onBreak(imm8);
+-    }
+     // UDF (Encoding T2)
+     else if (opcode >> 4 === 0b111101111111 && opcode2 >> 12 === 0b1010) {
+       const imm4 = opcode & 0xf;
+@@ -1283,37 +1463,6 @@ export class CortexM0Core {
+       this.breakRewind = 4;
+       this.rp2040.onBreak((imm4 << 12) | imm12);
+       this.PC += 2;
+-    }
+-    // UXTB
+-    else if (opcode >> 6 == 0b1011001011) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.registers[Rm] & 0xff;
+-    }
+-    // UXTH
+-    else if (opcode >> 6 == 0b1011001010) {
+-      const Rm = (opcode >> 3) & 0x7;
+-      const Rd = opcode & 0x7;
+-      this.registers[Rd] = this.registers[Rm] & 0xffff;
+-    }
+-    // WFE
+-    else if (opcode === 0b1011111100100000) {
+-      deltaCycles++;
+-      if (this.eventRegistered) {
+-        this.eventRegistered = false;
+-      } else {
+-        this.waiting = true;
+-      }
+-    }
+-    // WFI
+-    else if (opcode === 0b1011111100110000) {
+-      deltaCycles++;
+-      this.waiting = true;
+-    }
+-    // YIELD
+-    else if (opcode === 0b1011111100010000) {
+-      // do nothing for now. Wait for event!
+-      this.logger.info(LOG_NAME, 'Yield');
+     } else {
+       this.logger.warn(
+         LOG_NAME,
+@@ -1321,8 +1470,106 @@ export class CortexM0Core {
+       );
+       this.logger.warn(LOG_NAME, `Opcode: 0x${opcode.toString(16)} (0x${opcode2.toString(16)})`);
+     }
+-
+-    this.cycles += deltaCycles;
+     return deltaCycles;
+   }
++
++  /**
++   * Runs up to `maxInstructions` instructions, advancing `clock` by each one's cycles
++   * (`cycleNanos` per cycle) as it goes, exactly as calling `executeInstruction()` and then
++   * `clock.tick(cycles * cycleNanos)` that many times would. Stops early, before an
++   * instruction, once the clock reaches `stopNanos`, or after one that leaves the core
++   * waiting (WFI/WFE). Returns how many instructions it ran.
++   */
++  executeBatch(
++    maxInstructions: number,
++    clock: SimulationClock,
++    cycleNanos: number,
++    stopNanos = Infinity,
++  ): number {
++    // Between alarms, ticking the clock only adds to its counter: do that inline, and take
++    // the full tick only when an alarm comes due. (An instruction can schedule or cancel an
++    // alarm, so the next one is looked up after each.)
++    const { registers } = this;
++    // Compiled code counts time in whole cycles: it needs whole-nanosecond cycles (125 MHz:
++    // 8 ns) and a whole-nanosecond clock; it doesn't call the BL hook, nor an
++    // `executeInstruction` replaced to watch every instruction.
++    const jit =
++      this.jit &&
++      Number.isInteger(cycleNanos) &&
++      this.blTaken === noBlTakenHook &&
++      this.executeInstruction === CortexM0Core.prototype.executeInstruction
++        ? this.jit
++        : null;
++    if (jit === null) {
++      return this.interpretBatch(maxInstructions, clock, cycleNanos, stopNanos);
++    }
++    let n = 0;
++    // The interpreter just ran an instruction that didn't branch: no point looking for
++    // compiled code (regions start at branch targets), which also keeps mid-block
++    // addresses from being counted as hot.
++    let sequential = false;
++    while (n < maxInstructions && !this.waiting) {
++      const nanos = clock.nanos;
++      if (nanos >= stopNanos) {
++        break;
++      }
++      // Compiled code runs only with no interrupt check pending (the interpreter does that
++      // before each instruction); it stops short of the next alarm and `stopNanos` itself.
++      if (
++        jit &&
++        !sequential &&
++        !this.interruptsUpdated &&
++        !this.jitBail &&
++        Number.isInteger(nanos)
++      ) {
++        const region = jit.regionAt(registers[15]);
++        if (region !== null) {
++          this.jitTime = nanos;
++          this.jitStop = stopNanos;
++          const count = region.run(this, registers, clock, cycleNanos, maxInstructions - n);
++          if (count === 0) {
++            this.jitBail = true;
++          }
++          n += count;
++          continue;
++        }
++      }
++      this.jitBail = false;
++      const pc = registers[15];
++      const delta = this.executeInstruction() * cycleNanos;
++      const nextPc = registers[15];
++      sequential = nextPc === pc + 2 || nextPc === pc + 4;
++      n++;
++      if (nanos + delta >= clock.nextAlarmNanos) {
++        clock.tick(delta);
++      } else {
++        clock.setNanos(nanos + delta);
++      }
++    }
++    return n;
++  }
++
++  /** `executeBatch` without compiled code */
++  private interpretBatch(
++    maxInstructions: number,
++    clock: SimulationClock,
++    cycleNanos: number,
++    stopNanos: number,
++  ): number {
++    let n = 0;
++    while (n < maxInstructions && !this.waiting) {
++      const nanos = clock.nanos;
++      if (nanos >= stopNanos) {
++        break;
++      }
++      const delta = this.executeInstruction() * cycleNanos;
++      n++;
++      if (nanos + delta >= clock.nextAlarmNanos) {
++        clock.tick(delta);
++      } else {
++        clock.setNanos(nanos + delta);
++      }
++    }
++    return n;
++  }
+ }
+diff --git a/src/rp2040.ts b/src/rp2040.ts
+index ebe3af2..1469cf8 100644
+--- a/src/rp2040.ts
++++ b/src/rp2040.ts
+@@ -203,6 +203,7 @@ export class RP2040 {
+ 
+   loadBootrom(bootromData: Uint32Array) {
+     this.bootrom.set(bootromData);
++    this.core.jit?.invalidateAll();
+     this.reset();
+   }
+ 
+@@ -337,13 +338,16 @@ export class RP2040 {
+       peripheral.writeUint32Atomic(offset, value, atomicType);
+     } else if (address < bootrom.length * 4) {
+       bootrom[address / 4] = value;
++      this.codeWritten(address, 4);
+     } else if (
+       address >= FLASH_START_ADDRESS &&
+       address + 3 < FLASH_START_ADDRESS + this.flash.length
+     ) {
+       this.flashView.setUint32(address - FLASH_START_ADDRESS, value, true);
++      this.codeWritten(address, 4);
+     } else if (address >= RAM_START_ADDRESS && address + 3 < RAM_START_ADDRESS + this.sram.length) {
+       this.sramView.setUint32(address - RAM_START_ADDRESS, value, true);
++      this.codeWritten(address, 4);
+     } else if (
+       address >= DPRAM_START_ADDRESS &&
+       address + 3 < DPRAM_START_ADDRESS + this.usbDPRAM.length
+@@ -363,6 +367,7 @@ export class RP2040 {
+   writeUint8(address: number, value: number) {
+     if (address >= RAM_START_ADDRESS && address < RAM_START_ADDRESS + this.sram.length) {
+       this.sram[address - RAM_START_ADDRESS] = value;
++      this.codeWritten(address, 1);
+       return;
+     }
+ 
+@@ -391,6 +396,7 @@ export class RP2040 {
+ 
+     if (address >= RAM_START_ADDRESS && address + 1 < RAM_START_ADDRESS + this.sram.length) {
+       this.sramView.setUint16(address - RAM_START_ADDRESS, value, true);
++      this.codeWritten(address, 2);
+       return;
+     }
+ 
+@@ -415,6 +421,15 @@ export class RP2040 {
+     this.writeUint32(alignedAddress, newValue[0]);
+   }
+ 
++  /** Tells the core's block compiler (if on) that memory it may have compiled code from changed. */
++  private codeWritten(address: number, size: number) {
++    const { jit } = this.core;
++    if (jit) {
++      jit.codeWritten(address);
++      jit.codeWritten(address + size - 1);
++    }
++  }
++
+   get gpioValues() {
+     const { gpio } = this;
+     let result = 0;
+diff --git a/src/thumb-decode.ts b/src/thumb-decode.ts
+new file mode 100644
+index 0000000..6c06347
+--- /dev/null
++++ b/src/thumb-decode.ts
+@@ -0,0 +1,185 @@
++// Thumb (ARMv6-M) instruction decoding, shared by the interpreter and the block compiler.
++
++/**
++ * Instruction classes. `executeInstruction` dispatches on these through `decodeTable`, a
++ * lookup from the 16-bit opcode (the first halfword) to its class, built once at load time
++ * from the same decision chain the interpreter used to walk on every instruction.
++ */
++export const enum Op {
++  UNDEFINED = 0,
++  ADCS,
++  ADD_RD_SP_IMM,
++  ADD_SP_IMM,
++  ADDS_T1,
++  ADDS_T2,
++  ADDS_REG,
++  ADD_REG,
++  ADR,
++  ANDS,
++  ASRS_IMM,
++  ASRS_REG,
++  B_COND,
++  B,
++  BICS,
++  BKPT,
++  /** 32-bit instructions: BL, DMB, DSB, ISB, MRS, MSR, UDF.W (decoded on the second halfword) */
++  WIDE,
++  BLX,
++  BX,
++  CMN,
++  CMP_IMM,
++  CMP_REG,
++  CMP_REG_T2,
++  CPSID,
++  CPSIE,
++  EORS,
++  LDMIA,
++  LDR_IMM,
++  LDR_SP_IMM,
++  LDR_LIT,
++  LDR_REG,
++  LDRB_IMM,
++  LDRB_REG,
++  LDRH_IMM,
++  LDRH_REG,
++  LDRSB,
++  LDRSH,
++  LSLS_IMM,
++  LSLS_REG,
++  LSRS_IMM,
++  LSRS_REG,
++  MOV,
++  MOVS,
++  MULS,
++  MVNS,
++  ORRS,
++  POP,
++  PUSH,
++  REV,
++  REV16,
++  REVSH,
++  ROR,
++  NEGS,
++  NOP,
++  SBCS,
++  SEV,
++  STMIA,
++  STR_IMM,
++  STR_SP_IMM,
++  STR_REG,
++  STRB_IMM,
++  STRB_REG,
++  STRH_IMM,
++  STRH_REG,
++  SUB_SP_IMM,
++  SUBS_T1,
++  SUBS_T2,
++  SUBS_REG,
++  SVC,
++  SXTB,
++  SXTH,
++  TST,
++  UDF,
++  UXTB,
++  UXTH,
++  WFE,
++  WFI,
++  YIELD,
++}
++
++/** Classifies a first halfword. Order matters: the first match wins. */
++export function decodeOpcode(opcode: number): Op {
++  if (opcode >> 6 === 0b0100000101) return Op.ADCS;
++  if (opcode >> 11 === 0b10101) return Op.ADD_RD_SP_IMM;
++  if (opcode >> 7 === 0b101100000) return Op.ADD_SP_IMM;
++  if (opcode >> 9 === 0b0001110) return Op.ADDS_T1;
++  if (opcode >> 11 === 0b00110) return Op.ADDS_T2;
++  if (opcode >> 9 === 0b0001100) return Op.ADDS_REG;
++  if (opcode >> 8 === 0b01000100) return Op.ADD_REG;
++  if (opcode >> 11 === 0b10100) return Op.ADR;
++  if (opcode >> 6 === 0b0100000000) return Op.ANDS;
++  if (opcode >> 11 === 0b00010) return Op.ASRS_IMM;
++  if (opcode >> 6 === 0b0100000100) return Op.ASRS_REG;
++  if (opcode >> 12 === 0b1101 && ((opcode >> 9) & 0x7) !== 0b111) return Op.B_COND;
++  if (opcode >> 11 === 0b11100) return Op.B;
++  if (opcode >> 6 === 0b0100001110) return Op.BICS;
++  if (opcode >> 8 === 0b10111110) return Op.BKPT;
++  // BL and every later 32-bit instruction (DMB, DSB, ISB, MRS, MSR, UDF T2) start with 0b11110
++  if (opcode >> 11 === 0b11110) return Op.WIDE;
++  if (opcode >> 7 === 0b010001111 && (opcode & 0x7) === 0) return Op.BLX;
++  if (opcode >> 7 === 0b010001110 && (opcode & 0x7) === 0) return Op.BX;
++  if (opcode >> 6 === 0b0100001011) return Op.CMN;
++  if (opcode >> 11 === 0b00101) return Op.CMP_IMM;
++  if (opcode >> 6 === 0b0100001010) return Op.CMP_REG;
++  if (opcode >> 8 === 0b01000101) return Op.CMP_REG_T2;
++  if (opcode === 0xb672) return Op.CPSID;
++  if (opcode === 0xb662) return Op.CPSIE;
++  if (opcode >> 6 === 0b0100000001) return Op.EORS;
++  if (opcode >> 11 === 0b11001) return Op.LDMIA;
++  if (opcode >> 11 === 0b01101) return Op.LDR_IMM;
++  if (opcode >> 11 === 0b10011) return Op.LDR_SP_IMM;
++  if (opcode >> 11 === 0b01001) return Op.LDR_LIT;
++  if (opcode >> 9 === 0b0101100) return Op.LDR_REG;
++  if (opcode >> 11 === 0b01111) return Op.LDRB_IMM;
++  if (opcode >> 9 === 0b0101110) return Op.LDRB_REG;
++  if (opcode >> 11 === 0b10001) return Op.LDRH_IMM;
++  if (opcode >> 9 === 0b0101101) return Op.LDRH_REG;
++  if (opcode >> 9 === 0b0101011) return Op.LDRSB;
++  if (opcode >> 9 === 0b0101111) return Op.LDRSH;
++  if (opcode >> 11 === 0b00000) return Op.LSLS_IMM;
++  if (opcode >> 6 === 0b0100000010) return Op.LSLS_REG;
++  if (opcode >> 11 === 0b00001) return Op.LSRS_IMM;
++  if (opcode >> 6 === 0b0100000011) return Op.LSRS_REG;
++  if (opcode >> 8 === 0b01000110) return Op.MOV;
++  if (opcode >> 11 === 0b00100) return Op.MOVS;
++  if (opcode >> 6 === 0b0100001101) return Op.MULS;
++  if (opcode >> 6 === 0b0100001111) return Op.MVNS;
++  if (opcode >> 6 === 0b0100001100) return Op.ORRS;
++  if (opcode >> 9 === 0b1011110) return Op.POP;
++  if (opcode >> 9 === 0b1011010) return Op.PUSH;
++  if (opcode >> 6 === 0b1011101000) return Op.REV;
++  if (opcode >> 6 === 0b1011101001) return Op.REV16;
++  if (opcode >> 6 === 0b1011101011) return Op.REVSH;
++  if (opcode >> 6 === 0b0100000111) return Op.ROR;
++  if (opcode >> 6 === 0b0100001001) return Op.NEGS;
++  if (opcode === 0b1011111100000000) return Op.NOP;
++  if (opcode >> 6 === 0b0100000110) return Op.SBCS;
++  if (opcode === 0b1011111101000000) return Op.SEV;
++  if (opcode >> 11 === 0b11000) return Op.STMIA;
++  if (opcode >> 11 === 0b01100) return Op.STR_IMM;
++  if (opcode >> 11 === 0b10010) return Op.STR_SP_IMM;
++  if (opcode >> 9 === 0b0101000) return Op.STR_REG;
++  if (opcode >> 11 === 0b01110) return Op.STRB_IMM;
++  if (opcode >> 9 === 0b0101010) return Op.STRB_REG;
++  if (opcode >> 11 === 0b10000) return Op.STRH_IMM;
++  if (opcode >> 9 === 0b0101001) return Op.STRH_REG;
++  if (opcode >> 7 === 0b101100001) return Op.SUB_SP_IMM;
++  if (opcode >> 9 === 0b0001111) return Op.SUBS_T1;
++  if (opcode >> 11 === 0b00111) return Op.SUBS_T2;
++  if (opcode >> 9 === 0b0001101) return Op.SUBS_REG;
++  if (opcode >> 8 === 0b11011111) return Op.SVC;
++  if (opcode >> 6 === 0b1011001001) return Op.SXTB;
++  if (opcode >> 6 === 0b1011001000) return Op.SXTH;
++  if (opcode >> 6 == 0b0100001000) return Op.TST;
++  if (opcode >> 8 == 0b11011110) return Op.UDF;
++  if (opcode >> 6 == 0b1011001011) return Op.UXTB;
++  if (opcode >> 6 == 0b1011001010) return Op.UXTH;
++  if (opcode === 0b1011111100100000) return Op.WFE;
++  if (opcode === 0b1011111100110000) return Op.WFI;
++  if (opcode === 0b1011111100010000) return Op.YIELD;
++  return Op.UNDEFINED;
++}
++
++export const decodeTable = new Uint8Array(0x10000);
++for (let opcode = 0; opcode < 0x10000; opcode++) {
++  decodeTable[opcode] = decodeOpcode(opcode);
++}
++
++/** Number of set bits in a 9-bit register list (PUSH counts LR as bit 8). */
++export const bitCount9 = new Uint8Array(0x200);
++for (let i = 1; i < 0x200; i++) {
++  bitCount9[i] = (i & 1) + bitCount9[i >> 1];
++}
++
++export const SRAM_SIZE = 264 * 1024;
++export const FLASH_SIZE = 16 * 1024 * 1024;
+diff --git a/src/thumb-jit.ts b/src/thumb-jit.ts
+new file mode 100644
+index 0000000..bfe6cae
+--- /dev/null
++++ b/src/thumb-jit.ts
+@@ -0,0 +1,1211 @@
++/**
++ * Block compiler for the Cortex-M0+ core: translates hot Thumb code into JavaScript functions,
++ * so it runs without the interpreter's per-instruction fetch and decode.
++ *
++ * The unit is a *region*: the basic blocks reachable from an entry point through direct
++ * branches, compiled into one function that loops over them (`switch` on the PC), so a loop
++ * runs entirely inside it. A region returns when control leaves it (a call, an indirect
++ * branch elsewhere, an instruction it doesn't cover).
++ *
++ * Compiled code behaves exactly like the interpreter executing the same instructions one at a
++ * time, including cycle counts and when the clock advances:
++ *
++ * - A basic block is only entered when it is certain to finish before the next clock alarm and
++ *   the caller's stop time (by its worst-case cycle count), so no alarm, and therefore no
++ *   interrupt, can fall inside it. Otherwise the region returns and the interpreter steps.
++ * - SRAM and flash are accessed directly. Any other access (a peripheral, the bootrom) goes
++ *   through the core's memory functions with the clock, PC and cycle counter brought up to date
++ *   first, exactly as the interpreter has them; afterwards the region returns if the access
++ *   raised an interrupt or brought an alarm close.
++ * - Instructions with side effects on the core's control state (exceptions, PRIMASK, special
++ *   registers, WFI/WFE, breakpoints) are never compiled, and an exception return (BX/POP of an
++ *   EXC_RETURN value) "bails out": the region stops before the instruction, with the core in
++ *   the interpreter's state, and the interpreter runs it.
++ *
++ * Code can change: writes through the bus (CPU stores, DMA, the debugger) to a page that holds
++ * compiled code drop the regions on that page. Writes the host makes straight into
++ * `rp2040.flash` / `rp2040.sram` / `rp2040.bootrom` can't be seen: after loading code that way
++ * while the core is running, call `core.invalidateCompiledCode()`.
++ */
++import { SimulationClock } from './clock/simulation-clock.js';
++import type { CortexM0Core } from './cortex-m0-core.js';
++import { bitCount9, decodeTable, FLASH_SIZE, Op, SRAM_SIZE } from './thumb-decode.js';
++
++const RAM = 0x20000000;
++const RAM_END = RAM + SRAM_SIZE;
++const FLASH = 0x10000000;
++const FLASH_END = FLASH + FLASH_SIZE;
++/** Word reads also see flash through its three XIP mirrors */
++const XIP_END = 0x14000000;
++const ROM_END = 0x4000;
++
++export const PAGE_SHIFT = 8;
++const MAX_BLOCK_INSTRUCTIONS = 64;
++const MAX_REGION_BLOCKS = 16;
++const MAX_REGION_INSTRUCTIONS = 160;
++const CACHE_SIZE = 4096;
++/** Times an address is reached (as a region entry) before it is compiled */
++const HOT_THRESHOLD = 512;
++
++/**
++ * Runs compiled code from the current PC, advancing `clock` from `core.jitTime` (its current
++ * time) as the interpreter would, short of `core.jitStop` and the next alarm, for at most
++ * `maxInstructions`. Returns the instructions executed; sets `core.jitBail` if the next one is
++ * the interpreter's.
++ */
++export type RegionFunction = (
++  core: CortexM0Core,
++  r: Uint32Array,
++  clock: SimulationClock,
++  CN: number,
++  maxInstructions: number,
++) => number;
++
++export interface CompiledRegion {
++  /** Entry PC (as found in the PC register; may have bit 0 set) */
++  pc: number;
++  run: RegionFunction;
++  /** Set once the region's code may have changed: it must not run (further) */
++  dead: boolean;
++}
++
++type Reader = (address: number) => number;
++
++/**
++ * Helpers shared by all compiled code (small enough for V8 to inline into hot regions, and
++ * shared, so they are optimized once rather than per region).
++ */
++function makeRuntime(core: CortexM0Core) {
++  const { sram8, sram16, sram32, flash8, flash16, flash32, sramCodePages } = core;
++  return {
++    // Loads from SRAM / flash: the value, or -1 for any other address
++    L32(A: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END && !(a & 3)) {
++        return sram32[(a - RAM) >>> 2];
++      }
++      if (a >= FLASH && a < XIP_END && !(a & 3)) {
++        return flash32[(a & 0xffffff) >>> 2];
++      }
++      return -1;
++    },
++    L16(A: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END && !(a & 1)) {
++        return sram16[(a - RAM) >>> 1];
++      }
++      if (a >= FLASH && a < FLASH_END && !(a & 1)) {
++        return flash16[(a - FLASH) >>> 1];
++      }
++      return -1;
++    },
++    L8(A: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END) {
++        return sram8[a - RAM];
++      }
++      if (a >= FLASH && a < FLASH_END) {
++        return flash8[a - FLASH];
++      }
++      return -1;
++    },
++    // Stores to SRAM: 0, or 1 if the page held compiled code (now dropped); -1 for any other
++    // address (nothing written)
++    S32(A: number, value: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END && !(a & 3)) {
++        sram32[(a - RAM) >>> 2] = value;
++        return codeCheck(a);
++      }
++      return -1;
++    },
++    S16(A: number, value: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END && !(a & 1)) {
++        sram16[(a - RAM) >>> 1] = value;
++        return codeCheck(a);
++      }
++      return -1;
++    },
++    S8(A: number, value: number) {
++      const a = A >>> 0;
++      if (a >= RAM && a < RAM_END) {
++        sram8[a - RAM] = value;
++        return codeCheck(a);
++      }
++      return -1;
++    },
++    /**
++     * A load through the bus, as the interpreter does it: the core's PC, cycle counter and
++     * clock brought up to date first. Sets `core.jitCycles` to the instruction's cycles.
++     */
++    RD(clock: SimulationClock, bits: number, A: number, pc: number, cycles: number, nanos: number) {
++      core.registers[15] = pc;
++      core.cycles += cycles;
++      clock.setNanos(nanos);
++      core.jitCycles = 1 + core.cyclesIO(A);
++      // (not SRAM or flash, so the core's own accessors would hand it on to the RP2040's)
++      const { rp2040 } = core;
++      return bits === 32
++        ? rp2040.readUint32(A)
++        : bits === 16
++        ? rp2040.readUint16(A)
++        : rp2040.readUint8(A);
++    },
++    /** A store through the bus (see `RD`) */
++    WR(
++      clock: SimulationClock,
++      bits: number,
++      A: number,
++      value: number,
++      pc: number,
++      cycles: number,
++      nanos: number,
++    ) {
++      core.registers[15] = pc;
++      core.cycles += cycles;
++      clock.setNanos(nanos);
++      core.jitCycles = 1 + core.cyclesIO(A, true);
++      if (bits === 32) {
++        core.writeUint32(A, value);
++      } else if (bits === 16) {
++        core.writeUint16(A, value);
++      } else {
++        core.writeUint8(A, value);
++      }
++    },
++    /** The interpreter's addUpdateFlags */
++    ADD(addend1: number, addend2: number, carry: number) {
++      const unsignedSum = (addend1 + addend2 + carry) >>> 0;
++      const signedSum = (addend1 | 0) + (addend2 | 0) + carry;
++      const result = addend1 + addend2 + carry;
++      core.N = !!(result & 0x80000000);
++      core.Z = (result & 0xffffffff) === 0;
++      core.C = result === unsignedSum ? false : true;
++      core.V = (result | 0) === signedSum ? false : true;
++      return result & 0xffffffff;
++    },
++    /** The interpreter's substractUpdateFlags */
++    SUB(minuend: number, subtrahend: number, borrow: number) {
++      const result = minuend - subtrahend - borrow;
++      core.N = !!(result & 0x80000000);
++      core.Z = (result & 0xffffffff) === 0;
++      core.C = minuend >= subtrahend + borrow;
++      core.V =
++        (!!(result & 0x80000000) && !(minuend & 0x80000000) && !!(subtrahend & 0x80000000)) ||
++        (!(result & 0x80000000) && !!(minuend & 0x80000000) && !(subtrahend & 0x80000000));
++      return result;
++    },
++  };
++
++  function codeCheck(a: number) {
++    if (sramCodePages[(a - RAM) >>> PAGE_SHIFT]) {
++      core.jitCodeWritten(a);
++      return 1;
++    }
++    return 0;
++  }
++}
++
++const RUNTIME_NAMES = ['L32', 'L16', 'L8', 'S32', 'S16', 'S8', 'RD', 'WR', 'ADD', 'SUB'] as const;
++
++function memoryEnd(address: number) {
++  if (address < ROM_END) {
++    return ROM_END;
++  } else if (address >= FLASH && address < FLASH_END) {
++    return FLASH_END;
++  } else if (address >= RAM && address < RAM_END) {
++    return RAM_END;
++  }
++  return 0;
++}
++
++export class ThumbJIT {
++  private readonly regions = new Map<number, CompiledRegion | null>();
++  private readonly hits = new Map<number, number>();
++  private readonly pages = new Map<number, Set<CompiledRegion>>();
++  compiled = 0;
++  /** Times an address is reached (as a region entry) before it is compiled */
++  hotThreshold = HOT_THRESHOLD;
++  /** Direct-mapped cache of `regions` lookups, indexed by PC bits */
++  private readonly cacheKeys = new Float64Array(CACHE_SIZE).fill(-1);
++  private readonly cacheValues: (CompiledRegion | null)[] = new Array(CACHE_SIZE).fill(null);
++  private readonly factoryArgs: unknown[];
++  private readonly fetch16: Reader;
++  private readonly read32: Reader;
++  private readonly sramCodePages: Uint8Array;
++
++  constructor(core: CortexM0Core) {
++    this.fetch16 = (address) => core.fetchUint16(address);
++    this.read32 = (address) => core.readUint32(address);
++    this.sramCodePages = core.sramCodePages;
++    const runtime = makeRuntime(core);
++    this.factoryArgs = [
++      core.sram8,
++      core.sram16,
++      core.sram32,
++      core.flash32,
++      core.sramCodePages,
++      ...RUNTIME_NAMES.map((name) => runtime[name]),
++    ];
++  }
++
++  /** The region to run at `pc`, or null to interpret the next instruction. */
++  regionAt(pc: number): CompiledRegion | null {
++    const slot = (pc >>> 1) & (CACHE_SIZE - 1);
++    let region: CompiledRegion | null | undefined;
++    if (this.cacheKeys[slot] === pc) {
++      region = this.cacheValues[slot];
++    } else {
++      region = this.regions.get(pc);
++      if (region !== undefined) {
++        this.cacheKeys[slot] = pc;
++        this.cacheValues[slot] = region;
++      }
++    }
++    if (region === undefined) {
++      const hits = (this.hits.get(pc) ?? 0) + 1;
++      if (hits < this.hotThreshold) {
++        this.hits.set(pc, hits);
++        return null;
++      }
++      this.hits.delete(pc);
++      region = this.compile(pc);
++      this.regions.set(pc, region);
++      this.cacheKeys[slot] = pc;
++      this.cacheValues[slot] = region;
++    }
++    return region;
++  }
++
++  /** Drops all compiled code, e.g. after loading new code by writing memory directly. */
++  invalidateAll() {
++    for (const region of this.regions.values()) {
++      if (region) {
++        region.dead = true;
++      }
++    }
++    this.regions.clear();
++    this.cacheKeys.fill(-1);
++    this.cacheValues.fill(null);
++    this.hits.clear();
++    this.pages.clear();
++    this.sramCodePages.fill(0);
++  }
++
++  /** Something wrote `address` through the bus: drop the regions compiled from its page. */
++  codeWritten(address: number) {
++    const page = (address >>> 0) >>> PAGE_SHIFT;
++    const set = this.pages.get(page);
++    if (set) {
++      this.pages.delete(page);
++      for (const region of set) {
++        this.drop(region);
++      }
++    }
++    const sramPage = page - (RAM >>> PAGE_SHIFT);
++    if (sramPage >= 0 && sramPage < this.sramCodePages.length) {
++      this.sramCodePages[sramPage] = 0;
++    }
++  }
++
++  private drop(region: CompiledRegion) {
++    region.dead = true;
++    if (this.regions.get(region.pc) === region) {
++      this.regions.delete(region.pc);
++    }
++    const slot = (region.pc >>> 1) & (CACHE_SIZE - 1);
++    if (this.cacheValues[slot] === region) {
++      this.cacheKeys[slot] = -1;
++      this.cacheValues[slot] = null;
++    }
++  }
++
++  private register(region: CompiledRegion, address: number) {
++    const page = address >>> PAGE_SHIFT;
++    let set = this.pages.get(page);
++    if (!set) {
++      set = new Set();
++      this.pages.set(page, set);
++    }
++    set.add(region);
++    const sramPage = page - (RAM >>> PAGE_SHIFT);
++    if (sramPage >= 0 && sramPage < this.sramCodePages.length) {
++      this.sramCodePages[sramPage] = 1;
++    }
++  }
++
++  private compile(pc: number): CompiledRegion | null {
++    const end = memoryEnd((pc & ~1) >>> 0);
++    if (!end) {
++      return null;
++    }
++    const blocks: BlockGenerator[] = [];
++    const seen = new Set<number>();
++    const queue = [pc >>> 0];
++    let instructions = 0;
++    while (
++      queue.length &&
++      blocks.length < MAX_REGION_BLOCKS &&
++      instructions < MAX_REGION_INSTRUCTIONS
++    ) {
++      const start = queue.shift() as number;
++      if (seen.has(start) || memoryEnd((start & ~1) >>> 0) !== end) {
++        continue;
++      }
++      seen.add(start);
++      const gen = new BlockGenerator(start, this.fetch16, this.read32);
++      while (gen.length < MAX_BLOCK_INSTRUCTIONS && gen.addr + 4 <= end) {
++        if (!gen.translate() || gen.ended) {
++          break;
++        }
++      }
++      if (gen.length === 0) {
++        if (start === pc >>> 0) {
++          return null;
++        }
++        continue;
++      }
++      if (!gen.ended) {
++        gen.successors.push(gen.pcRaw >>> 0);
++      }
++      blocks.push(gen);
++      instructions += gen.length;
++      queue.push(...gen.successors);
++    }
++    const region: CompiledRegion = {
++      pc,
++      run: null as unknown as RegionFunction,
++      dead: false,
++    };
++    const source =
++      `const t = core.jitTime, stop = core.jitStop;\n` +
++      `let budget = (Math.min(stop, clock.nextAlarmNanos) - t) / CN;\n` +
++      `let n = 0, pc = ${hex(
++        pc >>> 0,
++      )}, c = 0, cf = 0, A = 0, a = 0, v = 0, x = 0, y = 0, z = 0;\n` +
++      `for (;;) {\nswitch (pc) {\n${blocks.map((b) => b.finish()).join('\n')}\n}\nbreak;\n}\n` +
++      `r[15] = pc; core.cycles += c - cf; clock.setNanos(t + c * CN); return n;`;
++    const factory = new Function(
++      's8',
++      's16',
++      's32',
++      'f32',
++      'sc',
++      ...RUNTIME_NAMES,
++      'R',
++      `return function region_${pc.toString(16)}(core, r, clock, CN, maxN) {\n${source}\n};`,
++    );
++    region.run = factory(...this.factoryArgs, region) as RegionFunction;
++    // Pages it was compiled from (code and literal pools): a write there drops it
++    for (const gen of blocks) {
++      for (const addr of gen.checkAddrs) {
++        this.register(region, addr & ~1);
++      }
++    }
++    this.compiled++;
++    return region;
++  }
++}
++
++function hex(n: number) {
++  return n < 0 ? '-0x' + (-n).toString(16) : '0x' + n.toString(16);
++}
++
++/**
++ * One basic block's code, a `case` of its region's `switch`. The PC is tracked statically. At
++ * run time, `t` is the clock's time at region entry, `c` the cycles run since (so the time is
++ * `t + c * CN`), `cf` how many of those are already in `core.cycles`, `budget` how many cycles
++ * it may run before reaching the next alarm or the stop time, and `n` the instructions executed
++ * before this block.
++ */
++class BlockGenerator {
++  /** Address of the next instruction */
++  addr: number;
++  /** PC register value at the next instruction (keeps the entry PC's bit 0, like the interpreter) */
++  pcRaw: number;
++  readonly startPc: number;
++  length = 0;
++  maxCycles = 0;
++  ended = false;
++  /** Static branch targets (PC register values) */
++  readonly successors: number[] = [];
++  readonly checkAddrs: number[] = [];
++  readonly checkValues: number[] = [];
++  private readonly code: string[] = [];
++
++  constructor(
++    pc: number,
++    private readonly fetch16: Reader,
++    private readonly read32: Reader,
++  ) {
++    this.pcRaw = pc;
++    this.startPc = pc >>> 0;
++    this.addr = (pc & ~1) >>> 0;
++  }
++
++  /** The block's `case`. */
++  finish() {
++    let body = this.code.join('\n');
++    // Worst-case cycles left in the block after each instruction (for the checks after a
++    // peripheral access)
++    body = body.replace(/@@REM(\d+)@@/g, (_, c) => String(this.maxCycles - Number(c) + 1));
++    let tail = '';
++    if (!this.ended) {
++      tail = `pc = ${hex(this.pcRaw >>> 0)};\n`;
++    }
++    return (
++      `case ${hex(this.startPc)}: {\n` +
++      `if (c + ${this.maxCycles + 1} >= budget || n + ${
++        this.length
++      } > maxN) { core.jitBail = true; break; }\n` +
++      `${body}\n${tail}n += ${this.length}; continue;\n}`
++    );
++  }
++
++  private fetch(addr: number) {
++    const value = this.fetch16(addr);
++    this.checkAddrs.push(addr);
++    this.checkValues.push(value);
++    return value;
++  }
++
++  /** Exits before the current instruction, for the interpreter to run it. */
++  private bail() {
++    return `{ r[15] = ${hex(
++      this.pcRaw >>> 0,
++    )}; core.cycles += c - cf; clock.setNanos(t + c * CN); core.jitBail = true; return n + ${
++      this.length
++    }; }`;
++  }
++
++  /** Translates the instruction at `addr`; false if it can't be compiled (the block ends before it). */
++  translate(): boolean {
++    const opcodePC = this.pcRaw & ~1;
++    const opcode = this.fetch16(this.addr);
++    const P = this.pcRaw + 2; // the PC register while the instruction executes
++    let next = P;
++    let cycles = 1; // static cycle count (when `dynamic` is false)
++    let maxCycles = 1;
++    let dynamic = false; // the body adds its own cycles to c
++    let end = false;
++    let wrote = false; // a store that may hit compiled code: check `z` after it
++    let body = '';
++    const R = (i: number) => (i === 15 ? hex(P) : `r[${i}]`);
++    const nz = (v: string) => `core.N = !!(${v} & 0x80000000); core.Z = (${v} & 0xffffffff) === 0;`;
++    const nz0 = (v: string) => `core.N = !!(${v} & 0x80000000); core.Z = ${v} === 0;`;
++    const add = (a1: string, a2: string, c: string) => `v = ADD(${a1}, ${a2}, ${c});`;
++    const sub = (m: string, s: string, b: string) => `v = SUB(${m}, ${s}, ${b});`;
++    const bail = this.bail();
++    const k = this.length + 1; // instructions done after this one
++    // After a bus access: it may have raised an interrupt, scheduled an alarm or changed code.
++    // Finish the instruction as the interpreter would (tick the clock), and return unless the
++    // rest of the block can still run uninterrupted.
++    const post =
++      `budget = (Math.min(stop, clock.nextAlarmNanos) - t) / CN; ` +
++      `if (core.interruptsUpdated || R.dead || c + @@REM@@ >= budget) { ` +
++      `r[15] = ${hex(
++        P >>> 0,
++      )}; core.cycles += c - cf; clock.tick((c - cf) * CN); return n + ${k}; }`;
++    // Loads (`A`: the unwrapped address, as the interpreter computes it). Bus accesses get the
++    // PC, cycle count so far and time.
++    const load = (bits: 32 | 16 | 8, Rt: number, sx = false) => {
++      dynamic = true;
++      maxCycles = 4;
++      const w = (e: string) => (!sx ? e : `(${e} << ${32 - bits}) >> ${32 - bits}`);
++      return (
++        `v = L${bits}(A); if (v < 0) { v = RD(clock, ${bits}, A, ${hex(
++          P >>> 0,
++        )}, c - cf, t + c * CN); ` +
++        `cf = c; r[${Rt}] = ${w('v')}; c += core.jitCycles; ${post} } else { r[${Rt}] = ${w(
++          'v',
++        )}; c += 2; }`
++      );
++    };
++    const load32 = (Rt: number) => load(32, Rt);
++    const load16 = (Rt: number, sx: boolean) => load(16, Rt, sx);
++    const load8 = (Rt: number, sx: boolean) => load(8, Rt, sx);
++    // Stores: SRAM directly (stopping after one into a page of compiled code), else the bus
++    const store = (bits: 32 | 16 | 8, value: string) => {
++      dynamic = true;
++      maxCycles = 5;
++      return (
++        `z = S${bits}(A, ${value}); if (z === 0) c += 2; ` +
++        `else if (z > 0) { c += 2; r[15] = ${hex(
++          P >>> 0,
++        )}; core.cycles += c - cf; clock.setNanos(t + c * CN); return n + ${k}; } ` +
++        `else { WR(clock, ${bits}, A, ${value}, ${hex(
++          P >>> 0,
++        )}, c - cf, t + c * CN); cf = c; c += core.jitCycles; ${post} }`
++      );
++    };
++    // A run of `count` words at `a` (already set) entirely in SRAM / in flash
++    const inSram = (count: number) =>
++      `a >= ${hex(RAM)} && a + ${count * 4} <= ${hex(RAM_END)} && !(a & 3)`;
++    const inXip = (count: number) =>
++      `a >= ${hex(FLASH)} && a < ${hex(XIP_END)} && !(a & 3) && (a & 0xffffff) + ${
++        count * 4
++      } <= 0x1000000`;
++
++    switch (decodeTable[opcode]) {
++      case Op.ADCS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `${add(`r[${Rdn}]`, `r[${Rm}]`, 'core.C ? 1 : 0')} r[${Rdn}] = v & 0xffffffff;`;
++        break;
++      }
++      case Op.ADD_RD_SP_IMM: {
++        const imm8 = opcode & 0xff;
++        const Rd = (opcode >> 8) & 0x7;
++        body = `r[${Rd}] = r[13] + ${imm8 << 2};`;
++        break;
++      }
++      case Op.ADD_SP_IMM: {
++        const imm32 = (opcode & 0x7f) << 2;
++        body = `r[13] = (r[13] + ${imm32}) & ~0x3;`;
++        break;
++      }
++      case Op.ADDS_T1: {
++        const imm3 = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `${add(`r[${Rn}]`, `${imm3}`, '0')} r[${Rd}] = v & 0xffffffff;`;
++        break;
++      }
++      case Op.ADDS_T2: {
++        const imm8 = opcode & 0xff;
++        const Rdn = (opcode >> 8) & 0x7;
++        body = `${add(`r[${Rdn}]`, `${imm8}`, '0')} r[${Rdn}] = v & 0xffffffff;`;
++        break;
++      }
++      case Op.ADDS_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `${add(`r[${Rn}]`, `r[${Rm}]`, '0')} r[${Rd}] = v & 0xffffffff;`;
++        break;
++      }
++      case Op.ADD_REG: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rdn = ((opcode & 0x80) >> 4) | (opcode & 0x7);
++        const left = Rdn === 15 ? hex(P + 2) : `r[${Rdn}]`;
++        const right = Rm === 15 ? hex(P + 2) : `r[${Rm}]`;
++        if (Rdn === 15) {
++          body = `pc = (${left} + ${right}) & ~0x1;`;
++          cycles = maxCycles = 2;
++          end = true;
++        } else if (Rdn === 13) {
++          body = `r[13] = (${left} + ${right}) & ~0x3;`;
++        } else {
++          body = `r[${Rdn}] = ${left} + ${right};`;
++        }
++        break;
++      }
++      case Op.ADR: {
++        const imm8 = opcode & 0xff;
++        const Rd = (opcode >> 8) & 0x7;
++        body = `r[${Rd}] = ${hex((opcodePC & 0xfffffffc) + 4 + (imm8 << 2))};`;
++        break;
++      }
++      case Op.ANDS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `v = r[${Rdn}] & r[${Rm}]; r[${Rdn}] = v; ${nz('v')}`;
++        break;
++      }
++      case Op.ASRS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        const shiftN = imm5 ? imm5 : 32;
++        const result = shiftN < 32 ? `x >> ${shiftN}` : `(x & 0x80000000) >> 31`;
++        body =
++          `x = r[${Rm}]; v = ${result}; r[${Rd}] = v; ${nz('v')} ` +
++          `core.C = x & ${hex(1 << (shiftN - 1))} ? true : false;`;
++        break;
++      }
++      case Op.ASRS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body =
++          `x = r[${Rdn}]; y = (r[${Rm}] & 0xff) < 32 ? r[${Rm}] & 0xff : 32; ` +
++          `v = y < 32 ? x >> y : (x & 0x80000000) >> 31; r[${Rdn}] = v; ${nz('v')} ` +
++          `core.C = y ? !!(x & (1 << (y - 1))) : core.C;`;
++        break;
++      }
++      case Op.B_COND: {
++        let imm8 = (opcode & 0xff) << 1;
++        const cond = (opcode >> 8) & 0xf;
++        if (imm8 & (1 << 8)) {
++          imm8 = (imm8 & 0x1ff) - 0x200;
++        }
++        const conds = [
++          'core.Z',
++          '!core.Z',
++          'core.C',
++          '!core.C',
++          'core.N',
++          '!core.N',
++          'core.V',
++          '!core.V',
++          '(core.C && !core.Z)',
++          '!(core.C && !core.Z)',
++          '(core.N === core.V)',
++          '(core.N !== core.V)',
++          '(core.N === core.V && !core.Z)',
++          '!(core.N === core.V && !core.Z)',
++        ];
++        body =
++          `if (${conds[cond]}) { pc = ${hex((P + imm8 + 2) >>> 0)}; c += 2; } ` +
++          `else { pc = ${hex(P >>> 0)}; c += 1; }`;
++        this.successors.push((P + imm8 + 2) >>> 0, P >>> 0);
++        dynamic = true;
++        maxCycles = 2;
++        end = true;
++        break;
++      }
++      case Op.B: {
++        let imm11 = (opcode & 0x7ff) << 1;
++        if (imm11 & (1 << 11)) {
++          imm11 = (imm11 & 0x7ff) - 0x800;
++        }
++        body = `pc = ${hex((P + imm11 + 2) >>> 0)};`;
++        this.successors.push((P + imm11 + 2) >>> 0);
++        cycles = maxCycles = 2;
++        end = true;
++        break;
++      }
++      case Op.BICS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `v = r[${Rdn}] & ~r[${Rm}]; r[${Rdn}] = v; ${nz0('v')}`;
++        break;
++      }
++      case Op.WIDE: {
++        const opcode2 = this.fetch16(this.addr + 2);
++        if (opcode2 >> 14 === 0b11 && ((opcode2 >> 12) & 0x1) == 1) {
++          // BL
++          const imm11 = opcode2 & 0x7ff;
++          const J2 = (opcode2 >> 11) & 0x1;
++          const J1 = (opcode2 >> 13) & 0x1;
++          const imm10 = opcode & 0x3ff;
++          const S = (opcode >> 10) & 0x1;
++          const I1 = 1 - (S ^ J1);
++          const I2 = 1 - (S ^ J2);
++          const imm32 =
++            ((S ? 0b11111111 : 0) << 24) | ((I1 << 23) | (I2 << 22) | (imm10 << 12) | (imm11 << 1));
++          // (Compiled code only runs while `blTaken` is the default no-op: no hook call.)
++          const lr = ((P + 2) | 0x1) >>> 0;
++          const target = (P + 2 + imm32) >>> 0;
++          body = `r[14] = ${hex(lr)}; pc = ${hex(target)};`;
++          cycles = maxCycles = 3;
++          end = true;
++          // Follow the call, and compile where it returns to (LR without the Thumb bit)
++          this.successors.push(target, (lr & ~1) >>> 0);
++        } else if (
++          opcode === 0xf3bf &&
++          ((opcode2 & 0xfff0) === 0x8f50 ||
++            (opcode2 & 0xfff0) === 0x8f40 ||
++            (opcode2 & 0xfff0) === 0x8f60)
++        ) {
++          // DMB / DSB / ISB
++          next = P + 2;
++          cycles = maxCycles = 3;
++        } else {
++          return false;
++        }
++        this.fetch(this.addr + 2);
++        break;
++      }
++      case Op.BLX: {
++        const Rm = (opcode >> 3) & 0xf;
++        body = `r[14] = ${hex((P | 0x1) >>> 0)}; pc = ${R(Rm)} & ~1;`;
++        cycles = maxCycles = 2;
++        end = true;
++        this.successors.push(((P | 0x1) & ~1) >>> 0);
++        break;
++      }
++      case Op.BX: {
++        const Rm = (opcode >> 3) & 0xf;
++        body = `v = ${R(Rm)}; if ((v >>> 28) === 0xf) ${bail} pc = v & ~1;`;
++        cycles = maxCycles = 2;
++        end = true;
++        break;
++      }
++      case Op.CMN: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        body = add(`r[${Rn}]`, `r[${Rm}]`, '0');
++        break;
++      }
++      case Op.CMP_IMM: {
++        const Rn = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        body = sub(`r[${Rn}]`, `${imm8}`, '0');
++        break;
++      }
++      case Op.CMP_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        body = sub(`r[${Rn}]`, `r[${Rm}]`, '0');
++        break;
++      }
++      case Op.CMP_REG_T2: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rn = ((opcode >> 4) & 0x8) | (opcode & 0x7);
++        body = sub(R(Rn), R(Rm), '0');
++        break;
++      }
++      case Op.EORS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `v = r[${Rm}] ^ r[${Rdn}]; r[${Rdn}] = v; ${nz0('v')}`;
++        break;
++      }
++      case Op.LDMIA: {
++        const Rn = (opcode >> 8) & 0x7;
++        const regList = opcode & 0xff;
++        const count = bitCount9[regList];
++        const loads = (arr: string, index: string) => {
++          let s = '';
++          let k = 0;
++          for (let i = 0; i < 8; i++) {
++            if (regList & (1 << i)) {
++              s += `r[${i}] = ${arr}[${index} + ${k++}]; `;
++            }
++          }
++          return s;
++        };
++        body =
++          `A = r[${Rn}]; a = A >>> 0; ` +
++          `if (${inSram(count)}) { x = (a - ${hex(RAM)}) >>> 2; ${loads('s32', 'x')}} ` +
++          `else if (${inXip(count)}) { x = (a & 0xffffff) >>> 2; ${loads('f32', 'x')}} ` +
++          `else ${bail} ` +
++          (regList & (1 << Rn) ? '' : `r[${Rn}] = A + ${count * 4};`);
++        cycles = maxCycles = 1 + count;
++        break;
++      }
++      case Op.LDR_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 2;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5}; ${load32(Rt)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDR_SP_IMM: {
++        const Rt = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        body = `A = r[13] + ${imm8 << 2}; ${load32(Rt)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDR_LIT: {
++        const imm8 = (opcode & 0xff) << 2;
++        const Rt = (opcode >> 8) & 7;
++        const addr = (((P + 2) & 0xfffffffc) + imm8) >>> 0;
++        if (addr < ROM_END - 3 || (addr >= FLASH && addr + 4 <= FLASH_END)) {
++          // Literal pools in the bootrom and flash are constants (re-checked with the code)
++          const value = this.read32(addr);
++          this.checkAddrs.push(addr + 1);
++          this.checkValues.push(value);
++          body = `r[${Rt}] = ${hex(value)};`;
++        } else if (addr >= RAM && addr + 4 <= RAM_END) {
++          body = `r[${Rt}] = s32[${hex((addr - RAM) >>> 2)}];`;
++        } else {
++          return false;
++        }
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDR_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${load32(Rt)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRB_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5}; ${load8(Rt, false)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRB_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${load8(Rt, false)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRH_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5 << 1}; ${load16(Rt, false)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRH_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${load16(Rt, false)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRSB: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${load8(Rt, true)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LDRSH: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${load16(Rt, true)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.LSLS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body =
++          `x = r[${Rm}]; v = x << ${imm5}; r[${Rd}] = v; ${nz0('v')}` +
++          (imm5 ? ` core.C = !!(x & ${hex(1 << (32 - imm5))});` : '');
++        break;
++      }
++      case Op.LSLS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body =
++          `x = r[${Rdn}]; y = r[${Rm}] & 0xff; v = y >= 32 ? 0 : x << y; r[${Rdn}] = v; ${nz0(
++            'v',
++          )} ` + `core.C = y ? y <= 32 && !!(x & (1 << (32 - y))) : core.C;`;
++        break;
++      }
++      case Op.LSRS_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body =
++          `x = r[${Rm}]; v = ${imm5 ? `x >>> ${imm5}` : '0'}; r[${Rd}] = v; ${nz0('v')} ` +
++          `core.C = !!((x >>> ${imm5 ? imm5 - 1 : 31}) & 0x1);`;
++        break;
++      }
++      case Op.LSRS_REG: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body =
++          `y = r[${Rm}] & 0xff; x = r[${Rdn}]; v = y < 32 ? x >>> y : 0; r[${Rdn}] = v; ${nz0(
++            'v',
++          )} ` + `core.C = y ? y <= 32 && !!((x >>> (y - 1)) & 0x1) : core.C;`;
++        break;
++      }
++      case Op.MOV: {
++        const Rm = (opcode >> 3) & 0xf;
++        const Rd = ((opcode >> 4) & 0x8) | (opcode & 0x7);
++        const value = Rm === 15 ? hex(P + 2) : `r[${Rm}]`;
++        if (Rd === 15) {
++          body = `pc = ${value} & ~1;`;
++          cycles = maxCycles = 2;
++          end = true;
++        } else if (Rd === 13) {
++          body = `r[13] = ${value} & ~3;`;
++        } else {
++          body = `r[${Rd}] = ${value};`;
++        }
++        break;
++      }
++      case Op.MOVS: {
++        const value = opcode & 0xff;
++        const Rd = (opcode >> 8) & 7;
++        body = `r[${Rd}] = ${value}; core.N = false; core.Z = ${value === 0};`;
++        break;
++      }
++      case Op.MULS: {
++        const Rn = (opcode >> 3) & 0x7;
++        const Rdm = opcode & 0x7;
++        body = `v = Math.imul(r[${Rn}], r[${Rdm}]); r[${Rdm}] = v; ${nz('v')}`;
++        break;
++      }
++      case Op.MVNS: {
++        const Rm = (opcode >> 3) & 7;
++        const Rd = opcode & 7;
++        body = `v = ~r[${Rm}]; r[${Rd}] = v; ${nz0('v')}`;
++        break;
++      }
++      case Op.ORRS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `v = r[${Rdn}] | r[${Rm}]; r[${Rdn}] = v; ${nz('v')}`;
++        break;
++      }
++      case Op.POP: {
++        const P_ = (opcode >> 8) & 1;
++        const count = bitCount9[opcode & 0xff];
++        let s = '';
++        let k = 0;
++        for (let i = 0; i <= 7; i++) {
++          if (opcode & (1 << i)) {
++            s += `r[${i}] = s32[x + ${k++}]; `;
++          }
++        }
++        body = `A = r[13]; a = A >>> 0; if (!(${inSram(count + P_)})) ${bail} x = (a - ${hex(
++          RAM,
++        )}) >>> 2; `;
++        if (P_) {
++          body +=
++            `v = s32[x + ${count}]; if ((v >>> 28) === 0xf) ${bail} ${s}` +
++            `r[13] = (A + ${count * 4 + 4}) & ~0x3; pc = v & ~1;`;
++          cycles = maxCycles = 1 + count + 2;
++          end = true;
++        } else {
++          body += `${s}r[13] = (A + ${count * 4}) & ~0x3;`;
++          cycles = maxCycles = 1 + count;
++        }
++        break;
++      }
++      case Op.PUSH: {
++        const bitCount = bitCount9[opcode & 0x1ff];
++        const low = bitCount9[opcode & 0xff];
++        let s = '';
++        let k = 0;
++        for (let i = 0; i <= 7; i++) {
++          if (opcode & (1 << i)) {
++            s += `s32[x + ${k++}] = r[${i}]; `;
++          }
++        }
++        if (opcode & (1 << 8)) {
++          s += `s32[x + ${k++}] = r[14]; `;
++        }
++        wrote = true;
++        body =
++          `A = r[13] - ${4 * bitCount}; a = A >>> 0; if (!(${inSram(bitCount)})) ${bail} ` +
++          `x = (a - ${hex(RAM)}) >>> 2; ${s}` +
++          `z = sc[(a - ${hex(RAM)}) >>> ${PAGE_SHIFT}] | sc[(a + ${4 * bitCount - 1} - ${hex(
++            RAM,
++          )}) >>> ${PAGE_SHIFT}]; ` +
++          `if (z) { core.jitCodeWritten(a); core.jitCodeWritten(a + ${4 * bitCount - 1}); } ` +
++          `r[13] = (r[13] - ${4 * bitCount}) & ~0x3;`;
++        cycles = maxCycles = 1 + low;
++        break;
++      }
++      case Op.REV: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body =
++          `x = r[${Rm}]; r[${Rd}] = ((x & 0xff) << 24) | (((x >> 8) & 0xff) << 16) | ` +
++          `(((x >> 16) & 0xff) << 8) | ((x >> 24) & 0xff);`;
++        break;
++      }
++      case Op.REV16: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body =
++          `x = r[${Rm}]; r[${Rd}] = (((x >> 16) & 0xff) << 24) | (((x >> 24) & 0xff) << 16) | ` +
++          `((x & 0xff) << 8) | ((x >> 8) & 0xff);`;
++        break;
++      }
++      case Op.REVSH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `x = r[${Rm}]; r[${Rd}] = ((((x & 0xff) << 8) | ((x >> 8) & 0xff)) << 16) >> 16;`;
++        break;
++      }
++      case Op.ROR: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body =
++          `x = r[${Rdn}]; y = r[${Rm}] & 0xff; z = y % 32; v = (x >>> z) | (x << (32 - z)); ` +
++          `r[${Rdn}] = v; ${nz0('v')} core.C = y ? !!(v & 0x80000000) : core.C;`;
++        break;
++      }
++      case Op.NEGS: {
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `${sub('0', `r[${Rn}]`, '0')} r[${Rd}] = v;`;
++        break;
++      }
++      case Op.NOP:
++        break;
++      case Op.SBCS: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rdn = opcode & 0x7;
++        body = `${sub(`r[${Rdn}]`, `r[${Rm}]`, 'core.C ? 0 : 1')} r[${Rdn}] = v;`;
++        break;
++      }
++      case Op.STMIA: {
++        const Rn = (opcode >> 8) & 0x7;
++        const regList = opcode & 0xff;
++        const count = bitCount9[regList];
++        let s = '';
++        let k = 0;
++        for (let i = 0; i < 8; i++) {
++          if (regList & (1 << i)) {
++            s += `s32[x + ${k++}] = r[${i}]; `;
++          }
++        }
++        wrote = true;
++        body =
++          `A = r[${Rn}]; a = A >>> 0; if (!(${inSram(count)})) ${bail} x = (a - ${hex(
++            RAM,
++          )}) >>> 2; ${s}` +
++          `z = sc[(a - ${hex(RAM)}) >>> ${PAGE_SHIFT}] | sc[(a + ${4 * count - 1} - ${hex(
++            RAM,
++          )}) >>> ${PAGE_SHIFT}]; ` +
++          `if (z) { core.jitCodeWritten(a); core.jitCodeWritten(a + ${4 * count - 1}); } ` +
++          (regList & (1 << Rn) ? '' : `r[${Rn}] = A + ${count * 4};`);
++        cycles = maxCycles = 1 + count;
++        break;
++      }
++      case Op.STR_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 2;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5}; ${store(32, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STR_SP_IMM: {
++        const Rt = (opcode >> 8) & 0x7;
++        const imm8 = opcode & 0xff;
++        body = `A = r[13] + ${imm8 << 2}; ${store(32, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STR_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${store(32, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STRB_IMM: {
++        const imm5 = (opcode >> 6) & 0x1f;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5}; ${store(8, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STRB_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${store(8, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STRH_IMM: {
++        const imm5 = ((opcode >> 6) & 0x1f) << 1;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rn}] + ${imm5}; ${store(16, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.STRH_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rt = opcode & 0x7;
++        body = `A = r[${Rm}] + r[${Rn}]; ${store(16, `r[${Rt}]`)}`;
++        cycles = maxCycles = 2;
++        break;
++      }
++      case Op.SUB_SP_IMM: {
++        const imm32 = (opcode & 0x7f) << 2;
++        body = `r[13] = (r[13] - ${imm32}) & ~0x3;`;
++        break;
++      }
++      case Op.SUBS_T1: {
++        const imm3 = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `${sub(`r[${Rn}]`, `${imm3}`, '0')} r[${Rd}] = v;`;
++        break;
++      }
++      case Op.SUBS_T2: {
++        const imm8 = opcode & 0xff;
++        const Rdn = (opcode >> 8) & 0x7;
++        body = `${sub(`r[${Rdn}]`, `${imm8}`, '0')} r[${Rdn}] = v;`;
++        break;
++      }
++      case Op.SUBS_REG: {
++        const Rm = (opcode >> 6) & 0x7;
++        const Rn = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `${sub(`r[${Rn}]`, `r[${Rm}]`, '0')} r[${Rd}] = v;`;
++        break;
++      }
++      case Op.SXTB: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `r[${Rd}] = (r[${Rm}] << 24) >> 24;`;
++        break;
++      }
++      case Op.SXTH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `r[${Rd}] = (r[${Rm}] << 16) >> 16;`;
++        break;
++      }
++      case Op.TST: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rn = opcode & 0x7;
++        body = `v = r[${Rn}] & r[${Rm}]; ${nz0('v')}`;
++        break;
++      }
++      case Op.UXTB: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `r[${Rd}] = r[${Rm}] & 0xff;`;
++        break;
++      }
++      case Op.UXTH: {
++        const Rm = (opcode >> 3) & 0x7;
++        const Rd = opcode & 0x7;
++        body = `r[${Rd}] = r[${Rm}] & 0xffff;`;
++        break;
++      }
++      default:
++        // BKPT, UDF, SVC, CPSID/CPSIE, SEV, YIELD, WFE, WFI, undefined: the interpreter's
++        return false;
++    }
++
++    this.checkAddrs.push(this.addr);
++    this.checkValues.push(opcode);
++    const index = this.length;
++    let s = `// ${hex(this.addr)}: ${hex(opcode)}\n${body}`;
++    if (!dynamic) {
++      s += ` c += ${cycles};`;
++    }
++    if (wrote) {
++      // A store into a page of compiled code may have changed what comes next: stop here.
++      s += ` if (z) { r[15] = ${hex(
++        next >>> 0,
++      )}; core.cycles += c - cf; clock.setNanos(t + c * CN); return n + ${index + 1}; }`;
++    }
++    this.maxCycles += maxCycles;
++    // (cycles the rest of the block can take, filled in by `finish`)
++    s = s.replace('@@REM@@', `@@REM${this.maxCycles}@@`);
++    this.code.push(s);
++    this.length++;
++    const size = next - P + 2;
++    this.addr += size;
++    this.pcRaw += size;
++    if (end) {
++      this.ended = true;
++    }
++    return true;
++  }
++}

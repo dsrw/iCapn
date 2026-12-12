@@ -39,6 +39,8 @@ cd sim && npm install
 - `web/sim-entry.mjs` — browser: core paced against the wall clock + canvas.
 - `web/sim_page.nim` — the page (Nim, Karax): the shared pedal from
   `../web/pedal/` (also the editor's), wired to the emulator.
+- `vendor/rp2040js/` — rp2040js with a faster CPU core (see "Fast core" below);
+  `emu_bench.mjs` measures emulator speed and checks its output is unchanged.
 
 ## Headless: render a frame
 
@@ -156,3 +158,65 @@ The WS2812 TX FIFO **must** be drained (the harnesses override
 `machines[0].writeFIFO`) — rp2040js doesn't run the PIO program to completion, so
 an undrained FIFO makes `pio_sm_put_blocking` spin forever and the firmware never
 draws.
+
+## Fast core (vendored rp2040js)
+
+The sim runs a patched rp2040js 1.4.3, vendored in `vendor/rp2040js/`
+(`package.json` points at it with `file:`): upstream's source plus
+`fast-core.patch`, built to `dist/esm` by `vendor/rp2040js/build.sh`. Only the CPU
+core changes; peripherals are upstream's. The patch:
+
+- decodes through a 64K-entry opcode table and a `switch` instead of the long
+  `if` chain, and reads/writes SRAM and flash through typed arrays directly
+  (everything else still goes over the RP2040's bus);
+- adds `core.executeBatch(n, clock, cycleNanos, stopNanos)`: runs up to `n`
+  instructions, ticking the clock inline between alarms (`core.mjs`'s `runFor`
+  uses it);
+- with `core.enableJIT()` (the `IcapCore` default; `new IcapCore({ jit: false })`
+  turns it off), compiles hot code to JavaScript (`thumb-jit.ts`): an address
+  reached by a branch 512 times becomes a *region*, the basic blocks reachable from
+  it (up to 16 blocks / 160 instructions) in one `new Function`. Compiled code does
+  exactly what the interpreter would, cycle for cycle: it stops before any
+  instruction that could cross the next clock alarm or `stopNanos`, leaves
+  anything unusual (exception returns, SVC, WFI, CPSID/CPSIE, MRS/MSR, …) to the
+  interpreter, syncs the PC, cycle count and clock before every peripheral access
+  and returns after one that raises an interrupt or moves an alarm. A store into a
+  page compiled code came from drops that code; a host writing to emulated memory
+  other than through the bus (`mcu.sram.set(...)` after boot) must call
+  `core.invalidateCompiledCode()`. Compiled code is skipped while a `blTaken` hook
+  is set or `executeInstruction` is replaced on the instance (as `bench.mjs` does
+  to watch every instruction), so those see every instruction as before.
+
+**Same output, bit for bit.** `node emu_bench.mjs` boots the firmware and plays a
+scripted session in emulated time, hashing every SPI byte to the display (with its
+timestamp), every LED word, the MIDI ring, the framebuffer, instruction count and
+registers per phase; stock and patched give the same hashes (boot `c119fe17`,
+busy `be2975b0`, idle `125593ae`, busy2 `4a7ab599`), as does `bench.mjs`'s report.
+`vendor/rp2040js/fuzz.mjs` runs random Thumb programs (loops, calls, loads and
+stores, peripheral reads, interrupts, WFI, self-modifying stores) on stock and
+patched side by side with JIT threshold 1, comparing all CPU state, the clock and
+SRAM after every chunk (4 × 1000 programs, ~215M instructions, identical);
+upstream's own tests pass.
+
+**Speed** (`emu_bench.mjs`, wall ms for the phase, Apple M2, node 24, one cold run each):
+
+| phase | emulated | node stock | node fast | Chrome stock | Chrome fast |
+|---|---|---|---|---|---|
+| boot to first frame | 1.2 s | 830 | 550 (1.5×) | 750 | 450 (1.7×) |
+| busy: taps, turns, Setup and back | 14.8 s | 4400 | 3000 (1.5×) | 3980 | 2210 (1.8×) |
+| idle | 10 s | 1280 | 420 (3.1×) | 1170 | 370 (3.2×) |
+| busy2: the same again, warmed up | 14.8 s | 4450 | 1960 (2.3×) | 4110 | 1550 (2.7×) |
+
+The first pass over code pays for compiling it (and V8 for optimizing the
+result), so a long-lived sim (the MCP server, the page) gets the "warmed up"
+numbers. With the JIT off the interpreter is about stock speed.
+
+**Upstream.** Nothing is upstreamed; the patch is written against upstream's
+style (prettier/eslint clean, `npx vitest run` passes) so it could be offered.
+To move to a newer rp2040js: `TAG=vX.Y.Z KEEP=/some/dir ./vendor/rp2040js/build.sh`
+clones the tag and applies the patch (fix it up in that checkout if it doesn't
+apply, then regenerate it as the script describes), runs upstream's tests and
+rebuilds `dist`; then check `emu_bench.mjs` hashes against stock (for stock, run it
+in a copy of `sim/` with npm's `rp2040js@X.Y.Z` in `node_modules` and the
+`core.mjs` from before this patch: stock has no `executeBatch`), run `fuzz.mjs`, `web/selftest.mjs`,
+`play_selftest.mjs` and `mcp/selftest.mjs`, and rebuild the page (`web/build.sh`).
