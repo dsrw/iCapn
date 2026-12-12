@@ -57,13 +57,17 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   it doesn't declare its own copies. Each effect has an on/off memory made and
   kept for it, so scenes, snapshots and LEDs agree without anyone declaring a
   state.
-- **Groups:** a new pedal starts with three empty groups, A, B and C. A group
-  shows in the rig once it has an effect (empty ones appear while dragging, as
-  drop targets). Effects move by drag and drop, between groups, out of them,
-  onto "New group", or by the Group dropdown on the effect. A group's effects go
-  on **one at a time** (amps, channels: the editor makes and maintains the enum
-  memory behind it) or in **any combination** (`"kind": "set"`: just kept
-  together). Empty and any-combination groups aren't compiled.
+- **Groups:** a new pedal has none. Grouping is done with the mouse: drag
+  effects between groups, out of them, or onto the narrow + at the end of the
+  rig to make a new group. A group's effects go on **one at a time** (amps,
+  channels: the editor makes and maintains the enum memory behind it) or in
+  **any combination** (`"kind": "set"`: just kept together). Empty and
+  any-combination groups aren't compiled.
+- **Adding things:** the + for another effect sits in the corner of the last
+  one; groups and scenes have theirs in their title bar. Where there's none of
+  something yet, a narrow + stands where the first would go; at the end of the
+  rig it asks whether to make a group or a scene (just a group once scenes
+  exist). Stompboxes keep one width and grow taller for long names.
 - **Scenes** are edited as a grid: every effect the scenes manage, on or off,
   per scene, plus a pick in each one-at-a-time group (`picks`, program
   format 3). Nothing is implied, because a scene turns off every

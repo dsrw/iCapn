@@ -25,9 +25,9 @@ function compiles(name, doc) {
   return r;
 }
 
-// A new pedal: three empty groups, nothing else, and it compiles.
+// A new pedal: nothing in it, and it compiles.
 let d = M.fresh();
-check('fresh has A, B, C', d.groups.map(M.groupName).join() === 'A,B,C');
+check('fresh has no groups', d.groups.length === 0);
 compiles('fresh', d);
 
 // Effects get their own memory and a free CC.
@@ -60,6 +60,7 @@ check('param removed', d.bindings.delay.params.length === 1);
 compiles('params', d);
 
 // Groups: the first member makes the memory, the last one removes it.
+d = M.addGroup(d, 'A').doc;
 d = M.renameGroup(d, 'a', 'Amp');
 r = M.addEffect(d, 'Champ', 'a'); d = r.doc;
 d = M.addEffect(d, 'JCM800', 'a').doc;
@@ -104,7 +105,7 @@ check('demo cells', M.sceneCell(demo, 'clear', 'reverb') === 'on' && M.sceneCell
 
 // Two one-at-a-time groups, each picked by a scene.
 {
-  let e = M.fresh();
+  let e = M.addGroup(M.addGroup(M.fresh(), 'A').doc, 'B').doc;
   for (const [n, g] of [['Champ', 'a'], ['Plexi', 'a'], ['Cab 1', 'b'], ['Cab 2', 'b']]) e = M.addEffect(e, n, g).doc;
   let r2 = M.addScene(e, 'Lead'); e = r2.doc;
   e = M.setScenePick(e, 'lead', 'a', 'plexi');

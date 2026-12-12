@@ -41,7 +41,7 @@ function fresh() {
     device: { name: 'My pedal', default_channel: 1 },
     bindings: {},
     state: [],
-    groups: ['A', 'B', 'C'].map((n) => ({ id: n.toLowerCase(), name: n, kind: 'radio', members: {} })),
+    groups: [],
     scenes: {},
     controls: [],
   };

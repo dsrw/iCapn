@@ -73,30 +73,45 @@ function TypePick({ value, onCommit, label }) {
 
 // --- the rig strip -------------------------------------------------------------
 
-function Stomp({ doc, id, sel, pick, small, dragging, dnd }) {
+// A stompbox. `plus`, on the last one of a row, is the + in its corner that adds
+// another.
+function Stomp({ doc, id, sel, pick, dragging, dnd, plus }) {
   const b = doc.bindings[id];
   const n = (b.params || []).length;
-  return html`<button class=${'stomp' + (small ? ' small' : '') + (sel ? ' sel' : '') + (dragging ? ' dragging' : '')}
-    style=${{ '--tint': tint(id) }} onClick=${pick} aria-pressed=${sel} ...${dnd}>
-    <span class="led"></span>
-    <b>${M.effectName(doc, id)}</b>
-    ${!small && html`<small>${msgText(M.effectMessage(b))}</small>
-      <span class="knobs" aria-hidden="true">${Array.from({ length: n }, () => html`<i></i>`)}</span>`}
-  </button>`;
+  return html`<div class="slot">
+    <button class=${'stomp' + (sel ? ' sel' : '') + (dragging ? ' dragging' : '')}
+      style=${{ '--tint': tint(id) }} onClick=${pick} aria-pressed=${sel} ...${dnd}>
+      <span class="led"></span>
+      <b>${M.effectName(doc, id)}</b>
+      <small>${msgText(M.effectMessage(b))}</small>
+      <span class="knobs" aria-hidden="true">${Array.from({ length: n }, () => html`<i></i>`)}</span>
+    </button>
+    ${plus && html`<button class="corner" onClick=${plus.onClick} aria-label=${plus.label}>+</button>`}
+  </div>`;
 }
 
-const nextGroupName = (d) => String.fromCharCode(65 + (d.groups || []).length);
+const nextGroupName = (d) => 'Group ' + ((d.groups || []).length + 1);
 
-// The rig: loose effects, the groups (empty ones only while dragging or
-// selected) and the scenes. Effects are dragged between them.
+// The rig: loose effects, the groups and the scenes. Effects are dragged
+// between them; dropping one on the narrow + at the end makes a new group.
 function Rig({ doc, sel, select, edit }) {
   const [drag, setDrag] = useState(null);   // the effect being dragged
   const [over, setOver] = useState(null);   // the box it's over
+  const [menu, setMenu] = useState(false);  // the "new group or scene" choice
   const loose = Object.keys(doc.bindings || {}).filter((id) => !M.groupOf(doc, id));
+  const sids = Object.keys(doc.scenes || {});
   const is = (kind, id) => sel && sel.kind === kind && sel.id === id;
   const newEffect = (gid) => edit((d) => {
     const r = M.addEffect(d, 'Effect ' + (Object.keys(d.bindings || {}).length + 1), gid);
     return { doc: r.doc, sel: { kind: 'effect', id: r.id } };
+  });
+  const newGroup = () => edit((d) => {
+    const r = M.addGroup(d, nextGroupName(d));
+    return { doc: r.doc, sel: { kind: 'group', id: r.id } };
+  });
+  const newScene = () => edit((d) => {
+    const r = M.addScene(d, 'Scene ' + (Object.keys(d.scenes || {}).length + 1));
+    return { doc: r.doc, sel: { kind: 'scene', id: r.id } };
   });
   const end = () => { setDrag(null); setOver(null); };
   // Drop into a group (null: no group, '+': a new one), before an effect or at the end.
@@ -117,48 +132,53 @@ function Rig({ doc, sel, select, edit }) {
     onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver((o) => (o === key ? null : o)); },
     onDrop: drop(gid),
   });
-  const stomp = (id, gid, small) => html`<${Stomp} doc=${doc} id=${id} small=${small} sel=${is('effect', id)}
+  const stomp = (id, gid, plus) => html`<${Stomp} doc=${doc} id=${id} sel=${is('effect', id)} plus=${plus}
     dragging=${drag === id} pick=${() => select({ kind: 'effect', id })}
     dnd=${{
       draggable: true,
-      onDragStart: (e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; setDrag(id); },
+      onDragStart: (e) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; setDrag(id); setMenu(false); },
       onDragEnd: end,
       onDragOver: (e) => { if (drag) { e.preventDefault(); e.stopPropagation(); setOver(gid || '-'); } },
       onDrop: drop(gid, id),
     }} />`;
   const boxCls = (key, extra) => 'box' + (extra || '') + (over === key ? ' over' : '');
-  const shown = (doc.groups || []).filter((g) => Object.keys(g.members || {}).length || drag || is('group', g.id));
-  return html`<section class=${'rig' + (drag ? ' dragging' : '')} aria-label="Your rig">
+  // What the narrow + at the end can make: a group, and a scene while there are none.
+  const kinds = sids.length ? ['group'] : ['group', 'scene'];
+  const make = (k) => { setMenu(false); k === 'scene' ? newScene() : newGroup(); };
+  return html`<section class="rig" aria-label="Your rig">
     <div class=${boxCls('-')} ...${target('-', null)}>
-      <h3>Effects</h3>
+      <h3><span>Effects</span></h3>
       <div class="row">
-        ${loose.map((id) => stomp(id, null, false))}
-        <button class="add tall" onClick=${() => newEffect()} aria-label="Add an effect">+</button>
+        ${loose.length
+          ? loose.map((id, i) => stomp(id, null, i === loose.length - 1 && { onClick: () => newEffect(), label: 'Add an effect' }))
+          : html`<button class="add narrow" onClick=${() => newEffect()} aria-label="Add an effect">+</button>`}
       </div>
     </div>
-    ${shown.map((g) => {
+    ${(doc.groups || []).map((g) => {
       const members = Object.values(g.members || {});
       return html`<div class=${boxCls(g.id, (is('group', g.id) ? ' sel' : '') + (members.length ? '' : ' empty'))} ...${target(g.id, g.id)}>
-        <h3><button onClick=${() => select({ kind: 'group', id: g.id })}>${M.groupName(g)}</button></h3>
+        <h3><button class="title" onClick=${() => select({ kind: 'group', id: g.id })}>${M.groupName(g)}</button>
+          <button class="tplus" onClick=${() => newEffect(g.id)} aria-label=${'Add an effect to ' + M.groupName(g)}>+</button></h3>
         <div class="row">
-          ${members.map((id) => stomp(id, g.id, true))}
-          ${!drag && html`<button class="add" onClick=${() => newEffect(g.id)} aria-label=${'Add an effect to ' + M.groupName(g)}>+</button>`}
+          ${members.length ? members.map((id) => stomp(id, g.id)) : html`<p class="hint">Drag effects here</p>`}
         </div>
       </div>`;
     })}
-    <button class=${'add wide' + (over === '+' ? ' over' : '')} ...${target('+', '+')}
-      onClick=${() => edit((d) => { const r = M.addGroup(d, nextGroupName(d)); return { doc: r.doc, sel: { kind: 'group', id: r.id } }; })}>
-      ${drag ? 'New group' : '+ group'}</button>
-    <div class=${'box' + (sel && sel.kind === 'scene' ? ' sel' : '')}>
-      <h3>Scenes</h3>
+    ${sids.length > 0 && html`<div class=${'box' + (sel && sel.kind === 'scene' ? ' sel' : '')}>
+      <h3><span>Scenes</span><button class="tplus" onClick=${newScene} aria-label="Add a scene">+</button></h3>
       <div class="row">
-        ${Object.keys(doc.scenes || {}).map((sid) => html`<button class=${'chip' + (is('scene', sid) ? ' sel' : '')}
+        ${sids.map((sid) => html`<button class=${'chip' + (is('scene', sid) ? ' sel' : '')}
           onClick=${() => select({ kind: 'scene', id: sid })}>${M.sceneName(doc, sid)}</button>`)}
-        <button class="add" aria-label="Add a scene" onClick=${() => edit((d) => {
-          const r = M.addScene(d, 'Scene ' + (Object.keys(d.scenes || {}).length + 1));
-          return { doc: r.doc, sel: { kind: 'scene', id: r.id } };
-        })}>+</button>
       </div>
+    </div>`}
+    <div class="maker">
+      <button class=${'add narrow' + (over === '+' ? ' over' : '') + (drag ? ' drop' : '')} ...${target('+', '+')}
+        aria-label=${drag ? 'Drop here for a new group' : kinds.length > 1 ? 'Add a group or a scene' : 'Add a group'}
+        aria-expanded=${kinds.length > 1 ? menu : undefined}
+        onClick=${() => (kinds.length > 1 ? setMenu(!menu) : make('group'))}>${drag ? 'New group' : '+'}</button>
+      ${menu && html`<div class="menu" role="menu" onKeyDown=${(e) => e.key === 'Escape' && setMenu(false)}>
+        ${kinds.map((k) => html`<button role="menuitem" onClick=${() => make(k)}>${k === 'group' ? 'Group' : 'Scene'}</button>`)}
+      </div>`}
     </div>
   </section>`;
 }
@@ -184,12 +204,6 @@ function EffectPanel({ doc, id, edit, select }) {
     <div class="form">
       <span>Name</span>
       <${Text} label="Name" value=${M.effectName(doc, id)} onCommit=${(v) => v && edit((d) => M.updateEffect(d, id, { name: v }))} />
-      <span>Group</span>
-      <select class="in" aria-label="Group" value=${g ? g.id : ''}
-        onChange=${(e) => edit((d) => M.moveEffect(d, id, e.target.value || null))}>
-        <option value="">None</option>
-        ${(doc.groups || []).map((x) => html`<option value=${x.id}>${M.groupName(x)}</option>`)}
-      </select>
       <span>Sends</span>
       <div class="row">
         <${TypePick} label="Message type" value=${m.type} onCommit=${(t) => setMsg({ type: t })} />
