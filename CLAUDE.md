@@ -44,7 +44,10 @@ Two layers (see memory `icaptain-binding-layers`):
   `nim c -r --hints:off tests/test_editor_model.nim` (its document model runs natively). The
   pedal drawing (`web/pedal/`) is shared by the editor and the simulator page (`sim/web/`);
   the editor's Play boots the simulator with the document (`rules/upload`, `rulesc upload`),
-  checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). `NIM_EXTRA=-d:rules_demo
+  checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). The sim's
+  Nim emulator (`sim/nemu/`, `sim/nemu/build.sh`; `ICAP_SIM_ENGINE=nemu`, bundled into
+  the page when built) must match rp2040js: `node sim/emu_bench.mjs --nemu` hashes and
+  `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.

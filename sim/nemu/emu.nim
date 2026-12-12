@@ -204,6 +204,7 @@ type
     ops: seq[DOp]
     scratch: Block                       # for code outside the cached regions
     exit_block: bool                     # set by peripheral accesses and code writes
+    code_dirty: bool                     # set by code writes
 
     # ---- peripherals ----
     timer_alarms: array[4, TimerAlarm]

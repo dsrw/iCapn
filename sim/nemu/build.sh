@@ -3,7 +3,8 @@
 # (no emscripten), and natively.
 #
 #   sim/nemu/build.sh            # -> build/nemu.wasm
-#   sim/nemu/build.sh native     # -> build/nemu-bench (the native speed test)
+#   sim/nemu/build.sh native     # -> build/nemu-bench (CPU speed) and build/nemu-emu-bench
+#                                #    (emu_bench.mjs's session and hashes, natively)
 #
 # Toolchain (macOS): brew install llvm lld wasi-libc wasi-runtimes binaryen
 # Override the locations with LLVM=, LLD=, WASI_SYSROOT=, WASI_RT=.
@@ -19,9 +20,12 @@ mkdir -p "$ROOT/build"
 cd "$HERE"
 
 if [[ "${1:-wasm}" == native ]]; then
-  nim c --hints:off -d:danger --panics:on --opt:speed --mm:arc --passC:-flto --passL:-flto \
-    --nimcache:"$ROOT/build/nemu-native-cache" -o:"$ROOT/build/nemu-bench" bench.nim
-  echo ">> built: $ROOT/build/nemu-bench"
+  for prog in bench emu_bench; do
+    out="$ROOT/build/nemu-${prog//_/-}"
+    nim c --hints:off -d:danger --panics:on --opt:speed --mm:arc --passC:-flto --passL:-flto \
+      --nimcache:"$ROOT/build/nemu-native-cache-$prog" -o:"$out" $prog.nim
+    echo ">> built: $out"
+  done
   exit 0
 fi
 

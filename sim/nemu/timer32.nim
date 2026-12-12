@@ -2,7 +2,7 @@
 # the clock, and periodic alarms that fire when it reaches a target.
 # All in float64, as upstream computes it.
 
-proc js_round(x: float64): float64 =
+proc js_round*(x: float64): float64 =
   let f = floor(x)
   if x - f >= 0.5: f + 1.0 else: f
 

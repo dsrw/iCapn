@@ -29,7 +29,6 @@ export class IcapSimHeadless {
   boot() {
     this.lcd = new ST7789(240, 240);
     this.core = newCore({ uf2: readFileSync(this.uf2Path), lcd: this.lcd });
-    this.mcu = this.core.mcu;
     this.sim = this.core.sim;
     this.bootedAt = Date.now();
     // Pump PAST the initial black clear (240x240 fill = one frame) into the first

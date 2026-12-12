@@ -31,6 +31,7 @@ proc flush_code*(e: var Emu) =
   e.blocks.set_len(0)
   e.ops.set_len(0)
   e.exit_block = true
+  e.code_dirty = true
 
 proc clear_page_map(e: var Emu, p: int) =
   let mi = e.page_map[p]
@@ -47,6 +48,7 @@ proc code_page_written(e: var Emu, p: int) =
   e.code_flag[p] = 0
   if p > 0: e.clear_page_map(p - 1)
   e.exit_block = true
+  e.code_dirty = true
 
 proc code_written(e: var Emu, a: uint32) =
   let p = page_id(a)
@@ -108,7 +110,6 @@ proc decode_one(e: var Emu, pc: uint32, o: var DOp, term: var bool, cycles: var 
   of op_b_cond:
     o.a = uint8((opcode shr 8) and 0xf)
     o.imm = pc + 4 + cast[uint32](int32(cast[int8](uint8(opcode and 0xff))) shl 1)
-    term = true
   of op_b:
     o.imm = pc + 4 + cast[uint32]((cast[int32]((opcode and 0x7ff) shl 21)) shr 20)
     term = true
@@ -236,7 +237,7 @@ template block_ptr(e: var Emu, bi: int32): ptr Block =
 # checked that no alarm, stop or budget falls inside), leaving early after a
 # peripheral access or a store into code. Advances the clock as upstream does
 # after each instruction. Returns how many ran.
-proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
+proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float64): int =
   let lsb = e.r[15] and 1
   let ops = cast[ptr UncheckedArray[DOp]](addr e.ops[blk.first])
   var t = e.nanos
@@ -245,7 +246,9 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
   var d = 1'u32
   var i = 0
   var next_pc = 0'u32
+  var taken = false
   e.exit_block = false
+  e.code_dirty = false
   while true:
     let o = addr ops[i]
     t_last = t
@@ -304,6 +307,7 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
       if e.check_condition(o.a):
         next_pc = o.imm + lsb
         inc d
+        taken = true
     of op_b:
       next_pc = o.imm + lsb
       inc d
@@ -581,7 +585,12 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
     inc i
     cyc_total += d
     t += float64(d) * cn
-    if i >= count or e.exit_block: break
+    if i >= count or taken: break
+    if e.exit_block:
+      # a peripheral access: go on unless it changed what the caller checked
+      # (an interrupt, an alarm now due inside this block) or rewrote code
+      if e.code_dirty or e.interrupts_updated or e.next_alarm_nanos <= bound: break
+      e.exit_block = false
   e.r[15] = next_pc
   e.cycles += int64(cyc_total)
   # the clock after the last instruction, as upstream ticks it
@@ -597,6 +606,11 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
 # (`cycle_nanos` each) and firing alarms as they come due; stops before an
 # instruction once the clock reaches `stop_nanos`, or after one that parks the
 # core (WFI/WFE). Returns how many it ran. (Upstream's `executeBatch`.)
+when defined(nemu_stats):
+  # blocks run, instructions in them, careful single steps, peripheral exits,
+  # blocks left early, successor-link misses, outer-loop entries
+  var nemu_stats*: array[8, int]
+
 proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int =
   var n = 0
   while n < max_n and not e.waiting:
@@ -604,20 +618,28 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
     if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break   # the host drains the logs
     if e.interrupts_updated:
       if e.check_for_interrupts(): e.waiting = false
+    when defined(nemu_stats): inc nemu_stats[6]
     var bi = e.block_at(e.r[15] and not 1'u32)
     # whole blocks, one after another, while nothing can intervene
     var first = true
     while true:
       let blk = e.block_ptr(bi)
       var count = int(blk.count)
-      let careful = n + count > max_n or
-        e.nanos + float64(blk.max_cycles + 1) * cycle_nanos >= min(e.next_alarm_nanos, stop_nanos)
+      let bound = e.nanos + float64(blk.max_cycles + 1) * cycle_nanos
+      let careful = n + count > max_n or bound >= min(e.next_alarm_nanos, stop_nanos)
       if careful:
         # one instruction, after the outer loop's checks
         if not first: break
         count = 1
       first = false
-      n += e.run_block(blk, count, cycle_nanos)
+      let ran = e.run_block(blk, count, cycle_nanos, bound)
+      when defined(nemu_stats):
+        inc nemu_stats[0]
+        nemu_stats[1] += ran
+        if careful: inc nemu_stats[2]
+        if e.exit_block: inc nemu_stats[3]
+        if ran < count: inc nemu_stats[4]
+      n += ran
       if careful or e.exit_block or e.interrupts_updated or e.waiting or bi == 0: break
       # the next block: one of the two that followed last time, or a lookup
       let pc = e.r[15] and not 1'u32
@@ -628,6 +650,7 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
           next = s
           break
       if next == 0:
+        when defined(nemu_stats): inc nemu_stats[5]
         next = e.block_at(pc)
         if next == 0: break
         # remember it (a link is only ever followed to a valid block starting at
