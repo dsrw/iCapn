@@ -309,6 +309,14 @@ proc new_group(): string =
   pick(sk_group, r.id)
   r.id
 
+proc new_group_in(inside: string) =
+  ## Another group beside the last: in the snapshots group `inside`, or ("")
+  ## at the end of the rig.
+  let r = doc.add_group(next_group_name())
+  if inside == "": commit(r.doc)
+  elif not commit(r.doc.move_group(r.id, inside)): return
+  pick(sk_group, r.id)
+
 proc new_snapshot(gid: string) =
   let r = doc.add_snapshot(gid, "Snapshot " & $(doc.snapshots_of(gid).len + 1))
   commit(r.doc)
@@ -377,6 +385,31 @@ proc drag_source(n: VNode, what: string): VNode =
 
 # --- the rig -----------------------------------------------------------------------------------
 
+const TrashSvg = """<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>"""
+
+proc trash(label: string, act: proc ()): VNode =
+  ## The delete button in a thing's bottom-right corner.
+  result = buildHtml(button(class = "trash", `aria-label` = label, title = label)):
+    verbatim(TrashSvg)
+    proc onclick(ev: Event, v: VNode) =
+      ev.stop
+      act()
+
+proc delete_effect(id: string) =
+  if commit(doc.remove_effect(id)) and picked(sk_effect, id): pick(sk_none)
+
+proc delete_group(gid: string) =
+  if commit(doc.remove_group(gid)) and picked(sk_group, gid): pick(sk_none)
+
+proc delete_snapshot(sid: string) =
+  if commit(doc.remove_snapshot(sid)) and picked(sk_scene, sid): pick(sk_none)
+
+proc tall_plus(label: string, act: proc ()): VNode =
+  ## The narrow + where the first of something would go.
+  buildHtml(button(class = "add narrow", `aria-label` = label, title = label)):
+    text "+"
+    proc onclick(ev: Event, v: VNode) = act()
+
 proc stomp(id, into: string, plus_in = "-"): VNode =
   ## A stompbox. `plus_in` other than "-": this is the last of its row, with
   ## the + in its corner that adds another there.
@@ -397,29 +430,35 @@ proc stomp(id, into: string, plus_in = "-"): VNode =
   result = buildHtml(tdiv(class = "slot")):
     btn
     if plus_in != "-":
-      button(class = "corner", `aria-label` = "Add an effect"):
+      button(class = "corner", `aria-label` = "Add an effect", title = "Add an effect"):
         text "+"
         proc onclick(ev: Event, v: VNode) = new_effect(plus_in)
+    trash("Delete " & effect_name(doc, id), proc () = delete_effect(id))
 
 proc box_class(key: string, extra = ""): string =
   result = "box" & extra
   if over == key: result &= " over"
 
-proc group_title(g: JsonNode, plus: bool): VNode =
-  ## A box's title bar: its name (picks it; drag it by its name) and +.
+proc group_title(g: JsonNode): VNode =
+  ## A box's title bar: its name (picks it; drag it by its name).
   let gid = g["id"].get_str
   var title = buildHtml(button(class = "title")):
     text group_name(g)
     proc onclick(ev: Event, v: VNode) = pick(sk_group, gid)
   if not g.is_snapshots: title = title.drag_source("group:" & gid)
-  result = buildHtml(h3):
-    title
-    if plus:
-      button(class = "tplus", `aria-label` = "Add an effect to " & group_name(g)):
-        text "+"
-        proc onclick(ev: Event, v: VNode) = new_effect(gid)
+  result = buildHtml(h3): title
 
-proc member_box(g: JsonNode, inside = ""): VNode =
+proc box_corners(g: JsonNode, last: bool, inside: string): seq[VNode] =
+  ## A group's corner buttons: + (another group beside it) on the last one,
+  ## and its trash.
+  let gid = g["id"].get_str
+  if last:
+    result.add buildHtml(button(class = "corner", `aria-label` = "Add a group", title = "Add a group")) do:
+      text "+"
+      proc onclick(ev: Event, v: VNode) = new_group_in(inside)
+  result.add trash("Delete " & group_name(g), proc () = delete_group(gid))
+
+proc member_box(g: JsonNode, inside = "", last = false): VNode =
   ## A one-at-a-time or any-combination group: its effects in a row.
   let gid = g["id"].get_str
   let members = g.members_of
@@ -429,11 +468,13 @@ proc member_box(g: JsonNode, inside = ""): VNode =
   if inside != "": extra &= " nested"
   if dragging == "group:" & gid: extra &= " dragging"
   result = buildHtml(tdiv(class = box_class(gid, extra))):
-    group_title(g, true)
+    group_title(g)
     tdiv(class = "row"):
       if members.len == 0:
-        p(class = "hint"): text "Drag effects here"
-      for id in members: stomp(id, gid)
+        tall_plus("Add an effect to " & group_name(g), proc () = new_effect(gid))
+        p(class = "hint"): text "or drag effects here"
+      for k, id in members: stomp(id, gid, if k == members.len - 1: gid else: "-")
+    for c in box_corners(g, last, inside): c
   # Effects drop into it; a dragged group drops beside it in its box.
   result.add_event_listener(EventKind.ondragover, proc (ev: Event, v: VNode) =
     if dragging == "" or (drag_kind() == "group" and (inside == "" or drag_id() == gid)): return
@@ -457,28 +498,34 @@ proc snapshot_tile(gid, sid: string, last: bool): VNode =
       text scene_name(doc, sid)
       proc onclick(ev: Event, v: VNode) = pick(sk_scene, sid)
     if last:
-      button(class = "corner", `aria-label` = "Add a snapshot"):
+      button(class = "corner", `aria-label` = "Add a snapshot", title = "Add a snapshot"):
         text "+"
         proc onclick(ev: Event, v: VNode) = new_snapshot(gid)
+    trash("Delete " & scene_name(doc, sid), proc () = delete_snapshot(sid))
 
-proc snapshots_box(g: JsonNode): VNode =
+proc snapshots_box(g: JsonNode, last: bool): VNode =
   ## A snapshots group: what it contains (effects and groups), then its
   ## snapshots.
   let gid = g["id"].get_str
   let contents = g{"contains"}.get_elems.map_it(it.get_str)
   let snaps = doc.snapshots_of(gid)
+  var last_effect, last_group = ""
+  for x in contents:
+    if doc.find_group(x) != nil: last_group = x
+    elif doc{"bindings", x} != nil: last_effect = x
   var extra = " snaps"
   if picked(sk_group, gid) or (sel.kind == sk_scene and sel.id in snaps): extra &= " sel"
   result = buildHtml(tdiv(class = box_class(gid, extra))):
-    group_title(g, true)
+    group_title(g)
     tdiv(class = "row"):
       if contents.len == 0:
-        p(class = "hint"): text "Drag effects and groups here"
+        tall_plus("Add an effect to " & group_name(g), proc () = new_effect(gid))
+        p(class = "hint"): text "or drag effects and groups here"
       for x in contents:
         let inner = doc.find_group(x)
         if inner == nil:
-          if doc{"bindings", x} != nil: stomp(x, gid)
-        else: member_box(inner, gid)
+          if doc{"bindings", x} != nil: stomp(x, gid, if x == last_effect: gid else: "-")
+        else: member_box(inner, gid, x == last_group)
     tdiv(class = "row snaprow"):
       if snaps.len == 0:
         button(class = "add narrow short", `aria-label` = "Add a snapshot", title = "Add a snapshot"):
@@ -486,6 +533,7 @@ proc snapshots_box(g: JsonNode): VNode =
           proc onclick(ev: Event, v: VNode) = new_snapshot(gid)
       else:
         for k, sid in snaps: snapshot_tile(gid, sid, k == snaps.len - 1)
+    for c in box_corners(g, last, ""): c
   result = result.drop_target(gid, gid)
 
 proc older_scenes_box(): VNode =
@@ -512,10 +560,7 @@ proc rig(): VNode =
   var effects_box = buildHtml(tdiv(class = box_class("-"))):
     h3: span: text "Effects"
     tdiv(class = "row"):
-      if loose.len == 0:
-        button(class = "add narrow", `aria-label` = "Add an effect", title = "Add an effect"):
-          text "+"
-          proc onclick(ev: Event, v: VNode) = new_effect()
+      if loose.len == 0: tall_plus("Add an effect", proc () = new_effect())
       for k, id in loose: stomp(id, "", if k == loose.len - 1: "" else: "-")
   effects_box = effects_box.drop_target("-", "")
   var maker = buildHtml(button(class = "add narrow" & (if dragging != "": " drop" else: "") & (if over == "+": " over" else: ""),
@@ -526,11 +571,15 @@ proc rig(): VNode =
   maker = maker.drop_target("+", "+")
   buildHtml(section(class = "rig", `aria-label` = "Your rig")):
     effects_box
-    for g in top:
-      if g.is_snapshots: snapshots_box(g)
-      else: member_box(g)
+    for k, g in top:
+      if g.is_snapshots: snapshots_box(g, k == top.len - 1)
+      else: member_box(g, "", k == top.len - 1)
     if older != nil: older
-    tdiv(class = "maker"): maker
+    # The narrow + makes the first group; once there's one, its corner + does.
+    # While dragging it's always there: drop on it for a new group, or to take
+    # a group out.
+    if top.len == 0 or dragging != "":
+      tdiv(class = "maker"): maker
 
 # --- side panels --------------------------------------------------------------------------------
 

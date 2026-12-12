@@ -26,7 +26,7 @@ header a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:
 .status.ok{color:var(--good)}.status.err{color:var(--bad)}
 
 .rig{display:flex;flex-wrap:wrap;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .box.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .box h3{margin:0;font-size:12px;font-weight:600;color:var(--dim);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
 .box h3 .title{all:unset;cursor:pointer}
@@ -109,3 +109,10 @@ td .in.num{width:4.2em}
 .seg .btn.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .midilog{margin:0;padding-left:2.2em;font:13px/1.6 "JetBrains Mono",monospace;max-height:50vh;overflow:auto}
 .stomp .led.on{background:#ff4a2a;box-shadow:0 0 8px 2px #ff4a2acc}
+.trash{position:absolute;bottom:-9px;right:-9px;z-index:1;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--raise);color:var(--dim);padding:0;display:grid;place-items:center;opacity:0;transition:opacity .12s}
+.slot:hover>.trash,.box:hover>.trash,.trash:focus-visible,.slot:has(>.sel)>.trash,.box.sel>.trash{opacity:1}
+.trash:hover{border-color:var(--bad);color:var(--bad)}
+.box>.corner{top:-11px;right:-11px}
+.box>.trash{bottom:-11px;right:-11px}
+.hint+.hint,.add.narrow+.hint{min-height:116px}
+.add.narrow+.hint{padding-left:4px}
