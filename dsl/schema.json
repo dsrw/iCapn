@@ -90,8 +90,9 @@
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
-        "kind": { "enum": ["radio", "set"], "description": "radio: one member on at a time (needs state); set: members kept together, nothing enforced" },
-        "state": { "type": "string", "description": "the enum stateDecl this group constrains (radio; absent while the group is empty)" },
+        "kind": { "enum": ["radio", "set", "scenes"], "description": "radio: one member on at a time (needs state); set: members kept together, nothing enforced; scenes: its choice is one of its scenes (the editor calls them snapshots), which turn on and off what it contains" },
+        "state": { "type": "string", "description": "the enum stateDecl this group constrains (radio: its member values; scenes: its scene ids, in order; absent while the group is empty)" },
+        "contains": { "type": "array", "items": { "type": "string" }, "description": "scenes: the effects and (radio or set) groups its scenes manage" },
         "members": { "type": "object", "additionalProperties": { "type": "string" }, "description": "enum value -> effectId (binding). On group-state change the runtime sends each member's bypass: selected=on, others=off." },
         "min_active": { "type": "integer", "default": 1 },
         "max_active": { "type": "integer", "default": 1 }
@@ -103,6 +104,7 @@
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string", "description": "shown in the editor; renaming keeps the id" },
+        "group": { "type": "string", "description": "the scenes group this scene belongs to: it manages what that group contains" },
         "picks": { "type": "object", "additionalProperties": { "type": "string" }, "description": "group id -> member value: the scene's choice in each one-at-a-time group, applied with touch_amp" },
         "amp": { "type": "string", "description": "older form of picks: a member value of whichever group owns it" },
         "effects_on": { "type": "array", "items": { "type": "string" } }

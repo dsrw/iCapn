@@ -135,6 +135,8 @@ proc send_effect(self: var Runtime, b: int, on: bool) =
   let s = p.bind_state(b)
   if s >= 0: self.set_value(s, ord(on))
 
+proc apply_scene(self: var Runtime, sc: int, touch_amp: bool)
+
 proc select_group(self: var Runtime, g, v: int) =
   let p = self.prog
   let s = p.group_state(g)
@@ -145,19 +147,19 @@ proc select_group(self: var Runtime, g, v: int) =
     for k in 0 .. p.state_max(s):
       let b = p.w(m + k)
       if b >= 0: self.send_effect(b, k == v)
+  let l = p.group_scenes(g)
+  if l != -1: self.apply_scene(p.w(l + v), true)
 
 proc apply_scene(self: var Runtime, sc: int, touch_amp: bool) =
+  ## Turn the scene's effects on and the rest it manages off; make it its
+  ## group's choice; with touch_amp, select its picks.
   let p = self.prog
   if sc < 0 or sc >= p.count(H_SCENES): return
   let e = p.scene_effects(sc)
-  let n = p.scene_effect_count(sc)
-  let m = p.hdr(H_MANAGED_OFF)
-  for k in 0 ..< p.count(H_MANAGED):
-    let b = p.w(m + k)
-    var on = false
-    for j in 0 ..< n:
-      if p.w(e + j) == b: on = true
-    self.send_effect(b, on)
+  for k in 0 ..< p.scene_effect_count(sc):
+    self.send_effect(p.w(e + 2 * k), p.w(e + 2 * k + 1) != 0)
+  let g = p.scene_group(sc)
+  if g >= 0: self.set_value(p.group_state(g), p.scene_value(sc))
   if touch_amp:
     let pk = p.scene_picks(sc)
     for k in 0 ..< p.scene_pick_count(sc):
@@ -166,8 +168,9 @@ proc apply_scene(self: var Runtime, sc: int, touch_amp: bool) =
 proc clear_scene(self: var Runtime, sc: int) =
   let p = self.prog
   if sc < 0 or sc >= p.count(H_SCENES): return
-  for j in 0 ..< p.scene_effect_count(sc):
-    self.send_effect(p.w(p.scene_effects(sc) + j), false)
+  let e = p.scene_effects(sc)
+  for k in 0 ..< p.scene_effect_count(sc):
+    if p.w(e + 2 * k + 1) != 0: self.send_effect(p.w(e + 2 * k), false)
 
 proc snap_base(self: Runtime, sn: int): int =
   for k in 0 ..< sn:

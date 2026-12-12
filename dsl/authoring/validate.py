@@ -152,6 +152,36 @@ def _semantic_errors(tree):
                                              f"group '{gid}' member '{mv}' maps to effect '{eff}' which has no binding.",
                                              f"add a binding '{eff}' or reference one of {sorted(binding_ids)}."))
 
+    # ---- scenes groups: what they contain exists; their choice is one of their scenes ----
+    for gid, g in groups.items():
+        if g.get("kind") != "scenes":
+            continue
+        for i, x in enumerate(g.get("contains", [])):
+            inner = groups.get(x)
+            if x not in binding_ids and not isinstance(inner, dict):
+                errs.append(_err("error", "group_contains_missing",
+                                 f"/groups/{gid}/contains/{i}",
+                                 f"scenes group '{gid}' contains '{x}', which is neither an effect nor a group.",
+                                 "list effect (binding) ids and group ids."))
+            elif isinstance(inner, dict) and inner.get("kind") == "scenes":
+                errs.append(_err("error", "group_contains_scenes",
+                                 f"/groups/{gid}/contains/{i}",
+                                 f"scenes group '{gid}' contains scenes group '{x}'.",
+                                 "a scenes group holds effects and plain or one-at-a-time groups."))
+        st = g.get("state")
+        if st:
+            mine = [s for s, sc in scenes.items() if isinstance(sc, dict) and sc.get("group") == gid]
+            if st not in state_ids or enum_values(st) is None:
+                errs.append(_err("error", "group_state_not_enum",
+                                 f"/groups/{gid}/state",
+                                 f"scenes group '{gid}' needs an enum state of its scenes, but '{st}' isn't one.",
+                                 f"declare an enum state '{st}' with values {mine}."))
+            elif list(enum_values(st)) != mine:
+                errs.append(_err("error", "group_scenes_mismatch",
+                                 f"/groups/{gid}/state",
+                                 f"scenes group '{gid}' state '{st}' values {list(enum_values(st))} aren't its scenes {mine}.",
+                                 "the state's values are the group's scenes, in order."))
+
     # ---- scenes: effects_on + amp resolve ----
     amp_member_values = set()
     for g in groups.values():
@@ -172,6 +202,12 @@ def _semantic_errors(tree):
                              f"/scenes/{sid}/amp",
                              f"scene '{sid}' amp '{amp}' is neither a radio-group member value nor a binding id.",
                              "amp should be an enum member of the amp radio group (e.g. 'champ')."))
+        sg = sc.get("group")
+        if sg is not None and (groups.get(sg) or {}).get("kind") != "scenes":
+            errs.append(_err("error", "scene_group_missing",
+                             f"/scenes/{sid}/group",
+                             f"scene '{sid}' is in group '{sg}', which isn't a scenes group.",
+                             f"use one of {sorted(k for k, x in groups.items() if isinstance(x, dict) and x.get('kind') == 'scenes')}."))
         picks = sc.get("picks") or {}
         for gid, value in picks.items():
             g = groups.get(gid)

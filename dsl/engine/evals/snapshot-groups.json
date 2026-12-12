@@ -1,0 +1,18 @@
+{
+  "name": "Snapshot groups: a scenes group turns on and off what it contains, picks inside it, and remembers its choice",
+  "tree": "../../examples/snapshot-groups.json",
+  "steps": [
+    { "comment": "chorus: drive on and plexi picked; delay off; reverb (outside the group) untouched",
+      "switch": "sw2", "action": "press",
+      "expect_midi": [ "cc ch1 cc71 0", "cc ch1 cc70 127", "cc ch1 cc50 0", "cc ch1 cc51 127" ],
+      "check_state": { "song": "chorus", "amp": "plexi", "ts_on": "true", "delay_on": "false" },
+      "check_led": { "sw2": { "color": "00FF00" }, "sw1": { "color": "002000" } } },
+    { "comment": "reverb on by hand", "switch": "sw4", "action": "press",
+      "expect_midi": [ "cc ch1 cc72 127" ] },
+    { "comment": "step to the next snapshot: verse; reverb stays on",
+      "switch": "sw3", "action": "press",
+      "expect_midi": [ "cc ch1 cc71 127", "cc ch1 cc70 0", "cc ch1 cc50 127", "cc ch1 cc51 0" ],
+      "check_state": { "song": "verse", "amp": "champ", "reverb_on": "true" },
+      "check_led": { "sw1": { "color": "00FF00" } } }
+  ]
+}

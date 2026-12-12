@@ -398,6 +398,47 @@ suite "groups and scenes":
     expect CatchableError:
       discard compile(bad)
 
+  test "a scenes group: its scenes manage what it contains, and it remembers the choice":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "bindings": {"champ": {"bypass": {"type": "cc", "cc": 50}},
+                   "plexi": {"bypass": {"type": "cc", "cc": 51}},
+                   "ts": {"bypass": {"type": "cc", "cc": 70}},
+                   "delay": {"bypass": {"type": "cc", "cc": 71}},
+                   "reverb": {"bypass": {"type": "cc", "cc": 72}}},
+      "state": [{"id": "amp", "type": "enum", "values": ["champ", "plexi"], "default": "champ"},
+                {"id": "song", "type": "enum", "values": ["verse", "chorus"], "default": "verse"}],
+      "groups": [{"id": "amps", "kind": "radio", "state": "amp", "members": {"champ": "champ", "plexi": "plexi"}},
+                 {"id": "drives", "kind": "set", "members": {"ts": "ts"}},
+                 {"id": "songs", "kind": "scenes", "state": "song", "contains": ["amps", "drives", "delay"]}],
+      "scenes": {"verse": {"group": "songs", "effects_on": ["delay"], "picks": {"amps": "champ"}},
+                 "chorus": {"group": "songs", "effects_on": ["ts"], "picks": {"amps": "plexi"}},
+                 "solo": {"effects_on": ["reverb"]}},
+      "controls": [{"id": "a", "kind": "switch", "index": 1, "on": {"press": [
+                     {"op": "select", "group": "songs", "value": "chorus"}]}},
+                   {"id": "b", "kind": "switch", "index": 2, "on": {"press": [
+                     {"op": "cycle", "target": "song"}]}},
+                   {"id": "c", "kind": "switch", "index": 3, "on": {"press": [
+                     {"op": "apply_scene", "scene": "solo"}]}}]}
+    let (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == ""
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    proc press(i: int): Table[int, int] =
+      pl.switch_edge(i, true, 0)
+      pl.switch_edge(i, false, 10)
+      for m in pl.take_midi(): result[int(m.data1)] = int(m.data2)
+    var sent = press(0)                       # chorus: ts and plexi on, delay off
+    check sent[70] == 127 and sent[51] == 127 and sent[71] == 0 and sent[50] == 0
+    check 72 notin sent                       # reverb isn't in the box
+    sent = press(1)                           # cycle: chorus -> verse
+    check sent[71] == 127 and sent[70] == 0 and sent[50] == 127
+    sent = press(2)                           # solo manages only reverb
+    check sent.len == 1 and sent[72] == 127
+    var bad = tree.copy
+    bad["scenes"]["verse"]["picks"] = %*{"songs": "chorus"}   # a scene can't pick a scene
+    expect CatchableError:
+      discard compile(bad)
+
 suite "documents":
   proc base_controls(): JsonNode =
     %*{"switches": [{"name": "1", "send_mode": "momentary", "cc": 1},

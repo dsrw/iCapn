@@ -413,12 +413,20 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     c.wrote(s)
     if c.state_ty(s).kind != T_ENUM: fail(at & ": cycle needs an enum")
     c.emit_op(OP_CYCLE, s)
+    # Stepping through a scenes group's choice applies the scene.
+    for g, gd in c.group_decl:
+      if gd{"kind"}.get_str == "scenes" and gd["state"].get_str == a["target"].get_str:
+        for x in c.scene_states: c.wrote(x)
+        c.emit_op(OP_GET, s)
+        c.emit_op(OP_SELECT, g)
   of "select":
     let id = a["group"].get_str
     if id notin c.group_ix: fail(at & ": unknown group '" & id & "'")
     let g = c.group_ix[id]
     let s = c.state_of(c.group_decl[g]["state"].get_str, at)
     c.wrote(s)
+    if c.group_decl[g]{"kind"}.get_str == "scenes":
+      for x in c.scene_states: c.wrote(x)
     if c.group_decl[g]{"members"} != nil:
       for _, eff in c.group_decl[g]["members"].pairs:
         if eff.get_str in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.get_str]))
@@ -591,9 +599,10 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     c.syms.bindings.add id
   if tree{"groups"} != nil:
     for g in tree["groups"]:
-      # Only one-at-a-time groups with a state compile. An empty group, or one
-      # that just keeps effects together (kind "set"), is kept in the source.
-      if g{"state"} == nil or g{"kind"}.get_str("radio") != "radio": continue
+      # Only groups with a choice compile: one-at-a-time groups and scenes
+      # groups, once they have a state. An empty group, or one that just keeps
+      # effects together (kind "set"), is kept in the source.
+      if g{"state"} == nil or g{"kind"}.get_str("radio") notin ["radio", "scenes"]: continue
       c.group_ix[g["id"].get_str] = c.group_decl.len
       c.group_decl.add g
   let scenes = if tree{"scenes"} != nil: tree["scenes"] else: new_j_object()
@@ -636,7 +645,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   # --- records (lists go after the tables; offsets fixed up below) ---
   var lists: seq[int]
   var state_recs, binding_recs, group_recs, scene_recs, snap_recs: seq[int]
-  var control_recs, inbound_recs, param_recs, managed: seq[int]
+  var control_recs, inbound_recs, param_recs: seq[int]
 
   for s, d in c.state_decl:
     let st = c.syms.state_types[s]
@@ -670,8 +679,16 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   for g in c.group_decl:
     let s = c.state_of(g["state"].get_str, "groups/" & g["id"].get_str)
     if c.state_ty(s).kind != T_ENUM: fail("group '" & g["id"].get_str & "' needs an enum state")
-    var members = -1
-    if g{"members"} != nil:
+    var members, scene_list = -1
+    if g{"kind"}.get_str == "scenes":
+      # A scenes group's choice is one of its scenes.
+      scene_list = lists.len
+      for v in c.state_decl[s]["values"]:
+        let sc = scenes{v.get_str}
+        if sc == nil or sc{"group"}.get_str != g["id"].get_str:
+          fail("group '" & g["id"].get_str & "': '" & v.get_str & "' isn't one of its scenes")
+        lists.add c.scene_ix[v.get_str]
+    elif g{"members"} != nil:
       members = lists.len
       for v in c.state_decl[s]["values"]:
         let eff = g["members"]{v.get_str}
@@ -679,7 +696,36 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
         else:
           if eff.get_str notin c.binding_ix: fail("group member '" & eff.get_str & "' has no binding")
           lists.add c.binding_ix[eff.get_str]
-    group_recs.add [s, members]
+    group_recs.add [s, members, scene_list]
+
+  # What applying a scene turns on and off. A scene in a scenes group manages
+  # what the group contains (effects, and the members of plain groups in it; a
+  # one-at-a-time group in it is picked); a scene in no group, every effect
+  # some scene in no group turns on.
+  var managed: seq[int]
+  for id, sc in scenes.pairs:
+    if sc{"group"} == nil and sc{"effects_on"} != nil:
+      for e in sc["effects_on"]:
+        if e.get_str in c.binding_ix and c.binding_ix[e.get_str] notin managed:
+          managed.add c.binding_ix[e.get_str]
+  proc contained(gid: string): seq[int] =
+    var g: JsonNode
+    for x in tree{"groups"}.get_elems:
+      if x{"id"}.get_str == gid: g = x
+    if g == nil or g{"kind"}.get_str != "scenes": fail("scene group '" & gid & "' isn't a scenes group")
+    for x in g{"contains"}.get_elems:
+      let id = x.get_str
+      if id in c.binding_ix:
+        if c.binding_ix[id] notin result: result.add c.binding_ix[id]
+        continue
+      var inner: JsonNode
+      for y in tree["groups"]:
+        if y{"id"}.get_str == id: inner = y
+      if inner == nil: fail("group '" & gid & "' contains '" & id & "', which isn't an effect or a group")
+      if inner{"kind"}.get_str("radio") == "set":
+        for _, m in inner{"members"}.pairs:
+          if m.get_str in c.binding_ix and c.binding_ix[m.get_str] notin result:
+            result.add c.binding_ix[m.get_str]
 
   for id, sc in scenes.pairs:
     # The scene's picks: a value per one-at-a-time group. `picks` names the
@@ -694,6 +740,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       var found = false
       for g, gd in c.group_decl:
         let s = c.state_ix[gd["state"].get_str]
+        if gd{"kind"}.get_str == "scenes": continue
         if gd{"members"} != nil and gd["members"]{amp} != nil:
           add_pick(g, c.enum_index(s, amp)); found = true; break
       if not found:
@@ -704,24 +751,41 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       if not found: fail("scenes/" & id & ": no radio group owns amp '" & amp & "'")
     if sc{"picks"} != nil:
       for gid, v in sc["picks"].pairs:
-        if gid notin c.group_ix: fail("scenes/" & id & ": no one-at-a-time group '" & gid & "'")
+        if gid notin c.group_ix or c.group_decl[c.group_ix[gid]]{"kind"}.get_str == "scenes":
+          fail("scenes/" & id & ": no one-at-a-time group '" & gid & "'")
         let g = c.group_ix[gid]
         let k = c.enum_index(c.state_ix[c.group_decl[g]["state"].get_str], v.get_str)
         if k < 0: fail("scenes/" & id & ": group '" & gid & "' has no '" & v.get_str & "'")
         add_pick(g, k)
-    var effs: seq[int]
+    var on: seq[int]
     if sc{"effects_on"} != nil:
       for e in sc["effects_on"]:
         if e.get_str notin c.binding_ix: fail("scenes/" & id & ": unknown effect '" & e.get_str & "'")
-        let b = c.binding_ix[e.get_str]
-        effs.add b
-        if b notin managed: managed.add b
+        on.add c.binding_ix[e.get_str]
+    let gid = sc{"group"}.get_str
+    let mine = if gid != "": contained(gid) else: managed
+    var group, value = -1
+    if gid != "" and gid in c.group_ix:
+      group = c.group_ix[gid]
+      value = c.enum_index(c.state_ix[c.group_decl[group]["state"].get_str], id)
+    # (binding, on) pairs: what the scene turns on, and the rest it manages off.
+    var effect_words: seq[int]
+    for b in on: effect_words.add [b, 1]
+    for b in mine:
+      if b notin on: effect_words.add [b, 0]
     var pick_words: seq[int]
     for (g, v) in picks: pick_words.add [g, v]
     scene_recs.add [(if picks.len > 0: lists.len else: -1), picks.len,
-                    (if effs.len > 0: lists.len + pick_words.len else: -1), effs.len]
+                    (if effect_words.len > 0: lists.len + pick_words.len else: -1),
+                    effect_words.len div 2, group, value]
     lists.add pick_words
-    lists.add effs
+    lists.add effect_words
+    if group >= 0:
+      let s = c.state_ix[c.group_decl[group]["state"].get_str]
+      if s notin c.scene_states: c.scene_states.add s
+    for b in mine:
+      let s = c.binding_state(b)
+      if s >= 0 and s notin c.scene_states: c.scene_states.add s
     for (g, _) in picks:
       let gd = c.group_decl[g]
       var xs = @[c.state_ix[gd["state"].get_str]]
@@ -730,9 +794,6 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
           if e.get_str in c.binding_ix: xs.add c.binding_state(c.binding_ix[e.get_str])
       for s in xs:
         if s >= 0 and s notin c.scene_states: c.scene_states.add s
-  for b in managed:
-    let s = c.binding_state(b)
-    if s >= 0 and s notin c.scene_states: c.scene_states.add s
 
   var snap_total = 0
   if tree{"snapshots"} != nil:
@@ -833,13 +894,13 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let controls_off = place(control_recs)
   let inbound_off = place(inbound_recs)
   let params_off = place(param_recs)
-  let managed_off = place(managed)
   let lists_off = place(lists)
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
   for g in 0 ..< group_recs.len div GroupWords:
-    if group_recs[g * GroupWords + 1] >= 0: group_recs[g * GroupWords + 1] += lists_off
+    for f in [1, 2]:   # members, scenes
+      if group_recs[g * GroupWords + f] >= 0: group_recs[g * GroupWords + f] += lists_off
   for sc in 0 ..< scene_recs.len div SceneWords:
     for f in [0, 2]:   # picks, effects
       if scene_recs[sc * SceneWords + f] >= 0: scene_recs[sc * SceneWords + f] += lists_off
@@ -849,7 +910,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   var words = new_seq[int](HeaderWords)
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
-  words.add inbound_recs; words.add param_recs; words.add managed
+  words.add inbound_recs; words.add param_recs
   words.add lists; words.add c.code
   words.add c.strings.len
   for s in c.strings:
@@ -876,7 +937,6 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_PARAMS] = params.len; words[H_PARAMS_OFF] = params_off
   words[H_CODE_OFF] = code_off; words[H_CODE_LEN] = c.code.len
   words[H_STRINGS_OFF] = strings_off
-  words[H_MANAGED] = managed.len; words[H_MANAGED_OFF] = managed_off
   words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.get_bool(true))
   words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.get_int(2000)
   words[H_SNAP_VALUES] = snap_total

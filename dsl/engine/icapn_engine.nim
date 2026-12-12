@@ -42,7 +42,7 @@ type
     down: Table[string, bool]
     held: Table[string, bool]
     default_channel: int
-    scene_managed: seq[string]  ## union of effects_on across all scenes, first-seen order
+    scene_managed: seq[string]  ## union of effects_on across the scenes in no group, first-seen order
     param_edit_enabled: bool
     param_edit_enter: string
     # param-edit live state
@@ -155,10 +155,11 @@ proc new_engine*(tree: JsonNode): Engine =
   for c in tree["controls"]:
     result.controls[c["id"].get_str] = c
 
-  # scene-managed set: union of effects_on across all scenes, first-seen order
+  # scene-managed set: union of effects_on across the scenes in no group,
+  # first-seen order. A scene in a group manages what the group contains.
   result.scene_managed = @[]
   for _, sc in result.scenes_node.pairs:
-    if sc.has_key("effects_on"):
+    if sc.has_key("effects_on") and not sc.has_key("group"):
       for e in sc["effects_on"]:
         let id = e.get_str
         if id notin result.scene_managed: result.scene_managed.add id
@@ -338,13 +339,30 @@ proc send_effect(e: Engine, eff_id: string, on: bool) =
   if b.has_key("state"):
     e.set_state(b["state"].get_str, vb(on))
 
+proc apply_scene(e: Engine, scene_name: string, touch_amp: bool)
+
 proc select_group(e: Engine, g: JsonNode, value: string) =
   ## Set a radio group's state and (if it has `members`) send each member's
-  ## bypass: selected = on, the rest = off.
+  ## bypass: selected = on, the rest = off. In a scenes group the value is a
+  ## scene, which is applied.
+  if g{"kind"}.get_str == "scenes":
+    e.apply_scene(value, true)
+    return
   e.set_state(g["state"].get_str, vs(value))
   if g.has_key("members"):
     for mem_val, eff_j in g["members"].pairs:
       e.send_effect(eff_j.get_str, mem_val == value)
+
+proc contained_effects(e: Engine, g: JsonNode): seq[string] =
+  ## The effects a scenes group turns on and off: the ones it contains, and the
+  ## members of the plain groups it contains (one-at-a-time groups are picked).
+  if g.has_key("contains"):
+    for x in g["contains"]:
+      let id = x.get_str
+      let inner = e.group_by_id(id)
+      if inner == nil: result.add id
+      elif inner{"kind"}.get_str("radio") == "set" and inner.has_key("members"):
+        for _, m in inner["members"].pairs: result.add m.get_str
 
 proc apply_amp(e: Engine, amp_val: string) =
   ## Apply a scene's amp: find the radio group that owns this enum value.
@@ -366,8 +384,11 @@ proc apply_scene(e: Engine, scene_name: string, touch_amp: bool) =
   if sc.has_key("effects_on"):
     for x in sc["effects_on"]: on_set.add x.get_str
   # Scene-managed set: listed effects ON, every other scene-managed effect OFF.
-  for eff in e.scene_managed:
+  # A scene in a group manages what the group contains, and is its choice.
+  let g = if sc.has_key("group"): e.group_by_id(sc["group"].get_str) else: nil
+  for eff in (if g != nil: e.contained_effects(g) else: e.scene_managed):
     e.send_effect(eff, eff in on_set)
+  if g != nil and g.has_key("state"): e.set_state(g["state"].get_str, vs(scene_name))
   if touch_amp and sc.has_key("amp"):
     e.apply_amp(sc["amp"].get_str)
   if touch_amp and sc.has_key("picks"):
@@ -436,7 +457,12 @@ proc run_action(e: Engine, a: JsonNode) =
     let id = a["target"].get_str
     e.set_state(id, vb(not val_bool(e.get_state(id))))
   of "cycle":
-    e.cycle_enum(a["target"].get_str)
+    let id = a["target"].get_str
+    e.cycle_enum(id)
+    # Stepping through a scenes group's choice applies the scene.
+    for g in e.groups:
+      if g{"kind"}.get_str == "scenes" and g{"state"}.get_str == id:
+        e.apply_scene(val_str(e.get_state(id)), true)
   of "select":
     let g = e.group_by_id(a["group"].get_str)
     if g != nil: e.select_group(g, val_str(e.eval_expr(a["value"])))

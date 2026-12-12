@@ -13,10 +13,13 @@
 ##                                  first enum name (string index), mirror binding
 ##   bindings    BindingWords each: msg kind, channel (0: default), number, bank msb, bank lsb,
 ##                                  on value, off value, mirrored state
-##   groups      GroupWords each:   state, members offset (-1: none)
+##   groups      GroupWords each:   state, members offset (-1: none),
+##                                  scenes offset (-1: none; a scene per value)
 ##                                  -> one binding index (or -1) per enum value
-##   scenes      SceneWords each:   picks offset, pick count, effects offset, count
+##   scenes      SceneWords each:   picks offset, pick count, effects offset, count,
+##                                  group (-1: none), its value in the group
 ##                                  -> picks: (group, value) word pairs
+##                                  -> effects: (binding, on) word pairs
 ##   snapshots   SnapshotWords each: states offset, count, slots, persist
 ##   controls    ControlWords each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
@@ -37,12 +40,12 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 3
+  FormatVersion* = 4
   HeaderWords* = 32
   StateWords* = 7
   BindingWords* = 8
-  GroupWords* = 2
-  SceneWords* = 4
+  GroupWords* = 3
+  SceneWords* = 6
   SnapshotWords* = 4
   ControlWords* = 14
   InboundWords* = 5
@@ -77,8 +80,7 @@ const
   H_CODE_OFF* = 21
   H_CODE_LEN* = 22
   H_STRINGS_OFF* = 23
-  H_MANAGED* = 24  ## scene-managed effects (binding list)
-  H_MANAGED_OFF* = 25
+  # 24, 25: unused
   H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
   H_HOLD_MS* = 27
   H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
@@ -215,11 +217,14 @@ proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, 
 
 proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 0)
 proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 1)
+proc group_scenes*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 2)
 
 proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 0)
 proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 1)
 proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 2)
 proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 3)
+proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 4)
+proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 5)
 
 proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 0)
 proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 1)
@@ -395,27 +400,37 @@ proc verify*(p: Program): string =
       for k in 0 ..< n:
         let b = p.w(m + k)
         if b < -1 or b >= nb: return "group member binding"
+    let l = p.group_scenes(g)
+    if l != -1:
+      # A scenes group: its choice is one of its scenes, which it can't pick in.
+      if m != -1: return "group members and scenes"
+      let n = p.state_max(s) + 1
+      if l < HeaderWords or l + n > p.words: return "group scenes"
+      for k in 0 ..< n:
+        let sc = p.w(l + k)
+        if sc < 0 or sc >= p.count(H_SCENES): return "group scene"
+        if p.scene_group(sc) != g or p.scene_value(sc) != k: return "group scene owner"
   for sc in 0 ..< p.count(H_SCENES):
     let e = p.scene_effects(sc)
     if p.scene_effect_count(sc) > 0:
-      if e < HeaderWords or e + p.scene_effect_count(sc) > p.words: return "scene effects"
+      if e < HeaderWords or e + 2 * p.scene_effect_count(sc) > p.words: return "scene effects"
       for k in 0 ..< p.scene_effect_count(sc):
-        let b = p.w(e + k)
+        let b = p.w(e + 2 * k)
         if b < 0 or b >= nb: return "scene effect binding"
+        if p.w(e + 2 * k + 1) notin [0, 1]: return "scene effect on"
+    let sg = p.scene_group(sc)
+    if sg < -1 or sg >= ng: return "scene group"
+    if sg >= 0 and (p.scene_value(sc) < 0 or p.scene_value(sc) > p.state_max(p.group_state(sg))):
+      return "scene value"
     let pk = p.scene_picks(sc)
     if p.scene_pick_count(sc) > 0:
       if pk < HeaderWords or pk + 2 * p.scene_pick_count(sc) > p.words: return "scene picks"
       for k in 0 ..< p.scene_pick_count(sc):
         let g = p.w(pk + 2 * k)
         if g < 0 or g >= ng: return "scene pick group"
+        if p.group_scenes(g) != -1: return "scene picks a scene"
         let v = p.w(pk + 2 * k + 1)
         if v < 0 or v > p.state_max(p.group_state(g)): return "scene pick value"
-  let m = p.hdr(H_MANAGED_OFF)
-  if p.count(H_MANAGED) > 0:
-    if m < HeaderWords or m + p.count(H_MANAGED) > p.words: return "managed list"
-    for k in 0 ..< p.count(H_MANAGED):
-      let b = p.w(m + k)
-      if b < 0 or b >= nb: return "managed binding"
   var snap_total = 0
   for sn in 0 ..< nsn:
     let o = p.snap_states(sn)
