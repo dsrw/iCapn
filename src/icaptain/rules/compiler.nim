@@ -591,6 +591,9 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     c.syms.bindings.add id
   if tree{"groups"} != nil:
     for g in tree["groups"]:
+      # A group the editor made but hasn't filled yet has no state: kept in
+      # the source, not compiled.
+      if g{"state"} == nil: continue
       c.group_ix[g["id"].getStr] = c.group_decl.len
       c.group_decl.add g
   let scenes = if tree{"scenes"} != nil: tree["scenes"] else: newJObject()

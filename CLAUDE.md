@@ -39,7 +39,8 @@ Two layers (see memory `icaptain-binding-layers`):
   (from `tools/icapn-upload.swift`) `send`s the result over SysEx (`SYSEX.md`);
   `web/editor/build.sh` rebuilds the browser editor; its Blocks tab
 (`web/editor/visual.js`, Blockly vendored) is tested by
-`node web/editor/test-visual.mjs`. `NIM_EXTRA=-d:rules_demo
+`node web/editor/test-visual.mjs`; the new editor (`web/editor/app/`,
+  Preact + htm vendored, design in `ADVANCED-EDITOR.md`) by `node web/editor/test-model.mjs`. `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.

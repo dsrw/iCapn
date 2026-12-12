@@ -166,7 +166,10 @@ step that caused them, in plain words.
 
 ## Order
 
-1. The rig forms: effects, groups, scenes.
+1. The rig forms: effects, groups, scenes. **Built:** `web/editor/app/`
+   (`model.js` edits the document, `main.js` is the page; tested by
+   `node web/editor/test-model.mjs`). It shares the text editor's draft, so
+   controls are still set up there until step 2.
 2. The pedal picture with the side panel, standard controls first.
 3. Steps and patterns.
 4. Play-mode tracing.
