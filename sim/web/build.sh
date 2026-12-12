@@ -7,7 +7,8 @@
 # This embeds that uf2 as base64 (web/uf2-data.mjs) and bundles the driver +
 # rp2040js into a single self-contained IIFE, then builds the page itself
 # (web/sim_page.nim -> web/sim.js, with the shared pedal from ../web/pedal).
-# The generated files are gitignored; re-run this after rebuilding the firmware.
+# The generated files are gitignored; re-run this after rebuilding the firmware
+# (or the Nim emulator, which is bundled when ../build/nemu.wasm exists).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE/.."
@@ -20,6 +21,14 @@ fi
 
 echo ">> embedding uf2 -> web/uf2-data.mjs"
 node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';writeFileSync('web/uf2-data.mjs','export const UF2_B64 = \"'+readFileSync('icaptain-sim.uf2').toString('base64')+'\";\n')"
+
+if [[ -f ../build/nemu.wasm ]]; then
+  echo ">> embedding the Nim emulator (../build/nemu.wasm) -> web/nemu-data.mjs"
+  node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';writeFileSync('web/nemu-data.mjs','export const NEMU_WASM_B64 = \"'+readFileSync('../build/nemu.wasm').toString('base64')+'\";\n')"
+else
+  echo ">> no ../build/nemu.wasm (sim/nemu/build.sh makes it): the page runs rp2040js only"
+  echo 'export const NEMU_WASM_B64 = "";' > web/nemu-data.mjs
+fi
 
 echo ">> bundling -> web/sim.bundle.js"
 node_modules/.bin/esbuild web/sim-entry.mjs --bundle --format=iife --platform=browser --outfile=web/sim.bundle.js

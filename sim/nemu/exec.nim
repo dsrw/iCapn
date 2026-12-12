@@ -601,6 +601,7 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
   var n = 0
   while n < max_n and not e.waiting:
     if e.nanos >= stop_nanos: break
+    if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break   # the host drains the logs
     if e.interrupts_updated:
       if e.check_for_interrupts(): e.waiting = false
     var bi = e.block_at(e.r[15] and not 1'u32)
@@ -638,3 +639,34 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
           b.succ_pc[k] = pc
       bi = next
   n
+
+# The inner loop of sim/core.mjs's runFor: run `left` steps (an instruction,
+# or one fast-forward of a parked core to its next alarm) until `until_ns`.
+# Returns the steps left; it also returns early, for the host to act and call
+# again, when the next encoder edge is due (`enc_ns`) or a log is nearly full.
+const LongRunNs = 2_000_000.0
+
+proc run_steps*(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64): int =
+  var left = left0
+  while left > 0 and e.nanos < until_ns:
+    if e.nanos >= enc_ns or e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
+    if e.waiting:
+      if e.running:
+        e.running = false
+        e.ever_parked = true
+        if e.nanos - e.run_start_ns > LongRunNs: e.last_busy_ns = e.nanos
+      let na = e.nanos_to_next_alarm()
+      var dt = if na > 0 and na != Inf: na else: 1000.0
+      if e.nanos + dt > until_ns: dt = max(1.0, until_ns - e.nanos)
+      e.clock_tick(dt)
+      dec left
+      e.instrs += 1
+    else:
+      if not e.running:
+        e.running = true
+        e.run_start_ns = e.nanos
+      let stop = min(until_ns, enc_ns)
+      let n = e.execute_batch(left, cycle_nanos, stop)
+      left -= n
+      e.instrs += float64(n)
+  left

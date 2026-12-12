@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { IcapCore } from '../core.mjs';
+import { newCore } from '../engine.mjs';
 import { ST7789 } from '../st7789.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -28,7 +28,7 @@ export class IcapSimHeadless {
   // (Re)create the emulator from the uf2 currently on disk and run to first frame.
   boot() {
     this.lcd = new ST7789(240, 240);
-    this.core = new IcapCore({ uf2: readFileSync(this.uf2Path), lcd: this.lcd });
+    this.core = newCore({ uf2: readFileSync(this.uf2Path), lcd: this.lcd });
     this.mcu = this.core.mcu;
     this.sim = this.core.sim;
     this.bootedAt = Date.now();

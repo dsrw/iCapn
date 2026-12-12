@@ -53,3 +53,40 @@ proc nemu_execute_batch*(e: EmuRef, max_n: int32, cycle_nanos: float64, stop_nan
   int32(e[].execute_batch(int(max_n), cycle_nanos, stop_nanos))
 
 proc nemu_start_fuzz_alarm*(e: EmuRef) {.api.} = e[].start_fuzz_alarm()
+
+proc nemu_run_steps*(e: EmuRef, left: int32, until_ns, enc_ns, cycle_nanos: float64): int32 {.api.} =
+  int32(e[].run_steps(int(left), until_ns, enc_ns, cycle_nanos))
+proc nemu_instrs*(e: EmuRef): float64 {.api.} = e.instrs
+proc nemu_set_instrs*(e: EmuRef, v: float64) {.api.} = e.instrs = v
+# bit 0 running, bit 1 ever parked
+proc nemu_run_state*(e: EmuRef): int32 {.api.} =
+  int32(e.running) or (int32(e.ever_parked) shl 1)
+proc nemu_run_start_ns*(e: EmuRef): float64 {.api.} = e.run_start_ns
+proc nemu_last_busy_ns*(e: EmuRef): float64 {.api.} = e.last_busy_ns
+proc nemu_unsupported*(e: EmuRef): uint32 {.api.} = e.unsupported
+
+# inputs
+proc nemu_set_input*(e: EmuRef, pin: int32, value: int32) {.api.} =
+  if pin >= 0 and pin < 30: e[].gpio_set_input(int(pin), value != 0)
+proc nemu_adc_values*(e: EmuRef): pointer {.api.} = addr e.adc_values[0]
+proc nemu_set_lcd_dc_pin*(e: EmuRef, pin: int32) {.api.} = e.lcd_dc_pin = pin
+
+# capture logs: the host reads them, then clears them
+proc nemu_lcd_n*(e: EmuRef): int32 {.api.} = e.lcd_n
+proc nemu_lcd_log*(e: EmuRef): pointer {.api.} = addr e.lcd_log[0]
+proc nemu_lcd_ns*(e: EmuRef): pointer {.api.} = addr e.lcd_ns[0]
+proc nemu_led_n*(e: EmuRef): int32 {.api.} = e.led_n
+proc nemu_led_log*(e: EmuRef): pointer {.api.} = addr e.led_log[0]
+proc nemu_led_ns*(e: EmuRef): pointer {.api.} = addr e.led_ns[0]
+proc nemu_uart_n*(e: EmuRef): int32 {.api.} = e.uart_n
+proc nemu_uart_log*(e: EmuRef): pointer {.api.} = addr e.uart_log[0]
+proc nemu_clear_logs*(e: EmuRef) {.api.} =
+  e.lcd_n = 0
+  e.led_n = 0
+  e.uart_n = 0
+proc nemu_log_size*(): int32 {.api.} = LogSize
+
+# RP2040.reset() (loadBootrom calls it): the core from the vector table, the PWM
+proc nemu_reset*(e: EmuRef) {.api.} =
+  e[].reset_core()
+  e[].reset_pwm()

@@ -1,10 +1,13 @@
 // Emulator speed benchmark + determinism trace: boots sim/icaptain-sim.uf2 and
 // plays a fixed session scripted in EMULATED time, timing three phases and
 // hashing everything the firmware puts out, so two builds of the emulator
-// (rp2040js versions, the fast core on/off) can be compared for speed and for
-// bit-identical behaviour.
+// (rp2040js versions, the fast core on/off, the Nim emulator) can be compared
+// for speed and for bit-identical behaviour.
 //
-//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--no-jit]
+//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--no-jit] [--nemu [path]]
+//
+// --nemu runs the Nim emulator (nemu/, built by nemu/build.sh) instead of
+// rp2040js; path defaults to ../build/nemu.wasm.
 //
 // Phases:
 //   boot  power-on to the first full UI frame (1.5 frames of pixels, as the
@@ -22,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { IcapCore } from './core.mjs';
+import { NemuCore } from './nemu/nemu-core.mjs';
 import { ST7789 } from './st7789.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,6 +37,9 @@ const UF2 = resolve(arg('--uf2', resolve(HERE, 'icaptain-sim.uf2')));
 const REPS = +arg('--reps', 1);
 const JSON_OUT = process.argv.includes('--json');
 const JIT = !process.argv.includes('--no-jit');   // the fast core's block compiler (no-op on stock rp2040js)
+const NEMU = process.argv.includes('--nemu')
+  ? new WebAssembly.Module(readFileSync(resolve((() => { const a = arg('--nemu', ''); return a && !a.startsWith('--') ? a : resolve(HERE, '../build/nemu.wasm'); })())))
+  : null;
 
 class Hash {
   constructor() { this.h = 2166136261 >>> 0; }
@@ -42,6 +49,7 @@ class Hash {
   hex() { return this.h.toString(16).padStart(8, '0'); }
 }
 
+let lastCore = null;
 function runOnce() {
   const lcd = new ST7789(240, 240);
   let trace = new Hash();
@@ -49,9 +57,10 @@ function runOnce() {
   const tracedLcd = {
     push(dc, b) { trace.byte(dc ? 1 : 0); trace.byte(b); trace.num(core.clock.nanos); lcd.push(dc, b); },
   };
-  core = new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd, jit: JIT });
-  const pioWrite = core.mcu.pio[0].machines[0].writeFIFO;
-  core.mcu.pio[0].machines[0].writeFIFO = (w) => { trace.word(w); trace.num(core.clock.nanos); pioWrite(w); };
+  core = NEMU ? new NemuCore({ uf2: readFileSync(UF2), lcd: tracedLcd, nemu: NEMU })
+    : new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd, jit: JIT });
+  core.onPioWord = (w) => { trace.word(w); trace.num(core.clock.nanos); };
+  lastCore = core;
 
   const phases = [];
   const phase = (name, fn) => {
@@ -63,7 +72,7 @@ function runOnce() {
     for (const b of lcd.fb) trace.byte(b);
     for (const c of core.leds) trace.word(c);
     trace.num(core.instrs); trace.num(core.clock.nanos);
-    for (const r of core.mcu.core.registers) trace.word(r);
+    for (const r of core.registers()) trace.word(r);
     if (core.faulted) throw new Error('fault: ' + core.faulted);
     const emuMs = (core.clock.nanos - n0) / 1e6;
     phases.push({
@@ -118,4 +127,5 @@ else {
       `${String(p.speed).padStart(7)}x realtime  midi ${p.midi}  hash ${p.hash}`);
   }
 }
+if (NEMU && lastCore.unsupported) console.log('nemu: reached unported behaviour, flags', lastCore.unsupported);
 process.exit(0);

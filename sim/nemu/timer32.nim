@@ -1,5 +1,5 @@
 # Timer32 and Timer32PeriodicAlarm (utils/timer32.ts): a counter computed from
-# the clock, with at most one periodic alarm that fires when it reaches a target.
+# the clock, and periodic alarms that fire when it reaches a target.
 # All in float64, as upstream computes it.
 
 proc js_round(x: float64): float64 =
@@ -12,7 +12,6 @@ proc t32_init(t: ptr Timer32, freq: float64) =
   t.mode = tm_increment
   t.enabled = true
   t.base_freq = freq
-  t.periodic = -1
 
 proc t32_raw_counter(e: var Emu, t: ptr Timer32): float64 =
   if t.base_freq == 0 or t.prescaler_value == 0 or not t.enabled:
@@ -34,10 +33,14 @@ proc t32_counter(e: var Emu, t: ptr Timer32): uint32 =
 proc t32_to_nanos(t: ptr Timer32, cycles: float64): float64 =
   (cycles * 1e9) / (t.base_freq / t.prescaler_value)
 
-proc t32_periodic_schedule(e: var Emu, t: ptr Timer32) =
+proc t32_advance(e: var Emu, t: ptr Timer32, delta: float64)
+
+proc pa_schedule(e: var Emu, p: int32) =
+  let pa = addr e.pals[p]
+  let t = pa.timer
   let top = t.top_value
   let raw = t32_raw_counter(e, t)
-  let target = t.periodic_target
+  let target = pa.target
   var cycle_delta = target - raw
   if t.mode == tm_zigzag and cycle_delta < 0:
     if cycle_delta < -top: cycle_delta += 2 * top
@@ -48,15 +51,38 @@ proc t32_periodic_schedule(e: var Emu, t: ptr Timer32) =
   if t.mode == tm_decrement:
     cycle_delta = top + 1 - cycle_delta
   let cycles = float64(to_u32(cycle_delta))
-  e.schedule_alarm(t.periodic, t32_to_nanos(t, cycles))
+  e.schedule_alarm(pa.clock_alarm, t32_to_nanos(t, cycles))
 
-proc t32_periodic_update(e: var Emu, t: ptr Timer32) =
-  if t.periodic < 0: return
-  e.cancel_alarm(t.periodic)
-  if t.periodic_enabled and t.enabled:
-    t32_periodic_schedule(e, t)
+# Timer32.updated(): every periodic alarm on the timer reschedules.
+proc t32_updated(e: var Emu, t: ptr Timer32) =
+  for k in 0 ..< int(t.n_listeners):
+    let p = t.listeners[k]
+    e.cancel_alarm(e.pals[p].clock_alarm)
+    if e.pals[p].enabled and t.enabled:
+      pa_schedule(e, p)
 
-template t32_updated(e: var Emu, t: ptr Timer32) = t32_periodic_update(e, t)
+# new Timer32PeriodicAlarm(timer, callback)
+proc pa_create(e: var Emu, t: ptr Timer32, kind: PalKind, arg: int32): int32 =
+  let p = int32(e.n_pals)
+  inc e.n_pals
+  e.pals[p] = PAlarm(timer: t, kind: kind, arg: arg)
+  e.pals[p].clock_alarm = e.create_alarm(ak_periodic, p)
+  t.listeners[t.n_listeners] = p
+  inc t.n_listeners
+  p
+
+proc pa_set_enable(e: var Emu, p: int32, value: bool) =
+  if value != e.pals[p].enabled:
+    e.pals[p].enabled = value
+    if value and e.pals[p].timer.enabled: pa_schedule(e, p)
+    else: e.cancel_alarm(e.pals[p].clock_alarm)
+
+proc pa_set_target(e: var Emu, p: int32, value: float64) =
+  if value == e.pals[p].target: return
+  e.pals[p].target = value
+  if e.pals[p].enabled and e.pals[p].timer.enabled:
+    e.cancel_alarm(e.pals[p].clock_alarm)
+    pa_schedule(e, p)
 
 proc t32_reset(e: var Emu, t: ptr Timer32) =
   t.base_nanos = e.nanos
@@ -66,6 +92,13 @@ proc t32_reset(e: var Emu, t: ptr Timer32) =
 proc t32_set(e: var Emu, t: ptr Timer32, value: float64, zigzag_down = false) =
   t.base_value = if zigzag_down: t.top_value * 2 - value else: value
   t.base_nanos = e.nanos
+  t32_updated(e, t)
+
+proc t32_advance(e: var Emu, t: ptr Timer32, delta: float64) =
+  t.base_value += delta
+  if t.top_value != 4294967295.0:
+    let m = if t.mode == tm_zigzag: t.top_value * 2 else: t.top_value + 1
+    t.base_value = ((t.base_value mod m) + m) mod m
   t32_updated(e, t)
 
 proc t32_set_top(e: var Emu, t: ptr Timer32, value: float64) =
@@ -99,20 +132,10 @@ proc t32_set_mode(e: var Emu, t: ptr Timer32, value: Timer32Mode) =
     t.mode = value
     t32_set(e, t, counter)
 
-proc t32_periodic_set_enable(e: var Emu, t: ptr Timer32, value: bool) =
-  if value != t.periodic_enabled:
-    t.periodic_enabled = value
-    if value and t.enabled: t32_periodic_schedule(e, t)
-    else: e.cancel_alarm(t.periodic)
+proc pa_callback(e: var Emu, p: int32)
 
-proc t32_periodic_set_target(e: var Emu, t: ptr Timer32, value: float64) =
-  if value == t.periodic_target: return
-  t.periodic_target = value
-  if t.periodic_enabled and t.enabled:
-    e.cancel_alarm(t.periodic)
-    t32_periodic_schedule(e, t)
-
-# After the owner's callback ran (handleAlarm).
-proc t32_periodic_fired(e: var Emu, t: ptr Timer32) =
-  if t.periodic_enabled and t.enabled:
-    t32_periodic_schedule(e, t)
+# Timer32PeriodicAlarm.handleAlarm
+proc pa_fired(e: var Emu, p: int32) =
+  e.pa_callback(p)
+  if e.pals[p].enabled and e.pals[p].timer.enabled:
+    pa_schedule(e, p)

@@ -120,7 +120,7 @@ proc bus_write32*(e: var Emu, address: uint32, value: uint32) =
     e.code_written(address + 3)
   elif address >= DpramStart and a + 3 < uint64(DpramStart) + DpramSize:
     st32(cast[ptr UncheckedArray[uint8]](addr e.dpram[0]), address - DpramStart, value)
-    # TODO usbCtrl.DPRAMUpdated
+    e.usb_dpram_updated(address - DpramStart, value)
   elif address >= SioStart and a < uint64(SioStart) + 0x10000000'u64:
     e.sio_write(address - SioStart, value)
   elif (address shr 12) == 0xe000e:
@@ -236,6 +236,31 @@ proc periph_read(e: var Emu, p: Periph, offset: uint32): uint32 =
   e.exit_block = true
   case p
   of pe_timer: e.timer_read(offset)
+  of pe_ssi: e.ssi_read(offset)
+  of pe_syscfg: (if offset == 0: e.nmi_mask else: 0xffffffff'u32)
+  of pe_clocks: e.clocks_read(offset)
+  of pe_resets: e.resets_read(offset)
+  of pe_psm: e.psm_read(offset)
+  of pe_io: e.io_read(offset)
+  of pe_pads0: e.pads_read(0, offset)
+  of pe_pads_qspi: e.pads_read(1, offset)
+  of pe_xosc: e.xosc_read(offset)
+  of pe_pll_sys: e.pll_read(0, offset)
+  of pe_pll_usb: e.pll_read(1, offset)
+  of pe_busctrl: e.busctrl_read(offset)
+  of pe_uart0: e.uart_read(0, offset)
+  of pe_uart1: e.uart_read(1, offset)
+  of pe_spi0: e.spi_read(0, offset)
+  of pe_spi1: e.spi_read(1, offset)
+  of pe_i2c0: e.i2c_read(0, offset)
+  of pe_i2c1: e.i2c_read(1, offset)
+  of pe_adc: e.adc_read(offset)
+  of pe_pwm: e.pwm_read(offset)
+  of pe_watchdog: e.watchdog_read(offset)
+  of pe_dma: e.dma_read(offset)
+  of pe_usb: e.usb_read(offset)
+  of pe_pio0: e.pio_read(0, offset)
+  of pe_pio1: e.pio_read(1, offset)
   of pe_sysinfo:
     case offset
     of 0: 0x10002927'u32
@@ -249,6 +274,32 @@ proc periph_read(e: var Emu, p: Periph, offset: uint32): uint32 =
 proc periph_write(e: var Emu, p: Periph, offset: uint32, value: uint32) =
   case p
   of pe_timer: e.timer_write(offset, value)
+  of pe_ssi: e.ssi_write(offset, value)
+  of pe_syscfg:
+    if offset == 0: e.nmi_mask = value
+  of pe_clocks: e.clocks_write(offset, value)
+  of pe_resets: e.resets_write(offset, value)
+  of pe_psm: e.psm_write(offset, value)
+  of pe_io: e.io_write(offset, value)
+  of pe_pads0: e.pads_write(0, offset, value)
+  of pe_pads_qspi: e.pads_write(1, offset, value)
+  of pe_xosc: e.xosc_write(offset, value)
+  of pe_pll_sys: e.pll_write(0, offset, value)
+  of pe_pll_usb: e.pll_write(1, offset, value)
+  of pe_busctrl: e.busctrl_write(offset, value)
+  of pe_uart0: e.uart_write(0, offset, value)
+  of pe_uart1: e.uart_write(1, offset, value)
+  of pe_spi0: e.spi_write(0, offset, value)
+  of pe_spi1: e.spi_write(1, offset, value)
+  of pe_i2c0: e.i2c_write(0, offset, value)
+  of pe_i2c1: e.i2c_write(1, offset, value)
+  of pe_adc: e.adc_write(offset, value)
+  of pe_pwm: e.pwm_write(offset, value)
+  of pe_watchdog: e.watchdog_write(offset, value)
+  of pe_dma: e.dma_write(offset, value)
+  of pe_usb: e.usb_write(offset, value)
+  of pe_pio0: e.pio_write(0, offset, value)
+  of pe_pio1: e.pio_write(1, offset, value)
   else: discard
 
 proc periph_write_atomic(e: var Emu, p: Periph, offset: uint32, value: uint32, atomic_type: uint32) =

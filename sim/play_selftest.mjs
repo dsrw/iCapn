@@ -7,14 +7,14 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IcapCore } from './core.mjs';
+import { newCore } from './engine.mjs';
 import { ST7789 } from './st7789.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const out = join(mkdtempSync(join(tmpdir(), 'icap-play-')), 'doc');
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(ROOT, 'dsl/examples/snapshot-groups.json'), out]);
-const core = new IcapCore({
+const core = newCore({
   uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')),
   lcd: new ST7789(240, 240),
   store: { program: readFileSync(out + '.rules'), config: readFileSync(out + '.cfg') },

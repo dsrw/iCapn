@@ -98,11 +98,11 @@ proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
 proc init_ppb(e: var Emu) =
   let t = addr e.systick
   t32_init(t, 125e6)
-  t.periodic = e.create_alarm(ak_systick, 0)
+  e.systick_pal = pa_create(e, t, pk_systick, 0)
   t32_set_top(e, t, float64(0xffffff))
   t32_set_mode(e, t, tm_decrement)
-  t32_periodic_set_target(e, t, 0)
-  t32_periodic_set_enable(e, t, true)
+  pa_set_target(e, e.systick_pal, 0)
+  pa_set_enable(e, e.systick_pal, true)
   # reset()
   e.ppb_write(0x010, 0)
   e.ppb_write(0x014, 0xffffff)
