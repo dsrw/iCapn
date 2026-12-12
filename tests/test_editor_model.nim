@@ -1,0 +1,212 @@
+## The advanced editor's document model (web/editor/app/model.nim): every edit
+## gives a document that still compiles, and refuses what would break a
+## control. Native: nim c -r --hints:off tests/test_editor_model.nim
+
+import std/[json, os, unittest, sequtils, strutils, tables]
+import ../web/editor/app/[model, check]
+
+const Root = current_source_path.parent_dir.parent_dir
+
+proc examples(): seq[(string, JsonNode)] =
+  for f in [Root / "dsl/examples/demo-pedal.json", Root / "dsl/examples/bridge-demo.json",
+            Root / "dsl/examples/snapshot-groups.json"]:
+    result.add (f.split_file.name, parse_file(f))
+  for f in walk_files(Root / "dsl/evals/eval-*.json"):
+    result.add (f.split_file.name.replace("eval-", ""), parse_file(f))
+
+proc demo(): JsonNode = parse_file(Root / "dsl/examples/demo-pedal.json")
+
+template compiles(d: JsonNode) =
+  let why = check_doc(d)
+  check why == ""
+
+proc members(d: JsonNode, gid: string): seq[string] = d.find_group(gid).members_of
+proc values(d: JsonNode, st: string): seq[string] =
+  for s in d["state"]:
+    if s["id"].get_str == st: return s["values"].get_elems.map_it(it.get_str)
+
+suite "effects":
+  test "a new pedal is empty and compiles":
+    let d = fresh()
+    check d["groups"].len == 0
+    compiles d
+
+  test "effects get a memory and a free CC; messages and params":
+    var (d, id) = fresh().add_effect("Tube Screamer")
+    check id == "tube_screamer"
+    check d["bindings"]["tube_screamer"]["state"].get_str == "tube_screamer_on"
+    check d["bindings"]["tube_screamer"]["bypass"]["cc"].get_int == 20
+    d = d.add_effect("Delay").doc
+    check d["bindings"]["delay"]["bypass"]["cc"].get_int == 21
+    d = d.update_message("delay", %*{"number": 45, "channel": 2})
+    check d["bindings"]["delay"]["bypass"] == %*{"type": "cc", "cc": 45, "channel": 2}
+    d = d.update_message("delay", %*{"channel": nil})
+    check not d["bindings"]["delay"]["bypass"].has_key("channel")
+    d = d.update_message("delay", %*{"type": "pc"})
+    check d["bindings"]["delay"]["bypass"]["program"].get_int == 45
+    d = d.update_message("delay", %*{"type": "cc"})
+    d = d.add_param("delay", "Time").add_param("delay", "Mix")
+    check d["bindings"]["delay"]["params"].get_elems.map_it(it["id"].get_str) == @["time", "mix"]
+    d = d.update_param("delay", 0, %*{"midi": {"number": 72}, "max": 100})
+    check d["bindings"]["delay"]["params"][0]["midi"]["cc"].get_int == 72
+    d = d.remove_param("delay", 1)
+    check d["bindings"]["delay"]["params"].len == 1
+    compiles d
+
+  test "every example survives adding and removing an effect unchanged":
+    for (name, ex) in examples():
+      let a = ex.add_effect("Probe")
+      check check_doc(a.doc) == ""
+      let b = remove_effect(a.doc, a.id).doc
+      if b != ex: echo "  changed: ", name
+      check b == ex
+
+suite "one at a time and any combination":
+  test "the first member makes the memory, the last takes it away":
+    var d = fresh().add_effect("Tube Screamer").doc
+    d = d.add_group("Amp").doc
+    d = d.add_effect("Champ", "amp").doc
+    d = d.add_effect("JCM800", "amp").doc
+    check d.find_group("amp")["state"].get_str == "amp_choice"
+    check d.values("amp_choice") == @["champ", "jcm800"]
+    compiles d
+    d = d.move_effect("jcm800").doc
+    d = d.move_effect("champ").doc
+    check not d.find_group("amp").has_key("state")
+    compiles d
+
+  test "dragging: reorder (the memory follows), between groups, out":
+    var e = fresh().add_group("A").doc.add_group("B").doc
+    for (n, g) in [("Champ", "a"), ("Plexi", "a"), ("Cab 1", "b"), ("Cab 2", "b")]:
+      e = e.add_effect(n, g).doc
+    var m = e.move_effect("plexi", "a", "champ").doc
+    check m.members("a") == @["plexi", "champ"]
+    check m.values("a_choice") == @["plexi", "champ"]
+    m = m.move_effect("cab_1", "a").doc
+    check m.members("a") == @["plexi", "champ", "cab_1"] and m.members("b") == @["cab_2"]
+    m = m.move_effect("champ", "", "plexi").doc
+    check m.group_of("champ") == nil
+    let keys = to_seq(m["bindings"].keys)
+    check keys.find("champ") < keys.find("plexi")
+    compiles m
+
+  test "any combination has no memory; one at a time again makes it":
+    var e = fresh().add_group("B").doc
+    e = e.add_effect("Cab 1", "b").doc.add_effect("Cab 2", "b").doc
+    let s = e.set_group_kind("b", "set").doc
+    check not s.find_group("b").has_key("state") and s{"state"}.get_elems.all_it(it["id"].get_str != "b_choice")
+    compiles s
+    let back = s.set_group_kind("b", "radio").doc
+    check back.find_group("b")["state"].get_str == "b_choice"
+    compiles back
+
+  test "the demo: uses and refusals":
+    let d = demo()
+    check uses(d).effects["reverb"] == @["Switch 1"]
+    check remove_effect(d, "reverb").refused == @["Switch 1"]
+    check "Switch 3" in move_effect(d, "amp_champ").refused
+    check remove_group(d, "amp_select").refused.len > 0
+
+suite "snapshots":
+  proc rig(): JsonNode =
+    ## Amps one at a time, a drive and a delay, all in a snapshots group.
+    var d = fresh().add_group("Amps").doc
+    d = d.add_effect("Champ", "amps").doc.add_effect("Plexi", "amps").doc
+    d = d.add_effect("Drive").doc.add_effect("Delay").doc.add_effect("Reverb").doc
+    d = d.add_group("Song", "scenes").doc
+    d = d.move_group("amps", "song").doc
+    d = d.move_effect("drive", "song").doc.move_effect("delay", "song").doc
+    d
+
+  test "a snapshots group manages what it contains and picks inside it":
+    var d = rig()
+    check d.find_group("song")["contains"].get_elems.map_it(it.get_str) == @["amps", "drive", "delay"]
+    check d.managed_by("song") == @["drive", "delay"] and d.picked_in("song") == @["amps"]
+    check d.box_of("amps")["id"].get_str == "song"
+    var r = d.add_snapshot("song", "Verse"); d = r.doc
+    d = d.add_snapshot("song", "Chorus").doc
+    check d.snapshots_of("song") == @["verse", "chorus"]
+    check d.find_group("song")["state"].get_str == "song_choice"
+    d = d.set_snapshot_effect("chorus", "drive", true).set_scene_pick("chorus", "amps", "plexi")
+    d = d.set_snapshot_effect("verse", "delay", true)
+    check d.snapshot_on("chorus", "drive") and not d.snapshot_on("verse", "drive")
+    check d.scene_pick("chorus", "amps") == "plexi"
+    compiles d
+    # Taking the drive out of the box takes it out of the snapshots.
+    let out1 = d.move_effect("drive").doc
+    check not out1.snapshot_on("chorus", "drive")
+    compiles out1
+    # Taking the amps out takes the picks.
+    let out2 = d.move_group("amps").doc
+    check out2.scene_pick("chorus", "amps") == "" and out2.box_of("amps") == nil
+    compiles out2
+    # Deleting a snapshot updates the memory; the last one takes it away.
+    var e = d.remove_snapshot("verse").doc
+    check e.snapshots_of("song") == @["chorus"]
+    e = e.remove_snapshot("chorus").doc
+    check not e.find_group("song").has_key("state")
+    compiles e
+
+  test "a snapshots group's contents go back out when it's deleted":
+    var d = rig().add_snapshot("song", "Verse").doc
+    d = d.remove_group("song").doc
+    check d.find_group("song") == nil and d.box_of("amps") == nil
+    check d{"scenes"}.len == 0
+    compiles d
+
+  test "an effect in a group inside the box, and a snapshot that uses it":
+    var d = rig().add_group("Mods", "set").doc
+    d = d.move_group("mods", "song").doc
+    d = d.add_effect("Chorus FX", "mods").doc
+    check "chorus_fx" in d.managed_by("song")
+    d = d.add_snapshot("song", "Lead").doc
+    d = d.set_snapshot_effect("lead", "chorus_fx", true)
+    compiles d
+    # One at a time now: it's picked, not turned on.
+    let r = d.set_group_kind("mods", "radio").doc
+    check not r.snapshot_on("lead", "chorus_fx") and "mods" in r.picked_in("song")
+    compiles r
+
+  test "modes: one at a time <-> snapshots, any combination <-> snapshots":
+    var d = fresh().add_group("Amps").doc
+    d = d.add_effect("Champ", "amps").doc.add_effect("Plexi", "amps").doc
+    let s = d.set_group_kind("amps", "scenes").doc
+    check s.snapshots_of("amps") == @["champ", "plexi"]
+    check s["scenes"]["plexi"]["effects_on"].get_elems.map_it(it.get_str) == @["plexi"]
+    check s.find_group("amps")["contains"].get_elems.map_it(it.get_str) == @["champ", "plexi"]
+    compiles s
+    let back = s.set_group_kind("amps", "radio").doc
+    check back.members("amps") == @["champ", "plexi"] and back{"scenes"}.len == 0
+    check back.values(back.find_group("amps")["state"].get_str) == @["champ", "plexi"]
+    compiles back
+    # A snapshot with two effects on can't be one at a time.
+    let two = s.set_snapshot_effect("plexi", "champ", true)
+    check two.set_group_kind("amps", "radio").refused.len > 0
+    # Any combination <-> snapshots.
+    let set1 = back.set_group_kind("amps", "set").doc
+    let sn = set1.set_group_kind("amps", "scenes").doc
+    check sn.find_group("amps")["contains"].len == 2 and sn.snapshots_of("amps").len == 0
+    compiles sn
+    check sn.set_group_kind("amps", "set").doc.members("amps") == @["champ", "plexi"]
+
+  test "a control that selects a member still works after the switch to snapshots":
+    var d = fresh().add_group("Amps").doc
+    d = d.add_effect("Champ", "amps").doc.add_effect("Plexi", "amps").doc
+    d["controls"].add %*{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [
+      {"op": "select", "group": "amps", "value": "plexi"}]}}
+    compiles d
+    let s = d.set_group_kind("amps", "scenes").doc
+    check s.snapshots_of("amps") == @["champ", "plexi"]
+    compiles s
+    check s.remove_snapshot("plexi").refused == @["Switch 1"]
+
+  test "older scenes become a snapshots group when nothing changes":
+    let d = adopt_scenes(demo())
+    let g = d.find_group("snapshots")
+    check g != nil and g["kind"].get_str == "scenes"
+    check d.snapshots_of("snapshots") == @["clear", "blue", "purple", "white"]
+    check d["scenes"]["purple"]["picks"]["amp_select"].get_str == "jcm800"
+    check not d["scenes"]["purple"].has_key("amp")
+    check "amp_select" in d.picked_in("snapshots") and "reverb" in d.managed_by("snapshots")
+    compiles d
+    check adopt_scenes(d) == d

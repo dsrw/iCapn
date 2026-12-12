@@ -1,0 +1,827 @@
+## The advanced editor's document model (ADVANCED-EDITOR.md): procs that take a
+## DSL document and return a changed copy. Nothing here touches the page, so
+## the same code runs in the browser (Nim -> JS) and in the native tests
+## (`tests/test_editor_model.nim`).
+##
+## Things the editor shows by name keep a stable id and an optional `name` (the
+## compiler ignores `name`), so renaming never rewrites references.
+##
+## Groups (`groups[]`) come in three kinds, which the editor calls modes:
+##   radio   one at a time: members (value -> effect), an enum memory of them
+##   set     any combination: members kept together, nothing enforced
+##   scenes  snapshots: `contains` effects and radio/set groups; its scenes
+##           (`scenes{}` with `group`) turn on and off what it contains and
+##           pick in the one-at-a-time groups inside it; its memory is the
+##           current snapshot.
+
+import std/[json, strutils, sets, tables, sequtils]
+
+type
+  Outcome* = object
+    ## An edit that can be refused: `refused` lists the places that use what
+    ## the edit would take away, and `doc` is then unchanged.
+    doc*: JsonNode
+    refused*: seq[string]
+
+  Uses* = object
+    ## What the controls refer to, each with the places that do.
+    effects*, groups*, scenes*, states*: OrderedTable[string, seq[string]]
+
+proc ok(doc: JsonNode): Outcome = Outcome(doc: doc)
+proc refuse(doc: JsonNode, where: seq[string]): Outcome = Outcome(doc: doc, refused: where)
+
+# --- names and ids ----------------------------------------------------------------
+
+proc humanize*(id: string): string =
+  ## "tube_screamer" -> "Tube Screamer".
+  var up = true
+  for c in id:
+    if c in {'_', '-'}:
+      if result.len > 0 and result[^1] != ' ': result.add ' '
+      up = true
+    elif up and c.is_alpha_ascii:
+      result.add c.to_upper_ascii; up = false
+    else:
+      result.add c; up = not c.is_alpha_numeric
+  result = result.strip
+
+proc slug*(name: string, taken: HashSet[string]): string =
+  ## An id from a name, unique among `taken`.
+  var base = ""
+  for c in name.to_lower_ascii:
+    if c in {'a'..'z', '0'..'9'}: base.add c
+    elif base.len > 0 and base[^1] != '_': base.add '_'
+  base = base.strip(chars = {'_'})
+  if base == "": base = "item"
+  if base[0] in {'0'..'9'}: base = "x" & base
+  result = base
+  var n = 2
+  while result in taken:
+    result = base & "_" & $n
+    inc n
+
+proc obj*(n: JsonNode): JsonNode =
+  ## The object, or an empty one when it's absent: safe to loop over.
+  if n != nil and n.kind == JObject: n else: new_j_object()
+
+proc keys_of(n: JsonNode): seq[string] =
+  if n != nil and n.kind == JObject:
+    for k in n.keys: result.add k
+
+proc keys_list*(n: JsonNode): seq[string] = keys_of(n)
+proc obj_len*(n: JsonNode): int = (if n != nil and n.kind == JObject: n.len else: 0)
+
+proc strs(n: JsonNode): seq[string] =
+  for x in n.get_elems: result.add x.get_str
+
+proc all_ids(doc: JsonNode): HashSet[string] =
+  for k in doc{"bindings"}.keys_of: result.incl k
+  for s in doc{"state"}.get_elems: result.incl s{"id"}.get_str
+  for g in doc{"groups"}.get_elems: result.incl g{"id"}.get_str
+  for k in doc{"scenes"}.keys_of: result.incl k
+  for s in doc{"snapshots"}.get_elems: result.incl s{"id"}.get_str
+
+proc fresh*(): JsonNode =
+  ## A new pedal: nothing in it.
+  %*{"icapn_dsl": "0.2", "device": {"name": "My pedal", "default_channel": 1},
+     "bindings": {}, "state": [], "groups": [], "scenes": {}, "controls": []}
+
+proc ensure(d: JsonNode, key: string, kind: JsonNodeKind) =
+  if d{key} == nil or d[key].kind != kind:
+    d[key] = (if kind == JObject: new_j_object() else: new_j_array())
+
+proc drop(n: JsonNode, key: string) =
+  ## Remove a key if it's there.
+  if n != nil and n.kind == JObject and n.has_key(key): n.delete key
+
+proc drop_empty(d: JsonNode, key: string) =
+  let n = d{key}
+  if n != nil and n.len == 0: d.drop key
+
+proc remove_str(arr: JsonNode, s: string) =
+  ## Remove every `s` from a JSON array of strings, in place.
+  if arr == nil: return
+  var k = 0
+  while k < arr.len:
+    if arr[k].get_str == s: arr.elems.delete k
+    else: inc k
+
+proc insert_before(arr: JsonNode, s, before: string) =
+  ## Put `s` (taken out first) before `before`, or at the end.
+  arr.remove_str s
+  var at = arr.len
+  for k in 0 ..< arr.len:
+    if arr[k].get_str == before: at = k
+  arr.elems.insert(%s, at)
+
+proc reorder_object(o: JsonNode, order: seq[string]): JsonNode =
+  result = new_j_object()
+  for k in order: result[k] = o[k]
+
+# --- who uses what -------------------------------------------------------------------
+
+proc control_name*(c: JsonNode): string =
+  case c{"kind"}.get_str
+  of "encoder": "Encoder"
+  of "expression": "Pedal " & $c{"index"}.get_int
+  else: "Switch " & $c{"index"}.get_int
+
+proc walk_logic(doc: JsonNode, visit: proc (n: JsonNode, where: string)) =
+  ## Visit every object in every handler and output of every control (and
+  ## on_midi), with the place it's in.
+  proc walk(n: JsonNode, where: string) =
+    if n == nil: return
+    case n.kind
+    of JArray:
+      for x in n: walk(x, where)
+    of JObject:
+      visit(n, where)
+      for _, v in n: walk(v, where)
+    else: discard
+  for c in doc{"controls"}.get_elems:
+    let where = control_name(c)
+    for k in ["on", "color", "label", "blink"]: walk(c{k}, where)
+  for h in doc{"on_midi"}.get_elems: walk(h, "Incoming MIDI")
+
+proc add_use(t: var OrderedTable[string, seq[string]], id, where: string) =
+  if id notin t: t[id] = @[]
+  if where notin t[id]: t[id].add where
+
+proc uses*(doc: JsonNode): Uses =
+  var u: Uses
+  walk_logic(doc, proc (n: JsonNode, where: string) =
+    let op = n{"op"}.get_str
+    if op == "effect" and n{"ref"} != nil: u.effects.add_use(n["ref"].get_str, where)
+    if op == "select" and n{"group"} != nil: u.groups.add_use(n["group"].get_str, where)
+    if n{"group"} != nil and n{"group"}.kind == JString and n{"prop"} != nil:
+      u.groups.add_use(n["group"].get_str, where)
+    if op in ["apply_scene", "clear_scene"] and n{"scene"} != nil and n["scene"].kind == JString:
+      u.scenes.add_use(n["scene"].get_str, where)
+    for k in ["target", "get"]:
+      if n{k} != nil and n[k].kind == JString: u.states.add_use(n[k].get_str, where))
+  u
+
+proc places(t: OrderedTable[string, seq[string]], id: string): seq[string] =
+  t.get_or_default(id, @[])
+
+# --- effects ------------------------------------------------------------------------
+
+proc effect_name*(doc: JsonNode, id: string): string =
+  let b = doc{"bindings", id}
+  if b != nil and b{"name"}.get_str != "": b["name"].get_str else: humanize(id)
+
+proc find_group*(doc: JsonNode, gid: string): JsonNode =
+  for g in doc{"groups"}.get_elems:
+    if g{"id"}.get_str == gid: return g
+
+proc kind_of*(g: JsonNode): string = g{"kind"}.get_str("radio")
+proc is_radio*(g: JsonNode): bool = g.kind_of == "radio"
+proc is_snapshots*(g: JsonNode): bool = g.kind_of == "scenes"
+
+proc group_of*(doc: JsonNode, effect_id: string): JsonNode =
+  ## The group an effect is directly in: a radio or set group's members, or a
+  ## snapshots group's contents. nil when it's loose.
+  for g in doc{"groups"}.get_elems:
+    if g.is_snapshots:
+      if effect_id in g{"contains"}.strs: return g
+    else:
+      for _, e in g{"members"}.obj:
+        if e.get_str == effect_id: return g
+
+proc box_of*(doc: JsonNode, gid: string): JsonNode =
+  ## The snapshots group a group is in, or nil.
+  for g in doc{"groups"}.get_elems:
+    if g.is_snapshots and gid in g{"contains"}.strs: return g
+
+proc effect_message*(b: JsonNode): JsonNode =
+  ## The effect's message: the one the compiler uses (bypass, else select).
+  if b{"bypass"} != nil: b["bypass"] else: b{"select"}
+
+proc number_key*(typ: string): string =
+  case typ
+  of "pc": "program"
+  of "note": "note"
+  else: "cc"
+
+proc used_ccs(doc: JsonNode): HashSet[int] =
+  for _, b in doc{"bindings"}.obj:
+    for k in ["bypass", "select", "position"]:
+      let m = b{k}
+      if m != nil and m{"type"}.get_str == "cc": result.incl m{"cc"}.get_int
+    for p in b{"params"}.get_elems:
+      if p{"midi", "type"}.get_str == "cc": result.incl p{"midi", "cc"}.get_int
+
+proc free_cc*(doc: JsonNode, start = 20): int =
+  let used = used_ccs(doc)
+  for cc in start .. 127:
+    if cc notin used: return cc
+
+proc add_member(doc: JsonNode, gid, effect_id: string, before = ""): Outcome
+
+proc add_effect*(doc: JsonNode, name: string, gid = ""): tuple[doc: JsonNode, id: string] =
+  ## A new effect with its own on/off memory, so snapshots and lights agree
+  ## about it. In a group it's added to it.
+  let d = doc.copy
+  d.ensure("bindings", JObject)
+  d.ensure("state", JArray)
+  var ids = all_ids(d)
+  let id = slug(name, ids)
+  ids.incl id
+  let st = slug(id & "_on", ids)
+  d["state"].add %*{"id": st, "type": "bool", "default": false}
+  d["bindings"][id] = %*{"name": name, "bypass": {"type": "cc", "cc": free_cc(d)}, "state": st}
+  if gid != "": return (add_member(d, gid, id).doc, id)
+  (d, id)
+
+proc patch_object(o, patch: JsonNode) =
+  ## Set each key of `patch`; null or "" removes the key.
+  for k, v in patch:
+    if v.kind == JNull or (v.kind == JString and v.get_str == ""): o.drop k
+    else: o[k] = v
+
+proc update_effect*(doc: JsonNode, id: string, patch: JsonNode): JsonNode =
+  result = doc.copy
+  result["bindings"][id].patch_object(patch)
+
+proc set_message*(m, patch: JsonNode): JsonNode =
+  ## A MIDI message with fields changed (`type`, `channel`, `number`): switching
+  ## type keeps the channel and the number; a null channel is the default.
+  result = m.copy
+  let typ = patch{"type"}.get_str
+  if typ != "" and typ != m{"type"}.get_str:
+    var n = 0
+    for k in ["cc", "program", "note"]:
+      if m{k} != nil: n = m[k].get_int; break
+    for k in ["cc", "program", "note", "value", "velocity", "bank"]: result.drop k
+    result["type"] = %typ
+    result[number_key(typ)] = %n
+  if patch.has_key("channel"):
+    let c = patch["channel"]
+    if c.kind == JNull or (c.kind == JString and c.get_str == ""): result.drop "channel"
+    else: result["channel"] = c
+  if patch.has_key("number"): result[number_key(result{"type"}.get_str)] = patch["number"]
+
+proc update_message*(doc: JsonNode, id: string, patch: JsonNode): JsonNode =
+  ## Patch the effect's main message (bypass or select).
+  result = doc.copy
+  let b = result["bindings"][id]
+  let key = if b{"bypass"} != nil: "bypass" elif b{"select"} != nil: "select" else: "bypass"
+  let m = if b{key} != nil: b[key] else: %*{"type": "cc", "cc": 0}
+  b[key] = set_message(m, patch)
+
+proc add_param*(doc: JsonNode, id, label: string): JsonNode =
+  result = doc.copy
+  let b = result["bindings"][id]
+  b.ensure("params", JArray)
+  var taken: HashSet[string]
+  for p in b["params"]: taken.incl p{"id"}.get_str
+  var midi = %*{"type": "cc", "cc": free_cc(result)}
+  let ch = effect_message(b){"channel"}
+  if ch != nil: midi["channel"] = ch
+  b["params"].add %*{"id": slug(label, taken), "label": label, "midi": midi}
+
+proc update_param*(doc: JsonNode, id: string, i: int, patch: JsonNode): JsonNode =
+  result = doc.copy
+  let p = result["bindings"][id]["params"][i]
+  for k, v in patch:
+    if k == "midi":
+      p["midi"] = set_message(if p{"midi"} != nil: p["midi"] else: %*{"type": "cc", "cc": 0}, v)
+    elif v.kind == JNull or (v.kind == JString and v.get_str == ""): p.drop k
+    else: p[k] = v
+
+proc remove_param*(doc: JsonNode, id: string, i: int): JsonNode =
+  result = doc.copy
+  let b = result["bindings"][id]
+  b["params"].elems.delete i
+  b.drop_empty "params"
+
+# --- snapshots (scenes in a snapshots group) ----------------------------------------------
+
+proc scene_name*(doc: JsonNode, sid: string): string =
+  let sc = doc{"scenes", sid}
+  if sc != nil and sc{"name"}.get_str != "": sc["name"].get_str else: humanize(sid)
+
+proc state_decl(d: JsonNode, id: string): JsonNode =
+  for s in d{"state"}.get_elems:
+    if s{"id"}.get_str == id: return s
+
+proc snapshots_of*(doc: JsonNode, gid: string): seq[string] =
+  ## A snapshots group's snapshots, in order (its memory's values).
+  let g = doc.find_group(gid)
+  if g == nil or g{"state"} == nil: return
+  let s = doc.state_decl(g["state"].get_str)
+  if s != nil: result = s{"values"}.strs
+
+proc members_of*(g: JsonNode): seq[string] =
+  ## A radio or set group's effects, in order.
+  for _, e in g{"members"}.obj: result.add e.get_str
+
+proc managed_by*(doc: JsonNode, gid: string): seq[string] =
+  ## The effects a snapshots group turns on and off: the ones it contains, and
+  ## the members of the "any combination" groups in it.
+  let g = doc.find_group(gid)
+  if g == nil: return
+  for x in g{"contains"}.strs:
+    let inner = doc.find_group(x)
+    if inner == nil: result.add x
+    elif inner.kind_of == "set": result.add inner.members_of
+
+proc picked_in*(doc: JsonNode, gid: string): seq[string] =
+  ## The one-at-a-time groups a snapshots group picks in.
+  let g = doc.find_group(gid)
+  if g == nil: return
+  for x in g{"contains"}.strs:
+    let inner = doc.find_group(x)
+    if inner != nil and inner.is_radio: result.add x
+
+proc tidy(d: JsonNode) =
+  ## After something moved: a snapshot only turns on what its group manages and
+  ## only picks in the groups it contains, with values they still have.
+  for sid, sc in d{"scenes"}.obj:
+    let gid = sc{"group"}.get_str
+    if gid == "": continue
+    let managed = d.managed_by(gid)
+    if sc{"effects_on"} != nil:
+      var keep = new_j_array()
+      for e in sc["effects_on"]:
+        if e.get_str in managed: keep.add e
+      sc["effects_on"] = keep
+    if sc{"picks"} != nil:
+      let groups = d.picked_in(gid)
+      for g in sc["picks"].keys_of:
+        let inner = d.find_group(g)
+        if g notin groups or inner == nil or not inner{"members"}.has_key(sc["picks"][g].get_str):
+          sc["picks"].drop g
+      sc.drop_empty "picks"
+
+# --- groups ---------------------------------------------------------------------------
+
+proc group_name*(g: JsonNode): string =
+  if g{"name"}.get_str != "": g["name"].get_str else: humanize(g{"id"}.get_str)
+
+proc add_group*(doc: JsonNode, name: string, kind = "radio"): tuple[doc: JsonNode, id: string] =
+  let d = doc.copy
+  d.ensure("groups", JArray)
+  let id = slug(name, all_ids(d))
+  var g = %*{"id": id, "name": name, "kind": kind}
+  if kind == "scenes": g["contains"] = new_j_array()
+  else: g["members"] = new_j_object()
+  d["groups"].add g
+  (d, id)
+
+proc rename_group*(doc: JsonNode, gid, name: string): JsonNode =
+  result = doc.copy
+  result.find_group(gid)["name"] = %name
+
+proc refers_state(x: JsonNode, g: JsonNode): bool =
+  x != nil and x.kind == JObject and
+    ((x{"get"} != nil and x["get"].get_str == g{"state"}.get_str) or
+     (x{"group"} != nil and x["group"].get_str == g{"id"}.get_str))
+
+proc value_uses*(doc: JsonNode, g: JsonNode, value: string): seq[string] =
+  ## Places that name a value of the group's memory: selects, matches and
+  ## comparisons in the controls, and snapshots that pick it.
+  var out_places: seq[string]
+  if g{"state"} == nil: return
+  walk_logic(doc, proc (n: JsonNode, where: string) =
+    let op = n{"op"}.get_str
+    var hit = (op == "select" and n{"group"}.get_str == g{"id"}.get_str and n{"value"}.get_str == value) or
+              (op == "set" and n{"target"}.get_str == g{"state"}.get_str and n{"value"}.get_str == value)
+    if not hit and n{"cases"} != nil and n["cases"].has_key(value):
+      hit = refers_state(if n{"value"} != nil: n["value"] else: n{"match"}, g)
+    for k in ["eq", "ne"]:
+      if not hit and n{k} != nil and n[k].kind == JArray:
+        var has_value, has_ref = false
+        for x in n[k]:
+          if x.kind == JString and x.get_str == value: has_value = true
+          if refers_state(x, g): has_ref = true
+        hit = has_value and has_ref
+    if hit and where notin out_places: out_places.add where)
+  result = out_places
+  if g.is_snapshots:
+    for w in uses(doc).scenes.places(value):
+      if w notin result: result.add w
+  else:
+    for sid, sc in doc{"scenes"}.obj:
+      if sc{"picks", g{"id"}.get_str}.get_str == value or
+         (sc{"amp"}.get_str == value and g{"members"}.has_key(value)):
+        result.add "Snapshot " & scene_name(doc, sid)
+
+proc group_uses*(doc: JsonNode, g: JsonNode): seq[string] =
+  ## Controls that use the group itself (select, its active member, its memory).
+  let u = uses(doc)
+  result = u.groups.places(g{"id"}.get_str)
+  if g{"state"} != nil:
+    for w in u.states.places(g["state"].get_str):
+      if w notin result: result.add w
+
+proc give_memory(d: JsonNode, g: JsonNode, values: seq[string]) =
+  ## The enum memory behind a one-at-a-time or snapshots group.
+  if values.len == 0: return
+  d.ensure("state", JArray)
+  let st = slug(g["id"].get_str & "_choice", all_ids(d))
+  d["state"].add %*{"id": st, "type": "enum", "values": values, "default": values[0]}
+  g["state"] = %st
+  if g.is_radio:
+    g["min_active"] = %1; g["max_active"] = %1
+
+proc take_memory(d: JsonNode, g: JsonNode) =
+  if g{"state"} != nil:
+    let st = g["state"].get_str
+    var keep = new_j_array()
+    for s in d{"state"}.get_elems:
+      if s{"id"}.get_str != st: keep.add s
+    d["state"] = keep
+  g.drop "state"; g.drop "min_active"; g.drop "max_active"
+  d.drop_empty "state"
+
+proc set_values(d: JsonNode, g: JsonNode, values: seq[string]) =
+  ## Keep a group's memory in step with its members or snapshots, in order.
+  if values.len == 0:
+    d.take_memory g
+  elif g{"state"} == nil:
+    d.give_memory(g, values)
+  else:
+    let s = d.state_decl(g["state"].get_str)
+    if s != nil:
+      s["values"] = %values
+      if s{"default"}.get_str notin values: s["default"] = %values[0]
+
+proc remove_member(doc: JsonNode, gid, effect_id: string): Outcome =
+  ## Take an effect out of its group. Refused while a control names its value.
+  let g0 = doc.find_group(gid)
+  if g0.is_snapshots:
+    let d = doc.copy
+    d.find_group(gid)["contains"].remove_str effect_id
+    d.tidy
+    return ok(d)
+  var value = ""
+  for v, e in g0{"members"}.obj:
+    if e.get_str == effect_id: value = v
+  if value == "": return ok(doc)
+  var where: seq[string]
+  for w in value_uses(doc, g0, value):
+    if not w.starts_with("Snapshot "): where.add w
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  let g = d.find_group(gid)
+  g["members"].drop value
+  for _, sc in d{"scenes"}.obj:
+    if sc{"picks", gid}.get_str == value:
+      sc["picks"].drop gid
+      sc.drop_empty "picks"
+    if sc{"amp"}.get_str == value: sc.drop "amp"
+  if g.is_radio: d.set_values(g, g["members"].keys_of)
+  d.tidy
+  ok(d)
+
+proc add_member(doc: JsonNode, gid, effect_id: string, before = ""): Outcome =
+  ## Put an effect in a group (out of any other), before `before` or at the end.
+  var d = doc.copy
+  let old = d.group_of(effect_id)
+  if old != nil and old{"id"}.get_str != gid:
+    let r = remove_member(d, old["id"].get_str, effect_id)
+    if r.refused.len > 0: return r
+    d = r.doc
+  let g = d.find_group(gid)
+  if g.is_snapshots:
+    g.ensure("contains", JArray)
+    g["contains"].insert_before(effect_id, before)
+    d.tidy
+    return ok(d)
+  g.ensure("members", JObject)
+  var entries: seq[(string, string)]
+  var mine = ("", effect_id)
+  for v, e in g["members"]:
+    if e.get_str == effect_id: mine = (v, effect_id)
+    else: entries.add (v, e.get_str)
+  if mine[0] == "":
+    var taken: HashSet[string]
+    for (v, _) in entries: taken.incl v
+    mine[0] = slug(effect_id, taken)
+  var at = entries.len
+  for k, (_, e) in entries:
+    if e == before: at = k
+  entries.insert(mine, at)
+  var members = new_j_object()
+  for (v, e) in entries: members[v] = %e
+  g["members"] = members
+  if g.is_radio: d.set_values(g, entries.map_it(it[0]))
+  d.tidy
+  ok(d)
+
+proc move_effect*(doc: JsonNode, effect_id: string, gid = "", before = ""): Outcome =
+  ## Move an effect into a group ("" for none), before another effect or at
+  ## the end. This is what dragging does.
+  if gid != "": return add_member(doc, gid, effect_id, before)
+  var d = doc
+  let old = doc.group_of(effect_id)
+  if old != nil:
+    let r = remove_member(doc, old["id"].get_str, effect_id)
+    if r.refused.len > 0: return r
+    d = r.doc
+  else:
+    d = doc.copy
+  var keys = d["bindings"].keys_of.filter_it(it != effect_id)
+  var at = keys.len
+  for k, x in keys:
+    if x == before: at = k
+  keys.insert(effect_id, at)
+  d["bindings"] = d["bindings"].reorder_object(keys)
+  ok(d)
+
+proc move_group*(doc: JsonNode, gid: string, into = "", before = ""): Outcome =
+  ## Move a one-at-a-time or any-combination group into a snapshots group
+  ## (`into`), or out to the rig ("" ), before another group or at the end.
+  let g0 = doc.find_group(gid)
+  if g0 == nil or g0.is_snapshots and into != "": return ok(doc)
+  let d = doc.copy
+  let old = d.box_of(gid)
+  if old != nil: old["contains"].remove_str gid
+  if into != "":
+    let box = d.find_group(into)
+    box.ensure("contains", JArray)
+    box["contains"].insert_before(gid, before)
+  else:
+    var order = d["groups"].get_elems.map_it(it{"id"}.get_str).filter_it(it != gid)
+    var at = order.len
+    for k, x in order:
+      if x == before: at = k
+    order.insert(gid, at)
+    var groups = new_j_array()
+    for x in order: groups.add d.find_group(x)
+    d["groups"] = groups
+  d.tidy
+  ok(d)
+
+proc remove_scene_raw(d: JsonNode, sid: string) =
+  d["scenes"].drop sid
+
+proc remove_group*(doc: JsonNode, gid: string): Outcome =
+  ## Delete a group; its effects (and the groups in a snapshots group) stay.
+  let g = doc.find_group(gid)
+  var where = group_uses(doc, g)
+  if g.is_snapshots:
+    let u = uses(doc)
+    for sid in doc.snapshots_of(gid):
+      for w in u.scenes.places(sid):
+        if w notin where: where.add w
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  if g.is_snapshots:
+    for sid in d.snapshots_of(gid): d.remove_scene_raw sid
+  else:
+    for _, sc in d{"scenes"}.obj:
+      if sc{"picks", gid} != nil:
+        sc["picks"].drop gid
+        sc.drop_empty "picks"
+      if sc{"amp"} != nil and g{"members"}.has_key(sc["amp"].get_str): sc.drop "amp"
+    let box = d.box_of(gid)
+    if box != nil:
+      # Its effects stay in the snapshots group it was in.
+      let at = box["contains"].strs.find(gid)
+      box["contains"].remove_str gid
+      var k = at
+      for e in g.members_of:
+        box["contains"].elems.insert(%e, k); inc k
+  d.take_memory d.find_group(gid)
+  var keep = new_j_array()
+  for x in d["groups"]:
+    if x{"id"}.get_str != gid: keep.add x
+  d["groups"] = keep
+  d.tidy
+  ok(d)
+
+proc set_group_kind*(doc: JsonNode, gid, kind: string): Outcome =
+  ## Change a group's mode: "radio" (one at a time), "set" (any combination)
+  ## or "scenes" (snapshots). One at a time becomes snapshots that each turn on
+  ## one effect; snapshots become one at a time only when each turns on exactly
+  ## one effect. Refused when a control relies on what would go.
+  let g0 = doc.find_group(gid)
+  let was = g0.kind_of
+  if was == kind: return ok(doc)
+  let d = doc.copy
+  let g = d.find_group(gid)
+  case was & ">" & kind
+  of "radio>set":
+    let where = group_uses(doc, g0)
+    if where.len > 0: return refuse(doc, where)
+    g["kind"] = %"set"
+    d.take_memory g
+    for _, sc in d{"scenes"}.obj:
+      if sc{"picks", gid} != nil: sc["picks"].drop gid; sc.drop_empty "picks"
+      if sc{"amp"} != nil and g["members"].has_key(sc["amp"].get_str): sc.drop "amp"
+  of "set>radio":
+    if d.box_of(gid) != nil:
+      # Its members were turned on and off by snapshots; now they're picked.
+      for _, sc in d{"scenes"}.obj:
+        if sc{"group"}.get_str == d.box_of(gid)["id"].get_str:
+          for e in g.members_of: sc{"effects_on"}.remove_str e
+    g["kind"] = %"radio"
+    d.give_memory(g, g["members"].keys_of)
+  of "set>scenes", "radio>scenes":
+    if d.box_of(gid) != nil: return refuse(doc, @["it's in " & group_name(d.box_of(gid))])
+    let where = if was == "radio": group_uses(doc, g0) else: @[]
+    let values = g["members"].keys_of
+    let effects = g.members_of
+    # A control that selects a member keeps working when the snapshot that
+    # turns that member on has the member's value as its id.
+    var snaps: seq[string]
+    if was == "radio":
+      # Scene ids only need to differ from other scenes'.
+      var ids = d{"scenes"}.keys_of.to_hash_set
+      for k, v in values:
+        let sid = if v notin ids: v else: slug(v, ids)
+        if sid != v and where.len > 0: return refuse(doc, where)
+        ids.incl sid
+        snaps.add sid
+    for _, sc in d{"scenes"}.obj:
+      if sc{"picks", gid} != nil: sc["picks"].drop gid; sc.drop_empty "picks"
+      if sc{"amp"} != nil and g["members"].has_key(sc["amp"].get_str): sc.drop "amp"
+    let st = g{"state"}
+    g.drop "members"; g.drop "min_active"; g.drop "max_active"
+    g["kind"] = %"scenes"
+    g["contains"] = %effects
+    d.ensure("scenes", JObject)
+    for k, sid in snaps:
+      d["scenes"][sid] = %*{"name": effect_name(d, effects[k]), "group": gid, "effects_on": [effects[k]]}
+    if st != nil:
+      let s = d.state_decl(st.get_str)
+      s["values"] = %snaps
+      s["default"] = %snaps[0]
+  of "scenes>radio", "scenes>set":
+    var effects: seq[string]
+    for x in g{"contains"}.strs:
+      if d.find_group(x) != nil: return refuse(doc, @["it has groups in it"])
+      effects.add x
+    let snaps = d.snapshots_of(gid)
+    if kind == "radio":
+      # Each snapshot must turn on exactly one effect, each a different one.
+      var seen: seq[string]
+      for sid in snaps:
+        let on = d["scenes"][sid]{"effects_on"}.strs
+        if on.len != 1 or on[0] in seen or d["scenes"][sid]{"picks"} != nil:
+          return refuse(doc, @["snapshot " & scene_name(d, sid) & " turns on " &
+                               (if on.len == 1: "an effect another one does" else: $on.len & " effects")])
+        seen.add on[0]
+      var members = new_j_object()
+      for sid in snaps: members[sid] = d["scenes"][sid]["effects_on"][0]
+      for e in effects:
+        if e notin seen: members[slug(e, members.keys_of.to_hash_set)] = %e
+      for sid in snaps: d["scenes"].drop sid
+      g.drop "contains"
+      g["kind"] = %"radio"
+      g["members"] = members
+      if g{"state"} != nil:
+        let s = d.state_decl(g["state"].get_str)
+        s["values"] = %members.keys_of
+        g["min_active"] = %1; g["max_active"] = %1
+      else:
+        d.give_memory(g, members.keys_of)
+    else:
+      let where = group_uses(doc, g0)
+      if where.len > 0: return refuse(doc, where)
+      let u = uses(doc)
+      for sid in snaps:
+        if u.scenes.places(sid).len > 0: return refuse(doc, u.scenes.places(sid))
+      for sid in snaps: d["scenes"].drop sid
+      d.take_memory g
+      g.drop "contains"
+      g["kind"] = %"set"
+      var members = new_j_object()
+      for e in effects: members[slug(e, members.keys_of.to_hash_set)] = %e
+      g["members"] = members
+  else: return ok(doc)
+  d.tidy
+  ok(d)
+
+proc add_snapshot*(doc: JsonNode, gid, name: string): tuple[doc: JsonNode, id: string] =
+  ## A new snapshot in a snapshots group: nothing on yet.
+  let d = doc.copy
+  d.ensure("scenes", JObject)
+  let id = slug(name, all_ids(d))
+  d["scenes"][id] = %*{"name": name, "group": gid, "effects_on": []}
+  d.set_values(d.find_group(gid), d.snapshots_of(gid) & id)
+  (d, id)
+
+proc rename_scene*(doc: JsonNode, sid, name: string): JsonNode =
+  result = doc.copy
+  result["scenes"][sid]["name"] = %name
+
+proc remove_snapshot*(doc: JsonNode, sid: string): Outcome =
+  let gid = doc{"scenes", sid}{"group"}.get_str
+  var where = uses(doc).scenes.places(sid)
+  let g = doc.find_group(gid)
+  if g != nil:
+    for w in value_uses(doc, g, sid):
+      if w notin where: where.add w
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  d.remove_scene_raw sid
+  if g != nil:
+    d.set_values(d.find_group(gid), d.snapshots_of(gid).filter_it(it != sid))
+  ok(d)
+
+proc snapshot_on*(doc: JsonNode, sid, effect_id: string): bool =
+  effect_id in doc{"scenes", sid}{"effects_on"}.strs
+
+proc set_snapshot_effect*(doc: JsonNode, sid, effect_id: string, on: bool): JsonNode =
+  result = doc.copy
+  let sc = result["scenes"][sid]
+  sc.ensure("effects_on", JArray)
+  sc["effects_on"].remove_str effect_id
+  if on: sc["effects_on"].add %effect_id
+
+proc scene_pick*(doc: JsonNode, sid, gid: string): string =
+  ## A scene's choice in a one-at-a-time group (a member value), or "".
+  let sc = doc{"scenes", sid}
+  if sc == nil: return ""
+  if sc{"picks", gid} != nil: return sc["picks"][gid].get_str
+  let amp = sc{"amp"}.get_str
+  if amp != "":
+    # `amp` belongs to the first group that has the value, as the compiler reads it.
+    for g in doc{"groups"}.get_elems:
+      if g.is_radio and g{"members"}.has_key(amp):
+        return (if g{"id"}.get_str == gid: amp else: "")
+
+proc set_scene_pick*(doc: JsonNode, sid, gid, value: string): JsonNode =
+  ## Set (or with "" clear) a snapshot's pick in a group; an older `amp` for
+  ## that group becomes a pick.
+  result = doc.copy
+  let sc = result["scenes"][sid]
+  let g = result.find_group(gid)
+  if sc{"amp"} != nil and g{"members"}.has_key(sc["amp"].get_str): sc.drop "amp"
+  sc.ensure("picks", JObject)
+  if value == "": sc["picks"].drop gid
+  else: sc["picks"][gid] = %value
+  sc.drop_empty "picks"
+
+proc adopt_scenes*(doc: JsonNode): JsonNode =
+  ## Scenes in no group (older documents) become the snapshots of a new group
+  ## that contains what they turn on and off and the groups they pick in, when
+  ## that changes nothing about what they do. Otherwise the document is
+  ## returned as it is.
+  var loose_scenes: seq[string]
+  for sid, sc in doc{"scenes"}.obj:
+    if sc{"group"} == nil: loose_scenes.add sid
+  if loose_scenes.len == 0: return doc
+  var effects, groups: seq[string]
+  for sid in loose_scenes:
+    for e in doc["scenes"][sid]{"effects_on"}.strs:
+      if e notin effects: effects.add e
+    for g in doc{"groups"}.get_elems:
+      if g.is_radio and scene_pick(doc, sid, g{"id"}.get_str) != "" and g{"id"}.get_str notin groups:
+        groups.add g{"id"}.get_str
+  for e in effects:
+    if doc.group_of(e) != nil: return doc
+  for gid in groups:
+    if doc.box_of(gid) != nil: return doc
+  let d = doc.copy
+  for sid in loose_scenes:
+    let sc = d["scenes"][sid]
+    for gid in groups:
+      let v = scene_pick(doc, sid, gid)
+      if v != "":
+        sc.ensure("picks", JObject)
+        sc["picks"][gid] = %v
+    sc.drop "amp"
+  let id = slug("snapshots", all_ids(d))
+  for sid in loose_scenes: d["scenes"][sid]["group"] = %id
+  let g = %*{"id": id, "name": "Snapshots", "kind": "scenes", "contains": groups & effects}
+  d.ensure("groups", JArray)
+  d["groups"].add g
+  d.give_memory(d.find_group(id), loose_scenes)
+  d
+
+# --- removing an effect -------------------------------------------------------------
+
+proc remove_effect*(doc: JsonNode, id: string): Outcome =
+  ## Remove an effect, its memory (if nothing else uses it), and it from
+  ## snapshots and groups. Refused, with the places, while controls use it.
+  let u = uses(doc)
+  var where = u.effects.places(id)
+  let g = doc.group_of(id)
+  if g != nil and not g.is_snapshots:
+    for v, e in g{"members"}.obj:
+      if e.get_str == id:
+        for w in value_uses(doc, g, v):
+          if w notin where and not w.starts_with("Snapshot "): where.add w
+  if where.len > 0: return refuse(doc, where)
+  var d = doc.copy
+  if g != nil: d = remove_member(d, g["id"].get_str, id).doc
+  let b = d["bindings"][id]
+  d["bindings"].drop id
+  let st = b{"state"}.get_str
+  if st != "" and u.states.places(st).len == 0:
+    var still = false
+    for _, x in d["bindings"]:
+      if x{"state"}.get_str == st: still = true
+    if not still:
+      var keep = new_j_array()
+      for s in d{"state"}.get_elems:
+        if s{"id"}.get_str != st: keep.add s
+      d["state"] = keep
+  for _, sc in d{"scenes"}.obj: sc{"effects_on"}.remove_str id
+  d.drop_empty "bindings"
+  d.drop_empty "state"
+  ok(d)

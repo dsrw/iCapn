@@ -24,9 +24,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 | UI | Document |
 |---|---|
 | effect | `bindings` entry |
-| group (one at a time) | `groups` entry, plus its enum state |
-| scene | `scenes` entry: an amp and which effects are on, applied by any switch |
-| snapshot | `snapshots` entry: a set of memories saved live on the pedal and recalled later |
+| group | `groups` entry; its mode is its `kind` |
+| one at a time | `"kind": "radio"`, plus its enum state |
+| any combination | `"kind": "set"` |
+| snapshots (a group's mode) | `"kind": "scenes"`: it `contains` effects and groups, its state is the current snapshot |
+| snapshot | a `scenes` entry with `group`: which effects in its group are on, and a pick in each one-at-a-time group in it |
 | memory | `state` entry |
 | modes | an enum state's `values` |
 | step | action |
@@ -37,10 +39,12 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 - **Header:** pedal name, Edit | Play | JSON, Send to pedal. Pages (banks) will
   get a selector here when they exist; nothing else should depend on where it
   goes.
-- **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param),
-  the groups as "one at a time" boxes, and the scenes. Each opens a form.
-- **The pedal** (middle): drawn like the physical pedal. Switches 6–10 on top,
-  1–5 below, the encoder between switches 3/4 and 8/9, the expression pedals
+- **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
+  and the groups as boxes, snapshots groups holding their effects, groups and
+  snapshots. Each opens a form.
+- **The pedal** (middle): drawn like the physical pedal, by the same component
+  as the simulator page (`web/pedal/`). Switches 1–5 along the top, 6–10 below,
+  the encoder between switches 3/4 and 8/9, the expression pedals
   along the bottom. An expression pedal in a continuous mode (anything that uses
   the whole range) looks like a treadle; in toggle or momentary it looks like a
   footswitch. The picture comes from a layout description (positions and kinds
@@ -59,20 +63,29 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   state.
 - **Groups:** a new pedal has none. Grouping is done with the mouse: drag
   effects between groups, out of them, or onto the narrow + at the end of the
-  rig to make a new group. A group's effects go on **one at a time** (amps,
-  channels: the editor makes and maintains the enum memory behind it) or in
-  **any combination** (`"kind": "set"`: just kept together). Empty and
-  any-combination groups aren't compiled.
+  rig to make a new group; drag a group by its name into a snapshots group, or
+  onto the + to take it out again. A group has a **mode**:
+  - **One at a time** (amps, channels): the editor makes and maintains the enum
+    memory behind it.
+  - **Any combination**: the effects are just kept together.
+  - **Snapshots**: the group holds effects and one-at-a-time or any-combination
+    groups (one level), and each snapshot sets everything in it: its effects on
+    or off, and a pick in each one-at-a-time group (or leave it). What's in the
+    box is what the snapshots control; a group around everything is
+    whole-board snapshots. Switching modes converts: one at a time becomes
+    snapshots that each turn on one effect; snapshots go back to one at a time
+    only if each turns on exactly one.
 - **Adding things:** the + for another effect sits in the corner of the last
-  one; groups and scenes have theirs in their title bar. Where there's none of
-  something yet, a narrow + stands where the first would go; at the end of the
-  rig it asks whether to make a group or a scene (just a group once scenes
-  exist). Stompboxes keep one width and grow taller for long names.
-- **Scenes** are edited as a grid: every effect the scenes manage, on or off,
-  per scene, plus a pick in each one-at-a-time group (`picks`, program
-  format 3). Nothing is implied, because a scene turns off every
-  managed effect it doesn't list, and adding an effect to one scene changes the
-  others.
+  one, and the + for another snapshot on the last snapshot; groups have theirs
+  (another effect) in their title bar. Where there's none of something yet, a
+  narrow + stands where the first would go. The narrow + at the end of the rig
+  makes a group. Stompboxes keep one width and grow taller for long names.
+- **Snapshots** are edited as a grid per group: a row per effect it sets (On or
+  Off) and per one-at-a-time group in it (a pick, or Leave), a column per
+  snapshot. Under the covers they're scenes (`"kind": "scenes"`, program
+  format 4); older documents' scenes, which manage every effect any scene turns
+  on, become a snapshots group around those effects when they're opened, if
+  that changes nothing.
 
 ## Lines
 
@@ -160,9 +173,13 @@ step that caused them, in plain words.
 
 ## How it's built
 
-- Preact with htm (MIT, no build step). htmx was considered: it swaps HTML
-  from a server, and here everything (the document, compiler, simulator, undo,
-  MIDI) runs in the page with no server, so it doesn't fit.
+- Nim, compiled to JS, with Karax (MIT, vendored in `web/vendor/karax` with
+  a one-line fix for Nim 2.4). The document model (`app/model.nim`) is plain
+  Nim over `JsonNode`, so its tests run natively, and the page compiles
+  documents with the same compiler the pedal's programs come from, in-process.
+  Preact (with htm) was the first choice and the first version; driving it from
+  Nim would have meant a hand-kept bridge, and htmx swaps HTML from a server,
+  where everything here runs in the page.
 - Components don't assume the page around them, so the mobile app can show
   them in a web view. Talking to the pedal goes through a small transport
   interface (send, read): WebMIDI on desktop, the app's native side in a web
@@ -174,10 +191,13 @@ step that caused them, in plain words.
 
 ## Order
 
-1. The rig forms: effects, groups, scenes. **Built:** `web/editor/app/`
-   (`model.js` edits the document, `main.js` is the page; tested by
-   `node web/editor/test-model.mjs`). It shares the text editor's draft, so
-   controls are still set up there until step 2.
+1. The rig forms: effects, groups (three modes), snapshots. **Built:**
+   `web/editor/app/` (`model.nim` edits the document, `main.nim` is the page,
+   `web/editor/build.sh` builds it; tested by
+   `nim c -r --hints:off tests/test_editor_model.nim`). It shares the text
+   editor's draft, so controls are still set up there until step 2. The pedal
+   is drawn on the stage, with each switch's name; picking a switch opens a
+   placeholder panel.
 2. The pedal picture with the side panel, standard controls first.
 3. Steps and patterns.
 4. Play-mode tracing.

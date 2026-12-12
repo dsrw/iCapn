@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Build the web editor: the rules compiler + simulated pedal (Nim -> JS) and
-# the bundled examples. Then open web/editor/index.html in Chrome or Edge
+# Build the web editor: the rules compiler + simulated pedal (Nim -> JS), the
+# advanced editor (app/, Nim -> JS) and the bundled examples. Then open web/editor/index.html in Chrome or Edge
 # (Web MIDI with SysEx; Safari has no Web MIDI).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$HERE/../.."
 nim js -d:release --hints:off --warnings:off -o:"$HERE/icapn.js" "$HERE/bridge.nim"
+# The advanced editor (app/main.nim, Karax), compiler included.
+nim js -d:release --hints:off --warnings:off --path:"$ROOT/web/vendor/karax" -o:"$HERE/app/app.js" "$HERE/app/main.nim"
 python3 - "$ROOT" "$HERE/examples.js" <<'PY'
 import json, sys, glob, os
 root, out = sys.argv[1], sys.argv[2]

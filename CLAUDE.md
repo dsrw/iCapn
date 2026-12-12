@@ -40,7 +40,9 @@ Two layers (see memory `icaptain-binding-layers`):
   `web/editor/build.sh` rebuilds the browser editor; its Blocks tab
 (`web/editor/visual.js`, Blockly vendored) is tested by
 `node web/editor/test-visual.mjs`; the new editor (`web/editor/app/`,
-  Preact + htm vendored, design in `ADVANCED-EDITOR.md`) by `node web/editor/test-model.mjs`. `NIM_EXTRA=-d:rules_demo
+  Nim with Karax (vendored in `web/vendor/karax`), design in `ADVANCED-EDITOR.md`) by
+  `nim c -r --hints:off tests/test_editor_model.nim` (its document model runs natively). The
+  pedal drawing (`web/pedal/`) is shared by the editor and the simulator page (`sim/web/`). `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.

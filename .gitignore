@@ -43,3 +43,4 @@ dsl/engine/eval_runner
 
 # Machine-specific toolchain env, sourced by build_pico.sh (see PICO_BUILD.md).
 local.env
+web/editor/app/app.js

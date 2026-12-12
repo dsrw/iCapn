@@ -49,7 +49,6 @@ header a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);min-height:calc(100vh - 220px)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .stage{padding:20px;display:flex;flex-direction:column;gap:12px}
-.placeholder{border:1px dashed var(--line);border-radius:18px;min-height:320px;display:grid;place-items:center;color:var(--dim);text-align:center;padding:24px}
 .panel{background:var(--panel);border-left:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 @media(max-width:900px){.panel{border-left:0;border-top:1px solid var(--line)}}
 .panel h2{margin:0;font-size:22px;line-height:1.1;font-stretch:108%}
@@ -95,3 +94,13 @@ td .in.num{width:4.2em}
 .menu button{background:none;border:0;border-radius:6px;padding:8px 14px;text-align:left;min-width:7em}
 .menu button:hover,.menu button:focus-visible{background:var(--raise)}
 .hint{margin:0;font-size:13px;color:var(--dim);min-height:116px;display:grid;place-items:center;padding:0 12px}
+.box.nested{background:var(--raise);padding:8px 10px}
+.box.dragging{opacity:.5}
+.box.snaps{border-style:solid;border-width:2px}
+.snaprow{border-top:1px dashed var(--line);padding-top:8px}
+.add.narrow.short{min-height:40px}
+.chip.static{cursor:default}
+.hint.small{min-height:0;display:block;padding:0;font-size:12px}
+.box h3 .title[draggable=true]{cursor:grab}
+.stage .pedal-dev{--pedal-dim:var(--dim)}
+.stage{align-items:stretch}
