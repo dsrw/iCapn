@@ -25,7 +25,7 @@ echo ">> bundling -> web/sim.bundle.js"
 node_modules/.bin/esbuild web/sim-entry.mjs --bundle --format=iife --platform=browser --outfile=web/sim.bundle.js
 
 echo ">> the page (Nim + Karax) -> web/sim.js, and the shared pedal styles"
-nim js -d:release --hints:off --path:../web/vendor/karax -o:web/sim.js web/sim_page.nim
+nim js -d:release --hints:off --warnings:off --path:../web/vendor/karax -o:web/sim.js web/sim_page.nim
 cp ../web/pedal/pedal.css web/pedal.css
 
 ls -la web/sim.bundle.js web/sim.js

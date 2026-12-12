@@ -25,9 +25,9 @@ function b64ToBytes(b64) {
 }
 
 export class IcapSim extends IcapCore {
-  constructor({ imageData, onLeds, uf2 } = {}) {
+  constructor({ imageData, onLeds, uf2, store } = {}) {
     const lcd = new ST7789Canvas(imageData);
-    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd, onLeds });
+    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd, onLeds, store });
     this._raf = null;
     this._lastWall = 0;
     this._debtMs = 0;

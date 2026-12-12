@@ -40,14 +40,41 @@ export function uf2ToFlash(bytes, mcu) {
   }
 }
 
+// The flash regions the firmware keeps its rules program and config in
+// (src/icaptain/hal/pico/flash.nim): magic, length, FNV-1a, then the bytes.
+const RULES_OFFSET = 0x1F8000, CONFIG_OFFSET = 0x1FC000, REGION = 16 * 1024;
+
+function fnv1a(bytes) {
+  let h = 2166136261 >>> 0;
+  for (const b of bytes) h = Math.imul(h ^ b, 16777619) >>> 0;
+  return h;
+}
+
+export function storeToFlash(mcu, offset, magic, bytes) {
+  if (12 + bytes.length > REGION) throw new Error('too big for its flash region');
+  const head = new Uint8Array(12);
+  for (let i = 0; i < 4; i++) head[i] = magic.charCodeAt(i);
+  const dv = new DataView(head.buffer);
+  dv.setUint32(4, bytes.length, true);
+  dv.setUint32(8, fnv1a(bytes), true);
+  mcu.flash.set(head, offset);
+  mcu.flash.set(bytes, offset + 12);
+}
+
 export class IcapCore {
-  constructor({ uf2, lcd, onLeds } = {}) {
+  // `store`: {program, config} (Uint8Arrays) to boot with, as if uploaded:
+  // the rules program and the config blob (UNIFIED-CONFIG.md, SYSEX.md).
+  constructor({ uf2, lcd, onLeds, store } = {}) {
     this.sim = new Simulator();
     this.clock = this.sim.clock;
     this.mcu = this.sim.rp2040;
     this.mcu.logger = new ConsoleLogger(LogLevel.Error);
     this.mcu.loadBootrom(bootromB1);
     uf2ToFlash(uf2, this.mcu);
+    if (store?.program?.length) storeToFlash(this.mcu, RULES_OFFSET, 'IRP1', store.program);
+    if (store?.config?.length) storeToFlash(this.mcu, CONFIG_OFFSET, 'ICF1', store.config);
+    this._midiAt = -1;       // where the firmware's MIDI ring is in SRAM (found after boot)
+    this._midiRead = 0;
 
     this.lcd = lcd;
     this.lastSpiNs = 0;
@@ -217,4 +244,27 @@ export class IcapCore {
     });
   }
   emuMs() { return this.clock.nanos / 1e6; }
+
+  // MIDI the firmware sent since the last call, as bytes. There's no USB here,
+  // so it copies MIDI out into a tagged ring in RAM ("ICAPMIDI", then the count
+  // written, then 512 bytes: src/icaptain/hal/pico/usb.nim). Older images have
+  // no ring: always [].
+  takeMidi() {
+    const ram = this.mcu.sram;
+    if (this._midiAt < 0) {
+      const tag = [73, 67, 65, 80, 77, 73, 68, 73];   // ICAPMIDI
+      outer: for (let i = 0; i + 8 <= ram.length; i += 4) {
+        for (let k = 0; k < 8; k++) if (ram[i + k] !== tag[k]) continue outer;
+        this._midiAt = i;
+        break;
+      }
+      if (this._midiAt < 0) return [];
+    }
+    const RING = 512;
+    const head = this.mcu.sramView.getUint32(this._midiAt + 8, true);
+    const out = [];
+    if (head - this._midiRead > RING) this._midiRead = head - RING;   // overrun: keep the newest
+    for (; this._midiRead < head; this._midiRead++) out.push(ram[this._midiAt + 12 + (this._midiRead % RING)]);
+    return out;
+  }
 }

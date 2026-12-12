@@ -17,10 +17,34 @@ proc usb_init*() =
 
 proc usb_task*() = tud_task()
 
+# --- the simulator's MIDI tap -----------------------------------------------------
+# The emulator (rp2040js) has no USB device, so there MIDI out also goes into a
+# ring in RAM that the simulator finds by its tag and reads (sim/core.mjs).
+# Only turned on when there's no second core, which is never on silicon.
+
+const SimRing = 512
+
+type SimMidi = object
+  tag: array[8, uint8]        ## "ICAPMIDI", written when the tap is turned on
+  head: uint32                ## bytes written so far (the ring wraps at SimRing)
+  ring: array[SimRing, uint8]
+
+var sim_midi {.exportc: "icap_sim_midi".}: SimMidi
+var sim_tap = false
+
+proc sim_tap_on*() =
+  ## Copy MIDI out into the simulator's ring from now on.
+  for i, c in "ICAPMIDI": sim_midi.tag[i] = uint8(ord(c))
+  sim_tap = true
+
 proc midi_write*(data: openArray[uint8]) =
   ## The TX FIFO is small (CFG_TUD_MIDI_TX_BUFSIZE) and a write takes only
   ## what fits, so pump the stack until a long SysEx reply is all out (or the
   ## host stops reading).
+  if sim_tap:
+    for b in data:
+      sim_midi.ring[sim_midi.head mod SimRing] = b
+      sim_midi.head += 1
   if data.len == 0 or not tud_midi_mounted(): return
   var sent = 0
   let deadline = make_timeout_time_ms(100)

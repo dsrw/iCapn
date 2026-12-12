@@ -156,9 +156,32 @@ memory rewritten to read the switch through the bridge.
 
 ## Play
 
-Play is the same screen. Pressing a switch runs the simulator: the steps that
-ran flash, the lines pulse, the stompbox LEDs follow. Compile errors show on the
-step that caused them, in plain words.
+Play is the same screen, and the pedal on it is the simulator: the real
+firmware (`sim/`, rp2040js) booted with what sending the document to a pedal
+with the default config would store (`rules/upload`: the program in its flash
+region, the config blob in its). Switches, the knob and the pedals drive it;
+its screen and LEDs are the pedal's; the MIDI it sends is listed in the panel
+and lights the stompboxes. Editing restarts it. **Built.** Still to come: the
+steps that ran flash and the lines pulse; compile errors on the step that
+caused them, in plain words.
+
+Why the firmware and not a second simulation: the editor would otherwise
+carry its own model of standard switches, LEDs and the screen (the text
+editor's Play does: `bridge.nim`'s `Standard`), which drifts from the pedal.
+With the firmware there's nothing to keep in step, and what you play is what
+the pedal does, screen included. The rules runtime is still checked against
+the reference engine natively (`tests/test_rules.nim`), which is faster.
+
+What it costs, today:
+- It runs at 1x real time, so each (re)start takes about two seconds to boot,
+  and an edit loses what was switched on. Booting faster than real time, and
+  a faster rp2040js, would help both.
+- There's no USB in the emulator, so the firmware also copies MIDI out into a
+  tagged ring in RAM when it finds no second core (only ever in the
+  emulator); the simulator reads that (`IcapCore.takeMidi`). MIDI in isn't
+  there yet: it would be the same in reverse.
+- The page loads the simulator bundle (about 1.9 MB, the firmware included).
+- It starts from the default config, not the connected pedal's.
 
 ## Things the UI has to show
 
@@ -198,6 +221,8 @@ step that caused them, in plain words.
    editor's draft, so controls are still set up there until step 2. The pedal
    is drawn on the stage, with each switch's name; picking a switch opens a
    placeholder panel.
-2. The pedal picture with the side panel, standard controls first.
+2. The pedal picture with the side panel, standard controls first. The
+   picture and Play (the simulator) are built; the switch panel is a
+   placeholder.
 3. Steps and patterns.
 4. Play-mode tracing.

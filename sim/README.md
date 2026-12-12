@@ -124,12 +124,31 @@ node mcp/selftest.mjs    # spawns the server, asserts boot + input + analog + tw
 Faithful: the exact ARM firmware, boot path, LVGL UI, ST7789 output, WS2812 LED
 colors, switch + encoder input, and the analog inputs as raw ADC values
 (expression pedals, battery sense, VBUS sense). **Not** modeled: USB-MIDI I/O
-(rp2040js has no USB device — MIDI send/recv and CDC debug don't run), radio
+(rp2040js has no USB device — MIDI out is read from the RAM tap above instead;
+MIDI in and CDC debug don't run), radio
 (UART), the battery's real electrical behavior (the pack voltage is whatever you
 set; it doesn't sag or bleed when charging is toggled); and single-core means no
 concurrency testing (the dual-core render path and core1 idle parking only run
 on silicon). See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
 exercise.
+
+## Booting with a program (the editor's Play)
+
+`new IcapCore({ ..., store: { program, config } })` writes a rules program and
+a config blob into the emulated flash, in the regions and format the firmware
+keeps them in (`src/icaptain/hal/pico/flash.nim`), so it boots as if they'd
+been uploaded. `../build/rulesc upload doc.json out` writes what an upload of a
+document would store on a pedal with the default config (`out.rules`,
+`out.cfg`); the editor builds the same in the page.
+
+MIDI out: the emulator has no USB, so when the firmware finds no second core
+it also copies everything it sends into a ring in RAM tagged `ICAPMIDI`
+(`src/icaptain/hal/pico/usb.nim`). `core.takeMidi()` returns the bytes sent
+since the last call.
+
+```sh
+node play_selftest.mjs   # boots dsl/examples/snapshot-groups.json, presses switches, checks the MIDI
+```
 
 ## Gotcha
 

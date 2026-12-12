@@ -104,3 +104,8 @@ td .in.num{width:4.2em}
 .box h3 .title[draggable=true]{cursor:grab}
 .stage .pedal-dev{--pedal-dim:var(--dim)}
 .stage{align-items:stretch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg .btn{border:0;border-radius:0;background:none}
+.seg .btn.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.midilog{margin:0;padding-left:2.2em;font:13px/1.6 "JetBrains Mono",monospace;max-height:50vh;overflow:auto}
+.stomp .led.on{background:#ff4a2a;box-shadow:0 0 8px 2px #ff4a2acc}

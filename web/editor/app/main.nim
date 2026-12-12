@@ -8,6 +8,7 @@
 import std/[json, strutils, sequtils, tables]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check]
+import ../../../src/icaptain/rules/upload
 import ../../pedal/pedal
 
 const
@@ -41,6 +42,34 @@ proc set_dom_value(n: VNode, v: cstring) {.importjs: "((n, v) => n.dom && (n.dom
 proc blur_target(ev: Event) {.importjs: "#.target.blur()".}
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
 
+# --- the simulator: the real firmware in an emulated RP2040 (sim/web/sim.bundle.js) -----
+
+type
+  JsSim = ref object of RootObj
+  JsImage = ref object of RootObj
+
+proc have_sim(): bool {.importjs: "(typeof IcapSim !== 'undefined')".}
+proc new_sim(image: JsImage, on_leds: proc (cols: seq[cstring]), program: seq[int], config: cstring): JsSim {.
+  importjs: "new IcapSim({imageData: #, onLeds: (c) => #(c), store: {program: new Uint8Array(#), config: new TextEncoder().encode(#)}})".}
+proc start(s: JsSim) {.importjs: "#.start()".}
+proc halt(s: JsSim) {.importjs: "#.stop()".}
+proc switch_down(s: JsSim, i: int) {.importjs: "#.switchDown(#)".}
+proc switch_up(s: JsSim, i: int) {.importjs: "#.switchUp(#)".}
+proc encoder_down(s: JsSim) {.importjs: "#.encoderDown()".}
+proc encoder_up(s: JsSim) {.importjs: "#.encoderUp()".}
+proc encoder_turn(s: JsSim, dir, steps: int) {.importjs: "#.encoderTurn(#, #)".}
+proc set_expression(s: JsSim, j: int, f: float) {.importjs: "#.setExpression(#, #)".}
+proc lcd_dirty(s: JsSim): bool {.importjs: "#.lcd.dirty".}
+proc clear_dirty(s: JsSim) {.importjs: "#.lcd.dirty = false".}
+proc take_midi(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
+proc image_data(id: cstring): JsImage {.
+  importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
+proc paint(img: JsImage, id: cstring) {.
+  importjs: "((i, c) => c && i && c.getContext('2d').putImageData(i, 0, 0))(#, document.getElementById(#))".}
+proc clear_screen(id: cstring) {.
+  importjs: "((c) => c && c.getContext('2d').clearRect(0, 0, 240, 240))(document.getElementById(#))".}
+proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
+
 # --- the document and its history --------------------------------------------------------
 
 var
@@ -53,6 +82,12 @@ var
   dragging = ""                ## "effect:<id>" or "group:<id>" while dragging
   over = ""                    ## the drop target under it
   pd = new_pedal("screen")
+  playing = false              ## Play: the pedal is the simulator
+  sim: JsSim
+  sim_image: JsImage
+  sim_doc: JsonNode            ## the document the simulator booted with
+  midi_log: seq[string]        ## what it sent, newest first
+  effect_on: Table[string, bool]   ## effects the simulator turned on (from its MIDI)
 
 proc say(text: string) =
   toast = text
@@ -62,9 +97,12 @@ proc say(text: string) =
 proc save() =
   storage_set(Draft, cstring(doc.pretty))
 
+proc restart_sim()
+
 proc changed() =
   problem = check_doc(doc)
   save()
+  if playing: restart_sim()
 
 proc commit(d: JsonNode) =
   ## A new version of the document, one undo step.
@@ -95,6 +133,92 @@ proc redo() =
   doc = future[0]
   future.delete 0
   changed()
+
+# --- playing ---------------------------------------------------------------------------------
+
+proc midi_text(bytes: seq[int]): seq[string] =
+  ## Messages from a MIDI byte stream, as "CC 40 = 127 · ch 2".
+  var k = 0
+  while k < bytes.len:
+    let st = bytes[k]
+    if st < 0x80: inc k; continue
+    let ch = " · ch " & $((st and 15) + 1)
+    case st and 0xF0
+    of 0xB0:
+      if k + 2 < bytes.len: result.add "CC " & $bytes[k + 1] & " = " & $bytes[k + 2] & ch
+      k += 3
+    of 0xC0:
+      if k + 1 < bytes.len: result.add "PC " & $bytes[k + 1] & ch
+      k += 2
+    of 0x90, 0x80:
+      if k + 2 < bytes.len:
+        result.add "Note " & $bytes[k + 1] & (if (st and 0xF0) == 0x90 and bytes[k + 2] > 0: " on " & $bytes[k + 2] else: " off") & ch
+      k += 3
+    of 0xF0:
+      var e = k
+      while e < bytes.len and bytes[e] != 0xF7: inc e
+      result.add "SysEx, " & $(e - k + 1) & " bytes"
+      k = e + 1
+    else: k += 3
+
+proc stop_sim() =
+  if sim != nil: sim.halt()
+  sim = nil
+  for i in 0 ..< 10: pd.leds[i] = ""
+  clear_screen("screen")
+
+proc restart_sim() =
+  ## Boot the simulator with what an upload of the document would store. It
+  ## starts from the pedal's defaults each time: a fresh pedal with this on it.
+  stop_sim()
+  if problem != "": return
+  let (program, config) = default_upload(doc)
+  sim_image = image_data("screen")
+  if sim_image == nil: return
+  var bytes: seq[int]
+  for b in program: bytes.add int(b)
+  sim_doc = doc
+  midi_log = @[]
+  effect_on.clear
+  sim = new_sim(sim_image, proc (cols: seq[cstring]) =
+    var any = false
+    for i in 0 ..< min(10, cols.len):
+      if pd.leds[i] != $cols[i]:
+        pd.leds[i] = $cols[i]; any = true
+    if any: redraw(), bytes, cstring(config))
+  sim.start()
+
+proc follow_effects(bytes: seq[int]) =
+  ## Light the stompboxes the way the simulator's MIDI turns effects on and off.
+  let default_ch = doc{"device", "default_channel"}.get_int(1)
+  var k = 0
+  while k + 2 < bytes.len:
+    if (bytes[k] and 0xF0) != 0xB0: inc k; continue
+    let ch = (bytes[k] and 15) + 1
+    for id, b in doc{"bindings"}.obj:
+      let m = b{"bypass"}
+      if m != nil and m{"type"}.get_str == "cc" and m{"cc"}.get_int == bytes[k + 1] and
+         m{"channel"}.get_int(default_ch) == ch:
+        effect_on[id] = bytes[k + 2] == b{"on_value"}.get_int(127)
+    k += 3
+
+proc sim_frame(t: float) =
+  if sim != nil:
+    if sim.lcd_dirty:
+      paint(sim_image, "screen")
+      sim.clear_dirty
+    let bytes = sim.take_midi
+    follow_effects(bytes)
+    let sent = midi_text(bytes)
+    if sent.len > 0:
+      for m in sent: midi_log.insert(m, 0)
+      if midi_log.len > 60: midi_log.set_len 60
+      redraw()
+  raf(sim_frame)
+
+proc set_playing(on: bool) =
+  playing = on and have_sim()
+  if playing: restart_sim() else: stop_sim()
 
 proc pick(kind: SelKind, id = "") = sel = Sel(kind: kind, id: id)
 proc picked(kind: SelKind, id: string): bool = sel.kind == kind and sel.id == id
@@ -262,7 +386,7 @@ proc stomp(id, into: string, plus_in = "-"): VNode =
   if picked(sk_effect, id): cls &= " sel"
   if dragging == "effect:" & id: cls &= " dragging"
   var btn = buildHtml(button(class = cls, `aria-pressed` = $picked(sk_effect, id))):
-    span(class = "led")
+    span(class = (if playing and effect_on.get_or_default(id, false): "led on" else: "led"))
     bold: text effect_name(doc, id)
     small: text msg_text(effect_message(b))
     span(class = "knobs", `aria-hidden` = "true"):
@@ -602,7 +726,29 @@ proc switch_panel(i: int): VNode =
     p(class = "note"):
       text(if found == nil: "Nothing set up on this switch yet." else: "What it does is set up in the text editor for now; it shares this draft.")
 
+proc play_panel(): VNode =
+  buildHtml(tdiv(class = "panelbody")):
+    tdiv(class = "kicker"): text "Playing"
+    h2: text "The pedal, running this"
+    p(class = "note"):
+      text "This is the real firmware in an emulated pedal, started from the defaults with this document " &
+        "on it, as if you'd sent it. Press switches, hold them, turn the knob, move the pedals. " &
+        "Editing restarts it."
+    if problem != "":
+      p(class = "warn"): text "It doesn’t compile, so there's nothing to run: " & problem
+    h4: text "MIDI it sent"
+    if midi_log.len == 0:
+      p(class = "note"): text "Nothing yet."
+    else:
+      ol(class = "midilog", reversed = "reversed"):
+        for m in midi_log: li: text m
+    tdiv:
+      button(class = "btn"):
+        text "Restart"
+        proc onclick(ev: Event, v: VNode) = restart_sim()
+
 proc panel(): VNode =
+  if playing: return play_panel()
   case sel.kind
   of sk_effect: effect_panel(sel.id)
   of sk_group: group_panel(sel.id)
@@ -623,7 +769,7 @@ proc refresh_pedal() =
   for c in doc{"controls"}.get_elems:
     let i = c{"index"}.get_int - 1
     if c{"kind"}.get_str("switch") == "switch" and i in 0 ..< 10: pd.labels[i] = control_label(c)
-  pd.selected = if sel.kind == sk_switch: parse_int(sel.id) else: -1
+  pd.selected = if sel.kind == sk_switch and not playing: parse_int(sel.id) else: -1
 
 # --- the page --------------------------------------------------------------------------------
 
@@ -645,6 +791,14 @@ proc header_bar(): VNode =
                d["device"]["default_channel"] = %parse_int(v)
                commit(d))
     span(class = "grow")
+    tdiv(class = "seg", role = "group", `aria-label` = "Mode"):
+      button(class = "btn" & (if not playing: " on" else: ""), `aria-pressed` = $(not playing)):
+        text "Edit"
+        proc onclick(ev: Event, v: VNode) = set_playing(false)
+      button(class = "btn" & (if playing: " on" else: ""), `aria-pressed` = $playing, disabled = not have_sim(),
+             title = (if have_sim(): "Run it on the simulated pedal" else: "Build the simulator first: sim/web/build.sh")):
+        text "Play"
+        proc onclick(ev: Event, v: VNode) = set_playing(true)
     select(class = "in", `aria-label` = "Start from"):
       for (v, t) in examples:
         option(value = v, selected = (v == "")): text t
@@ -699,10 +853,17 @@ proc start() =
   problem = check_doc(doc)   # the draft isn't saved until something is edited
   pd.install_input(Input(
     switch: proc (i: int, down: bool) =
-      if down: pick(sk_switch, $i),
-    knob: proc (down: bool) = discard,
-    turn: proc (dir: int) = discard,
-    pedal: proc (j, v: int) = discard), keys = false)
+      if playing and sim != nil:
+        if down: sim.switch_down(i) else: sim.switch_up(i)
+      elif down: pick(sk_switch, $i),
+    knob: proc (down: bool) =
+      if playing and sim != nil:
+        if down: sim.encoder_down() else: sim.encoder_up(),
+    turn: proc (dir: int) =
+      if playing and sim != nil: sim.encoder_turn(dir, 1),
+    pedal: proc (j, v: int) =
+      if playing and sim != nil: sim.set_expression(j, v / 127)), keys = false)
+  raf(sim_frame)
   listen_keys(proc (ev: Event) =
     if not ev.key_z or ev.in_text: return
     ev.prevent_default()

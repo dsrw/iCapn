@@ -9,13 +9,17 @@
 ##       out.cfg, and out.rules if any control is advanced.
 ##   rulesc merge pedal.cfg
 ##       Print a pedal's config as one document.
+##   rulesc upload doc.json out
+##       What sending a document to a pedal with the default config stores:
+##       out.cfg, and out.rules if any control is advanced (the simulator
+##       boots with these).
 ##
 ## Exits 1 on an error.
 ##
 ##   nim c -r --hints:off tools/rulesc.nim dsl/examples/demo-pedal.json /tmp/demo.bin
 
 import std/[json, os, strformat, strutils]
-import ../src/icaptain/rules/document
+import ../src/icaptain/rules/[document, upload]
 
 proc report(bytes: seq[uint8], syms: Symbols) =
   var buf = bytes
@@ -41,6 +45,13 @@ proc split_cmd(doc_path, cfg_path, out_base: string) =
     echo "nothing advanced: no rules program (clear the pedal's)"
   echo &"{out_base}.cfg: written"
 
+proc upload_cmd(doc_path, out_base: string) =
+  let (program, config) = default_upload(parse_file(doc_path))
+  write_file(out_base & ".cfg", config)
+  if program.len > 0: write_file(out_base & ".rules", cast[string](program))
+  else: remove_file(out_base & ".rules")
+  echo &"{out_base}.cfg: {config.len} bytes; {out_base}.rules: {program.len} bytes"
+
 proc merge_cmd(cfg_path: string) =
   let parts = blob_parts(read_file(cfg_path))
   if parts.len < 3: quit "not a config: " & cfg_path
@@ -54,7 +65,7 @@ proc merge_cmd(cfg_path: string) =
 
 when is_main_module:
   if param_count() < 1:
-    quit "usage: rulesc tree.json [out.bin] | split doc.json pedal.cfg out | merge pedal.cfg"
+    quit "usage: rulesc tree.json [out.bin] | split doc.json pedal.cfg out | merge pedal.cfg | upload doc.json out"
   try:
     case param_str(1)
     of "split":
@@ -63,6 +74,9 @@ when is_main_module:
     of "merge":
       if param_count() < 2: quit "usage: rulesc merge pedal.cfg"
       merge_cmd(param_str(2))
+    of "upload":
+      if param_count() < 3: quit "usage: rulesc upload doc.json out"
+      upload_cmd(param_str(2), param_str(3))
     else:
       let (bytes, syms) = compile(parse_file(param_str(1)))
       report(bytes, syms)

@@ -19,7 +19,7 @@ import icaptain/models/board
 import icaptain/ui/[render, lvgl]
 
 when defined(pico):
-  import icaptain/hal/pico/[cores, sdk]
+  import icaptain/hal/pico/[cores, sdk, usb]
 
   const
     PACE_US = 4000'u32
@@ -77,6 +77,7 @@ proc main() =
     g_dual_core = core1_try_launch(core1_entry)
     if not g_dual_core:
       init_display()
+      sim_tap_on()       # no second core: the simulator, which reads MIDI out from RAM
     idle_init(PACE_US)
     var wake_mask = 0'u32                 # footswitch edges end the WFI at once
     for p in g_io.hal.board.switches:
