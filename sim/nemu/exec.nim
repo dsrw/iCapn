@@ -1,0 +1,640 @@
+# Execution: code is decoded once into blocks of `DOp`s (cached per 256-byte
+# page of bootrom, SRAM and flash, dropped when that memory is written), and a
+# block runs without the per-instruction checks when it provably finishes
+# before the next clock alarm, `stop_nanos` and the instruction budget, and
+# before anything could need an interrupt check: a block ends at every
+# instruction that can change the flow or the interrupt state, and leaves early
+# after any peripheral access or a store into code. Otherwise it runs one
+# instruction at a time with upstream's per-instruction rules. Either way the
+# results, cycle counts and clock are upstream's `executeBatch`'s.
+
+proc init_code_cache(e: var Emu) =
+  e.code_flag = new_seq[uint8](CodePages)
+  e.page_map = new_seq[int32](CodePages)
+  for p in e.page_map.mitems: p = -1
+  e.blocks = @[]
+  e.ops = @[]
+  e.maps = @[]
+  e.scratch.first = -1
+
+proc page_id(a: uint32): int {.inline.} =
+  if a < BootromWords * 4: int(a shr PageShift)
+  elif in_sram(a): SramPage0 + int((a - RamStart) shr PageShift)
+  elif in_flash(a): FlashPage0 + int((a - FlashStart) shr PageShift)
+  else: -1
+
+proc flush_code*(e: var Emu) =
+  for p in 0 ..< CodePages:
+    e.code_flag[p] = 0
+    e.page_map[p] = -1
+  e.maps.set_len(0)
+  e.blocks.set_len(0)
+  e.ops.set_len(0)
+  e.exit_block = true
+
+proc clear_page_map(e: var Emu, p: int) =
+  let mi = e.page_map[p]
+  if mi >= 0:
+    for x in e.maps[mi].mitems:
+      if x > 0:
+        e.blocks[x - 1].valid = false
+        x = 0
+
+# Memory in code page `p` changed: drop the blocks that cover it (those starting
+# in it or in the page before), and leave the block running now.
+proc code_page_written(e: var Emu, p: int) =
+  e.clear_page_map(p)
+  e.code_flag[p] = 0
+  if p > 0: e.clear_page_map(p - 1)
+  e.exit_block = true
+
+proc code_written(e: var Emu, a: uint32) =
+  let p = page_id(a)
+  if p >= 0 and e.code_flag[p] != 0: e.code_page_written(p)
+
+# ---- decoding ----
+
+proc op_cycles_max(o: DOp, opcode: uint32): int32 =
+  case o.h
+  of op_ldr_imm, op_ldr_sp_imm, op_ldr_lit, op_ldr_reg, op_ldrb_imm, op_ldrb_reg, op_ldrh_imm,
+     op_ldrh_reg, op_ldrsb, op_ldrsh, op_str_imm, op_str_sp_imm, op_str_reg, op_strb_imm,
+     op_strb_reg, op_strh_imm, op_strh_reg: 5
+  of op_ldmia, op_stmia: 1 + int32(bit_count9[opcode and 0xff])
+  of op_push: 1 + int32(bit_count9[opcode and 0xff])
+  of op_pop: 3 + int32(bit_count9[opcode and 0x1ff])
+  of op_b_cond, op_b, op_blx, op_bx, op_wfe, op_wfi, op_mov, op_add_reg: 2
+  of op_bl, op_barrier, op_mrs, op_msr: 3
+  else: 1
+
+# Decodes the instruction at `pc` (even). Returns its size in bytes; `term` is
+# set for an instruction that must end a block.
+proc decode_one(e: var Emu, pc: uint32, o: var DOp, term: var bool, cycles: var int32): uint32 =
+  let opcode = e.fetch16(uint64(pc))
+  o = DOp(h: decode_table[opcode], pc: pc)
+  term = false
+  result = 2
+  let lo3 = uint8(opcode and 7)
+  let mid3 = uint8((opcode shr 3) and 7)
+  let hi3 = uint8((opcode shr 6) and 7)
+  let r8 = uint8((opcode shr 8) and 7)
+  case o.h
+  of op_adcs, op_ands, op_asrs_reg, op_bics, op_cmn, op_cmp_reg, op_eors, op_lsls_reg,
+     op_lsrs_reg, op_muls, op_mvns, op_orrs, op_ror, op_negs, op_sbcs, op_tst, op_rev,
+     op_rev16, op_revsh, op_sxtb, op_sxth, op_uxtb, op_uxth:
+    o.a = lo3; o.c = mid3
+  of op_add_rd_sp_imm:
+    o.a = r8; o.imm = (opcode and 0xff) shl 2
+  of op_add_sp_imm, op_sub_sp_imm:
+    o.imm = (opcode and 0x7f) shl 2
+  of op_adds_t1, op_subs_t1:
+    o.a = lo3; o.b = mid3; o.imm = (opcode shr 6) and 7
+  of op_adds_t2, op_subs_t2, op_cmp_imm, op_movs:
+    o.a = r8; o.imm = opcode and 0xff
+  of op_adds_reg, op_subs_reg, op_ldr_reg, op_ldrb_reg, op_ldrh_reg, op_ldrsb, op_ldrsh,
+     op_str_reg, op_strb_reg, op_strh_reg:
+    o.a = lo3; o.b = mid3; o.c = hi3
+  of op_add_reg:
+    o.a = uint8(((opcode and 0x80) shr 4) or (opcode and 7)); o.c = uint8((opcode shr 3) and 0xf)
+    term = o.a == 15
+  of op_mov:
+    o.a = uint8(((opcode shr 4) and 8) or (opcode and 7)); o.c = uint8((opcode shr 3) and 0xf)
+    term = o.a == 15
+  of op_cmp_reg_t2:
+    o.a = uint8(((opcode shr 4) and 8) or (opcode and 7)); o.c = uint8((opcode shr 3) and 0xf)
+  of op_adr:
+    o.a = r8; o.imm = (pc and 0xfffffffc'u32) + 4 + ((opcode and 0xff) shl 2)
+  of op_asrs_imm, op_lsls_imm, op_lsrs_imm:
+    o.a = lo3; o.c = mid3; o.imm = (opcode shr 6) and 0x1f
+  of op_b_cond:
+    o.a = uint8((opcode shr 8) and 0xf)
+    o.imm = pc + 4 + cast[uint32](int32(cast[int8](uint8(opcode and 0xff))) shl 1)
+    term = true
+  of op_b:
+    o.imm = pc + 4 + cast[uint32]((cast[int32]((opcode and 0x7ff) shl 21)) shr 20)
+    term = true
+  of op_blx, op_bx:
+    o.c = uint8((opcode shr 3) and 0xf)
+    term = true
+  of op_ldmia, op_stmia:
+    o.a = r8; o.imm = opcode and 0xff
+  of op_ldr_imm, op_str_imm:
+    o.a = lo3; o.b = mid3; o.imm = ((opcode shr 6) and 0x1f) shl 2
+  of op_ldrh_imm, op_strh_imm:
+    o.a = lo3; o.b = mid3; o.imm = ((opcode shr 6) and 0x1f) shl 1
+  of op_ldrb_imm, op_strb_imm:
+    o.a = lo3; o.b = mid3; o.imm = (opcode shr 6) and 0x1f
+  of op_ldr_sp_imm, op_str_sp_imm:
+    o.a = r8; o.imm = (opcode and 0xff) shl 2
+  of op_ldr_lit:
+    o.a = r8; o.imm = ((pc + 4) and 0xfffffffc'u32) + ((opcode and 0xff) shl 2)
+  of op_pop:
+    o.imm = opcode and 0x1ff
+    term = (opcode and 0x100) != 0
+  of op_push:
+    o.imm = opcode and 0x1ff
+  of op_cpsie, op_svc, op_wfe, op_wfi:
+    term = true
+  of op_wide:
+    let opcode2 = e.fetch16(uint64(pc) + 2)
+    if opcode2 shr 14 == 0b11 and ((opcode2 shr 12) and 1) == 1:
+      let imm11 = opcode2 and 0x7ff
+      let j2 = (opcode2 shr 11) and 1
+      let j1 = (opcode2 shr 13) and 1
+      let imm10 = opcode and 0x3ff
+      let s = (opcode shr 10) and 1
+      let i1 = 1 - (s xor j1)
+      let i2 = 1 - (s xor j2)
+      let imm32 = ((if s != 0: 0xff'u32 else: 0) shl 24) or
+        ((i1 shl 23) or (i2 shl 22) or (imm10 shl 12) or (imm11 shl 1))
+      o.h = op_bl
+      o.imm = pc + 4 + imm32
+      term = true
+    elif opcode == 0xf3bf and ((opcode2 and 0xfff0) == 0x8f50 or (opcode2 and 0xfff0) == 0x8f40 or
+                               (opcode2 and 0xfff0) == 0x8f60):
+      o.h = op_barrier
+      result = 4
+    elif opcode == 0b1111001111101111 and opcode2 shr 12 == 0b1000:
+      o.h = op_mrs
+      o.a = uint8((opcode2 shr 8) and 0xf); o.imm = opcode2 and 0xff
+      result = 4
+      term = o.a == 15
+    elif opcode shr 4 == 0b111100111000 and opcode2 shr 8 == 0b10001000:
+      o.h = op_msr
+      o.c = uint8(opcode and 0xf); o.imm = opcode2 and 0xff
+      result = 4
+      term = true
+    elif opcode shr 4 == 0b111101111111 and opcode2 shr 12 == 0b1010:
+      o.h = op_udf_w
+      result = 4
+    else:
+      o.h = op_undefined
+  else: discard
+  cycles = op_cycles_max(o, opcode)
+
+# Decodes a block at `pc`; for code outside the cached regions, a one-instruction
+# scratch block.
+# (Returns the block's index + 1, or 0 for the scratch block.)
+proc decode_block(e: var Emu, pc: uint32): int32 =
+  let p0 = page_id(pc)
+  if p0 < 0:
+    var o: DOp
+    var term: bool
+    var cycles: int32
+    discard e.decode_one(pc, o, term, cycles)
+    if e.scratch.first < 0:
+      e.scratch.first = int32(e.ops.len)
+      e.ops.add o
+    else:
+      e.ops[e.scratch.first] = o
+    e.scratch.count = 1
+    e.scratch.max_cycles = cycles
+    return 0
+  if e.ops.len > OpsLimit:
+    e.flush_code()
+    e.scratch.first = -1
+  var b = Block(first: int32(e.ops.len), valid: true)
+  var a = pc
+  while true:
+    var o: DOp
+    var term: bool
+    var cycles: int32
+    let size = e.decode_one(a, o, term, cycles)
+    e.ops.add o
+    inc b.count
+    b.max_cycles += cycles
+    a += size
+    if term or b.count >= MaxBlockInstrs or a - pc >= MaxBlockBytes: break
+    let pn = page_id(a)
+    if pn < 0 or (pn != p0 and pn != p0 + 1): break
+  e.blocks.add b
+  let bi = int32(e.blocks.len)
+  if e.page_map[p0] < 0:
+    e.page_map[p0] = int32(e.maps.len)
+    e.maps.add default(array[128, int32])
+  e.maps[e.page_map[p0]][(pc shr 1) and 127] = bi
+  e.code_flag[p0] = 1
+  let p1 = page_id(a - 1)
+  if p1 >= 0: e.code_flag[p1] = 1
+  bi
+
+# The block at `pc` (index + 1; 0: the scratch block), decoding it if need be.
+proc block_at(e: var Emu, pc: uint32): int32 {.inline.} =
+  let p = page_id(pc)
+  if p >= 0:
+    let mi = e.page_map[p]
+    if mi >= 0:
+      let bi = e.maps[mi][(pc shr 1) and 127]
+      if bi > 0: return bi
+  e.decode_block(pc)
+
+template block_ptr(e: var Emu, bi: int32): ptr Block =
+  (if bi > 0: addr e.blocks[bi - 1] else: addr e.scratch)
+
+# ---- running ----
+
+# Runs the first `count` instructions of `blk` (all of them only when the caller
+# checked that no alarm, stop or budget falls inside), leaving early after a
+# peripheral access or a store into code. Advances the clock as upstream does
+# after each instruction. Returns how many ran.
+proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64): int =
+  let lsb = e.r[15] and 1
+  let ops = cast[ptr UncheckedArray[DOp]](addr e.ops[blk.first])
+  var t = e.nanos
+  var t_last = t
+  var cyc_total = 0'u32
+  var d = 1'u32
+  var i = 0
+  var next_pc = 0'u32
+  e.exit_block = false
+  while true:
+    let o = addr ops[i]
+    t_last = t
+    e.nanos = t
+    d = 1
+    next_pc = o.pc + 2 + lsb
+    case o.h
+    of op_adcs:
+      e.r[o.a] = e.add_flags(e.r[o.a], e.r[o.c], (if e.c_f: 1'u32 else: 0'u32))
+    of op_add_rd_sp_imm:
+      e.r[o.a] = e.r[13] + o.imm
+    of op_add_sp_imm:
+      e.set_sp(e.r[13] + o.imm)
+    of op_adds_t1:
+      e.r[o.a] = e.add_flags(e.r[o.b], o.imm)
+    of op_adds_t2:
+      e.r[o.a] = e.add_flags(e.r[o.a], o.imm)
+    of op_adds_reg:
+      e.r[o.a] = e.add_flags(e.r[o.b], e.r[o.c])
+    of op_add_reg:
+      e.r[15] = o.pc + 2 + lsb
+      let rm = o.c
+      let rdn = o.a
+      let left = if rdn == 15: e.r[15] + 2 else: e.r[rdn]
+      let right = if rm == 15: e.r[15] + 2 else: e.r[rm]
+      let res = left + right
+      if rdn != 13 and rdn != 15: e.r[rdn] = res
+      elif rdn == 15:
+        next_pc = res and not 1'u32
+        inc d
+      else: e.r[13] = res and not 3'u32
+    of op_adr:
+      e.r[o.a] = o.imm
+    of op_ands:
+      let res = e.r[o.a] and e.r[o.c]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_asrs_imm:
+      let input = e.r[o.c]
+      let shift_n = if o.imm != 0: o.imm else: 32
+      let res = if shift_n < 32: cast[uint32](cast[int32](input) shr shift_n)
+                else: (if (input shr 31) != 0: 0xffffffff'u32 else: 0'u32)
+      e.r[o.a] = res
+      e.nz(res)
+      e.c_f = ((input shr (shift_n - 1)) and 1) != 0
+    of op_asrs_reg:
+      let input = e.r[o.a]
+      let m = e.r[o.c] and 0xff
+      let shift_n = if m < 32: m else: 32
+      let res = if shift_n < 32: cast[uint32](cast[int32](input) shr shift_n)
+                else: (if (input shr 31) != 0: 0xffffffff'u32 else: 0'u32)
+      e.r[o.a] = res
+      e.nz(res)
+      if shift_n != 0: e.c_f = ((input shr (shift_n - 1)) and 1) != 0
+    of op_b_cond:
+      if e.check_condition(o.a):
+        next_pc = o.imm + lsb
+        inc d
+    of op_b:
+      next_pc = o.imm + lsb
+      inc d
+    of op_bics:
+      let res = e.r[o.a] and not e.r[o.c]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_bkpt, op_udf, op_udf_w, op_nop, op_sev, op_yield, op_undefined:
+      discard   # (BKPT/UDF call onBreak, which does nothing here)
+    of op_blx:
+      e.r[15] = o.pc + 2 + lsb
+      e.r[14] = e.r[15] or 1
+      next_pc = e.r[o.c] and not 1'u32
+      inc d
+    of op_bx:
+      e.r[15] = o.pc + 2 + lsb
+      e.bx_write_pc(e.r[o.c])
+      next_pc = e.r[15]
+      inc d
+    of op_cmn:
+      discard e.add_flags(e.r[o.a], e.r[o.c])
+    of op_cmp_imm:
+      discard e.sub_flags(e.r[o.a], o.imm)
+    of op_cmp_reg:
+      discard e.sub_flags(e.r[o.a], e.r[o.c])
+    of op_cmp_reg_t2:
+      e.r[15] = o.pc + 2 + lsb
+      discard e.sub_flags(e.r[o.a], e.r[o.c])
+    of op_cpsid:
+      e.pm = true
+    of op_cpsie:
+      e.pm = false
+      e.interrupts_updated = true
+    of op_eors:
+      let res = e.r[o.c] xor e.r[o.a]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_ldmia:
+      let rn = o.a
+      var address = uint64(e.r[rn])
+      for k in 0'u32 ..< 8:
+        if (o.imm and (1'u32 shl k)) != 0:
+          e.r[k] = e.read32(address)
+          address += 4
+          inc d
+      if (o.imm and (1'u32 shl rn)) == 0:
+        e.r[rn] = uint32(address and 0xffffffff'u64)
+    of op_ldr_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read32(a)
+    of op_ldr_sp_imm:
+      let a = uint64(e.r[13]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read32(a)
+    of op_ldr_lit:
+      d += cycles_io(o.imm, false)
+      e.r[o.a] = e.read32(uint64(o.imm))
+    of op_ldr_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read32(a)
+    of op_ldrb_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read8(a)
+    of op_ldrb_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read8(a)
+    of op_ldrh_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read16(a)
+    of op_ldrh_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = e.read16(a)
+    of op_ldrsb:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = sext8(e.read8(a))
+    of op_ldrsh:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), false)
+      e.r[o.a] = sext16(e.read16(a))
+    of op_lsls_imm:
+      let input = e.r[o.c]
+      let res = input shl o.imm
+      e.r[o.a] = res
+      e.nz(res)
+      if o.imm != 0: e.c_f = ((input shr (32 - o.imm)) and 1) != 0
+    of op_lsls_reg:
+      let input = e.r[o.a]
+      let shift_count = e.r[o.c] and 0xff
+      let res = if shift_count >= 32: 0'u32 else: input shl shift_count
+      e.r[o.a] = res
+      e.nz(res)
+      if shift_count != 0:
+        e.c_f = shift_count <= 32 and ((input shr ((32 - shift_count) and 31)) and 1) != 0
+    of op_lsrs_imm:
+      let input = e.r[o.c]
+      let res = if o.imm != 0: input shr o.imm else: 0'u32
+      e.r[o.a] = res
+      e.nz(res)
+      e.c_f = ((input shr (if o.imm != 0: o.imm - 1 else: 31)) and 1) != 0
+    of op_lsrs_reg:
+      let input = e.r[o.a]
+      let shift_amount = e.r[o.c] and 0xff
+      let res = if shift_amount < 32: input shr shift_amount else: 0'u32
+      e.r[o.a] = res
+      e.nz(res)
+      if shift_amount != 0:
+        e.c_f = shift_amount <= 32 and ((input shr ((shift_amount - 1) and 31)) and 1) != 0
+    of op_mov:
+      let rm = o.c
+      let rd = o.a
+      var value = if rm == 15: o.pc + 4 + lsb else: e.r[rm]
+      if rd == 15:
+        inc d
+        next_pc = value and not 1'u32
+      else:
+        if rd == 13: value = value and not 3'u32
+        e.r[rd] = value
+    of op_movs:
+      e.r[o.a] = o.imm
+      e.nz(o.imm)
+    of op_muls:
+      let res = e.r[o.c] * e.r[o.a]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_mvns:
+      let res = not e.r[o.c]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_orrs:
+      let res = e.r[o.a] or e.r[o.c]
+      e.r[o.a] = res
+      e.nz(res)
+    of op_pop:
+      var address = uint64(e.r[13])
+      for k in 0'u32 .. 7:
+        if (o.imm and (1'u32 shl k)) != 0:
+          e.r[k] = e.read32(address)
+          address += 4
+          inc d
+      if (o.imm and 0x100) != 0:
+        e.set_sp(uint32((address + 4) and 0xffffffff'u64))
+        e.r[15] = o.pc + 2 + lsb
+        e.bx_write_pc(e.read32(address))
+        next_pc = e.r[15]
+        d += 2
+      else:
+        e.set_sp(uint32(address and 0xffffffff'u64))
+    of op_push:
+      let bit_count = uint32(bit_count9[o.imm])
+      var address = uint64(e.r[13] - 4 * bit_count)
+      for k in 0'u32 .. 7:
+        if (o.imm and (1'u32 shl k)) != 0:
+          e.write32(address, e.r[k])
+          inc d
+          address += 4
+      if (o.imm and 0x100) != 0:
+        e.write32(address, e.r[14])
+      e.set_sp(e.r[13] - 4 * bit_count)
+    of op_rev:
+      let input = e.r[o.c]
+      e.r[o.a] = ((input and 0xff) shl 24) or (((input shr 8) and 0xff) shl 16) or
+        (((input shr 16) and 0xff) shl 8) or ((input shr 24) and 0xff)
+    of op_rev16:
+      let input = e.r[o.c]
+      e.r[o.a] = (((input shr 16) and 0xff) shl 24) or (((input shr 24) and 0xff) shl 16) or
+        ((input and 0xff) shl 8) or ((input shr 8) and 0xff)
+    of op_revsh:
+      let input = e.r[o.c]
+      e.r[o.a] = sext16(((input and 0xff) shl 8) or ((input shr 8) and 0xff))
+    of op_ror:
+      let input = e.r[o.a]
+      let shift_n = e.r[o.c] and 0xff
+      let shift = shift_n mod 32
+      let res = (input shr shift) or (input shl ((32 - shift) and 31))
+      e.r[o.a] = res
+      e.nz(res)
+      if shift_n != 0: e.c_f = (res shr 31) != 0
+    of op_negs:
+      e.r[o.a] = e.sub_flags(0'u32, e.r[o.c])
+    of op_sbcs:
+      e.r[o.a] = e.sub_flags(e.r[o.a], e.r[o.c], (if e.c_f: 0'u32 else: 1'u32))
+    of op_stmia:
+      let rn = o.a
+      var address = uint64(e.r[rn])
+      for k in 0'u32 ..< 8:
+        if (o.imm and (1'u32 shl k)) != 0:
+          e.write32(address, e.r[k])
+          address += 4
+          inc d
+      if (o.imm and (1'u32 shl rn)) == 0:
+        e.r[rn] = uint32(address and 0xffffffff'u64)
+    of op_str_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write32(a, e.r[o.a])
+    of op_str_sp_imm:
+      let a = uint64(e.r[13]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write32(a, e.r[o.a])
+    of op_str_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write32(a, e.r[o.a])
+    of op_strb_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write8(a, e.r[o.a])
+    of op_strb_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write8(a, e.r[o.a])
+    of op_strh_imm:
+      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write16(a, e.r[o.a])
+    of op_strh_reg:
+      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      d += cycles_io(uint32(a and 0xffffffff'u64), true)
+      e.write16(a, e.r[o.a])
+    of op_sub_sp_imm:
+      e.set_sp(e.r[13] - o.imm)
+    of op_subs_t1:
+      e.r[o.a] = e.sub_flags(e.r[o.b], o.imm)
+    of op_subs_t2:
+      e.r[o.a] = e.sub_flags(e.r[o.a], o.imm)
+    of op_subs_reg:
+      e.r[o.a] = e.sub_flags(e.r[o.b], e.r[o.c])
+    of op_svc:
+      e.pending_svcall = true
+      e.interrupts_updated = true
+    of op_sxtb:
+      e.r[o.a] = sext8(e.r[o.c])
+    of op_sxth:
+      e.r[o.a] = sext16(e.r[o.c])
+    of op_tst:
+      e.nz(e.r[o.a] and e.r[o.c])
+    of op_uxtb:
+      e.r[o.a] = e.r[o.c] and 0xff
+    of op_uxth:
+      e.r[o.a] = e.r[o.c] and 0xffff
+    of op_wfe:
+      inc d
+      if e.event_registered: e.event_registered = false
+      else: e.waiting = true
+    of op_wfi:
+      inc d
+      e.waiting = true
+    of op_bl:
+      e.r[14] = (o.pc + 4) or 1
+      next_pc = o.imm + lsb
+      d = 3
+    of op_barrier:
+      next_pc = o.pc + 4 + lsb
+      d = 3
+    of op_mrs:
+      e.r[15] = o.pc + 2 + lsb
+      e.r[o.a] = e.read_special_register(o.imm)
+      e.r[15] += 2
+      next_pc = e.r[15]
+      d = 3
+    of op_msr:
+      e.r[15] = o.pc + 2 + lsb
+      e.write_special_register(o.imm, e.r[o.c])
+      next_pc = o.pc + 4 + lsb
+      d = 3
+    of op_wide:
+      discard   # (decode_one resolves these)
+    inc i
+    cyc_total += d
+    t += float64(d) * cn
+    if i >= count or e.exit_block: break
+  e.r[15] = next_pc
+  e.cycles += int64(cyc_total)
+  # the clock after the last instruction, as upstream ticks it
+  let delta = float64(d) * cn
+  if t_last + delta >= e.next_alarm_nanos:
+    e.nanos = t_last
+    e.clock_tick(delta)
+  else:
+    e.nanos = t
+  i
+
+# Runs up to `max_n` instructions, advancing the clock by each one's cycles
+# (`cycle_nanos` each) and firing alarms as they come due; stops before an
+# instruction once the clock reaches `stop_nanos`, or after one that parks the
+# core (WFI/WFE). Returns how many it ran. (Upstream's `executeBatch`.)
+proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int =
+  var n = 0
+  while n < max_n and not e.waiting:
+    if e.nanos >= stop_nanos: break
+    if e.interrupts_updated:
+      if e.check_for_interrupts(): e.waiting = false
+    var bi = e.block_at(e.r[15] and not 1'u32)
+    # whole blocks, one after another, while nothing can intervene
+    var first = true
+    while true:
+      let blk = e.block_ptr(bi)
+      var count = int(blk.count)
+      let careful = n + count > max_n or
+        e.nanos + float64(blk.max_cycles + 1) * cycle_nanos >= min(e.next_alarm_nanos, stop_nanos)
+      if careful:
+        # one instruction, after the outer loop's checks
+        if not first: break
+        count = 1
+      first = false
+      n += e.run_block(blk, count, cycle_nanos)
+      if careful or e.exit_block or e.interrupts_updated or e.waiting or bi == 0: break
+      # the next block: one of the two that followed last time, or a lookup
+      let pc = e.r[15] and not 1'u32
+      var next = 0'i32
+      for k in 0 .. 1:
+        let s = blk.succ[k]
+        if s > 0 and blk.succ_pc[k] == pc and e.blocks[s - 1].valid:
+          next = s
+          break
+      if next == 0:
+        next = e.block_at(pc)
+        if next == 0: break
+        # remember it (a link is only ever followed to a valid block starting at
+        # its pc, so after a flush renumbered the blocks it is merely useless)
+        if bi - 1 < e.blocks.len:
+          let b = addr e.blocks[bi - 1]
+          let k = if b.succ[0] == 0: 0 else: 1
+          b.succ[k] = next
+          b.succ_pc[k] = pc
+      bi = next
+  n
