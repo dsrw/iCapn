@@ -19,18 +19,11 @@ for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
 ## Visual rules editor
 
-A first version is in `web/editor/` (the Blocks tab): Blockly 13 (Apache 2.0,
-vendored in `web/editor/vendor/blockly`), blocks for the whole DSL in
-`visual.js`, converting both ways with the JSON document, so the compiler,
-simulator and upload don't change. `node web/editor/test-visual.mjs` round-trips
-every example through it. Still to do:
-
-- Use it for real and rework the blocks that feel clumsy (the effect and param
-  blocks are wide; the pedal block's empty sections take room).
-- Pick names from lists where text fields remain (scene amp and effects,
-  snapshot states, enum values).
-- Warn on blocks left loose on the workspace (they're ignored).
-- Undo across a switch between Text and Blocks (each keeps its own).
+The design is settled in `ADVANCED-EDITOR.md`: forms for the rig (effects,
+groups, scenes), the pedal drawn as it is with lines for who uses what, and a
+side panel of sentence-like steps with patterns that unfold in place. Built
+with Preact. It replaces the Blocks tab (Blockly, in `web/editor/visual.js`),
+which stays until then as a stopgap.
 
 ## Rules per switch, not global
 

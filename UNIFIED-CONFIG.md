@@ -67,10 +67,14 @@ advanced editor that a standard mode can express (a toggle sending CC 20, say),
 the editor rewrites it into the standard shape before upload. The pedal then
 shows it as an ordinary toggle.
 
-That rewriting is the hardest part of the advanced editor. Each standard mode
-needs a recognizer that turns the handlers a user would naturally write back
-into that mode. Where none matches, the switch stays advanced. That's
-acceptable, just less tidy.
+There is one toggle, not two. In the advanced editor a toggle is made as a
+standard toggle, and a control only becomes advanced when it gets something the
+standard form can't do (`ADVANCED-EDITOR.md`). Recognizers are the cleanup pass
+for documents written by hand as JSON: steps that amount to a standard mode are
+rewritten into it. They match only when it's the same in practice (incoming CC
+moves the LED, colours from the palette, other controls that read its memory
+rewritten to use the bridge). Where none matches, the switch stays advanced.
+That's acceptable, just less tidy.
 
 The editor shows a Standard/Advanced badge on every control as you edit. An
 edit that turns a switch advanced says why, e.g. "double-tap can't be edited on
