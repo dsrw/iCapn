@@ -892,6 +892,14 @@ proc is_standard_switch*(c: JsonNode): bool =
     if c.has_key(k): return false
   c{"mode"}.get_str("") in ["momentary", "toggle", "pad", "disabled"]
 
+proc tap_cond(c: JsonNode): JsonNode = %*{"not": {"ctl": c{"id"}.get_str, "prop": "held"}}
+
+proc has_tap*(c: JsonNode): bool =
+  ## Is its release exactly "if it wasn't held: …"?
+  let r = c{"on", "release"}
+  r != nil and r.kind == JArray and r.len == 1 and r[0]{"op"}.get_str == "if" and
+    r[0]{"cond"} == tap_cond(c) and r[0]{"else"}.get_elems.len == 0
+
 proc advanced_reasons*(c: JsonNode): seq[string] =
   ## The advanced features a switch uses (why the pedal can't edit it), in words.
   if c == nil: return
@@ -900,7 +908,7 @@ proc advanced_reasons*(c: JsonNode): seq[string] =
     for ev, _ in on:
       result.add(case ev
         of "press": "steps when pressed"
-        of "release": "steps when released"
+        of "release": (if c.has_tap: "a tap" else: "steps when released")
         of "hold": "a hold"
         of "doubletap", "double_tap": "a double-tap"
         of "switch": "reacting to other switches"
@@ -2169,3 +2177,19 @@ proc set_case_match*(doc: JsonNode, n: int, ev: string, k, match: int): Outcome 
 proc remove_case*(doc: JsonNode, n: int, ev: string, k: int): Outcome =
   doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) =
     if k < xs.len: xs.elems.delete k)
+
+# --- tap and hold ---------------------------------------------------------------------------------
+#
+# A press fires at once and a hold 2 s later, so "tapped" is a release that
+# checks the switch wasn't held: `release: [if not held -> steps]`.
+
+proc tap_list*(): Where =
+  ## The steps of "when tapped".
+  at("release").inside(0, "then")
+
+proc add_tap*(doc: JsonNode, n: int): Outcome =
+  ## Give switch `n` "when tapped" (refused if it already does something on release).
+  let c0 = doc.find_switch(n)
+  if c0 != nil and c0{"on", "release"}.get_elems.len > 0: return refuse(doc, @["its release steps"])
+  doc.edit_steps(n, at("release"), proc (d, c, xs: JsonNode) =
+    xs.add %*{"op": "if", "cond": tap_cond(c), "then": [], "else": []})

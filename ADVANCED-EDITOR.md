@@ -248,8 +248,11 @@ What it costs, today:
      its modes, a standard switch) with its then and otherwise lists, and
      "After [ms] ms" with its own, are edited in place like the top lists.
    - "+ step" offers the jobs, a new memory, if and wait. "+ When…" adds
-     released, held, double-tapped, "when it hears a CC" (which number) or
-     "when another switch changes" (which standard switch).
+     released, held, double-tapped, "when it hears a CC" (which number),
+     "when another switch changes" (which standard switch), or "when
+     tapped" (let go before it's held: a release whose one step is "if it
+     wasn't held", shown as its own list), so a tap and a hold can do
+     different things.
    - The light is a form when it's a common rule: lit while the switch, an
      effect or a memory is on, a colour for each mode of a memory, one
      colour, or off. Colours come from the palette; others are kept and

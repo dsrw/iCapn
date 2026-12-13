@@ -626,3 +626,16 @@ suite "every example reads in the panel":
             for it in d.step_items(c, xs):
               check it.text != ""
               if it.kind == "if": discard d.cond_of(c, xs[it.start]{"cond"})
+
+suite "tap and hold":
+  test "tapped does one thing, held another":
+    var (d, _) = fresh().add_effect("Reverb")
+    (d, _) = d.add_effect("Delay")
+    d = d.set_up_switch(7)
+    d = d.add_tap(7).doc
+    check d.find_switch(7).has_tap
+    d = d.add_step(7, tap_list(), Job(kind: "flip", effect: "reverb")).doc
+    d = d.add_step(7, at("hold"), Job(kind: "flip", effect: "delay")).doc
+    check d.find_switch(7).has_tap
+    compiles d
+    check d.add_tap(7).refused.len == 1

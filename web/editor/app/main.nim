@@ -1207,7 +1207,8 @@ proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode =
 proc when_note(c: JsonNode, ev: string): string =
   case ev
   of "doubletap": "A double-tap makes a single press wait 300 ms to be sure it isn't one."
-  of "hold": (if c{"params"}.get_elems.len > 0: "Holding also opens its params on the pedal." else: "")
+  of "hold": (if c{"params"}.get_elems.len > 0: "Holding also opens its params on the pedal."
+              else: "After 2 seconds down. What it does when pressed still happens first; to have a tap do something else, use \"When tapped\".")
   else: ""
 
 proc switch_options(n: int): seq[(string, string)] =
@@ -1243,14 +1244,17 @@ proc case_view(n: int, c: JsonNode, ev: string, k: int, x: JsonNode): VNode =
 proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool): VNode =
   ## One "when…" of an advanced switch: its steps, editable.
   buildHtml(tdiv(class = "when")):
+    let tap = ev == "release" and c.has_tap
     tdiv(class = "whenhead"):
-      h4: text event_title(ev)
+      h4: text(if tap: "When tapped (let go before it's held)" else: event_title(ev))
       if not standard and ev in EventOrder and h != nil:
         icon_button("Take out " & event_title(ev).to_lower_ascii, "−", true,
                     proc () = discard commit(doc.remove_event(n, ev)))
     if when_note(c, ev) != "":
       p(class = "note"): text when_note(c, ev)
-    if ev notin ["cc", "pc", "note", "switch"]:
+    if tap:
+      step_list_view(n, c, tap_list(), h[0]{"then"})
+    elif ev notin ["cc", "pc", "note", "switch"]:
       step_list_view(n, c, at(ev), h)
     else:
       for k, x in h.get_elems: case_view(n, c, ev, k, x)
@@ -1278,6 +1282,10 @@ proc add_when_menu(n: int, c: JsonNode): VNode =
     if open:
       tdiv(class = "addmenu", role = "menu"):
         for ev in missing: when_item(n, ev)
+        if "release" in missing:
+          menu_item("When tapped (let go before it's held)", true, proc () =
+            when_menu = 0
+            if commit(doc.add_tap(n)): step_menu = $n & ":release:-1:0/then")
         menu_item("When it hears a CC", true, proc () = add_case("cc", 20))
         menu_item("When another switch changes", others.len > 0, proc () =
           add_case("switch", parse_int(others[0][0])))
