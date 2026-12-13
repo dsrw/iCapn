@@ -4,8 +4,12 @@
 // The module is built for WASI but needs nothing from it: Nim's runtime only
 // links stdio for its fatal-error path. The stubs below satisfy the imports.
 
+// The WASI imports the module asks for. Which ones depends on the toolchain
+// (wasi-sdk's libc asks for random_get, Homebrew's doesn't); none of them is
+// needed to run, so anything not listed answers ENOSYS.
 function wasiStubs(getMemory) {
-  return {
+  const ENOSYS = 52;
+  const known = {
     fd_write: (fd, iovs, n, nwritten) => {
       // write what Nim prints (fatal errors) to the console
       const dv = new DataView(getMemory().buffer);
@@ -23,7 +27,10 @@ function wasiStubs(getMemory) {
     fd_seek: () => 0,
     clock_time_get: () => 0,
     proc_exit: (code) => { throw new Error('nemu: exit ' + code); },
+    // Zeros, not random: the emulator stays deterministic.
+    random_get: (buf, len) => { new Uint8Array(getMemory().buffer, buf, len).fill(0); return 0; },
   };
+  return new Proxy(known, { get: (t, name) => t[name] ?? (() => ENOSYS) });
 }
 
 function ready(instance) {
