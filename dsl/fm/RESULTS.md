@@ -413,6 +413,52 @@ at the menu.
 
 The whole bake-off cost about $1.50.
 
+### 6.7 First student: Gemma 4 E2B + LoRA (added 2026-12-13)
+
+**Data:**
+- 400 new requests in five areas (`cases/train-b1-*.jsonl`: loopers, amps, switches, rigs,
+  messy wording), plus the 40 pilot cases.
+- DeepSeek Flash generated configs for them (plan mode, seeds 1 and 2, `run_gen.sh`).
+  869 of 880 runs passed every check, for about $1.
+- `train/export.py` turns each passing run into two examples: the layout call and the plan
+  call. That gives 1,566 training and 172 validation examples (`train/data-b1`).
+  Held-out tags are refused. `train/exclude.txt` drops two requests that came too close to
+  held-out ones.
+
+**Training:**
+- `run_train.sh` runs MLX LoRA on 16 layers for 800 steps at batch 1, capped at 9 GB
+  (`train/lora_capped.py`). It took about 3 h on the M4 Air, plugged in and awake.
+- Validation loss went from 1.67 to 0.20.
+
+**Serving:** `mlx_student_server.py` serves base + adapter, with every token masked to the
+job's JSON schema (llguidance). The student's prompt has no schema text, as in training.
+
+**Held-out results (20 requests, one answer each, no corrections):**
+
+| model | fully correct | checks passed | median s/case (Mac) |
+|---|---|---|---|
+| Gemma 4 E2B, untuned (schema text in prompt) | 5/20 | 77% | 15 |
+| **Gemma 4 E2B + LoRA** | **11/20** | **93%** | 13 |
+| DeepSeek Flash (teacher), for reference | 18/20 | | 3 |
+
+H15 fails for both E2B models (invalid config) and needs a look. Next: E4B on the same data.
+
+### Shipping decisions
+
+- **Strip the vision and audio encoders from the shipped model.** Decided 2026-12-13.
+  They are separate towers in front of the language model, whose soft tokens are projected
+  into its input. Text-only requests never run them, so removing them can't change output.
+  - In E2B 4-bit they are 0.95 GB of 3.55 GB (audio 610 MB, vision 335 MB).
+    `mlx-lm` already loads only the language model (2.6 GB peak).
+  - Do it when the runtime is chosen (MLX checkpoint, GGUF or Core ML): drop
+    `audio_tower.*`, `vision_tower.*`, `embed_audio.*` and `embed_vision.*`, and save a
+    text-only config.
+- To check then: memory-map the per-layer embeddings (1.3 GB in E2B; one row read per token
+  per layer) so they stay on flash, not in RAM.
+- Only if size becomes a problem: trim the 262K vocabulary. This is riskier, because user
+  text can be anything. The grammar mask would need to match, and the model would need
+  re-checking.
+
 ## 7. Verdict
 
 | | Apple FM | own open model (Gemma 4 E4B) |
