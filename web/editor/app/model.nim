@@ -1628,6 +1628,10 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
         else:
           if on_t.len > 0: it.text &= ", sending " & on_t.in_words & " when on"
           if off_t.len > 0: it.text &= (if on_t.len > 0: " and " else: ", sending ") & off_t.in_words & " when off"
+    elif own != "" and op == "set" and s{"target"}.get_str == own and
+         s{"value"} == %*{"ge": [{"input": "value"}, 64]}:
+      it.kind = "self_follow"
+      it.text = "Count as on from 64 up, off below"
     elif own != "" and op == "set" and s{"target"}.get_str == own and s{"value"} != nil and
          s["value"].kind == JBool:
       it.kind = if s["value"].get_bool: "self_on" else: "self_off"
@@ -1873,3 +1877,17 @@ proc clear_control*(doc: JsonNode, kind: string, index = 1): Outcome =
   let d = doc.copy
   d["controls"].elems.delete(i)
   ok(d)
+
+proc add_case*(doc: JsonNode, n: int, ev: string, match: int): Outcome =
+  ## A new "when it hears CC `match`" (ev "cc") or "when switch `match`
+  ## changes" (ev "switch") on switch `n`, with no steps yet.
+  doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) =
+    xs.add %*{"match": match, "do": []})
+
+proc set_case_match*(doc: JsonNode, n: int, ev: string, k, match: int): Outcome =
+  doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) =
+    if k < xs.len: xs[k]["match"] = %match)
+
+proc remove_case*(doc: JsonNode, n: int, ev: string, k: int): Outcome =
+  doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) =
+    if k < xs.len: xs.elems.delete k)

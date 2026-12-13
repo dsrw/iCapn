@@ -243,6 +243,8 @@ What it costs, today:
    (flip / turn on / turn off an effect, pick or go to a snapshot, next in a
    group, send a message), moved with ↑ ↓ and taken out with −. "+ step"
    offers the common jobs, "+ When…" adds released, held or double-tapped,
+   "when it hears a CC" (which number) or "when another switch changes"
+   (which standard switch),
    and a light that's "lit while X is on" is a form (what it follows, its
    colours). Other steps (if, after, scenes) show as sentences and can be
    moved or taken out but not yet edited; conditions, new memories and

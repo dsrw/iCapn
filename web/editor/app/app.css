@@ -159,3 +159,4 @@ td .in.num{width:4.2em}
 .menusep{height:1px;background:var(--line);margin:4px 6px}
 .msgs{display:flex;flex-direction:column;gap:8px}
 .msggroup{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.case{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}

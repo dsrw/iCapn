@@ -1173,6 +1173,36 @@ proc when_note(c: JsonNode, ev: string): string =
   of "hold": (if c{"params"}.get_elems.len > 0: "Holding also opens its params on the pedal." else: "")
   else: ""
 
+proc switch_options(n: int): seq[(string, string)] =
+  ## The switches another one can watch: standard ones, by number.
+  for i in 1 .. 10:
+    let o = doc.find_switch(i)
+    if i != n and (o == nil or o.is_standard_switch): result.add ($i, "Switch " & $i)
+
+proc case_view(n: int, c: JsonNode, ev: string, k: int, x: JsonNode): VNode =
+  ## One case of "when it hears…" / "when another switch changes": which
+  ## one, and its steps.
+  let m = x{"match"}
+  buildHtml(tdiv(class = "case")):
+    tdiv(class = "stepwords"):
+      case ev
+      of "switch":
+        choice((if m == nil: "" else: $m.get_int), @[("", "Any switch")] & switch_options(n), "Which switch",
+               proc (v: string) =
+                 if v != "": discard commit(doc.set_case_match(n, ev, k, parse_int(v))), cls = "in inl")
+        span: text "changes"
+      else:
+        span: text(case ev
+                   of "pc": "Program"
+                   of "note": "Note"
+                   else: "CC")
+        num_input(m, "Number", proc (v: JsonNode) =
+          discard commit(doc.set_case_match(n, ev, k, (if v.kind == JNull: 0 else: v.get_int))))
+        span: text "comes in"
+      icon_button("Take this out", "−", true, proc () = discard commit(doc.remove_case(n, ev, k)))
+    tdiv(class = "nest"):
+      step_list_view(n, c, at(ev, k), x{"do"})
+
 proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool): VNode =
   ## One "when…" of an advanced switch: its steps, editable.
   buildHtml(tdiv(class = "when")):
@@ -1183,14 +1213,10 @@ proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool)
                     proc () = discard commit(doc.remove_event(n, ev)))
     if when_note(c, ev) != "":
       p(class = "note"): text when_note(c, ev)
-    if h == nil or h.kind == JArray:
+    if ev notin ["cc", "pc", "note", "switch"]:
       step_list_view(n, c, at(ev), h)
     else:
-      for k, x in h.get_elems:
-        p(class = "note"):
-          text(if ev == "switch": (if x{"match"} == nil: "Any switch" else: "Switch " & $x["match"].get_int)
-               else: (if ev == "pc": "Program " else: ev.to_upper_ascii & " ") & $x{"match"}.get_int)
-        step_list_view(n, c, at(ev, k), x{"do"})
+      for k, x in h.get_elems: case_view(n, c, ev, k, x)
 
 proc when_item(n: int, ev: string): VNode =
   menu_item(event_title(ev), true, proc () =
@@ -1202,8 +1228,12 @@ proc add_when_menu(n: int, c: JsonNode): VNode =
   let on = c{"on"}.obj
   let missing = EventOrder.filter_it(not on.has_key(it) and not (new_when.n == n and new_when.ev == it) and
                                      not (it == "press" and c.is_standard_switch))
-  if missing.len == 0: return buildHtml(tdiv())
   let open = when_menu == n
+  let others = switch_options(n)
+  let add_case = proc (ev: string, match: int) =
+    when_menu = 0
+    if commit(doc.add_case(n, ev, match)):
+      step_menu = $n & ":" & ev & ":" & $(doc.find_switch(n){"on", ev}.get_elems.len - 1) & ":"
   buildHtml(tdiv(class = "addstep")):
     button(class = "btn link", `aria-expanded` = $open):
       text "+ When…"
@@ -1211,6 +1241,9 @@ proc add_when_menu(n: int, c: JsonNode): VNode =
     if open:
       tdiv(class = "addmenu", role = "menu"):
         for ev in missing: when_item(n, ev)
+        menu_item("When it hears a CC", true, proc () = add_case("cc", 20))
+        menu_item("When another switch changes", others.len > 0, proc () =
+          add_case("switch", parse_int(others[0][0])))
 
 proc light_rule_form(n: int, c: JsonNode): VNode =
   ## An advanced switch's light, when it's "lit while X is on"; else as words.

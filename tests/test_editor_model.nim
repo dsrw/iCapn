@@ -517,3 +517,26 @@ suite "the encoder and the expression pedals":
     compiles d
     d = d.clear_control("expression", 2).doc
     check d.find_control("expression", 2) == nil
+
+suite "reacting to MIDI and to other switches":
+  proc pedal(): JsonNode =
+    var (d, _) = fresh().add_effect("Reverb")
+    d.set_up_switch(7).set_up_switch(2)
+
+  test "a CC case and a switch case, with steps":
+    var d = pedal().add_case(7, "cc", 40).doc
+    d = d.add_step(7, at("cc", 0), Job(kind: "turn_on", effect: "reverb")).doc
+    d = d.add_case(7, "switch", 2).doc
+    d = d.add_step(7, at("switch", 0), Job(kind: "flip", effect: "reverb")).doc
+    compiles d
+    d = d.set_case_match(7, "cc", 0, 41).doc
+    check d.find_switch(7)["on"]["cc"][0]["match"].get_int == 41
+    d = d.remove_case(7, "cc", 0).doc
+    check d.find_switch(7)["on"]{"cc"} == nil
+    compiles d
+
+  test "a converted switch that follows its CC reads plainly":
+    let d = pedal().update_switch(7, %*{"feedback_mode": "midi"}).add_step(7, at("press"),
+              Job(kind: "flip", effect: "reverb")).doc
+    let c = d.find_switch(7)
+    check d.step_items(c, c["on"]["cc"][0]["do"])[0].text == "Count as on from 64 up, off below"
