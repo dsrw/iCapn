@@ -25,13 +25,17 @@ header a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:
 .status{font-size:13px;padding:4px 10px;border-radius:12px;background:var(--raise)}
 .status.ok{color:var(--good)}.status.err{color:var(--bad)}
 
-.rig{display:flex;flex-wrap:wrap;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.rig{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px 20px;border-bottom:1px solid var(--line)}
 .box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .box.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .box h3{margin:0;font-size:12px;font-weight:600;color:var(--dim);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
 .box h3 .title{all:unset;cursor:pointer}
 .box h3 .title:hover{color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+/* Room for the corner buttons, which stick out 9px (effects) or 11px (groups):
+   a − clears the thing to its left, and a + clears the − beside it. */
+.box>.row{column-gap:14px}
+.box>.row>.slot+.box,.box>.row>.box+.box{margin-left:12px}
 .stomp{width:104px;min-height:116px;border-radius:10px;border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--tint)}
 .stomp.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .stomp .led{width:10px;height:10px;border-radius:50%;background:#55302a;flex:none}
