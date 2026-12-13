@@ -238,23 +238,28 @@ What it costs, today:
    a pedal's calibration stays the pedal's own (the document leaves it out,
    and `rules/document.split` keeps the stored one). Advanced ones show
    their steps as sentences for now.
-3. Steps and patterns. **Started:** each "when…" lists its steps as items
-   (`model.step_items`), the common jobs folded, with their pickers in place
-   (flip / turn on / turn off an effect, pick or go to a snapshot, next in a
-   group, send a message), moved with ↑ ↓ and taken out with −. "+ step"
-   offers the common jobs, "+ When…" adds released, held or double-tapped,
-   "when it hears a CC" (which number) or "when another switch changes"
-   (which standard switch),
-   and a light is a form when it's one of the common rules: lit while the
-   switch, an effect or a memory is on (on and off colours), a colour for
-   each mode of a memory, one colour, or off. Colours come from the palette;
-   ones that aren't in it are kept and shown as they are. What the screen
-   shows for it is a form too: its short name, some text, or a word for
-   each mode of a memory. Memories of their own (not an effect's or a
-   group's) are made from "+ step" (a new on/off one to flip, or one with
-   modes to step through), flipped, set and stepped through by steps, and
-   listed under the switch's Memories: name (its id, so renaming rewrites
-   what reads it) and modes (renamed everywhere; one still named by a step
-   or condition can't be taken away). Other steps (if, after, scenes) show as sentences and can be
-   moved or taken out but not yet edited; "show the parts" is still to come.
+3. Steps and patterns. **Built, first pass:**
+   - Each "when…" lists its steps as items (`model.step_items`), common jobs
+     folded with their pickers in place: flip / turn on / turn off an effect,
+     pick or go to a snapshot, next in a group, send a message, flip / set /
+     step through a memory, and the switch's own toggle-and-send. Items move
+     with ↑ ↓ and come out with −.
+   - "If [subject] is [state]" (the switch itself, an effect, a memory and
+     its modes, a standard switch) with its then and otherwise lists, and
+     "After [ms] ms" with its own, are edited in place like the top lists.
+   - "+ step" offers the jobs, a new memory, if and wait. "+ When…" adds
+     released, held, double-tapped, "when it hears a CC" (which number) or
+     "when another switch changes" (which standard switch).
+   - The light is a form when it's a common rule: lit while the switch, an
+     effect or a memory is on, a colour for each mode of a memory, one
+     colour, or off. Colours come from the palette; others are kept and
+     shown as they are. What the screen shows is a form too: its short
+     name, some text, or a word for each mode.
+   - Memories of their own (not an effect's or a group's) are listed under
+     the switch: name (its id, so renaming rewrites what reads it) and modes
+     (renamed everywhere; one still named by a step or condition can't be
+     taken away).
+   - Not yet: other raw steps (scenes, set_switch, match…) show as sentences
+     and can only be moved or taken out; "show the parts"; the "By mode"
+     table; step editing for an advanced encoder or pedal.
 4. Play-mode tracing.
