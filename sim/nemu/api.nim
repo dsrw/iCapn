@@ -100,3 +100,12 @@ proc nemu_log_size*(): int32 {.api.} = LogSize
 proc nemu_reset*(e: EmuRef) {.api.} =
   e[].reset_core()
   e[].reset_pwm()
+
+# Dual-core (dual.nim): on before the firmware runs (once the bootrom is
+# loaded); `quantum_cycles` 0 = the default. Off, the emulator is single-core
+# as upstream.
+proc nemu_set_dual*(e: EmuRef, on: int32, quantum_cycles: int32) {.api.} =
+  e[].set_dual(on != 0, if quantum_cycles > 0: int(quantum_cycles) else: DefaultQuantumCycles)
+proc nemu_dual*(e: EmuRef): int32 {.api.} = int32(e.dual)
+# instructions each core has run since dual-core was turned on
+proc nemu_core_instrs*(e: EmuRef, k: int32): float64 {.api.} = e.core_instrs[k and 1]

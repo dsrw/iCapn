@@ -1,13 +1,21 @@
 # PPB (peripherals/ppb.ts): the core's private bus: NVIC, SCB bits, SysTick.
+# Each core has its own: the registers are the running core's (`e.cpu`), and
+# core1 has its own SysTick counter. With dual-core on, SCR is kept too (the
+# bootrom's core1 wait sets SEVONPEND); with it off, it reads as upstream's.
 
 proc vect_pending(e: Emu): uint32
 
-proc systick_fired(e: var Emu) =
-  e.cpu.systick_count_flag = true
-  if e.cpu.systick_int_enable:
-    e.cpu.pending_systick = true
-    e.cpu.interrupts_updated = true
-  t32_set(e, addr e.systick, float64(e.cpu.systick_reload))
+# The running core's SysTick counter.
+template systick_t(e: var Emu): ptr Timer32 =
+  (if e.core == 0: addr e.systick else: addr e.systick1)
+
+proc systick_fired(e: var Emu, k: int) =
+  let c = e.cpu_of(int32(k))
+  c.systick_count_flag = true
+  if c.systick_int_enable:
+    c.pending_systick = true
+    c.interrupts_updated = true
+  t32_set(e, (if k == 0: addr e.systick else: addr e.systick1), float64(c.systick_reload))
 
 proc ppb_read(e: var Emu, offset: uint32): uint32 =
   e.exit_block = true
@@ -39,12 +47,13 @@ proc ppb_read(e: var Emu, offset: uint32): uint32 =
     let v = (if e.cpu.systick_count_flag: 1'u32 shl 16 else: 0) or
       (if e.cpu.systick_clk_source: 4'u32 else: 0) or
       (if e.cpu.systick_int_enable: 2'u32 else: 0) or
-      (if e.systick.enabled: 1'u32 else: 0)
+      (if e.systick_t.enabled: 1'u32 else: 0)
     e.cpu.systick_count_flag = false
     v
-  of 0x018: t32_counter(e, addr e.systick)
+  of 0x018: t32_counter(e, e.systick_t)
   of 0x014: e.cpu.systick_reload
   of 0x01c: 0x0000270f'u32
+  of 0xd10: (if e.dual: e.cpu.scr else: 0xffffffff'u32)
   else: 0xffffffff'u32
 
 proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
@@ -90,20 +99,26 @@ proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
   of 0x010:
     e.cpu.systick_clk_source = (value and 4) != 0
     e.cpu.systick_int_enable = (value and 2) != 0
-    t32_set_enable(e, addr e.systick, (value and 1) != 0)
-  of 0x018: t32_set(e, addr e.systick, 0)
+    t32_set_enable(e, e.systick_t, (value and 1) != 0)
+  of 0x018: t32_set(e, e.systick_t, 0)
   of 0x014: e.cpu.systick_reload = value
+  of 0xd10:
+    if e.dual: e.cpu.scr = value and 0x16
   else: discard
 
-proc init_ppb(e: var Emu) =
-  let t = addr e.systick
+# A core's SysTick, as upstream's constructor and reset() make it (for core1:
+# with that core in `cpu`).
+proc init_systick(e: var Emu, t: ptr Timer32, k: int32): int32 =
   t32_init(t, 125e6)
-  e.systick_pal = pa_create(e, t, pk_systick, 0)
+  result = pa_create(e, t, pk_systick, k)
   t32_set_top(e, t, float64(0xffffff))
   t32_set_mode(e, t, tm_decrement)
-  pa_set_target(e, e.systick_pal, 0)
-  pa_set_enable(e, e.systick_pal, true)
+  pa_set_target(e, result, 0)
+  pa_set_enable(e, result, true)
   # reset()
   e.ppb_write(0x010, 0)
   e.ppb_write(0x014, 0xffffff)
   t32_set(e, t, float64(0xffffff))
+
+proc init_ppb(e: var Emu) =
+  e.systick_pal = e.init_systick(addr e.systick, 0)

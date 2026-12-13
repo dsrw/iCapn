@@ -268,15 +268,44 @@ proc check_for_interrupts(e: var Emu): bool =
   e.cpu.interrupts_updated = false
   false
 
-proc set_interrupt*(e: var Emu, irq: int, value: bool) =
+# An interrupt line into the running core's NVIC.
+proc irq_here(e: var Emu, irq: int, value: bool) {.inline.} =
   let bit = 1'u32 shl (irq and 31)
   if value and (e.cpu.pending_interrupts and bit) == 0:
     e.cpu.pending_interrupts = e.cpu.pending_interrupts or bit
     e.cpu.interrupts_updated = true
+    if e.dual and (e.cpu.scr and 0x10) != 0:
+      # SEVONPEND: a newly pending interrupt is an event
+      if e.cpu.waiting and e.cpu.wfe: e.cpu.waiting = false
+      else: e.cpu.event_registered = true
     if e.cpu.waiting and e.check_for_interrupts():
       e.cpu.waiting = false
   elif not value:
     e.cpu.pending_interrupts = e.cpu.pending_interrupts and not bit
+
+# The same into the other core's (dual-core), which is not running: noted,
+# and acted on when it next runs (dual.nim's wake check).
+proc irq_other(e: var Emu, irq: int, value: bool) =
+  let c = addr e.other
+  let bit = 1'u32 shl (irq and 31)
+  if value and (c.pending_interrupts and bit) == 0:
+    c.pending_interrupts = c.pending_interrupts or bit
+    c.interrupts_updated = true
+    if (c.scr and 0x10) != 0: c.event_registered = true
+    if c.waiting:
+      e.yield_now = true            # it may wake: hand over (dual.nim run_alone)
+      e.exit_block = true
+  elif not value:
+    c.pending_interrupts = c.pending_interrupts and not bit
+
+# A peripheral's interrupt line: on the RP2040 each goes to both cores' NVICs.
+proc set_interrupt*(e: var Emu, irq: int, value: bool) =
+  e.irq_here(irq, value)
+  if e.dual: e.irq_other(irq, value)
+
+# A line into one core's NVIC only (SIO_IRQ_PROC0/1, the FIFOs').
+proc set_core_interrupt(e: var Emu, k: int32, irq: int, value: bool) =
+  if k == e.core: e.irq_here(irq, value) else: e.irq_other(irq, value)
 
 proc read_special_register(e: Emu, sysm: uint32): uint32 =
   case sysm

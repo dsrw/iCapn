@@ -87,12 +87,14 @@ proc mv_to_raw(mv: float64): uint32 =
 
 proc set_pin(p: var Pedal, pin: int, v: bool) = p.e[].gpio_set_input(pin, v)
 
-proc init_pedal*(p: var Pedal, uf2: string, bootrom_path: string) =
+proc init_pedal*(p: var Pedal, uf2: string, bootrom_path: string, dual = false, quantum_cycles = 0) =
   init_decode()
   p.e = new_emu()
   load_bootrom(p.e, bootrom_path)
   p.e[].reset_core()
   p.e[].reset_pwm()
+  if dual:
+    p.e[].set_dual(true, if quantum_cycles > 0: quantum_cycles else: DefaultQuantumCycles)
   load_uf2(p.e, uf2)
   p.e.lcd_dc_pin = 12
   init_lcd(p.lcd)

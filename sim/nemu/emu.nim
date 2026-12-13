@@ -197,6 +197,13 @@ type
     wfe: bool               # parked by WFE (wakes on an event), not WFI
     local_ns: float64       # this core's time while it is not the one running
 
+  # One core's inter-core FIFO (SIO FIFO_*): the words the other core sent
+  # it, and its own sticky error flags.
+  CoreFifo = object
+    buf: array[8, uint32]
+    start, used: int32
+    wof, roe: bool          # it wrote when the other's was full / read when empty
+
   Emu* = object
     # ---- the core running now (cortex-m0-core.ts); with dual-core on, the
     # other one waits in `other` (dual.nim) ----
@@ -303,6 +310,20 @@ type
 
     raw_write: array[Periph, uint32]   # BasePeripheral.rawWriteValue, per peripheral
 
+    # ---- dual-core (dual.nim): off unless set_dual turns it on ----
+    dual*: bool
+    core*: int32                 # which core is in `cpu`
+    other*: Cpu                  # the other core, while `cpu` runs
+    fifo: array[2, CoreFifo]     # fifo[k]: core k's receive FIFO
+    core1_off: bool              # held in reset by the PSM (FRCE_OFF.proc1)
+    quantum_ns*: float64         # the cores take turns this much emulated time
+    turn: int32                  # whose part of the current window is next
+    yield_now: bool              # the running core may have woken the other
+    win_end: float64             # the end of the current window
+    systick1: Timer32            # core1's SysTick (core0's is `systick`)
+    systick1_pal: int32
+    core_instrs*: array[2, float64]
+
     # the differential fuzzer's alarm (fuzz.mjs's makeSide)
     fuzz_k*: int64
     fuzz_alarm: int32
@@ -332,9 +353,16 @@ proc code_written(e: var Emu, a: uint32)
 proc code_page_written(e: var Emu, p: int)
 proc bus_read32*(e: var Emu, address: uint32): uint32
 proc bus_write32*(e: var Emu, address: uint32, value: uint32)
+proc sio_fifo_read(e: var Emu, offset: uint32): uint32
+proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32)
+proc core1_power(e: var Emu, off: bool)
+
+# Core k's state: the running one's in `cpu`, the other's in `other`.
+template cpu_of(e: var Emu, k: int32): ptr Cpu =
+  (if k == e.core: addr e.cpu else: addr e.other)
 
 include clock, timer32, periph_timer, periph_sio, periph_ppb, periph_sys, periph_io,
-  periph_serial, periph_i2c, periph_dma, periph_usb, periph_pio, bus, cpu, exec
+  periph_serial, periph_i2c, periph_dma, periph_usb, periph_pio, bus, cpu, dual, exec
 
 # The differential fuzzer's alarm (fuzz.mjs): pokes
 # SRAM, toggles IRQ 5, sometimes writes over the bus, and reschedules itself.
@@ -364,7 +392,7 @@ proc fire_alarm(e: var Emu, a: int32) =
 proc pa_callback(e: var Emu, p: int32) =
   let arg = int(e.pals[p].arg)
   case e.pals[p].kind
-  of pk_systick: e.systick_fired()
+  of pk_systick: e.systick_fired(arg)
   of pk_watchdog: e.wd_reason = 1
   of pk_pwm_a: e.pwm_set_a(arg, false)
   of pk_pwm_b: e.pwm_set_b(arg, false)

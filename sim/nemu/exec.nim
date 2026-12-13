@@ -315,8 +315,10 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
       let res = e.cpu.r[o.a] and not e.cpu.r[o.c]
       e.cpu.r[o.a] = res
       e.nz(res)
-    of op_bkpt, op_udf, op_udf_w, op_nop, op_sev, op_yield, op_undefined:
+    of op_bkpt, op_udf, op_udf_w, op_nop, op_yield, op_undefined:
       discard   # (BKPT/UDF call onBreak, which does nothing here)
+    of op_sev:
+      if e.dual: e.sev()   # (upstream: a no-op, one core)
     of op_blx:
       e.cpu.r[15] = o.pc + 2 + lsb
       e.cpu.r[14] = e.cpu.r[15] or 1
@@ -558,10 +560,13 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
     of op_wfe:
       inc d
       if e.cpu.event_registered: e.cpu.event_registered = false
-      else: e.cpu.waiting = true
+      else:
+        e.cpu.waiting = true
+        e.cpu.wfe = true
     of op_wfi:
       inc d
       e.cpu.waiting = true
+      e.cpu.wfe = false
     of op_bl:
       e.cpu.r[14] = (o.pc + 4) or 1
       next_pc = o.imm + lsb
@@ -589,7 +594,7 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
     if e.exit_block:
       # a peripheral access: go on unless it changed what the caller checked
       # (an interrupt, an alarm now due inside this block) or rewrote code
-      if e.code_dirty or e.cpu.interrupts_updated or e.next_alarm_nanos <= bound: break
+      if e.code_dirty or e.cpu.interrupts_updated or e.next_alarm_nanos <= bound or e.yield_now: break
       e.exit_block = false
   e.cpu.r[15] = next_pc
   e.cpu.cycles += int64(cyc_total)
@@ -613,7 +618,7 @@ when defined(nemu_stats):
 
 proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int =
   var n = 0
-  while n < max_n and not e.cpu.waiting:
+  while n < max_n and not e.cpu.waiting and not e.yield_now:
     if e.nanos >= stop_nanos: break
     if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break   # the host drains the logs
     if e.cpu.interrupts_updated:
@@ -667,9 +672,8 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
 # or one fast-forward of a parked core to its next alarm) until `until_ns`.
 # Returns the steps left; it also returns early, for the host to act and call
 # again, when the next encoder edge is due (`enc_ns`) or a log is nearly full.
-const LongRunNs = 2_000_000.0
-
 proc run_steps*(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64): int =
+  if e.dual: return e.run_steps_dual(left0, until_ns, enc_ns, cycle_nanos)
   var left = left0
   while left > 0 and e.nanos < until_ns:
     if e.nanos >= enc_ns or e.lcd_n >= LogHigh or e.led_n >= LogHigh: break

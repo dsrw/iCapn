@@ -65,6 +65,7 @@ proc update_clocks(e: var Emu) =
   if not (sys == 0 or sys != sys or sys == e.clk_sys):
     e.clk_sys = sys
     t32_set_frequency(e, addr e.systick, sys)
+    if e.dual: t32_set_frequency(e, addr e.systick1, sys)
     e.pwm_clock_changed()
   let peri = e.clk_peri_freq()
   if not (peri == 0 or peri != peri or peri == e.clk_peri):
@@ -203,7 +204,13 @@ proc psm_read(e: Emu, offset: uint32): uint32 =
 proc psm_write(e: var Emu, offset: uint32, value: uint32) =
   case offset
   of 0x0: e.psm_on = value and 0x1ffff
-  of 0x4: e.psm_off = value and 0x1ffff
+  of 0x4:
+    let was = e.psm_off
+    e.psm_off = value and 0x1ffff
+    # FRCE_OFF.proc1 (bit 16): hold core1 in reset; clearing it restarts core1
+    # in the bootrom (multicore_reset_core1)
+    if e.dual and ((was xor e.psm_off) and 0x10000) != 0:
+      e.core1_power((e.psm_off and 0x10000) != 0)
   of 0x8: e.psm_wdsel = value and 0x1ffff
   else: discard
 

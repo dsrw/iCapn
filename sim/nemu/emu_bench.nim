@@ -1,18 +1,24 @@
 # sim/emu_bench.mjs, natively: the same session in emulated time, the same
 # trace and hashes, so a native build can be checked against rp2040js too.
-#   build/nemu-emu-bench [--uf2 path]       (sim/nemu/build.sh native)
+#   build/nemu-emu-bench [--uf2 path] [--dual [quantum cycles]]   (sim/nemu/build.sh native)
 
 import std/[os, monotimes, times, strutils, strformat]
 import emu, pedal
 
 let here = currentSourcePath().parent_dir
 var uf2 = here / ".." / "icaptain-sim.uf2"
+var dual = get_env("ICAP_SIM_DUAL") == "1"
+var quantum = 0
 let args = command_line_params()
 for i, a in args:
   if a == "--uf2" and i + 1 < args.len: uf2 = args[i + 1]
+  if a == "--dual":
+    dual = true
+    if i + 1 < args.len and args[i + 1][0] in Digits: quantum = parse_int(args[i + 1])
+  if a == "--single": dual = false
 
 var p: Pedal
-init_pedal(p, read_file(uf2), here / ".." / "vendor" / "bootrom.mjs")
+init_pedal(p, read_file(uf2), here / ".." / "vendor" / "bootrom.mjs", dual, quantum)
 var trace = init_fnv()
 p.trace = addr trace
 
@@ -62,6 +68,8 @@ phase("boot", proc () =
 phase("busy", busy)
 phase("idle", proc () = p.run_ms(10_000))
 phase("busy2", busy)
+if dual:
+  echo &"dual-core: core0 {p.e.core_instrs[0] / 1e6:.1f} M instr, core1 {p.e.core_instrs[1] / 1e6:.1f} M instr"
 if p.e.unsupported != 0: echo "nemu: reached unported behaviour, flags ", p.e.unsupported
 when defined(nemu_stats):
   echo "blocks ", nemu_stats[0], " instrs ", nemu_stats[1], " careful ", nemu_stats[2],
