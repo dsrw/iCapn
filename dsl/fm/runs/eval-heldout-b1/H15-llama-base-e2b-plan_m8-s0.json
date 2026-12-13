@@ -1,0 +1,302 @@
+{
+ "case": "H15",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.63,
+   "wall": 2.63,
+   "tok": {
+    "prompt": 583,
+    "output": 118
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.55,
+   "wall": 7.55,
+   "tok": {
+    "prompt": 5032,
+    "output": 143
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":synth",
+    "controls_mentioned": [
+     "sw1 sustain",
+     "sw2 sostenuto",
+     "sw3 all notes off panic"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "sustain (cc 64), down = 127, up = 0"
+     },
+     {
+      "number": 2,
+      "does": "sostenuto (cc 66), down = 127, up = 0"
+     },
+     {
+      "number": 3,
+      "does": "all notes off panic, sends cc 123 value 0 each press"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "white",
+      "label": "Sustain"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "white",
+      "label": "Sostenuto"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send fixed value on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 123,
+      "value": 0,
+      "release_value": -1,
+      "colour": "red",
+      "label": "All Notes Off Panic"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ],
+   "feedback_in": null,
+   "behaviour": null
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   64,
+   66,
+   123
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": ":synth",
+  "controls_mentioned": [
+   "sw1 sustain",
+   "sw2 sostenuto",
+   "sw3 all notes off panic"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "sustain (cc 64), down = 127, up = 0"
+   },
+   {
+    "number": 2,
+    "does": "sostenuto (cc 66), down = 127, up = 0"
+   },
+   {
+    "number": 3,
+    "does": "all notes off panic, sends cc 123 value 0 each press"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 10.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":synth",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Sustain",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Sostenuto",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "All Notes Off Panic",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 123,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 10.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 4,
+  "fails": [
+   "press 1: midi want @[\"cc ch16 cc64 127\"] got @[]",
+   "release 1: midi want @[\"cc ch16 cc64 0\"] got @[]",
+   "press 2: midi want @[\"cc ch16 cc66 127\"] got @[]",
+   "release 2: midi want @[\"cc ch16 cc66 0\"] got @[]",
+   "press 1: midi want @[\"cc ch16 cc64 127\"] got @[]",
+   "release 1: midi want @[\"cc ch16 cc64 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

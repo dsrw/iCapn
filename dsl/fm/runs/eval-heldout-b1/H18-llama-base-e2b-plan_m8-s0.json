@@ -1,0 +1,468 @@
+{
+ "case": "H18",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.11,
+   "wall": 3.11,
+   "tok": {
+    "prompt": 647,
+    "output": 130
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.15,
+   "wall": 13.15,
+   "tok": {
+    "prompt": 5397,
+    "output": 290
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":Ampero II",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "TS on, bypass ch10 CC60"
+     },
+     {
+      "number": 2,
+      "does": "Rat on, bypass ch10 CC61"
+     },
+     {
+      "number": 3,
+      "does": "Fuzz Face on, bypass ch10 CC62"
+     },
+     {
+      "number": 4,
+      "does": "Chorus on, bypass ch10 CC63"
+     },
+     {
+      "number": 5,
+      "does": "Noise Gate on, bypass ch10 CC64"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select TS drive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drives",
+      "value": "TS",
+      "member": "ts",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "TS Drive"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Rat drive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drives",
+      "value": "Rat",
+      "member": "rat",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Rat Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Fuzz Face drive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drives",
+      "value": "Fuzz_Face",
+      "member": "fuzz_face",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Fuzz Face Drive"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Chorus effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "effects",
+      "value": "Chorus",
+      "member": "chorus",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Chorus Effect"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select Noise Gate effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "effects",
+      "value": "Noise_Gate",
+      "member": "noise_gate",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Noise Gate Effect"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": ":Ampero II",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4",
+   "fs5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "TS on, bypass ch10 CC60"
+   },
+   {
+    "number": 2,
+    "does": "Rat on, bypass ch10 CC61"
+   },
+   {
+    "number": 3,
+    "does": "Fuzz Face on, bypass ch10 CC62"
+   },
+   {
+    "number": 4,
+    "does": "Chorus on, bypass ch10 CC63"
+   },
+   {
+    "number": 5,
+    "does": "Noise Gate on, bypass ch10 CC64"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 16.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":Ampero II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 60
+    }
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 61
+    }
+   },
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 62
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 63
+    }
+   },
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 64
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "drives",
+    "type": "enum",
+    "values": [
+     "TS",
+     "Rat",
+     "Fuzz_Face"
+    ],
+    "default": "TS"
+   },
+   {
+    "id": "effects",
+    "type": "enum",
+    "values": [
+     "Chorus",
+     "Noise_Gate"
+    ],
+    "default": "Chorus"
+   }
+  ],
+  "groups": [
+   {
+    "id": "drives",
+    "kind": "radio",
+    "state": "drives",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "TS": "ts",
+     "Rat": "rat",
+     "Fuzz_Face": "fuzz_face"
+    }
+   },
+   {
+    "id": "effects",
+    "kind": "radio",
+    "state": "effects",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Chorus": "chorus",
+     "Noise_Gate": "noise_gate"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drives",
+          "prop": "active"
+         },
+         "TS"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "TS Drive",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drives",
+       "value": "TS"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drives",
+          "prop": "active"
+         },
+         "Rat"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Rat Drive",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drives",
+       "value": "Rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drives",
+          "prop": "active"
+         },
+         "Fuzz_Face"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Fuzz Face Drive",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drives",
+       "value": "Fuzz_Face"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "effects",
+          "prop": "active"
+         },
+         "Chorus"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Chorus Effect",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "effects",
+       "value": "Chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "effects",
+          "prop": "active"
+         },
+         "Noise_Gate"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Noise Gate Effect",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "effects",
+       "value": "Noise_Gate"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 16.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 21,
+  "fails": [
+   "press 4: midi want @[\"cc ch10 cc63 127\"] got @[\"cc ch10 cc63 127\", \"cc ch10 cc64 0\"]",
+   "press 5: midi want @[\"cc ch10 cc64 127\"] got @[\"cc ch10 cc63 0\", \"cc ch10 cc64 127\"]",
+   "press 4: midi want @[\"cc ch10 cc63 0\"] got @[\"cc ch10 cc63 127\", \"cc ch10 cc64 0\"]",
+   "press 4: led 4 want dark got neutral (FFFFFF)",
+   "press 5: midi want @[\"cc ch10 cc64 0\"] got @[\"cc ch10 cc63 0\", \"cc ch10 cc64 127\"]",
+   "press 5: led 5 want dark got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}

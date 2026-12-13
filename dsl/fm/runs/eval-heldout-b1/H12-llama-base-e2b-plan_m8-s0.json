@@ -1,0 +1,542 @@
+{
+ "case": "H12",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.77,
+   "wall": 3.77,
+   "tok": {
+    "prompt": 678,
+    "output": 170
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.78,
+   "wall": 2.78,
+   "tok": {
+    "prompt": 739,
+    "output": 122
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.19,
+   "wall": 13.19,
+   "tok": {
+    "prompt": 5495,
+    "output": 350
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":pod go",
+    "controls_mentioned": [
+     "buttons 1 and 2",
+     "Fender twin",
+     "Vox AC30",
+     "phaser",
+     "chorus",
+     "octaver",
+     "reguler on/off",
+     "reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "is my amps"
+     },
+     {
+      "number": 2,
+      "does": "is my amps"
+     },
+     {
+      "number": 3,
+      "does": "is phaser"
+     },
+     {
+      "number": 4,
+      "does": "is chorus"
+     },
+     {
+      "number": 5,
+      "does": "is octaver"
+     },
+     {
+      "number": 6,
+      "does": "is reguler on/off"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects the Fender Twin amp",
+     "pattern": {
+      "pattern": "choose",
+      "group": "device_group",
+      "value": "amp_twin",
+      "member": "amp_twin",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Fender Twin"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects the Vox AC30 amp",
+     "pattern": {
+      "pattern": "choose",
+      "group": "device_group",
+      "value": "amp_ac30",
+      "member": "amp_ac30",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Vox AC30"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects the Phaser effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "effects",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Phaser"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects the Chorus effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "effects",
+      "value": "chorus",
+      "member": "chorus",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Chorus"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Selects the Octaver effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "effects",
+      "value": "octaver",
+      "member": "octaver",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Octaver"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles the regular on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octaver",
+      "colour": "green",
+      "label": "Reguler On/Off"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   71,
+   72,
+   73,
+   74,
+   75
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 8 controls (buttons 1 and 2; Fender twin; Vox AC30; phaser; chorus; octaver; reguler on/off; reset) but only 6 were listed. List every one.",
+ "layout_raw": {
+  "device": ":pod go",
+  "controls_mentioned": [
+   "buttons 1 and 2",
+   "Fender twin",
+   "Vox AC30",
+   "phaser",
+   "chorus",
+   "octaver",
+   "reguler on/off",
+   "reset"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "is my amps"
+   },
+   {
+    "number": 2,
+    "does": "is my amps"
+   },
+   {
+    "number": 3,
+    "does": "is phaser"
+   },
+   {
+    "number": 4,
+    "does": "is chorus"
+   },
+   {
+    "number": 5,
+    "does": "is octaver"
+   },
+   {
+    "number": 6,
+    "does": "is reguler on/off"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 19.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":pod go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_twin": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 71
+    }
+   },
+   "amp_ac30": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 72
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 73
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 74
+    }
+   },
+   "octaver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 75
+    },
+    "state": "octaver_on"
+   }
+  },
+  "state": [
+   {
+    "id": "device_group",
+    "type": "enum",
+    "values": [
+     "amp_twin",
+     "amp_ac30"
+    ],
+    "default": "amp_twin"
+   },
+   {
+    "id": "effects",
+    "type": "enum",
+    "values": [
+     "phaser",
+     "chorus",
+     "octaver"
+    ],
+    "default": "phaser"
+   },
+   {
+    "id": "octaver_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "device_group",
+    "kind": "radio",
+    "state": "device_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_twin": "amp_twin",
+     "amp_ac30": "amp_ac30"
+    }
+   },
+   {
+    "id": "effects",
+    "kind": "radio",
+    "state": "effects",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "phaser": "phaser",
+     "chorus": "chorus",
+     "octaver": "octaver"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "device_group",
+          "prop": "active"
+         },
+         "amp_twin"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Fender Twin",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "device_group",
+       "value": "amp_twin"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "device_group",
+          "prop": "active"
+         },
+         "amp_ac30"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Vox AC30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "device_group",
+       "value": "amp_ac30"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "effects",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Phaser",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "effects",
+       "value": "phaser"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "effects",
+          "prop": "active"
+         },
+         "chorus"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "effects",
+       "value": "chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "effects",
+          "prop": "active"
+         },
+         "octaver"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Octaver",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "effects",
+       "value": "octaver"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octaver_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Reguler On/Off",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octaver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": {
+        "get": "octaver_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 19.7,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 17,
+  "fails": [
+   "press 3: midi want @[\"cc ch2 cc73 127\"] got @[\"cc ch2 cc73 127\", \"cc ch2 cc74 0\", \"cc ch2 cc75 0\"]",
+   "press 5: midi want @[\"cc ch2 cc75 127\"] got @[\"cc ch2 cc73 0\", \"cc ch2 cc74 0\", \"cc ch2 cc75 127\"]",
+   "press 6: midi want @[\"cc ch2 cc71 127\", \"cc ch2 cc72 0\", \"cc ch2 cc73 0\", \"cc ch2 cc74 0\", \"cc ch2 cc75 0\"] got @[\"cc ch2 cc75 0\"]",
+   "press 6: led 5 want dark got neutral (FFFFFF)",
+   "press 4: midi want @[\"cc ch2 cc74 127\"] got @[\"cc ch2 cc73 0\", \"cc ch2 cc74 127\", \"cc ch2 cc75 0\"]",
+   "press 6: midi want @[\"cc ch2 cc71 127\", \"cc ch2 cc72 0\", \"cc ch2 cc73 0\", \"cc ch2 cc74 0\", \"cc ch2 cc75 0\"] got @[\"cc ch2 cc75 127\"]",
+   "press 6: led 4 want dark got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}

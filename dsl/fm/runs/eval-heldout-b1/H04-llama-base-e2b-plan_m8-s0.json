@@ -1,0 +1,507 @@
+{
+ "case": "H04",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.34,
+   "wall": 2.34,
+   "tok": {
+    "prompt": 679,
+    "output": 110
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.81,
+   "wall": 9.81,
+   "tok": {
+    "prompt": 5104,
+    "output": 237
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "loop button",
+     "stop",
+     "erase"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "sends CC 24 value 127 on press and CC 24 value 0 on release"
+     },
+     {
+      "number": 2,
+      "does": "sends CC 26 value 127"
+     },
+     {
+      "number": 3,
+      "does": "sends CC 27 value 127, which takes it back to empty"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Runs a recording/playback/overdub cycle",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "switch_1",
+      "channel": 1,
+      "record_cc": 24,
+      "record_value": 127,
+      "play_cc": 24,
+      "play_value": 0,
+      "overdub_cc": 24,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "purple",
+      "play_colour": "cyan",
+      "overdub_colour": "orange",
+      "stopped_colour": "white"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stops the loop",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 26,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "Stop Button"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Clears the loop",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 27,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "Erase Button"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   24,
+   26,
+   27
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": ":Pigtronix Infinity 3",
+  "controls_mentioned": [
+   "loop button",
+   "stop",
+   "erase"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "sends CC 24 value 127 on press and CC 24 value 0 on release"
+   },
+   {
+    "number": 2,
+    "does": "sends CC 26 value 127"
+   },
+   {
+    "number": 3,
+    "does": "sends CC 27 value 127, which takes it back to empty"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 12.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "switch_1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "switch_1"
+     },
+     "cases": {
+      "recording": "800080",
+      "playing": "00FFFF",
+      "overdubbing": "FF8000",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "switch_1"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "switch_1"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "switch_1",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 24,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "switch_1"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "switch_1",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 24,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "switch_1"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "switch_1",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 24,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "switch_1"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "switch_1",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 24,
+                "value": 0
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "switch_1"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "switch_1",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 24,
+                  "value": 0
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "switch_1"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "switch_1"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "switch_1"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Stop Button",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 26,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 26,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Erase Button",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 27,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 12.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 14,
+  "fails": [
+   "press 1: play: midi want @[\"cc ch1 cc24 127\"] got @[\"cc ch1 cc24 0\"]",
+   "press 1: overdub: midi want @[\"cc ch1 cc24 127\"] got @[\"cc ch1 cc24 0\"]",
+   "press 1: play: midi want @[\"cc ch1 cc24 127\"] got @[\"cc ch1 cc24 0\"]",
+   "press 2: stop: led 1 want neutral got cyan (00FFFF)",
+   "release 2: midi want @[] got @[\"cc ch1 cc26 0\"]",
+   "press 1: play from stopped: midi want @[\"cc ch1 cc24 127\"] got @[\"cc ch1 cc24 0\"]",
+   "press 1: play from stopped: led 1 want cyan got orange (FF8000)",
+   "press 3: erase: led 1 want dark got orange (FF8000)",
+   "release 3: midi want @[] got @[\"cc ch1 cc27 0\"]",
+   "press 1: record again: midi want @[\"cc ch1 cc24 127\"] got @[\"cc ch1 cc24 0\"]",
+   "press 1: record again: led 1 want purple got cyan (00FFFF)"
+  ]
+ },
+ "invented": []
+}

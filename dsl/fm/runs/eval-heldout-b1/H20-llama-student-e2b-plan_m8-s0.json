@@ -1,0 +1,643 @@
+{
+ "case": "H20",
+ "target": "llama-student-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.71,
+   "wall": 6.71,
+   "tok": {
+    "prompt": 323,
+    "output": 313
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.84,
+   "wall": 13.84,
+   "tok": {
+    "prompt": 1572,
+    "output": 572
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor bypass on ch1 CC80 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz bypass on ch1 CC81 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "While switch 5 is held, becomes momentary jet sweep on ch1 CC40 (127 while held, 0 on release) and lights orange; flanger bypass ch1 CC82 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on ch1 CC83 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Shift button; does nothing by itself."
+     },
+     {
+      "number": 6,
+      "does": "Steps through snapshots 1 -> 2 -> 3 -> 1 using CC 69 with values 0, 1, 2, and label shows the snapshot number; starts on snapshot 1."
+     },
+     {
+      "number": 7,
+      "does": "Turns all four stomps off: compressor bypass ch1 CC80, fuzz bypass ch1 CC81, flanger bypass ch1 CC82 and delay bypass ch1 CC83."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles compressor bypass on ch1 CC80 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles fuzz bypass on ch1 CC81 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "blue",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "While switch 5 is held, becomes momentary jet sweep on ch1 CC40 (127 while held, 0 on release) and lights orange; flanger bypass ch1 CC82 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "flanger",
+      "colour": "purple",
+      "label": "FLNGER",
+      "while_held": "sw5",
+      "override_channel": 1,
+      "override_cc": 40,
+      "override_colour": "orange",
+      "override_label": "JET SWEEP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay bypass on ch1 CC83 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Shift button; does nothing by itself.",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Steps through snapshots 1 -> 2 -> 3 -> 1 using CC 69 with values 0, 1, 2 and label shows the snapshot number; starts on snapshot 1.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Turns all four stomps off: compressor bypass ch1 CC80, fuzz bypass ch1 CC81, flanger bypass ch1 CC82 and delay bypass ch1 CC83.",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "fuzz",
+       "flanger",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   40,
+   69,
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "HX Stomp XL",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles compressor bypass on ch1 CC80 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles fuzz bypass on ch1 CC81 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "While switch 5 is held, becomes momentary jet sweep on ch1 CC40 (127 while held, 0 on release) and lights orange; flanger bypass ch1 CC82 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on ch1 CC83 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Shift button; does nothing by itself."
+   },
+   {
+    "number": 6,
+    "does": "Steps through snapshots 1 -> 2 -> 3 -> 1 using CC 69 with values 0, 1, 2, and label shows the snapshot number; starts on snapshot 1."
+   },
+   {
+    "number": 7,
+    "does": "Turns all four stomps off: compressor bypass ch1 CC80, fuzz bypass ch1 CC81, flanger bypass ch1 CC82 and delay bypass ch1 CC83."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 20.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "compressor_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "fuzz_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 82
+    },
+    "state": "flanger_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 83
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "JET SWEEP"
+      }
+     ],
+     "else": "FLNGER"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "flanger_on"
+        },
+        {
+         "op": "effect",
+         "ref": "flanger",
+         "on": {
+          "get": "flanger_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FFA000",
+      "3": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "flanger_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 20.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

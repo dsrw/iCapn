@@ -1,0 +1,555 @@
+{
+ "case": "H05",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.98,
+   "wall": 2.98,
+   "tok": {
+    "prompt": 733,
+    "output": 141
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.8,
+   "wall": 11.8,
+   "tok": {
+    "prompt": 5466,
+    "output": 299
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "]Boss GT-1000",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "picks the section, stepping Verse -> Chorus -> Solo and round again, with light colors green for Verse, blue for Chorus, and red for Solo."
+     },
+     {
+      "number": 2,
+      "does": "turns the picked section on or off."
+     },
+     {
+      "number": 3,
+      "does": "picks the amp, clean or crunch, and lights up when picked."
+     },
+     {
+      "number": 4,
+      "does": "picks the amp, clean or crunch, and lights up when picked."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through song sections",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "section",
+      "channel": 3,
+      "cc": 80,
+      "steps": [
+       {
+        "value": "Verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": 80
+       },
+       {
+        "value": "Chorus",
+        "colour": "blue",
+        "label": "Chorus",
+        "cc_value": 1,
+        "cc": 80
+       },
+       {
+        "value": "Solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 2,
+        "cc": 80
+       },
+       {
+        "value": "Verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 3,
+        "cc": 80
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle selected section on or off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "off",
+      "label": "Toggle Effect On/Off"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Pick the amplifier type",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_group",
+      "value": "clean or crunch",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "white",
+      "label": "Amp Type Select"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Pick the amplifier type",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_group",
+      "value": "clean or crunch",
+      "member": "amp_crunch",
+      "channel": 3,
+      "program": -1,
+      "colour": "white",
+      "label": "Amp Type Select"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "]Boss GT-1000",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "picks the section, stepping Verse -> Chorus -> Solo and round again, with light colors green for Verse, blue for Chorus, and red for Solo."
+   },
+   {
+    "number": 2,
+    "does": "turns the picked section on or off."
+   },
+   {
+    "number": 3,
+    "does": "picks the amp, clean or crunch, and lights up when picked."
+   },
+   {
+    "number": 4,
+    "does": "picks the amp, clean or crunch, and lights up when picked."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 14.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "]Boss GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 80
+    },
+    "state": "chorus_on"
+   },
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 81
+    },
+    "state": "overdrive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 82
+    },
+    "state": "delay_on"
+   },
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 83
+    },
+    "state": "booster_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 84
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 85
+    },
+    "state": "amp_crunch_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "section",
+    "type": "enum",
+    "values": [
+     "Verse",
+     "Chorus",
+     "Solo"
+    ],
+    "default": "Verse"
+   },
+   {
+    "id": "amp_group",
+    "type": "enum",
+    "values": [
+     "clean or crunch"
+    ],
+    "default": "clean or crunch"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_group",
+    "kind": "radio",
+    "state": "amp_group",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean or crunch": "amp_clean"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "Verse": "00FF00",
+      "Chorus": "0000FF",
+      "Solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "Verse": "Verse",
+      "Chorus": "Chorus",
+      "Solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "section"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "section"
+         },
+         "Verse"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 80,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "section"
+         },
+         "Chorus"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 80,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "section"
+         },
+         "Solo"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 80,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "section"
+         },
+         "Verse"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 80,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Toggle Effect On/Off",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_group",
+          "prop": "active"
+         },
+         "clean or crunch"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Amp Type Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "clean or crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_group",
+          "prop": "active"
+         },
+         "clean or crunch"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Amp Type Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_group",
+       "value": "clean or crunch"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 14.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 15,
+  "fails": [
+   "press 1: Chorus: midi want @[] got @[\"cc ch3 cc80 1\"]",
+   "press 2: Chorus scene on: midi want @[\"cc ch3 cc80 0\", \"cc ch3 cc81 127\", \"cc ch3 cc82 127\", \"cc ch3 cc83 0\", \"cc ch3 cc84 0\", \"cc ch3 cc85 127\"] got @[\"cc ch3 cc80 127\"]",
+   "press 2: Chorus scene on: led 2 want lit got dark (000000)",
+   "press 2: Chorus scene on: led 3 want dark got neutral (FFFFFF)",
+   "press 2: Chorus scene off, amp stays: midi want @[\"cc ch3 cc81 0\", \"cc ch3 cc82 0\"] got @[\"cc ch3 cc80 0\"]",
+   "press 3: clean amp: midi want @[\"cc ch3 cc84 127\", \"cc ch3 cc85 0\"] got @[\"cc ch3 cc84 127\"]",
+   "press 3: clean amp: led 4 want dark got neutral (FFFFFF)",
+   "press 1: Solo: midi want @[] got @[\"cc ch3 cc80 2\"]",
+   "press 2: Solo scene on: midi want @[\"cc ch3 cc80 0\", \"cc ch3 cc81 127\", \"cc ch3 cc82 127\", \"cc ch3 cc83 127\", \"cc ch3 cc84 0\", \"cc ch3 cc85 127\"] got @[\"cc ch3 cc80 127\"]",
+   "press 2: Solo scene on: led 2 want lit got dark (000000)",
+   "press 2: Solo scene on: led 3 want dark got neutral (FFFFFF)",
+   "press 1: back to Verse: midi want @[] got @[\"cc ch3 cc80 0\", \"cc ch3 cc80 3\"]"
+  ]
+ },
+ "invented": []
+}

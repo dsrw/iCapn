@@ -1,0 +1,839 @@
+{
+ "case": "H13",
+ "target": "llama-student-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.72,
+   "wall": 9.72,
+   "tok": {
+    "prompt": 436,
+    "output": 437
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 16.39,
+   "wall": 16.39,
+   "tok": {
+    "prompt": 1813,
+    "output": 676
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III + Boss RC-500",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on channel 1 CC 49 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus bypass on channel 1 CC 50 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass on channel 1 CC 51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles pitch bypass on channel 1 CC 52 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Sends PC 30 on channel 2 to select the Rhythm preset; lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Sends PC 31 on channel 2 to select the Lead preset; lit when active; also toggles lead_eq bypass on channel 1 CC 53 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Sends CC 1 value 127 on channel 2 to advance the RC-500 steps record \u0011 play \u0011 overdub \u0011 play \u0011 overdub...; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+     },
+     {
+      "number": 8,
+      "does": "Sends CC 2 value 127 on channel 2 to advance the RC-500 steps; pressing 7 after a stop starts it playing again; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+     },
+     {
+      "number": 9,
+      "does": "Sends CC 3 value 127 on channel 2 to clear the RC-500; back to empty."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass on channel 1 CC 49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles chorus bypass on channel 1 CC 50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay bypass on channel 1 CC 51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles pitch bypass on channel 1 CC 52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "purple",
+      "label": "PITCH"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Sends PC 30 on channel 2 to select the Rhythm preset, lit when active",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 3,
+      "value": 30,
+      "release_value": -1,
+      "colour": "white",
+      "label": "RHYTHM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Sends PC 31 on channel 2 to select the Lead preset, toggles lead_eq bypass on channel 1 CC 53",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "lead_preset",
+      "channel": 1,
+      "cc": 53,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "RHYTHM",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead_preset",
+        "colour": "red",
+        "label": "LEAD",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-500 rec/play/overdub cycle, CC 1 value 127, orange/blue/purple/white",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc500",
+      "channel": 2,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "orange",
+      "play_colour": "blue",
+      "overdub_colour": "purple",
+      "stopped_colour": "white"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-500 stop, CC 2 value 127, orange/blue/purple/white",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 2,
+      "cc_value": 1,
+      "colour": "orange",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "RC-500 clear, CC 3 value 127, back to empty",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500",
+      "value": "empty",
+      "channel": 2,
+      "cc": 3,
+      "cc_value": 1,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 43,
+    "checks": 49
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   49,
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [
+   30,
+   31
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx III + Boss RC-500",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on channel 1 CC 49 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles chorus bypass on channel 1 CC 50 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass on channel 1 CC 51 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles pitch bypass on channel 1 CC 52 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Sends PC 30 on channel 2 to select the Rhythm preset; lit when active."
+   },
+   {
+    "number": 6,
+    "does": "Sends PC 31 on channel 2 to select the Lead preset; lit when active; also toggles lead_eq bypass on channel 1 CC 53 (127 = on, 0 = off)."
+   },
+   {
+    "number": 7,
+    "does": "Sends CC 1 value 127 on channel 2 to advance the RC-500 steps record \u0011 play \u0011 overdub \u0011 play \u0011 overdub...; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+   },
+   {
+    "number": 8,
+    "does": "Sends CC 2 value 127 on channel 2 to advance the RC-500 steps; pressing 7 after a stop starts it playing again; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+   },
+   {
+    "number": 9,
+    "does": "Sends CC 3 value 127 on channel 2 to clear the RC-500; back to empty."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 26.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III + Boss RC-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "pitch_on"
+   },
+   "lead_eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    },
+    "state": "lead_eq_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lead_eq_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lead_preset",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead_preset"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "rc500",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PITCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 3,
+        "value": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "lead_preset"
+     },
+     "cases": {
+      "rhythm": "00FF00",
+      "lead_preset": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "lead_preset"
+     },
+     "cases": {
+      "rhythm": "RHYTHM",
+      "lead_preset": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "lead_preset"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 53,
+        "value": {
+         "match": {
+          "get": "lead_preset"
+         },
+         "cases": {
+          "rhythm": 0,
+          "lead_preset": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "rc500"
+     },
+     "cases": {
+      "recording": "FF8000",
+      "playing": "0000FF",
+      "overdubbing": "800080",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc500"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc500"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc500",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc500"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc500",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc500"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc500",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc500"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc500",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc500"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc500",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF8000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 3,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 26.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 43,
+  "checks": 49
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 49,
+  "passed": 43,
+  "fails": [
+   "press 6: midi want @[\"cc ch1 cc53 127\", \"pc ch1 prog31\"] got @[\"cc ch1 cc53 0\"]",
+   "press 6: led 5 want dark got neutral (FFFFFF)",
+   "press 5: midi want @[\"cc ch1 cc53 0\", \"pc ch1 prog30\"] got @[\"cc ch2 cc3 30\"]",
+   "press 5: led 6 want dark got red (FF0000)",
+   "press 8: stop: midi want @[\"cc ch2 cc2 127\"] got @[\"cc ch2 cc2 1\"]",
+   "press 9: clear: midi want @[\"cc ch2 cc3 127\"] got @[\"cc ch2 cc3 1\"]"
+  ]
+ },
+ "invented": []
+}

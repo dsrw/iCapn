@@ -1,0 +1,302 @@
+{
+ "case": "H15",
+ "target": "llama-student-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.36,
+   "wall": 3.36,
+   "tok": {
+    "prompt": 187,
+    "output": 151
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.58,
+   "wall": 4.58,
+   "tok": {
+    "prompt": 1292,
+    "output": 159
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 64 on MIDI ch 16 to toggle sustain (127 = on, 0 = off); momentary."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 66 on MIDI ch 16 to toggle sostenuto (127 = on, 0 = off); momentary."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 123 value 0 on MIDI ch 16 to turn all notes off; panic mode, each press sends CC 123 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle sustain on/off, momentary",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "blue",
+      "label": "SUSTAIN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle sostenuto on/off, momentary",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "green",
+      "label": "SUSTENUTO"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "All notes off panic, sends CC 123 value 0 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 123,
+      "value": 0,
+      "release_value": -1,
+      "colour": "red",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ],
+   "feedback_in": null,
+   "behaviour": null
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   64,
+   66,
+   123
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 64 on MIDI ch 16 to toggle sustain (127 = on, 0 = off); momentary."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 66 on MIDI ch 16 to toggle sostenuto (127 = on, 0 = off); momentary."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 123 value 0 on MIDI ch 16 to turn all notes off; panic mode, each press sends CC 123 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 8.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SUSTAIN",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "none_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "SUSTENUTO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "none_on"
+      },
+      {
+       "op": "effect",
+       "ref": "none",
+       "on": {
+        "get": "none_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 123,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 7.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 4,
+  "fails": [
+   "press 1: midi want @[\"cc ch16 cc64 127\"] got @[]",
+   "release 1: midi want @[\"cc ch16 cc64 0\"] got @[]",
+   "press 2: midi want @[\"cc ch16 cc66 127\"] got @[]",
+   "release 2: midi want @[\"cc ch16 cc66 0\"] got @[]",
+   "press 1: midi want @[\"cc ch16 cc64 127\"] got @[]",
+   "release 1: midi want @[\"cc ch16 cc64 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

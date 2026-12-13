@@ -1,0 +1,281 @@
+{
+ "case": "H06",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.55,
+   "tok": {
+    "prompt": 683,
+    "output": 88
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.82,
+   "wall": 8.82,
+   "tok": {
+    "prompt": 5136,
+    "output": 133
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":Meris stack",
+    "controls_mentioned": [
+     "Switch 3",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Normal latching for Polymoon on/off"
+     },
+     {
+      "number": 2,
+      "does": "Normal latching for Mercury7 on/off"
+     },
+     {
+      "number": 3,
+      "does": "Glows white while held (shift key)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Normal latching for Polymoon on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "polymoon",
+      "colour": "white",
+      "label": "Polymoon On/Off"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Normal latching for Mercury7 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercury7",
+      "colour": "cyan",
+      "label": "Mercury7 On/Off"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Glows white while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift Key Glow"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3
+  ],
+  "ccs": [
+   14,
+   20,
+   28
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": ":Meris stack",
+  "controls_mentioned": [
+   "Switch 3",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Normal latching for Polymoon on/off"
+   },
+   {
+    "number": 2,
+    "does": "Normal latching for Mercury7 on/off"
+   },
+   {
+    "number": 3,
+    "does": "Glows white while held (shift key)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 11.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":Meris stack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "polymoon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "polymoon_on"
+   },
+   "mercury7": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 14
+    },
+    "state": "mercury7_on"
+   }
+  },
+  "state": [
+   {
+    "id": "polymoon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercury7_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "polymoon_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Polymoon On/Off",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "polymoon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "polymoon",
+       "on": {
+        "get": "polymoon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercury7_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Mercury7 On/Off",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercury7_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercury7",
+       "on": {
+        "get": "mercury7_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Shift Key Glow"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 11.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 10,
+  "fails": [
+   "shift held 2 s: led 1 want purple got neutral (FFFFFF)",
+   "shift held 2 s: led 2 want cyan got dark (001F1F)",
+   "1 down while shift held: swell: midi want @[\"cc ch2 cc20 127\"] got @[\"cc ch2 cc14 0\"]",
+   "1 up while shift held: midi want @[\"cc ch2 cc20 0\"] got @[]",
+   "2 down while shift held: swell: midi want @[\"cc ch3 cc28 127\"] got @[\"cc ch3 cc14 127\"]",
+   "2 up while shift held: midi want @[\"cc ch3 cc28 0\"] got @[]",
+   "press 1: Polymoon latch untouched, now off: midi want @[\"cc ch2 cc14 0\"] got @[\"cc ch2 cc14 127\"]",
+   "press 1: Polymoon latch untouched, now off: led 1 want dark got neutral (FFFFFF)",
+   "press 2: Mercury7 on: midi want @[\"cc ch3 cc14 127\"] got @[\"cc ch3 cc14 0\"]",
+   "press 2: Mercury7 on: led 2 want lit got dark (001F1F)"
+  ]
+ },
+ "invented": []
+}

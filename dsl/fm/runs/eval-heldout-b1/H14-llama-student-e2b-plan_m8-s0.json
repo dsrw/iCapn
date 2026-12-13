@@ -1,0 +1,644 @@
+{
+ "case": "H14",
+ "target": "llama-student-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.19,
+   "wall": 6.19,
+   "tok": {
+    "prompt": 306,
+    "output": 278
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.53,
+   "wall": 9.53,
+   "tok": {
+    "prompt": 1549,
+    "output": 373
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles stomp A bypass on ch3 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles stomp B bypass on ch3 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles stomp C bypass on ch3 CC19 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles stomp D bypass on ch3 CC20 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles MOD bypass on ch3 CC24 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles DLY bypass on ch3 CC26 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles REV bypass on ch3 CC28 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles tuner bypass on ch3 CC31 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles stomp A bypass on ch3 CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles stomp B bypass on ch3 CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles stomp C bypass on ch3 CC19",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "blue",
+      "label": "C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles stomp D bypass on ch3 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_d",
+      "colour": "white",
+      "label": "D"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles MOD bypass on ch3 CC24",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "MOD"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles DLY bypass on ch3 CC26",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DLY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggles REV bypass on ch3 CC28",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "red",
+      "label": "REV"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggles tuner bypass on ch3 CC31",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "yellow",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 36,
+    "checks": 41
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1,
+   7,
+   17,
+   18,
+   19,
+   20,
+   24,
+   26,
+   28,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Stage",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles stomp A bypass on ch3 CC17 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles stomp B bypass on ch3 CC18 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles stomp C bypass on ch3 CC19 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles stomp D bypass on ch3 CC20 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles MOD bypass on ch3 CC24 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles DLY bypass on ch3 CC26 (127 = on, 0 = off)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles REV bypass on ch3 CC28 (127 = on, 0 = off)."
+   },
+   {
+    "number": 8,
+    "does": "Toggles tuner bypass on ch3 CC31 (127 = on, 0 = off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 15.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 24
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 26
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 28
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 31
+    },
+    "state": "tuner_on"
+   },
+   "wah": {
+    "position": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 1
+    }
+   },
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 7
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_d_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "D",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_d_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": {
+        "get": "stomp_d_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 36,
+  "checks": 41
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 36,
+  "fails": [
+   "press 6: led 6 want blue got cyan (00FFFF)",
+   "press 8: led 8 want neutral got yellow (FFEE33)",
+   "exp 1 change 77: midi want @[\"cc ch3 cc1 77\"] got @[] (expression exp1)",
+   "exp 2 change 0: midi want @[\"cc ch3 cc7 0\"] got @[] (expression exp2)",
+   "exp 2 change 127: midi want @[\"cc ch3 cc7 127\"] got @[] (expression exp2)"
+  ]
+ },
+ "invented": []
+}

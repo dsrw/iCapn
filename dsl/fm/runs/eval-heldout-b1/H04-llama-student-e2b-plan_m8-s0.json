@@ -1,0 +1,275 @@
+{
+ "case": "H04",
+ "target": "llama-student-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.59,
+   "wall": 3.59,
+   "tok": {
+    "prompt": 283,
+    "output": 159
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.21,
+   "wall": 6.21,
+   "tok": {
+    "prompt": 1388,
+    "output": 211
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loop button: sends CC 24 value 127 on press and CC 24 value 0 on release (channel 1). LED off when empty, purple while recording, cyan while playing, orange while overdubbing, white when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Stop: sends CC 26 value 127 on press (channel 1)."
+     },
+     {
+      "number": 3,
+      "does": "Erase: sends CC 27 value 127 on press (channel 1), returning the loop to empty."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Loop button: CC 24 = 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 24,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "LOOP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop: CC 26 = 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 26,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Erase: CC 27 = 127, back to empty",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "empty",
+      "channel": 1,
+      "cc": 27,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "ERASE"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "feedback_in": null,
+   "behaviour": null
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   24,
+   26,
+   27
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Pigtronix Infinity 3",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loop button: sends CC 24 value 127 on press and CC 24 value 0 on release (channel 1). LED off when empty, purple while recording, cyan while playing, orange while overdubbing, white when stopped."
+   },
+   {
+    "number": 2,
+    "does": "Stop: sends CC 26 value 127 on press (channel 1)."
+   },
+   {
+    "number": 3,
+    "does": "Erase: sends CC 27 value 127 on press (channel 1), returning the loop to empty."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 9.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 24,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 26,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF8000",
+    "label": "ERASE",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 9.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 20,
+  "fails": [
+   "press 1: play: led 1 want cyan got purple (800080)",
+   "press 1: overdub: led 1 want orange got purple (800080)",
+   "press 1: play: led 1 want cyan got purple (800080)",
+   "press 2: stop: led 1 want neutral got dark (100010)",
+   "press 1: play from stopped: led 1 want cyan got purple (800080)"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,528 @@
+{
+ "case": "H10",
+ "target": "llama-base-e2b",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.77,
+   "wall": 2.77,
+   "tok": {
+    "prompt": 631,
+    "output": 132
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.07,
+   "wall": 13.08,
+   "tok": {
+    "prompt": 5464,
+    "output": 333
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": ":",
+    "controls_mentioned": [
+     "whammy 5 on ch 4",
+     "exp 1 is the treadle",
+     "switches 1-4 pick the mode",
+     "sw5 = whammy on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "pick the mode"
+     },
+     {
+      "number": 2,
+      "does": "pick the mode"
+     },
+     {
+      "number": 3,
+      "does": "pick the mode"
+     },
+     {
+      "number": 4,
+      "does": "pick the mode"
+     },
+     {
+      "number": 5,
+      "does": "whammy on/off"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "CC 11, just send the position"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Pick the mode",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ModeSelection",
+      "value": "Mode",
+      "member": "none",
+      "channel": 4,
+      "program": -1,
+      "colour": "white",
+      "label": "Mode Select"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Pick the mode",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ModeSelection",
+      "value": "Mode",
+      "member": "none",
+      "channel": 4,
+      "program": -1,
+      "colour": "white",
+      "label": "Mode Select"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Pick the mode",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ModeSelection",
+      "value": "Mode",
+      "member": "none",
+      "channel": 4,
+      "program": -1,
+      "colour": "white",
+      "label": "Mode Select"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Pick the mode",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ModeSelection",
+      "value": "Mode",
+      "member": "none",
+      "channel": 4,
+      "program": -1,
+      "colour": "white",
+      "label": "Mode Select"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle whammy effect",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "whammy",
+      "colour": "red",
+      "label": "Whammy On/Off",
+      "while_held": "sw5",
+      "override_channel": 4,
+      "override_cc": 12,
+      "override_colour": "red",
+      "override_label": "Whammy Toggle"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Send pedal position",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   11,
+   12
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": ":",
+  "controls_mentioned": [
+   "whammy 5 on ch 4",
+   "exp 1 is the treadle",
+   "switches 1-4 pick the mode",
+   "sw5 = whammy on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "pick the mode"
+   },
+   {
+    "number": 2,
+    "does": "pick the mode"
+   },
+   {
+    "number": 3,
+    "does": "pick the mode"
+   },
+   {
+    "number": 4,
+    "does": "pick the mode"
+   },
+   {
+    "number": 5,
+    "does": "whammy on/off"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "CC 11, just send the position"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 15.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": ":",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ModeSelection",
+    "type": "enum",
+    "values": [
+     "Mode"
+    ],
+    "default": "Mode"
+   }
+  ],
+  "groups": [
+   {
+    "id": "ModeSelection",
+    "kind": "radio",
+    "state": "ModeSelection",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ModeSelection",
+          "prop": "active"
+         },
+         "Mode"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Mode Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ModeSelection",
+       "value": "Mode"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ModeSelection",
+          "prop": "active"
+         },
+         "Mode"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Mode Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ModeSelection",
+       "value": "Mode"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ModeSelection",
+          "prop": "active"
+         },
+         "Mode"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Mode Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ModeSelection",
+       "value": "Mode"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ModeSelection",
+          "prop": "active"
+         },
+         "Mode"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Mode Select",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ModeSelection",
+       "value": "Mode"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "whammy_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "Whammy Toggle"
+      }
+     ],
+     "else": "Whammy On/Off"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 12,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "whammy_on"
+        },
+        {
+         "op": "effect",
+         "ref": "whammy",
+         "on": {
+          "get": "whammy_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 12,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 11,
+  "fails": [
+   "press 3: midi want @[\"pc ch4 prog3\"] got @[]",
+   "press 3: led 3 want red got neutral (FFFFFF)",
+   "press 3: led 1 want dark got neutral (FFFFFF)",
+   "press 3: led 2 want dark got neutral (FFFFFF)",
+   "press 3: led 4 want dark got neutral (FFFFFF)",
+   "press 1: midi want @[\"pc ch4 prog1\"] got @[]",
+   "press 1: led 1 want red got neutral (FFFFFF)",
+   "press 1: led 3 want dark got neutral (FFFFFF)",
+   "press 4: midi want @[\"pc ch4 prog6\"] got @[]",
+   "press 4: led 4 want red got neutral (FFFFFF)",
+   "press 4: led 1 want dark got neutral (FFFFFF)",
+   "press 4: led 5 want lit got dark (1F0000)",
+   "press 5: midi want @[\"cc ch4 cc12 0\"] got @[\"cc ch4 cc12 127\"]",
+   "press 5: led 5 want dark got red (FF0000)",
+   "press 2: midi want @[\"pc ch4 prog2\"] got @[]",
+   "press 2: led 2 want red got neutral (FFFFFF)",
+   "press 2: led 4 want dark got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}
