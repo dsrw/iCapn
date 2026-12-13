@@ -1,9 +1,10 @@
-// Which emulator the node tools run the firmware on: rp2040js (core.mjs's
-// IcapCore, the default) or the Nim port (nemu/nemu-core.mjs's NemuCore, from
-// ../build/nemu.wasm, which nemu/build.sh makes). Pick with ICAP_SIM_ENGINE=nemu
-// (or js); both take the same options and behave the same.
+// Which emulator the node tools run the firmware on: the Nim emulator
+// (nemu/nemu-core.mjs's NemuCore, from ../build/nemu.wasm, which nemu/build.sh
+// makes: the default) or stock rp2040js (core.mjs's IcapCore, the reference it's
+// checked against). ICAP_SIM_ENGINE=js picks rp2040js; both take the same
+// options and behave the same.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { IcapCore } from './core.mjs';
@@ -14,10 +15,11 @@ export const NEMU_WASM = resolve(HERE, '..', 'build', 'nemu.wasm');
 
 let module = null;
 export function nemuModule(path = NEMU_WASM) {
+  if (!module && !existsSync(path)) throw new Error(`no ${path}: build it with sim/nemu/build.sh (or ICAP_SIM_ENGINE=js)`);
   return module ??= new WebAssembly.Module(readFileSync(path));
 }
 
-export function newCore(opts, engine = process.env.ICAP_SIM_ENGINE || 'js') {
+export function newCore(opts, engine = process.env.ICAP_SIM_ENGINE || 'nemu') {
   if (engine === 'nemu') return new NemuCore({ ...opts, nemu: nemuModule() });
   if (engine === 'js') return new IcapCore(opts);
   throw new Error(`unknown ICAP_SIM_ENGINE '${engine}' (js or nemu)`);

@@ -1,16 +1,16 @@
 // Differential fuzz of the Nim emulator against rp2040js: the random Thumb
-// programs of ../vendor/rp2040js/fuzz-gen.mjs (loops, calls, loads/stores,
+// programs of fuzz-gen.mjs (loops, calls, loads/stores,
 // peripheral reads, interrupts, WFI, self-modifying stores) run side by side on
 // rp2040js's interpreter and on the Nim core (wasm), both driven by the same
 // clock alarm; the CPU state, clock, SRAM and the code's flash are compared
 // after every chunk.
 //   node fuzz.mjs [programs] [seed] [--rp2040js dist/esm/index.js] [--wasm nemu.wasm]
-// --rp2040js defaults to the vendored build (its interpreter: the block compiler
-// stays off); pass npm's stock rp2040js@1.4.3 to check against that instead.
+// --rp2040js defaults to the stock rp2040js in node_modules.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { DATA, VT, HANDLER, makeRnd, genProgram } from '../vendor/rp2040js/fuzz-gen.mjs';
+import { DATA, VT, HANDLER, makeRnd, genProgram } from './fuzz-gen.mjs';
+import { executeBatch } from '../rp2040js-batch.mjs';
 import { loadNemu } from './nemu.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +22,7 @@ const opt = (name, dflt) => {
   argv.splice(i, 2);
   return v;
 };
-const libPath = resolve(opt('--rp2040js', resolve(HERE, '../vendor/rp2040js/dist/esm/index.js')));
+const libPath = resolve(opt('--rp2040js', resolve(HERE, '../node_modules/rp2040js/dist/esm/index.js')));
 const wasmPath = resolve(opt('--wasm', resolve(HERE, '../../build/nemu.wasm')));
 const PROGRAMS = +(argv[0] || 300);
 const rnd = makeRnd(+(argv[1] || 1));
@@ -66,7 +66,7 @@ function jsSide(prog, codeBase, init) {
   return {
     step(n, stop) {
       if (core.waiting) { const na = clock.nanosToNextAlarm; clock.tick(na > 0 ? na : 1000); return 1; }
-      return core.executeBatch(n, clock, 8, stop);
+      return executeBatch(core, n, clock, 8, stop);
     },
     get nanos() { return clock.nanos; },
     state: () => JSON.stringify([Array.from(core.registers), core.N, core.Z, core.C, core.V,

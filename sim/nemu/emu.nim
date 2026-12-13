@@ -3,8 +3,8 @@
 # speed. One module, split into parts that are `include`d, because the CPU, the
 # bus and the peripherals all call into each other.
 #
-# The reference for every detail is upstream's TypeScript (sim/vendor/rp2040js/
-# build.sh fetches it); where JavaScript number semantics leak into results
+# The reference for every detail is upstream's TypeScript (rp2040js 1.4.3's
+# src/); where JavaScript number semantics leak into results
 # (unwrapped address sums, float division, ToUint32), they are reproduced.
 
 import std/math
@@ -319,7 +319,7 @@ proc bus_write32*(e: var Emu, address: uint32, value: uint32)
 include clock, timer32, periph_timer, periph_sio, periph_ppb, periph_sys, periph_io,
   periph_serial, periph_i2c, periph_dma, periph_usb, periph_pio, bus, cpu, exec
 
-# The differential fuzzer's alarm (vendor/rp2040js/fuzz.mjs makeSide): pokes
+# The differential fuzzer's alarm (fuzz.mjs): pokes
 # SRAM, toggles IRQ 5, sometimes writes over the bus, and reschedules itself.
 const FuzzData = 0x20020000'u32
 

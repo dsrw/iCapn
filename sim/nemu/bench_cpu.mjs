@@ -1,5 +1,5 @@
-// CPU speed: the same Thumb loops on rp2040js (fast core: block compiler on;
-// and its interpreter) and on the Nim emulator (wasm), in guest instructions per
+// CPU speed: the same Thumb loops on rp2040js (stock, its interpreter) and on
+// the Nim emulator (wasm), in guest instructions per
 // second. Also writes the programs to build/nemu-bench-progs.json for the native
 // build (build.sh native; build/nemu-bench reads them).
 //   node bench_cpu.mjs [Minstr per run, default 100] [--only name]
@@ -7,7 +7,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { loadNemu } from './nemu.mjs';
-import { makeRnd, genProgram } from '../vendor/rp2040js/fuzz-gen.mjs';
+import { makeRnd, genProgram } from './fuzz-gen.mjs';
+import { executeBatch } from '../rp2040js-batch.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -90,19 +91,18 @@ writeFileSync(resolve(ROOT, 'build/nemu-bench-progs.json'),
 const initRegs = [1, 2, 3, 4, 5, 9, 0x20020000, 0x20020400, 0x40054000, 0xd0000000, CODE, 0x1234, 0xabcd, 0x20030000, 0x10000001, CODE];
 const BATCH = 100_000;
 
-async function runJs(prog, jit) {
-  const { Simulator } = await import(resolve(HERE, '../vendor/rp2040js/dist/esm/index.js'));
+async function runJs(prog) {
+  const { Simulator } = await import(resolve(HERE, '../node_modules/rp2040js/dist/esm/index.js'));
   const sim = new Simulator();
   const mcu = sim.rp2040, core = mcu.core, clock = sim.clock;
   mcu.logger = { debug() {}, info() {}, warn() {}, error() {} };
   mcu.flash.set(prog, CODE - 0x10000000);
   for (let r = 0; r < 16; r++) core.registers[r] = initRegs[r];
-  if (jit) core.enableJIT();
   let n = 0;
   const t0 = performance.now();
   while (n < M) {
     if (core.waiting) { clock.tick(1000); n++; continue; }
-    n += core.executeBatch(BATCH, clock, 8, Infinity);
+    n += executeBatch(core, BATCH, clock, 8, Infinity);
   }
   return n / (performance.now() - t0) / 1e3;
 }
@@ -123,10 +123,9 @@ function runNim(prog) {
   return mips;
 }
 
-console.log('M guest instructions / s'.padEnd(12), '  js-interp   js-fast   nim-wasm');
+console.log('M guest instructions / s'.padEnd(12), '  rp2040js   nim-wasm');
 for (const [name, prog] of Object.entries(programs)) {
   if (only && name !== only) continue;
-  const i = await runJs(prog, false), f = await runJs(prog, true), w = runNim(prog);
-  console.log(name.padEnd(12), i.toFixed(0).padStart(10), f.toFixed(0).padStart(9), w.toFixed(0).padStart(10),
-    `  (${(w / f).toFixed(2)}x fast)`);
+  const i = await runJs(prog), w = runNim(prog);
+  console.log(name.padEnd(12), i.toFixed(0).padStart(10), w.toFixed(0).padStart(10), `  (${(w / i).toFixed(2)}x)`);
 }

@@ -10,11 +10,8 @@
 // MAX_DEBT_MS is dropped rather than replayed, so the sim never "catches up" in a
 // burst after a stall (or a backgrounded tab).
 //
-// Engine: the Nim emulator (../nemu, about 3x faster) when build.sh bundled it
-// (it does when ../../build/nemu.wasm exists), else rp2040js. `?engine=js` or
-// `?engine=nemu` in the page's URL, or `engine` in the options, picks one.
+// Engine: the Nim emulator (../nemu, built to wasm and embedded by build.sh).
 
-import { IcapCore } from '../core.mjs';
 import { NemuCore } from '../nemu/nemu-core.mjs';
 import { UF2_B64 } from './uf2-data.mjs';
 import { NEMU_WASM_B64 } from './nemu-data.mjs';
@@ -86,23 +83,13 @@ const simClass = (Engine) => class extends Engine {
   stats() { return { instrs: this.instrs, emuMs: Math.round(this.emuMs()) }; }
 };
 
-export const IcapSimJs = simClass(IcapCore);
-export const IcapSimNemu = simClass(NemuCore);
-
+const IcapSimNemu = simClass(NemuCore);
 let nemuModule = null;
-function pickEngine(engine) {
-  if (!engine && typeof location !== 'undefined') engine = new URLSearchParams(location.search).get('engine');
-  if (engine === 'nemu' && !NEMU_WASM_B64) throw new Error('this bundle has no Nim emulator (build it: sim/nemu/build.sh)');
-  return engine || (NEMU_WASM_B64 ? 'nemu' : 'js');
-}
 
-// `new IcapSim(options)`: a sim on the chosen engine (see the top).
+// `new IcapSim(options)`: a sim on the Nim emulator.
 export function IcapSim(options = {}) {
-  if (pickEngine(options.engine) === 'nemu') {
-    nemuModule ??= new WebAssembly.Module(b64ToBytes(NEMU_WASM_B64));
-    return new IcapSimNemu({ ...options, nemu: nemuModule });
-  }
-  return new IcapSimJs(options);
+  nemuModule ??= new WebAssembly.Module(b64ToBytes(NEMU_WASM_B64));
+  return new IcapSimNemu({ ...options, nemu: nemuModule });
 }
 
 if (typeof window !== 'undefined') window.IcapSim = IcapSim;

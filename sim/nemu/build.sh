@@ -29,6 +29,15 @@ if [[ "${1:-wasm}" == native ]]; then
   exit 0
 fi
 
+for need in "$LLVM/clang" "$LLD/wasm-ld" "$WASI_SYSROOT/include" "$WASI_RT"; do
+  if [[ ! -e "$need" ]]; then
+    echo "error: the wasm toolchain is missing ($need)." >&2
+    echo "  macOS: brew install llvm lld wasi-libc wasi-runtimes binaryen" >&2
+    echo "  elsewhere: set LLVM=, LLD=, WASI_SYSROOT=, WASI_RT= (sim/README.md)" >&2
+    exit 1
+  fi
+done
+
 T=--target=wasm32-wasip1
 nim c --hints:off --warnings:off \
   --cpu:wasm32 --os:linux --cc:clang \

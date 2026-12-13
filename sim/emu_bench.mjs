@@ -1,10 +1,10 @@
 // Emulator speed benchmark + determinism trace: boots sim/icaptain-sim.uf2 and
 // plays a fixed session scripted in EMULATED time, timing three phases and
 // hashing everything the firmware puts out, so two builds of the emulator
-// (rp2040js versions, the fast core on/off, the Nim emulator) can be compared
+// (rp2040js versions, the Nim emulator) can be compared
 // for speed and for bit-identical behaviour.
 //
-//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--no-jit] [--nemu [path]]
+//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--nemu [path]]
 //
 // --nemu runs the Nim emulator (nemu/, built by nemu/build.sh) instead of
 // rp2040js; path defaults to ../build/nemu.wasm.
@@ -36,7 +36,6 @@ const arg = (name, dflt) => {
 const UF2 = resolve(arg('--uf2', resolve(HERE, 'icaptain-sim.uf2')));
 const REPS = +arg('--reps', 1);
 const JSON_OUT = process.argv.includes('--json');
-const JIT = !process.argv.includes('--no-jit');   // the fast core's block compiler (no-op on stock rp2040js)
 const NEMU = process.argv.includes('--nemu')
   ? new WebAssembly.Module(readFileSync(resolve((() => { const a = arg('--nemu', ''); return a && !a.startsWith('--') ? a : resolve(HERE, '../build/nemu.wasm'); })())))
   : null;
@@ -58,7 +57,7 @@ function runOnce() {
     push(dc, b) { trace.byte(dc ? 1 : 0); trace.byte(b); trace.num(core.clock.nanos); lcd.push(dc, b); },
   };
   core = NEMU ? new NemuCore({ uf2: readFileSync(UF2), lcd: tracedLcd, nemu: NEMU })
-    : new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd, jit: JIT });
+    : new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd });
   core.onPioWord = (w) => { trace.word(w); trace.num(core.clock.nanos); };
   lastCore = core;
 

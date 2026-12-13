@@ -27,24 +27,34 @@ no special build.
 
 ```sh
 cd sim && npm install
+brew install llvm lld wasi-libc wasi-runtimes binaryen   # the emulator's wasm toolchain
 ```
+
+Building the page needs the wasm toolchain: `nemu/build.sh` stops with an error
+without it. Elsewhere, point it at any clang with wasm32-wasip1 support, e.g.
+[wasi-sdk](https://github.com/WebAssembly/wasi-sdk) (what CI uses):
+`LLVM=<sdk>/bin LLD=<sdk>/bin WASI_SYSROOT=<sdk>/share/wasi-sysroot
+WASI_RT=<sdk>/lib/clang/<version>`. `wasm-opt` (binaryen) is optional; it makes
+the build faster, not different.
 
 ## Code layout
 
-- `core.mjs` — the shared, browser-safe core: STD10 wiring, uf2 loading, the
-  input model (literal switch/encoder presses, quadrature turns, expression
-  pedals and power/battery on the emulated ADC) and the run loop.
+- `pedal-core.mjs` — the shared, browser-safe pedal: STD10 wiring, uf2 loading,
+  the input model (literal switch/encoder presses, quadrature turns, expression
+  pedals and power/battery on the emulated ADC), outputs and the run loop, over
+  an engine a subclass supplies.
+- `nemu/` — the emulator: rp2040js ported to Nim, built to wasm (and natively);
+  `nemu/nemu-core.mjs` is the pedal on it. See "Emulator" below.
+- `core.mjs` — the pedal on stock rp2040js (npm): the reference the emulator is
+  checked against; `rp2040js-batch.mjs` is its run loop.
+- `engine.mjs` — node: `newCore(opts)` on the Nim emulator, or on rp2040js with
+  `ICAP_SIM_ENGINE=js`; the MCP driver and `play_selftest.mjs` use it.
+  `emu_bench.mjs` measures speed and hashes the output, on either.
 - `mcp/driver.mjs` — headless: core + PNG decoder + "act, then run until the
   screen settles". Used by the MCP server, `render.mjs` and `drive_demo.mjs`.
 - `web/sim-entry.mjs` — browser: core paced against the wall clock + canvas.
 - `web/sim_page.nim` — the page (Nim, Karax): the shared pedal from
   `../web/pedal/` (also the editor's), wired to the emulator.
-- `vendor/rp2040js/` — rp2040js with a faster CPU core (see "Fast core" below);
-  `emu_bench.mjs` measures emulator speed and checks its output is unchanged.
-- `nemu/` — the Nim emulator, a port of that rp2040js to Nim, built to wasm (and
-  natively); `nemu/nemu-core.mjs` is `IcapCore` on it. See "Nim emulator" below.
-- `engine.mjs` — node: `newCore(opts)` on the engine `ICAP_SIM_ENGINE` names
-  (`js`, the default, or `nemu`); the MCP driver and `play_selftest.mjs` use it.
 
 ## Headless: render a frame
 
@@ -56,7 +66,7 @@ node drive_demo.mjs                  # scripted: home -> SW1 -> literal encoder 
 ## Browser
 
 ```sh
-./web/build.sh          # embeds the uf2 + bundles rp2040js -> web/sim.bundle.js,
+./web/build.sh          # builds the emulator, embeds it + the uf2 -> web/sim.bundle.js,
                         # builds the page -> web/sim.js (+ pedal.css)
 # then serve web/ over http (e.g. python3 -m http.server -d web) and open index.html
 ```
@@ -140,7 +150,7 @@ exercise.
 
 ## Booting with a program (the editor's Play)
 
-`new IcapCore({ ..., store: { program, config } })` writes a rules program and
+`newCore({ ..., store: { program, config } })` (any engine) writes a rules program and
 a config blob into the emulated flash, in the regions and format the firmware
 keeps them in (`src/icaptain/hal/pico/flash.nim`), so it boots as if they'd
 been uploaded. `../build/rulesc upload doc.json out` writes what an upload of a
@@ -163,75 +173,14 @@ The WS2812 TX FIFO **must** be drained (the harnesses override
 an undrained FIFO makes `pio_sm_put_blocking` spin forever and the firmware never
 draws.
 
-## Fast core (vendored rp2040js)
+## Emulator (`nemu/`)
 
-The sim runs a patched rp2040js 1.4.3, vendored in `vendor/rp2040js/`
-(`package.json` points at it with `file:`): upstream's source plus
-`fast-core.patch`, built to `dist/esm` by `vendor/rp2040js/build.sh`. Only the CPU
-core changes; peripherals are upstream's. The patch:
-
-- decodes through a 64K-entry opcode table and a `switch` instead of the long
-  `if` chain, and reads/writes SRAM and flash through typed arrays directly
-  (everything else still goes over the RP2040's bus);
-- adds `core.executeBatch(n, clock, cycleNanos, stopNanos)`: runs up to `n`
-  instructions, ticking the clock inline between alarms (`core.mjs`'s `runFor`
-  uses it);
-- with `core.enableJIT()` (the `IcapCore` default; `new IcapCore({ jit: false })`
-  turns it off), compiles hot code to JavaScript (`thumb-jit.ts`): an address
-  reached by a branch 512 times becomes a *region*, the basic blocks reachable from
-  it (up to 16 blocks / 160 instructions) in one `new Function`. Compiled code does
-  exactly what the interpreter would, cycle for cycle: it stops before any
-  instruction that could cross the next clock alarm or `stopNanos`, leaves
-  anything unusual (exception returns, SVC, WFI, CPSID/CPSIE, MRS/MSR, …) to the
-  interpreter, syncs the PC, cycle count and clock before every peripheral access
-  and returns after one that raises an interrupt or moves an alarm. A store into a
-  page compiled code came from drops that code; a host writing to emulated memory
-  other than through the bus (`mcu.sram.set(...)` after boot) must call
-  `core.invalidateCompiledCode()`. Compiled code is skipped while a `blTaken` hook
-  is set or `executeInstruction` is replaced on the instance (as `bench.mjs` does
-  to watch every instruction), so those see every instruction as before.
-
-**Same output, bit for bit.** `node emu_bench.mjs` boots the firmware and plays a
-scripted session in emulated time, hashing every SPI byte to the display (with its
-timestamp), every LED word, the MIDI ring, the framebuffer, instruction count and
-registers per phase; stock and patched give the same hashes (boot `c119fe17`,
-busy `be2975b0`, idle `125593ae`, busy2 `4a7ab599`), as does `bench.mjs`'s report.
-`vendor/rp2040js/fuzz.mjs` runs random Thumb programs (loops, calls, loads and
-stores, peripheral reads, interrupts, WFI, self-modifying stores) on stock and
-patched side by side with JIT threshold 1, comparing all CPU state, the clock and
-SRAM after every chunk (4 × 1000 programs, ~215M instructions, identical);
-upstream's own tests pass.
-
-**Speed** (`emu_bench.mjs`, wall ms for the phase, Apple M2, node 24, one cold run each):
-
-| phase | emulated | node stock | node fast | Chrome stock | Chrome fast |
-|---|---|---|---|---|---|
-| boot to first frame | 1.2 s | 830 | 550 (1.5×) | 750 | 450 (1.7×) |
-| busy: taps, turns, Setup and back | 14.8 s | 4400 | 3000 (1.5×) | 3980 | 2210 (1.8×) |
-| idle | 10 s | 1280 | 420 (3.1×) | 1170 | 370 (3.2×) |
-| busy2: the same again, warmed up | 14.8 s | 4450 | 1960 (2.3×) | 4110 | 1550 (2.7×) |
-
-The first pass over code pays for compiling it (and V8 for optimizing the
-result), so a long-lived sim (the MCP server, the page) gets the "warmed up"
-numbers. With the JIT off the interpreter is about stock speed.
-
-**Upstream.** Nothing is upstreamed; the patch is written against upstream's
-style (prettier/eslint clean, `npx vitest run` passes) so it could be offered.
-To move to a newer rp2040js: `TAG=vX.Y.Z KEEP=/some/dir ./vendor/rp2040js/build.sh`
-clones the tag and applies the patch (fix it up in that checkout if it doesn't
-apply, then regenerate it as the script describes), runs upstream's tests and
-rebuilds `dist`; then check `emu_bench.mjs` hashes against stock (for stock, run it
-in a copy of `sim/` with npm's `rp2040js@X.Y.Z` in `node_modules` and the
-`core.mjs` from before this patch: stock has no `executeBatch`), run `fuzz.mjs`, `web/selftest.mjs`,
-`play_selftest.mjs` and `mcp/selftest.mjs`, and rebuild the page (`web/build.sh`).
-
-## Nim emulator (`nemu/`)
-
-`nemu/` is rp2040js (the vendored 1.4.3, interpreter semantics) ported to Nim:
+`nemu/` is rp2040js 1.4.3 ported to Nim:
 the Cortex-M0+ core, the clock and its alarms, and the peripherals the firmware
 touches, each from the TypeScript with upstream's quirks kept (the ADC's channel
-bug, the PWM's EN reading 0, …). It runs about 3× the fast JS core and gives the
-same output, bit for bit.
+bug, the PWM's EN reading 0, …). It runs about 4× stock rp2040js and gives the same
+output, bit for bit. It's what the page, the editor's Play and the node tools
+run; stock rp2040js stays as the reference it's checked against.
 
 ```sh
 sim/nemu/build.sh          # -> build/nemu.wasm (Homebrew llvm, lld, wasi-libc, binaryen)
@@ -239,12 +188,12 @@ sim/nemu/build.sh native   # -> build/nemu-bench (CPU speed), build/nemu-emu-ben
 node sim/emu_bench.mjs --nemu        # the firmware session on the wasm build
 build/nemu-emu-bench                 # the same session natively (nemu/pedal.nim)
 node sim/nemu/fuzz.mjs [n] [seed]    # random programs, Nim vs rp2040js's interpreter
-ICAP_SIM_ENGINE=nemu node sim/mcp/server.mjs   # (or play_selftest.mjs, mcp/selftest.mjs)
+node sim/emu_bench.mjs               # the same on stock rp2040js: the hashes must match
+ICAP_SIM_ENGINE=js node sim/mcp/server.mjs     # the MCP server on rp2040js (or play_selftest.mjs, …)
 ```
 
-`web/build.sh` bundles `build/nemu.wasm` into the page when it exists, and the
-page (and the editor's Play) then runs on it; `?engine=js` in the URL, or
-`engine: 'js'` in `IcapSim`'s options, picks rp2040js.
+A change to the emulator is checked by those hashes and the fuzzer before it
+goes in; `web/build.sh` always builds it into the page.
 
 **How.** Code is decoded into blocks (up to 48 instructions, ending at a jump;
 a taken conditional branch leaves early) cached per 256-byte page and chained to
@@ -266,13 +215,16 @@ hashes above; `nemu/fuzz.mjs` seeds 1 to 4, 1000 programs each (~215M
 instructions), are identical; `web/selftest.mjs`, `play_selftest.mjs` and
 `mcp/selftest.mjs` pass on both engines.
 
-**Speed** (wall ms, Apple M2, node 24 / Chrome, one run each; fast JS core as above):
+**Speed** (wall ms for `emu_bench.mjs`'s session, Apple M2, node 24, one run
+each; native from the same session in Nim):
 
-| phase | JS fast (node) | nemu wasm (node) | JS fast (Chrome) | nemu wasm (Chrome) | nemu native |
-|---|---|---|---|---|---|
-| boot | 550 | 180 | 510 | 155 | 127 |
-| busy | 2990 | 1010 | 2200 | 870 | 729 |
-| idle | 400 | 305 | 370 | 285 | 238 |
-| busy2 (warm) | 1890 | 1030 | 1530 | 900 | 754 |
+| phase (emulated) | rp2040js | nemu wasm | nemu native |
+|---|---|---|---|
+| boot (1.2 s) | 800 | 175 | 127 |
+| busy (14.8 s) | 4050 | 980 | 729 |
+| idle (10 s) | 1135 | 305 | 238 |
+| busy2 (14.8 s) | 4070 | 1010 | 754 |
 
-Unlike the JS core it needs no warm-up: the first pass is as fast as later ones.
+In Chrome the wasm build is a little faster than in node. A patched rp2040js
+with a JS block compiler (about 2.5× stock, after warm-up) was tried first and
+dropped for this: commit 43baa4c has it.

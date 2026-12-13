@@ -1,4 +1,4 @@
-// IcapCore (../core.mjs) on the Nim emulator (this directory, built to wasm)
+// PedalCore (../pedal-core.mjs) on the Nim emulator (this directory, built to wasm)
 // instead of rp2040js: the same API, inputs, outputs and timing. Browser-safe.
 //
 //   const module = await WebAssembly.compile(bytesOfNemuWasm);
@@ -10,14 +10,14 @@
 // `clock.nanos` reading the logged time while they are.
 
 import {
-  IcapCore, uf2ToFlash, storeToFlash, RULES_OFFSET, CONFIG_OFFSET, DC, CYC_NS, FLASH_START,
-} from '../core.mjs';
+  PedalCore, uf2ToFlash, storeToFlash, RULES_OFFSET, CONFIG_OFFSET, DC, CYC_NS, FLASH_START,
+} from '../pedal-core.mjs';
 import { bootromB1 } from '../vendor/bootrom.mjs';
 import { instantiateNemu } from './nemu.mjs';
 
 const FLASH_SIZE = 16 * 1024 * 1024, SRAM_SIZE = 264 * 1024;
 
-export class NemuCore extends IcapCore {
+export class NemuCore extends PedalCore {
   _init({ uf2, store, nemu }) {
     if (!(nemu instanceof WebAssembly.Module)) throw new Error('NemuCore: pass nemu: a compiled nemu.wasm module');
     const x = this.x = instantiateNemu(nemu);
