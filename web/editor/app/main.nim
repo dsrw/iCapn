@@ -20,7 +20,7 @@ const
     ("bridge-demo", static_read("../../../dsl/examples/bridge-demo.json"))]
 
 type
-  SelKind = enum sk_none, sk_effect, sk_group, sk_scene, sk_switch
+  SelKind = enum sk_none, sk_effect, sk_group, sk_scene, sk_switch, sk_encoder, sk_expression
   Sel = object
     kind: SelKind
     id: string
@@ -360,6 +360,8 @@ proc delete_thing(what: string) =
     of "group": (doc.remove_group(id), sk_group)
     of "scene": (doc.remove_snapshot(id), sk_scene)
     of "switch": (doc.clear_switch(parse_int(id) + 1), sk_none)
+    of "encoder": (doc.clear_control("encoder"), sk_none)
+    of "expression": (doc.clear_control("expression", parse_int(id)), sk_none)
     else: return
   if commit(outcome) and sel.kind == kind and sel.id == id: sel = Sel(kind: sk_none)
 
@@ -371,6 +373,10 @@ proc selected_thing(): string =
     if doc{"scenes", sel.id}{"group"} != nil: "scene:" & sel.id else: ""
   of sk_switch:
     if doc.find_switch(parse_int(sel.id) + 1) != nil: "switch:" & sel.id else: ""
+  of sk_encoder:
+    if doc.find_control("encoder") != nil: "encoder:1" else: ""
+  of sk_expression:
+    if doc.find_control("expression", parse_int(sel.id)) != nil: "expression:" & sel.id else: ""
   else: ""
 
 proc minus(what: string): VNode =
@@ -1276,6 +1282,108 @@ proc switch_panel(i: int): VNode =
           text "Leave it as it is on the pedal"
           proc onclick(ev: Event, v: VNode) = discard commit(doc.clear_switch(n))
 
+proc follows_choice(value: string, on_commit: proc (v: string)): VNode =
+  choice(value, @[("midi", "Follows it"), ("disabled", "Ignores it")], "When its CC comes in", on_commit)
+
+proc cc_row(c: JsonNode, upd: proc (patch: JsonNode), note = ""): VNode =
+  let ch = c{"channel"}
+  buildHtml(tdiv(class = "row")):
+    span(class = "lbl"): text "CC"
+    num_input(c{"cc"}, "CC number", proc (v: JsonNode) = upd(%*{"cc": (if v.kind == JNull: %0 else: v)}))
+    choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
+           proc (v: string) = upd(%*{"channel": (if v == "": %"default" else: %parse_int(v))}))
+    if note != "":
+      span(class = "note"): text note
+
+proc encoder_form(c: JsonNode): VNode =
+  let upd = proc (patch: JsonNode) = commit(doc.update_control("encoder", 1, patch))
+  let mode = c{"mode"}.get_str("absolute")
+  let push = c{"push"}.obj
+  let pmode = push{"send_mode"}.get_str("disabled")
+  let pupd = proc (patch: JsonNode) = upd(%*{"push": patch})
+  buildHtml(tdiv):
+    h4: text "When turned"
+    tdiv(class = "form"):
+      span: text "It"
+      choice(mode, @[("absolute", "Sends a value, up and down a range"), ("relative", "Sends up or down steps")],
+             "What turning does", proc (v: string) = upd(%*{"mode": v}))
+      span: text "Sends"
+      cc_row(c, upd)
+      if mode == "absolute":
+        span: text "Range"
+        tdiv(class = "row"):
+          num_input(c{"min"}, "Lowest", proc (v: JsonNode) = upd(%*{"min": (if v.kind == JNull: %0 else: v)}))
+          span(class = "lbl"): text "to"
+          num_input(c{"max"}, "Highest", proc (v: JsonNode) = upd(%*{"max": (if v.kind == JNull: %127 else: v)}))
+          span(class = "lbl"): text "starting at"
+          num_input(c{"init"}, "Starting value", proc (v: JsonNode) = upd(%*{"init": (if v.kind == JNull: %0 else: v)}))
+        span: text "Its CC coming in"
+        follows_choice(c{"feedback_mode"}.get_str("disabled"), proc (v: string) = upd(%*{"feedback_mode": v}))
+    h4: text "When pushed"
+    tdiv(class = "form"):
+      span: text "It"
+      choice(pmode, @[("momentary", "On while held down"), ("toggle", "Toggles on and off"), ("disabled", "Nothing")],
+             "What pushing does", proc (v: string) = pupd(%*{"send_mode": v}))
+      if pmode != "disabled":
+        span: text "Sends"
+        cc_row(push, pupd, if pmode == "toggle": "127 when on, 0 when off" else: "127 while held, 0 on release")
+      if pmode == "toggle":
+        span: text "Its CC coming in"
+        follows_choice(push{"feedback_mode"}.get_str("disabled"), proc (v: string) = pupd(%*{"feedback_mode": v}))
+    p(class = "note"): text "Holding it down opens setup on the pedal."
+
+proc expression_form(j: int, c: JsonNode): VNode =
+  let upd = proc (patch: JsonNode) = commit(doc.update_control("expression", j, patch))
+  let mode = c{"mode"}.get_str("continuous")
+  buildHtml(tdiv(class = "form")):
+    span: text "It"
+    choice(mode, @[("continuous", "Sends where it is, as it moves"), ("momentary", "Works as a switch: on while down"),
+                   ("toggle", "Works as a switch: toggles")], "What it does", proc (v: string) = upd(%*{"mode": v}))
+    span: text "Sends"
+    cc_row(c, upd, if mode == "continuous": "0 heel down to 127 toe down" elif mode == "toggle": "127 when on, 0 when off"
+                   else: "127 while down, 0 when let up")
+    if mode == "toggle":
+      span: text "Its CC coming in"
+      follows_choice(c{"feedback_mode"}.get_str("disabled"), proc (v: string) = upd(%*{"feedback_mode": v}))
+
+proc knob_panel(kind: string, j: int): VNode =
+  ## The encoder (and its push) or expression pedal `j`.
+  let c = doc.find_control(kind, j)
+  let title = if kind == "encoder": "The knob" else: "Expression pedal " & $j
+  let upd = proc (patch: JsonNode) = commit(doc.update_control(kind, j, patch))
+  buildHtml(tdiv(class = "panelbody")):
+    tdiv(class = "kicker"): text(if kind == "encoder": "Encoder" else: "Expression pedal " & $j)
+    h2: text(if c != nil and c{"name"}.get_str != "": c["name"].get_str else: title)
+    if c == nil:
+      p(class = "note"): text "Not set up in this pedal: it keeps whatever the pedal has for it now."
+      tdiv:
+        button(class = "btn"):
+          text "Set it up here"
+          proc onclick(ev: Event, v: VNode) = commit(doc.set_up_control(kind, j))
+    else:
+      if not c.is_standard_control:
+        p(class = "advnote"): text "Uses advanced features, so it can't be changed on the pedal."
+      tdiv(class = "form"):
+        span: text "Name"
+        text_input(c{"name"}.get_str, "Name", proc (v: string) = upd(%*{"name": v}))
+      if c.is_standard_control:
+        if kind == "encoder": encoder_form(c) else: expression_form(j, c)
+        if kind == "expression":
+          p(class = "note"): text "Its calibration stays as set on the pedal."
+      else:
+        for ev, h in c{"on"}.obj:
+          h4: text event_title(ev)
+          ul(class = "steps"):
+            for l in doc.step_lines(h):
+              var li_n = buildHtml(li): text l.text
+              li_n = li_n.styled("margin-left:" & $(l.depth * 18) & "px")
+              li_n
+        p(class = "note"): text "Changing these steps here is still to come."
+      tdiv:
+        button(class = "btn link danger"):
+          text "Leave it as it is on the pedal"
+          proc onclick(ev: Event, v: VNode) = discard commit(doc.clear_control(kind, j))
+
 var midi_in = (kind: "cc", channel: 0, number: 20, value: 127)   ## channel 0: the default
 
 proc send_to_pedal(kind: string, channel, number, value: int) =
@@ -1342,8 +1450,10 @@ proc panel(): VNode =
   of sk_group: group_panel(sel.id)
   of sk_scene: snapshot_panel(sel.id)
   of sk_switch: switch_panel(parse_int(sel.id))
+  of sk_encoder: knob_panel("encoder", 1)
+  of sk_expression: knob_panel("expression", parse_int(sel.id))
   of sk_none:
-    buildHtml(p(class = "note")): text "Pick an effect, a group, a snapshot or a switch to set it up."
+    buildHtml(p(class = "note")): text "Pick an effect, a group, a snapshot, a switch, the knob or a pedal to set it up."
 
 # --- the stage: the pedal ---------------------------------------------------------------------
 
@@ -1358,6 +1468,10 @@ proc refresh_pedal() =
     let i = c{"index"}.get_int - 1
     if c{"kind"}.get_str("switch") == "switch" and i in 0 ..< 10: pd.labels[i] = control_label(c)
   pd.selected = if sel.kind == sk_switch and not playing: parse_int(sel.id) else: -1
+  for j in 0 ..< 2:
+    let e = doc.find_control("expression", j + 1)
+    pd.exp_switch[j] = e != nil and (e{"mode"}.get_str in ["toggle", "momentary"] or
+                                     e{"exp_mode"}.get_str in ["toggle", "momentary"])
   if not playing:
     # Editing: each standard switch shows its on colour.
     for i in 0 ..< 10: pd.leds[i] = ""
@@ -1455,11 +1569,14 @@ proc start() =
       elif down: pick(sk_switch, $i),
     knob: proc (down: bool) =
       if playing and sim != nil:
-        if down: sim.encoder_down() else: sim.encoder_up(),
+        if down: sim.encoder_down() else: sim.encoder_up()
+      elif down: pick(sk_encoder, "1"),
     turn: proc (dir: int) =
-      if playing and sim != nil: sim.encoder_turn(dir, 1),
+      if playing and sim != nil: sim.encoder_turn(dir, 1)
+      else: pick(sk_encoder, "1"),
     pedal: proc (j, v: int) =
-      if playing and sim != nil: sim.set_expression(j, v / 127)), keys = false)
+      if playing and sim != nil: sim.set_expression(j, v / 127)
+      else: pick(sk_expression, $(j + 1))), keys = false)
   raf(sim_frame)
   listen_keys(proc (ev: Event) =
     if ev.in_text: return

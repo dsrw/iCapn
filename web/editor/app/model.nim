@@ -950,8 +950,12 @@ proc control_refs(doc: JsonNode, id: string): seq[string] =
   found
 
 proc switch_ccs(doc: JsonNode): HashSet[int] =
+  ## The CCs standard controls send (switches, the encoder and its push, pedals).
   for c in doc{"controls"}.get_elems:
-    if c.is_standard_switch and c{"cc"} != nil: result.incl c["cc"].get_int
+    if c{"on"} != nil or c{"id"} != nil: continue
+    if c{"cc"} != nil and c{"mode"}.get_str != "disabled": result.incl c["cc"].get_int
+    if c{"push"} != nil and c["push"]{"send_mode"}.get_str("disabled") != "disabled":
+      result.incl c["push"]{"cc"}.get_int
 
 proc standard_switch(n: int, name: string, cc: int): JsonNode =
   %*{"kind": "switch", "index": n, "name": name, "mode": "toggle", "channel": "default",
@@ -1198,6 +1202,8 @@ proc event_title*(ev: string, h: JsonNode = nil): string =
   of "hold": "When held"
   of "doubletap", "double_tap": "When double-tapped"
   of "change": "When it moves"
+  of "rotate": "When turned"
+  of "click": "When clicked"
   of "switch": "When another switch changes"
   of "cc", "pc", "note": "When it hears " & (if ev == "pc": "a program change" else: ev.to_upper_ascii)
   else: "When " & humanize(ev).to_lower_ascii
@@ -1792,3 +1798,78 @@ proc make_cond*(doc: JsonNode, c: JsonNode, subject, state: string): JsonNode =
     x = %*{"get": st}
   else: return %true
   if state == "off": %*{"not": x} else: x
+
+# --- the encoder and the expression pedals -----------------------------------------------------
+#
+# Standard ones are edited like a standard switch (what it sends, on which CC,
+# whether it follows that CC coming in). The encoder has its push switch in
+# `push`. A pedal's calibration is the pedal's own: the document leaves it out.
+
+proc find_control*(doc: JsonNode, kind: string, index = 1): JsonNode =
+  for c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str == kind and (kind == "encoder" or c{"index"}.get_int == index): return c
+
+proc control_pos(doc: JsonNode, kind: string, index: int): int =
+  result = -1
+  for i, c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str == kind and (kind == "encoder" or c{"index"}.get_int == index): return i
+
+proc is_standard_control*(c: JsonNode): bool =
+  if c == nil or c.kind != JObject: return false
+  for k in ["on", "color", "label", "blink", "params", "exp_mode"]:
+    if c.has_key(k): return false
+  c{"mode"}.get_str in ["absolute", "relative", "continuous", "momentary", "toggle"]
+
+proc set_up_control*(doc: JsonNode, kind: string, index = 1): JsonNode =
+  ## A standard encoder or expression pedal, on a free CC.
+  if doc.find_control(kind, index) != nil: return doc
+  result = doc.copy
+  result.ensure("controls", JArray)
+  let cc = result.free_send_cc
+  if kind == "encoder":
+    result["controls"].add %*{"kind": "encoder", "name": "Encoder", "mode": "absolute",
+      "channel": "default", "cc": cc, "min": 0, "max": 127, "init": 64, "feedback_mode": "disabled",
+      "push": {"name": "Encoder push", "send_mode": "disabled", "channel": "default", "cc": 0,
+               "feedback_mode": "disabled"}}
+  else:
+    result["controls"].add %*{"kind": "expression", "index": index, "name": "Pedal " & $index,
+      "mode": "continuous", "channel": "default", "cc": cc, "feedback_mode": "disabled"}
+
+proc update_control*(doc: JsonNode, kind: string, index: int, patch: JsonNode): JsonNode =
+  ## Change a standard encoder or expression pedal (`push` patches merge into
+  ## the encoder's push). `null` removes a field. Advanced: only its name.
+  let i = doc.control_pos(kind, index)
+  if i < 0: return doc
+  let standard = doc["controls"][i].is_standard_control
+  result = doc.copy
+  let c = result["controls"][i]
+  for k, v in patch:
+    if not standard and k notin ["name", "short"]: continue
+    if k == "push" and v.kind == JObject:
+      if c{"push"} == nil: c["push"] = new_j_object()
+      let was_off = c["push"]{"send_mode"}.get_str("disabled") == "disabled"
+      for pk, pv in v: c["push"][pk] = pv
+      if was_off and c["push"]{"send_mode"}.get_str("disabled") != "disabled" and
+         c["push"]{"cc"}.get_int == 0 and v{"cc"} == nil:
+        c["push"]["cc"] = %result.free_send_cc
+    elif v.kind == JNull: c.drop k
+    else: c[k] = v
+  for k in ["cc", "min", "max", "init"]:
+    if c{k} != nil: c[k] = %c[k].get_int.clamp(0, 127)
+  if c{"min"} != nil and c{"max"} != nil and c["min"].get_int > c["max"].get_int:
+    c["max"] = c["min"]
+  if c{"init"} != nil and c{"min"} != nil:
+    c["init"] = %c["init"].get_int.clamp(c["min"].get_int, c{"max"}.get_int(127))
+  if c{"push", "cc"} != nil: c["push"]["cc"] = %c["push"]["cc"].get_int.clamp(0, 127)
+
+proc clear_control*(doc: JsonNode, kind: string, index = 1): Outcome =
+  ## Take the encoder or a pedal out of the document: the pedal keeps its own.
+  let i = doc.control_pos(kind, index)
+  if i < 0: return ok(doc)
+  let c = doc["controls"][i]
+  var where = control_refs(doc, c{"id"}.get_str)
+  where = where.filter_it(it != control_name(c))
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  d["controls"].elems.delete(i)
+  ok(d)

@@ -493,3 +493,27 @@ suite "a standard switch's extra messages":
     compiles d
     d = d.update_switch(3, %*{"on_messages": nil})
     check d.find_switch(3){"on_messages"} == nil
+
+suite "the encoder and the expression pedals":
+  test "set up, edited and taken out, and they compile":
+    var d = fresh().set_up_control("encoder").set_up_control("expression", 2)
+    check d.find_control("encoder").is_standard_control
+    check d.find_control("expression", 2)["index"].get_int == 2
+    compiles d
+    d = d.update_control("encoder", 1, %*{"mode": "relative", "min": 90, "max": 10, "init": 200,
+                                          "push": {"send_mode": "toggle", "cc": 300}})
+    let e = d.find_control("encoder")
+    check e["mode"].get_str == "relative"
+    check e["max"].get_int == 90 and e["init"].get_int == 90
+    check e["push"]["send_mode"].get_str == "toggle" and e["push"]["cc"].get_int == 127
+    let d2 = fresh().set_up_control("encoder").update_control("encoder", 1, %*{"push": {"send_mode": "momentary"}})
+    let enc = d2.find_control("encoder")
+    check enc["push"]["cc"].get_int notin [0, enc["cc"].get_int]
+    check d2.set_up_control("expression", 1).find_control("expression", 1)["cc"].get_int notin
+          [enc["cc"].get_int, enc["push"]["cc"].get_int]
+    check e["push"]["name"].get_str == "Encoder push"
+    compiles d
+    d = d.update_control("expression", 2, %*{"mode": "toggle", "feedback_mode": "midi"})
+    compiles d
+    d = d.clear_control("expression", 2).doc
+    check d.find_control("expression", 2) == nil

@@ -232,7 +232,12 @@ What it costs, today:
    advanced one says which features make it advanced ("so it can't be
    changed on the pedal"). A switch the document doesn't mention keeps what
    the pedal has. A standard switch's extra messages are edited there too.
-   Encoder and expression pedals aren't in the panel yet.
+   The knob (the encoder, and its push) and the expression pedals open the
+   same panel when clicked: standard ones are edited as on the pedal (what
+   it sends, on which CC, its range, whether it follows its CC coming in);
+   a pedal's calibration stays the pedal's own (the document leaves it out,
+   and `rules/document.split` keeps the stored one). Advanced ones show
+   their steps as sentences for now.
 3. Steps and patterns. **Started:** each "when…" lists its steps as items
    (`model.step_items`), the common jobs folded, with their pickers in place
    (flip / turn on / turn off an effect, pick or go to a snapshot, next in a

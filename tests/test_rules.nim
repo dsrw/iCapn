@@ -463,6 +463,17 @@ suite "documents":
     check prog.source_hash == fnv1a(sp.source)
     check source_json(sp.source)["controls"].len == 1      # only the advanced one
 
+  test "an expression pedal from the document keeps the pedal's calibration":
+    var base = base_controls()
+    base["expression"][0]["cal_min"] = %12
+    base["expression"][0]["cal_max"] = %3900
+    let doc = %*{"controls": [{"kind": "expression", "index": 1, "mode": "toggle", "cc": 30}]}
+    let ex = parse_json(split(doc, base).controls)["expression"][0]
+    check ex["mode"].get_str == "toggle" and ex["cc"].get_int == 30
+    check ex["cal_min"].get_int == 12 and ex["cal_max"].get_int == 3900
+    let doc2 = %*{"controls": [{"kind": "expression", "index": 1, "mode": "toggle", "cal_min": 5}]}
+    check parse_json(split(doc2, base).controls)["expression"][0]["cal_min"].get_int == 5
+
   test "a document with nothing advanced has no source or program":
     let doc = %*{"controls": [{"kind": "switch", "index": 2, "mode": "toggle", "cc": 9}]}
     let sp = split(doc, base_controls())

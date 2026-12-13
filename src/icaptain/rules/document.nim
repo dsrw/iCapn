@@ -127,7 +127,12 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
       let key = if kind == "switch": "switches" else: "expression"
       if index < 1: fail(describe(ct) & ": index starts at 1")
       while ctl[key].len < index: ctl[key].add new_j_object()
-      if ct.is_standard: ctl[key].elems[index - 1] = to_record(ct)
+      if ct.is_standard:
+        var rec = to_record(ct)
+        if kind == "expression":         # calibration is the pedal's own unless given
+          for k in ["cal_min", "cal_max"]:
+            if not rec.has_key(k) and ctl[key][index - 1]{k} != nil: rec[k] = ctl[key][index - 1][k]
+        ctl[key].elems[index - 1] = rec
       else:
         ctl[key].elems[index - 1] = placeholder(ct)
         adv.add ct
