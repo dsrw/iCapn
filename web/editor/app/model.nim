@@ -1761,6 +1761,58 @@ proc light_subjects*(doc: JsonNode, c: JsonNode): seq[(string, string)] =
   result.add ("always", "One colour, always")
   result.add ("none", "Nothing")
 
+# --- a switch's label on the screen -------------------------------------------------------------
+
+type
+  LabelRule* = object
+    ## `follows`: "name" (no label: the screen shows its short name), "fixed"
+    ## (`text`), or "mem:<id>" (a word for each mode, `cases`).
+    follows*: string
+    text*: string
+    cases*: seq[(string, string)]
+
+proc label_of*(doc: JsonNode, c: JsonNode): (bool, LabelRule) =
+  let l = c{"label"}
+  if l == nil: return (true, LabelRule(follows: "name"))
+  if l.kind == JString: return (true, LabelRule(follows: "fixed", text: l.get_str))
+  if l.kind == JObject and l{"match"} != nil and l["match"].kind == JObject and l["match"].len == 1 and
+     l["match"]{"get"} != nil and l{"cases"} != nil and l["cases"].kind == JObject:
+    let st = l["match"]["get"].get_str
+    let values = doc.mode_values(st)
+    if values.len == 0 or (l{"else"} != nil and l["else"].kind != JString): return
+    for k, v in l["cases"]:
+      if k notin values or v.kind != JString: return
+    var r = LabelRule(follows: "mem:" & st, text: l{"else"}.get_str)
+    for v in values: r.cases.add (v, l["cases"]{v}.get_str(humanize(v)))
+    return (true, r)
+
+proc set_label*(doc: JsonNode, n: int, r: LabelRule): JsonNode =
+  let i = doc.switch_pos(n)
+  if i < 0 or doc["controls"][i].is_standard_switch: return doc
+  result = doc.copy
+  let c = result["controls"][i]
+  case r.follows
+  of "name":
+    if c.has_key("label"): c.delete "label"
+  of "fixed": c["label"] = %r.text
+  else:
+    let st = r.follows[4 .. ^1]
+    let cases = new_j_object()
+    for v in result.mode_values(st):
+      var t = humanize(v)
+      for (k, x) in r.cases:
+        if k == v: t = x
+      cases[v] = %t
+    c["label"] = %*{"match": {"get": st}, "cases": cases}
+  result.settle(i)
+
+proc label_subjects*(doc: JsonNode, c: JsonNode): seq[(string, string)] =
+  result.add ("name", "Its short name")
+  result.add ("fixed", "Some text")
+  for s in doc{"state"}.get_elems:
+    if s{"type"}.get_str == "enum":
+      result.add ("mem:" & s{"id"}.get_str, "A word for each mode of " & doc.memory_name(s{"id"}.get_str))
+
 proc settle_for_test*(d: JsonNode, n: int) =
   ## `settle` on switch `n`, for the tests.
   let i = d.switch_pos(n)

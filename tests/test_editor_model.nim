@@ -556,3 +556,20 @@ suite "reacting to MIDI and to other switches":
               Job(kind: "flip", effect: "reverb")).doc
     let c = d.find_switch(7)
     check d.step_items(c, c["on"]["cc"][0]["do"])[0].text == "Count as on from 64 up, off below"
+
+suite "a switch's label":
+  test "the scene selector's label by mode, edited, then fixed, then gone":
+    let d = demo()
+    let (simple, r) = d.label_of(d.find_switch(5))
+    check simple and r.follows == "mem:sel" and r.cases[1] == ("blue", "SEL: blue")
+    var x = r
+    x.cases[1] = ("blue", "BLUE")
+    var d2 = d.set_label(5, x)
+    check d2.find_switch(5)["label"]["cases"]["blue"] == %"BLUE"
+    compiles d2
+    d2 = d2.set_label(5, LabelRule(follows: "fixed", text: "Scene"))
+    check d2.find_switch(5)["label"] == %"Scene"
+    d2 = d2.set_label(5, LabelRule(follows: "name"))
+    check d2.find_switch(5){"label"} == nil
+    compiles d2
+    check not d.label_of(d.find_switch(10))[0]      # a concat: shown as words

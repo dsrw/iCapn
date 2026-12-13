@@ -623,7 +623,7 @@ proc older_scenes_box(): VNode =
     tdiv(class = "row"):
       for sid in sids:
         tdiv(class = "chip static"): text scene_name(doc, sid)
-    p(class = "hint small"): text "Edit these in the text editor."
+    p(class = "hint small"): text "These can't be changed here yet."
 
 proc rig(): VNode =
   var loose: seq[string]
@@ -1285,6 +1285,31 @@ proc light_rule_form(n: int, c: JsonNode): VNode =
       hex_field("rule_off", r.off_hex, "Off colour", proc (h: string) =
         upd(LightRule(follows: r.follows, on_hex: r.on_hex, off_hex: h)))
 
+proc label_case(r: LabelRule, v, t: string, upd: proc (x: LabelRule)): VNode =
+  text_input(t, "Label for " & v, proc (s: string) =
+    var x = r
+    for i in 0 ..< x.cases.len:
+      if x.cases[i][0] == v: x.cases[i][1] = s
+    upd(x), cls = "in short")
+
+proc label_form(n: int, c: JsonNode): VNode =
+  ## What the screen shows for an advanced switch, when the form can say it.
+  let (simple, r) = doc.label_of(c)
+  if not simple:
+    return buildHtml(p(class = "note")): text "Its label is put together from several things, which this panel can't change yet."
+  let upd = proc (x: LabelRule) = commit(doc.set_label(n, x))
+  buildHtml(tdiv(class = "form")):
+    span: text "Shows"
+    choice(r.follows, doc.label_subjects(c), "Label", proc (v: string) =
+      upd(LabelRule(follows: v, text: (if v == "fixed": switch_title(c, n) else: ""))))
+    if r.follows == "fixed":
+      span: text "Text"
+      text_input(r.text, "Label", proc (v: string) = upd(LabelRule(follows: "fixed", text: v)))
+    elif r.follows.starts_with("mem:"):
+      for (v, t) in r.cases:
+        span: text doc.subject_values(r.follows).filter_it(it[0] == v).map_it(it[1]).join("")
+        label_case(r, v, t, upd)
+
 proc switch_panel(i: int): VNode =
   let n = i + 1
   let c = doc.find_switch(n)
@@ -1324,6 +1349,8 @@ proc switch_panel(i: int): VNode =
         add_when_menu(n, c)
         h4: text "Light"
         light_rule_form(n, c)
+        h4: text "On the screen"
+        label_form(n, c)
       if users.len > 0:
         p(class = "note"): text "Used by " & users.in_words & "."
       tdiv:
