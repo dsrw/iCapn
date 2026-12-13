@@ -99,10 +99,16 @@ const simClass = (Engine) => class extends Engine {
 const IcapSimNemu = simClass(NemuCore);
 let nemuModule = null;
 
-// `new IcapSim(options)`: a sim on the Nim emulator.
+// `new IcapSim(options)`: a sim on the Nim emulator. `options.nemu` may be a
+// WebAssembly.Module compiled elsewhere; else the embedded one is compiled here.
 export function IcapSim(options = {}) {
+  if (options.nemu) return new IcapSimNemu(options);
   nemuModule ??= new WebAssembly.Module(b64ToBytes(NEMU_WASM_B64));
   return new IcapSimNemu({ ...options, nemu: nemuModule });
 }
+
+// The embedded emulator's bytes (for compiling it another way: diagnostics).
+export const nemuWasmBytes = () => b64ToBytes(NEMU_WASM_B64);
+if (typeof window !== 'undefined') window.IcapSimWasmBytes = nemuWasmBytes;
 
 if (typeof window !== 'undefined') window.IcapSim = IcapSim;
