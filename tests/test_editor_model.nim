@@ -654,3 +654,61 @@ suite "tap and hold":
     d = d.add_step(EncoderN + 1, at("change"), Job(kind: "send",
           midi: %*{"type": "cc", "cc": 11, "value": {"input": "position"}})).doc
     compiles d
+
+suite "lines between the pedal and the rig":
+  proc link(d: JsonNode, ctl, target: string): Link =
+    for l in d.links:
+      if l.control == ctl and l.target == target: return l
+    check false
+
+  test "the demo: effects, an amp, a shared choice, the scenes and the pedals":
+    let d = adopt_scenes(demo())
+    let sw1 = d.link("switch:1", "effect:reverb")
+    check sw1.acts
+    check d.link_text(sw1) == "press: turns it on and off · hold: opens its params · light follows it"
+    check d.link_text(d.link("switch:3", "effect:amp_champ")).starts_with("press: picks it")
+    # Switch 5 sets the choice; Switch 10 follows it and applies what it names.
+    check d.link("switch:5", "mem:sel").acts
+    check not d.link("switch:10", "mem:sel").acts
+    let snaps = d.link("switch:10", "group:snapshots")
+    check snaps.acts
+    check d.link_text(snaps) == "press: applies or clears the chosen one"
+    check d.link_text(d.link("expression:1", "effect:wah")) == "press: turns it on and off"
+    check d.link_text(d.link("expression:2", "effect:wah")) == "move: sets its position"
+    check d.link_users("effect:wah") == @["Pedal 1", "Pedal 2"]
+
+  test "a standard switch on an effect's own CC acts on it, and its light follows it":
+    var (d, id) = fresh().add_effect("Reverb")
+    let bypass = d["bindings"][id]["bypass"]
+    d = d.set_up_switch(1)
+    check d.links.len == 0     # a CC of its own: it isn't tied to anything
+    d = d.update_switch(1, %*{"cc": bypass["cc"], "channel": bypass{"channel"}.get_int(1), "feedback_mode": "midi"})
+    let l = d.link("switch:1", "effect:" & id)
+    check l.acts
+    check d.link_text(l) == "press: turns it on and off · light follows it"
+
+  test "a light that only follows an effect points at the switch":
+    var (d, id) = fresh().add_effect("Delay")
+    d = d.set_up_switch(1).as_steps(1).doc
+    d = d.set_up_switch(2).as_steps(2).doc
+    d = d.add_step(1, at("press"), Job(kind: "flip", effect: id)).doc
+    d = d.set_light(2, LightRule(follows: id, on_hex: "FF0000", off_hex: "000000"))
+    check d.link("switch:1", "effect:" & id).acts
+    let l2 = d.link("switch:2", "effect:" & id)
+    check not l2.acts
+    check d.link_text(l2) == "light follows it"
+    compiles d
+
+  test "snapshots: going to one, and stepping through them":
+    var d: JsonNode
+    for (name, x) in examples():
+      if name == "snapshot-groups": d = adopt_scenes(x)
+    check d.link_text(d.link("switch:1", "scene:verse")).starts_with("press: goes to it")
+    check d.link_text(d.link("switch:3", "group:songs")) == "press: steps through it"
+
+  test "every example links without errors":
+    for (name, d0) in examples():
+      let d = adopt_scenes(d0)
+      for l in d.links:
+        check l.target != ""
+        check d.link_text(l) != ""

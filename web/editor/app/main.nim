@@ -7,7 +7,7 @@
 
 import std/[json, strutils, sequtils, tables]
 import karax/[karax, karaxdsl, vdom, kdom]
-import ./[model, check]
+import ./[model, check, lines]
 import ../../../src/icaptain/rules/upload
 import ../../../src/icaptain/models/[config, palette]
 import ../../pedal/pedal
@@ -35,6 +35,7 @@ proc data_transfer_set(ev: Event, s: cstring) {.importjs: "((e, s) => (e.dataTra
 proc stop(ev: Event) {.importjs: "#.stopPropagation()".}
 proc element_width(id: cstring): float {.importjs: "((e) => e ? e.clientWidth : 800)(document.getElementById(#))".}
 proc on_resize(cb: proc ()) {.importjs: "window.addEventListener('resize', #)".}
+proc when_fonts_ready(cb: proc ()) {.importjs: "(document.fonts ? document.fonts.ready.then(#) : null)".}
 proc listen_keys(cb: proc (ev: Event)) {.importjs: "window.addEventListener('keydown', #)".}
 proc key_z(ev: Event): bool {.importjs: "((e) => (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z')(#)".}
 proc shift(ev: Event): bool {.importjs: "#.shiftKey".}
@@ -498,6 +499,7 @@ proc stomp(id, into: string, plus_in = "-"): VNode =
       for k in 0 ..< n: italic()
     proc onclick(ev: Event, v: VNode) = pick(sk_effect, id)
   btn = btn.styled("background:" & tint(id))
+  btn.set_attr("data-link", "effect:" & id)
   btn = btn.drag_source("effect:" & id).drop_target(if into == "": "-" else: into, into, id)
   btn = btn.with_menu("effect:" & id, sk_effect, id)
   result = buildHtml(tdiv(class = "slot")):
@@ -548,6 +550,7 @@ proc member_box(g: JsonNode, inside = "", last = false): VNode =
         p(class = "hint"): text "or drag effects here"
       for k, id in members: stomp(id, gid, if k == members.len - 1: gid else: "-")
     for c in box_corners(g, last, inside): c
+  result.set_attr("data-link", "group:" & gid)
   # Effects drop into it; a dragged group drops beside it in its box.
   result.add_event_listener(EventKind.ondragover, proc (ev: Event, v: VNode) =
     if dragging == "": return
@@ -571,6 +574,7 @@ proc snapshot_tile(gid, sid: string, last: bool): VNode =
     text scene_name(doc, sid)
     proc onclick(ev: Event, v: VNode) = pick(sk_scene, sid)
   chip = chip.with_menu("scene:" & sid, sk_scene, sid)
+  chip.set_attr("data-link", "scene:" & sid)
   result = buildHtml(tdiv(class = "slot")):
     chip
     minus("scene:" & sid)
@@ -610,6 +614,7 @@ proc snapshots_box(g: JsonNode, last: bool): VNode =
       else:
         for k, sid in snaps: snapshot_tile(gid, sid, k == snaps.len - 1)
     for c in box_corners(g, last, ""): c
+  result.set_attr("data-link", "group:" & gid)
   result = result.drop_target(gid, gid)
 
 proc older_scenes_box(): VNode =
@@ -618,7 +623,7 @@ proc older_scenes_box(): VNode =
   for sid, sc in doc{"scenes"}.obj:
     if sc{"group"} == nil: sids.add sid
   if sids.len == 0: return nil
-  buildHtml(tdiv(class = "box")):
+  result = buildHtml(tdiv(class = "box", `data-link` = "scenes")):
     h3: span: text "Scenes"
     tdiv(class = "row"):
       for sid in sids:
@@ -745,7 +750,7 @@ proc effect_panel(id: string): VNode =
         text "+ param"
         proc onclick(ev: Event, v: VNode) =
           commit(doc.add_param(id, "Param " & $(b{"params"}.get_elems.len + 1)))
-    used_by(uses(doc).effects.get_or_default(id, @[]))
+    used_by(doc.link_users("effect:" & id, uses(doc).effects.get_or_default(id, @[])))
     tdiv:
       button(class = "btn danger"):
         text "Delete effect"
@@ -772,7 +777,7 @@ proc group_panel(gid: string): VNode =
       span: text "Mode"
       choice(g.kind_of, Modes, "Mode", proc (v: string) = discard commit(doc.set_group_kind(gid, v)))
     p(class = "note"): text note
-    used_by(group_uses(doc, g))
+    used_by(doc.link_users("group:" & g["id"].get_str, group_uses(doc, g)))
     tdiv:
       button(class = "btn danger"):
         text "Delete group"
@@ -1713,6 +1718,57 @@ proc header_bar(): VNode =
       text(if problem == "": "Compiles" else: "Doesn’t compile")
     a(class = "btn", href = "../index.html"): text "Text editor"
 
+# --- the lines -------------------------------------------------------------------------------
+
+proc sel_key(): string =
+  case sel.kind
+  of sk_switch: "switch:" & $(parse_int(sel.id) + 1)
+  of sk_encoder: "encoder"
+  of sk_expression: "expression:" & sel.id
+  of sk_effect: "effect:" & sel.id
+  of sk_group: "group:" & sel.id
+  of sk_scene: "scene:" & sel.id
+  else: ""
+
+proc inside_group(gid: string): seq[string] =
+  ## The keys of what's in group `gid`: its effects, groups and snapshots, and theirs.
+  let g = doc.find_group(gid)
+  if g == nil: return
+  for _, e in g{"members"}.obj: result.add "effect:" & e.get_str
+  for x in g{"contains"}.get_elems:
+    let id = x.get_str
+    if doc.find_group(id) != nil: (result.add "group:" & id; result.add inside_group(id))
+    else: result.add "effect:" & id
+  for sid in doc.snapshots_of(gid): result.add "scene:" & sid
+
+proc draw_links() =
+  ## The lines for the document as it is, the picked thing's bright.
+  let all = doc.links
+  let key = if playing: "" else: sel_key()
+  var lit_mems: seq[string]
+  if key != "" and sel.kind in {sk_switch, sk_encoder, sk_expression}:
+    for l in all:
+      if l.control == key and l.target.starts_with("mem:"): lit_mems.add l.target
+  var lit_targets = @[key]
+  if sel.kind == sk_group: lit_targets.add inside_group(sel.id)
+  if sel.kind == sk_scene and doc{"scenes", sel.id, "group"} != nil:
+    lit_targets.add "group:" & doc["scenes"][sel.id]["group"].get_str
+  var wires: seq[Wire]
+  var hubs: seq[Hub]
+  for m in lit_mems:
+    var near: seq[string]
+    for l in all:
+      if l.target == m and l.control notin near: near.add l.control
+    hubs.add Hub(key: m, text: humanize_first(doc.memory_name(m[4 .. ^1])), near: near)
+  for l in all:
+    let mem = l.target.starts_with("mem:")
+    let bright = key != "" and (l.control == key or l.target in lit_targets or l.target in lit_mems)
+    if mem and l.target notin lit_mems: continue
+    let text = if mem: "" else: doc.link_text(l)
+    if l.acts: wires.add Wire(src: l.control, dst: l.target, follow: mem, bright: bright, label: text)
+    else: wires.add Wire(src: l.target, dst: l.control, follow: true, bright: bright, label: text)
+  draw_wires(wires, hubs)
+
 proc render(): VNode =
   valid_sel()
   refresh_pedal()
@@ -1780,6 +1836,7 @@ proc start() =
         ctx_menu.what = ""
         redraw())
   on_resize(proc () = redraw())
-  setRenderer(render, "app")
+  setRenderer(render, "app", draw_links)
+  when_fonts_ready(draw_links)
 
 start()

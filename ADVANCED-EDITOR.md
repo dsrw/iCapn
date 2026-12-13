@@ -89,17 +89,32 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 ## Lines
 
-All relationships are drawn as faint lines; the selected control's are bright.
-Arrows point the way control flows: from what sets a thing, to the thing, to
-what uses it.
+All relationships are drawn as faint lines; the picked thing's are bright, with
+words on them. Arrows point the way control flows: from what sets a thing, to
+the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
+`app/model.nim` works them out):
 
-- Orange, solid: a control acts on an effect, group or scene.
-- Blue: one control follows something another sets. What's shared sits on the
-  line as a chip ("Scene choice: Blue"), so it reads "Switch 5 sets it, Switch
-  10 follows it", never as two switches tied together.
-- Clicking a line highlights the step that made it. Lines are for seeing and
-  finding; editing happens in the panel.
-- The relationships come from the compiler's dependents data, so they're exact.
+- Orange: a control acts on an effect, group or snapshot, and the line points
+  at it ("press: turns it on and off", "move: sets its position", "press:
+  applies or clears the chosen one"). A control that also follows it (its
+  light, its label) has the one line, which says so ("· light follows it").
+- Blue: a control only follows something (its light shows an effect another
+  switch turns on): the line points at the control.
+- Blue, through a chip: controls that share a memory of their own meet at a
+  chip with its name, among them ("The choice on Switch 5"), so it reads
+  "Switch 5 sets it, Switch 10 follows it", never as two switches tied
+  together. Shown while one of them is picked.
+- What counts: steps that name an effect, a group's pick or a snapshot; a
+  message that is an effect's own (its on/off, select or position message, or a
+  param's), from a step, a standard switch, the knob or a pedal; a switch's
+  params on hold; a scene a memory names (the box its scenes are in); and the
+  light, label and conditions that read any of those. A standard switch on a CC
+  of its own isn't tied to anything, so it has no line.
+- Picking an effect, group or snapshot lights the lines to it (a group's
+  include what's in it). An effect's or group's "Used by" lists the same
+  controls.
+- Not yet: clicking a line to find the step that made it, and lines pulsing in
+  Play.
 
 ## The side panel
 

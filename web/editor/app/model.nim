@@ -2195,3 +2195,313 @@ proc add_momentary*(doc: JsonNode, n: int, eid: string): Outcome =
   let o = doc.add_step(n, at("press"), Job(kind: "turn_on", effect: eid))
   if o.refused.len > 0: return o
   o.doc.add_step(n, at("release"), Job(kind: "turn_off", effect: eid))
+
+# --- lines between the pedal and the rig ----------------------------------------------------------
+#
+# What each control does to the effects, groups and snapshots, and what it
+# follows, for the lines the editor draws (ADVANCED-EDITOR.md, Lines). A link
+# points the way control flows: a control that acts on a thing points at it;
+# one that only follows it (its light, its label, a condition) is pointed at.
+# A control that does both has one link, which acts. Controls that share a
+# memory of their own are linked through it (`mem:<id>`).
+
+type
+  Link* = object
+    control*: string        ## "switch:N", "encoder" or "expression:J"
+    target*: string         ## "effect:<id>", "group:<id>", "scene:<id>" or "mem:<id>"
+    acts*: bool             ## it does something to the target (else it only follows it)
+    does*: seq[tuple[event, verb: string]]  ## what it does when ("press", "flip"); `link_text` words them
+    follows*: seq[string]   ## "light", "label", "checks", "hears"
+
+proc control_key*(c: JsonNode): string =
+  case c{"kind"}.get_str("switch")
+  of "encoder": "encoder"
+  of "expression": "expression:" & $c{"index"}.get_int
+  else: "switch:" & $c{"index"}.get_int
+
+proc msg_key(m: JsonNode, default_ch: int, any_ch = false): string =
+  ## A message by type, channel and number ("cc:2:40"), "" if it has none.
+  if m == nil or m.kind != JObject: return ""
+  var num = -1
+  for k in ["cc", "program", "note", "number"]:
+    if m{k} != nil and m[k].kind == JInt:
+      num = m[k].get_int
+      break
+  if num < 0: return ""
+  let t = case m{"type"}.get_str("cc")
+    of "pc", "program", "program_change": "pc"
+    of "note", "note_on", "note_off": "note"
+    else: "cc"
+  let chn = m{"channel"}
+  let ch = if any_ch: "*" elif chn != nil and chn.kind == JInt: $chn.get_int else: $default_ch
+  t & ":" & ch & ":" & $num
+
+proc event_word(c: JsonNode, ev: string): string =
+  case ev
+  of "press": "press"
+  of "release": (if c.has_tap: "tap" else: "release")
+  of "hold": "hold"
+  of "doubletap", "double_tap": "double-tap"
+  of "cc", "pc", "note": "MIDI in"
+  of "switch": "another switch"
+  of "rotate": "turn"
+  of "click": "push"
+  of "change": "move"
+  else: ev.replace('_', ' ')
+
+proc links*(doc: JsonNode): seq[Link] =
+  let dch = doc{"device", "default_channel"}.get_int(1)
+  # Each effect's messages: its on/off (or select) message, its position, its params.
+  var msgs: Table[string, seq[(string, string)]]
+  proc index(m: JsonNode, eid, role: string) =
+    for k in [msg_key(m, dch), msg_key(m, dch, any_ch = true)]:
+      if k != "": msgs.mget_or_put(k, @[]).add ("effect:" & eid, role)
+  for eid, b in doc{"bindings"}.obj:
+    index(b{"bypass"}, eid, "onoff")
+    index(b{"select"}, eid, "pick")
+    index(b{"position"}, eid, "position")
+    for p in b{"params"}.get_elems:
+      index(p{"midi"}, eid, "param:" & (if p{"label"}.get_str != "": p["label"].get_str else: humanize(p{"id"}.get_str)))
+  var group_of_state: Table[string, JsonNode]
+  for g in doc{"groups"}.get_elems:
+    if g{"state"}.get_str != "": group_of_state[g["state"].get_str] = g
+
+  proc member_target(g: JsonNode, value: string): string =
+    ## A value of a group's choice as the thing it is: the member effect, or the snapshot.
+    if g.is_snapshots:
+      if doc{"scenes", value} != nil: return "scene:" & value
+    else:
+      let e = g{"members", value}
+      if e != nil and e.kind == JString: return "effect:" & e.get_str
+    ""
+
+  proc state_target(st: string): string =
+    let e = doc.effect_of_memory(st)
+    if e != "": return "effect:" & e
+    if st in group_of_state: return "group:" & group_of_state[st]["id"].get_str
+    if doc.is_free_memory(st): return "mem:" & st
+
+  var found: OrderedTable[(string, string), Link]
+  proc note(ctl, target: string, ev = "", verb = "", follow = "") =
+    if target == "" or target == "mem:": return
+    let key = (ctl, target)
+    if key notin found: found[key] = Link(control: ctl, target: target)
+    var l = found[key]
+    if verb != "":
+      l.acts = true
+      if (ev, verb) notin l.does: l.does.add (ev, verb)
+    if follow != "" and follow notin l.follows: l.follows.add follow
+    found[key] = l
+
+  proc lit(x: JsonNode): string =
+    if x != nil and x.kind == JString: x.get_str else: ""
+
+  proc ref_group(x: JsonNode): JsonNode =
+    ## The group an expression reads the choice of, or nil.
+    if x == nil or x.kind != JObject: return nil
+    if x{"group"} != nil and x{"prop"}.get_str == "active": return doc.find_group(x["group"].get_str)
+    if x{"get"} != nil and x["get"].kind == JString and x["get"].get_str in group_of_state:
+      return group_of_state[x["get"].get_str]
+
+  proc reads(ctl: string, x: JsonNode, follow: string) =
+    ## What expression `x` reads, followed as `follow`.
+    if x == nil: return
+    case x.kind
+    of JArray:
+      for y in x: reads(ctl, y, follow)
+    of JObject:
+      for k in ["eq", "ne"]:
+        let pair = x{k}
+        if pair != nil and pair.kind == JArray and pair.len == 2:
+          for (a, b) in [(pair[0], pair[1]), (pair[1], pair[0])]:
+            let g = ref_group(a)
+            if g != nil and lit(b) != "":
+              let t = member_target(g, lit(b))
+              note(ctl, if t != "": t else: "group:" & g["id"].get_str, follow = follow)
+              return
+      if x{"get"} != nil and x["get"].kind == JString: note(ctl, state_target(x["get"].get_str), follow = follow)
+      if x{"group"} != nil and x["group"].kind == JString and x{"prop"} != nil:
+        note(ctl, "group:" & x["group"].get_str, follow = follow)
+      for _, v in x: reads(ctl, v, follow)
+    else: discard
+
+  proc onoff(v: JsonNode): string =
+    if v != nil and v.kind == JBool: (if v.get_bool: "on" else: "off")
+    elif v != nil and v.kind == JInt: (if v.get_int >= 64: "on" else: "off")
+    else: "flip"
+
+  proc acts(ctl: string, x: JsonNode, ev: string) =
+    ## What steps `x` do, run on `ev`.
+    if x == nil: return
+    case x.kind
+    of JArray:
+      for y in x: acts(ctl, y, ev)
+    of JObject:
+      let op = x{"op"}.get_str
+      case op
+      of "effect":
+        note(ctl, "effect:" & x{"ref"}.get_str, ev, onoff(x{"on"}))
+      of "toggle", "set", "cycle":
+        let st = x{"target"}.get_str
+        let e = doc.effect_of_memory(st)
+        if e != "":
+          note(ctl, "effect:" & e, ev, if op == "set": onoff(x{"value"}) else: "flip")
+        elif st in group_of_state:
+          let g = group_of_state[st]
+          let t = if op == "set": member_target(g, lit(x{"value"})) else: ""
+          if t != "": note(ctl, t, ev, if g.is_snapshots: "choose" else: "pick")
+          else: note(ctl, "group:" & g["id"].get_str, ev, if op == "cycle": "step" else: "pick_in")
+        else: note(ctl, state_target(st), ev, "set")
+      of "select":
+        let g = doc.find_group(x{"group"}.get_str)
+        if g != nil:
+          let t = member_target(g, lit(x{"value"}))
+          if t != "": note(ctl, t, ev, if g.is_snapshots: "goto" else: "pick")
+          else: note(ctl, "group:" & g["id"].get_str, ev, "pick_in")
+      of "apply_scene", "clear_scene":
+        let verb = if op == "apply_scene": "apply" else: "clear"
+        let s = x{"scene"}
+        if lit(s) != "": note(ctl, "scene:" & lit(s), ev, verb)
+        else:
+          let g = ref_group(s)
+          if g != nil: note(ctl, "group:" & g["id"].get_str, ev, verb & "_chosen")
+          else:
+            # A scene a memory names: the box its scenes are in.
+            var boxes: seq[string]
+            if s != nil and s.kind == JObject and s{"get"}.kind == JString:
+              for v in doc.mode_values(s["get"].get_str):
+                let sc = doc{"scenes", v}
+                if sc != nil:
+                  let box = if sc{"group"} != nil: "group:" & sc["group"].get_str else: "scenes"
+                  if box notin boxes: boxes.add box
+            for box in boxes: note(ctl, box, ev, verb & "_chosen")
+      of "send":
+        let m = x{"midi"}
+        for (t, role) in msgs.get_or_default(msg_key(m, dch)):
+          note(ctl, t, ev, if role == "onoff": onoff(m{"value"}) else: role)
+      else: discard
+      # Conditions and values read things; steps inside run on the same event.
+      for k, v in x:
+        if k in ["then", "else", "do"]: acts(ctl, v, ev)
+        elif k == "cases" and v.kind == JObject:
+          for _, w in v: acts(ctl, w, ev)
+        elif k in ["cond", "when", "value", "on", "match", "scene"]: reads(ctl, v, "checks")
+    else: discard
+
+  for c0 in doc{"controls"}.get_elems:
+    let ctl = control_key(c0)
+    let kind = c0{"kind"}.get_str("switch")
+    var c = c0
+    if kind == "switch" and c0.is_standard_switch and c0{"mode"}.get_str != "pad":
+      c = standard_steps(c0, "std" & $c0{"index"}.get_int)
+    elif kind != "switch" and c0{"on"} == nil:
+      # A standard knob or pedal: the CC it sends.
+      let mode = c0{"mode"}.get_str(if kind == "encoder": "absolute" else: "continuous")
+      if mode != "disabled" and c0{"cc"} != nil:
+        let m = %*{"type": "cc", "cc": c0["cc"]}
+        if c0{"channel"} != nil: m["channel"] = c0["channel"]
+        let ev = if kind == "encoder": "turn" elif mode == "continuous": "move" else: "press"
+        for (t, role) in msgs.get_or_default(msg_key(m, dch)):
+          note(ctl, t, ev, if role == "onoff": "flip" else: role)
+      let p = c0{"push"}
+      if p != nil and p{"send_mode"}.get_str("disabled") != "disabled" and p{"cc"} != nil:
+        let m = %*{"type": "cc", "cc": p["cc"]}
+        if p{"channel"} != nil: m["channel"] = p["channel"]
+        for (t, role) in msgs.get_or_default(msg_key(m, dch)):
+          note(ctl, t, "push", if role == "onoff": "flip" else: role)
+      continue
+    let on = c{"on"}
+    if on != nil and on.kind == JObject:
+      for ev, hs in on:
+        let word = event_word(c0, ev)
+        if ev in ["cc", "pc", "note", "switch"]:
+          for h in hs.get_elems:
+            if ev != "switch" and h{"match"} != nil and h["match"].kind == JInt:
+              # Listening for an effect's own message.
+              let k = (if ev == "pc": "pc" elif ev == "note": "note" else: "cc") & ":*:" & $h["match"].get_int
+              for (t, _) in msgs.get_or_default(k): note(ctl, t, follow = "hears")
+            acts(ctl, h{"do"}, word)
+        else: acts(ctl, hs, word)
+    reads(ctl, c{"color"}, "light")
+    reads(ctl, c{"blink"}, "light")
+    reads(ctl, c{"label"}, "label")
+    # Holding a switch opens its params on the pedal: whose are they?
+    for p in c0{"params"}.get_elems:
+      for (t, role) in msgs.get_or_default(msg_key(p{"midi"}, dch)):
+        if role.starts_with("param:"): note(ctl, t, "hold", "params")
+  # A standard switch hears its own CC back: its light follows what it hears.
+  for k, l in found.mpairs:
+    if "hears" in l.follows and l.acts and l.control.starts_with("switch:"):
+      let c = doc.find_switch(parse_int(l.control[7 .. ^1]))
+      if c != nil and c.is_standard_switch:
+        l.follows = l.follows.filter_it(it != "hears")
+        if "light" notin l.follows: l.follows.add "light"
+  # A memory links controls only when more than one uses it.
+  var users: CountTable[string]
+  for k, l in found:
+    if l.target.starts_with("mem:"): users.inc l.target
+  for k, l in found:
+    if l.target.starts_with("mem:") and users[l.target] < 2: continue
+    result.add l
+
+proc verb_text(v: string): string =
+  case v
+  of "on": "turns it on"
+  of "off": "turns it off"
+  of "flip": "turns it on and off"
+  of "pick": "picks it"
+  of "pick_in": "picks in it"
+  of "step": "steps through it"
+  of "choose": "chooses it"
+  of "goto": "goes to it"
+  of "apply": "applies it"
+  of "clear": "clears it"
+  of "apply_chosen": "applies the chosen one"
+  of "clear_chosen": "clears the chosen one"
+  of "apply_or_clear": "applies or clears it"
+  of "apply_or_clear_chosen": "applies or clears the chosen one"
+  of "position": "sets its position"
+  of "params": "opens its params"
+  of "set": "sets it"
+  else: (if v.starts_with("param:"): "sets its " & v[6 .. ^1] else: v)
+
+proc link_text*(doc: JsonNode, l: Link): string =
+  ## A link in words, for its line: "press: turns it on and off · light follows it".
+  var events: seq[string]
+  for (ev, _) in l.does:
+    if ev notin events: events.add ev
+  var parts: seq[string]
+  for ev in events:
+    var vs: seq[string]
+    for (e, v) in l.does:
+      if e == ev: vs.add v
+    if "on" in vs and "off" in vs: vs = vs.filter_it(it notin ["on", "off"]) & @["flip"]
+    if "flip" in vs: vs = vs.filter_it(it notin ["on", "off"])
+    for (x, y, both) in [("apply", "clear", "apply_or_clear"), ("apply_chosen", "clear_chosen", "apply_or_clear_chosen")]:
+      if x in vs and y in vs: vs = vs.filter_it(it notin [x, y]) & @[both]
+    var words: seq[string]
+    var params: seq[string]
+    for v in vs:
+      if v.starts_with("param:"): params.add v[6 .. ^1]
+      elif verb_text(v) notin words: words.add verb_text(v)
+    if params.len > 0: words.add "sets its " & params.join(" and ")
+    parts.add (if ev != "": ev & ": " else: "") & words.join(", ")
+  let light = "light" in l.follows
+  let label = "label" in l.follows
+  if light and label: parts.add "light and label follow it"
+  elif light: parts.add "light follows it"
+  elif label: parts.add "label follows it"
+  if "hears" in l.follows: parts.add "listens for it"
+  if "checks" in l.follows and not l.acts and not light and not label: parts.add "checks it"
+  parts.join(" · ")
+
+proc link_users*(doc: JsonNode, target: string, also: seq[string] = @[]): seq[string] =
+  ## The controls linked to `target` by name ("Switch 1", "Pedal 2"), after `also`.
+  result = also
+  for l in doc.links:
+    if l.target != target: continue
+    let name =
+      if l.control == "encoder": "Encoder"
+      elif l.control.starts_with("expression:"): "Pedal " & l.control[11 .. ^1]
+      else: "Switch " & l.control[7 .. ^1]
+    if name notin result: result.add name

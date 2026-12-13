@@ -160,3 +160,18 @@ td .in.num{width:4.2em}
 .msgs{display:flex;flex-direction:column;gap:8px}
 .msggroup{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .case{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+/* The lines between the pedal and the rig (lines.nim): orange where a control
+   acts on something, blue where it follows something; the picked thing's bright. */
+#links{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5}
+#links svg.wires{position:absolute;left:0;top:0;overflow:visible}
+.wire{fill:none;stroke-linecap:round}
+.wire.act{stroke:var(--accent)}.wire.fol{stroke:var(--blue)}
+.head.act{fill:var(--accent)}.head.fol{fill:var(--blue)}
+.wire.bright{stroke-width:2.5}
+.wire.faint{stroke-width:1.5;stroke-opacity:.3}.head.faint{fill-opacity:.3}
+.wire.dim{stroke-width:1.5;stroke-opacity:.1}.head.dim{fill-opacity:.1}
+.wirechip,.hub{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:16px;font-weight:700;border-radius:6px;padding:4px 8px;width:max-content;max-width:240px;text-align:center;box-shadow:0 2px 8px #0004}
+.wirechip.act{background:var(--accent);color:var(--accent-ink)}
+.wirechip.fol{background:color-mix(in srgb,var(--blue) 22%,var(--panel));color:var(--ink);border:1px solid var(--blue)}
+.hub{white-space:nowrap;border-radius:14px;background:color-mix(in srgb,var(--blue) 22%,var(--panel));color:var(--ink);border:1px solid var(--blue)}
+.toast{z-index:30}
