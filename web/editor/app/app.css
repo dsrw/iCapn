@@ -157,3 +157,5 @@ td .in.num{width:4.2em}
 .nest{margin-left:18px;padding-left:10px;border-left:2px solid var(--line);width:calc(100% - 30px)}
 .otherwise{font-size:13px;color:var(--dim);margin-left:4px}
 .menusep{height:1px;background:var(--line);margin:4px 6px}
+.msgs{display:flex;flex-direction:column;gap:8px}
+.msggroup{display:flex;flex-direction:column;gap:4px;align-items:flex-start}

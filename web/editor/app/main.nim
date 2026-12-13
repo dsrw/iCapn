@@ -881,6 +881,46 @@ proc names_form(n: int, c: JsonNode): VNode =
                  cls = "in short", placeholder = switch_title(c, n).substr(0, 3))
       span(class = "note"): text "Up to 4 letters, for the main screen"
 
+proc icon_button(label, glyph: string, enabled: bool, act: proc ()): VNode =
+  buildHtml(button(class = "btn icon", `aria-label` = label, title = label, disabled = not enabled)):
+    text glyph
+    proc onclick(ev: Event, v: VNode) = act()
+
+proc message_row(n: int, c: JsonNode, key: string, i: int, m: JsonNode): VNode =
+  ## One of a standard switch's extra messages (controls.json form).
+  let msgs = c{key}.get_elems
+  let put = proc (x: JsonNode) =
+    var ys = msgs
+    if x == nil: ys.delete i else: ys[i] = x
+    commit(doc.update_switch(n, %*{key: (if ys.len == 0: newJNull() else: %ys)}))
+  let upd = proc (field: string, v: JsonNode) =
+    let x = m.copy
+    x[field] = v
+    put(x)
+  let typ = m{"type"}.get_str("cc")
+  buildHtml(tdiv(class = "stepwords")):
+    choice(typ, @[("cc", "CC"), ("pc", "Program"), ("note_on", "Note on"), ("note_off", "Note off")], "Message",
+           proc (v: string) = upd("type", %v), cls = "in inl")
+    num_input(m{"data1"}, "Number", proc (v: JsonNode) = upd("data1", (if v.kind == JNull: %0 else: v)))
+    if typ != "pc":
+      span: text(if typ == "cc": "=" else: "velocity")
+      num_input(m{"data2"}, "Value", proc (v: JsonNode) = upd("data2", (if v.kind == JNull: %0 else: v)))
+    span: text "on channel"
+    choice($m{"channel"}.get_int(1), channel_options()[1 .. ^1], "Channel",
+           proc (v: string) = upd("channel", %parse_int(v)), cls = "in inl")
+    icon_button("Take this message out", "−", true, proc () = put(nil))
+
+proc messages_editor(n: int, c: JsonNode, key, label: string): VNode =
+  let msgs = c{key}.get_elems
+  buildHtml(tdiv(class = "msggroup")):
+    span(class = "note"): text label
+    for i, m in msgs: message_row(n, c, key, i, m)
+    button(class = "btn link"):
+      text "+ message"
+      proc onclick(ev: Event, v: VNode) =
+        let ch = doc{"device", "default_channel"}.get_int(1)
+        commit(doc.update_switch(n, %*{key: msgs & @[%*{"type": "pc", "channel": ch, "data1": 0, "data2": 0}]}))
+
 proc press_form(n: int, c: JsonNode): VNode =
   ## What a switch in the pedal's own terms does when pressed.
   let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
@@ -908,11 +948,10 @@ proc press_form(n: int, c: JsonNode): VNode =
           span(class = "note"): text(if mode == "toggle": "127 when on, 0 when off" else: "127 while held, 0 on release")
         else:
           span(class = "note"): text "No CC, only its extra messages"
-      if c{"on_messages"}.get_elems.len > 0 or c{"off_messages"}.get_elems.len > 0:
-        span: text "Also sends"
-        span(class = "note"):
-          text $c{"on_messages"}.get_elems.len & " message(s) when on, " &
-               $c{"off_messages"}.get_elems.len & " when off (set on the pedal for now)"
+      span: text "Also sends"
+      tdiv(class = "msgs"):
+        messages_editor(n, c, "on_messages", if mode == "toggle": "When on" else: "When pressed")
+        messages_editor(n, c, "off_messages", if mode == "toggle": "When off" else: "When let go")
 
 proc light_form(n: int, c: JsonNode): VNode =
   let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
@@ -1002,11 +1041,6 @@ proc send_editor(m: JsonNode, on_change: proc (m: JsonNode)): VNode =
     span: text "on channel"
     choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
            proc (v: string) = upd(%*{"channel": (if v == "": newJNull() else: %parse_int(v))}), cls = "in inl")
-
-proc icon_button(label, glyph: string, enabled: bool, act: proc ()): VNode =
-  buildHtml(button(class = "btn icon", `aria-label` = label, title = label, disabled = not enabled)):
-    text glyph
-    proc onclick(ev: Event, v: VNode) = act()
 
 proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode
 

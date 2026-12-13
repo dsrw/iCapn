@@ -483,3 +483,13 @@ suite "if, after and conditions":
     check items.len == 1
     check items[0].kind == "scene_toggle"
     echo "    ", items[0].text
+
+suite "a standard switch's extra messages":
+  test "added, changed and taken out; it stays standard and compiles":
+    var d = fresh().set_up_switch(3)
+    d = d.update_switch(3, %*{"on_messages": [{"type": "pc", "channel": 2, "data1": 5, "data2": 0}]})
+    check d.find_switch(3).is_standard_switch
+    check d.find_switch(3)["on_messages"].len == 1
+    compiles d
+    d = d.update_switch(3, %*{"on_messages": nil})
+    check d.find_switch(3){"on_messages"} == nil

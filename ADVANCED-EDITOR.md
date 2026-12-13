@@ -231,8 +231,8 @@ What it costs, today:
    colours from the default palette). It's one panel for every switch: an
    advanced one says which features make it advanced ("so it can't be
    changed on the pedal"). A switch the document doesn't mention keeps what
-   the pedal has. Encoder and expression pedals, and a standard switch's
-   extra messages, aren't in the panel yet.
+   the pedal has. A standard switch's extra messages are edited there too.
+   Encoder and expression pedals aren't in the panel yet.
 3. Steps and patterns. **Started:** each "when…" lists its steps as items
    (`model.step_items`), the common jobs folded, with their pickers in place
    (flip / turn on / turn off an effect, pick or go to a snapshot, next in a
