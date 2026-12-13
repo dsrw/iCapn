@@ -639,3 +639,11 @@ suite "tap and hold":
     check d.find_switch(7).has_tap
     compiles d
     check d.add_tap(7).refused.len == 1
+
+  test "an effect on while held down":
+    var (d, _) = fresh().add_effect("Wah")
+    d = d.set_up_switch(4).add_momentary(4, "wah").doc
+    let c = d.find_switch(4)
+    check d.step_items(c, c["on"]["press"])[^1].kind == "turn_on"
+    check d.step_items(c, c["on"]["release"])[0].kind == "turn_off"
+    compiles d

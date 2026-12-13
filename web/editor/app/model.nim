@@ -2193,3 +2193,10 @@ proc add_tap*(doc: JsonNode, n: int): Outcome =
   if c0 != nil and c0{"on", "release"}.get_elems.len > 0: return refuse(doc, @["its release steps"])
   doc.edit_steps(n, at("release"), proc (d, c, xs: JsonNode) =
     xs.add %*{"op": "if", "cond": tap_cond(c), "then": [], "else": []})
+
+proc add_momentary*(doc: JsonNode, n: int, eid: string): Outcome =
+  ## An effect on while switch `n` is held down: turn it on when pressed,
+  ## off when released.
+  let o = doc.add_step(n, at("press"), Job(kind: "turn_on", effect: eid))
+  if o.refused.len > 0: return o
+  o.doc.add_step(n, at("release"), Job(kind: "turn_off", effect: eid))

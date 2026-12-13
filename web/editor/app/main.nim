@@ -1167,6 +1167,10 @@ proc add_step_menu(n: int, c: JsonNode, w: Where): VNode =
         menu_item("Flip an effect", e0 != "", proc () = add(Job(kind: "flip", effect: e0)))
         menu_item("Turn an effect on", e0 != "", proc () = add(Job(kind: "turn_on", effect: e0)))
         menu_item("Turn an effect off", e0 != "", proc () = add(Job(kind: "turn_off", effect: e0)))
+        if w.ev == "press" and w.path == "" and not c{"on"}.obj.has_key("release"):
+          menu_item("Keep an effect on while held down", e0 != "", proc () =
+            step_menu = ""
+            discard commit(doc.add_momentary(n, e0)))
         menu_item("Pick in a group or go to a snapshot", g0 != "" and first_value(g0) != "",
                   proc () = add(Job(kind: "pick", group: g0, value: first_value(g0))))
         menu_item("Next in a group or next snapshot", g0 != "", proc () = add(Job(kind: "next", group: g0)))
