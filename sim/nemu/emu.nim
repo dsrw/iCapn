@@ -353,9 +353,9 @@ proc code_written(e: var Emu, a: uint32)
 proc code_page_written(e: var Emu, p: int)
 proc bus_read32*(e: var Emu, address: uint32): uint32
 proc bus_write32*(e: var Emu, address: uint32, value: uint32)
-proc sio_fifo_read(e: var Emu, offset: uint32): uint32
-proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32)
-proc core1_power(e: var Emu, off: bool)
+proc sio_dual_read(e: var Emu, offset: uint32): uint32 {.noinline.}
+proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32) {.noinline.}
+proc core1_power(e: var Emu, off: bool) {.noinline.}
 
 # Core k's state: the running one's in `cpu`, the other's in `other`.
 template cpu_of(e: var Emu, k: int32): ptr Cpu =

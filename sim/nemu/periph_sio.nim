@@ -60,7 +60,6 @@ proc sio_read(e: var Emu, offset: uint32): uint32 =
   of 0x040: e.sio_qspi_oe
   of 0x014, 0x018, 0x01c, 0x024, 0x028, 0x02c, 0x034, 0x038, 0x03c, 0x044, 0x048, 0x04c: 0
   of 0x000: uint32(e.core)
-  of 0x050, 0x058: (if e.dual: e.sio_fifo_read(offset) else: 0xffffffff'u32)
   of 0x05c: e.spin_lock
   of 0x060, 0x068: e.cpu.div_dividend
   of 0x064, 0x06c: e.cpu.div_divisor
@@ -69,7 +68,7 @@ proc sio_read(e: var Emu, offset: uint32): uint32 =
     to_u32(e.cpu.div_quotient)
   of 0x074: to_u32(e.cpu.div_remainder)
   of 0x078: e.cpu.div_csr
-  else: 0xffffffff'u32
+  else: (if e.dual: e.sio_dual_read(offset) else: 0xffffffff'u32)
 
 proc sio_write(e: var Emu, offset: uint32, value: uint32) =
   e.exit_block = true
@@ -112,7 +111,6 @@ proc sio_write(e: var Emu, offset: uint32, value: uint32) =
   of 0x074:
     e.cpu.div_remainder = float64(value)
     e.cpu.div_csr = 3
-  of 0x050, 0x054:
+  else:
     if e.dual: e.sio_fifo_write(offset, value)
-  else: discard
   # (pin listeners would be told about output changes here; nothing listens)

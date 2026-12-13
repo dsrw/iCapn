@@ -29,14 +29,14 @@ const
 proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int
 
 # Trade the running core for the other, with its own time.
-proc swap_core(e: var Emu) =
+proc swap_core(e: var Emu) {.noinline.} =
   e.cpu.local_ns = e.nanos
   swap(e.cpu, e.other)
   e.core = 1 - e.core
   e.nanos = e.cpu.local_ns
 
 # A core straight out of reset, in the bootrom (its vector table at 0).
-proc reset_cpu(e: var Emu, c: var Cpu) =
+proc reset_cpu(e: var Emu, c: var Cpu) {.noinline.} =
   c = Cpu()
   c.interrupt_priorities = [0xffffffff'u32, 0, 0, 0]
   c.banked_sp = 0xfffffffc'u32
@@ -48,14 +48,16 @@ proc reset_cpu(e: var Emu, c: var Cpu) =
 
 # ---- the FIFOs ----
 
-proc fifo_irq(e: var Emu, k: int32) =
+proc fifo_irq(e: var Emu, k: int32) {.noinline.} =
   let f = addr e.fifo[k]
   e.set_core_interrupt(k, SioIrqProc0 + k, f.used > 0 or f.wof or f.roe)
 
-# SIO FIFO_ST (0x050) and FIFO_RD (0x058), for the running core.
-proc sio_fifo_read(e: var Emu, offset: uint32): uint32 =
+# SIO registers only a second core has (CPUID is periph_sio's), for the
+# running core: FIFO_ST (0x050) and FIFO_RD (0x058).
+proc sio_dual_read(e: var Emu, offset: uint32): uint32 {.noinline.} =
   let k = e.core
   let f = addr e.fifo[k]
+  if offset != 0x050 and offset != 0x058: return 0xffffffff'u32
   if offset == 0x050:
     return (if f.used > 0: 1'u32 else: 0) or (if e.fifo[1 - k].used < 8: 2'u32 else: 0) or
       (if f.wof: 4'u32 else: 0) or (if f.roe: 8'u32 else: 0)
@@ -69,8 +71,9 @@ proc sio_fifo_read(e: var Emu, offset: uint32): uint32 =
   e.fifo_irq(k)
 
 # FIFO_ST (write: clears the sticky flags) and FIFO_WR (0x054: to the other core).
-proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32) =
+proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32) {.noinline.} =
   let k = e.core
+  if offset != 0x050 and offset != 0x054: return
   if offset == 0x050:
     if (value and 4) != 0: e.fifo[k].wof = false
     if (value and 8) != 0: e.fifo[k].roe = false
@@ -86,7 +89,7 @@ proc sio_fifo_write(e: var Emu, offset: uint32, value: uint32) =
   e.fifo_irq(1 - k)
 
 # SEV: an event for both cores (the one that ran it too).
-proc sev(e: var Emu) =
+proc sev(e: var Emu) {.noinline.} =
   e.cpu.event_registered = true
   e.other.event_registered = true
   if e.other.waiting and e.other.wfe:
@@ -95,7 +98,7 @@ proc sev(e: var Emu) =
 
 # ---- core1's reset (the PSM) ----
 
-proc core1_power(e: var Emu, off: bool) =
+proc core1_power(e: var Emu, off: bool) {.noinline.} =
   e.core1_off = off
   if not off:
     let c = e.cpu_of(1)
@@ -106,7 +109,7 @@ proc core1_power(e: var Emu, off: bool) =
 
 # Turn the second core on (before the firmware runs; once the bootrom is
 # loaded). `quantum_cycles`: the length of a turn, in core clock cycles.
-proc set_dual*(e: var Emu, on: bool, quantum_cycles = DefaultQuantumCycles, cycle_nanos = 8.0) =
+proc set_dual*(e: var Emu, on: bool, quantum_cycles = DefaultQuantumCycles, cycle_nanos = 8.0) {.noinline.} =
   e.quantum_ns = float64(max(quantum_cycles, 1)) * cycle_nanos
   if on == e.dual: return
   e.dual = on
@@ -173,7 +176,7 @@ proc run_alone(e: var Emu, left: var int, stop0, cycle_nanos: float64): float64 
 # run_steps (exec.nim) with two cores: `left` steps (an instruction, or one
 # fast-forward of a parked core) until `until_ns`. Core0 is in `cpu` on entry
 # and on return, so the host reads core0's registers and the clock.
-proc run_steps_dual(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64): int =
+proc run_steps_dual(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64): int {.noinline.} =
   var left = left0
   let stop = min(until_ns, enc_ns)
   while left > 0:

@@ -268,16 +268,19 @@ proc check_for_interrupts(e: var Emu): bool =
   e.cpu.interrupts_updated = false
   false
 
+# SEVONPEND (dual-core): a newly pending interrupt is an event for the core.
+proc sev_on_pend(e: var Emu) {.noinline.} =
+  if (e.cpu.scr and 0x10) != 0:
+    if e.cpu.waiting and e.cpu.wfe: e.cpu.waiting = false
+    else: e.cpu.event_registered = true
+
 # An interrupt line into the running core's NVIC.
-proc irq_here(e: var Emu, irq: int, value: bool) {.inline.} =
+proc irq_here(e: var Emu, irq: int, value: bool) {.noinline.} =
   let bit = 1'u32 shl (irq and 31)
   if value and (e.cpu.pending_interrupts and bit) == 0:
     e.cpu.pending_interrupts = e.cpu.pending_interrupts or bit
     e.cpu.interrupts_updated = true
-    if e.dual and (e.cpu.scr and 0x10) != 0:
-      # SEVONPEND: a newly pending interrupt is an event
-      if e.cpu.waiting and e.cpu.wfe: e.cpu.waiting = false
-      else: e.cpu.event_registered = true
+    if e.dual: e.sev_on_pend()
     if e.cpu.waiting and e.check_for_interrupts():
       e.cpu.waiting = false
   elif not value:
@@ -285,7 +288,7 @@ proc irq_here(e: var Emu, irq: int, value: bool) {.inline.} =
 
 # The same into the other core's (dual-core), which is not running: noted,
 # and acted on when it next runs (dual.nim's wake check).
-proc irq_other(e: var Emu, irq: int, value: bool) =
+proc irq_other(e: var Emu, irq: int, value: bool) {.noinline.} =
   let c = addr e.other
   let bit = 1'u32 shl (irq and 31)
   if value and (c.pending_interrupts and bit) == 0:
@@ -298,13 +301,22 @@ proc irq_other(e: var Emu, irq: int, value: bool) =
   elif not value:
     c.pending_interrupts = c.pending_interrupts and not bit
 
-# A peripheral's interrupt line: on the RP2040 each goes to both cores' NVICs.
+# A peripheral's interrupt line: on the RP2040 each goes to both cores' NVICs
+# (irq_here's body, as upstream's setInterrupt, then the other core's).
 proc set_interrupt*(e: var Emu, irq: int, value: bool) =
-  e.irq_here(irq, value)
+  let bit = 1'u32 shl (irq and 31)
+  if value and (e.cpu.pending_interrupts and bit) == 0:
+    e.cpu.pending_interrupts = e.cpu.pending_interrupts or bit
+    e.cpu.interrupts_updated = true
+    if e.dual: e.sev_on_pend()
+    if e.cpu.waiting and e.check_for_interrupts():
+      e.cpu.waiting = false
+  elif not value:
+    e.cpu.pending_interrupts = e.cpu.pending_interrupts and not bit
   if e.dual: e.irq_other(irq, value)
 
 # A line into one core's NVIC only (SIO_IRQ_PROC0/1, the FIFOs').
-proc set_core_interrupt(e: var Emu, k: int32, irq: int, value: bool) =
+proc set_core_interrupt(e: var Emu, k: int32, irq: int, value: bool) {.noinline.} =
   if k == e.core: e.irq_here(irq, value) else: e.irq_other(irq, value)
 
 proc read_special_register(e: Emu, sysm: uint32): uint32 =
