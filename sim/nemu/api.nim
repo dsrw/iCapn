@@ -70,6 +70,16 @@ proc nemu_set_input*(e: EmuRef, pin: int32, value: int32) {.api.} =
   if pin >= 0 and pin < 30: e[].gpio_set_input(int(pin), value != 0)
 proc nemu_adc_values*(e: EmuRef): pointer {.api.} = addr e.adc_values[0]
 proc nemu_set_lcd_dc_pin*(e: EmuRef, pin: int32) {.api.} = e.lcd_dc_pin = pin
+# the display decoded in the emulator (the page) instead of logged for the host
+proc nemu_set_lcd_direct*(e: EmuRef, on: int32) {.api.} =
+  e.lcd_direct = on != 0
+  if e.lcd_direct: init_lcd(e.lcd)
+proc nemu_lcd_fb*(e: EmuRef): pointer {.api.} = addr e.lcd.fb[0]
+proc nemu_lcd_take_dirty*(e: EmuRef): int32 {.api.} =
+  result = int32(e.lcd.dirty)
+  e.lcd.dirty = false
+proc nemu_lcd_pixels_written*(e: EmuRef): float64 {.api.} = float64(e.lcd.pixels_written)
+proc nemu_last_spi_ns*(e: EmuRef): float64 {.api.} = e.last_spi_ns
 
 # capture logs: the host reads them, then clears them
 proc nemu_lcd_n*(e: EmuRef): int32 {.api.} = e.lcd_n

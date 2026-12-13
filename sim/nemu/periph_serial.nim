@@ -110,7 +110,10 @@ proc spi_do_tx(e: var Emu, k: int) =
     let value = s.tx.f_pull()
     s.busy = true
     # onTransmit: SPI1 is the display (core.mjs); both answer 0 at once
-    if k == 1 and e.lcd_n < LogSize:
+    if k == 1 and e.lcd_direct:
+      e.lcd.push(e.gpio_output_value(int(e.lcd_dc_pin)), int(value and 0xff))
+      e.last_spi_ns = e.nanos
+    elif k == 1 and e.lcd_n < LogSize:
       let dc = e.gpio_output_value(int(e.lcd_dc_pin))
       e.lcd_log[e.lcd_n] = uint16(value and 0xff) or (if dc: 0x100'u16 else: 0)
       e.lcd_ns[e.lcd_n] = e.nanos

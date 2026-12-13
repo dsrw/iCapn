@@ -8,6 +8,8 @@
 # (unwrapped address sums, float division, ToUint32), they are reproduced.
 
 import std/math
+import lcd
+export lcd
 
 {.push raises: [].}   # nothing here raises: no error-flag checks after calls
 
@@ -277,6 +279,10 @@ type
     lcd_dc_pin*: int32
     lcd_n*, led_n*, uart_n*: int32
     lcd_log*: array[LogSize, uint16]     # byte | DC << 8
+    # or, with lcd_direct, decoded here (the page): no log, no host work per byte
+    lcd_direct*: bool
+    lcd*: Lcd
+    last_spi_ns*: float64
     lcd_ns*: array[LogSize, float64]
     led_log*: array[LogSize, uint32]
     led_ns*: array[LogSize, float64]

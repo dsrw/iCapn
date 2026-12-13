@@ -15,7 +15,6 @@
 import { NemuCore } from '../nemu/nemu-core.mjs';
 import { UF2_B64 } from './uf2-data.mjs';
 import { NEMU_WASM_B64 } from './nemu-data.mjs';
-import { ST7789Canvas } from './st7789-canvas.mjs';
 
 const FRAME_BUDGET_MS = 12;   // max emulation CPU per animation frame
 const MAX_DEBT_MS = 100;      // max emulated-time lag carried between frames
@@ -27,10 +26,24 @@ function b64ToBytes(b64) {
   return u;
 }
 
+// What the pages read as `sim.lcd`: `dirty` copies a changed frame into the
+// ImageData they paint.
+class FrameView {
+  constructor(core, imageData) { this.core = core; this.data = imageData.data; this._dirty = true; }
+  get dirty() {
+    const f = this.core.lcdFrame();
+    if (f) { this.data.set(f); this._dirty = true; }
+    return this._dirty;
+  }
+  set dirty(v) { this._dirty = v; }
+}
+
 const simClass = (Engine) => class extends Engine {
   constructor({ imageData, onLeds, uf2, store, nemu } = {}) {
-    const lcd = new ST7789Canvas(imageData);
-    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd, onLeds, store, nemu });
+    // The emulator decodes the display itself; `lcd` copies its frame into the
+    // page's ImageData when the page asks whether it changed (`lcd.dirty`).
+    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true });
+    this.lcd = new FrameView(this, imageData);
     this._raf = null;
     this._lastWall = 0;
     this._debtMs = 0;

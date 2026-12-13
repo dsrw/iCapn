@@ -18,7 +18,9 @@ import { instantiateNemu } from './nemu.mjs';
 const FLASH_SIZE = 16 * 1024 * 1024, SRAM_SIZE = 264 * 1024;
 
 export class NemuCore extends PedalCore {
-  _init({ uf2, store, nemu }) {
+  // `lcdDirect`: decode the display inside the emulator (the page reads its
+  // frame buffer: lcdFrame()) instead of replaying its bytes to `lcd`.
+  _init({ uf2, store, nemu, lcdDirect = false }) {
     if (!(nemu instanceof WebAssembly.Module)) throw new Error('NemuCore: pass nemu: a compiled nemu.wasm module');
     const x = this.x = instantiateNemu(nemu);
     const e = this.e = x.nemu_new();
@@ -32,11 +34,20 @@ export class NemuCore extends PedalCore {
     if (store?.program?.length) storeToFlash(flash, RULES_OFFSET, 'IRP1', store.program);
     if (store?.config?.length) storeToFlash(flash, CONFIG_OFFSET, 'ICF1', store.config);
     x.nemu_set_lcd_dc_pin(e, DC);
+    this.lcdDirect = lcdDirect;
+    if (lcdDirect) x.nemu_set_lcd_direct(e, 1);
     this._regs()[15] = FLASH_START;
   }
 
   // views into the wasm memory (made afresh: the memory can grow)
   _regs() { return new Uint32Array(this.x.memory.buffer, this.x.nemu_regs(this.e), 16); }
+  // With lcdDirect: the RGBA frame (a view into the emulator's memory; copy it
+  // out) if it changed since the last call, else null.
+  lcdFrame() {
+    const { x, e } = this;
+    if (!x.nemu_lcd_take_dirty(e)) return null;
+    return new Uint8ClampedArray(x.memory.buffer, x.nemu_lcd_fb(e), 240 * 240 * 4);
+  }
   _setPin(pin, value) { this.x.nemu_set_input(this.e, pin, value ? 1 : 0); }
   _adcValues() { return new Uint32Array(this.x.memory.buffer, this.x.nemu_adc_values(this.e), 5); }
   _sram() { return new Uint8Array(this.x.memory.buffer, this.x.nemu_sram(this.e), SRAM_SIZE); }
@@ -54,6 +65,7 @@ export class NemuCore extends PedalCore {
       this._replay();
     }
     this.instrs = x.nemu_instrs(e);
+    if (this.lcdDirect) this.lastSpiNs = x.nemu_last_spi_ns(e);
     const st = x.nemu_run_state(e);
     this._running = !!(st & 1);
     this.everParked = !!(st & 2);

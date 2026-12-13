@@ -4,7 +4,8 @@
 # emu_bench.nim; a start on host-side tests that drive the firmware.
 
 import std/[math, strutils]
-import emu
+import emu, lcd
+export lcd
 
 const
   SwitchPins* = [1, 25, 24, 23, 20, 9, 10, 11, 18, 19]
@@ -15,8 +16,6 @@ const
   EncPhaseNs = 300_000.0
   MinPressNs = 30_000_000.0
   CycNs = 8.0
-  LcdW* = 240
-  LcdH* = 240
 
 type
   # FNV-1a, as emu_bench.mjs folds its trace
@@ -25,13 +24,6 @@ type
   Pending = object
     at: float64
     pin: int
-  Lcd* = object
-    fb*: seq[uint8]                 # RGBA
-    cmd: int
-    args: seq[uint8]
-    xs, xe, ys, ye, x, y: int
-    pix_hi: int
-    pixels_written*: int
   Pedal* = object
     e*: EmuRef
     lcd*: Lcd
@@ -55,61 +47,6 @@ proc num*(f: var Fnv, n: float64) =
   f.word(to_u32(n mod 4294967296.0))
   f.word(to_u32(floor(n / 4294967296.0)))
 proc hex*(f: Fnv): string = toHex(f.h).toLowerAscii
-
-# ---- the ST7789 decoder (st7789.mjs) ----
-
-proc init_lcd(l: var Lcd) =
-  l.fb = new_seq[uint8](LcdW * LcdH * 4)
-  for i in 0 ..< LcdW * LcdH: l.fb[i * 4 + 3] = 255
-  l.cmd = -1
-  l.xe = LcdW - 1
-  l.ye = LcdH - 1
-  l.pix_hi = -1
-
-proc pix(l: var Lcd, b: int) =
-  if l.pix_hi < 0:
-    l.pix_hi = b
-    return
-  let c = ((l.pix_hi shl 8) or b) and 0xffff
-  l.pix_hi = -1
-  let r5 = (c shr 11) and 0x1f
-  let g6 = (c shr 5) and 0x3f
-  let b5 = c and 0x1f
-  if l.x >= 0 and l.x < LcdW and l.y >= 0 and l.y < LcdH:
-    let o = (l.y * LcdW + l.x) * 4
-    l.fb[o] = uint8((r5 * 527 + 23) shr 6)
-    l.fb[o + 1] = uint8((g6 * 259 + 33) shr 6)
-    l.fb[o + 2] = uint8((b5 * 527 + 23) shr 6)
-    l.fb[o + 3] = 255
-    inc l.pixels_written
-  inc l.x
-  if l.x > l.xe:
-    l.x = l.xs
-    inc l.y
-    if l.y > l.ye: l.y = l.ys
-
-proc push*(l: var Lcd, is_data: bool, b: int) =
-  if not is_data:
-    l.cmd = b
-    l.args.set_len(0)
-    if b == 0x2c or b == 0x3c:
-      l.x = l.xs
-      l.y = l.ys
-      l.pix_hi = -1
-    return
-  case l.cmd
-  of 0x2a:
-    l.args.add uint8(b)
-    if l.args.len == 4:
-      l.xs = (int(l.args[0]) shl 8) or int(l.args[1])
-      l.xe = (int(l.args[2]) shl 8) or int(l.args[3])
-  of 0x2b:
-    l.args.add uint8(b)
-    if l.args.len == 4:
-      l.ys = (int(l.args[0]) shl 8) or int(l.args[1])
-      l.ye = (int(l.args[2]) shl 8) or int(l.args[3])
-  of 0x2c, 0x3c: l.pix(b)
-  else: discard
 
 # ---- loading ----
 
