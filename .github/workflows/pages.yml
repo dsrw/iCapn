@@ -82,6 +82,7 @@ jobs:
         run: |
           mkdir -p _site
           cp sim/web/index.html sim/web/sim.bundle.js _site/
+          cp sim/web/diag.html sim/web/diag.bundle.js _site/   # the JIT/emulator diagnostics page
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
