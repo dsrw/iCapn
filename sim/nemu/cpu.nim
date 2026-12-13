@@ -91,46 +91,46 @@ proc init_decode*() =
 
 # ---- registers ----
 
-template sp(e): untyped = e.r[13]
-proc set_sp(e: var Emu, v: uint32) {.inline.} = e.r[13] = v and not 3'u32
+template sp(e): untyped = e.cpu.r[13]
+proc set_sp(e: var Emu, v: uint32) {.inline.} = e.cpu.r[13] = v and not 3'u32
 
 proc apsr*(e: Emu): uint32 =
-  (if e.n_f: 0x80000000'u32 else: 0) or (if e.z_f: 0x40000000'u32 else: 0) or
-    (if e.c_f: 0x20000000'u32 else: 0) or (if e.v_f: 0x10000000'u32 else: 0)
+  (if e.cpu.n_f: 0x80000000'u32 else: 0) or (if e.cpu.z_f: 0x40000000'u32 else: 0) or
+    (if e.cpu.c_f: 0x20000000'u32 else: 0) or (if e.cpu.v_f: 0x10000000'u32 else: 0)
 
 proc set_apsr(e: var Emu, v: uint32) =
-  e.n_f = (v and 0x80000000'u32) != 0
-  e.z_f = (v and 0x40000000'u32) != 0
-  e.c_f = (v and 0x20000000'u32) != 0
-  e.v_f = (v and 0x10000000'u32) != 0
+  e.cpu.n_f = (v and 0x80000000'u32) != 0
+  e.cpu.z_f = (v and 0x40000000'u32) != 0
+  e.cpu.c_f = (v and 0x20000000'u32) != 0
+  e.cpu.v_f = (v and 0x10000000'u32) != 0
 
-proc xpsr*(e: Emu): uint32 = e.apsr() or e.ipsr or (1'u32 shl 24)
+proc xpsr*(e: Emu): uint32 = e.apsr() or e.cpu.ipsr or (1'u32 shl 24)
 
 proc switch_stack(e: var Emu, stack: uint32) =
-  if e.spsel != stack:
-    let temp = e.r[13]
-    e.set_sp(e.banked_sp)
-    e.banked_sp = temp
-    e.spsel = stack
+  if e.cpu.spsel != stack:
+    let temp = e.cpu.r[13]
+    e.set_sp(e.cpu.banked_sp)
+    e.cpu.banked_sp = temp
+    e.cpu.spsel = stack
 
-proc sp_process(e: Emu): uint32 = (if e.spsel == 1: e.r[13] else: e.banked_sp)
+proc sp_process(e: Emu): uint32 = (if e.cpu.spsel == 1: e.cpu.r[13] else: e.cpu.banked_sp)
 proc set_sp_process(e: var Emu, v: uint32) =
-  if e.spsel == 1: e.set_sp(v) else: e.banked_sp = v
-proc sp_main(e: Emu): uint32 = (if e.spsel == 0: e.r[13] else: e.banked_sp)
+  if e.cpu.spsel == 1: e.set_sp(v) else: e.cpu.banked_sp = v
+proc sp_main(e: Emu): uint32 = (if e.cpu.spsel == 0: e.cpu.r[13] else: e.cpu.banked_sp)
 proc set_sp_main(e: var Emu, v: uint32) =
-  if e.spsel == 0: e.set_sp(v) else: e.banked_sp = v
+  if e.cpu.spsel == 0: e.set_sp(v) else: e.cpu.banked_sp = v
 
 proc reset_core*(e: var Emu) =
-  e.set_sp(e.bus_read32(e.vtor))
-  e.r[15] = e.bus_read32(e.vtor + 4) and not 1'u32
-  e.cycles = 0
+  e.set_sp(e.bus_read32(e.cpu.vtor))
+  e.cpu.r[15] = e.bus_read32(e.cpu.vtor + 4) and not 1'u32
+  e.cpu.cycles = 0
 
 # ---- exceptions ----
 
 proc exception_entry(e: var Emu, exception_number: uint32) =
   var frame_ptr: uint32
   var frame_ptr_align: uint32
-  if e.spsel != 0 and not e.handler_mode:
+  if e.cpu.spsel != 0 and not e.cpu.handler_mode:
     frame_ptr_align = if (e.sp_process() and 4) != 0: 1 else: 0
     e.set_sp_process((e.sp_process() - 0x20) and not 4'u32)
     frame_ptr = e.sp_process()
@@ -139,48 +139,48 @@ proc exception_entry(e: var Emu, exception_number: uint32) =
     e.set_sp_main((e.sp_main() - 0x20) and not 4'u32)
     frame_ptr = e.sp_main()
   let fp = uint64(frame_ptr)
-  e.write32(fp, e.r[0])
-  e.write32(fp + 0x4, e.r[1])
-  e.write32(fp + 0x8, e.r[2])
-  e.write32(fp + 0xc, e.r[3])
-  e.write32(fp + 0x10, e.r[12])
-  e.write32(fp + 0x14, e.r[14])
-  e.write32(fp + 0x18, e.r[15] and not 1'u32)
+  e.write32(fp, e.cpu.r[0])
+  e.write32(fp + 0x4, e.cpu.r[1])
+  e.write32(fp + 0x8, e.cpu.r[2])
+  e.write32(fp + 0xc, e.cpu.r[3])
+  e.write32(fp + 0x10, e.cpu.r[12])
+  e.write32(fp + 0x14, e.cpu.r[14])
+  e.write32(fp + 0x18, e.cpu.r[15] and not 1'u32)
   e.write32(fp + 0x1c, (e.xpsr() and not (1'u32 shl 9)) or (frame_ptr_align shl 9))
-  if e.handler_mode:
-    e.r[14] = 0xfffffff1'u32
-  elif e.spsel == 0:
-    e.r[14] = 0xfffffff9'u32
+  if e.cpu.handler_mode:
+    e.cpu.r[14] = 0xfffffff1'u32
+  elif e.cpu.spsel == 0:
+    e.cpu.r[14] = 0xfffffff9'u32
   else:
-    e.r[14] = 0xfffffffd'u32
-  e.handler_mode = true
-  e.ipsr = exception_number
+    e.cpu.r[14] = 0xfffffffd'u32
+  e.cpu.handler_mode = true
+  e.cpu.ipsr = exception_number
   e.switch_stack(0)
-  e.event_registered = true
-  e.r[15] = e.read32(uint64(e.vtor) + 4 * uint64(exception_number))
+  e.cpu.event_registered = true
+  e.cpu.r[15] = e.read32(uint64(e.cpu.vtor) + 4 * uint64(exception_number))
 
 proc exception_return(e: var Emu, exc_return: uint32) =
   var frame_ptr = e.sp_main()
   case exc_return and 0xf
   of 0b0001:
-    e.handler_mode = true
+    e.cpu.handler_mode = true
     e.switch_stack(0)
   of 0b1001:
-    e.handler_mode = false
+    e.cpu.handler_mode = false
     e.switch_stack(0)
   of 0b1101:
     frame_ptr = e.sp_process()
-    e.handler_mode = false
+    e.cpu.handler_mode = false
     e.switch_stack(1)
   else: discard
   let fp = uint64(frame_ptr)
-  e.r[0] = e.read32(fp)
-  e.r[1] = e.read32(fp + 0x4)
-  e.r[2] = e.read32(fp + 0x8)
-  e.r[3] = e.read32(fp + 0xc)
-  e.r[12] = e.read32(fp + 0x10)
-  e.r[14] = e.read32(fp + 0x14)
-  e.r[15] = e.read32(fp + 0x18)
+  e.cpu.r[0] = e.read32(fp)
+  e.cpu.r[1] = e.read32(fp + 0x4)
+  e.cpu.r[2] = e.read32(fp + 0x8)
+  e.cpu.r[3] = e.read32(fp + 0xc)
+  e.cpu.r[12] = e.read32(fp + 0x10)
+  e.cpu.r[14] = e.read32(fp + 0x14)
+  e.cpu.r[15] = e.read32(fp + 0x18)
   let psr = e.read32(fp + 0x1c)
   let frame_ptr_align = if (psr and (1'u32 shl 9)) != 0: 4'u32 else: 0'u32
   case exc_return and 0xf
@@ -190,14 +190,14 @@ proc exception_return(e: var Emu, exc_return: uint32) =
     e.set_sp_process((e.sp_process() + 0x20) or frame_ptr_align)
   else: discard
   e.set_apsr(psr and 0xf0000000'u32)
-  let force_thread = not e.handler_mode and e.npriv
-  e.ipsr = if force_thread: 0 else: psr and 0x3f
-  e.interrupts_updated = true
-  e.event_registered = true
+  let force_thread = not e.cpu.handler_mode and e.cpu.npriv
+  e.cpu.ipsr = if force_thread: 0 else: psr and 0x3f
+  e.cpu.interrupts_updated = true
+  e.cpu.event_registered = true
 
-proc pendsv_priority(e: Emu): uint32 = (e.shpr3 shr 22) and 3
-proc svcall_priority(e: Emu): uint32 = e.shpr2 shr 30
-proc systick_priority(e: Emu): uint32 = e.shpr3 shr 30
+proc pendsv_priority(e: Emu): uint32 = (e.cpu.shpr3 shr 22) and 3
+proc svcall_priority(e: Emu): uint32 = e.cpu.shpr2 shr 30
+proc systick_priority(e: Emu): uint32 = e.cpu.shpr3 shr 30
 
 # exceptionPriority: -3..-1 for reset/NMI/hardfault (as int)
 proc exception_priority(e: Emu, n: uint32): int =
@@ -212,19 +212,19 @@ proc exception_priority(e: Emu, n: uint32): int =
     if n < 16: return LowestPriority
     let bit = 1'u32 shl ((n - 16) and 31)
     for priority in 0 ..< 4:
-      if (e.interrupt_priorities[priority] and bit) != 0: return priority
+      if (e.cpu.interrupt_priorities[priority] and bit) != 0: return priority
     LowestPriority
 
 proc vect_pending(e: Emu): uint32 =
-  if e.pending_nmi: return ExcNmi
+  if e.cpu.pending_nmi: return ExcNmi
   let svp = int(e.svcall_priority())
   let stp = int(e.systick_priority())
   let psp = int(e.pendsv_priority())
   for priority in 0 ..< LowestPriority:
-    let level = e.pending_interrupts and e.interrupt_priorities[priority]
-    if e.pending_svcall and priority == svp: return ExcSvcall
-    if e.pending_pendsv and priority == psp: return ExcPendsv
-    if e.pending_systick and priority == stp: return ExcSystick
+    let level = e.cpu.pending_interrupts and e.cpu.interrupt_priorities[priority]
+    if e.cpu.pending_svcall and priority == svp: return ExcSvcall
+    if e.cpu.pending_pendsv and priority == psp: return ExcPendsv
+    if e.cpu.pending_systick and priority == stp: return ExcSystick
     if level != 0:
       for i in 0'u32 ..< 32:
         if (level and (1'u32 shl i)) != 0: return 16 + i
@@ -232,61 +232,61 @@ proc vect_pending(e: Emu): uint32 =
 
 proc check_for_interrupts(e: var Emu): bool =
   let current_priority =
-    if e.waiting:
-      (if e.pm: e.exception_priority(e.ipsr) else: LowestPriority)
+    if e.cpu.waiting:
+      (if e.cpu.pm: e.exception_priority(e.cpu.ipsr) else: LowestPriority)
     else:
-      min(e.exception_priority(e.ipsr), (if e.pm: 0 else: LowestPriority))
-  let interrupt_set = e.pending_interrupts and e.enabled_interrupts
+      min(e.exception_priority(e.cpu.ipsr), (if e.cpu.pm: 0 else: LowestPriority))
+  let interrupt_set = e.cpu.pending_interrupts and e.cpu.enabled_interrupts
   let svp = int(e.svcall_priority())
   let stp = int(e.systick_priority())
   let psp = int(e.pendsv_priority())
-  if e.pending_nmi:
-    e.pending_nmi = false
+  if e.cpu.pending_nmi:
+    e.cpu.pending_nmi = false
     e.exception_entry(ExcNmi)
     return true
   for priority in 0 ..< current_priority:
-    let level = interrupt_set and e.interrupt_priorities[priority]
-    if e.pending_svcall and priority == svp:
-      e.pending_svcall = false
+    let level = interrupt_set and e.cpu.interrupt_priorities[priority]
+    if e.cpu.pending_svcall and priority == svp:
+      e.cpu.pending_svcall = false
       e.exception_entry(ExcSvcall)
       return true
-    if e.pending_pendsv and priority == psp:
-      e.pending_pendsv = false
+    if e.cpu.pending_pendsv and priority == psp:
+      e.cpu.pending_pendsv = false
       e.exception_entry(ExcPendsv)
       return true
-    if e.pending_systick and priority == stp:
-      e.pending_systick = false
+    if e.cpu.pending_systick and priority == stp:
+      e.cpu.pending_systick = false
       e.exception_entry(ExcSystick)
       return true
     if level != 0:
       for i in 0'u32 ..< 32:
         if (level and (1'u32 shl i)) != 0:
           if i > MaxHardwareIrq:
-            e.pending_interrupts = e.pending_interrupts and not (1'u32 shl i)
+            e.cpu.pending_interrupts = e.cpu.pending_interrupts and not (1'u32 shl i)
           e.exception_entry(16 + i)
           return true
-  e.interrupts_updated = false
+  e.cpu.interrupts_updated = false
   false
 
 proc set_interrupt*(e: var Emu, irq: int, value: bool) =
   let bit = 1'u32 shl (irq and 31)
-  if value and (e.pending_interrupts and bit) == 0:
-    e.pending_interrupts = e.pending_interrupts or bit
-    e.interrupts_updated = true
-    if e.waiting and e.check_for_interrupts():
-      e.waiting = false
+  if value and (e.cpu.pending_interrupts and bit) == 0:
+    e.cpu.pending_interrupts = e.cpu.pending_interrupts or bit
+    e.cpu.interrupts_updated = true
+    if e.cpu.waiting and e.check_for_interrupts():
+      e.cpu.waiting = false
   elif not value:
-    e.pending_interrupts = e.pending_interrupts and not bit
+    e.cpu.pending_interrupts = e.cpu.pending_interrupts and not bit
 
 proc read_special_register(e: Emu, sysm: uint32): uint32 =
   case sysm
   of SysmApsr: e.apsr()
   of SysmXpsr: e.xpsr()
-  of SysmIpsr: e.ipsr
-  of SysmPrimask: (if e.pm: 1 else: 0)
+  of SysmIpsr: e.cpu.ipsr
+  of SysmPrimask: (if e.cpu.pm: 1 else: 0)
   of SysmMsp: e.sp_main()
   of SysmPsp: e.sp_process()
-  of SysmControl: (if e.spsel == 1: 2'u32 else: 0) or (if e.npriv: 1'u32 else: 0)
+  of SysmControl: (if e.cpu.spsel == 1: 2'u32 else: 0) or (if e.cpu.npriv: 1'u32 else: 0)
   else: 0
 
 proc write_special_register(e: var Emu, sysm: uint32, value: uint32) =
@@ -294,24 +294,24 @@ proc write_special_register(e: var Emu, sysm: uint32, value: uint32) =
   of SysmApsr: e.set_apsr(value)
   of SysmXpsr:
     e.set_apsr(value)
-    e.ipsr = value and 0x3f
-  of SysmIpsr: e.ipsr = value
+    e.cpu.ipsr = value and 0x3f
+  of SysmIpsr: e.cpu.ipsr = value
   of SysmPrimask:
-    e.pm = (value and 1) != 0
-    e.interrupts_updated = true
+    e.cpu.pm = (value and 1) != 0
+    e.cpu.interrupts_updated = true
   of SysmMsp: e.set_sp_main(value)
   of SysmPsp: e.set_sp_process(value)
   of SysmControl:
-    e.npriv = (value and 1) != 0
-    if not e.handler_mode:
+    e.cpu.npriv = (value and 1) != 0
+    if not e.cpu.handler_mode:
       e.switch_stack(if (value and 2) != 0: 1 else: 0)
   else: discard
 
 proc bx_write_pc(e: var Emu, address: uint32) {.inline.} =
-  if e.handler_mode and address shr 28 == 0b1111:
+  if e.cpu.handler_mode and address shr 28 == 0b1111:
     e.exception_return(address and 0x0fffffff'u32)
   else:
-    e.r[15] = address and not 1'u32
+    e.cpu.r[15] = address and not 1'u32
 
 # ---- flags ----
 
@@ -321,10 +321,10 @@ template add_flags(e: var Emu, a, b: uint32, carry: uint32 = 0): uint32 =
   let cy = carry
   let s = uint64(x) + uint64(y) + uint64(cy)
   let res = uint32(s and 0xffffffff'u64)
-  e.n_f = (res shr 31) != 0
-  e.z_f = res == 0
-  e.c_f = s > 0xffffffff'u64
-  e.v_f = int64(cast[int32](res)) != int64(cast[int32](x)) + int64(cast[int32](y)) + int64(cy)
+  e.cpu.n_f = (res shr 31) != 0
+  e.cpu.z_f = res == 0
+  e.cpu.c_f = s > 0xffffffff'u64
+  e.cpu.v_f = int64(cast[int32](res)) != int64(cast[int32](x)) + int64(cast[int32](y)) + int64(cy)
   res
 
 template sub_flags(e: var Emu, a, b: uint32, borrow: uint32 = 0): uint32 =
@@ -332,30 +332,30 @@ template sub_flags(e: var Emu, a, b: uint32, borrow: uint32 = 0): uint32 =
   let y = b
   let bw = borrow
   let res = x - y - bw
-  e.n_f = (res shr 31) != 0
-  e.z_f = res == 0
-  e.c_f = uint64(x) >= uint64(y) + uint64(bw)
+  e.cpu.n_f = (res shr 31) != 0
+  e.cpu.z_f = res == 0
+  e.cpu.c_f = uint64(x) >= uint64(y) + uint64(bw)
   let rn = (res shr 31) != 0
   let xn = (x shr 31) != 0
   let yn = (y shr 31) != 0
-  e.v_f = (rn and not xn and yn) or (not rn and xn and not yn)
+  e.cpu.v_f = (rn and not xn and yn) or (not rn and xn and not yn)
   res
 
 template nz(e: var Emu, v: uint32) =
   let t = v
-  e.n_f = (t shr 31) != 0
-  e.z_f = t == 0
+  e.cpu.n_f = (t shr 31) != 0
+  e.cpu.z_f = t == 0
 
 proc check_condition(e: Emu, cond: uint32): bool {.inline.} =
   var result_v: bool
   case cond shr 1
-  of 0: result_v = e.z_f
-  of 1: result_v = e.c_f
-  of 2: result_v = e.n_f
-  of 3: result_v = e.v_f
-  of 4: result_v = e.c_f and not e.z_f
-  of 5: result_v = e.n_f == e.v_f
-  of 6: result_v = e.n_f == e.v_f and not e.z_f
+  of 0: result_v = e.cpu.z_f
+  of 1: result_v = e.cpu.c_f
+  of 2: result_v = e.cpu.n_f
+  of 3: result_v = e.cpu.v_f
+  of 4: result_v = e.cpu.c_f and not e.cpu.z_f
+  of 5: result_v = e.cpu.n_f == e.cpu.v_f
+  of 6: result_v = e.cpu.n_f == e.cpu.v_f and not e.cpu.z_f
   else: result_v = true
   if (cond and 1) != 0 and cond != 0b1111: not result_v else: result_v
 

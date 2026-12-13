@@ -238,7 +238,7 @@ template block_ptr(e: var Emu, bi: int32): ptr Block =
 # peripheral access or a store into code. Advances the clock as upstream does
 # after each instruction. Returns how many ran.
 proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float64): int =
-  let lsb = e.r[15] and 1
+  let lsb = e.cpu.r[15] and 1
   let ops = cast[ptr UncheckedArray[DOp]](addr e.ops[blk.first])
   var t = e.nanos
   var t_last = t
@@ -257,52 +257,52 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
     next_pc = o.pc + 2 + lsb
     case o.h
     of op_adcs:
-      e.r[o.a] = e.add_flags(e.r[o.a], e.r[o.c], (if e.c_f: 1'u32 else: 0'u32))
+      e.cpu.r[o.a] = e.add_flags(e.cpu.r[o.a], e.cpu.r[o.c], (if e.cpu.c_f: 1'u32 else: 0'u32))
     of op_add_rd_sp_imm:
-      e.r[o.a] = e.r[13] + o.imm
+      e.cpu.r[o.a] = e.cpu.r[13] + o.imm
     of op_add_sp_imm:
-      e.set_sp(e.r[13] + o.imm)
+      e.set_sp(e.cpu.r[13] + o.imm)
     of op_adds_t1:
-      e.r[o.a] = e.add_flags(e.r[o.b], o.imm)
+      e.cpu.r[o.a] = e.add_flags(e.cpu.r[o.b], o.imm)
     of op_adds_t2:
-      e.r[o.a] = e.add_flags(e.r[o.a], o.imm)
+      e.cpu.r[o.a] = e.add_flags(e.cpu.r[o.a], o.imm)
     of op_adds_reg:
-      e.r[o.a] = e.add_flags(e.r[o.b], e.r[o.c])
+      e.cpu.r[o.a] = e.add_flags(e.cpu.r[o.b], e.cpu.r[o.c])
     of op_add_reg:
-      e.r[15] = o.pc + 2 + lsb
+      e.cpu.r[15] = o.pc + 2 + lsb
       let rm = o.c
       let rdn = o.a
-      let left = if rdn == 15: e.r[15] + 2 else: e.r[rdn]
-      let right = if rm == 15: e.r[15] + 2 else: e.r[rm]
+      let left = if rdn == 15: e.cpu.r[15] + 2 else: e.cpu.r[rdn]
+      let right = if rm == 15: e.cpu.r[15] + 2 else: e.cpu.r[rm]
       let res = left + right
-      if rdn != 13 and rdn != 15: e.r[rdn] = res
+      if rdn != 13 and rdn != 15: e.cpu.r[rdn] = res
       elif rdn == 15:
         next_pc = res and not 1'u32
         inc d
-      else: e.r[13] = res and not 3'u32
+      else: e.cpu.r[13] = res and not 3'u32
     of op_adr:
-      e.r[o.a] = o.imm
+      e.cpu.r[o.a] = o.imm
     of op_ands:
-      let res = e.r[o.a] and e.r[o.c]
-      e.r[o.a] = res
+      let res = e.cpu.r[o.a] and e.cpu.r[o.c]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_asrs_imm:
-      let input = e.r[o.c]
+      let input = e.cpu.r[o.c]
       let shift_n = if o.imm != 0: o.imm else: 32
       let res = if shift_n < 32: cast[uint32](cast[int32](input) shr shift_n)
                 else: (if (input shr 31) != 0: 0xffffffff'u32 else: 0'u32)
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
-      e.c_f = ((input shr (shift_n - 1)) and 1) != 0
+      e.cpu.c_f = ((input shr (shift_n - 1)) and 1) != 0
     of op_asrs_reg:
-      let input = e.r[o.a]
-      let m = e.r[o.c] and 0xff
+      let input = e.cpu.r[o.a]
+      let m = e.cpu.r[o.c] and 0xff
       let shift_n = if m < 32: m else: 32
       let res = if shift_n < 32: cast[uint32](cast[int32](input) shr shift_n)
                 else: (if (input shr 31) != 0: 0xffffffff'u32 else: 0'u32)
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
-      if shift_n != 0: e.c_f = ((input shr (shift_n - 1)) and 1) != 0
+      if shift_n != 0: e.cpu.c_f = ((input shr (shift_n - 1)) and 1) != 0
     of op_b_cond:
       if e.check_condition(o.a):
         next_pc = o.imm + lsb
@@ -312,272 +312,272 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
       next_pc = o.imm + lsb
       inc d
     of op_bics:
-      let res = e.r[o.a] and not e.r[o.c]
-      e.r[o.a] = res
+      let res = e.cpu.r[o.a] and not e.cpu.r[o.c]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_bkpt, op_udf, op_udf_w, op_nop, op_sev, op_yield, op_undefined:
       discard   # (BKPT/UDF call onBreak, which does nothing here)
     of op_blx:
-      e.r[15] = o.pc + 2 + lsb
-      e.r[14] = e.r[15] or 1
-      next_pc = e.r[o.c] and not 1'u32
+      e.cpu.r[15] = o.pc + 2 + lsb
+      e.cpu.r[14] = e.cpu.r[15] or 1
+      next_pc = e.cpu.r[o.c] and not 1'u32
       inc d
     of op_bx:
-      e.r[15] = o.pc + 2 + lsb
-      e.bx_write_pc(e.r[o.c])
-      next_pc = e.r[15]
+      e.cpu.r[15] = o.pc + 2 + lsb
+      e.bx_write_pc(e.cpu.r[o.c])
+      next_pc = e.cpu.r[15]
       inc d
     of op_cmn:
-      discard e.add_flags(e.r[o.a], e.r[o.c])
+      discard e.add_flags(e.cpu.r[o.a], e.cpu.r[o.c])
     of op_cmp_imm:
-      discard e.sub_flags(e.r[o.a], o.imm)
+      discard e.sub_flags(e.cpu.r[o.a], o.imm)
     of op_cmp_reg:
-      discard e.sub_flags(e.r[o.a], e.r[o.c])
+      discard e.sub_flags(e.cpu.r[o.a], e.cpu.r[o.c])
     of op_cmp_reg_t2:
-      e.r[15] = o.pc + 2 + lsb
-      discard e.sub_flags(e.r[o.a], e.r[o.c])
+      e.cpu.r[15] = o.pc + 2 + lsb
+      discard e.sub_flags(e.cpu.r[o.a], e.cpu.r[o.c])
     of op_cpsid:
-      e.pm = true
+      e.cpu.pm = true
     of op_cpsie:
-      e.pm = false
-      e.interrupts_updated = true
+      e.cpu.pm = false
+      e.cpu.interrupts_updated = true
     of op_eors:
-      let res = e.r[o.c] xor e.r[o.a]
-      e.r[o.a] = res
+      let res = e.cpu.r[o.c] xor e.cpu.r[o.a]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_ldmia:
       let rn = o.a
-      var address = uint64(e.r[rn])
+      var address = uint64(e.cpu.r[rn])
       for k in 0'u32 ..< 8:
         if (o.imm and (1'u32 shl k)) != 0:
-          e.r[k] = e.read32(address)
+          e.cpu.r[k] = e.read32(address)
           address += 4
           inc d
       if (o.imm and (1'u32 shl rn)) == 0:
-        e.r[rn] = uint32(address and 0xffffffff'u64)
+        e.cpu.r[rn] = uint32(address and 0xffffffff'u64)
     of op_ldr_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read32(a)
+      e.cpu.r[o.a] = e.read32(a)
     of op_ldr_sp_imm:
-      let a = uint64(e.r[13]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[13]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read32(a)
+      e.cpu.r[o.a] = e.read32(a)
     of op_ldr_lit:
       d += cycles_io(o.imm, false)
-      e.r[o.a] = e.read32(uint64(o.imm))
+      e.cpu.r[o.a] = e.read32(uint64(o.imm))
     of op_ldr_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read32(a)
+      e.cpu.r[o.a] = e.read32(a)
     of op_ldrb_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read8(a)
+      e.cpu.r[o.a] = e.read8(a)
     of op_ldrb_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read8(a)
+      e.cpu.r[o.a] = e.read8(a)
     of op_ldrh_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read16(a)
+      e.cpu.r[o.a] = e.read16(a)
     of op_ldrh_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = e.read16(a)
+      e.cpu.r[o.a] = e.read16(a)
     of op_ldrsb:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = sext8(e.read8(a))
+      e.cpu.r[o.a] = sext8(e.read8(a))
     of op_ldrsh:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), false)
-      e.r[o.a] = sext16(e.read16(a))
+      e.cpu.r[o.a] = sext16(e.read16(a))
     of op_lsls_imm:
-      let input = e.r[o.c]
+      let input = e.cpu.r[o.c]
       let res = input shl o.imm
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
-      if o.imm != 0: e.c_f = ((input shr (32 - o.imm)) and 1) != 0
+      if o.imm != 0: e.cpu.c_f = ((input shr (32 - o.imm)) and 1) != 0
     of op_lsls_reg:
-      let input = e.r[o.a]
-      let shift_count = e.r[o.c] and 0xff
+      let input = e.cpu.r[o.a]
+      let shift_count = e.cpu.r[o.c] and 0xff
       let res = if shift_count >= 32: 0'u32 else: input shl shift_count
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
       if shift_count != 0:
-        e.c_f = shift_count <= 32 and ((input shr ((32 - shift_count) and 31)) and 1) != 0
+        e.cpu.c_f = shift_count <= 32 and ((input shr ((32 - shift_count) and 31)) and 1) != 0
     of op_lsrs_imm:
-      let input = e.r[o.c]
+      let input = e.cpu.r[o.c]
       let res = if o.imm != 0: input shr o.imm else: 0'u32
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
-      e.c_f = ((input shr (if o.imm != 0: o.imm - 1 else: 31)) and 1) != 0
+      e.cpu.c_f = ((input shr (if o.imm != 0: o.imm - 1 else: 31)) and 1) != 0
     of op_lsrs_reg:
-      let input = e.r[o.a]
-      let shift_amount = e.r[o.c] and 0xff
+      let input = e.cpu.r[o.a]
+      let shift_amount = e.cpu.r[o.c] and 0xff
       let res = if shift_amount < 32: input shr shift_amount else: 0'u32
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
       if shift_amount != 0:
-        e.c_f = shift_amount <= 32 and ((input shr ((shift_amount - 1) and 31)) and 1) != 0
+        e.cpu.c_f = shift_amount <= 32 and ((input shr ((shift_amount - 1) and 31)) and 1) != 0
     of op_mov:
       let rm = o.c
       let rd = o.a
-      var value = if rm == 15: o.pc + 4 + lsb else: e.r[rm]
+      var value = if rm == 15: o.pc + 4 + lsb else: e.cpu.r[rm]
       if rd == 15:
         inc d
         next_pc = value and not 1'u32
       else:
         if rd == 13: value = value and not 3'u32
-        e.r[rd] = value
+        e.cpu.r[rd] = value
     of op_movs:
-      e.r[o.a] = o.imm
+      e.cpu.r[o.a] = o.imm
       e.nz(o.imm)
     of op_muls:
-      let res = e.r[o.c] * e.r[o.a]
-      e.r[o.a] = res
+      let res = e.cpu.r[o.c] * e.cpu.r[o.a]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_mvns:
-      let res = not e.r[o.c]
-      e.r[o.a] = res
+      let res = not e.cpu.r[o.c]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_orrs:
-      let res = e.r[o.a] or e.r[o.c]
-      e.r[o.a] = res
+      let res = e.cpu.r[o.a] or e.cpu.r[o.c]
+      e.cpu.r[o.a] = res
       e.nz(res)
     of op_pop:
-      var address = uint64(e.r[13])
+      var address = uint64(e.cpu.r[13])
       for k in 0'u32 .. 7:
         if (o.imm and (1'u32 shl k)) != 0:
-          e.r[k] = e.read32(address)
+          e.cpu.r[k] = e.read32(address)
           address += 4
           inc d
       if (o.imm and 0x100) != 0:
         e.set_sp(uint32((address + 4) and 0xffffffff'u64))
-        e.r[15] = o.pc + 2 + lsb
+        e.cpu.r[15] = o.pc + 2 + lsb
         e.bx_write_pc(e.read32(address))
-        next_pc = e.r[15]
+        next_pc = e.cpu.r[15]
         d += 2
       else:
         e.set_sp(uint32(address and 0xffffffff'u64))
     of op_push:
       let bit_count = uint32(bit_count9[o.imm])
-      var address = uint64(e.r[13] - 4 * bit_count)
+      var address = uint64(e.cpu.r[13] - 4 * bit_count)
       for k in 0'u32 .. 7:
         if (o.imm and (1'u32 shl k)) != 0:
-          e.write32(address, e.r[k])
+          e.write32(address, e.cpu.r[k])
           inc d
           address += 4
       if (o.imm and 0x100) != 0:
-        e.write32(address, e.r[14])
-      e.set_sp(e.r[13] - 4 * bit_count)
+        e.write32(address, e.cpu.r[14])
+      e.set_sp(e.cpu.r[13] - 4 * bit_count)
     of op_rev:
-      let input = e.r[o.c]
-      e.r[o.a] = ((input and 0xff) shl 24) or (((input shr 8) and 0xff) shl 16) or
+      let input = e.cpu.r[o.c]
+      e.cpu.r[o.a] = ((input and 0xff) shl 24) or (((input shr 8) and 0xff) shl 16) or
         (((input shr 16) and 0xff) shl 8) or ((input shr 24) and 0xff)
     of op_rev16:
-      let input = e.r[o.c]
-      e.r[o.a] = (((input shr 16) and 0xff) shl 24) or (((input shr 24) and 0xff) shl 16) or
+      let input = e.cpu.r[o.c]
+      e.cpu.r[o.a] = (((input shr 16) and 0xff) shl 24) or (((input shr 24) and 0xff) shl 16) or
         ((input and 0xff) shl 8) or ((input shr 8) and 0xff)
     of op_revsh:
-      let input = e.r[o.c]
-      e.r[o.a] = sext16(((input and 0xff) shl 8) or ((input shr 8) and 0xff))
+      let input = e.cpu.r[o.c]
+      e.cpu.r[o.a] = sext16(((input and 0xff) shl 8) or ((input shr 8) and 0xff))
     of op_ror:
-      let input = e.r[o.a]
-      let shift_n = e.r[o.c] and 0xff
+      let input = e.cpu.r[o.a]
+      let shift_n = e.cpu.r[o.c] and 0xff
       let shift = shift_n mod 32
       let res = (input shr shift) or (input shl ((32 - shift) and 31))
-      e.r[o.a] = res
+      e.cpu.r[o.a] = res
       e.nz(res)
-      if shift_n != 0: e.c_f = (res shr 31) != 0
+      if shift_n != 0: e.cpu.c_f = (res shr 31) != 0
     of op_negs:
-      e.r[o.a] = e.sub_flags(0'u32, e.r[o.c])
+      e.cpu.r[o.a] = e.sub_flags(0'u32, e.cpu.r[o.c])
     of op_sbcs:
-      e.r[o.a] = e.sub_flags(e.r[o.a], e.r[o.c], (if e.c_f: 0'u32 else: 1'u32))
+      e.cpu.r[o.a] = e.sub_flags(e.cpu.r[o.a], e.cpu.r[o.c], (if e.cpu.c_f: 0'u32 else: 1'u32))
     of op_stmia:
       let rn = o.a
-      var address = uint64(e.r[rn])
+      var address = uint64(e.cpu.r[rn])
       for k in 0'u32 ..< 8:
         if (o.imm and (1'u32 shl k)) != 0:
-          e.write32(address, e.r[k])
+          e.write32(address, e.cpu.r[k])
           address += 4
           inc d
       if (o.imm and (1'u32 shl rn)) == 0:
-        e.r[rn] = uint32(address and 0xffffffff'u64)
+        e.cpu.r[rn] = uint32(address and 0xffffffff'u64)
     of op_str_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write32(a, e.r[o.a])
+      e.write32(a, e.cpu.r[o.a])
     of op_str_sp_imm:
-      let a = uint64(e.r[13]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[13]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write32(a, e.r[o.a])
+      e.write32(a, e.cpu.r[o.a])
     of op_str_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write32(a, e.r[o.a])
+      e.write32(a, e.cpu.r[o.a])
     of op_strb_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write8(a, e.r[o.a])
+      e.write8(a, e.cpu.r[o.a])
     of op_strb_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write8(a, e.r[o.a])
+      e.write8(a, e.cpu.r[o.a])
     of op_strh_imm:
-      let a = uint64(e.r[o.b]) + uint64(o.imm)
+      let a = uint64(e.cpu.r[o.b]) + uint64(o.imm)
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write16(a, e.r[o.a])
+      e.write16(a, e.cpu.r[o.a])
     of op_strh_reg:
-      let a = uint64(e.r[o.c]) + uint64(e.r[o.b])
+      let a = uint64(e.cpu.r[o.c]) + uint64(e.cpu.r[o.b])
       d += cycles_io(uint32(a and 0xffffffff'u64), true)
-      e.write16(a, e.r[o.a])
+      e.write16(a, e.cpu.r[o.a])
     of op_sub_sp_imm:
-      e.set_sp(e.r[13] - o.imm)
+      e.set_sp(e.cpu.r[13] - o.imm)
     of op_subs_t1:
-      e.r[o.a] = e.sub_flags(e.r[o.b], o.imm)
+      e.cpu.r[o.a] = e.sub_flags(e.cpu.r[o.b], o.imm)
     of op_subs_t2:
-      e.r[o.a] = e.sub_flags(e.r[o.a], o.imm)
+      e.cpu.r[o.a] = e.sub_flags(e.cpu.r[o.a], o.imm)
     of op_subs_reg:
-      e.r[o.a] = e.sub_flags(e.r[o.b], e.r[o.c])
+      e.cpu.r[o.a] = e.sub_flags(e.cpu.r[o.b], e.cpu.r[o.c])
     of op_svc:
-      e.pending_svcall = true
-      e.interrupts_updated = true
+      e.cpu.pending_svcall = true
+      e.cpu.interrupts_updated = true
     of op_sxtb:
-      e.r[o.a] = sext8(e.r[o.c])
+      e.cpu.r[o.a] = sext8(e.cpu.r[o.c])
     of op_sxth:
-      e.r[o.a] = sext16(e.r[o.c])
+      e.cpu.r[o.a] = sext16(e.cpu.r[o.c])
     of op_tst:
-      e.nz(e.r[o.a] and e.r[o.c])
+      e.nz(e.cpu.r[o.a] and e.cpu.r[o.c])
     of op_uxtb:
-      e.r[o.a] = e.r[o.c] and 0xff
+      e.cpu.r[o.a] = e.cpu.r[o.c] and 0xff
     of op_uxth:
-      e.r[o.a] = e.r[o.c] and 0xffff
+      e.cpu.r[o.a] = e.cpu.r[o.c] and 0xffff
     of op_wfe:
       inc d
-      if e.event_registered: e.event_registered = false
-      else: e.waiting = true
+      if e.cpu.event_registered: e.cpu.event_registered = false
+      else: e.cpu.waiting = true
     of op_wfi:
       inc d
-      e.waiting = true
+      e.cpu.waiting = true
     of op_bl:
-      e.r[14] = (o.pc + 4) or 1
+      e.cpu.r[14] = (o.pc + 4) or 1
       next_pc = o.imm + lsb
       d = 3
     of op_barrier:
       next_pc = o.pc + 4 + lsb
       d = 3
     of op_mrs:
-      e.r[15] = o.pc + 2 + lsb
-      e.r[o.a] = e.read_special_register(o.imm)
-      e.r[15] += 2
-      next_pc = e.r[15]
+      e.cpu.r[15] = o.pc + 2 + lsb
+      e.cpu.r[o.a] = e.read_special_register(o.imm)
+      e.cpu.r[15] += 2
+      next_pc = e.cpu.r[15]
       d = 3
     of op_msr:
-      e.r[15] = o.pc + 2 + lsb
-      e.write_special_register(o.imm, e.r[o.c])
+      e.cpu.r[15] = o.pc + 2 + lsb
+      e.write_special_register(o.imm, e.cpu.r[o.c])
       next_pc = o.pc + 4 + lsb
       d = 3
     of op_wide:
@@ -589,10 +589,10 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
     if e.exit_block:
       # a peripheral access: go on unless it changed what the caller checked
       # (an interrupt, an alarm now due inside this block) or rewrote code
-      if e.code_dirty or e.interrupts_updated or e.next_alarm_nanos <= bound: break
+      if e.code_dirty or e.cpu.interrupts_updated or e.next_alarm_nanos <= bound: break
       e.exit_block = false
-  e.r[15] = next_pc
-  e.cycles += int64(cyc_total)
+  e.cpu.r[15] = next_pc
+  e.cpu.cycles += int64(cyc_total)
   # the clock after the last instruction, as upstream ticks it
   let delta = float64(d) * cn
   if t_last + delta >= e.next_alarm_nanos:
@@ -613,13 +613,13 @@ when defined(nemu_stats):
 
 proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int =
   var n = 0
-  while n < max_n and not e.waiting:
+  while n < max_n and not e.cpu.waiting:
     if e.nanos >= stop_nanos: break
     if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break   # the host drains the logs
-    if e.interrupts_updated:
-      if e.check_for_interrupts(): e.waiting = false
+    if e.cpu.interrupts_updated:
+      if e.check_for_interrupts(): e.cpu.waiting = false
     when defined(nemu_stats): inc nemu_stats[6]
-    var bi = e.block_at(e.r[15] and not 1'u32)
+    var bi = e.block_at(e.cpu.r[15] and not 1'u32)
     # whole blocks, one after another, while nothing can intervene
     var first = true
     while true:
@@ -640,9 +640,9 @@ proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: fl
         if e.exit_block: inc nemu_stats[3]
         if ran < count: inc nemu_stats[4]
       n += ran
-      if careful or e.exit_block or e.interrupts_updated or e.waiting or bi == 0: break
+      if careful or e.exit_block or e.cpu.interrupts_updated or e.cpu.waiting or bi == 0: break
       # the next block: one of the two that followed last time, or a lookup
-      let pc = e.r[15] and not 1'u32
+      let pc = e.cpu.r[15] and not 1'u32
       var next = 0'i32
       for k in 0 .. 1:
         let s = blk.succ[k]
@@ -673,7 +673,7 @@ proc run_steps*(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64):
   var left = left0
   while left > 0 and e.nanos < until_ns:
     if e.nanos >= enc_ns or e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
-    if e.waiting:
+    if e.cpu.waiting:
       if e.running:
         e.running = false
         e.ever_parked = true

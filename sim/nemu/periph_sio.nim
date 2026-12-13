@@ -24,19 +24,19 @@ proc gpio_values*(e: Emu): uint32 =
     if e.gpio_input_value(i): result = result or (1'u32 shl i)
 
 proc sio_update_divider(e: var Emu, signed: bool) =
-  if e.div_divisor == 0:
-    e.div_quotient = if e.div_dividend > 0: -1.0 else: 1.0
-    e.div_remainder = float64(e.div_dividend)
+  if e.cpu.div_divisor == 0:
+    e.cpu.div_quotient = if e.cpu.div_dividend > 0: -1.0 else: 1.0
+    e.cpu.div_remainder = float64(e.cpu.div_dividend)
   elif signed:
-    let a = int64(cast[int32](e.div_dividend))
-    let b = int64(cast[int32](e.div_divisor))
-    e.div_quotient = float64(a) / float64(b)
-    e.div_remainder = float64(a mod b)     # both truncate toward zero, like JS %
+    let a = int64(cast[int32](e.cpu.div_dividend))
+    let b = int64(cast[int32](e.cpu.div_divisor))
+    e.cpu.div_quotient = float64(a) / float64(b)
+    e.cpu.div_remainder = float64(a mod b)     # both truncate toward zero, like JS %
   else:
-    e.div_quotient = float64(e.div_dividend) / float64(e.div_divisor)
-    e.div_remainder = float64(e.div_dividend mod e.div_divisor)
-  e.div_csr = 3
-  e.cycles += 8
+    e.cpu.div_quotient = float64(e.cpu.div_dividend) / float64(e.cpu.div_divisor)
+    e.cpu.div_remainder = float64(e.cpu.div_dividend mod e.cpu.div_divisor)
+  e.cpu.div_csr = 3
+  e.cpu.cycles += 8
 
 proc sio_read(e: var Emu, offset: uint32): uint32 =
   e.exit_block = true
@@ -59,13 +59,13 @@ proc sio_read(e: var Emu, offset: uint32): uint32 =
   of 0x014, 0x018, 0x01c, 0x024, 0x028, 0x02c, 0x034, 0x038, 0x03c, 0x044, 0x048, 0x04c: 0
   of 0x000: 0
   of 0x05c: e.spin_lock
-  of 0x060, 0x068: e.div_dividend
-  of 0x064, 0x06c: e.div_divisor
+  of 0x060, 0x068: e.cpu.div_dividend
+  of 0x064, 0x06c: e.cpu.div_divisor
   of 0x070:
-    e.div_csr = e.div_csr and not 2'u32
-    to_u32(e.div_quotient)
-  of 0x074: to_u32(e.div_remainder)
-  of 0x078: e.div_csr
+    e.cpu.div_csr = e.cpu.div_csr and not 2'u32
+    to_u32(e.cpu.div_quotient)
+  of 0x074: to_u32(e.cpu.div_remainder)
+  of 0x078: e.cpu.div_csr
   else: 0xffffffff'u32
 
 proc sio_write(e: var Emu, offset: uint32, value: uint32) =
@@ -92,22 +92,22 @@ proc sio_write(e: var Emu, offset: uint32, value: uint32) =
   of 0x048: e.sio_qspi_oe = e.sio_qspi_oe and not value
   of 0x04c: e.sio_qspi_oe = e.sio_qspi_oe xor (value and GpioMask)
   of 0x060:
-    e.div_dividend = value
+    e.cpu.div_dividend = value
     e.sio_update_divider(false)
   of 0x068:
-    e.div_dividend = value
+    e.cpu.div_dividend = value
     e.sio_update_divider(true)
   of 0x064:
-    e.div_divisor = value
+    e.cpu.div_divisor = value
     e.sio_update_divider(false)
   of 0x06c:
-    e.div_divisor = value
+    e.cpu.div_divisor = value
     e.sio_update_divider(true)
   of 0x070:
-    e.div_quotient = float64(value)
-    e.div_csr = 3
+    e.cpu.div_quotient = float64(value)
+    e.cpu.div_csr = 3
   of 0x074:
-    e.div_remainder = float64(value)
-    e.div_csr = 3
+    e.cpu.div_remainder = float64(value)
+    e.cpu.div_csr = 3
   else: discard
   # (pin listeners would be told about output changes here; nothing listens)

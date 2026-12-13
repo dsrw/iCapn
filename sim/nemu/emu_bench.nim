@@ -28,7 +28,7 @@ proc phase(name: string, body: proc ()) =
   for c in p.leds: trace.word(c)
   trace.num(p.instrs)
   trace.num(p.nanos)
-  for r in p.e.r: trace.word(r)
+  for r in p.e.cpu.r: trace.word(r)
   let emu_ms = (p.nanos - n0) / 1e6
   let n = p.instrs - i0
   echo &"{name:<5} wall {wall_ms:8.1f} ms  emu {emu_ms:8.1f} ms  {n / 1e6:6.1f} M instr  " &

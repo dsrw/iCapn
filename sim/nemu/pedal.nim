@@ -103,7 +103,7 @@ proc init_pedal*(p: var Pedal, uf2: string, bootrom_path: string) =
   p.e.adc_values[3] = mv_to_raw(2600 * 0.345)
   p.e.adc_values[1] = 0
   p.e.adc_values[2] = 0
-  p.e.r[15] = FlashStart
+  p.e.cpu.r[15] = FlashStart
 
 proc nanos*(p: Pedal): float64 = p.e.nanos
 proc instrs*(p: Pedal): float64 = p.e.instrs

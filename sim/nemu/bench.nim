@@ -22,11 +22,11 @@ for name, prog in spec["programs"].pairs:
   for b in prog.elems:
     e.flash[i] = uint8(b.get_int)
     inc i
-  e.r = init_regs
+  e.cpu.r = init_regs
   var n = 0.0
   let t0 = get_mono_time()
   while n < m:
-    if e.waiting:
+    if e.cpu.waiting:
       e[].clock_tick(1000)
       n += 1
     else:

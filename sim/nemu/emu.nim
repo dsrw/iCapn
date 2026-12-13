@@ -165,8 +165,10 @@ type
     target_micros: uint32
     alarm: int32
 
-  Emu* = object
-    # ---- CPU (cortex-m0-core.ts) ----
+  # One Cortex-M0+ core's own state: registers, exception state, its NVIC,
+  # SCB and SysTick registers (the PPB is per core), and its SIO divider.
+  # The emulator runs whichever is in `Emu.cpu`; dual.nim swaps the other in.
+  Cpu* = object
     r*: array[16, uint32]
     n_f*, z_f*, c_f*, v_f*: bool
     cycles*: int64
@@ -185,6 +187,20 @@ type
     interrupts_updated*: bool
     vtor*: uint32
     shpr2*, shpr3*: uint32
+    systick_count_flag, systick_clk_source, systick_int_enable: bool
+    systick_reload: uint32
+    div_dividend, div_divisor: uint32
+    div_quotient, div_remainder: float64
+    div_csr: uint32
+    # dual-core only (dual.nim)
+    scr: uint32             # SCB SCR: SEVONPEND (bit 4) is the one that matters
+    wfe: bool               # parked by WFE (wakes on an event), not WFI
+    local_ns: float64       # this core's time while it is not the one running
+
+  Emu* = object
+    # ---- the core running now (cortex-m0-core.ts); with dual-core on, the
+    # other one waits in `other` (dual.nim) ----
+    cpu*: Cpu
 
     # ---- clock (clock/simulation-clock.ts) ----
     nanos*: float64
@@ -215,9 +231,6 @@ type
     timer_paused: bool
 
     sio_gpio_value, sio_gpio_oe, sio_qspi_value, sio_qspi_oe: uint32
-    div_dividend, div_divisor: uint32
-    div_quotient, div_remainder: float64
-    div_csr: uint32
     spin_lock: uint32
 
     gpio_raw_input: array[30, bool]
@@ -287,8 +300,6 @@ type
     led_log*: array[LogSize, uint32]
     led_ns*: array[LogSize, float64]
     uart_log*: array[UartLogSize, uint8]
-    systick_count_flag, systick_clk_source, systick_int_enable: bool
-    systick_reload: uint32
 
     raw_write: array[Periph, uint32]   # BasePeripheral.rawWriteValue, per peripheral
 
@@ -364,11 +375,11 @@ proc init_emu*(e: var Emu) =
   e.flash = cast[ptr UncheckedArray[uint8]](alloc0(FlashSize))
   e.first_alarm = -1
   e.next_alarm_nanos = Inf
-  e.interrupt_priorities = [0xffffffff'u32, 0, 0, 0]
-  e.r[13] = 0xfffffffc'u32
-  e.banked_sp = 0xfffffffc'u32
+  e.cpu.interrupt_priorities = [0xffffffff'u32, 0, 0, 0]
+  e.cpu.r[13] = 0xfffffffc'u32
+  e.cpu.banked_sp = 0xfffffffc'u32
   e.fuzz_alarm = -1
-  e.div_divisor = 1
+  e.cpu.div_divisor = 1
   for i in 0 ..< 30:
     e.gpio_ctrl[i] = 0x1f
     e.gpio_pad[i] = 0b0110110
