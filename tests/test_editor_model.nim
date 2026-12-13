@@ -257,17 +257,9 @@ suite "switches":
     check bridge().update_switch(3, %*{"name": "All"}).find_switch(3)["name"].get_str == "All"
     compiles d
 
-  test "making an advanced switch standard keeps its names; refused while read directly":
-    let o = bridge().make_standard(3)
-    check o.refused.len == 0
-    let s = o.doc.find_switch(3)
-    check s.is_standard_switch
-    check s["name"].get_str == "Both"
-    check s["short"].get_str == "BOTH"
-    compiles o.doc
+  test "clearing is refused while another control reads it directly":
     var d = bridge()
     d["controls"][3]["color"] = %*{"cond": [[{"ctl": "both"}, "#ff0000"]], "else": "#000000"}
-    check d.make_standard(3).refused == @["Switch 4"]
     check d.clear_switch(3).refused == @["Switch 4"]
 
   test "clearing takes it out of the document":

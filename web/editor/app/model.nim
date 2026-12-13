@@ -1009,28 +1009,6 @@ proc update_switch*(doc: JsonNode, n: int, patch: JsonNode): JsonNode =
   if standard: clean_switch(c)
   elif c{"short"} != nil and c["short"].get_str == "": c.drop "short"
 
-proc make_standard*(doc: JsonNode, n: int): Outcome =
-  ## Replace an advanced switch with a standard toggle, keeping its name and
-  ## short name. Refused while other controls read it directly.
-  let i = doc.switch_pos(n)
-  if i < 0: return ok(doc)
-  let c = doc["controls"][i]
-  if c.is_standard_switch: return ok(doc)
-  var where = control_refs(doc, c{"id"}.get_str)
-  where = where.filter_it(it != control_name(c))
-  if where.len > 0: return refuse(doc, where)
-  let d = doc.copy
-  let taken = used_ccs(d) + switch_ccs(d)
-  var cc = 20
-  while cc < 127 and cc in taken: inc cc
-  let name = if c{"name"}.get_str != "": c["name"].get_str
-             elif c{"id"}.get_str != "": humanize(c["id"].get_str)
-             else: "Switch " & $n
-  let s = standard_switch(n, name, cc)
-  if c{"short"} != nil: s["short"] = c["short"]
-  d["controls"].elems[i] = s
-  ok(d)
-
 proc clear_switch*(doc: JsonNode, n: int): Outcome =
   ## Take a switch out of the document: the pedal keeps what it has for it.
   ## Refused while other controls read it directly.
