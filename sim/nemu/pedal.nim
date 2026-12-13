@@ -16,6 +16,7 @@ const
   EncPhaseNs = 300_000.0
   MinPressNs = 30_000_000.0
   CycNs = 8.0
+  SimMarkOffset = 0x1F7000
 
 type
   # FNV-1a, as emu_bench.mjs folds its trace
@@ -76,6 +77,8 @@ proc load_uf2*(e: EmuRef, bytes: string) =
       for k in 0 ..< size:
         e.flash[int(address - FlashStart) + k] = uint8(bytes[o + 32 + k])
     o += 512
+  # the simulator's tag (pedal-core.mjs uf2ToFlash)
+  for i, c in "ICAPSIM1": e.flash[SimMarkOffset + i] = uint8(ord(c))
 
 # ---- the pedal ----
 

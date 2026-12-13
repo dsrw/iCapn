@@ -13,6 +13,10 @@ const
   FLASH_OFFSET = 0x1FC000'u32
   RULES_REGION* = 16 * 1024          ## the rules program (`rules/program`)
   RULES_OFFSET* = 0x1F8000'u32       ## just below the config
+  SIM_MARK_OFFSET* = 0x1F7000'u32
+    ## The simulator tags its flash here ("ICAPSIM1", sim/pedal-core.mjs) so the
+    ## firmware knows it's emulated, whether or not core1 is emulated too.
+    ## Nothing on a device writes this sector.
 
 var staging: array[FLASH_REGION, uint8]   # in BSS, not on the small MCU stack
 
@@ -23,6 +27,13 @@ proc flash_read*(dst: var openArray[uint8]) =
 proc flash_ptr*(offset: uint32): ptr UncheckedArray[uint8] =
   ## Memory-mapped (XIP) view of flash at `offset`: read in place, no copy.
   cast[ptr UncheckedArray[uint8]](XIP_BASE + offset)
+
+proc in_simulator*(): bool =
+  ## Running in the simulator (its flash carries the tag), not on a device.
+  let p = flash_ptr(SIM_MARK_OFFSET)
+  for i, c in "ICAPSIM1":
+    if p[i] != uint8(ord(c)): return false
+  true
 
 proc flash_write_at(offset: uint32, region: int, src: openArray[uint8])
 

@@ -10,8 +10,10 @@
 ## They share nothing but what `xcore` carries: input events, log entries and a
 ## status block one way; the config and the UI state the other.
 ##
-## One image runs both ways: dual-core on silicon, and single-core under a
-## one-core emulator (the sim), where core0 runs one pass of each loop in turn.
+## One image runs both ways: dual-core on silicon (and in the simulator with
+## its second core on), and single-core under a one-core emulator (the
+## simulator's default off, or stock rp2040js), where core0 runs one pass of
+## each loop in turn.
 ## On the host build `main` runs a short smoke test and exits.
 
 import icaptain/[boards, presets, engine, io_core, ui_core, xcore]
@@ -19,7 +21,7 @@ import icaptain/models/board
 import icaptain/ui/[render, lvgl]
 
 when defined(pico):
-  import icaptain/hal/pico/[cores, sdk, usb]
+  import icaptain/hal/pico/[cores, sdk, usb, flash]
 
   const
     PACE_US = 4000'u32
@@ -75,9 +77,9 @@ proc main() =
     # Launch the UI on core1 if there is one (silicon); otherwise (a one-core
     # emulator) run it on core0 after each I/O pass.
     g_dual_core = core1_try_launch(core1_entry)
-    if not g_dual_core:
-      init_display()
-      sim_tap_on()       # no second core: the simulator, which reads MIDI out from RAM
+    if not g_dual_core: init_display()
+    # The simulator has no USB: MIDI goes through RAM there, with one core or two.
+    if in_simulator(): sim_tap_on()
     idle_init(PACE_US)
     var wake_mask = 0'u32                 # footswitch edges end the WFI at once
     for p in g_io.hal.board.switches:

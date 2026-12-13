@@ -31,7 +31,11 @@ const ENC_PHASE_NS = 300_000;     // spacing between quadrature edges (emulated)
 const MIN_PRESS_NS = 30_000_000;  // a click is held at least this long (emulated)
 export const LONG_RUN_NS = 2_000_000;    // a run of execution this long between parks = real work
 
-// Copy a uf2's blocks into `flash` (the 16 MB flash, a Uint8Array).
+// Copy a uf2's blocks into `flash` (the 16 MB flash, a Uint8Array), and tag
+// the flash as the simulator's: the firmware looks for "ICAPSIM1" at
+// SIM_MARK_OFFSET (src/icaptain/hal/pico/flash.nim) to know it has no USB and
+// should take MIDI through RAM (takeMidi, sendMidi), with one core or two.
+export const SIM_MARK_OFFSET = 0x1F7000;
 export function uf2ToFlash(bytes, flash) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   for (let o = 0; o + 512 <= bytes.length; o += 512) {
@@ -39,6 +43,7 @@ export function uf2ToFlash(bytes, flash) {
     const addr = dv.getUint32(o + 12, true), size = dv.getUint32(o + 16, true);
     flash.set(bytes.subarray(o + 32, o + 32 + size), addr - FLASH_START);
   }
+  for (let i = 0; i < 8; i++) flash[SIM_MARK_OFFSET + i] = 'ICAPSIM1'.charCodeAt(i);
 }
 
 // The flash regions the firmware keeps its rules program and config in

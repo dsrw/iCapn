@@ -19,9 +19,10 @@ proc usb_init*() =
 proc usb_task*() = tud_task()
 
 # --- the simulator's MIDI tap -----------------------------------------------------
-# The emulator (rp2040js) has no USB device, so there MIDI out also goes into a
-# ring in RAM that the simulator finds by its tag and reads (sim/core.mjs).
-# Only turned on when there's no second core, which is never on silicon.
+# The emulator has no USB device, so there MIDI out also goes into a ring in
+# RAM that the simulator finds by its tag and reads (sim/pedal-core.mjs), and
+# MIDI in comes from another. Only turned on in the simulator, which tags its
+# flash (flash.in_simulator), never on a device.
 
 const SimRing = 512
 
