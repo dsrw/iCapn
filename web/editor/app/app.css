@@ -152,3 +152,8 @@ td .in.num{width:4.2em}
 .addmenu button{display:block;width:100%;background:none;border:0;border-radius:6px;padding:8px 12px;text-align:left;font:inherit;color:var(--ink)}
 .addmenu button:hover:not(:disabled),.addmenu button:focus-visible{background:var(--raise)}
 .addmenu button:disabled{opacity:.45}
+.stepmain{display:flex;align-items:flex-start;gap:8px;width:100%}
+.steprow{flex-direction:column}
+.nest{margin-left:18px;padding-left:10px;border-left:2px solid var(--line);width:calc(100% - 30px)}
+.otherwise{font-size:13px;color:var(--dim);margin-left:4px}
+.menusep{height:1px;background:var(--line);margin:4px 6px}

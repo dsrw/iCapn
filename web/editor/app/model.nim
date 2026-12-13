@@ -864,8 +864,12 @@ const
 proc switch_title*(c: JsonNode, n: int): string =
   ## What the panel calls a switch: its name, else its id in words.
   if c != nil and c{"name"}.get_str != "": c["name"].get_str
-  elif c != nil and c{"id"}.get_str != "": humanize(c["id"].get_str)
+  elif c != nil and c{"id"}.get_str != "" and c["id"].get_str != "sw" & $n: humanize(c["id"].get_str)
   else: "Switch " & $n
+
+proc humanize_first*(s: string): string =
+  ## "the choice on Switch 5" -> "The choice on Switch 5".
+  if s.len == 0: s else: s[0].to_upper_ascii & s[1 .. ^1]
 
 proc in_words*(xs: seq[string]): string =
   ## "a", "a and b", "a, b and c".
@@ -1054,6 +1058,26 @@ proc memory_name*(doc: JsonNode, st: string): string =
       return switch_title(c, c{"index"}.get_int)
   for g in doc{"groups"}.get_elems:
     if g{"state"}.get_str == st: return group_name(g)
+  # a memory one switch changes is that switch's (its choice, if it has modes)
+  var by: seq[JsonNode]
+  proc look(x: JsonNode): bool =
+    if x == nil: return false
+    case x.kind
+    of JArray:
+      for y in x:
+        if look(y): return true
+    of JObject:
+      if x{"op"}.get_str in ["toggle", "set", "cycle"] and x{"target"}.get_str == st: return true
+      for _, v in x:
+        if look(v): return true
+    else: discard
+  for c in doc{"controls"}.get_elems:
+    if look(c{"on"}): by.add c
+  if by.len == 1:
+    let who = switch_title(by[0], by[0]{"index"}.get_int)
+    for s in doc{"state"}.get_elems:
+      if s{"id"}.get_str == st and s{"type"}.get_str == "enum": return "the choice on " & who
+    return who
   humanize(st)
 
 proc value_text(doc: JsonNode, v: JsonNode): string =
@@ -1071,14 +1095,23 @@ proc value_text(doc: JsonNode, v: JsonNode): string =
     else: "a value worked out from memories"
   else: "a value"
 
-proc cond_text(doc: JsonNode, c: JsonNode): string =
+proc cond_text*(doc: JsonNode, c: JsonNode): string =
   if c == nil: return "always"
   if c.kind == JObject:
     if c{"get"} != nil:
       let st = c["get"].get_str
       let e = doc.effect_of_memory(st)
-      return (if e != "": effect_name(doc, e) & " is on" else: doc.memory_name(st) & " is set")
-    if c{"not"} != nil: return "not (" & doc.cond_text(c["not"]) & ")"
+      if e != "": return effect_name(doc, e) & " is on"
+      for d in doc{"state"}.get_elems:
+        if d{"id"}.get_str == st and d{"type"}.get_str == "bool": return doc.memory_name(st) & " is on"
+      return doc.memory_name(st) & " is set"
+    if c{"not"} != nil:
+      let x = c["not"]
+      if x.kind == JObject and x.len == 1 and x{"get"} != nil and doc.effect_of_memory(x["get"].get_str) != "":
+        return effect_name(doc, doc.effect_of_memory(x["get"].get_str)) & " is off"
+      if x.kind == JObject and x{"switch"} != nil: return "switch " & $x["switch"].get_int & " is off"
+      if x.kind == JObject and x.len == 1 and x{"get"} != nil: return doc.memory_name(x["get"].get_str) & " is off"
+      return "not (" & doc.cond_text(x) & ")"
     if c{"switch"} != nil: return "switch " & $c["switch"].get_int & " is on"
     if c{"ctl"} != nil: return humanize(c["ctl"].get_str) & " is down"
     for k in ["and", "or"]:
@@ -1174,9 +1207,18 @@ proc light_rule*(doc: JsonNode, c: JsonNode): seq[tuple[colour, text: string]] =
   let col = c{"color"}
   if col == nil: return
   if col.kind == JString: return @[(col.get_str, "always")]
+  proc colour_words(doc: JsonNode, v: JsonNode): (string, string) =
+    ## A colour, or "" and what it depends on.
+    if v != nil and v.kind == JString: return (v.get_str, "")
+    if v != nil and v.kind == JObject and v{"match"} != nil:
+      return ("", "a colour for each " & doc.value_text(v["match"]).replace("the value of ", "") & ", ")
+    ("", "a colour worked out, ")
   for w in col{"cond"}.get_elems:
-    result.add (w{"then"}.get_str, "while " & doc.cond_text(w{"when"}))
-  if col{"else"} != nil: result.add (col["else"].get_str, "otherwise")
+    let (hex, how) = doc.colour_words(w{"then"})
+    result.add (hex, how & "while " & doc.cond_text(w{"when"}))
+  if col{"else"} != nil:
+    let (hex, how) = doc.colour_words(col["else"])
+    result.add (hex, how & "otherwise")
 
 # --- editing steps ------------------------------------------------------------------------
 #
@@ -1199,9 +1241,12 @@ type
 
   Job* = object
     ## A step to add, as the menu offers it.
-    kind*: string          ## flip, turn_on, turn_off, pick, next, send, self_toggle
+    kind*: string          ## flip, turn_on, turn_off, pick, next, send, self_toggle,
+                           ## if, after
     effect*, group*, value*: string
     midi*: JsonNode
+    cond*: JsonNode        ## an if's condition
+    ms*: int               ## an after's delay
 
 let default_pal = default_palette()
 
@@ -1431,18 +1476,47 @@ proc job_steps(d: JsonNode, c: JsonNode, j: Job): seq[JsonNode] =
   of "self_toggle":
     d.add_memory(own_memory(c))
     @[%*{"op": "toggle", "target": own_memory(c)}]
+  of "if": @[%*{"op": "if", "cond": j.cond, "then": [], "else": []}]
+  of "after":
+    let text = $d
+    var k = 1
+    while ("\"" & c{"id"}.get_str & "_wait" & $k & "\"") in text: inc k
+    @[%*{"op": "after", "timer": c{"id"}.get_str & "_wait" & $k, "ms": max(j.ms, 10), "do": []}]
   else: @[]
 
-proc step_list(c: JsonNode, ev: string, k: int): JsonNode =
-  ## The list being edited: `on[ev]`, or case `k`'s `do` (made if missing).
+type
+  Where* = object
+    ## Which step list: `on[ev]` (or case `k`'s `do`), then down `path`:
+    ## "2/then" is the then-list of the list's third step, "2/then/0/do"
+    ## the steps of the first step in that.
+    ev*: string
+    k*: int
+    path*: string
+
+proc at*(ev: string, k = -1, path = ""): Where = Where(ev: ev, k: k, path: path)
+
+proc inside*(w: Where, start: int, branch: string): Where =
+  ## The list `branch` ("then", "else", "do") of step `start` in list `w`.
+  Where(ev: w.ev, k: w.k, path: (if w.path == "": "" else: w.path & "/") & $start & "/" & branch)
+
+proc step_list(c: JsonNode, w: Where): JsonNode =
+  ## The list being edited (made if missing).
   if c{"on"} == nil or c["on"].kind != JObject: c["on"] = new_j_object()
   let on = c["on"]
-  if k < 0:
-    if on{ev} == nil: on[ev] = new_j_array()
-    on[ev]
-  else: on[ev][k]["do"]
+  if w.k < 0:
+    if on{w.ev} == nil: on[w.ev] = new_j_array()
+    result = on[w.ev]
+  else: result = on[w.ev][w.k]["do"]
+  if w.path != "":
+    let parts = w.path.split('/')
+    var i = 0
+    while i + 1 < parts.len:
+      let step = result[parse_int(parts[i])]
+      if step{parts[i + 1]} == nil: step[parts[i + 1]] = new_j_array()
+      result = step[parts[i + 1]]
+      i += 2
 
-proc edit_steps(doc: JsonNode, n: int, ev: string, k: int,
+proc edit_steps(doc: JsonNode, n: int, w: Where,
                 body: proc (d, c, xs: JsonNode)): Outcome =
   ## Change one of switch `n`'s step lists, rewriting a standard switch as
   ## steps first, and settle it after.
@@ -1452,7 +1526,7 @@ proc edit_steps(doc: JsonNode, n: int, ev: string, k: int,
   let i = d.switch_pos(n)
   if i < 0 or d["controls"][i].is_standard_switch: return ok(doc)
   let c = d["controls"][i]
-  body(d, c, step_list(c, ev, k))
+  body(d, c, step_list(c, w))
   d.settle(i)
   ok(d)
 
@@ -1460,23 +1534,28 @@ proc splice(xs: JsonNode, start, count: int, with: seq[JsonNode]) =
   let e = xs.elems
   xs.elems = e[0 ..< start] & with & e[min(start + count, e.len) .. ^1]
 
-proc add_step*(doc: JsonNode, n: int, ev: string, j: Job, k = -1): Outcome =
-  ## Add a step at the end of one of switch `n`'s lists ("press", …).
-  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+proc add_step*(doc: JsonNode, n: int, w: Where, j: Job): Outcome =
+  ## Add a step at the end of one of switch `n`'s lists.
+  doc.edit_steps(n, w, proc (d, c, xs: JsonNode) =
     for s in d.job_steps(c, j): xs.add s)
 
-proc replace_step*(doc: JsonNode, n: int, ev: string, start, count: int, j: Job, k = -1): Outcome =
-  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+proc replace_step*(doc: JsonNode, n: int, w: Where, start, count: int, j: Job): Outcome =
+  doc.edit_steps(n, w, proc (d, c, xs: JsonNode) =
     xs.splice(start, count, d.job_steps(c, j)))
 
-proc remove_step*(doc: JsonNode, n: int, ev: string, start, count: int, k = -1): Outcome =
-  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) = xs.splice(start, count, @[]))
+proc remove_step*(doc: JsonNode, n: int, w: Where, start, count: int): Outcome =
+  doc.edit_steps(n, w, proc (d, c, xs: JsonNode) = xs.splice(start, count, @[]))
+
+proc set_step_field*(doc: JsonNode, n: int, w: Where, start: int, key: string, v: JsonNode): Outcome =
+  ## Change one field of a step: an if's `cond`, an after's `ms`.
+  doc.edit_steps(n, w, proc (d, c, xs: JsonNode) =
+    if start < xs.len: xs[start][key] = v)
 
 proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem]
 
-proc move_step*(doc: JsonNode, n: int, ev: string, item, by: int, k = -1): Outcome =
+proc move_step*(doc: JsonNode, n: int, w: Where, item, by: int): Outcome =
   ## Move item `item` of a list one place earlier (`by` = -1) or later (1).
-  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+  doc.edit_steps(n, w, proc (d, c, xs: JsonNode) =
     let items = d.step_items(c, xs)
     let other = item + by
     if item < 0 or item >= items.len or other < 0 or other >= items.len: return
@@ -1487,7 +1566,7 @@ proc move_step*(doc: JsonNode, n: int, ev: string, item, by: int, k = -1): Outco
 
 proc remove_event*(doc: JsonNode, n: int, ev: string): Outcome =
   ## Take a whole "when…" off switch `n`.
-  doc.edit_steps(n, ev, -1, proc (d, c, xs: JsonNode) = c["on"].delete ev)
+  doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) = c["on"].delete ev)
 
 proc send_text*(m: JsonNode): string =
   ## A message with its value: "CC 20 = 127 on channel 2".
@@ -1512,7 +1591,18 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
     let op = s{"op"}.get_str
     let nxt = if i + 1 < xs.len: xs[i + 1] else: nil
     var it = StepItem(start: i, count: 1, kind: "raw")
-    if own != "" and op == "toggle" and s{"target"}.get_str == own:
+    let tgt = s{"target"}.get_str
+    if op == "toggle" and nxt != nil and nxt{"op"}.get_str == "if" and nxt{"cond"} == %*{"get": tgt} and
+       nxt{"then"}.get_elems.len == 1 and nxt{"else"}.get_elems.len == 1 and
+       nxt["then"][0]{"op"}.get_str == "apply_scene" and nxt["else"][0]{"op"}.get_str == "clear_scene" and
+       nxt["then"][0]{"scene"} == nxt["else"][0]{"scene"}:
+      # toggle, then apply the scene or undo it: one job
+      it.kind = "scene_toggle"
+      it.count = 2
+      let which = doc.value_text(nxt["then"][0]["scene"]).replace("the value of ", "")
+      it.text = "Apply the scene in " & which & ", and undo it on the next press"
+      if nxt["then"][0]{"touch_amp"} == %false: it.text &= " (leaving the amp alone)"
+    elif own != "" and op == "toggle" and s{"target"}.get_str == own:
       it.kind = "self_toggle"
       it.text = "Toggle on and off"
       if nxt != nil and nxt{"op"}.get_str == "if" and nxt{"cond"} == %*{"get": own} and
@@ -1555,6 +1645,13 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
       it.kind = "send"
       it.midi = s{"midi"}
       it.text = "Send " & send_text(s{"midi"})
+    elif op == "if":
+      it.kind = "if"
+      it.text = "If " & doc.cond_text(s{"cond"})
+    elif op == "after":
+      it.kind = "after"
+      it.value = $s{"ms"}.get_int
+      it.text = "After " & it.value & " ms"
     if it.text == "":
       it.lines = doc.step_lines(%xs[i ..< i + it.count])
       if it.lines.len > 0: it.text = it.lines[0].text
@@ -1607,7 +1704,91 @@ proc settle_for_test*(d: JsonNode, n: int) =
   if i >= 0: d.settle(i)
 
 proc free_send_cc*(doc: JsonNode): int =
-  ## A CC no effect or standard switch sends yet, for a new send step.
-  let taken = used_ccs(doc) + switch_ccs(doc)
+  ## A CC nothing sends yet, for a new send step.
+  var taken = used_ccs(doc) + switch_ccs(doc)
+  proc look(x: JsonNode) =
+    if x == nil: return
+    case x.kind
+    of JArray:
+      for y in x: look(y)
+    of JObject:
+      if x{"op"}.get_str == "send" and x{"midi", "type"}.get_str("cc") == "cc": taken.incl x{"midi", "cc"}.get_int
+      for _, v in x: look(v)
+    else: discard
+  look(doc{"controls"})
+  look(doc{"on_midi"})
   result = 20
   while result < 127 and result in taken: inc result
+
+# --- conditions, as subject and state ---------------------------------------------------------
+#
+# The conditions an if can test, each "<subject> is <state>": the switch
+# itself ("it is on"), an effect, a memory (on/off, or one of its modes),
+# or a standard switch through the bridge.
+
+proc state_type(doc: JsonNode, st: string): string =
+  for s in doc{"state"}.get_elems:
+    if s{"id"}.get_str == st: return s{"type"}.get_str
+
+proc cond_subjects*(doc: JsonNode, c: JsonNode): seq[(string, string)] =
+  let own = own_memory(c)
+  if doc.has_memory(own): result.add ("self", "This switch")
+  for id, b in doc{"bindings"}.obj: result.add ("fx:" & id, effect_name(doc, id))
+  for s in doc{"state"}.get_elems:
+    let st = s{"id"}.get_str
+    if st == own or doc.effect_of_memory(st) != "": continue
+    if s{"type"}.get_str in ["bool", "enum"]: result.add ("mem:" & st, humanize_first(doc.memory_name(st)))
+  for i in 1 .. 10:
+    let o = doc.find_switch(i)
+    if i != c{"index"}.get_int and (o == nil or o.is_standard_switch):
+      result.add ("sw:" & $i, "Switch " & $i & " (standard)")
+
+proc subject_values*(doc: JsonNode, subject: string): seq[(string, string)] =
+  if subject.starts_with("mem:"):
+    let st = subject[4 .. ^1]
+    for s in doc{"state"}.get_elems:
+      if s{"id"}.get_str == st and s{"type"}.get_str == "enum":
+        var gid = ""
+        for g in doc{"groups"}.get_elems:
+          if g{"state"}.get_str == st: gid = g{"id"}.get_str
+        for v in s{"values"}.get_elems:
+          result.add (v.get_str, (if gid != "": doc.pick_text(gid, v.get_str) else: humanize(v.get_str)))
+        return
+  @[("on", "on"), ("off", "off")]
+
+proc cond_of*(doc: JsonNode, c: JsonNode, cond: JsonNode): (bool, string, string) =
+  ## An if's condition as (simple, subject, state); not simple: shown as words.
+  if cond == nil or cond.kind != JObject: return
+  var x = cond
+  var neg = false
+  if x.len == 1 and x{"not"} != nil:
+    neg = true
+    x = x["not"]
+  let state = if neg: "off" else: "on"
+  if x.kind == JObject and x.len == 1 and x{"get"} != nil:
+    let st = x["get"].get_str
+    if st == own_memory(c): return (true, "self", state)
+    let e = doc.effect_of_memory(st)
+    if e != "": return (true, "fx:" & e, state)
+    if doc.state_type(st) == "bool": return (true, "mem:" & st, state)
+  elif x.kind == JObject and x{"switch"} != nil and x{"switch"}.kind == JInt and
+       (x{"prop"} == nil or x["prop"].get_str == "on") and x.len <= 2:
+    return (true, "sw:" & $x["switch"].get_int, state)
+  elif not neg and x.kind == JObject and x.len == 1 and x{"eq"} != nil and x["eq"].len == 2:
+    let a = x["eq"][0]
+    let b = x["eq"][1]
+    if a.kind == JObject and a{"get"} != nil and b.kind == JString and doc.state_type(a["get"].get_str) == "enum":
+      return (true, "mem:" & a["get"].get_str, b.get_str)
+
+proc make_cond*(doc: JsonNode, c: JsonNode, subject, state: string): JsonNode =
+  ## The condition "<subject> is <state>".
+  var x: JsonNode
+  if subject == "self": x = %*{"get": own_memory(c)}
+  elif subject.starts_with("fx:"): x = %*{"get": doc{"bindings", subject[3 .. ^1], "state"}.get_str}
+  elif subject.starts_with("sw:"): x = %*{"switch": parse_int(subject[3 .. ^1])}
+  elif subject.starts_with("mem:"):
+    let st = subject[4 .. ^1]
+    if doc.state_type(st) == "enum": return %*{"eq": [{"get": st}, state]}
+    x = %*{"get": st}
+  else: return %true
+  if state == "off": %*{"not": x} else: x

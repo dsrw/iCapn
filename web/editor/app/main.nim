@@ -934,10 +934,13 @@ proc light_view(c: JsonNode): VNode =
       li: text "Set by its steps, or off"
     for (col, words) in rule:
       li:
-        var dot = buildHtml(span(class = "swatch"))
-        dot = dot.styled("background:#" & col)
-        dot
-        text " " & words
+        if col != "":
+          var dot = buildHtml(span(class = "swatch"))
+          dot = dot.styled("background:#" & col)
+          dot
+          text " " & words
+        else:
+          text humanize_first(words)
 
 # The steps a switch takes, edited in place: each item a sentence with its
 # pickers, moved with ↑ ↓ and taken out with −. "+ step" adds one; the first
@@ -1005,49 +1008,87 @@ proc icon_button(label, glyph: string, enabled: bool, act: proc ()): VNode =
     text glyph
     proc onclick(ev: Event, v: VNode) = act()
 
-proc step_row(n: int, ev: string, k, idx, total: int, it: StepItem): VNode =
-  let replace = proc (j: Job) = discard commit(doc.replace_step(n, ev, it.start, it.count, j, k))
+proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode
+
+proc cond_editor(n: int, c: JsonNode, w: Where, start: int, cond: JsonNode): VNode =
+  ## "If [subject] is [state]", or the condition in words when it's not that simple.
+  let (simple, subject, state) = doc.cond_of(c, cond)
+  let set_cond = proc (x: JsonNode) = discard commit(doc.set_step_field(n, w, start, "cond", x))
+  buildHtml(span(class = "stepwords")):
+    span: text "If"
+    if simple:
+      choice(subject, doc.cond_subjects(c), "Condition", proc (v: string) =
+        set_cond(doc.make_cond(c, v, doc.subject_values(v)[0][0])), cls = "in inl")
+      span: text "is"
+      choice(state, doc.subject_values(subject), "State", proc (v: string) =
+        set_cond(doc.make_cond(c, subject, v)), cls = "in inl")
+    else:
+      span: text doc.cond_text(cond)
+
+proc step_row(n: int, c: JsonNode, w: Where, xs: JsonNode, idx, total: int, it: StepItem): VNode =
+  let replace = proc (j: Job) = discard commit(doc.replace_step(n, w, it.start, it.count, j))
+  let step = xs[it.start]
   buildHtml(li(class = "steprow")):
-    tdiv(class = "stepwords"):
-      case it.kind
-      of "flip", "turn_on", "turn_off":
-        choice(it.kind, @[("flip", "Flip"), ("turn_on", "Turn on"), ("turn_off", "Turn off")], "What to do",
-               proc (v: string) = replace(Job(kind: v, effect: it.effect)), cls = "in inl")
-        choice(it.effect, effect_options(), "Effect",
-               proc (v: string) = replace(Job(kind: it.kind, effect: v)), cls = "in inl")
-      of "pick":
-        span: text(if doc.find_group(it.group) != nil and doc.find_group(it.group).is_snapshots: "Go to" else: "Pick")
-        choice(it.value, group_values(it.group), "Option",
-               proc (v: string) = replace(Job(kind: "pick", group: it.group, value: v)), cls = "in inl")
-        span: text "in"
-        choice(it.group, pick_groups(), "Group",
-               proc (v: string) = replace(Job(kind: "pick", group: v, value: first_value(v))), cls = "in inl")
-      of "next":
-        span: text "Next in"
-        choice(it.group, pick_groups(), "Group",
-               proc (v: string) = replace(Job(kind: "next", group: v)), cls = "in inl")
-      of "send":
-        send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)))
-      else:
-        span: text it.text
-        for l in it.lines[min(1, it.lines.len) .. ^1]:
-          var sub = buildHtml(span(class = "sub")): text l.text
-          sub = sub.styled("padding-left:" & $(l.depth * 18) & "px")
-          sub
-    tdiv(class = "stepbtns"):
-      icon_button("Move up", "↑", idx > 0, proc () = discard commit(doc.move_step(n, ev, idx, -1, k)))
-      icon_button("Move down", "↓", idx < total - 1, proc () = discard commit(doc.move_step(n, ev, idx, 1, k)))
-      icon_button("Take this step out", "−", true,
-                  proc () = discard commit(doc.remove_step(n, ev, it.start, it.count, k)))
+    tdiv(class = "stepmain"):
+      tdiv(class = "stepwords"):
+        case it.kind
+        of "flip", "turn_on", "turn_off":
+          choice(it.kind, @[("flip", "Flip"), ("turn_on", "Turn on"), ("turn_off", "Turn off")], "What to do",
+                 proc (v: string) = replace(Job(kind: v, effect: it.effect)), cls = "in inl")
+          choice(it.effect, effect_options(), "Effect",
+                 proc (v: string) = replace(Job(kind: it.kind, effect: v)), cls = "in inl")
+        of "pick":
+          span: text(if doc.find_group(it.group) != nil and doc.find_group(it.group).is_snapshots: "Go to" else: "Pick")
+          choice(it.value, group_values(it.group), "Option",
+                 proc (v: string) = replace(Job(kind: "pick", group: it.group, value: v)), cls = "in inl")
+          span: text "in"
+          choice(it.group, pick_groups(), "Group",
+                 proc (v: string) = replace(Job(kind: "pick", group: v, value: first_value(v))), cls = "in inl")
+        of "next":
+          span: text "Next in"
+          choice(it.group, pick_groups(), "Group",
+                 proc (v: string) = replace(Job(kind: "next", group: v)), cls = "in inl")
+        of "send":
+          send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)))
+        of "if":
+          cond_editor(n, c, w, it.start, step{"cond"})
+        of "after":
+          span: text "After"
+          num_input(step{"ms"}, "Milliseconds", proc (v: JsonNode) =
+            discard commit(doc.set_step_field(n, w, it.start, "ms", (if v.kind == JNull: %500 else: v))),
+            lo = 10, hi = 600000)
+          span: text "ms"
+        else:
+          span: text it.text
+          for l in it.lines[min(1, it.lines.len) .. ^1]:
+            var sub = buildHtml(span(class = "sub")): text l.text
+            sub = sub.styled("padding-left:" & $(l.depth * 18) & "px")
+            sub
+      tdiv(class = "stepbtns"):
+        icon_button("Move up", "↑", idx > 0, proc () = discard commit(doc.move_step(n, w, idx, -1)))
+        icon_button("Move down", "↓", idx < total - 1, proc () = discard commit(doc.move_step(n, w, idx, 1)))
+        icon_button("Take this step out", "−", true,
+                    proc () = discard commit(doc.remove_step(n, w, it.start, it.count)))
+    case it.kind
+    of "if":
+      tdiv(class = "nest"):
+        step_list_view(n, c, w.inside(it.start, "then"), step{"then"})
+      tdiv(class = "otherwise"): text "Otherwise"
+      tdiv(class = "nest"):
+        step_list_view(n, c, w.inside(it.start, "else"), step{"else"})
+    of "after":
+      tdiv(class = "nest"):
+        step_list_view(n, c, w.inside(it.start, "do"), step{"do"})
+    else: discard
 
 proc menu_item(label: string, enabled: bool, act: proc ()): VNode =
   buildHtml(button(role = "menuitem", disabled = not enabled)):
     text label
     proc onclick(ev: Event, v: VNode) = act()
 
-proc add_step_menu(n: int, ev: string, k = -1): VNode =
-  ## "+ step": the common jobs first.
-  let key = $n & ":" & ev & ":" & $k
+proc add_step_menu(n: int, c: JsonNode, w: Where): VNode =
+  ## "+ step": the common jobs first, then deciding and waiting.
+  let key = $n & ":" & w.ev & ":" & $w.k & ":" & w.path
   let open = step_menu == key
   let effs = effect_options()
   let groups = pick_groups()
@@ -1055,7 +1096,7 @@ proc add_step_menu(n: int, ev: string, k = -1): VNode =
   let g0 = if groups.len > 0: groups[0][0] else: ""
   let add = proc (j: Job) =
     step_menu = ""
-    if commit(doc.add_step(n, ev, j, k)) and new_when.n == n and new_when.ev == ev: new_when = (0, "")
+    if commit(doc.add_step(n, w, j)) and new_when.n == n and new_when.ev == w.ev: new_when = (0, "")
   buildHtml(tdiv(class = "addstep")):
     button(class = "btn link", `aria-expanded` = $open):
       text "+ step"
@@ -1070,6 +1111,21 @@ proc add_step_menu(n: int, ev: string, k = -1): VNode =
         menu_item("Next in a group or next snapshot", g0 != "", proc () = add(Job(kind: "next", group: g0)))
         menu_item("Send MIDI", true, proc () =
           add(Job(kind: "send", midi: %*{"type": "cc", "cc": doc.free_send_cc, "value": 127})))
+        tdiv(class = "menusep")
+        menu_item("If… otherwise…", true, proc () =
+          let subs = doc.cond_subjects(c)
+          let cond = if subs.len > 0: doc.make_cond(c, subs[0][0], doc.subject_values(subs[0][0])[0][0]) else: %true
+          add(Job(kind: "if", cond: cond)))
+        menu_item("After a wait", true, proc () = add(Job(kind: "after", ms: 500)))
+
+proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode =
+  let list = if xs == nil: new_j_array() else: xs
+  let items = doc.step_items(c, list)
+  buildHtml(tdiv(class = "steplist")):
+    if items.len > 0:
+      ul(class = "steps"):
+        for j, it in items: step_row(n, c, w, list, j, items.len, it)
+    add_step_menu(n, c, w)
 
 proc when_note(c: JsonNode, ev: string): string =
   case ev
@@ -1087,26 +1143,20 @@ proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool)
                     proc () = discard commit(doc.remove_event(n, ev)))
     if when_note(c, ev) != "":
       p(class = "note"): text when_note(c, ev)
-    if h != nil and h.kind == JArray:
-      let items = doc.step_items(c, h)
-      ul(class = "steps"):
-        for j, it in items: step_row(n, ev, -1, j, items.len, it)
-    elif h != nil:
+    if h == nil or h.kind == JArray:
+      step_list_view(n, c, at(ev), h)
+    else:
       for k, x in h.get_elems:
         p(class = "note"):
           text(if ev == "switch": (if x{"match"} == nil: "Any switch" else: "Switch " & $x["match"].get_int)
                else: (if ev == "pc": "Program " else: ev.to_upper_ascii & " ") & $x{"match"}.get_int)
-        let items = doc.step_items(c, x{"do"})
-        ul(class = "steps"):
-          for j, it in items: step_row(n, ev, k, j, items.len, it)
-        add_step_menu(n, ev, k)
-    if h == nil or h.kind == JArray: add_step_menu(n, ev)
+        step_list_view(n, c, at(ev, k), x{"do"})
 
 proc when_item(n: int, ev: string): VNode =
   menu_item(event_title(ev), true, proc () =
     when_menu = 0
     new_when = (n, ev)
-    step_menu = $n & ":" & ev & ":-1")
+    step_menu = $n & ":" & ev & ":-1:")
 
 proc add_when_menu(n: int, c: JsonNode): VNode =
   let on = c{"on"}.obj
@@ -1169,7 +1219,7 @@ proc switch_panel(i: int): VNode =
       if standard:
         h4: text "When pressed"
         press_form(n, c)
-        if not pad: add_step_menu(n, "press")
+        if not pad: add_step_menu(n, c, at("press"))
         if new_when.n == n and new_when.ev != "":
           event_section(n, c, new_when.ev, nil, true)
         if not pad: add_when_menu(n, c)

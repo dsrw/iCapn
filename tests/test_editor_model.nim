@@ -283,9 +283,9 @@ suite "switches":
     let d = parse_file(Root / "dsl/examples/demo-pedal.json")
     let id = d["controls"][0]{"id"}.get_str
     let n = d["controls"][0]["index"].get_int
-    check switch_title(d.find_switch(n), n) == humanize(id)
-    let o = d.make_standard(n)
-    if o.refused.len == 0: check o.doc.find_switch(n)["name"].get_str == humanize(id)
+    check id == "sw" & $n
+    check switch_title(d.find_switch(n), n) == "Switch " & $n    # not "Sw1"
+    check switch_title(%*{"id": "looper"}, 3) == "Looper"
 
 suite "where new things go":
   proc songs(): JsonNode = parse_file(Root / "dsl/examples/snapshot-groups.json")
@@ -378,7 +378,7 @@ suite "editing steps":
 
   test "a step makes it steps; taking it out makes it standard again":
     let d = pedal()
-    let o = d.add_step(7, "press", Job(kind: "flip", effect: "reverb"))
+    let o = d.add_step(7, at("press"), Job(kind: "flip", effect: "reverb"))
     check o.refused.len == 0
     let s = o.doc.find_switch(7)
     check not s.is_standard_switch
@@ -387,37 +387,37 @@ suite "editing steps":
     check items[0].text == "Toggle on and off, sending CC 21 (127 on, 0 off)"
     check items[1].text == "Flip Reverb"
     compiles o.doc
-    let back = o.doc.remove_step(7, "press", items[1].start, items[1].count).doc
+    let back = o.doc.remove_step(7, at("press"), items[1].start, items[1].count).doc
     check back == d
 
   test "moving and replacing steps":
     var d = pedal()
-    d = d.add_step(7, "press", Job(kind: "turn_on", effect: "reverb")).doc
-    d = d.add_step(7, "press", Job(kind: "send", midi: %*{"type": "pc", "program": 3})).doc
+    d = d.add_step(7, at("press"), Job(kind: "turn_on", effect: "reverb")).doc
+    d = d.add_step(7, at("press"), Job(kind: "send", midi: %*{"type": "pc", "program": 3})).doc
     var s = d.find_switch(7)
     check d.step_items(s, s["on"]["press"]).map_it(it.kind) == @["self_toggle", "turn_on", "send"]
-    d = d.move_step(7, "press", 2, -1).doc
+    d = d.move_step(7, at("press"), 2, -1).doc
     s = d.find_switch(7)
     let items = d.step_items(s, s["on"]["press"])
     check items.map_it(it.kind) == @["self_toggle", "send", "turn_on"]
-    d = d.replace_step(7, "press", items[2].start, items[2].count, Job(kind: "turn_off", effect: "reverb")).doc
+    d = d.replace_step(7, at("press"), items[2].start, items[2].count, Job(kind: "turn_off", effect: "reverb")).doc
     s = d.find_switch(7)
     check d.step_items(s, s["on"]["press"])[2].text == "Turn Reverb off"
     compiles d
 
   test "a new when…, and taking it away":
-    var d = pedal().add_step(7, "release", Job(kind: "flip", effect: "reverb")).doc
+    var d = pedal().add_step(7, at("release"), Job(kind: "flip", effect: "reverb")).doc
     check d.find_switch(7)["on"].keys_list == @["press", "release"]
     compiles d
     d = d.remove_event(7, "release").doc
     check d.find_switch(7).is_standard_switch
 
   test "not while others read it as a standard switch":
-    let o = bridge().add_step(1, "press", Job(kind: "send", midi: %*{"type": "pc", "program": 1}))
+    let o = bridge().add_step(1, at("press"), Job(kind: "send", midi: %*{"type": "pc", "program": 1}))
     check o.refused == @["Switch 3", "Switch 4"]
 
   test "the light as a rule":
-    var d = pedal().add_step(7, "press", Job(kind: "flip", effect: "reverb")).doc
+    var d = pedal().add_step(7, at("press"), Job(kind: "flip", effect: "reverb")).doc
     let (simple, r) = d.light_of(d.find_switch(7))
     check simple and r.follows == "self" and r.on_color == 2 and r.off_color == 1
     d = d.set_light(7, LightRule(follows: "reverb", on_color: 4, off_color: 1))
@@ -433,3 +433,53 @@ suite "editing steps":
       for ev, h in on:
         if h.kind == JArray:
           for it in d.step_items(c, h): check it.text != ""
+
+suite "if, after and conditions":
+  proc pedal(): JsonNode =
+    var (d, _) = fresh().add_effect("Reverb")
+    d.set_up_switch(7)
+
+  test "an if with steps inside, and its condition":
+    var d = pedal().add_step(7, at("press"), Job(kind: "if", cond: %*{"get": "reverb_on"})).doc
+    let s0 = d.find_switch(7)
+    let items = d.step_items(s0, s0["on"]["press"])
+    check items[^1].kind == "if"
+    check items[^1].text == "If Reverb is on"
+    let w = at("press").inside(items[^1].start, "then")
+    d = d.add_step(7, w, Job(kind: "send", midi: %*{"type": "pc", "program": 2})).doc
+    d = d.add_step(7, at("press").inside(items[^1].start, "else"), Job(kind: "flip", effect: "reverb")).doc
+    compiles d
+    let s = d.find_switch(7)
+    check d.cond_of(s, s["on"]["press"][items[^1].start]["cond"]) == (true, "fx:reverb", "on")
+    let off = d.make_cond(s, "fx:reverb", "off")
+    check off == %*{"not": {"get": "reverb_on"}}
+    d = d.set_step_field(7, at("press"), items[^1].start, "cond", off).doc
+    let s2 = d.find_switch(7)
+    check d.step_items(s2, s2["on"]["press"])[^1].text == "If Reverb is off"
+    compiles d
+
+  test "after a delay":
+    var d = pedal().add_step(7, at("hold"), Job(kind: "after", ms: 500)).doc
+    let s = d.find_switch(7)
+    check s["on"]["hold"][0]["timer"].get_str == "sw7_wait1"
+    d = d.add_step(7, at("hold").inside(0, "do"), Job(kind: "turn_off", effect: "reverb")).doc
+    compiles d
+    d = d.set_step_field(7, at("hold"), 0, "ms", %1500).doc
+    let s2 = d.find_switch(7)
+    check d.step_items(s2, s2["on"]["hold"])[0].text == "After 1500 ms"
+
+  test "conditions on memories with modes":
+    let d = demo()
+    let c = d.find_switch(10)
+    check d.cond_of(c, %*{"eq": [{"get": "sel"}, "blue"]}) == (true, "mem:sel", "blue")
+    check d.subject_values("mem:sel").map_it(it[0]) == @["clear", "blue", "purple", "white"]
+    check ("mem:sel", "The choice on Switch 5") in d.cond_subjects(c) or
+          d.cond_subjects(c).any_it(it[0] == "mem:sel")
+
+  test "the demo's scene switch reads as one job":
+    let d = demo()
+    let c = d.find_switch(10)
+    let items = d.step_items(c, c["on"]["press"])
+    check items.len == 1
+    check items[0].kind == "scene_toggle"
+    echo "    ", items[0].text
