@@ -866,27 +866,32 @@ proc colour_field(n: int, key: string, value: int, label: string): VNode =
         for i in 1 .. pal.count: palette_chip(n, key, i, value)
   discard result[0][0].styled("background:" & swatch_hex(value))
 
-proc standard_form(n: int, c: JsonNode): VNode =
+proc names_form(n: int, c: JsonNode): VNode =
   let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
-  let mode = c{"mode"}.get_str("toggle")
-  let fb = c{"feedback_mode"}.get_str("midi")
-  let cc_on = c{"cc_enabled"} == nil or c["cc_enabled"].get_bool
-  let ch = c{"channel"}
-  var mode_opts = @[("toggle", "Toggle"), ("momentary", "Momentary"), ("disabled", "Off (sends nothing)")]
-  if mode == "pad": mode_opts.add ("pad", "Pad")
   buildHtml(tdiv(class = "form")):
     span: text "Name"
-    text_input(c{"name"}.get_str, "Name", proc (v: string) = upd(%*{"name": v}))
+    text_input(switch_title(c, n), "Name", proc (v: string) = upd(%*{"name": v}))
     span: text "Short name"
     tdiv(class = "row"):
       text_input(c{"short"}.get_str, "Short name", proc (v: string) = upd(%*{"short": v}),
-                 cls = "in short", placeholder = c{"name"}.get_str.substr(0, 3))
+                 cls = "in short", placeholder = switch_title(c, n).substr(0, 3))
       span(class = "note"): text "Up to 4 letters, for the main screen"
-    span: text "Mode"
-    choice(mode, mode_opts, "Mode", proc (v: string) = upd(%*{"mode": v}))
+
+proc press_form(n: int, c: JsonNode): VNode =
+  ## What a switch in the pedal's own terms does when pressed.
+  let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
+  let mode = c{"mode"}.get_str("toggle")
+  let cc_on = c{"cc_enabled"} == nil or c["cc_enabled"].get_bool
+  let ch = c{"channel"}
+  var mode_opts = @[("toggle", "Toggles on and off"), ("momentary", "On while held down"),
+                    ("disabled", "Nothing")]
+  if mode == "pad": mode_opts.add ("pad", "Plays a pad")
+  buildHtml(tdiv(class = "form")):
+    span: text "It"
+    choice(mode, mode_opts, "What it does", proc (v: string) = upd(%*{"mode": v}))
     if mode == "pad":
       span()
-      span(class = "note"): text "It plays a pad on a connected pad controller. Set that up on the pedal."
+      span(class = "note"): text "On a connected pad controller. Set that up on the pedal."
     elif mode != "disabled":
       span: text "Sends"
       tdiv(class = "row"):
@@ -898,55 +903,88 @@ proc standard_form(n: int, c: JsonNode): VNode =
                  proc (v: string) = upd(%*{"channel": (if v == "": %"default" else: %parse_int(v))}))
           span(class = "note"): text(if mode == "toggle": "127 when on, 0 when off" else: "127 while held, 0 on release")
         else:
-          span(class = "note"): text "No CC (it sends only its extra messages)"
+          span(class = "note"): text "No CC, only its extra messages"
       if c{"on_messages"}.get_elems.len > 0 or c{"off_messages"}.get_elems.len > 0:
         span: text "Also sends"
         span(class = "note"):
           text $c{"on_messages"}.get_elems.len & " message(s) when on, " &
-               $c{"off_messages"}.get_elems.len & " when off (edited on the pedal for now)"
-    span: text "Light"
-    choice(fb, @[("auto", "Shows its own state"), ("midi", "Follows MIDI coming in on its CC"),
-                 ("disabled", "Off")], "Light", proc (v: string) = upd(%*{"feedback_mode": v}))
+               $c{"off_messages"}.get_elems.len & " when off (set on the pedal for now)"
+
+proc light_form(n: int, c: JsonNode): VNode =
+  let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
+  let fb = c{"feedback_mode"}.get_str("midi")
+  buildHtml(tdiv(class = "form")):
+    span: text "Shows"
+    choice(fb, @[("auto", "Whether it's on"), ("midi", "What comes in on its CC"),
+                 ("disabled", "Nothing")], "Light", proc (v: string) = upd(%*{"feedback_mode": v}))
     if fb != "disabled":
-      span: text "On colour"
+      span: text "On"
       colour_field(n, "on_color", c{"on_color"}.get_int(2), "On colour")
-      span: text "Off colour"
+      span: text "Off"
       colour_field(n, "off_color", c{"off_color"}.get_int(1), "Off colour")
+
+proc steps_view(steps: JsonNode): VNode =
+  buildHtml(ul(class = "steps")):
+    for l in doc.step_lines(steps):
+      var li_n = buildHtml(li): text l.text
+      li_n = li_n.styled("margin-left:" & $(l.depth * 18) & "px")
+      li_n
+
+proc light_view(c: JsonNode): VNode =
+  let rule = doc.light_rule(c)
+  buildHtml(ul(class = "steps")):
+    if rule.len == 0:
+      li: text "Set by its steps, or off"
+    for (col, words) in rule:
+      li:
+        var dot = buildHtml(span(class = "swatch"))
+        dot = dot.styled("background:#" & col)
+        dot
+        text " " & words
 
 proc switch_panel(i: int): VNode =
   let n = i + 1
   let c = doc.find_switch(n)
   let users = doc.switch_users(n)
   result = buildHtml(tdiv(class = "panelbody")):
-    tdiv(class = "kicker"):
-      text "Switch " & $n
-      if c != nil:
-        span(class = "badge" & (if c.is_standard_switch: "" else: " adv")):
-          text(if c.is_standard_switch: "Standard" else: "Advanced")
+    tdiv(class = "kicker"): text "Switch " & $n
     h2: text switch_title(c, n)
     if c == nil:
-      p(class = "note"): text "Not in this pedal's document: the pedal keeps whatever this switch is set to now."
+      p(class = "note"): text "Not set up in this pedal: it keeps whatever the pedal has for it now."
       tdiv:
         button(class = "btn"):
           text "Set it up here"
           proc onclick(ev: Event, v: VNode) = commit(doc.set_up_switch(n))
-    elif c.is_standard_switch:
-      p(class = "note"): text "A standard switch: these are the same settings as on the pedal, which can change them too."
-      standard_form(n, c)
-      if users.len > 0:
-        p(class = "note"): text "Used by " & users.join(", ") & "."
     else:
-      p(class = "note"): text "Advanced, because " & c.advanced_reasons.in_words & ". " &
-        "Its steps are edited in the text editor for now."
-      tdiv:
-        button(class = "btn"):
-          text "Replace with a standard switch"
-          proc onclick(ev: Event, v: VNode) = discard commit(doc.make_standard(n))
-      p(class = "note"): text "That drops its steps (undo brings them back)."
-    if c != nil:
+      if not c.is_standard_switch:
+        p(class = "advnote"):
+          text "Uses advanced features (" & c.advanced_reasons.in_words & "), so it can't be changed on the pedal."
+      names_form(n, c)
+      if c.is_standard_switch:
+        h4: text "When pressed"
+        press_form(n, c)
+        h4: text "Light"
+        light_form(n, c)
+      else:
+        let on = c{"on"}
+        if on != nil and on.kind == JObject:
+          for ev, h in on:
+            h4: text event_title(ev)
+            if ev == "switch":
+              for x in h.get_elems:
+                p(class = "note"): text(if x{"match"} == nil: "Any switch" else: "Switch " & $x["match"].get_int)
+                steps_view(x{"do"})
+            elif h.kind == JArray: steps_view(h)
+            else:
+              for x in h.get_elems: steps_view(x{"do"})
+        h4: text "Light"
+        light_view(c)
+        p(class = "note"): text "Changing these steps here is next."
+      if users.len > 0:
+        p(class = "note"): text "Used by " & users.in_words & "."
       tdiv:
         button(class = "btn link danger"):
-          text "Take it out of the document"
+          text "Leave it as it is on the pedal"
           proc onclick(ev: Event, v: VNode) = discard commit(doc.clear_switch(n))
 
 var midi_in = (kind: "cc", channel: 0, number: 20, value: 127)   ## channel 0: the default

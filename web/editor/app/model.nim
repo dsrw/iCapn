@@ -855,9 +855,9 @@ proc remove_effect*(doc: JsonNode, id: string): Outcome =
 const
   SwitchModes* = ["toggle", "momentary", "disabled"]
   FeedbackModes* = ["auto", "midi", "disabled"]
-  AdvancedReasons = [("on", ""), ("color", "its light follows a rule"),
-                     ("label", "its label follows a rule"),
-                     ("blink", "it blinks"), ("params", "holding it edits params"),
+  AdvancedReasons = [("on", ""), ("color", "a light that follows a rule"),
+                     ("label", "a label that follows a rule"),
+                     ("blink", "blinking"), ("params", "params to edit"),
                      ("exp_mode", "")]
 
 proc switch_title*(c: JsonNode, n: int): string =
@@ -888,22 +888,22 @@ proc is_standard_switch*(c: JsonNode): bool =
   c{"mode"}.get_str("") in ["momentary", "toggle", "pad", "disabled"]
 
 proc advanced_reasons*(c: JsonNode): seq[string] =
-  ## Why a switch can't be shown as a standard one, in words.
+  ## The advanced features a switch uses (why the pedal can't edit it), in words.
   if c == nil: return
   let on = c{"on"}
   if on != nil and on.kind == JObject:
     for ev, _ in on:
       result.add(case ev
-        of "press": "it runs steps when pressed"
-        of "release": "it runs steps when released"
-        of "hold": "it does something when held"
-        of "double_tap": "it does something on a double tap"
-        of "switch": "it reacts to other switches"
-        of "cc", "pc", "note": "it reacts to incoming MIDI"
-        else: "it reacts to " & ev.replace('_', ' '))
+        of "press": "steps when pressed"
+        of "release": "steps when released"
+        of "hold": "a hold"
+        of "double_tap": "a double-tap"
+        of "switch": "reacting to other switches"
+        of "cc", "pc", "note": "reacting to MIDI"
+        else: "reacting to " & ev.replace('_', ' '))
   for (k, why) in AdvancedReasons:
     if why != "" and c.has_key(k): result.add why
-  if result.len == 0 and not c.is_standard_switch: result.add "it isn't in the standard shape"
+  if result.len == 0 and not c.is_standard_switch: result.add "settings the pedal doesn't have"
 
 proc mentions_switch(x: JsonNode, n: int): bool =
   ## Does `x` read or set standard switch `n` (`"switch": n`) anywhere?
@@ -978,15 +978,19 @@ proc clean_switch(c: JsonNode) =
 proc update_switch*(doc: JsonNode, n: int, patch: JsonNode): JsonNode =
   ## Change a standard switch's fields (name, short, mode, channel, cc,
   ## cc_enabled, feedback_mode, on_color, off_color). `null` removes a field.
+  ## On an advanced switch only its name and short name change.
   let i = doc.switch_pos(n)
-  if i < 0 or not doc["controls"][i].is_standard_switch: return doc
+  if i < 0: return doc
+  let standard = doc["controls"][i].is_standard_switch
   result = doc.copy
   let c = result["controls"][i]
   for k, v in patch:
+    if not standard and k notin ["name", "short"]: continue
     if v.kind == JNull: c.drop k else: c[k] = v
   if c{"name"}.get_str == "": c["name"] = %("Switch " & $n)
   if c{"short"} != nil: c["short"] = %c["short"].get_str.substr(0, 3)
-  clean_switch(c)
+  if standard: clean_switch(c)
+  elif c{"short"} != nil and c["short"].get_str == "": c.drop "short"
 
 proc make_standard*(doc: JsonNode, n: int): Outcome =
   ## Replace an advanced switch with a standard toggle, keeping its name and
@@ -1022,3 +1026,149 @@ proc clear_switch*(doc: JsonNode, n: int): Outcome =
   let d = doc.copy
   d["controls"].elems.delete(i)
   ok(d)
+
+# --- steps, in words ----------------------------------------------------------------------
+#
+# What a control does, as the sentences the panel shows. The common jobs that
+# take several steps fold into one ("Flip Reverb" is toggle its memory, then
+# set the effect from it); anything else is said as it is.
+
+type
+  StepLine* = object
+    text*: string
+    depth*: int       ## how far it's indented (under an if, after a delay)
+
+proc effect_of_memory(doc: JsonNode, st: string): string =
+  ## The effect whose on/off memory `st` is ("" if none).
+  for id, b in doc{"bindings"}.obj:
+    if b{"state"}.get_str == st: return id
+
+proc memory_name*(doc: JsonNode, st: string): string =
+  ## A memory by what it's for: an effect's on/off, a group's pick, else its id.
+  let e = doc.effect_of_memory(st)
+  if e != "": return effect_name(doc, e)
+  for g in doc{"groups"}.get_elems:
+    if g{"state"}.get_str == st: return group_name(g)
+  humanize(st)
+
+proc value_text(doc: JsonNode, v: JsonNode): string =
+  ## An expression, briefly.
+  if v == nil: return "nothing"
+  case v.kind
+  of JBool: (if v.get_bool: "on" else: "off")
+  of JInt: $v.get_int
+  of JString: humanize(v.get_str)
+  of JObject:
+    if v{"get"} != nil: "the value of " & doc.memory_name(v["get"].get_str)
+    elif v{"input"} != nil: "the " & humanize(v["input"].get_str)
+    elif v{"switch"} != nil: "switch " & $v["switch"].get_int
+    elif v{"not"} != nil: "not " & doc.value_text(v["not"])
+    else: "a value worked out from memories"
+  else: "a value"
+
+proc cond_text(doc: JsonNode, c: JsonNode): string =
+  if c == nil: return "always"
+  if c.kind == JObject:
+    if c{"get"} != nil:
+      let st = c["get"].get_str
+      let e = doc.effect_of_memory(st)
+      return (if e != "": effect_name(doc, e) & " is on" else: doc.memory_name(st) & " is set")
+    if c{"not"} != nil: return "not (" & doc.cond_text(c["not"]) & ")"
+    if c{"switch"} != nil: return "switch " & $c["switch"].get_int & " is on"
+    if c{"ctl"} != nil: return humanize(c["ctl"].get_str) & " is down"
+    for k in ["and", "or"]:
+      if c{k} != nil and c[k].kind == JArray:
+        return c[k].get_elems.map_it(doc.cond_text(it)).join(" " & k & " ")
+  "a condition"
+
+proc midi_text*(m: JsonNode): string =
+  if m == nil: return "MIDI"
+  let ch = if m{"channel"} != nil and m["channel"].kind == JInt: " on channel " & $m["channel"].get_int else: ""
+  case m{"type"}.get_str("cc")
+  of "pc": "program " & $m{"program"}.get_int & ch
+  of "note": "note " & $m{"note"}.get_int & ch
+  else: "CC " & $m{"cc"}.get_int & ch
+
+proc pick_text(doc: JsonNode, gid, value: string): string =
+  let g = doc.find_group(gid)
+  if g == nil: return humanize(value)
+  if g.is_snapshots: return scene_name(doc, value)
+  let e = g{"members", value}.get_str
+  if e != "": effect_name(doc, e) else: humanize(value)
+
+proc step_lines*(doc: JsonNode, steps: JsonNode, depth = 0): seq[StepLine] =
+  ## `steps` (a list of actions) as sentences.
+  let xs = steps.get_elems
+  var i = 0
+  template line(t: string) = result.add StepLine(text: t, depth: depth)
+  while i < xs.len:
+    let s = xs[i]
+    let op = s{"op"}.get_str
+    let nxt = if i + 1 < xs.len: xs[i + 1] else: nil
+    # toggle/set a memory, then set the effect from it: one step
+    if op in ["toggle", "set"] and nxt != nil and nxt{"op"}.get_str == "effect" and
+       nxt{"on", "get"}.get_str == s{"target"}.get_str and s{"target"}.get_str != "":
+      let name = effect_name(doc, nxt{"ref"}.get_str)
+      if op == "toggle": line "Flip " & name
+      elif s{"value"} != nil and s["value"].kind == JBool:
+        line "Turn " & name & (if s["value"].get_bool: " on" else: " off")
+      else: line "Set " & name & " to " & doc.value_text(s{"value"})
+      i += 2
+      continue
+    case op
+    of "toggle": line "Flip " & doc.memory_name(s{"target"}.get_str)
+    of "set": line "Set " & doc.memory_name(s{"target"}.get_str) & " to " & doc.value_text(s{"value"})
+    of "effect": line "Set " & effect_name(doc, s{"ref"}.get_str) & " " & doc.value_text(s{"on"})
+    of "select":
+      let gid = s{"group"}.get_str
+      let g = doc.find_group(gid)
+      let gname = if g != nil: group_name(g) else: humanize(gid)
+      if s{"value"} != nil and s["value"].kind == JString:
+        line(if g != nil and g.is_snapshots: "Go to " & doc.pick_text(gid, s["value"].get_str) & " in " & gname
+             else: "Pick " & doc.pick_text(gid, s["value"].get_str) & " in " & gname)
+      else: line "Pick " & doc.value_text(s{"value"}) & " in " & gname
+    of "cycle":
+      let st = s{"target"}.get_str
+      var said = false
+      for g in doc{"groups"}.get_elems:
+        if g{"state"}.get_str == st:
+          line(if g.is_snapshots: "Next snapshot in " & group_name(g) else: "Next in " & group_name(g))
+          said = true
+      if not said: line "Next " & doc.memory_name(st)
+    of "send": line "Send " & midi_text(s{"midi"})
+    of "set_switch":
+      line "Put switch " & $s{"switch"}.get_int & " " &
+        (if s{"on"} != nil: doc.value_text(s["on"]) else: "to " & doc.value_text(s{"value"}))
+    of "apply_scene": line "Apply the scene in " & doc.value_text(s{"scene"}).replace("the value of ", "")
+    of "clear_scene": line "Undo the scene in " & doc.value_text(s{"scene"}).replace("the value of ", "")
+    of "if":
+      line "If " & doc.cond_text(s{"cond"}) & ":"
+      result.add doc.step_lines(s{"then"}, depth + 1)
+      if s{"else"}.get_elems.len > 0:
+        line "Otherwise:"
+        result.add doc.step_lines(s{"else"}, depth + 1)
+    of "after":
+      line "After " & $s{"ms"}.get_int & " ms:"
+      result.add doc.step_lines(s{"do"}, depth + 1)
+    else: line humanize(op)
+    inc i
+
+proc event_title*(ev: string, h: JsonNode = nil): string =
+  case ev
+  of "press": "When pressed"
+  of "release": "When released"
+  of "hold": "When held"
+  of "double_tap": "When double-tapped"
+  of "change": "When it moves"
+  of "switch": "When another switch changes"
+  of "cc", "pc", "note": "When it hears " & (if ev == "pc": "a program change" else: ev.to_upper_ascii)
+  else: "When " & humanize(ev).to_lower_ascii
+
+proc light_rule*(doc: JsonNode, c: JsonNode): seq[tuple[colour, text: string]] =
+  ## A control's light rule: each colour ("rrggbb") and when it shows.
+  let col = c{"color"}
+  if col == nil: return
+  if col.kind == JString: return @[(col.get_str, "always")]
+  for w in col{"cond"}.get_elems:
+    result.add (w{"then"}.get_str, "while " & doc.cond_text(w{"when"}))
+  if col{"else"} != nil: result.add (col["else"].get_str, "otherwise")

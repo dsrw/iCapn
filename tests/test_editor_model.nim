@@ -218,9 +218,9 @@ suite "switches":
     let d = bridge()
     check d.find_switch(1).is_standard_switch
     check not d.find_switch(3).is_standard_switch
-    check d.find_switch(3).advanced_reasons == @["it runs steps when pressed", "its light follows a rule",
-                                                 "its label follows a rule"]
-    check d.find_switch(4).advanced_reasons[0] == "it reacts to other switches"
+    check d.find_switch(3).advanced_reasons == @["steps when pressed", "a light that follows a rule",
+                                                 "a label that follows a rule"]
+    check d.find_switch(4).advanced_reasons[0] == "reacting to other switches"
     check d.find_switch(7) == nil
 
   test "who uses a standard switch through the bridge":
@@ -253,7 +253,8 @@ suite "switches":
     check d.find_switch(1){"short"} == nil
     check d.find_switch(1)["name"].get_str == "Switch 1"
     check d.find_switch(1)["channel"].get_str == "default"
-    check bridge().update_switch(3, %*{"cc": 5}) == bridge()   # advanced: untouched
+    check bridge().update_switch(3, %*{"cc": 5}) == bridge()   # advanced: only names change
+    check bridge().update_switch(3, %*{"name": "All"}).find_switch(3)["name"].get_str == "All"
     compiles d
 
   test "making an advanced switch standard keeps its names; refused while read directly":
@@ -317,3 +318,22 @@ suite "where new things go":
     let d = r.doc.move_group(r.id, "", r.doc.item_after("", "amps")).doc
     let ids = d["groups"].get_elems.map_it(it["id"].get_str)
     check ids.find("group_4") == ids.find("amps") + 1
+
+suite "steps in words":
+  test "the demo pedal reads as sentences":
+    let d = demo()
+    proc said(n: int, ev = "press"): seq[string] =
+      d.step_lines(d.find_switch(n)["on"][ev]).map_it(repeat("  ", it.depth) & it.text)
+    check said(1) == @["Flip Reverb"]
+    check said(3)[0].starts_with("Pick ")
+    check said(5)[0].starts_with("Next ")
+    check said(10)[0] == "Flip " & d.memory_name("b10_on")
+    check said(10)[1].starts_with("If ")
+    check said(10)[2].starts_with("  Apply the scene")
+    check said(10)[3] == "Otherwise:"
+    check d.light_rule(d.find_switch(1)) == @[("FFFFFF", "while Reverb is on"), ("202020", "otherwise")]
+
+  test "snapshots read by name":
+    let d = parse_file(Root / "dsl/examples/snapshot-groups.json")
+    check d.step_lines(d.find_switch(1)["on"]["press"])[0].text == "Go to Verse in Song"
+    check d.step_lines(d.find_switch(3)["on"]["press"])[0].text == "Next snapshot in Song"

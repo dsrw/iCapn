@@ -223,9 +223,10 @@ What it costs, today:
 2. The pedal picture with the side panel, standard controls first. The
    picture and Play (the simulator) are built, and the switch panel edits
    standard switches (name, short name, mode, CC and channel, light and its
-   colours from the default palette); an advanced switch says why it's
-   advanced and can be replaced by a standard one. A switch the document
-   doesn't mention keeps what the pedal has. Encoder and expression pedals,
+   colours from the default palette). It's one panel for every switch: an
+   advanced one says which features make it advanced ("so it can't be
+   changed on the pedal") and shows its steps as sentences, read-only for
+   now. A switch the document doesn't mention keeps what the pedal has. Encoder and expression pedals,
    and a standard switch's extra messages, aren't in the panel yet.
 3. Steps and patterns.
 4. Play-mode tracing.
