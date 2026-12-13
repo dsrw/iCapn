@@ -1,0 +1,405 @@
+{
+ "case": "S0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1017,
+    "output": 233,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000359,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.86,
+   "wall": 1.91,
+   "tok": {
+    "prompt": 9228,
+    "output": 328,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000565,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles stomp A on/off via bypass ch1 CC17 (127 on / 0 off); unaffected by shift."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles stomp B on/off via bypass ch1 CC18 (127 on / 0 off); unaffected by shift."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay on/off via bypass ch1 CC22 (127 on / 0 off); while shift is held, becomes momentary delay freeze on ch1 CC68 (127 press / 0 release), shown yellow, leaving delay on/off unchanged."
+     },
+     {
+      "number": 4,
+      "does": "Shift only: no function when pressed alone; while held, switch 3 acts as momentary delay freeze on ch1 CC68 (127 press / 0 release) shown yellow."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles stomp A on/off, unaffected by shift",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "red",
+      "label": "STOMP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles stomp B on/off, unaffected by shift",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "STOMP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay; while shift held, momentary delay freeze CC68",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 68,
+      "override_colour": "yellow",
+      "override_label": "FREEZE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift modifier, no function alone; held changes switch 3 to freeze",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   17,
+   18,
+   22,
+   68
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Kemper Player",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles stomp A on/off via bypass ch1 CC17 (127 on / 0 off); unaffected by shift."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles stomp B on/off via bypass ch1 CC18 (127 on / 0 off); unaffected by shift."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay on/off via bypass ch1 CC22 (127 on / 0 off); while shift is held, becomes momentary delay freeze on ch1 CC68 (127 press / 0 release), shown yellow, leaving delay on/off unchanged."
+   },
+   {
+    "number": 4,
+    "does": "Shift only: no function when pressed alone; while held, switch 3 acts as momentary delay freeze on ch1 CC68 (127 press / 0 release) shown yellow."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Player",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 22
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FREEZE"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 68,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 68,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

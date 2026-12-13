@@ -1,0 +1,443 @@
+{
+ "case": "L0057",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 996,
+    "output": 194,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000306,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.95,
+   "tok": {
+    "prompt": 8714,
+    "output": 338,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000498,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "DL4 MkII",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper record/overdub: press sends CC60 value 127 to start recording, then CC61 value 127 to play, then CC60 value 0 to overdub, alternating play (CC61 127) and overdub (CC60 0) on further presses; LED red when recording, green when playing, yellow when overdubbing (ch 5)."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: sends CC61 value 0 on channel 5."
+     },
+     {
+      "number": 3,
+      "does": "Delay bypass on/off: toggles delay bypass via CC3 on channel 5; LED lights blue when the delay is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record, then play, then overdub/play alternating; LED red/green/yellow",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay bypass on/off, LED blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   3,
+   60,
+   61
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "DL4 MkII",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper record/overdub: press sends CC60 value 127 to start recording, then CC61 value 127 to play, then CC60 value 0 to overdub, alternating play (CC61 127) and overdub (CC60 0) on further presses; LED red when recording, green when playing, yellow when overdubbing (ch 5)."
+   },
+   {
+    "number": 2,
+    "does": "Looper stop: sends CC61 value 0 on channel 5."
+   },
+   {
+    "number": 3,
+    "does": "Delay bypass on/off: toggles delay bypass via CC3 on channel 5; LED lights blue when the delay is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "DL4 MkII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 3
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 5,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 5,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

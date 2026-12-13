@@ -1,0 +1,347 @@
+{
+ "case": "M0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.63,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 995,
+    "output": 165,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000308,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 2.02,
+   "tok": {
+    "prompt": 9552,
+    "output": 320,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002873,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Organ sim + delay",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Expression 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary rotor speed: on channel 13, sends CC 1 value 100 while held down, CC 1 value 20 on release."
+     },
+     {
+      "number": 2,
+      "does": "Delay tap: on channel 13, sends CC 50 value 127 on press and CC 50 value 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off: on channel 13, toggles delay bypass CC 51."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Drawbar swell: expression on channel 13, CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary rotor speed: CC 1 = 100 while held, 20 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 1,
+      "on_value": 100,
+      "off_value": 20,
+      "colour": "cyan",
+      "label": "ROTOR"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Delay tap: CC 50 = 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 50,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off via bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Drawbar swell: expression sends CC 11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 13,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   1,
+   11,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Organ sim + delay",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Expression 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Momentary rotor speed: on channel 13, sends CC 1 value 100 while held down, CC 1 value 20 on release."
+   },
+   {
+    "number": 2,
+    "does": "Delay tap: on channel 13, sends CC 50 value 127 on press and CC 50 value 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Delay on/off: on channel 13, toggles delay bypass CC 51."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Drawbar swell: expression on channel 13, CC 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Organ sim + delay",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 51
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "ROTOR",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 1,
+        "value": 100
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 1,
+        "value": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 50,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 50,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

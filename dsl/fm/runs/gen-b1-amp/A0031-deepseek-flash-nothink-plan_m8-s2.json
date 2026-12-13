@@ -1,0 +1,597 @@
+{
+ "case": "A0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1049,
+    "output": 328,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000445,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 9732,
+    "output": 680,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000988,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney IRT60",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel: bypass on ch13 CC60 (radio behaviour, one of 1-3 active); LED colour not specified"
+     },
+     {
+      "number": 2,
+      "does": "Selects Rhythm channel: bypass on ch13 CC61 (radio behaviour, one of 1-3 active); LED colour not specified"
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead channel: bypass on ch13 CC62 (radio behaviour, one of 1-3 active); LED colour not specified"
+     },
+     {
+      "number": 4,
+      "does": "Cycles song A > B > C > A; shows the letter. A = Clean + chorus (ch13 CC60, ch2 CC1); B = Rhythm + boost (ch13 CC61, ch2 CC2); C = Lead + boost + delay (ch13 CC62, ch2 CC2, ch2 CC3). LED shows the letter"
+     },
+     {
+      "number": 5,
+      "does": "Song on/off. On = kill whatever the song doesn't use; off = kill the song's own pedals, channel stays. Uses same bypass CCs as the song's effects (ch13 CC60/61/62, ch2 CC1/2/3)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean channel (radio, one of 1-3)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 13,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Rhythm channel (radio, one of 1-3)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "rhythm",
+      "member": "amp_rhythm",
+      "channel": 13,
+      "program": -1,
+      "colour": "amber",
+      "label": "RHYTHM"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead channel (radio, one of 1-3)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 13,
+      "program": -1,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle song A > B > C > A, LED shows the letter",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song",
+      "channel": 13,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "red",
+        "label": "C",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Song on/off: on applies the song's amp+pedals (others off), off kills the song's pedals and leaves the amp",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song",
+      "scenes": [
+       {
+        "value": "A",
+        "amp": "clean",
+        "effects_on": [
+         "chorus"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "B",
+        "amp": "rhythm",
+        "effects_on": [
+         "boost"
+        ],
+        "colour": "amber"
+       },
+       {
+        "value": "C",
+        "amp": "lead",
+        "effects_on": [
+         "boost",
+         "delay"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   13
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney IRT60",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean channel: bypass on ch13 CC60 (radio behaviour, one of 1-3 active); LED colour not specified"
+   },
+   {
+    "number": 2,
+    "does": "Selects Rhythm channel: bypass on ch13 CC61 (radio behaviour, one of 1-3 active); LED colour not specified"
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead channel: bypass on ch13 CC62 (radio behaviour, one of 1-3 active); LED colour not specified"
+   },
+   {
+    "number": 4,
+    "does": "Cycles song A > B > C > A; shows the letter. A = Clean + chorus (ch13 CC60, ch2 CC1); B = Rhythm + boost (ch13 CC61, ch2 CC2); C = Lead + boost + delay (ch13 CC62, ch2 CC2, ch2 CC3). LED shows the letter"
+   },
+   {
+    "number": 5,
+    "does": "Song on/off. On = kill whatever the song doesn't use; off = kill the song's own pedals, channel stays. Uses same bypass CCs as the song's effects (ch13 CC60/61/62, ch2 CC1/2/3)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney IRT60",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 60
+    }
+   },
+   "amp_rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 61
+    }
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 62
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 1
+    },
+    "state": "chorus_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 3
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C"
+    ],
+    "default": "A"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "rhythm",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw5_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "rhythm": "amp_rhythm",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "A": {
+    "effects_on": [
+     "chorus"
+    ],
+    "amp": "clean"
+   },
+   "B": {
+    "effects_on": [
+     "boost"
+    ],
+    "amp": "rhythm"
+   },
+   "C": {
+    "effects_on": [
+     "boost",
+     "delay"
+    ],
+    "amp": "lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "rhythm"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "FFA000",
+      "C": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw5_on"
+       },
+       "then": {
+        "match": {
+         "get": "song"
+        },
+        "cases": {
+         "A": "00FF00",
+         "B": "FFA000",
+         "C": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song"
+      },
+      "cases": {
+       "A": "001F00",
+       "B": "1F1400",
+       "C": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw5_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw5_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

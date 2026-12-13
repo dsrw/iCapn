@@ -1,0 +1,175 @@
+{
+ "case": "S0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 923,
+    "output": 82,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000187,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 8109,
+    "output": 60,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.002241,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one switch to turn my nemesis on and off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Nemesis bypass on channel 8 via CC50 (127 = on, 0 = off); switch LED is green when Nemesis is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the Nemesis on/off, LED green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nemesis",
+      "colour": "green",
+      "label": "NEMESIS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "one switch to turn my nemesis on and off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Nemesis bypass on channel 8 via CC50 (127 = on, 0 = off); switch LED is green when Nemesis is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "nemesis": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "nemesis_on"
+   }
+  },
+  "state": [
+   {
+    "id": "nemesis_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "nemesis_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "NEMESIS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "nemesis_on"
+      },
+      {
+       "op": "effect",
+       "ref": "nemesis",
+       "on": {
+        "get": "nemesis_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

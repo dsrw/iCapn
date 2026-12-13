@@ -1,0 +1,163 @@
+{
+ "name": "M0079",
+ "steps": [
+  {
+   "comment": "press 8: intro on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc103 127",
+    "cc ch1 cc105 127",
+    "cc ch1 cc104 0",
+    "cc ch1 cc100 127",
+    "cc ch1 cc101 0",
+    "cc ch1 cc102 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "dark",
+    "4": "lit",
+    "5": "dark",
+    "6": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: intro off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc103 0",
+    "cc ch1 cc105 0"
+   ],
+   "led": {
+    "4": "dark",
+    "6": "dark",
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: riff on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc104 127",
+    "cc ch1 cc103 0",
+    "cc ch1 cc105 0",
+    "cc ch1 cc100 0",
+    "cc ch1 cc101 127",
+    "cc ch1 cc102 0"
+   ],
+   "led": {
+    "2": "lit",
+    "1": "dark",
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: riff off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc104 0"
+   ],
+   "led": {
+    "5": "dark",
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: solo on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc104 127",
+    "cc ch1 cc105 127",
+    "cc ch1 cc103 0",
+    "cc ch1 cc100 0",
+    "cc ch1 cc101 0",
+    "cc ch1 cc102 127"
+   ],
+   "led": {
+    "3": "lit",
+    "2": "dark",
+    "5": "lit",
+    "6": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: solo off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc104 0",
+    "cc ch1 cc105 0"
+   ],
+   "led": {
+    "3": "lit",
+    "5": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

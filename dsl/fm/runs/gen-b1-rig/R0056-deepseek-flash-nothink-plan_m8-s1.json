@@ -1,0 +1,647 @@
+{
+ "case": "R0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1079,
+    "output": 337,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00054,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.43,
+   "tok": {
+    "prompt": 9910,
+    "output": 724,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003428,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects + MIDI uni-vibe",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles HX comp bypass on channel 4 CC20."
+     },
+     {
+      "number": 2,
+      "does": "Toggles HX fuzz bypass on channel 4 CC21."
+     },
+     {
+      "number": 3,
+      "does": "Toggles HX delay bypass on channel 4 CC22."
+     },
+     {
+      "number": 4,
+      "does": "Toggles HX reverb bypass on channel 4 CC23."
+     },
+     {
+      "number": 5,
+      "does": "From off, first press engages vibe at slow speed (CC14 value 127); after that each press flips fast (CC30 value 127) / slow (CC30 value 0) and it never turns itself off. LED: dark off, green slow, purple fast."
+     },
+     {
+      "number": 6,
+      "does": "Turns vibe off, sending CC14 value 0."
+     },
+     {
+      "number": 7,
+      "does": "HX tap, sends CC64 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles HX comp bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles HX fuzz bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles HX delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles HX reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Vibe: off -> slow, then flips fast/slow, never off",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "vibe",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 12,
+        "cc": 14,
+        "cc_value": 127
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 12,
+        "cc": 30,
+        "cc_value": 127
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 12,
+        "cc": 30,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "VIBE"
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "SLOW"
+       },
+       {
+        "value": "fast",
+        "colour": "purple",
+        "label": "FAST"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turns vibe off (CC14 value 0)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "vibe",
+      "value": "off",
+      "channel": 12,
+      "cc": 14,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "VIBE OFF"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "HX tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   12
+  ],
+  "ccs": [
+   14,
+   20,
+   21,
+   22,
+   23,
+   30,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Effects + MIDI uni-vibe",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles HX comp bypass on channel 4 CC20."
+   },
+   {
+    "number": 2,
+    "does": "Toggles HX fuzz bypass on channel 4 CC21."
+   },
+   {
+    "number": 3,
+    "does": "Toggles HX delay bypass on channel 4 CC22."
+   },
+   {
+    "number": 4,
+    "does": "Toggles HX reverb bypass on channel 4 CC23."
+   },
+   {
+    "number": 5,
+    "does": "From off, first press engages vibe at slow speed (CC14 value 127); after that each press flips fast (CC30 value 127) / slow (CC30 value 0) and it never turns itself off. LED: dark off, green slow, purple fast."
+   },
+   {
+    "number": 6,
+    "does": "Turns vibe off, sending CC14 value 0."
+   },
+   {
+    "number": 7,
+    "does": "HX tap, sends CC64 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects + MIDI uni-vibe",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    },
+    "state": "fuzz_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 22
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 23
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vibe",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "vibe"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "vibe"
+     },
+     "cases": {
+      "off": "VIBE",
+      "slow": "SLOW",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "vibe"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "vibe",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 14,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "vibe"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "vibe",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 30,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "vibe"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "vibe",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 30,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "VIBE OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "vibe",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 14,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

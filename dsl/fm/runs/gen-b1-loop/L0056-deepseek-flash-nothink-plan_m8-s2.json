@@ -1,0 +1,468 @@
+{
+ "case": "L0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 978,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000296,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.79,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 8908,
+    "output": 294,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000504,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC-5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loop control on MIDI ch 2: each press sends CC 30 value 127; RC-5 cycles record, overdub, play, overdub, play (unit set to REC->DUB)."
+     },
+     {
+      "number": 2,
+      "does": "Stop on MIDI ch 2: sends CC 31 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Clear on MIDI ch 2: sends CC 32 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo for the rhythm on MIDI ch 2: sends CC 33 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Loop control: rec, dub, play, dub, play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc5_loop",
+      "channel": 2,
+      "record_cc": 30,
+      "record_value": 127,
+      "play_cc": 30,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Clear the loop",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "empty",
+      "channel": 2,
+      "cc": 32,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "CLEAR"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo for the rhythm",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 33,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "RC-5",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loop control on MIDI ch 2: each press sends CC 30 value 127; RC-5 cycles record, overdub, play, overdub, play (unit set to REC->DUB)."
+   },
+   {
+    "number": 2,
+    "does": "Stop on MIDI ch 2: sends CC 31 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Clear on MIDI ch 2: sends CC 32 value 127."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo for the rhythm on MIDI ch 2: sends CC 33 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC-5",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rc5_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc5_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc5_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc5_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc5_loop",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 30,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc5_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc5_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc5_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc5_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 30,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc5_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc5_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 30,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF8000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_loop",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 32,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 33,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

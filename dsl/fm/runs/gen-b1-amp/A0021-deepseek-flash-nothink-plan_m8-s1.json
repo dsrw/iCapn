@@ -1,0 +1,712 @@
+{
+ "case": "A0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1011,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000533,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.35,
+   "wall": 2.39,
+   "tok": {
+    "prompt": 10008,
+    "output": 750,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003451,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana 100 MkII",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5",
+     "FS6",
+     "FS7",
+     "FS8",
+     "FS9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Panel channel, PC 0 on MIDI ch 1, radio mode lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press: select A1 channel, PC 1 on MIDI ch 1, radio mode lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press: select A2 channel, PC 2 on MIDI ch 1, radio mode lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press: select B1 channel, PC 5 on MIDI ch 1, radio mode lit when active."
+     },
+     {
+      "number": 5,
+      "does": "Press: select B2 channel, PC 6 on MIDI ch 1, radio mode lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Latching: toggle boost bypass, CC16 on MIDI ch 1."
+     },
+     {
+      "number": 7,
+      "does": "Latching: toggle mod bypass, CC17 on MIDI ch 1."
+     },
+     {
+      "number": 8,
+      "does": "Latching: toggle delay bypass, CC19 on MIDI ch 1."
+     },
+     {
+      "number": 9,
+      "does": "Latching: toggle reverb bypass, CC20 on MIDI ch 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Panel channel (PC 0), radio lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "panel",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "white",
+      "label": "Panel"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select A1 channel (PC 1), radio lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "a1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "red",
+      "label": "A1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select A2 channel (PC 2), radio lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "a2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "orange",
+      "label": "A2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select B1 channel (PC 5), radio lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "b1",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "green",
+      "label": "B1"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select B2 channel (PC 6), radio lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "b2",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "blue",
+      "label": "B2"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching toggle of boost bypass (CC16)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Latching toggle of mod bypass (CC17)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Latching toggle of delay bypass (CC19)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Latching toggle of reverb bypass (CC20)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "pink",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 45,
+    "checks": 45
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   16,
+   17,
+   19,
+   20
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   5,
+   6
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana 100 MkII",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5",
+   "FS6",
+   "FS7",
+   "FS8",
+   "FS9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select Panel channel, PC 0 on MIDI ch 1, radio mode lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Press: select A1 channel, PC 1 on MIDI ch 1, radio mode lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Press: select A2 channel, PC 2 on MIDI ch 1, radio mode lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Press: select B1 channel, PC 5 on MIDI ch 1, radio mode lit when active."
+   },
+   {
+    "number": 5,
+    "does": "Press: select B2 channel, PC 6 on MIDI ch 1, radio mode lit when active."
+   },
+   {
+    "number": 6,
+    "does": "Latching: toggle boost bypass, CC16 on MIDI ch 1."
+   },
+   {
+    "number": 7,
+    "does": "Latching: toggle mod bypass, CC17 on MIDI ch 1."
+   },
+   {
+    "number": 8,
+    "does": "Latching: toggle delay bypass, CC19 on MIDI ch 1."
+   },
+   {
+    "number": 9,
+    "does": "Latching: toggle reverb bypass, CC20 on MIDI ch 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana 100 MkII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 16
+    },
+    "state": "boost_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "panel",
+     "a1",
+     "a2",
+     "b1",
+     "b2"
+    ],
+    "default": "panel"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "panel"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Panel",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "panel"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "a1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "a1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "a2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "A2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "a2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "b1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "b1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "b2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "B2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "b2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 45,
+  "checks": 45
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 45,
+  "passed": 45,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,62 @@
+{
+ "name": "S0019",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc50 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc50 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc50 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

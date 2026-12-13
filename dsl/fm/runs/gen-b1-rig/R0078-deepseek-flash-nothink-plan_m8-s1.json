@@ -1,0 +1,719 @@
+{
+ "case": "R0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1045,
+    "output": 307,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000494,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 10380,
+    "output": 505,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003344,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on channel 15 CC50."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on channel 15 CC51."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass on channel 15 CC52."
+     },
+     {
+      "number": 4,
+      "does": "Looper: CC60 127 to record, CC61 127 to play, CC60 0 to overdub (rec > play > dub > play ...)."
+     },
+     {
+      "number": 5,
+      "does": "Looper stop: CC61 0."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turns off comp (CC50), drive (CC51), delay (CC52) and wah (CC53) on channel 15."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch on/off, sweep CC1."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper record/play/overdub cycling",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 15,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 15,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "yellow",
+      "label": "STOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: turn comp, drive, delay and wah off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "delay",
+       "wah"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah toe switch on/off plus sweep on CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 15,
+      "cc": 1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   1,
+   50,
+   51,
+   52,
+   53,
+   60,
+   61
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "POD Go",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on channel 15 CC50."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive bypass on channel 15 CC51."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass on channel 15 CC52."
+   },
+   {
+    "number": 4,
+    "does": "Looper: CC60 127 to record, CC61 127 to play, CC60 0 to overdub (rec > play > dub > play ...)."
+   },
+   {
+    "number": 5,
+    "does": "Looper stop: CC61 0."
+   },
+   {
+    "number": 6,
+    "does": "Panic: turns off comp (CC50), drive (CC51), delay (CC52) and wah (CC53) on channel 15."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah: toe switch on/off, sweep CC1."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 50
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 51
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 52
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 53
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 15,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 15,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 15,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 15,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFEE33",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "wah_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

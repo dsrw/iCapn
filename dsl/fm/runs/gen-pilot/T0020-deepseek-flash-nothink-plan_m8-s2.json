@@ -1,0 +1,449 @@
+{
+ "case": "T0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1064,
+    "output": 274,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000385,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.67,
+   "tok": {
+    "prompt": 9404,
+    "output": 421,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000692,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Switch 4 (FN key)",
+     "Switch 1 (drive)",
+     "Switch 2 (delay)",
+     "Switch 3 (tap)"
+    ],
+    "switches": [
+     {
+      "number": 4,
+      "does": "FN key: does nothing on its own; while held it puts the device in shift mode (no MIDI sent by this switch itself)."
+     },
+     {
+      "number": 1,
+      "does": "Press: toggles drive bypass, ch1 CC49 (127/0), normal on/off colour; while FN (switch 4) is held: momentary pitch-dive, ch1 CC80 127 on press / 0 on release, shows purple in shift mode; drive bypass state unchanged."
+     },
+     {
+      "number": 2,
+      "does": "Press: toggles delay bypass, ch1 CC50 (127/0), normal on/off colour; while FN (switch 4) is held: momentary delay-feedback swell, ch1 CC81 127 on press / 0 on release, shows cyan in shift mode; delay bypass state unchanged."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends ch1 CC64 value 127 on each press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw4": {
+     "what_it_must_do": "FN key: does nothing on its own; held puts the device in shift mode",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "FN"
+     }
+    },
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass; while FN held, momentary pitch-dive on CC80 (127/0) showing purple, without changing drive state",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 80,
+      "override_colour": "purple",
+      "override_label": "Pitch"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay bypass; while FN held, momentary delay-feedback swell on CC81 (127/0) showing cyan, without changing delay state",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 81,
+      "override_colour": "cyan",
+      "override_label": "Swell"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: sends CC64 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   0,
+   49,
+   50,
+   64,
+   80,
+   81,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "Switch 4 (FN key)",
+   "Switch 1 (drive)",
+   "Switch 2 (delay)",
+   "Switch 3 (tap)"
+  ],
+  "switches": [
+   {
+    "number": 4,
+    "does": "FN key: does nothing on its own; while held it puts the device in shift mode (no MIDI sent by this switch itself)."
+   },
+   {
+    "number": 1,
+    "does": "Press: toggles drive bypass, ch1 CC49 (127/0), normal on/off colour; while FN (switch 4) is held: momentary pitch-dive, ch1 CC80 127 on press / 0 on release, shows purple in shift mode; drive bypass state unchanged."
+   },
+   {
+    "number": 2,
+    "does": "Press: toggles delay bypass, ch1 CC50 (127/0), normal on/off colour; while FN (switch 4) is held: momentary delay-feedback swell, ch1 CC81 127 on press / 0 on release, shows cyan in shift mode; delay bypass state unchanged."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends ch1 CC64 value 127 on each press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "Pitch"
+      }
+     ],
+     "else": "Drive"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "effect",
+         "ref": "drive",
+         "on": {
+          "get": "drive_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "Swell"
+      }
+     ],
+     "else": "Delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

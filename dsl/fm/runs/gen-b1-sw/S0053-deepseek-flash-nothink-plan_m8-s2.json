@@ -1,0 +1,261 @@
+{
+ "case": "S0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 944,
+    "output": 88,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000163,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 8139,
+    "output": 127,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000261,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Volante",
+    "controls_mentioned": [
+     "One switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles echo time through Slap (CC 12 value 15, yellow), Medium (value 60, green), Long (value 110, blue) and back round again; starts on Slap, channel 15."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles echo time Slap -> Medium -> Long -> back to Slap, sending CC 12 on channel 15",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "echo_time",
+      "channel": 15,
+      "cc": 12,
+      "steps": [
+       {
+        "value": "slap",
+        "colour": "yellow",
+        "label": "Slap",
+        "cc_value": 15,
+        "cc": 12
+       },
+       {
+        "value": "medium",
+        "colour": "green",
+        "label": "Medium",
+        "cc_value": 60,
+        "cc": 12
+       },
+       {
+        "value": "long",
+        "colour": "blue",
+        "label": "Long",
+        "cc_value": 110,
+        "cc": 12
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   12
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Volante",
+  "controls_mentioned": [
+   "One switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles echo time through Slap (CC 12 value 15, yellow), Medium (value 60, green), Long (value 110, blue) and back round again; starts on Slap, channel 15."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Volante",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "echo_time",
+    "type": "enum",
+    "values": [
+     "slap",
+     "medium",
+     "long"
+    ],
+    "default": "slap"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "echo_time"
+     },
+     "cases": {
+      "slap": "FFEE33",
+      "medium": "00FF00",
+      "long": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "echo_time"
+     },
+     "cases": {
+      "slap": "Slap",
+      "medium": "Medium",
+      "long": "Long"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "echo_time"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "echo_time"
+         },
+         "slap"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 12,
+          "value": 15
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "echo_time"
+         },
+         "medium"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 12,
+          "value": 60
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "echo_time"
+         },
+         "long"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 12,
+          "value": 110
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

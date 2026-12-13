@@ -1,0 +1,283 @@
+{
+ "case": "M0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 982,
+    "output": 148,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000284,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8698,
+    "output": 171,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002438,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Collider",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles reverb on/off \u2014 bypass on ch 9 CC103 (127 = reverb on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay on/off \u2014 bypass on ch 9 CC102 (127 = delay on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Taps the delay time \u2014 sends ch 9 CC90 value 127 on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap delay time",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   90,
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Collider",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles reverb on/off \u2014 bypass on ch 9 CC103 (127 = reverb on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay on/off \u2014 bypass on ch 9 CC102 (127 = delay on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Taps the delay time \u2014 sends ch 9 CC90 value 127 on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Collider",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 103
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

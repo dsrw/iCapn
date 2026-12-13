@@ -1,0 +1,668 @@
+{
+ "case": "R0076",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1023,
+    "output": 349,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000538,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.32,
+   "wall": 2.37,
+   "tok": {
+    "prompt": 10602,
+    "output": 729,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003604,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx II + Timeline",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6",
+     "sw7",
+     "sw8",
+     "exp1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset PC 0 on ch4; radio, lights active"
+     },
+     {
+      "number": 2,
+      "does": "Preset PC 1 on ch4; radio, lights active"
+     },
+     {
+      "number": 3,
+      "does": "Preset PC 2 on ch4; radio, lights active"
+     },
+     {
+      "number": 4,
+      "does": "Drive bypass ch4 CC37"
+     },
+     {
+      "number": 5,
+      "does": "Chorus bypass ch4 CC38"
+     },
+     {
+      "number": 6,
+      "does": "Timeline bypass ch6 CC102"
+     },
+     {
+      "number": 7,
+      "does": "Tap Timeline ch6 CC93 value 127"
+     },
+     {
+      "number": 8,
+      "does": "Drive+Chorus+Timeline all off: ch4 CC37, ch4 CC38, ch6 CC102"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume on ch4 CC7 to Axe-Fx"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Preset PC 0 on ch4, radio with lit active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_0",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Preset PC 1 on ch4, radio with lit active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Preset PC 2 on ch4, radio with lit active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Drive bypass ch4 CC37",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Chorus bypass ch4 CC38",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Timeline bypass ch6 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "purple",
+      "label": "TIMELINE"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap Timeline ch6 CC93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Drive+Chorus+Timeline all off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "timeline"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume on ch4 CC7 to Axe-Fx",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   6
+  ],
+  "ccs": [
+   7,
+   37,
+   38,
+   93,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx II + Timeline",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6",
+   "sw7",
+   "sw8",
+   "exp1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Preset PC 0 on ch4; radio, lights active"
+   },
+   {
+    "number": 2,
+    "does": "Preset PC 1 on ch4; radio, lights active"
+   },
+   {
+    "number": 3,
+    "does": "Preset PC 2 on ch4; radio, lights active"
+   },
+   {
+    "number": 4,
+    "does": "Drive bypass ch4 CC37"
+   },
+   {
+    "number": 5,
+    "does": "Chorus bypass ch4 CC38"
+   },
+   {
+    "number": 6,
+    "does": "Timeline bypass ch6 CC102"
+   },
+   {
+    "number": 7,
+    "does": "Tap Timeline ch6 CC93 value 127"
+   },
+   {
+    "number": 8,
+    "does": "Drive+Chorus+Timeline all off: ch4 CC37, ch4 CC38, ch6 CC102"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Volume on ch4 CC7 to Axe-Fx"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx II + Timeline",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 38
+    },
+    "state": "chorus_on"
+   },
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_0",
+     "preset_1",
+     "preset_2"
+    ],
+    "default": "preset_0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "TIMELINE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "timeline_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

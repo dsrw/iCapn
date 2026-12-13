@@ -1,0 +1,535 @@
+{
+ "case": "L0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 1017,
+    "output": 217,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00034,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.49,
+   "wall": 3.51,
+   "tok": {
+    "prompt": 9201,
+    "output": 527,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000796,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss RC-600",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch10 CC20 value 127 every press, cycling REC \u2192 PLAY \u2192 DUB/PLAY; LED red when recording, green when playing, yellow when dub/play, white when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch10 CC21 value 127 (STOP)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch10 CC22 value 127 (CLEAR)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles track FX bypass on ch10 CC23: value 127 on, value 0 off."
+     },
+     {
+      "number": 5,
+      "does": "Press sends ch10 CC24 value 127 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub on CC20 127, LED red/green/yellow, white stopped",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 10,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 20,
+      "play_value": 127,
+      "overdub_cc": 20,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "white"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper, send CC21 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 10,
+      "cc": 21,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Clear the looper, send CC22 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 10,
+      "cc": 22,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle track FX bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "track_fx",
+      "colour": "blue",
+      "label": "FX"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, send CC24 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 24,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss RC-600",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends ch10 CC20 value 127 every press, cycling REC \u2192 PLAY \u2192 DUB/PLAY; LED red when recording, green when playing, yellow when dub/play, white when stopped."
+   },
+   {
+    "number": 2,
+    "does": "Press sends ch10 CC21 value 127 (STOP)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends ch10 CC22 value 127 (CLEAR)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles track FX bypass on ch10 CC23: value 127 on, value 0 off."
+   },
+   {
+    "number": 5,
+    "does": "Press sends ch10 CC24 value 127 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss RC-600",
+   "default_channel": 1
+  },
+  "bindings": {
+   "track_fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 23
+    },
+    "state": "track_fx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "track_fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 20,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 20,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 10,
+                "cc": 20,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 10,
+                  "cc": 20,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "track_fx_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "track_fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "track_fx",
+       "on": {
+        "get": "track_fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

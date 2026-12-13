@@ -1,0 +1,331 @@
+{
+ "case": "S0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 989,
+    "output": 146,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000246,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8381,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000507,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Generic MIDI reverb on channel 6",
+    "controls_mentioned": [
+     "One switch",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps forward through the set: Intro (CC 30 value 1, LED blue), then Verse (CC 30 value 2, LED green), then Outro (CC 30 value 3, LED red); on Outro pressing again does nothing (no wrap-around to Intro)."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps back to Intro (CC 30 value 1) for the next song."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps Intro -> Verse -> Outro, no wrap; stays on Outro",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "set_section",
+      "transitions": [
+       {
+        "from": "intro",
+        "to": "verse",
+        "channel": 6,
+        "cc": 30,
+        "cc_value": 2
+       },
+       {
+        "from": "verse",
+        "to": "outro",
+        "channel": 6,
+        "cc": 30,
+        "cc_value": 3
+       },
+       {
+        "from": "outro",
+        "to": "outro",
+        "channel": 6,
+        "cc": -1,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro"
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse"
+       },
+       {
+        "value": "outro",
+        "colour": "red",
+        "label": "Outro"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jumps back to Intro for next song",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "set_section",
+      "value": "intro",
+      "channel": 6,
+      "cc": 30,
+      "cc_value": 1,
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Generic MIDI reverb on channel 6",
+  "controls_mentioned": [
+   "One switch",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps forward through the set: Intro (CC 30 value 1, LED blue), then Verse (CC 30 value 2, LED green), then Outro (CC 30 value 3, LED red); on Outro pressing again does nothing (no wrap-around to Intro)."
+   },
+   {
+    "number": 2,
+    "does": "Press jumps back to Intro (CC 30 value 1) for the next song."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Generic MIDI reverb on channel 6",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "set_section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "outro"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "set_section"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FF00",
+      "outro": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "set_section"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "outro": "Outro"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "set_section"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "set_section",
+         "value": "verse"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 30,
+          "value": 2
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "set_section"
+           },
+           "verse"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "set_section",
+           "value": "outro"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 6,
+            "cc": 30,
+            "value": 3
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "set_section"
+             },
+             "outro"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "set_section",
+             "value": "outro"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "set_section",
+       "value": "intro"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,548 @@
+{
+ "case": "R0067",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1033,
+    "output": 441,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000651,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.22,
+   "wall": 2.26,
+   "tok": {
+    "prompt": 10002,
+    "output": 587,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003291,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switches 4 and 5",
+     "Switch 6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Tape delay \u2014 sends bypass ch8 CC40 value 0 (Tape on), bypass ch8 CC41 value 127 (Digital off), bypass ch8 CC42 value 127 (Analog off); lit when chosen."
+     },
+     {
+      "number": 2,
+      "does": "Press: select Digital delay \u2014 sends bypass ch8 CC41 value 0 (Digital on), bypass ch8 CC40 value 127 (Tape off), bypass ch8 CC42 value 127 (Analog off); lit when chosen."
+     },
+     {
+      "number": 3,
+      "does": "Press: select Analog delay \u2014 sends bypass ch8 CC42 value 0 (Analog on), bypass ch8 CC40 value 127 (Tape off), bypass ch8 CC41 value 127 (Digital off); lit when chosen."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggle drive on/off \u2014 bypass ch8 CC50 value 0 (on) / value 127 (off)."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggle reverb on/off \u2014 bypass ch8 CC51 value 0 (on) / value 127 (off)."
+     },
+     {
+      "number": 6,
+      "does": "Press: send tap tempo \u2014 ch8 CC64 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press: kill drive and reverb \u2014 bypass ch8 CC50 value 127 (drive off) and bypass ch8 CC51 value 127 (reverb off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Tape delay, one at a time, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "tape_delay",
+      "member": "tape_delay",
+      "channel": 8,
+      "program": -1,
+      "colour": "blue",
+      "label": "Tape"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Digital delay, one at a time, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "digital_delay",
+      "member": "digital_delay",
+      "channel": 8,
+      "program": -1,
+      "colour": "green",
+      "label": "Digital"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Analog delay, one at a time, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "analog_delay",
+      "member": "analog_delay",
+      "channel": 8,
+      "program": -1,
+      "colour": "purple",
+      "label": "Analog"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Kill drive and reverb",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Kill"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   50,
+   51,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switches 4 and 5",
+   "Switch 6",
+   "Switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select Tape delay \u2014 sends bypass ch8 CC40 value 0 (Tape on), bypass ch8 CC41 value 127 (Digital off), bypass ch8 CC42 value 127 (Analog off); lit when chosen."
+   },
+   {
+    "number": 2,
+    "does": "Press: select Digital delay \u2014 sends bypass ch8 CC41 value 0 (Digital on), bypass ch8 CC40 value 127 (Tape off), bypass ch8 CC42 value 127 (Analog off); lit when chosen."
+   },
+   {
+    "number": 3,
+    "does": "Press: select Analog delay \u2014 sends bypass ch8 CC42 value 0 (Analog on), bypass ch8 CC40 value 127 (Tape off), bypass ch8 CC41 value 127 (Digital off); lit when chosen."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggle drive on/off \u2014 bypass ch8 CC50 value 0 (on) / value 127 (off)."
+   },
+   {
+    "number": 5,
+    "does": "Press: toggle reverb on/off \u2014 bypass ch8 CC51 value 0 (on) / value 127 (off)."
+   },
+   {
+    "number": 6,
+    "does": "Press: send tap tempo \u2014 ch8 CC64 value 127."
+   },
+   {
+    "number": 7,
+    "does": "Press: kill drive and reverb \u2014 bypass ch8 CC50 value 127 (drive off) and bypass ch8 CC51 value 127 (reverb off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tape_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 40
+    }
+   },
+   "digital_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 41
+    }
+   },
+   "analog_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 42
+    }
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 51
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay",
+    "type": "enum",
+    "values": [
+     "tape_delay",
+     "digital_delay",
+     "analog_delay"
+    ],
+    "default": "tape_delay"
+   }
+  ],
+  "groups": [
+   {
+    "id": "delay",
+    "kind": "radio",
+    "state": "delay",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "tape_delay": "tape_delay",
+     "digital_delay": "digital_delay",
+     "analog_delay": "analog_delay"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "tape_delay"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Tape",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "tape_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "digital_delay"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Digital",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "digital_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "analog_delay"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Analog",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "analog_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

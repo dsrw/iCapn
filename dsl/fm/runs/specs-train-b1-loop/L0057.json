@@ -1,0 +1,124 @@
+{
+ "name": "L0057",
+ "steps": [
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc3 127"
+   ],
+   "led": {
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: record",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc60 127"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc61 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: overdub",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc60 0"
+   ],
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay off",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc3 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: stop",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc61 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play from stopped",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc61 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

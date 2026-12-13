@@ -1,0 +1,283 @@
+{
+ "case": "S0068",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 958,
+    "output": 132,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000258,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 8757,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002589,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hedra",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Hedra bypass on channel 12 via CC14 (127 = engaged, 0 = bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC15 value 127 on channel 12."
+     },
+     {
+      "number": 3,
+      "does": "Momentary pitch-sequencer pause: sends CC30 value 0 on channel 12 while held, and CC30 value 127 on channel 12 when released."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching Hedra bypass on/off (CC14, ch12)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hedra",
+      "colour": "green",
+      "label": "HEDRA"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC15 = 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary pitch-sequencer pause: CC30 0 held, 127 released",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 30,
+      "on_value": 0,
+      "off_value": 127,
+      "colour": "orange",
+      "label": "PAUSE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   14,
+   15,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Hedra",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Hedra bypass on channel 12 via CC14 (127 = engaged, 0 = bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC15 value 127 on channel 12."
+   },
+   {
+    "number": 3,
+    "does": "Momentary pitch-sequencer pause: sends CC30 value 0 on channel 12 while held, and CC30 value 127 on channel 12 when released."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hedra",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hedra": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 14
+    },
+    "state": "hedra_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hedra_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hedra_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HEDRA",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hedra_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hedra",
+       "on": {
+        "get": "hedra_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PAUSE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

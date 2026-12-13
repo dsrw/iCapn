@@ -1,0 +1,598 @@
+{
+ "case": "T0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1033,
+    "output": 341,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000456,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 9945,
+    "output": 503,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000802,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "boss ms-3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles compressor on/off; bypass ch11 CC80 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles overdrive on/off; bypass ch11 CC81 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles phaser on/off; bypass ch11 CC82 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay on/off; bypass ch11 CC83 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb on/off; bypass ch11 CC84 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles noise gate on/off; bypass ch11 CC85 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Press sends off (0) to compressor, overdrive, phaser, delay, reverb and noise gate \u2014 ch11 CC80\u2013CC85 value 0 \u2014 killing all switches 1\u20136 at once for a clean song start."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles compressor on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "red",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles overdrive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles phaser on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "yellow",
+      "label": "PHASER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles noise gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "noise_gate",
+      "colour": "purple",
+      "label": "GATE"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Kill switch: turns off all six effects at once for a clean start",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "overdrive",
+       "phaser",
+       "delay",
+       "reverb",
+       "noise_gate"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "boss ms-3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles compressor on/off; bypass ch11 CC80 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles overdrive on/off; bypass ch11 CC81 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles phaser on/off; bypass ch11 CC82 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay on/off; bypass ch11 CC83 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles reverb on/off; bypass ch11 CC84 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles noise gate on/off; bypass ch11 CC85 (127 = on, 0 = off)."
+   },
+   {
+    "number": 7,
+    "does": "Press sends off (0) to compressor, overdrive, phaser, delay, reverb and noise gate \u2014 ch11 CC80\u2013CC85 value 0 \u2014 killing all switches 1\u20136 at once for a clean song start."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "boss ms-3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 80
+    },
+    "state": "compressor_on"
+   },
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 81
+    },
+    "state": "overdrive_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 82
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 83
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 84
+    },
+    "state": "reverb_on"
+   },
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 85
+    },
+    "state": "noise_gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "noise_gate_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "noise_gate_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "GATE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "noise_gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": {
+        "get": "noise_gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "noise_gate_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

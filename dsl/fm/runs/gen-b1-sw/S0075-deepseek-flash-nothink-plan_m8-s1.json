@@ -1,0 +1,312 @@
+{
+ "case": "S0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 973,
+    "output": 215,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000362,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.13,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 8654,
+    "output": 272,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002584,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "DD-500 channel 10",
+    "controls_mentioned": [
+     "1. delay on/off",
+     "2. tap CC 80 val 127",
+     "3. flips the tap division between 1/4 (CC 81 val 0, green) and dotted 1/8 (CC 81 val 1, yellow), starting on 1/4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay on/off via ch10 CC82 bypass; no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Sends tap on ch10 CC80 value 127; no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Toggles tap division: press sends ch10 CC81 value 0 for 1/4 (green), press again sends ch10 CC81 value 1 for dotted 1/8 (yellow); starts on 1/4 (green)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles delay on/off via ch10 CC82 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap on ch10 CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycles tap division between 1/4 and dotted 1/8 via ch10 CC81",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tap_division",
+      "channel": 10,
+      "cc": 81,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "yellow",
+        "label": "1/8D",
+        "cc_value": 1,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "DD-500 channel 10",
+  "controls_mentioned": [
+   "1. delay on/off",
+   "2. tap CC 80 val 127",
+   "3. flips the tap division between 1/4 (CC 81 val 0, green) and dotted 1/8 (CC 81 val 1, yellow), starting on 1/4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles delay on/off via ch10 CC82 bypass; no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Sends tap on ch10 CC80 value 127; no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Toggles tap division: press sends ch10 CC81 value 0 for 1/4 (green), press again sends ch10 CC81 value 1 for dotted 1/8 (yellow); starts on 1/4 (green)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "DD-500 channel 10",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 82
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tap_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "tap_division"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tap_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "tap_division"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 81,
+        "value": {
+         "match": {
+          "get": "tap_division"
+         },
+         "cases": {
+          "quarter": 0,
+          "dotted_eighth": 1
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

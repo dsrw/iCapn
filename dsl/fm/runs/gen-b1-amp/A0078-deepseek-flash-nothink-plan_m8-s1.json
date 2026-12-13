@@ -1,0 +1,682 @@
+{
+ "case": "A0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 1036,
+    "output": 352,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000545,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.47,
+   "wall": 2.5,
+   "tok": {
+    "prompt": 9615,
+    "output": 765,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003389,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "ES-8 style switcher",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects bank A: sends ch16 PC 0; radio-style with switch 2 (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Selects bank B: sends ch16 PC 1; radio-style with switch 1 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the OD loop on/off: ch16 CC1 (127 on, 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the chorus loop on/off: ch16 CC2 (127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles the delay loop on/off: ch16 CC3 (127 on, 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Cycles the look Clean > Dirty > Wet > Clean; sets the loops for the new look by sending ch16 CC1/CC2/CC3 (127 on, 0 off) as needed."
+     },
+     {
+      "number": 7,
+      "does": "Toggles the current look on/off: look on = Clean enables chorus (CC2 127), Dirty enables OD+delay (CC1 127, CC3 127), Wet enables chorus+delay (CC2 127, CC3 127); look off disables the look's own loops (CC 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select bank A (PC 0), one of two radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "bank",
+      "value": "a",
+      "member": "none",
+      "channel": 16,
+      "program": 0,
+      "colour": "blue",
+      "label": "BANK A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select bank B (PC 1), one of two radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "bank",
+      "value": "b",
+      "member": "none",
+      "channel": 16,
+      "program": 1,
+      "colour": "blue",
+      "label": "BANK B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle OD loop on/off via CC1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "green",
+      "label": "OD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus loop on/off via CC2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay loop on/off via CC3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycle look Clean > Dirty > Wet > Clean and set loops accordingly",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "look",
+      "channel": 16,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "white",
+        "label": "CLEAN",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dirty",
+        "colour": "orange",
+        "label": "DIRTY",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "wet",
+        "colour": "blue",
+        "label": "WET",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle current look on/off, enabling or disabling its loops",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "look",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "none",
+        "effects_on": [
+         "chorus"
+        ],
+        "colour": "white"
+       },
+       {
+        "value": "dirty",
+        "amp": "none",
+        "effects_on": [
+         "od",
+         "delay"
+        ],
+        "colour": "orange"
+       },
+       {
+        "value": "wet",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "delay"
+        ],
+        "colour": "blue"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [
+   0,
+   1
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "ES-8 style switcher",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects bank A: sends ch16 PC 0; radio-style with switch 2 (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Selects bank B: sends ch16 PC 1; radio-style with switch 1 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the OD loop on/off: ch16 CC1 (127 on, 0 off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the chorus loop on/off: ch16 CC2 (127 on, 0 off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles the delay loop on/off: ch16 CC3 (127 on, 0 off)."
+   },
+   {
+    "number": 6,
+    "does": "Cycles the look Clean > Dirty > Wet > Clean; sets the loops for the new look by sending ch16 CC1/CC2/CC3 (127 on, 0 off) as needed."
+   },
+   {
+    "number": 7,
+    "does": "Toggles the current look on/off: look on = Clean enables chorus (CC2 127), Dirty enables OD+delay (CC1 127, CC3 127), Wet enables chorus+delay (CC2 127, CC3 127); look off disables the look's own loops (CC 0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "ES-8 style switcher",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 1
+    },
+    "state": "od_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 2
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 3
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "look",
+    "type": "enum",
+    "values": [
+     "clean",
+     "dirty",
+     "wet"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "bank",
+    "type": "enum",
+    "values": [
+     "a",
+     "b"
+    ],
+    "default": "a"
+   },
+   {
+    "id": "sw7_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "bank",
+    "kind": "radio",
+    "state": "bank",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "clean": {
+    "effects_on": [
+     "chorus"
+    ]
+   },
+   "dirty": {
+    "effects_on": [
+     "od",
+     "delay"
+    ]
+   },
+   "wet": {
+    "effects_on": [
+     "chorus",
+     "delay"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "bank",
+          "prop": "active"
+         },
+         "a"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BANK A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "bank",
+       "value": "a"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "bank",
+          "prop": "active"
+         },
+         "b"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BANK B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "bank",
+       "value": "b"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "clean": "FFFFFF",
+      "dirty": "FF8000",
+      "wet": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "clean": "CLEAN",
+      "dirty": "DIRTY",
+      "wet": "WET"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "look"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw7_on"
+       },
+       "then": {
+        "match": {
+         "get": "look"
+        },
+        "cases": {
+         "clean": "FFFFFF",
+         "dirty": "FF8000",
+         "wet": "0000FF"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "look"
+      },
+      "cases": {
+       "clean": "1F1F1F",
+       "dirty": "1F1000",
+       "wet": "00001F"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "look"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw7_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw7_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "look"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "look"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

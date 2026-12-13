@@ -1,0 +1,388 @@
+{
+ "case": "S0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 991,
+    "output": 170,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000276,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 9024,
+    "output": 441,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000677,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Vertigo",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles tremolo on/off (red); bypass via ch 6 CC 102."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 9 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Cycles tap subdivision quarter \u2192 eighth \u2192 sixteenth \u2192 back: CC 10 values 1, 2, 3."
+     },
+     {
+      "number": 4,
+      "does": "Momentary 'swell': CC 11 value 127 on press down, 0 on release up."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Vertigo tremolo on/off, red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vertigo",
+      "colour": "red",
+      "label": "TREM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, send CC 9 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 9,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle tap subdivision quarter, eighth, sixteenth, back to quarter",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 6,
+      "cc": 10,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "amber",
+        "label": "1/8",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "sixteenth",
+        "colour": "orange",
+        "label": "1/16",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary swell: CC 11 127 down, 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 11,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "SWELL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   9,
+   10,
+   11,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Source Audio Vertigo",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles tremolo on/off (red); bypass via ch 6 CC 102."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 9 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Cycles tap subdivision quarter \u2192 eighth \u2192 sixteenth \u2192 back: CC 10 values 1, 2, 3."
+   },
+   {
+    "number": 4,
+    "does": "Momentary 'swell': CC 11 value 127 on press down, 0 on release up."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Vertigo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "vertigo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "vertigo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "vertigo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "eighth",
+     "sixteenth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "vertigo_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "TREM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "vertigo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "vertigo",
+       "on": {
+        "get": "vertigo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 9,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "eighth": "FFA000",
+      "sixteenth": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "eighth": "1/8",
+      "sixteenth": "1/16"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 10,
+        "value": {
+         "match": {
+          "get": "subdivision"
+         },
+         "cases": {
+          "quarter": 1,
+          "eighth": 2,
+          "sixteenth": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SWELL",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 11,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 11,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

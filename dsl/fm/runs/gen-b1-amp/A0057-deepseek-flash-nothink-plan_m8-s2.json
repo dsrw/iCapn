@@ -1,0 +1,645 @@
+{
+ "case": "A0057",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.97,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 1032,
+    "output": 398,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000524,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.58,
+   "wall": 2.6,
+   "tok": {
+    "prompt": 9723,
+    "output": 751,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.001109,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5",
+     "FS6",
+     "FS7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle of comp bypass on ch5 CC20 (127=on/0=off); LED green when comp on, off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of OD bypass on ch5 CC21 (127=on/0=off); LED red when OD on, off when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of delay bypass on ch5 CC22 (127=on/0=off); LED yellow when delay on, off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle of reverb bypass on ch5 CC23 (127=on/0=off); LED blue when reverb on, off when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Press cycles part select Verse > Pre > Chorus > Verse; display shows part name; LED colour per part (Verse green, Pre amber, Chorus blue)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles part on/off: on turns off unused effects and enables the part's effects (Verse comp+reverb, Pre comp+OD+reverb, Chorus OD+delay+reverb); off turns off the part's effects; LED white when on, off when off."
+     },
+     {
+      "number": 7,
+      "does": "Press resets the part to Verse (selects Verse and applies its on/off state); LED flashes green once on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching toggle of comp bypass on ch5 CC20; LED green when comp on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching toggle of OD bypass on ch5 CC21; LED red when OD on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching toggle of delay bypass on ch5 CC22; LED yellow when delay on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching toggle of reverb bypass on ch5 CC23; LED blue when reverb on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Press cycles part select Verse > Pre > Chorus > Verse, showing part name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 5,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "VERSE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "pre",
+        "colour": "amber",
+        "label": "PRE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "blue",
+        "label": "CHORUS",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle the selected part on/off: on enables its effects and turns unused off, off turns its effects off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "pre",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "od",
+         "reverb"
+        ],
+        "colour": "amber"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "od",
+         "delay",
+         "reverb"
+        ],
+        "colour": "blue"
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Reset the part to Verse (select Verse and apply its on/off state), LED flashes green once",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "part",
+      "value": "verse",
+      "channel": 5,
+      "cc": -1,
+      "cc_value": 0,
+      "colour": "green",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-1000",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5",
+   "FS6",
+   "FS7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching toggle of comp bypass on ch5 CC20 (127=on/0=off); LED green when comp on, off when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Latching toggle of OD bypass on ch5 CC21 (127=on/0=off); LED red when OD on, off when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle of delay bypass on ch5 CC22 (127=on/0=off); LED yellow when delay on, off when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Latching toggle of reverb bypass on ch5 CC23 (127=on/0=off); LED blue when reverb on, off when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Press cycles part select Verse > Pre > Chorus > Verse; display shows part name; LED colour per part (Verse green, Pre amber, Chorus blue)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles part on/off: on turns off unused effects and enables the part's effects (Verse comp+reverb, Pre comp+OD+reverb, Chorus OD+delay+reverb); off turns off the part's effects; LED white when on, off when off."
+   },
+   {
+    "number": 7,
+    "does": "Press resets the part to Verse (selects Verse and applies its on/off state); LED flashes green once on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 21
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 22
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 23
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "part",
+    "type": "enum",
+    "values": [
+     "verse",
+     "pre",
+     "chorus"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "comp",
+     "reverb"
+    ]
+   },
+   "pre": {
+    "effects_on": [
+     "comp",
+     "od",
+     "reverb"
+    ]
+   },
+   "chorus": {
+    "effects_on": [
+     "od",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "pre": "FFA000",
+      "chorus": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "VERSE",
+      "pre": "PRE",
+      "chorus": "CHORUS"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "part"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "pre": "FFA000",
+         "chorus": "0000FF"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "part"
+      },
+      "cases": {
+       "verse": "001F00",
+       "pre": "1F1400",
+       "chorus": "00001F"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "00FF00",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "part",
+       "value": "verse"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

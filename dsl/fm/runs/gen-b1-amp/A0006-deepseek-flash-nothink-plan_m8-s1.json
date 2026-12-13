@@ -1,0 +1,647 @@
+{
+ "case": "A0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 985,
+    "output": 358,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000537,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.6,
+   "wall": 3.65,
+   "tok": {
+    "prompt": 9728,
+    "output": 555,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.00317,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix (MIDI ch 6)",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4",
+     "5 drive",
+     "6 delay",
+     "7 verb",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on MIDI ch 6 to recall preset 1 (radio-style preset select)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on MIDI ch 6 to recall preset 2 (radio-style preset select)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on MIDI ch 6 to recall preset 3 (radio-style preset select)."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 13 on MIDI ch 6 to recall preset 4 (radio-style preset select)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive bypass: CC49 on MIDI ch 6, alternating 0/127 (normal on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass: CC50 on MIDI ch 6, alternating 0/127 (normal on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass: CC51 on MIDI ch 6, alternating 0/127 (normal on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Kills all FX: sends CC49, CC50 and CC51 on MIDI ch 6 to bypass drive, delay and reverb, leaving the current preset unchanged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 10, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 6,
+      "program": 10,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 11, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 6,
+      "program": 11,
+      "colour": "orange",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 12, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 6,
+      "program": 12,
+      "colour": "yellow",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 13, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 6,
+      "program": 13,
+      "colour": "green",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "VERB"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill all FX without changing preset",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "FX OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   49,
+   50,
+   51
+  ],
+  "programs": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix (MIDI ch 6)",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4",
+   "5 drive",
+   "6 delay",
+   "7 verb",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 10 on MIDI ch 6 to recall preset 1 (radio-style preset select)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 11 on MIDI ch 6 to recall preset 2 (radio-style preset select)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 12 on MIDI ch 6 to recall preset 3 (radio-style preset select)."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 13 on MIDI ch 6 to recall preset 4 (radio-style preset select)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles drive bypass: CC49 on MIDI ch 6, alternating 0/127 (normal on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay bypass: CC50 on MIDI ch 6, alternating 0/127 (normal on/off)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb bypass: CC51 on MIDI ch 6, alternating 0/127 (normal on/off)."
+   },
+   {
+    "number": 8,
+    "does": "Kills all FX: sends CC49, CC50 and CC51 on MIDI ch 6 to bypass drive, delay and reverb, leaving the current preset unchanged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix (MIDI ch 6)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 50
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 51
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "FX OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

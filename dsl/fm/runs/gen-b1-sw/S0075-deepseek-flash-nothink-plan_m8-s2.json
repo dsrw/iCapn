@@ -1,0 +1,339 @@
+{
+ "case": "S0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 973,
+    "output": 172,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000273,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.11,
+   "wall": 2.15,
+   "tok": {
+    "prompt": 8650,
+    "output": 285,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000491,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "DD-500 channel 10",
+    "controls_mentioned": [
+     "1. delay on/off",
+     "2. tap CC 80 val 127",
+     "3. tap division switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the delay on/off using bypass ch10 CC82 (MIDI CC82 on channel 10)."
+     },
+     {
+      "number": 2,
+      "does": "Sends tap tempo on CC80 with value 127 (channel 10)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles tap division between 1/4 (CC81 value 0, green) and dotted 1/8 (CC81 value 1, yellow), starting on 1/4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the delay on/off via bypass CC82 ch10",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo, CC80 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycles tap division 1/4 (CC81=0) and dotted 1/8 (CC81=1), starting on 1/4",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tap_division",
+      "channel": 10,
+      "cc": 81,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 81
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "yellow",
+        "label": "1/8.",
+        "cc_value": 1,
+        "cc": 81
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "DD-500 channel 10",
+  "controls_mentioned": [
+   "1. delay on/off",
+   "2. tap CC 80 val 127",
+   "3. tap division switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the delay on/off using bypass ch10 CC82 (MIDI CC82 on channel 10)."
+   },
+   {
+    "number": 2,
+    "does": "Sends tap tempo on CC80 with value 127 (channel 10)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles tap division between 1/4 (CC81 value 0, green) and dotted 1/8 (CC81 value 1, yellow), starting on 1/4."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "DD-500 channel 10",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 82
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tap_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "tap_division"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tap_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8."
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "tap_division"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tap_division"
+         },
+         "quarter"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tap_division"
+         },
+         "dotted_eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 81,
+          "value": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

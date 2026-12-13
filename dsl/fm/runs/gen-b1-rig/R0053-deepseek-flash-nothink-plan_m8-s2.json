@@ -1,0 +1,737 @@
+{
+ "case": "R0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 1071,
+    "output": 462,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000612,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.47,
+   "tok": {
+    "prompt": 11358,
+    "output": 755,
+    "reasoning": null,
+    "cache_hit": 10880
+   },
+   "error": null,
+   "usd": 0.001115,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller for Helix, Whammy and TimeLine",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: Helix preset PC 40 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press: Helix preset PC 41 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press: Helix preset PC 42 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggle Helix drive bypass on channel 1 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggle Helix mod bypass on channel 1 CC32 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggle Helix reverb bypass on channel 1 CC33 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Press: toggle Whammy bypass on channel 2 CC12 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Press: tap tempo on TimeLine channel 3 CC93 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1: sweep Helix wah on channel 1 CC1; toe switch toggles wah bypass on channel 1 CC30 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2: Whammy treadle on channel 2 CC11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Helix preset PC 40, one of three exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "40",
+      "member": "none",
+      "channel": 1,
+      "program": 40,
+      "colour": "red",
+      "label": "PC40"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Helix preset PC 41, one of three exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "41",
+      "member": "none",
+      "channel": 1,
+      "program": 41,
+      "colour": "green",
+      "label": "PC41"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Helix preset PC 42, one of three exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "42",
+      "member": "none",
+      "channel": 1,
+      "program": 42,
+      "colour": "blue",
+      "label": "PC42"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "amber",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Helix mod bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Helix reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle Whammy bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "whammy",
+      "colour": "pink",
+      "label": "Whammy"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo on TimeLine",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep and toe switch toggles wah",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Whammy treadle position",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3
+  ],
+  "ccs": [
+   1,
+   11,
+   12,
+   30,
+   31,
+   32,
+   33,
+   93
+  ],
+  "programs": [
+   40,
+   41,
+   42
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller for Helix, Whammy and TimeLine",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: Helix preset PC 40 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Press: Helix preset PC 41 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Press: Helix preset PC 42 on channel 1; active-only (one of switches 1-3 active at a time), lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggle Helix drive bypass on channel 1 CC31 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Press: toggle Helix mod bypass on channel 1 CC32 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Press: toggle Helix reverb bypass on channel 1 CC33 (127 = on, 0 = off)."
+   },
+   {
+    "number": 7,
+    "does": "Press: toggle Whammy bypass on channel 2 CC12 (127 = on, 0 = off)."
+   },
+   {
+    "number": 8,
+    "does": "Press: tap tempo on TimeLine channel 3 CC93 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1: sweep Helix wah on channel 1 CC1; toe switch toggles wah bypass on channel 1 CC30 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2: Whammy treadle on channel 2 CC11."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller for Helix, Whammy and TimeLine",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    },
+    "state": "wah_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 32
+    },
+    "state": "mod_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 33
+    },
+    "state": "reverb_on"
+   },
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "40",
+     "41",
+     "42"
+    ],
+    "default": "40"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "40"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC40",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "40"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "41"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC41",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "41"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "42"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC42",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "42"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 42
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "whammy_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Whammy",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

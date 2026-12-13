@@ -1,0 +1,665 @@
+{
+ "case": "R0061",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1044,
+    "output": 371,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000495,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.02,
+   "wall": 2.07,
+   "tok": {
+    "prompt": 11000,
+    "output": 629,
+    "reasoning": null,
+    "cache_hit": 10496
+   },
+   "error": null,
+   "usd": 0.000969,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy + Helix foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Exp 1",
+     "Switches 2-6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Whammy only while held: on press send ch10 CC12 value 127, on release send ch10 CC12 value 0; momentary (no colour specified)"
+     },
+     {
+      "number": 2,
+      "does": "Helix comp on/off: toggle bypass ch2 CC40 (values not specified)"
+     },
+     {
+      "number": 3,
+      "does": "Helix drive on/off: toggle bypass ch2 CC41 (values not specified)"
+     },
+     {
+      "number": 4,
+      "does": "Helix mod on/off: toggle bypass ch2 CC42 (values not specified)"
+     },
+     {
+      "number": 5,
+      "does": "Helix delay on/off: toggle bypass ch2 CC43 (values not specified)"
+     },
+     {
+      "number": 6,
+      "does": "Helix reverb on/off: toggle bypass ch2 CC44 (values not specified)"
+     },
+     {
+      "number": 7,
+      "does": "Helix tap: send ch2 CC64 value 127 (no colour specified)"
+     },
+     {
+      "number": 8,
+      "does": "Kill all five Helix effects: send bypass-off for comp ch2 CC40, drive ch2 CC41, mod ch2 CC42, delay ch2 CC43, reverb ch2 CC44 (values not specified)"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Whammy treadle: send ch10 CC11 expression (0-127)"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Whammy on only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 10,
+      "cc": 12,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "Whammy"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Helix comp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Helix drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Helix mod on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Helix delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Helix reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Helix tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill all five Helix effects",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "mod",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Kill"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Whammy treadle expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   10
+  ],
+  "ccs": [
+   11,
+   12,
+   40,
+   41,
+   42,
+   43,
+   44,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Whammy + Helix foot controller",
+  "controls_mentioned": [
+   "Switch 1",
+   "Exp 1",
+   "Switches 2-6",
+   "Switch 7",
+   "Switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Whammy only while held: on press send ch10 CC12 value 127, on release send ch10 CC12 value 0; momentary (no colour specified)"
+   },
+   {
+    "number": 2,
+    "does": "Helix comp on/off: toggle bypass ch2 CC40 (values not specified)"
+   },
+   {
+    "number": 3,
+    "does": "Helix drive on/off: toggle bypass ch2 CC41 (values not specified)"
+   },
+   {
+    "number": 4,
+    "does": "Helix mod on/off: toggle bypass ch2 CC42 (values not specified)"
+   },
+   {
+    "number": 5,
+    "does": "Helix delay on/off: toggle bypass ch2 CC43 (values not specified)"
+   },
+   {
+    "number": 6,
+    "does": "Helix reverb on/off: toggle bypass ch2 CC44 (values not specified)"
+   },
+   {
+    "number": 7,
+    "does": "Helix tap: send ch2 CC64 value 127 (no colour specified)"
+   },
+   {
+    "number": 8,
+    "does": "Kill all five Helix effects: send bypass-off for comp ch2 CC40, drive ch2 CC41, mod ch2 CC42, delay ch2 CC43, reverb ch2 CC44 (values not specified)"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Whammy treadle: send ch10 CC11 expression (0-127)"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy + Helix foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 44
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Whammy",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 12,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 12,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

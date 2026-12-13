@@ -1,0 +1,363 @@
+{
+ "case": "M0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 930,
+    "output": 168,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000255,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 8841,
+    "output": 360,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000525,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90 ch 7",
+    "controls_mentioned": [
+     "1 prog A",
+     "2 prog B",
+     "3 hotswitch, momentary",
+     "4 tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 20 to select program A; pressing with switch 2 (radio) selects program A exclusively."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 21 to select program B; pressing with switch 1 (radio) selects program B exclusively."
+     },
+     {
+      "number": 3,
+      "does": "Momentary press sends Control Change 40 (hotswitch)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Control Change 41 (tap)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select program A, exclusive with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "A",
+      "member": "none",
+      "channel": 7,
+      "program": 20,
+      "colour": "blue",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select program B, exclusive with switch 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "B",
+      "member": "none",
+      "channel": 7,
+      "program": 21,
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary hotswitch on CC 40",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 7,
+      "cc": 40,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "HOT"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo on CC 41",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 41,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   40,
+   41
+  ],
+  "programs": [
+   20,
+   21
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "H90 ch 7",
+  "controls_mentioned": [
+   "1 prog A",
+   "2 prog B",
+   "3 hotswitch, momentary",
+   "4 tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 20 to select program A; pressing with switch 2 (radio) selects program A exclusively."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 21 to select program B; pressing with switch 1 (radio) selects program B exclusively."
+   },
+   {
+    "number": 3,
+    "does": "Momentary press sends Control Change 40 (hotswitch)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Control Change 41 (tap)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90 ch 7",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "program",
+    "type": "enum",
+    "values": [
+     "A",
+     "B"
+    ],
+    "default": "A"
+   }
+  ],
+  "groups": [
+   {
+    "id": "program",
+    "kind": "radio",
+    "state": "program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "A"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "B"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "B"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "HOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 40,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 41,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

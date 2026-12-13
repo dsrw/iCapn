@@ -1,0 +1,3 @@
+# Cases never exported as training data, with the reason. (Held-out cases are always excluded.)
+R0003  close to held-out H10 (Whammy mode radio + treadle CC 11); probably coincidence, excluded to keep held-out fair
+R0049  close to held-out H04 (Infinity, press-then-release, white when stopped); the writer may have seen H04's check config

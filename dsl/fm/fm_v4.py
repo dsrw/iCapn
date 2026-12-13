@@ -435,6 +435,7 @@ def get_layout(case, seed, target, rec):
         if r2.get("ok"):
             raw = json.loads(r2["json"])
         rec["layout_redone"] = msg
+    rec["layout_raw"] = raw  # the teacher's own answer: a training target for the student's layout step
     return P.clean_layout(case, raw)
 
 
@@ -452,7 +453,7 @@ def run_plan(case, target, seed, rec):
         return None
     heads = C.v2_controls(layout)
     tree, feedback = None, None
-    for rnd in range(PLAN_TRIES):
+    for rnd in range(PLAN_TRIES if case.get("_corrections", True) else 1):
         # a fresh seed per correction: with the same one the teacher tends to repeat its answer
         [r] = fm_device.run_jobs([plan_job(case, layout, heads, facts, seed and seed * 10 + rnd, feedback)], target)
         rec["calls"] += H.model_calls([r])
@@ -520,6 +521,8 @@ def main():
     ap.add_argument("--votes", type=int, default=3)
     ap.add_argument("--tag", default="v4")
     ap.add_argument("--case-file", help="JSONL case file (cases.py format); --cases all runs every case")
+    ap.add_argument("--no-corrections", action="store_true",
+                    help="plan mode: one answer, no retries from the checks (how a real user's request runs)")
     ap.add_argument("--shard", default="1/1", help="i/n: run every n-th case starting at the i-th")
     ap.add_argument("--net-reruns", type=int, default=3, help="re-run cases lost to the network this many times")
     a = ap.parse_args()
@@ -539,6 +542,9 @@ def main():
         sel = list(cases)
     else:
         sel = [c for c in cases if any(c == x or c.startswith(x + "_") for x in a.cases.split(","))]
+    if a.no_corrections:
+        for c in cases.values():
+            c["_corrections"] = False
     i, n = (int(x) for x in a.shard.split("/"))
     work = [(cid, tgt, int(sd)) for cid in sel[i - 1::n] for tgt in a.target.split(",") for sd in a.seeds.split(",")]
     for attempt in range(a.net_reruns + 1):

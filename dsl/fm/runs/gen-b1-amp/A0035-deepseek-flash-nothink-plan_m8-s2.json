@@ -1,0 +1,722 @@
+{
+ "case": "A0035",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 1.96,
+   "tok": {
+    "prompt": 1046,
+    "output": 408,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.00054,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.96,
+   "wall": 2.97,
+   "tok": {
+    "prompt": 9783,
+    "output": 908,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.001277,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 5 on MIDI ch 12 to recall preset 5; radio button."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 6 on MIDI ch 12 to recall preset 6; radio button."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 7 on MIDI ch 12 to recall preset 7; radio button."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass on MIDI ch 12 CC49 (0/127); switch lit yellow."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on MIDI ch 12 CC50 (0/127); switch lit blue."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles reverb bypass on MIDI ch 12 CC51 (0/127); switch lit white."
+     },
+     {
+      "number": 7,
+      "does": "Press flips Verse/Chorus state each press, starting on Verse; green when Verse, red when Chorus."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles the selected state on/off: Verse = reverb only, Chorus = drive + delay + reverb; turning on turns off what the other state uses, turning off turns its own effects off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press sends Program Change 5 on MIDI ch 12 to recall preset 5; radio button.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_5",
+      "member": "none",
+      "channel": 12,
+      "program": 5,
+      "colour": "white",
+      "label": "Preset 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Press sends Program Change 6 on MIDI ch 12 to recall preset 6; radio button.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_6",
+      "member": "none",
+      "channel": 12,
+      "program": 6,
+      "colour": "white",
+      "label": "Preset 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Press sends Program Change 7 on MIDI ch 12 to recall preset 7; radio button.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_7",
+      "member": "none",
+      "channel": 12,
+      "program": 7,
+      "colour": "white",
+      "label": "Preset 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Press toggles drive bypass on MIDI ch 12 CC49 (0/127); switch lit yellow.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Press toggles delay bypass on MIDI ch 12 CC50 (0/127); switch lit blue.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Press toggles reverb bypass on MIDI ch 12 CC51 (0/127); switch lit white.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Press flips Verse/Chorus state each press, starting on Verse; green when Verse, red when Chorus.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "verse_chorus",
+      "channel": 12,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "red",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Press toggles the selected state on/off: Verse = reverb only, Chorus = drive + delay + reverb; turning on turns off what the other state uses, turning off turns its own effects off.",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "verse_chorus",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   49,
+   50,
+   51
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 5 on MIDI ch 12 to recall preset 5; radio button."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 6 on MIDI ch 12 to recall preset 6; radio button."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 7 on MIDI ch 12 to recall preset 7; radio button."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles drive bypass on MIDI ch 12 CC49 (0/127); switch lit yellow."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay bypass on MIDI ch 12 CC50 (0/127); switch lit blue."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles reverb bypass on MIDI ch 12 CC51 (0/127); switch lit white."
+   },
+   {
+    "number": 7,
+    "does": "Press flips Verse/Chorus state each press, starting on Verse; green when Verse, red when Chorus."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles the selected state on/off: Verse = reverb only, Chorus = drive + delay + reverb; turning on turns off what the other state uses, turning off turns its own effects off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 50
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 51
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verse_chorus",
+    "type": "enum",
+    "values": [
+     "verse",
+     "chorus"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_5",
+     "preset_6",
+     "preset_7"
+    ],
+    "default": "preset_5"
+   },
+   {
+    "id": "sw8_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "reverb"
+    ]
+   },
+   "chorus": {
+    "effects_on": [
+     "drive",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_5"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_6"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_7"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "verse_chorus"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "chorus": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "verse_chorus"
+     },
+     "cases": {
+      "verse": "Verse",
+      "chorus": "Chorus"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "verse_chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw8_on"
+       },
+       "then": {
+        "match": {
+         "get": "verse_chorus"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "chorus": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "verse_chorus"
+      },
+      "cases": {
+       "verse": "001F00",
+       "chorus": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "verse_chorus"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw8_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw8_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "verse_chorus"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "verse_chorus"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

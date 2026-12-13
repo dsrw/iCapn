@@ -1,0 +1,530 @@
+{
+ "case": "L0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1037,
+    "output": 248,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000421,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.2,
+   "wall": 2.25,
+   "tok": {
+    "prompt": 9025,
+    "output": 591,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00304,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC-600",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 1 value 127 on MIDI ch 16 each time, cycling the RC-600 through rec, play, overdub, play, overdub; LED red (rec), green (play), yellow (overdub), purple while stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 2 value 127 on MIDI ch 16, stopping the RC-600."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 3 value 127 on MIDI ch 16, clearing the RC-600."
+     },
+     {
+      "number": 4,
+      "does": "Press selects the track switch 1 works on, cycling Track 1, Track 2, Track 3 and back by sending CC 4 on MIDI ch 16 with values 0, 1, 2; label shows the track, starts on Track 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "REC/PLY cycling rec, play, overdub, play, overdub on CC 1 value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc600_looper",
+      "channel": 16,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "purple"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the RC-600 with CC 2 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc600_looper",
+      "value": "stopped",
+      "channel": 16,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "dark",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Clear the RC-600 with CC 3 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc600_looper",
+      "value": "empty",
+      "channel": 16,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "dark",
+      "label": "CLEAR"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle track 1/2/3 via CC 4 values 0,1,2 starting on Track 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rc600_track",
+      "channel": 16,
+      "cc": 4,
+      "steps": [
+       {
+        "value": "track_1",
+        "colour": "white",
+        "label": "TRK 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "track_2",
+        "colour": "white",
+        "label": "TRK 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "track_3",
+        "colour": "white",
+        "label": "TRK 3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "RC-600",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 1 value 127 on MIDI ch 16 each time, cycling the RC-600 through rec, play, overdub, play, overdub; LED red (rec), green (play), yellow (overdub), purple while stopped."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 2 value 127 on MIDI ch 16, stopping the RC-600."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 3 value 127 on MIDI ch 16, clearing the RC-600."
+   },
+   {
+    "number": 4,
+    "does": "Press selects the track switch 1 works on, cycling Track 1, Track 2, Track 3 and back by sending CC 4 on MIDI ch 16 with values 0, 1, 2; label shows the track, starts on Track 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC-600",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rc600_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "rc600_track",
+    "type": "enum",
+    "values": [
+     "track_1",
+     "track_2",
+     "track_3"
+    ],
+    "default": "track_1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rc600_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc600_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc600_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc600_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc600_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc600_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 16,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc600_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc600_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 16,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc600_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc600_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 16,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc600_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc600_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 16,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc600_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc600_looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "rc600_track"
+     },
+     "cases": {
+      "track_1": "FFFFFF",
+      "track_2": "FFFFFF",
+      "track_3": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc600_track"
+     },
+     "cases": {
+      "track_1": "TRK 1",
+      "track_2": "TRK 2",
+      "track_3": "TRK 3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rc600_track"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 4,
+        "value": {
+         "match": {
+          "get": "rc600_track"
+         },
+         "cases": {
+          "track_1": 0,
+          "track_2": 1,
+          "track_3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

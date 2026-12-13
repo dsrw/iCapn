@@ -1,0 +1,499 @@
+{
+ "case": "R0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.81,
+   "wall": 2.82,
+   "tok": {
+    "prompt": 1047,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000544,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 9824,
+    "output": 449,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003072,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss Katana MkII + GT-style multi-fx",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Katana preset down: CC 80 value 1 on channel 11, each press."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Katana preset up: CC 80 value 2 on channel 11, each press."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Katana booster on/off: bypass CC 16 on channel 11."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Katana mod on/off: bypass CC 17 on channel 11."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles multi-fx delay on/off: bypass CC 40 on channel 12."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles multi-fx reverb on/off: bypass CC 41 on channel 12."
+     },
+     {
+      "number": 7,
+      "does": "Press sends multi-fx tap: CC 64 value 127 on channel 12."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Katana preset down, sends CC80 value 1 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 80,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "PRESET DN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Katana preset up, sends CC80 value 2 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 80,
+      "value": 2,
+      "release_value": -1,
+      "colour": "white",
+      "label": "PRESET UP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Katana booster on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Katana mod on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "green",
+      "label": "MOD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Multi-fx delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Multi-fx reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Multi-fx tap tempo, sends CC64 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11,
+   12
+  ],
+  "ccs": [
+   16,
+   17,
+   40,
+   41,
+   64,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss Katana MkII + GT-style multi-fx",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Katana preset down: CC 80 value 1 on channel 11, each press."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Katana preset up: CC 80 value 2 on channel 11, each press."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles Katana booster on/off: bypass CC 16 on channel 11."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Katana mod on/off: bypass CC 17 on channel 11."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles multi-fx delay on/off: bypass CC 40 on channel 12."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles multi-fx reverb on/off: bypass CC 41 on channel 12."
+   },
+   {
+    "number": 7,
+    "does": "Press sends multi-fx tap: CC 64 value 127 on channel 12."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss Katana MkII + GT-style multi-fx",
+   "default_channel": 1
+  },
+  "bindings": {
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 40
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "PRESET DN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 80,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "PRESET UP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 80,
+        "value": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

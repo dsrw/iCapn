@@ -1,0 +1,632 @@
+{
+ "case": "A0022",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 1.99,
+   "tok": {
+    "prompt": 1054,
+    "output": 454,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000598,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.81,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 10166,
+    "output": 473,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000795,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Buttons 1-3",
+     "4",
+     "5",
+     "6",
+     "Button 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean amp channel: sends CC60 value 127 on channel 3 (bypass amp_clean) and turns off Crunch (CC61 = 0) and Lead (CC62 = 0) on channel 3, so only one channel is active."
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch amp channel: sends CC61 value 127 on channel 3 (bypass amp_crunch) and turns off Clean (CC60 = 0) and Lead (CC62 = 0) on channel 3, so only one channel is active."
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead amp channel: sends CC62 value 127 on channel 3 (bypass amp_lead) and turns off Clean (CC60 = 0) and Crunch (CC61 = 0) on channel 3, so only one channel is active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles gate on/off: sends CC63 on channel 3, 127 for on and 0 for off (bypass gate)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles boost on/off: sends CC64 on channel 3, 127 for on and 0 for off (bypass boost)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay on/off: sends CC12 on channel 5, 127 for on and 0 for off (bypass delay)."
+     },
+     {
+      "number": 7,
+      "does": "Between-songs reset: sends gate off (CC63 = 0, ch3), boost off (CC64 = 0, ch3), delay off (CC12 = 0, ch5), and selects Crunch (CC61 = 127, CC60 = 0, CC62 = 0, ch3)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch amp channel, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 3,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead amp channel, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gate",
+      "colour": "blue",
+      "label": "Gate"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Reset: gate, boost, delay off and back to Crunch",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "gate",
+       "boost",
+       "delay",
+       "amp_clean",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_crunch"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   5
+  ],
+  "ccs": [
+   12,
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Buttons 1-3",
+   "4",
+   "5",
+   "6",
+   "Button 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean amp channel: sends CC60 value 127 on channel 3 (bypass amp_clean) and turns off Crunch (CC61 = 0) and Lead (CC62 = 0) on channel 3, so only one channel is active."
+   },
+   {
+    "number": 2,
+    "does": "Selects Crunch amp channel: sends CC61 value 127 on channel 3 (bypass amp_crunch) and turns off Clean (CC60 = 0) and Lead (CC62 = 0) on channel 3, so only one channel is active."
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead amp channel: sends CC62 value 127 on channel 3 (bypass amp_lead) and turns off Clean (CC60 = 0) and Crunch (CC61 = 0) on channel 3, so only one channel is active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles gate on/off: sends CC63 on channel 3, 127 for on and 0 for off (bypass gate)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles boost on/off: sends CC64 on channel 3, 127 for on and 0 for off (bypass boost)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay on/off: sends CC12 on channel 5, 127 for on and 0 for off (bypass delay)."
+   },
+   {
+    "number": 7,
+    "does": "Between-songs reset: sends gate off (CC63 = 0, ch3), boost off (CC64 = 0, ch3), delay off (CC12 = 0, ch5), and selects Crunch (CC61 = 127, CC60 = 0, CC62 = 0, ch3)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 60
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 61
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 62
+    },
+    "state": "amp_lead_on"
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 63
+    },
+    "state": "gate_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 64
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 12
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gate_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Gate",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": {
+        "get": "gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "gate_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

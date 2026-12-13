@@ -1,0 +1,435 @@
+{
+ "case": "M0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 975,
+    "output": 212,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000359,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.23,
+   "wall": 2.27,
+   "tok": {
+    "prompt": 9237,
+    "output": 314,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002772,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latch: toggles fuzz bypass on ch15 CC10 (0 bypassed / 127 active)"
+     },
+     {
+      "number": 2,
+      "does": "Latch: toggles octave bypass on ch15 CC11 (0 bypassed / 127 active)"
+     },
+     {
+      "number": 3,
+      "does": "Latch: toggles delay bypass on ch15 CC12 (0 bypassed / 127 active)"
+     },
+     {
+      "number": 4,
+      "does": "Momentary: sends CC90 on ch15, 127 on press down and 0 on release"
+     },
+     {
+      "number": 5,
+      "does": "Momentary: sends CC91 on ch15, 127 on press down and 0 on release"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latch fuzz on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "green",
+      "label": "FUZZ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latch octave on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "blue",
+      "label": "OCT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latch delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary CC90, 127 down 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 90,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "CC90"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary CC91, 127 down 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 91,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "CC91"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   10,
+   11,
+   12,
+   90,
+   91
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latch: toggles fuzz bypass on ch15 CC10 (0 bypassed / 127 active)"
+   },
+   {
+    "number": 2,
+    "does": "Latch: toggles octave bypass on ch15 CC11 (0 bypassed / 127 active)"
+   },
+   {
+    "number": 3,
+    "does": "Latch: toggles delay bypass on ch15 CC12 (0 bypassed / 127 active)"
+   },
+   {
+    "number": 4,
+    "does": "Momentary: sends CC90 on ch15, 127 on press down and 0 on release"
+   },
+   {
+    "number": 5,
+    "does": "Momentary: sends CC91 on ch15, 127 on press down and 0 on release"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 10
+    },
+    "state": "fuzz_on"
+   },
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 11
+    },
+    "state": "octave_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 12
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CC90",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 90,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CC91",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

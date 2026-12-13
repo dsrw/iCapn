@@ -1,0 +1,598 @@
+{
+ "case": "A0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.65,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 1029,
+    "output": 360,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000553,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.14,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 9979,
+    "output": 504,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003185,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage-style board",
+    "controls_mentioned": [
+     "1 Stomp A",
+     "2 Stomp B",
+     "3 Stomp C",
+     "4 Stomp D",
+     "5 Delay",
+     "6 Reverb",
+     "7 clears the lot"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Stomp A on/off: ch1 CC17 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Stomp B on/off: ch1 CC18 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Stomp C on/off: ch1 CC19 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Stomp D on/off: ch1 CC20 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Delay on/off: ch1 CC27 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Reverb on/off: ch1 CC29 (bypass), value 0 = off / 127 = on."
+     },
+     {
+      "number": 7,
+      "does": "Clears the lot: sends ch1 CC17, CC18, CC19, CC20, CC27, CC29 with value 0 to turn everything on switches 1-6 off (dry start for next song)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "red",
+      "label": "STOMP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Stomp B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "STOMP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Stomp C on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "yellow",
+      "label": "STOMP C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Stomp D on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_d",
+      "colour": "green",
+      "label": "STOMP D"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Clear all effects off for a dry start",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "stomp_a",
+       "stomp_b",
+       "stomp_c",
+       "stomp_d",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   20,
+   27,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Stage-style board",
+  "controls_mentioned": [
+   "1 Stomp A",
+   "2 Stomp B",
+   "3 Stomp C",
+   "4 Stomp D",
+   "5 Delay",
+   "6 Reverb",
+   "7 clears the lot"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Stomp A on/off: ch1 CC17 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Stomp B on/off: ch1 CC18 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Stomp C on/off: ch1 CC19 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Stomp D on/off: ch1 CC20 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 5,
+    "does": "Toggles Delay on/off: ch1 CC27 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 6,
+    "does": "Toggles Reverb on/off: ch1 CC29 (bypass), value 0 = off / 127 = on."
+   },
+   {
+    "number": 7,
+    "does": "Clears the lot: sends ch1 CC17, CC18, CC19, CC20, CC27, CC29 with value 0 to turn everything on switches 1-6 off (dry start for next song)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage-style board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 29
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_d_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP D",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_d_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": {
+        "get": "stomp_d_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "stomp_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_b_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_c_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_d_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

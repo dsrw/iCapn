@@ -1,0 +1,160 @@
+{
+ "case": "S0045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 929,
+    "output": 85,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000193,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 8231,
+    "output": 82,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002267,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Keeley Eccos",
+    "controls_mentioned": [
+     "tap switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: on stomp sends MIDI CC 21 value 64 on channel 12; on release sends MIDI CC 21 value 0 on channel 12."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC 21 value 64 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 21,
+      "value": 64,
+      "release_value": 0,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   21
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Keeley Eccos",
+  "controls_mentioned": [
+   "tap switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: on stomp sends MIDI CC 21 value 64 on channel 12; on release sends MIDI CC 21 value 0 on channel 12."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Keeley Eccos",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 21,
+        "value": 64
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 21,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

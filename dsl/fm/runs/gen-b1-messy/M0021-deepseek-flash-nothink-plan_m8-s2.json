@@ -1,0 +1,484 @@
+{
+ "case": "M0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1007,
+    "output": 239,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000363,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 9386,
+    "output": 449,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000683,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "SYN-2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean module: bypass amp_clean on ch6 CC80 (exclusive with sw2/sw3)"
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch module: bypass amp_crunch on ch6 CC81 (exclusive with sw1/sw3)"
+     },
+     {
+      "number": 3,
+      "does": "Selects lead module: bypass amp_lead on ch6 CC82 (exclusive with sw1/sw2)"
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: bypass boost on ch12 CC30"
+     },
+     {
+      "number": 5,
+      "does": "Panic: disables boost (bypass boost ch12 CC30 off) and selects clean module (bypass amp_clean ch6 CC80), regardless of current state"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp module, exclusive with crunch and lead",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch amp module, exclusive with clean and lead",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_crunch",
+      "member": "amp_crunch",
+      "channel": 6,
+      "program": -1,
+      "colour": "orange",
+      "label": "CRUNCH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead amp module, exclusive with clean and crunch",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 6,
+      "program": -1,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Panic: kill boost and return to clean module",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "amp_crunch",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "OH NO"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   12
+  ],
+  "ccs": [
+   30,
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "SYN-2",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects clean module: bypass amp_clean on ch6 CC80 (exclusive with sw2/sw3)"
+   },
+   {
+    "number": 2,
+    "does": "Selects crunch module: bypass amp_crunch on ch6 CC81 (exclusive with sw1/sw3)"
+   },
+   {
+    "number": 3,
+    "does": "Selects lead module: bypass amp_lead on ch6 CC82 (exclusive with sw1/sw2)"
+   },
+   {
+    "number": 4,
+    "does": "Toggles boost on/off: bypass boost on ch12 CC30"
+   },
+   {
+    "number": 5,
+    "does": "Panic: disables boost (bypass boost ch12 CC30 off) and selects clean module (bypass amp_clean ch6 CC80), regardless of current state"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "SYN-2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 81
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 82
+    },
+    "state": "amp_lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 30
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_crunch",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_crunch": "amp_crunch",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CRUNCH",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "OH NO",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

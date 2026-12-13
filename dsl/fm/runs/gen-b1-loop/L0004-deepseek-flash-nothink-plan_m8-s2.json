@@ -1,0 +1,510 @@
+{
+ "case": "L0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1037,
+    "output": 197,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000284,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 9177,
+    "output": 408,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000646,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Button 1",
+     "Button 2",
+     "Buttons 3",
+     "Buttons 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC1 value 127 on ch11 to advance the loop: record \u2192 play \u2192 overdub \u2192 play \u2192 overdub\u2026; from stopped it plays. LED: red while recording, green while playing, orange while overdubbing, blue while stopped with a loop waiting."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC4 value 127 on ch11 to stop."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles modifier A on/off (bypass ch11 CC30)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles modifier B on/off (bypass ch11 CC31)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record \u2192 play \u2192 overdub \u2192 play \u2192 overdub\u2026; from stopped plays",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 11,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 2,
+      "play_value": 127,
+      "overdub_cc": 3,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper (CC4 value 127)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 4,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle modifier A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "modifier_a",
+      "colour": "yellow",
+      "label": "MOD A"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle modifier B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "modifier_b",
+      "colour": "purple",
+      "label": "MOD B"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Blooper",
+  "controls_mentioned": [
+   "Button 1",
+   "Button 2",
+   "Buttons 3",
+   "Buttons 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC1 value 127 on ch11 to advance the loop: record \u2192 play \u2192 overdub \u2192 play \u2192 overdub\u2026; from stopped it plays. LED: red while recording, green while playing, orange while overdubbing, blue while stopped with a loop waiting."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC4 value 127 on ch11 to stop."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles modifier A on/off (bypass ch11 CC30)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles modifier B on/off (bypass ch11 CC31)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "modifier_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 30
+    },
+    "state": "modifier_a_on"
+   },
+   "modifier_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 31
+    },
+    "state": "modifier_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "modifier_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "modifier_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 11,
+            "cc": 2,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 11,
+              "cc": 3,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 11,
+                "cc": 2,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 11,
+                  "cc": 2,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 4,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "modifier_a_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "MOD A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "modifier_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "modifier_a",
+       "on": {
+        "get": "modifier_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "modifier_b_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOD B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "modifier_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "modifier_b",
+       "on": {
+        "get": "modifier_b_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

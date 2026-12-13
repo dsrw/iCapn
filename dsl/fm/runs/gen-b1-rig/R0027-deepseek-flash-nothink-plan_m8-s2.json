@@ -1,0 +1,333 @@
+{
+ "case": "R0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 992,
+    "output": 159,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000263,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 9179,
+    "output": 300,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000517,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Enzo on/off via bypass on channel 5 CC14."
+     },
+     {
+      "number": 2,
+      "does": "Cycles synth mode Mono, Poly, Arp, Dry then back to Mono, sending CC 29 values 0, 1, 2, 3; label shows the mode; colour cyan for Mono, purple for Poly, orange for Arp, white for Dry."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Filter, sending CC 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Enzo on/off (bypass ch5 CC14)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "cyan",
+      "label": "Enzo"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles synth mode Mono/Poly/Arp/Dry on CC29 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_mode",
+      "channel": 5,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "mono",
+        "colour": "cyan",
+        "label": "Mono",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "poly",
+        "colour": "purple",
+        "label": "Poly",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "arp",
+        "colour": "orange",
+        "label": "Arp",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "dry",
+        "colour": "white",
+        "label": "Dry",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Filter position sent as CC4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   4,
+   14,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Enzo",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Enzo on/off via bypass on channel 5 CC14."
+   },
+   {
+    "number": 2,
+    "does": "Cycles synth mode Mono, Poly, Arp, Dry then back to Mono, sending CC 29 values 0, 1, 2, 3; label shows the mode; colour cyan for Mono, purple for Poly, orange for Arp, white for Dry."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Filter, sending CC 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "mono",
+     "poly",
+     "arp",
+     "dry"
+    ],
+    "default": "mono"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Enzo",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "mono": "00FFFF",
+      "poly": "800080",
+      "arp": "FF8000",
+      "dry": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "mono": "Mono",
+      "poly": "Poly",
+      "arp": "Arp",
+      "dry": "Dry"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "synth_mode"
+         },
+         "cases": {
+          "mono": 0,
+          "poly": 1,
+          "arp": 2,
+          "dry": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

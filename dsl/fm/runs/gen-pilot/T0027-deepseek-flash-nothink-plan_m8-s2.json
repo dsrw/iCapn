@@ -1,0 +1,420 @@
+{
+ "case": "T0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 982,
+    "output": 181,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000286,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 8770,
+    "output": 302,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.00051,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TimeLine looper",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "MIDI ch 7: press cycles record \u2192 play \u2192 overdub \u2192 play \u2192 overdub\u2026; record/overdub sends CC 87 value 127, play sends CC 86 value 127; after a stop, next press just plays (CC 86 value 127). LED red while recording, green while playing, orange while overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "MIDI ch 7: press sends CC 85 value 127 to stop; after stop, button 1 resumes with play only."
+     },
+     {
+      "number": 3,
+      "does": "MIDI ch 7: press sends CC 89 value 127 to undo."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record/play/overdub cycle, resumes with play after stop",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 87,
+      "record_value": 127,
+      "play_cc": 86,
+      "play_value": 127,
+      "overdub_cc": 87,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 7,
+      "cc": 85,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Undo last loop layer",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 89,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "UNDO"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   85,
+   86,
+   87,
+   89
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "TimeLine looper",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "MIDI ch 7: press cycles record \u2192 play \u2192 overdub \u2192 play \u2192 overdub\u2026; record/overdub sends CC 87 value 127, play sends CC 86 value 127; after a stop, next press just plays (CC 86 value 127). LED red while recording, green while playing, orange while overdubbing."
+   },
+   {
+    "number": 2,
+    "does": "MIDI ch 7: press sends CC 85 value 127 to stop; after stop, button 1 resumes with play only."
+   },
+   {
+    "number": 3,
+    "does": "MIDI ch 7: press sends CC 89 value 127 to undo."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TimeLine looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 87,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 86,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 87,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 86,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 86,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 85,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "UNDO",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 89,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

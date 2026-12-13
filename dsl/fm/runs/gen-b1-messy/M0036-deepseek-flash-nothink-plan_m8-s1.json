@@ -1,0 +1,292 @@
+{
+ "case": "M0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.91,
+   "tok": {
+    "prompt": 969,
+    "output": 102,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000225,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 8168,
+    "output": 222,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002416,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Flint trem on channel 4",
+    "controls_mentioned": [
+     "One switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Starts off (LED dark); first press turns trem on slow (CC 20 value 30, LED green); next press fast (CC 20 value 90, LED red); then toggles slow/fast forever, never returning to off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tremolo speed: off -> slow -> fast -> slow -> fast ... never returns to off",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "trem_speed",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 30
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 90
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "SLOW"
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "FAST"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Flint trem on channel 4",
+  "controls_mentioned": [
+   "One switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Starts off (LED dark); first press turns trem on slow (CC 20 value 30, LED green); next press fast (CC 20 value 90, LED red); then toggles slow/fast forever, never returning to off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Flint trem on channel 4",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "trem_speed",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "trem_speed"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "trem_speed"
+     },
+     "cases": {
+      "off": "OFF",
+      "slow": "SLOW",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "trem_speed"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "trem_speed",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 20,
+          "value": 30
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "trem_speed"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "trem_speed",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 20,
+            "value": 90
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "trem_speed"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "trem_speed",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 20,
+              "value": 30
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

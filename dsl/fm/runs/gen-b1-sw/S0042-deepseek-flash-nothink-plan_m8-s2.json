@@ -1,0 +1,339 @@
+{
+ "case": "S0042",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 971,
+    "output": 117,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000206,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.96,
+   "wall": 2.0,
+   "tok": {
+    "prompt": 8367,
+    "output": 250,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000439,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Red Panda Tensor (ch 9)",
+    "controls_mentioned": [
+     "One switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles off -> hold -> reverse -> hold -> reverse ... (never returns to off); going to hold sends CC 30 value 127, going to reverse sends CC 31 value 127; on release the same CC is re-sent with value 0; LED dark when off, green when hold, orange when reverse."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles off -> hold -> reverse -> hold -> reverse ... (never back to off); hold sends CC30 127, reverse sends CC31 127, release re-sends same CC with 0; LED dark/green/orange",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "tensor_hold",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "hold",
+        "channel": 9,
+        "cc": 30,
+        "cc_value": 127
+       },
+       {
+        "from": "hold",
+        "to": "reverse",
+        "channel": 9,
+        "cc": 31,
+        "cc_value": 127
+       },
+       {
+        "from": "reverse",
+        "to": "hold",
+        "channel": 9,
+        "cc": 30,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "hold",
+        "colour": "green",
+        "label": "HOLD"
+       },
+       {
+        "value": "reverse",
+        "colour": "orange",
+        "label": "REV"
+       }
+      ],
+      "release_value": 0
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Red Panda Tensor (ch 9)",
+  "controls_mentioned": [
+   "One switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles off -> hold -> reverse -> hold -> reverse ... (never returns to off); going to hold sends CC 30 value 127, going to reverse sends CC 31 value 127; on release the same CC is re-sent with value 0; LED dark when off, green when hold, orange when reverse."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Red Panda Tensor (ch 9)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "tensor_hold",
+    "type": "enum",
+    "values": [
+     "off",
+     "hold",
+     "reverse"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "tensor_hold"
+     },
+     "cases": {
+      "off": "000000",
+      "hold": "00FF00",
+      "reverse": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tensor_hold"
+     },
+     "cases": {
+      "off": "OFF",
+      "hold": "HOLD",
+      "reverse": "REV"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tensor_hold"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "tensor_hold",
+         "value": "hold"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "tensor_hold"
+           },
+           "hold"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "tensor_hold",
+           "value": "reverse"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 31,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "tensor_hold"
+             },
+             "reverse"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "tensor_hold",
+             "value": "hold"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tensor_hold"
+         },
+         "hold"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 30,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tensor_hold"
+         },
+         "reverse"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 31,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

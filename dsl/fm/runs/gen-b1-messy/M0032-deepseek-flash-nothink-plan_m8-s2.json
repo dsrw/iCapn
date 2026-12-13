@@ -1,0 +1,330 @@
+{
+ "case": "M0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 989,
+    "output": 133,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000231,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 8553,
+    "output": 245,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000414,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hotone Ampero II",
+    "controls_mentioned": [
+     "one switch",
+     "second switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through amp models in order clean -> crunch -> lead -> clean, sending CC50 (clean, blue), CC51 (crunch, orange), CC52 (lead, red) on channel 9, all value 127; starts on clean."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay on/off, sending CC60 on channel 9."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles amp models clean -> crunch -> lead -> clean with per-model CC and colour",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp",
+      "channel": 9,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "blue",
+        "label": "CLEAN",
+        "cc_value": 127,
+        "cc": 50
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "CRUNCH",
+        "cc_value": 127,
+        "cc": 51
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "LEAD",
+        "cc_value": 127,
+        "cc": 52
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   60
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Hotone Ampero II",
+  "controls_mentioned": [
+   "one switch",
+   "second switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through amp models in order clean -> crunch -> lead -> clean, sending CC50 (clean, blue), CC51 (crunch, orange), CC52 (lead, red) on channel 9, all value 127; starts on clean."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles delay on/off, sending CC60 on channel 9."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hotone Ampero II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 60
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "0000FF",
+      "crunch": "FF8000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "CLEAN",
+      "crunch": "CRUNCH",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 52,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

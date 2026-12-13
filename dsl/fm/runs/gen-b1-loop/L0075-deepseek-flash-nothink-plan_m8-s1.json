@@ -1,0 +1,592 @@
+{
+ "case": "L0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1003,
+    "output": 232,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000391,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.81,
+   "wall": 1.86,
+   "tok": {
+    "prompt": 9025,
+    "output": 504,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002936,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go + Ditto MIDI looper",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 64 value 127 on ch 9, release sends CC 64 value 0, stepping the Ditto through rec>play>dub>play; LED shows red/green/yellow per state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 65 value 127 on ch 9 to stop the Ditto looper."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 1 on ch 1 to select POD Go preset 1; lit only while active (one lit at a time with switch 4)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 2 on ch 1 to select POD Go preset 2; lit only while active (one lit at a time with switch 3)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Step Ditto looper rec>play>dub>play on CC64, LED red/green/yellow per state",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "ditto",
+      "channel": 9,
+      "record_cc": 64,
+      "record_value": 127,
+      "play_cc": 64,
+      "play_value": 127,
+      "overdub_cc": 64,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the Ditto looper with CC65 value 127 on ch 9",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "ditto",
+      "value": "stopped",
+      "channel": 9,
+      "cc": 65,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select POD Go preset 1 via PC 1 on ch 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pod_go_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "blue",
+      "label": "P1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select POD Go preset 2 via PC 2 on ch 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pod_go_preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "purple",
+      "label": "P2"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   9
+  ],
+  "ccs": [
+   64,
+   65
+  ],
+  "programs": [
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "POD Go + Ditto MIDI looper",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 64 value 127 on ch 9, release sends CC 64 value 0, stepping the Ditto through rec>play>dub>play; LED shows red/green/yellow per state."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 65 value 127 on ch 9 to stop the Ditto looper."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 1 on ch 1 to select POD Go preset 1; lit only while active (one lit at a time with switch 4)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 2 on ch 1 to select POD Go preset 2; lit only while active (one lit at a time with switch 3)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go + Ditto MIDI looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "ditto",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "pod_go_preset",
+    "type": "enum",
+    "values": [
+     "1",
+     "2"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "pod_go_preset",
+    "kind": "radio",
+    "state": "pod_go_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "ditto"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "ditto"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ditto"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "ditto",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 64,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "ditto"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "ditto",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 64,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "ditto"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "ditto",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 64,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "ditto"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "ditto",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 9,
+                "cc": 64,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "ditto"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "ditto",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 9,
+                  "cc": 64,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ditto"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 64,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ditto"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 64,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ditto"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 64,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "ditto",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 65,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pod_go_preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pod_go_preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pod_go_preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pod_go_preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

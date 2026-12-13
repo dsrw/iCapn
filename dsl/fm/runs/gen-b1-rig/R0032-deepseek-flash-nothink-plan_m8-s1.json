@@ -1,0 +1,347 @@
+{
+ "case": "R0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 976,
+    "output": 184,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000325,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 9640,
+    "output": 228,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002865,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles preset A on/off via MIDI channel 8 CC30 (0 = off, 127 = on)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles preset B on/off via MIDI channel 8 CC31 (0 = off, 127 = on)."
+     },
+     {
+      "number": 3,
+      "does": "Momentary HotSwitch: sends MIDI channel 8 CC25 value 127 while pressed, 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sending MIDI channel 8 CC15."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle preset A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "preset_a",
+      "colour": "green",
+      "label": "PRESET A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle preset B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "preset_b",
+      "colour": "blue",
+      "label": "PRESET B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary HotSwitch while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 25,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "HOTSWITCH"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends CC15",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   15,
+   25,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles preset A on/off via MIDI channel 8 CC30 (0 = off, 127 = on)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles preset B on/off via MIDI channel 8 CC31 (0 = off, 127 = on)."
+   },
+   {
+    "number": 3,
+    "does": "Momentary HotSwitch: sends MIDI channel 8 CC25 value 127 while pressed, 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Expression pedal sending MIDI channel 8 CC15."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "preset_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 30
+    },
+    "state": "preset_a_on"
+   },
+   "preset_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 31
+    },
+    "state": "preset_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "preset_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset_b_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "preset_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "preset_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "preset_a",
+       "on": {
+        "get": "preset_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "preset_b_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "preset_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "preset_b",
+       "on": {
+        "get": "preset_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "HOTSWITCH",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 25,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

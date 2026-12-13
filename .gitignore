@@ -53,3 +53,5 @@ __pycache__/
 dsl/fm/fm_eval
 dsl/fm/models/
 dsl/fm/.venv-lamq/
+dsl/fm/.venv-mlx/
+dsl/fm/train/adapters/

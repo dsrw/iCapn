@@ -1,0 +1,345 @@
+{
+ "case": "M0011",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 941,
+    "output": 137,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000221,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 8398,
+    "output": 323,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000536,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.86,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 8724,
+    "output": 264,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000488,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "DD-500 MIDI foot controller (channel 13)",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: sends CC 70 on MIDI channel 13 on press."
+     },
+     {
+      "number": 2,
+      "does": "Subdivision cycle: each press sends CC 71 on MIDI channel 13, stepping 1/4 (value 0) > dotted 8th (value 1) > 1/8 (value 2) and wrapping back to 1/4; current subdivision shown on the display."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC 70 on channel 13 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Subdivision cycle: steps 1/4 > dotted 8th > 1/8, wrapping, sending CC 71 values 0,1,2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 13,
+      "cc": 71,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_8th",
+        "colour": "amber",
+        "label": "D8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "1/8",
+        "colour": "cyan",
+        "label": "1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 13
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "DD-500 MIDI foot controller (channel 13)",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: sends CC 70 on MIDI channel 13 on press."
+     },
+     {
+      "number": 2,
+      "does": "Subdivision cycle: each press sends CC 71 on MIDI channel 13, stepping 1/4 (value 0) > dotted 8th (value 1) > 1/8 (value 2) and wrapping back to 1/4; current subdivision shown on the display."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC 70 on channel 13 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Subdivision cycle: steps 1/4 > dotted 8th > 1/8, wrapping, sending CC 71 values 0,1,2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 13,
+      "cc": 71,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_8th",
+        "colour": "amber",
+        "label": "dot",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "1/8",
+        "colour": "cyan",
+        "label": "1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Tap tempo: sends CC 70 on channel 13 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 13, \"cc\": 70, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}, \"sw2\": {\"what_it_must_do\": \"Subdivision cycle: steps 1/4 > dotted 8th > 1/8, wrapping, sending CC 71 values 0,1,2\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"subdivision\", \"channel\": 13, \"cc\": 71, \"steps\": [{\"value\": \"1/4\", \"colour\": \"green\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"dotted_8th\", \"colour\": \"amber\", \"label\": \"D8\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"1/8\", \"colour\": \"cyan\", \"label\": \"1/8\", \"cc_value\": 2, \"cc\": -1}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: label 2 want one of [\"dot\"] got 'D8'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   70,
+   71
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "DD-500 MIDI foot controller (channel 13)",
+  "controls_mentioned": [
+   "sw1",
+   "sw2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: sends CC 70 on MIDI channel 13 on press."
+   },
+   {
+    "number": 2,
+    "does": "Subdivision cycle: each press sends CC 71 on MIDI channel 13, stepping 1/4 (value 0) > dotted 8th (value 1) > 1/8 (value 2) and wrapping back to 1/4; current subdivision shown on the display."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "DD-500 MIDI foot controller (channel 13)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "dotted_8th",
+     "1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "1/4": "00FF00",
+      "dotted_8th": "FFA000",
+      "1/8": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "dotted_8th": "dot",
+      "1/8": "1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 71,
+        "value": {
+         "match": {
+          "get": "subdivision"
+         },
+         "cases": {
+          "1/4": 0,
+          "dotted_8th": 1,
+          "1/8": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

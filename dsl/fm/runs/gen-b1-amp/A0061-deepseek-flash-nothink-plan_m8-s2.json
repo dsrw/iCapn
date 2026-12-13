@@ -1,0 +1,764 @@
+{
+ "case": "A0061",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 1083,
+    "output": 400,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000541,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.74,
+   "wall": 2.76,
+   "tok": {
+    "prompt": 10069,
+    "output": 787,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.001143,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "synergy",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Picks the clean module: bypasses amp_clean on ch14 CC1 (and unbypasses the others as needed)"
+     },
+     {
+      "number": 2,
+      "does": "Picks the crunch module: bypasses amp_crunch on ch14 CC2 (and unbypasses the others as needed)"
+     },
+     {
+      "number": 3,
+      "does": "Picks the lead module: bypasses amp_lead on ch14 CC3 (and unbypasses the others as needed)"
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off: bypass ch14 CC4"
+     },
+     {
+      "number": 5,
+      "does": "Toggles boost on/off: bypass ch14 CC5"
+     },
+     {
+      "number": 6,
+      "does": "Flips between Song 1 and Song 2 (Song 1 = clean module + delay; Song 2 = lead module + boost + delay)"
+     },
+     {
+      "number": 7,
+      "does": "Turns the selected song on/off: on kills effects the song doesn't use; off kills the song's effects but leaves the module"
+     },
+     {
+      "number": 8,
+      "does": "Reset: turns delay + boost off and goes back to the clean module"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Picks the clean module (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 14,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Picks the crunch module (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 14,
+      "program": -1,
+      "colour": "amber",
+      "label": "CRUNCH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Picks the lead module (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 14,
+      "program": -1,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "orange",
+      "label": "BOOST"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Flips between Song 1 and Song 2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song",
+      "channel": 14,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "song1",
+        "colour": "cyan",
+        "label": "SONG 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "song2",
+        "colour": "purple",
+        "label": "SONG 2",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Turns the selected song on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song",
+      "scenes": [
+       {
+        "value": "song1",
+        "amp": "clean",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "song2",
+        "amp": "lead",
+        "effects_on": [
+         "boost",
+         "delay"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Reset: delay + boost off, back to clean module",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "delay",
+       "boost",
+       "amp_crunch",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "synergy",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Picks the clean module: bypasses amp_clean on ch14 CC1 (and unbypasses the others as needed)"
+   },
+   {
+    "number": 2,
+    "does": "Picks the crunch module: bypasses amp_crunch on ch14 CC2 (and unbypasses the others as needed)"
+   },
+   {
+    "number": 3,
+    "does": "Picks the lead module: bypasses amp_lead on ch14 CC3 (and unbypasses the others as needed)"
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off: bypass ch14 CC4"
+   },
+   {
+    "number": 5,
+    "does": "Toggles boost on/off: bypass ch14 CC5"
+   },
+   {
+    "number": 6,
+    "does": "Flips between Song 1 and Song 2 (Song 1 = clean module + delay; Song 2 = lead module + boost + delay)"
+   },
+   {
+    "number": 7,
+    "does": "Turns the selected song on/off: on kills effects the song doesn't use; off kills the song's effects but leaves the module"
+   },
+   {
+    "number": 8,
+    "does": "Reset: turns delay + boost off and goes back to the clean module"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "synergy",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 1
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 2
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 3
+    },
+    "state": "amp_lead_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 4
+    },
+    "state": "delay_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 5
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song",
+    "type": "enum",
+    "values": [
+     "song1",
+     "song2"
+    ],
+    "default": "song1"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw7_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "song1": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "clean"
+   },
+   "song2": {
+    "effects_on": [
+     "boost",
+     "delay"
+    ],
+    "amp": "lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CRUNCH",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "song1": "00FFFF",
+      "song2": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "song1": "SONG 1",
+      "song2": "SONG 2"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw7_on"
+       },
+       "then": {
+        "match": {
+         "get": "song"
+        },
+        "cases": {
+         "song1": "00FFFF",
+         "song2": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song"
+      },
+      "cases": {
+       "song1": "001F1F",
+       "song2": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw7_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw7_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

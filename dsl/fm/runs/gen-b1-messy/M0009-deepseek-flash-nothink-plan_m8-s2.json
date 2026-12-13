@@ -1,0 +1,370 @@
+{
+ "case": "M0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 997,
+    "output": 224,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000342,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 9080,
+    "output": 224,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000434,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "4-switch floor pedalboard",
+    "controls_mentioned": [
+     "far left switch",
+     "the one next to it",
+     "the chorus switch",
+     "far right switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor bypass on MIDI ch5 CC1 (127 = on, 0 = off); LED green when on, off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on MIDI ch5 CC2 (127 = on, 0 = off); LED red when on, off when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI ch5 CC3 (127 = on, 0 = off); LED purple when on, off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI ch5 CC4 (127 = on, 0 = off); LED blue when on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching compressor on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching drive on/off, red LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching chorus on/off, purple LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "purple",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching delay on/off, blue LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "4-switch floor pedalboard",
+  "controls_mentioned": [
+   "far left switch",
+   "the one next to it",
+   "the chorus switch",
+   "far right switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles compressor bypass on MIDI ch5 CC1 (127 = on, 0 = off); LED green when on, off when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive bypass on MIDI ch5 CC2 (127 = on, 0 = off); LED red when on, off when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on MIDI ch5 CC3 (127 = on, 0 = off); LED purple when on, off when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on MIDI ch5 CC4 (127 = on, 0 = off); LED blue when on, off when bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "4-switch floor pedalboard",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 1
+    },
+    "state": "compressor_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 2
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 3
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 4
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

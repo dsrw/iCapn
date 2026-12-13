@@ -1,0 +1,652 @@
+{
+ "case": "R0042",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1034,
+    "output": 405,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000533,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.13,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 10635,
+    "output": 742,
+    "reasoning": null,
+    "cache_hit": 10240
+   },
+   "error": null,
+   "usd": 0.00107,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switches 1-4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends QC preset PC 10 on channel 2; only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Sends QC preset PC 11 on channel 2; only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Sends QC preset PC 12 on channel 2; only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Sends QC preset PC 13 on channel 2; only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Toggles BigSky bypass on channel 4, CC 102."
+     },
+     {
+      "number": 6,
+      "does": "Toggles H9 bypass on channel 6, CC 20."
+     },
+     {
+      "number": 7,
+      "does": "Taps the H9: CC 99, value 127 on channel 6."
+     },
+     {
+      "number": 8,
+      "does": "Kills both the BigSky (ch 4 CC 102) and the H9 (ch 6 CC 20)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "BigSky mix: CC 100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select QC preset PC 10, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "10",
+      "member": "none",
+      "channel": 2,
+      "program": 10,
+      "colour": "white",
+      "label": "P10"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select QC preset PC 11, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "11",
+      "member": "none",
+      "channel": 2,
+      "program": 11,
+      "colour": "white",
+      "label": "P11"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select QC preset PC 12, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "12",
+      "member": "none",
+      "channel": 2,
+      "program": 12,
+      "colour": "white",
+      "label": "P12"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select QC preset PC 13, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "13",
+      "member": "none",
+      "channel": 2,
+      "program": 13,
+      "colour": "white",
+      "label": "P13"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle BigSky bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BigSky"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle H9 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "purple",
+      "label": "H9"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo to H9 (CC 99 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 99,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill both BigSky and H9",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "bigsky",
+       "h9"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Kill"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "BigSky mix via CC 100 on channel 4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   4,
+   6
+  ],
+  "ccs": [
+   20,
+   99,
+   100,
+   102
+  ],
+  "programs": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Switches 1-4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends QC preset PC 10 on channel 2; only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Sends QC preset PC 11 on channel 2; only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Sends QC preset PC 12 on channel 2; only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Sends QC preset PC 13 on channel 2; only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 5,
+    "does": "Toggles BigSky bypass on channel 4, CC 102."
+   },
+   {
+    "number": 6,
+    "does": "Toggles H9 bypass on channel 6, CC 20."
+   },
+   {
+    "number": 7,
+    "does": "Taps the H9: CC 99, value 127 on channel 6."
+   },
+   {
+    "number": 8,
+    "does": "Kills both the BigSky (ch 4 CC 102) and the H9 (ch 6 CC 20)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "BigSky mix: CC 100 on channel 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   },
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "qc_preset",
+    "type": "enum",
+    "values": [
+     "10",
+     "11",
+     "12",
+     "13"
+    ],
+    "default": "10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "qc_preset",
+    "kind": "radio",
+    "state": "qc_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "13"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P13",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "13"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "H9",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "00FFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 99,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "bigsky_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "h9_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

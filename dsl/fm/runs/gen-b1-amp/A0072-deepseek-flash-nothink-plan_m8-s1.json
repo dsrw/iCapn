@@ -1,0 +1,398 @@
+{
+ "case": "A0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.07,
+   "tok": {
+    "prompt": 996,
+    "output": 284,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000451,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.79,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 8922,
+    "output": 381,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002795,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Iridium",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on MIDI ch 6 to Iridium (favourite 1); also sends CC102 value 0 on ch 8 to Volante (bypass on). Radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 1 on MIDI ch 6 to Iridium (favourite 2); also sends CC102 value 0 on ch 8 to Volante (bypass on). Radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 2 on MIDI ch 6 to Iridium (favourite 3, lead); also sends CC102 value 127 on ch 8 to Volante (bypass off). Radio colour."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Iridium bypass: sends CC102 on MIDI ch 6 to Iridium (alternating 127/0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Iridium favourite 1 (PC 0) and turn Volante off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "red",
+      "label": "FAV 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Iridium favourite 2 (PC 1) and turn Volante off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "red",
+      "label": "FAV 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Iridium favourite 3 (PC 2) and turn Volante on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "3",
+      "member": "volante",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "FAV 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Iridium bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "white",
+      "label": "IRIDIUM"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   8
+  ],
+  "ccs": [
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Iridium",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 0 on MIDI ch 6 to Iridium (favourite 1); also sends CC102 value 0 on ch 8 to Volante (bypass on). Radio colour."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 1 on MIDI ch 6 to Iridium (favourite 2); also sends CC102 value 0 on ch 8 to Volante (bypass on). Radio colour."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 2 on MIDI ch 6 to Iridium (favourite 3, lead); also sends CC102 value 127 on ch 8 to Volante (bypass off). Radio colour."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Iridium bypass: sends CC102 on MIDI ch 6 to Iridium (alternating 127/0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Iridium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    }
+   },
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "iridium_favourite",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "iridium_favourite",
+    "kind": "radio",
+    "state": "iridium_favourite",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "3": "volante"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "IRIDIUM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

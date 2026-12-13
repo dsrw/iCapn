@@ -1,0 +1,595 @@
+{
+ "case": "M0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 1093,
+    "output": 391,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000609,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 9978,
+    "output": 454,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003162,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Switches 1 to 5",
+     "Switch 6",
+     "delay switch",
+     "reverb switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles octave bypass on MIDI ch10 CC70 (on/off), normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz bypass on MIDI ch10 CC71 (on/off), normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI ch10 CC72 (on/off), normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI ch10 CC73 (on/off), normal on/off; while shift is held, becomes momentary oscillation on CC75 (127 on, 0 off) and turns orange, reverting to plain on/off with bypass state untouched when shift released."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on MIDI ch10 CC74 (on/off), normal on/off; while shift is held, becomes momentary freeze on CC76 (127 on, 0 off) and turns cyan, reverting to plain on/off with bypass state untouched when shift released."
+     },
+     {
+      "number": 6,
+      "does": "Shift button: does nothing when tapped; while held, delay switch (4) becomes momentary oscillation on CC75 and turns orange, and reverb switch (5) becomes momentary freeze on CC76 and turns cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles octave bypass on ch10 CC70, normal on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "blue",
+      "label": "OCT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles fuzz bypass on ch10 CC71, normal on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles chorus bypass on ch10 CC72, normal on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay bypass; while shift held, momentary oscillation on CC75 (127/0), orange",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY",
+      "while_held": "sw6",
+      "override_channel": 10,
+      "override_cc": 75,
+      "override_colour": "orange",
+      "override_label": "OSC"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb bypass; while shift held, momentary freeze on CC76 (127/0), cyan",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB",
+      "while_held": "sw6",
+      "override_channel": 10,
+      "override_cc": 76,
+      "override_colour": "cyan",
+      "override_label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Shift button: does nothing tapped; while held changes delay and reverb switches",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "Switches 1 to 5",
+   "Switch 6",
+   "delay switch",
+   "reverb switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles octave bypass on MIDI ch10 CC70 (on/off), normal on/off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles fuzz bypass on MIDI ch10 CC71 (on/off), normal on/off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on MIDI ch10 CC72 (on/off), normal on/off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on MIDI ch10 CC73 (on/off), normal on/off; while shift is held, becomes momentary oscillation on CC75 (127 on, 0 off) and turns orange, reverting to plain on/off with bypass state untouched when shift released."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb bypass on MIDI ch10 CC74 (on/off), normal on/off; while shift is held, becomes momentary freeze on CC76 (127 on, 0 off) and turns cyan, reverting to plain on/off with bypass state untouched when shift released."
+   },
+   {
+    "number": 6,
+    "does": "Shift button: does nothing when tapped; while held, delay switch (4) becomes momentary oscillation on CC75 and turns orange, and reverb switch (5) becomes momentary freeze on CC76 and turns cyan."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 70
+    },
+    "state": "octave_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 71
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 72
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 73
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 74
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "OSC"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 75,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 75,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FREEZE"
+      }
+     ],
+     "else": "REVERB"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 76,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "effect",
+         "ref": "reverb",
+         "on": {
+          "get": "reverb_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 76,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

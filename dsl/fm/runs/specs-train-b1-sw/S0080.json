@@ -1,0 +1,121 @@
+{
+ "name": "S0080",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc41 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "5 down",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "1 down",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc52 127"
+   ],
+   "led": {
+    "1": "purple",
+    "2": "purple"
+   }
+  },
+  {
+   "comment": "1 up",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch15 cc52 0"
+   ]
+  },
+  {
+   "comment": "2 down",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc53 127"
+   ]
+  },
+  {
+   "comment": "2 up",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": [
+    "cc ch15 cc53 0"
+   ]
+  },
+  {
+   "comment": "tap while 5 down",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc50 127"
+   ]
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "stutter while 5 down",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc51 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": [
+    "cc ch15 cc51 0"
+   ]
+  },
+  {
+   "comment": "5 up",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": [],
+   "led": {
+    "1": "dark",
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc40 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

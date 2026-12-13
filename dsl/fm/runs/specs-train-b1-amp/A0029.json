@@ -1,0 +1,124 @@
+{
+ "name": "A0029",
+ "steps": [
+  {
+   "comment": "press 2: setup on/off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc40 127",
+    "cc ch11 cc42 0",
+    "cc ch11 cc43 0",
+    "cc ch11 cc41 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: setup on/off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc40 0",
+    "cc ch11 cc41 0"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: setup on/off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc40 0",
+    "cc ch11 cc42 127",
+    "cc ch11 cc43 127",
+    "cc ch11 cc41 0"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: setup on/off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc42 0",
+    "cc ch11 cc43 0"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: setup on/off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc40 127",
+    "cc ch11 cc42 0",
+    "cc ch11 cc43 0",
+    "cc ch11 cc41 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc45 127"
+   ]
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

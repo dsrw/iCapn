@@ -1,0 +1,336 @@
+{
+ "case": "M0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 965,
+    "output": 122,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00021,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 8314,
+    "output": 279,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000458,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles on MIDI ch 4 CC 20: 1st press value 64 (armed, LED yellow), 2nd press value 127 (captured, LED red), 3rd press value 0 (released, LED green), then alternates 127 (captured, LED red) / 0 (released, LED green); LED off until first armed press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "arm (64), then capture (127) / release (0) alternating, with matching LEDs",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "zoia_state",
+      "transitions": [
+       {
+        "from": "idle",
+        "to": "armed",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 64
+       },
+       {
+        "from": "armed",
+        "to": "captured",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 127
+       },
+       {
+        "from": "captured",
+        "to": "released",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 0
+       },
+       {
+        "from": "released",
+        "to": "captured",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "idle",
+        "colour": "off",
+        "label": "IDLE"
+       },
+       {
+        "value": "armed",
+        "colour": "yellow",
+        "label": "ARMED"
+       },
+       {
+        "value": "captured",
+        "colour": "red",
+        "label": "CAPT"
+       },
+       {
+        "value": "released",
+        "colour": "green",
+        "label": "REL"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles on MIDI ch 4 CC 20: 1st press value 64 (armed, LED yellow), 2nd press value 127 (captured, LED red), 3rd press value 0 (released, LED green), then alternates 127 (captured, LED red) / 0 (released, LED green); LED off until first armed press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "zoia_state",
+    "type": "enum",
+    "values": [
+     "idle",
+     "armed",
+     "captured",
+     "released"
+    ],
+    "default": "idle"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "zoia_state"
+     },
+     "cases": {
+      "idle": "000000",
+      "armed": "FFEE33",
+      "captured": "FF0000",
+      "released": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "zoia_state"
+     },
+     "cases": {
+      "idle": "IDLE",
+      "armed": "ARMED",
+      "captured": "CAPT",
+      "released": "REL"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "zoia_state"
+         },
+         "idle"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "zoia_state",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 20,
+          "value": 64
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "zoia_state"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "zoia_state",
+           "value": "captured"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 20,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "zoia_state"
+             },
+             "captured"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "zoia_state",
+             "value": "released"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 20,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "zoia_state"
+               },
+               "released"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "zoia_state",
+               "value": "captured"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 4,
+                "cc": 20,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

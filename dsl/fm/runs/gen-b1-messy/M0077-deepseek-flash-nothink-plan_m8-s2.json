@@ -1,0 +1,366 @@
+{
+ "case": "M0077",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 969,
+    "output": 138,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000231,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 8774,
+    "output": 215,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000406,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 9182,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000458,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon TimeLine",
+    "controls_mentioned": [
+     "left switch",
+     "right switch",
+     "middle one"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeLine bypass on channel 11 via CC 102 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 93 value 127 on channel 11; no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends CC 97 value 127 on channel 11 for infinite repeats, release sends CC 97 value 0; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle TimeLine bypass on/off via CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "blue",
+      "label": "TL ON/OFF"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC 93 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary infinite repeats: 127 held, 0 released",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "INF HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 6,
+    "checks": 12
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Strymon TimeLine",
+    "controls_mentioned": [
+     "left switch",
+     "right switch",
+     "middle one"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeLine bypass on channel 11 via CC 102 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 93 value 127 on channel 11; no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends CC 97 value 127 on channel 11 for infinite repeats, release sends CC 97 value 0; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle TimeLine bypass on/off via CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "blue",
+      "label": "TL ON/OFF"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary infinite repeats: 127 held, 0 released via CC 97",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "INF HOLD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send tap tempo CC 93 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle TimeLine bypass on/off via CC 102\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"timeline\", \"colour\": \"blue\", \"label\": \"TL ON/OFF\"}}, \"sw2\": {\"what_it_must_do\": \"Send tap tempo CC 93 value 127 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 11, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"green\", \"label\": \"TAP\"}}, \"sw3\": {\"what_it_must_do\": \"Momentary infinite repeats: 127 held, 0 released\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 11, \"cc\": 97, \"on_value\": 127, \"off_value\": 0, \"colour\": \"amber\", \"label\": \"INF HOLD\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 3: midi want @[\"cc ch11 cc93 127\"] got @[\"cc ch11 cc97 127\"]\n- release 3: midi want @[] got @[\"cc ch11 cc97 0\"]\n- press 2: midi want @[\"cc ch11 cc97 127\"] got @[\"cc ch11 cc93 127\"]\n- release 2: midi want @[\"cc ch11 cc97 0\"] got @[]\n- press 3: midi want @[\"cc ch11 cc93 127\"] got @[\"cc ch11 cc97 127\"]\n- release 3: midi want @[] got @[\"cc ch11 cc97 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   93,
+   97,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Strymon TimeLine",
+  "controls_mentioned": [
+   "left switch",
+   "right switch",
+   "middle one"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles TimeLine bypass on channel 11 via CC 102 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo CC 93 value 127 on channel 11; no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Hold sends CC 97 value 127 on channel 11 for infinite repeats, release sends CC 97 value 0; no colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon TimeLine",
+   "default_channel": 1
+  },
+  "bindings": {
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TL ON/OFF",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "INF HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.7,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

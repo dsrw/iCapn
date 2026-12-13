@@ -1,0 +1,294 @@
+{
+ "case": "R0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 959,
+    "output": 134,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000223,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 9260,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000407,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pod Go",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles boost bypass on ch2 CC72 (on = yellow); hold edits parameters."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls wah sweep on ch2 CC1; toe switch toggles wah bypass ch2 CC71."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 controls volume on ch2 CC2."
+     }
+    ],
+    "param_edit": true
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press toggles boost bypass on ch2 CC72 (on = yellow); hold edits parameters.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Exp 1 controls wah sweep on ch2 CC1; toe switch toggles wah bypass ch2 CC71.",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 2,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Exp 2 controls volume on ch2 CC2.",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   1,
+   2,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Pod Go",
+  "controls_mentioned": [
+   "exp 1",
+   "exp 2",
+   "switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles boost bypass on ch2 CC72 (on = yellow); hold edits parameters."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls wah sweep on ch2 CC1; toe switch toggles wah bypass ch2 CC71."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2 controls volume on ch2 CC2."
+   }
+  ],
+  "param_edit": true
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pod Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 71
+    },
+    "state": "wah_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 72
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

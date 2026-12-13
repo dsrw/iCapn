@@ -1,0 +1,162 @@
+{
+ "name": "A0055",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch1 prog101"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc37 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc34 1"
+   ],
+   "label_has": {
+    "7": [
+     "2"
+    ]
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc34 2"
+   ],
+   "label_has": {
+    "7": [
+     "3"
+    ]
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: scene 1",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc34 0"
+   ]
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc15 127"
+   ]
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc15 0"
+   ]
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc34 1"
+   ],
+   "label_has": {
+    "7": [
+     "2"
+    ]
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch1 prog102"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc14 127"
+   ]
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

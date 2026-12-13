@@ -1,0 +1,214 @@
+{
+ "case": "S0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 951,
+    "output": 127,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00025,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 8505,
+    "output": 166,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002412,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "cheap generic MIDI glitch box",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold to stutter: sends CC 70 value 1 on channel 15 on press and CC 70 value 0 on channel 15 on release; active only while held."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 71 value 1 on channel 15 on press; nothing sent on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Hold to stutter: CC 70 = 1 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 70,
+      "on_value": 1,
+      "off_value": 0,
+      "colour": "red",
+      "label": "STUTTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: CC 71 = 1 on each press, nothing on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 71,
+      "value": 1,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 8,
+    "checks": 8
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   70,
+   71
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "cheap generic MIDI glitch box",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Hold to stutter: sends CC 70 value 1 on channel 15 on press and CC 70 value 0 on channel 15 on release; active only while held."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 71 value 1 on channel 15 on press; nothing sent on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "cheap generic MIDI glitch box",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STUTTER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 70,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 70,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 71,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 8
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 8,
+  "passed": 8,
+  "fails": []
+ },
+ "invented": []
+}

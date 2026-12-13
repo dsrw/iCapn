@@ -1,0 +1,163 @@
+{
+ "name": "L0066",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "press 1: record",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc11 1"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc11 2"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: mod A on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc30 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: stutter",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc25 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": [
+    "cc ch4 cc25 0"
+   ]
+  },
+  {
+   "comment": "press 1: overdub",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc11 3"
+   ],
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: mod B on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc31 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: stop",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc11 4"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: mod A off",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc30 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play from stopped",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc11 2"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

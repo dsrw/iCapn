@@ -1,0 +1,161 @@
+{
+ "name": "A0035",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "4": "dark",
+    "5": "dark",
+    "6": "dark",
+    "7": "green"
+   }
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog6"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: part on/off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc50 0",
+    "cc ch12 cc49 0",
+    "cc ch12 cc51 127"
+   ],
+   "led": {
+    "6": "neutral"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: part on/off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc51 0"
+   ],
+   "led": {
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "7": "red"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: part on/off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc50 127",
+    "cc ch12 cc49 127",
+    "cc ch12 cc51 127"
+   ],
+   "led": {
+    "4": "yellow",
+    "5": "blue",
+    "6": "neutral"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc49 0"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: part on/off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc49 0",
+    "cc ch12 cc50 0",
+    "cc ch12 cc51 0"
+   ],
+   "led": {
+    "5": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog7"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

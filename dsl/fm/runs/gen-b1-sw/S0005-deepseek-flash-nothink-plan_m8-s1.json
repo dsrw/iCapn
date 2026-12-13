@@ -1,0 +1,372 @@
+{
+ "case": "S0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 945,
+    "output": 91,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000205,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 8143,
+    "output": 216,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002401,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 8431,
+    "output": 215,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000416,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Polymoon",
+    "controls_mentioned": [
+     "just one button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the time division quarter -> dotted eighth -> eighth -> triplet and back to quarter via CC 17 on channel 5 with values 0, 40, 80, 120 in that order; the screen shows which division is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle time division quarter, dotted eighth, eighth, triplet and back to quarter via CC 17 values 0/40/80/120",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "time_division",
+      "channel": 5,
+      "cc": 17,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "white",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 17
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "white",
+        "label": "1/8D",
+        "cc_value": 40,
+        "cc": 17
+       },
+       {
+        "value": "eighth",
+        "colour": "white",
+        "label": "1/8",
+        "cc_value": 80,
+        "cc": 17
+       },
+       {
+        "value": "triplet",
+        "colour": "white",
+        "label": "1/8T",
+        "cc_value": 120,
+        "cc": 17
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 14
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Meris Polymoon",
+    "controls_mentioned": [
+     "just one button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the time division quarter -> dotted eighth -> eighth -> triplet and back to quarter via CC 17 on channel 5 with values 0, 40, 80, 120 in that order; the screen shows which division is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle time division quarter, dotted eighth, eighth, triplet and back to quarter via CC 17 values 0/40/80/120",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "time_division",
+      "channel": 5,
+      "cc": 17,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "white",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 17
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "white",
+        "label": "1/8.",
+        "cc_value": 40,
+        "cc": 17
+       },
+       {
+        "value": "eighth",
+        "colour": "white",
+        "label": "1/8",
+        "cc_value": 80,
+        "cc": 17
+       },
+       {
+        "value": "triplet",
+        "colour": "white",
+        "label": "1/8T",
+        "cc_value": 120,
+        "cc": 17
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Cycle time division quarter, dotted eighth, eighth, triplet and back to quarter via CC 17 values 0/40/80/120\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"time_division\", \"channel\": 5, \"cc\": 17, \"steps\": [{\"value\": \"quarter\", \"colour\": \"white\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": 17}, {\"value\": \"dotted_eighth\", \"colour\": \"white\", \"label\": \"1/8D\", \"cc_value\": 40, \"cc\": 17}, {\"value\": \"eighth\", \"colour\": \"white\", \"label\": \"1/8\", \"cc_value\": 80, \"cc\": 17}, {\"value\": \"triplet\", \"colour\": \"white\", \"label\": \"1/8T\", \"cc_value\": 120, \"cc\": 17}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: label 1 want one of [\"dot\",\"3/16\",\"1/8.\"] got '1/8D'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   17
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Meris Polymoon",
+  "controls_mentioned": [
+   "just one button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps the time division quarter -> dotted eighth -> eighth -> triplet and back to quarter via CC 17 on channel 5 with values 0, 40, 80, 120 in that order; the screen shows which division is active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Polymoon",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "time_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "FFFFFF",
+      "dotted_eighth": "FFFFFF",
+      "eighth": "FFFFFF",
+      "triplet": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8.",
+      "eighth": "1/8",
+      "triplet": "1/8T"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "time_division"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "quarter"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "dotted_eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 40
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 80
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "triplet"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 120
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

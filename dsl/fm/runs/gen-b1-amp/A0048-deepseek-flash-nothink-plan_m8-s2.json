@@ -1,0 +1,517 @@
+{
+ "case": "A0048",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 997,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000379,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 9380,
+    "output": 525,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.00081,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Generic MIDI tube amp",
+    "controls_mentioned": [
+     "Buttons 1",
+     "Buttons 2",
+     "Buttons 3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on MIDI channel 6 to select amp channel 1 (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 1 on MIDI channel 6 to select amp channel 2 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 2 on MIDI channel 6 to select amp channel 3 (one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles mid boost on/off via CC14 on MIDI channel 6; orange when on."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off via CC15 on MIDI channel 6; white when on."
+     },
+     {
+      "number": 6,
+      "does": "Toggles FX loop on/off via CC16 on MIDI channel 6; green when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects amp channel 1 via PC 0, one of three exclusive channels",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "red",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects amp channel 2 via PC 1, one of three exclusive channels",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "amber",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects amp channel 3 via PC 2, one of three exclusive channels",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "blue",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles mid boost on/off via CC14, orange when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mid_boost",
+      "colour": "orange",
+      "label": "BOOST"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb on/off via CC15, white when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles FX loop on/off via CC16, green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "green",
+      "label": "FX LOOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   14,
+   15,
+   16
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Generic MIDI tube amp",
+  "controls_mentioned": [
+   "Buttons 1",
+   "Buttons 2",
+   "Buttons 3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 0 on MIDI channel 6 to select amp channel 1 (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 1 on MIDI channel 6 to select amp channel 2 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 2 on MIDI channel 6 to select amp channel 3 (one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles mid boost on/off via CC14 on MIDI channel 6; orange when on."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb on/off via CC15 on MIDI channel 6; white when on."
+   },
+   {
+    "number": 6,
+    "does": "Toggles FX loop on/off via CC16 on MIDI channel 6; green when on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Generic MIDI tube amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mid_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 14
+    },
+    "state": "mid_boost_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 15
+    },
+    "state": "reverb_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 16
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mid_boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mid_boost_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mid_boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mid_boost",
+       "on": {
+        "get": "mid_boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

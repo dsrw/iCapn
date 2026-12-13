@@ -1,0 +1,375 @@
+{
+ "case": "R0040",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1002,
+    "output": 186,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000336,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.58,
+   "tok": {
+    "prompt": 9590,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002956,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2's toe switch",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps Whammy interval through Oct Up, 2 Oct Up, Oct Down, then back; sends ch3 CC20 values 10, 20, 30; label shows interval."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles detune on/off; sends ch3 CC13 bypass."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume, channel 2 CC 7."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles Whammy on/off; sends ch3 CC12 bypass."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle Whammy interval Oct Up / 2 Oct Up / Oct Down, then back; send ch3 CC20 values 10, 20, 30",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "whammy_interval",
+      "channel": 3,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "oct_up",
+        "colour": "green",
+        "label": "Oct Up",
+        "cc_value": 10,
+        "cc": -1
+       },
+       {
+        "value": "two_oct_up",
+        "colour": "orange",
+        "label": "2 Oct Up",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "oct_down",
+        "colour": "blue",
+        "label": "Oct Down",
+        "cc_value": 30,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle detune on/off via ch3 CC13 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "detune",
+      "colour": "purple",
+      "label": "Detune"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal, sends position on channel 2 CC 7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles Whammy on/off via ch3 CC12 bypass",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "whammy"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3
+  ],
+  "ccs": [
+   7,
+   12,
+   13,
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1",
+   "Exp 2's toe switch",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps Whammy interval through Oct Up, 2 Oct Up, Oct Down, then back; sends ch3 CC20 values 10, 20, 30; label shows interval."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles detune on/off; sends ch3 CC13 bypass."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Volume, channel 2 CC 7."
+   },
+   {
+    "number": 2,
+    "does": "Toe switch toggles Whammy on/off; sends ch3 CC12 bypass."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   },
+   "detune": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 13
+    },
+    "state": "detune_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "detune_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "whammy_interval",
+    "type": "enum",
+    "values": [
+     "oct_up",
+     "two_oct_up",
+     "oct_down"
+    ],
+    "default": "oct_up"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "whammy_interval"
+     },
+     "cases": {
+      "oct_up": "00FF00",
+      "two_oct_up": "FF8000",
+      "oct_down": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "whammy_interval"
+     },
+     "cases": {
+      "oct_up": "Oct Up",
+      "two_oct_up": "2 Oct Up",
+      "oct_down": "Oct Down"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "whammy_interval"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "whammy_interval"
+         },
+         "cases": {
+          "oct_up": 10,
+          "two_oct_up": 20,
+          "oct_down": 30
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "detune_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Detune",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "detune_on"
+      },
+      {
+       "op": "effect",
+       "ref": "detune",
+       "on": {
+        "get": "detune_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

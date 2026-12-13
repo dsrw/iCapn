@@ -1,0 +1,653 @@
+{
+ "case": "S0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.9,
+   "tok": {
+    "prompt": 1044,
+    "output": 449,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000664,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.22,
+   "tok": {
+    "prompt": 10264,
+    "output": 747,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003562,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TimeLine (MIDI ch 3) foot controller",
+    "controls_mentioned": [
+     "1-4 on/off for drive, chorus, TimeLine, reverb",
+     "5 tap",
+     "6 momentary infinite repeat",
+     "7 delay subdivision",
+     "8 kill everything from 1-4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive bypass on MIDI ch 3 CC80: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles chorus bypass on MIDI ch 3 CC81: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles TimeLine bypass on MIDI ch 3 CC102: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles reverb bypass on MIDI ch 3 CC82: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends tap tempo on MIDI ch 3 CC93 value 127; brief LED blink on press."
+     },
+     {
+      "number": 6,
+      "does": "Momentary infinite repeat on MIDI ch 3 CC97: sends 127 on press down and 0 on release; LED lit while held."
+     },
+     {
+      "number": 7,
+      "does": "Press cycles delay subdivision on MIDI ch 3 CC99 through values 1 (1/4), 2 (dotted 1/8), 3 (1/8), wrapping back to 1; LED colour shows current subdivision."
+     },
+     {
+      "number": 8,
+      "does": "Press kills everything from switches 1-4: sends 0 on MIDI ch 3 CC80, CC81, CC102 and CC82, turning all four off; momentary LED flash on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle TimeLine bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "cyan",
+      "label": "TIMELINE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send tap tempo CC93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Momentary infinite repeat, 127 down / 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "INF REP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle delay subdivision 1/4, dotted 1/8, 1/8",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 3,
+      "cc": 99,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "amber",
+        "label": "DOT 1/8",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "red",
+        "label": "1/8",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill all four effects from switches 1-4",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "timeline",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "orange",
+      "label": "KILL ALL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   93,
+   97,
+   99,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "TimeLine (MIDI ch 3) foot controller",
+  "controls_mentioned": [
+   "1-4 on/off for drive, chorus, TimeLine, reverb",
+   "5 tap",
+   "6 momentary infinite repeat",
+   "7 delay subdivision",
+   "8 kill everything from 1-4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles drive bypass on MIDI ch 3 CC80: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles chorus bypass on MIDI ch 3 CC81: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles TimeLine bypass on MIDI ch 3 CC102: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles reverb bypass on MIDI ch 3 CC82: sends 127 when engaging (LED on), 0 when bypassing (LED off)."
+   },
+   {
+    "number": 5,
+    "does": "Press sends tap tempo on MIDI ch 3 CC93 value 127; brief LED blink on press."
+   },
+   {
+    "number": 6,
+    "does": "Momentary infinite repeat on MIDI ch 3 CC97: sends 127 on press down and 0 on release; LED lit while held."
+   },
+   {
+    "number": 7,
+    "does": "Press cycles delay subdivision on MIDI ch 3 CC99 through values 1 (1/4), 2 (dotted 1/8), 3 (1/8), wrapping back to 1; LED colour shows current subdivision."
+   },
+   {
+    "number": 8,
+    "does": "Press kills everything from switches 1-4: sends 0 on MIDI ch 3 CC80, CC81, CC102 and CC82, turning all four off; momentary LED flash on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TimeLine (MIDI ch 3) foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 80
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 81
+    },
+    "state": "chorus_on"
+   },
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 82
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "eighth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TIMELINE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "INF REP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "FFA000",
+      "eighth": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "DOT 1/8",
+      "eighth": "1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 99,
+        "value": {
+         "match": {
+          "get": "subdivision"
+         },
+         "cases": {
+          "quarter": 1,
+          "dotted_eighth": 2,
+          "eighth": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF8000",
+    "label": "KILL ALL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "timeline_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

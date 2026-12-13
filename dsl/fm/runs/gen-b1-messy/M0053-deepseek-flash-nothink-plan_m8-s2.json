@@ -1,0 +1,491 @@
+{
+ "case": "M0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1034,
+    "output": 271,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000372,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 9492,
+    "output": 413,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000671,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Bogner Ecstasy",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the blue channel: sends bypass ch10 CC20; on/active colour blue, off colour dim/white."
+     },
+     {
+      "number": 2,
+      "does": "Selects the red channel: sends bypass ch10 CC21; on/active colour red, off colour dim/white."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the boost on/off: sends bypass ch10 CC23; on colour e.g. yellow, off dim/white."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the FX loop on/off: sends bypass ch10 CC24; on colour e.g. green, off dim/white."
+     },
+     {
+      "number": 5,
+      "does": "Resets to start: sends bypass ch10 CC23 (boost off) and bypass ch10 CC24 (loop off) and bypass ch10 CC20 (blue channel); momentary press flashes white."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects the blue channel, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch_blue",
+      "member": "ch_blue",
+      "channel": 10,
+      "program": -1,
+      "colour": "blue",
+      "label": "BLUE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects the red channel, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch_red",
+      "member": "ch_red",
+      "channel": 10,
+      "program": -1,
+      "colour": "red",
+      "label": "RED"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles the boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles the FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "green",
+      "label": "FX LOOP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Resets: boost and loop off, back to blue channel",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "ch_red"
+      ],
+      "effects_on": [
+       "ch_blue"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Bogner Ecstasy",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the blue channel: sends bypass ch10 CC20; on/active colour blue, off colour dim/white."
+   },
+   {
+    "number": 2,
+    "does": "Selects the red channel: sends bypass ch10 CC21; on/active colour red, off colour dim/white."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the boost on/off: sends bypass ch10 CC23; on colour e.g. yellow, off dim/white."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the FX loop on/off: sends bypass ch10 CC24; on colour e.g. green, off dim/white."
+   },
+   {
+    "number": 5,
+    "does": "Resets to start: sends bypass ch10 CC23 (boost off) and bypass ch10 CC24 (loop off) and bypass ch10 CC20 (blue channel); momentary press flashes white."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Bogner Ecstasy",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ch_blue": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 20
+    },
+    "state": "ch_blue_on"
+   },
+   "ch_red": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 21
+    },
+    "state": "ch_red_on"
+   },
+   "ch_green": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 22
+    },
+    "state": "ch_green_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 23
+    },
+    "state": "boost_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 24
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ch_green_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "ch_blue",
+     "ch_red"
+    ],
+    "default": "ch_blue"
+   },
+   {
+    "id": "ch_blue_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ch_red_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ch_blue": "ch_blue",
+     "ch_red": "ch_red"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch_blue"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BLUE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch_blue"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch_red"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RED",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch_red"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_loop_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ch_red_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ch_red",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ch_blue_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "ch_blue",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

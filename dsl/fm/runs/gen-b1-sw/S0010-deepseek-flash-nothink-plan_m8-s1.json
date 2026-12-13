@@ -1,0 +1,240 @@
+{
+ "case": "S0010",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 946,
+    "output": 122,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000242,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 8504,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002433,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RV-500",
+    "controls_mentioned": [
+     "button 1",
+     "button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles reverb bypass on ch 12 CC 80 (127 = on, 0 = bypass), latching like a normal pedal."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch 12 CC 82 value 127 (freeze on), release sends 0 (freeze off) \u2014 momentary."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching reverb on/off (bypass) on ch 12 CC 80",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary freeze: 127 on press, 0 on release, ch 12 CC 82",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 82,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   80,
+   82
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "RV-500",
+  "controls_mentioned": [
+   "button 1",
+   "button 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles reverb bypass on ch 12 CC 80 (127 = on, 0 = bypass), latching like a normal pedal."
+   },
+   {
+    "number": 2,
+    "does": "Press sends ch 12 CC 82 value 127 (freeze on), release sends 0 (freeze off) \u2014 momentary."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RV-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 80
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 82,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

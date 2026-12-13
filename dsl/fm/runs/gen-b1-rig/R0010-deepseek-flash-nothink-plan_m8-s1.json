@@ -1,0 +1,328 @@
+{
+ "case": "R0010",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 1001,
+    "output": 153,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000296,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1047,
+    "output": 242,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000341,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 9483,
+    "output": 224,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002813,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy DT",
+    "controls_mentioned": [
+     "exp 1",
+     "the toe switch",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles detune bypass on ch10 CC13 (127 = on, 0 = off); LED red when on, off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles drop-tune bypass on ch10 CC14 (127 = on, 0 = off); LED red when on, off when bypassed."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle sends CC 11 on ch10 (0-127) for whammy position; toe switch toggles whammy bypass on ch10 CC12 (127 = on, 0 = off), LED red when whammy engaged, off when bypassed."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle detune on/off, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "detune",
+      "colour": "red",
+      "label": "DETUNE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drop-tune on/off, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drop_tune",
+      "colour": "red",
+      "label": "DROP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Treadle sends whammy position CC 11; toe switch toggles whammy bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "whammy",
+      "channel": 10,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   11,
+   12,
+   13,
+   14
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 4 controls (exp 1; the toe switch; footswitch 1; footswitch 2) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "Whammy DT",
+  "controls_mentioned": [
+   "exp 1",
+   "the toe switch",
+   "footswitch 1",
+   "footswitch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles detune bypass on ch10 CC13 (127 = on, 0 = off); LED red when on, off when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles drop-tune bypass on ch10 CC14 (127 = on, 0 = off); LED red when on, off when bypassed."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Treadle sends CC 11 on ch10 (0-127) for whammy position; toe switch toggles whammy bypass on ch10 CC12 (127 = on, 0 = off), LED red when whammy engaged, off when bypassed."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy DT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   },
+   "detune": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 13
+    },
+    "state": "detune_on"
+   },
+   "drop_tune": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 14
+    },
+    "state": "drop_tune_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "detune_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drop_tune_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "detune_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DETUNE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "detune_on"
+      },
+      {
+       "op": "effect",
+       "ref": "detune",
+       "on": {
+        "get": "detune_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drop_tune_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DROP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drop_tune_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drop_tune",
+       "on": {
+        "get": "drop_tune_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,373 @@
+{
+ "case": "S0039",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 977,
+    "output": 142,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000275,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 8792,
+    "output": 293,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002651,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass toggle for H9 Max on channel 1: sends CC102 (bound bypass) with value 127."
+     },
+     {
+      "number": 2,
+      "does": "Cycles presets A\u2192B\u2192C\u2192A: each press sends value 127 on CC60 (A), then CC61 (B), then CC62 (C), repeating from A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC63 with value 127 on channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass toggle for H9 Max on channel 1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle presets A\u2192B\u2192C\u2192A, each a different CC at value 127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 127,
+        "cc": 60
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 127,
+        "cc": 61
+       },
+       {
+        "value": "C",
+        "colour": "blue",
+        "label": "C",
+        "cc_value": 127,
+        "cc": 62
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC63 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 63,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "H9 Max",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass toggle for H9 Max on channel 1: sends CC102 (bound bypass) with value 127."
+   },
+   {
+    "number": 2,
+    "does": "Cycles presets A\u2192B\u2192C\u2192A: each press sends value 127 on CC60 (A), then CC61 (B), then CC62 (C), repeating from A."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends CC63 with value 127 on channel 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H9 Max",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "FFA000",
+      "C": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "preset"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 61,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "C"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 62,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 63,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

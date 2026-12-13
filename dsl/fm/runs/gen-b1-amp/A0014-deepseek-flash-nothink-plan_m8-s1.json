@@ -1,0 +1,477 @@
+{
+ "case": "A0014",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1003,
+    "output": 336,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000516,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 9423,
+    "output": 345,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002865,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "generic 2 channel tube amp",
+    "controls_mentioned": [
+     "sw1 cleen",
+     "sw2 dirty",
+     "sw3 amp reverb",
+     "sw4 tremolo",
+     "sw5 reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC50 value 127 on ch12 to engage amp_clean; when clean is on this switch is lit green and switch 2 is unlit (only one of the two channels on at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC51 value 127 on ch12 to engage amp_dirty; when dirty is on this switch is lit red and switch 1 is unlit (only one of the two channels on at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle: press sends CC52 on ch12 alternating 127/0 to turn amp reverb on/off; lit amber when reverb is on, unlit when off."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle: press sends CC53 on ch12 alternating 127/0 to turn tremolo on/off; lit blue when tremolo is on, unlit when off."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC52 value 0 (reverb off), CC53 value 0 (tremolo off) and CC50 value 127 (amp_clean on) on ch12, restoring clean with reverb and tremolo off; flashes white briefly on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 12,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select dirty channel, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 12,
+      "program": -1,
+      "colour": "red",
+      "label": "DIRTY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "amber",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching tremolo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tremolo",
+      "colour": "blue",
+      "label": "TREM"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reset: reverb and trem off, back to clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb",
+       "tremolo",
+       "amp_dirty"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "generic 2 channel tube amp",
+  "controls_mentioned": [
+   "sw1 cleen",
+   "sw2 dirty",
+   "sw3 amp reverb",
+   "sw4 tremolo",
+   "sw5 reset"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC50 value 127 on ch12 to engage amp_clean; when clean is on this switch is lit green and switch 2 is unlit (only one of the two channels on at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC51 value 127 on ch12 to engage amp_dirty; when dirty is on this switch is lit red and switch 1 is unlit (only one of the two channels on at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle: press sends CC52 on ch12 alternating 127/0 to turn amp reverb on/off; lit amber when reverb is on, unlit when off."
+   },
+   {
+    "number": 4,
+    "does": "Latching toggle: press sends CC53 on ch12 alternating 127/0 to turn tremolo on/off; lit blue when tremolo is on, unlit when off."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC52 value 0 (reverb off), CC53 value 0 (tremolo off) and CC50 value 127 (amp_clean on) on ch12, restoring clean with reverb and tremolo off; flashes white briefly on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "generic 2 channel tube amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 51
+    },
+    "state": "amp_dirty_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 53
+    },
+    "state": "tremolo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_dirty_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIRTY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tremolo_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TREM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tremolo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": {
+        "get": "tremolo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "tremolo_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_dirty_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_dirty",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,553 @@
+{
+ "case": "A0016",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 986,
+    "output": 261,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000383,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.1,
+   "tok": {
+    "prompt": 8996,
+    "output": 623,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000925,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "Button 1",
+     "Button 2",
+     "Button 3",
+     "Button 4",
+     "Button 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "On MIDI channel 10, press sends PC 50 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+     },
+     {
+      "number": 2,
+      "does": "On MIDI channel 10, press sends PC 51 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+     },
+     {
+      "number": 3,
+      "does": "On MIDI channel 10, press sends PC 52 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+     },
+     {
+      "number": 4,
+      "does": "On MIDI channel 10, press steps through scenes 1 to 4 and wraps, sending CC 34 with values 0, 1, 2, 3; its label shows the current scene number."
+     },
+     {
+      "number": 5,
+      "does": "On MIDI channel 10, press jumps straight back to scene 1, sending CC 34 with value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset via PC 50, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "50",
+      "member": "none",
+      "channel": 10,
+      "program": 50,
+      "colour": "red",
+      "label": "P50"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset via PC 51, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "51",
+      "member": "none",
+      "channel": 10,
+      "program": 51,
+      "colour": "green",
+      "label": "P51"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset via PC 52, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "52",
+      "member": "none",
+      "channel": 10,
+      "program": 52,
+      "colour": "blue",
+      "label": "P52"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle scenes 1-4 wrapping, CC 34 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 10,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "white",
+        "label": "1",
+        "cc_value": 0,
+        "cc": 34
+       },
+       {
+        "value": "2",
+        "colour": "white",
+        "label": "2",
+        "cc_value": 1,
+        "cc": 34
+       },
+       {
+        "value": "3",
+        "colour": "white",
+        "label": "3",
+        "cc_value": 2,
+        "cc": 34
+       },
+       {
+        "value": "4",
+        "colour": "white",
+        "label": "4",
+        "cc_value": 3,
+        "cc": 34
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Jump back to scene 1, CC 34 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "scene",
+      "value": "1",
+      "channel": 10,
+      "cc": 34,
+      "cc_value": 0,
+      "colour": "amber",
+      "label": "Scene 1"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   34
+  ],
+  "programs": [
+   50,
+   51,
+   52
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx III",
+  "controls_mentioned": [
+   "Button 1",
+   "Button 2",
+   "Button 3",
+   "Button 4",
+   "Button 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "On MIDI channel 10, press sends PC 50 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+   },
+   {
+    "number": 2,
+    "does": "On MIDI channel 10, press sends PC 51 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+   },
+   {
+    "number": 3,
+    "does": "On MIDI channel 10, press sends PC 52 to select a preset; one of buttons 1-3 is lit at a time to show the active preset."
+   },
+   {
+    "number": 4,
+    "does": "On MIDI channel 10, press steps through scenes 1 to 4 and wraps, sending CC 34 with values 0, 1, 2, 3; its label shows the current scene number."
+   },
+   {
+    "number": 5,
+    "does": "On MIDI channel 10, press jumps straight back to scene 1, sending CC 34 with value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "50",
+     "51",
+     "52"
+    ],
+    "default": "50"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "50"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P50",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "50"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "51"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P51",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "51"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 51
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "52"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P52",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "52"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 52
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "1": "FFFFFF",
+      "2": "FFFFFF",
+      "3": "FFFFFF",
+      "4": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 34,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 34,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 34,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 34,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFA000",
+    "label": "Scene 1",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "scene",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 34,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,743 @@
+{
+ "case": "T0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1036,
+    "output": 533,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000687,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.53,
+   "tok": {
+    "prompt": 10484,
+    "output": 864,
+    "reasoning": null,
+    "cache_hit": 9984
+   },
+   "error": null,
+   "usd": 0.001247,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "1-4: preset select, exactly one lit - PC 32, 33, 34, 35",
+     "5-8: on/off - drive CC 49 (yellow), mod CC 50 (purple), delay CC 51 (blue), reverb CC 52 (white)",
+     "9: tap - CC 64 value 127",
+     "10: tuner, only while held: CC 68 127 down, 0 up"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset select: pressing sends PC 32 on ch 1; exactly one of switches 1-4 is lit."
+     },
+     {
+      "number": 2,
+      "does": "Preset select: pressing sends PC 33 on ch 1; exactly one of switches 1-4 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Preset select: pressing sends PC 34 on ch 1; exactly one of switches 1-4 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Preset select: pressing sends PC 35 on ch 1; exactly one of switches 1-4 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Drive on/off: toggles bypass ch 1 CC 49; lit yellow when on."
+     },
+     {
+      "number": 6,
+      "does": "Mod on/off: toggles bypass ch 1 CC 50; lit purple when on."
+     },
+     {
+      "number": 7,
+      "does": "Delay on/off: toggles bypass ch 1 CC 51; lit blue when on."
+     },
+     {
+      "number": 8,
+      "does": "Reverb on/off: toggles bypass ch 1 CC 52; lit white when on."
+     },
+     {
+      "number": 9,
+      "does": "Tap: pressing sends CC 64 value 127 on ch 1."
+     },
+     {
+      "number": 10,
+      "does": "Tuner, only while held: press sends CC 68 value 127 on ch 1; release sends CC 68 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Preset select: sends PC 32, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "32",
+      "member": "none",
+      "channel": 1,
+      "program": 32,
+      "colour": "red",
+      "label": "PC 32"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Preset select: sends PC 33, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "33",
+      "member": "none",
+      "channel": 1,
+      "program": 33,
+      "colour": "red",
+      "label": "PC 33"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Preset select: sends PC 34, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "34",
+      "member": "none",
+      "channel": 1,
+      "program": 34,
+      "colour": "red",
+      "label": "PC 34"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Preset select: sends PC 35, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "35",
+      "member": "none",
+      "channel": 1,
+      "program": 35,
+      "colour": "red",
+      "label": "PC 35"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Drive on/off via bypass CC 49, yellow when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Mod on/off via bypass CC 50, purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Delay on/off via bypass CC 51, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Reverb on/off via bypass CC 52, white when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tap tempo: sends CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Tap"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Tuner only while held: CC 68 127 down, 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 68,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52,
+   64,
+   68
+  ],
+  "programs": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "1-4: preset select, exactly one lit - PC 32, 33, 34, 35",
+   "5-8: on/off - drive CC 49 (yellow), mod CC 50 (purple), delay CC 51 (blue), reverb CC 52 (white)",
+   "9: tap - CC 64 value 127",
+   "10: tuner, only while held: CC 68 127 down, 0 up"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Preset select: pressing sends PC 32 on ch 1; exactly one of switches 1-4 is lit."
+   },
+   {
+    "number": 2,
+    "does": "Preset select: pressing sends PC 33 on ch 1; exactly one of switches 1-4 is lit."
+   },
+   {
+    "number": 3,
+    "does": "Preset select: pressing sends PC 34 on ch 1; exactly one of switches 1-4 is lit."
+   },
+   {
+    "number": 4,
+    "does": "Preset select: pressing sends PC 35 on ch 1; exactly one of switches 1-4 is lit."
+   },
+   {
+    "number": 5,
+    "does": "Drive on/off: toggles bypass ch 1 CC 49; lit yellow when on."
+   },
+   {
+    "number": 6,
+    "does": "Mod on/off: toggles bypass ch 1 CC 50; lit purple when on."
+   },
+   {
+    "number": 7,
+    "does": "Delay on/off: toggles bypass ch 1 CC 51; lit blue when on."
+   },
+   {
+    "number": 8,
+    "does": "Reverb on/off: toggles bypass ch 1 CC 52; lit white when on."
+   },
+   {
+    "number": 9,
+    "does": "Tap: pressing sends CC 64 value 127 on ch 1."
+   },
+   {
+    "number": 10,
+    "does": "Tuner, only while held: press sends CC 68 value 127 on ch 1; release sends CC 68 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "32",
+     "33",
+     "34",
+     "35"
+    ],
+    "default": "32"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "32"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 32",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "33"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 33",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "33"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 33
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "34"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 34",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "34"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 34
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "35"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 35",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "35"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 35
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "00FF00",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw10",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 68,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

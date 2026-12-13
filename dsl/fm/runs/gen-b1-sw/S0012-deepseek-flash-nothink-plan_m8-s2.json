@@ -1,0 +1,334 @@
+{
+ "case": "S0012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 980,
+    "output": 148,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000246,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 8675,
+    "output": 369,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000562,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Echosystem",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on/off on channel 4, CC 29; LED yellow"
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on channel 4, CC 23 value 127"
+     },
+     {
+      "number": 3,
+      "does": "Cycle mode Digital > Tape > Analog > Reverse > back to Digital on channel 4, CC 20 values 10, 20, 30, 40; mode name shown on the display"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass on/off for the Echosystem",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "echosystem",
+      "colour": "yellow",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC 23 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 23,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle modes Digital > Tape > Analog > Reverse and back",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "echosystem_mode",
+      "channel": 4,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "digital",
+        "colour": "cyan",
+        "label": "Digital",
+        "cc_value": 10,
+        "cc": -1
+       },
+       {
+        "value": "tape",
+        "colour": "orange",
+        "label": "Tape",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "analog",
+        "colour": "green",
+        "label": "Analog",
+        "cc_value": 30,
+        "cc": -1
+       },
+       {
+        "value": "reverse",
+        "colour": "purple",
+        "label": "Reverse",
+        "cc_value": 40,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20,
+   23,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Empress Echosystem",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass on/off on channel 4, CC 29; LED yellow"
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo on channel 4, CC 23 value 127"
+   },
+   {
+    "number": 3,
+    "does": "Cycle mode Digital > Tape > Analog > Reverse > back to Digital on channel 4, CC 20 values 10, 20, 30, 40; mode name shown on the display"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Echosystem",
+   "default_channel": 1
+  },
+  "bindings": {
+   "echosystem": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 29
+    },
+    "state": "echosystem_on"
+   }
+  },
+  "state": [
+   {
+    "id": "echosystem_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "echosystem_mode",
+    "type": "enum",
+    "values": [
+     "digital",
+     "tape",
+     "analog",
+     "reverse"
+    ],
+    "default": "digital"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "echosystem_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "echosystem_on"
+      },
+      {
+       "op": "effect",
+       "ref": "echosystem",
+       "on": {
+        "get": "echosystem_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "echosystem_mode"
+     },
+     "cases": {
+      "digital": "00FFFF",
+      "tape": "FF8000",
+      "analog": "00FF00",
+      "reverse": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "echosystem_mode"
+     },
+     "cases": {
+      "digital": "Digital",
+      "tape": "Tape",
+      "analog": "Analog",
+      "reverse": "Reverse"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "echosystem_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "echosystem_mode"
+         },
+         "cases": {
+          "digital": 10,
+          "tape": 20,
+          "analog": 30,
+          "reverse": 40
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

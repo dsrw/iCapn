@@ -1,0 +1,173 @@
+{
+ "name": "L0032",
+ "steps": [
+  {
+   "comment": "press 3: preset PC 2",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch7 prog2"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: record",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc53 127"
+   ],
+   "led": {
+    "5": "red"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: play",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc54 127"
+   ],
+   "led": {
+    "5": "green"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: tap",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc44 127"
+   ]
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: overdub",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc53 127"
+   ],
+   "led": {
+    "5": "yellow"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: undo",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc56 127"
+   ]
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: play",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc54 127"
+   ],
+   "led": {
+    "5": "green"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: stop",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc54 127"
+   ],
+   "led": {
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: preset PC 3",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "pc ch7 prog3"
+   ],
+   "led": {
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: play from stopped",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc54 127"
+   ],
+   "led": {
+    "5": "green"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

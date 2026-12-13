@@ -1,0 +1,721 @@
+{
+ "case": "A0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1058,
+    "output": 369,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000497,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.8,
+   "wall": 2.82,
+   "tok": {
+    "prompt": 10190,
+    "output": 770,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.001121,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "4-chan generic MIDI amp",
+    "controls_mentioned": [
+     "1 Clean",
+     "2 Crunch",
+     "3 Lead",
+     "4 Ultra",
+     "5 = OD",
+     "6 = delay",
+     "7 = picks scene A or B",
+     "8 = engages it"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean amp channel: bypass ch3 CC10 (radio/latching selection)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch amp channel: bypass ch3 CC11 (radio/latching selection)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead amp channel: bypass ch3 CC12 (radio/latching selection)."
+     },
+     {
+      "number": 4,
+      "does": "Selects Ultra amp channel: bypass ch3 CC13 (radio/latching selection)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles OD on/off, latching: bypass ch3 CC14."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay on/off, latching: bypass ch3 CC15."
+     },
+     {
+      "number": 7,
+      "does": "Picks scene A or B (yellow = A, purple = B), starts on A; toggles scene selection."
+     },
+     {
+      "number": 8,
+      "does": "Engages selected scene: A = Crunch + OD (bypass ch3 CC11 on, CC14 on, others off), B = Ultra + delay (bypass ch3 CC13 on, CC15 on, others off); unused fx off. Disengage = its fx off, amp untouched."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch amp channel, one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 3,
+      "program": -1,
+      "colour": "yellow",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead amp channel, one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 3,
+      "program": -1,
+      "colour": "orange",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Ultra amp channel, one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ultra",
+      "member": "amp_ultra",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Ultra"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching OD on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "blue",
+      "label": "OD"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Pick scene A or B, toggling, starts on A",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "yellow",
+        "label": "Scene A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "purple",
+        "label": "Scene B",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Engage/disengage selected scene: A = Crunch+OD, B = Ultra+delay",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "scene",
+      "scenes": [
+       {
+        "value": "A",
+        "amp": "crunch",
+        "effects_on": [
+         "od"
+        ],
+        "colour": "yellow"
+       },
+       {
+        "value": "B",
+        "amp": "ultra",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 43,
+    "checks": 43
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "4-chan generic MIDI amp",
+  "controls_mentioned": [
+   "1 Clean",
+   "2 Crunch",
+   "3 Lead",
+   "4 Ultra",
+   "5 = OD",
+   "6 = delay",
+   "7 = picks scene A or B",
+   "8 = engages it"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean amp channel: bypass ch3 CC10 (radio/latching selection)."
+   },
+   {
+    "number": 2,
+    "does": "Selects Crunch amp channel: bypass ch3 CC11 (radio/latching selection)."
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead amp channel: bypass ch3 CC12 (radio/latching selection)."
+   },
+   {
+    "number": 4,
+    "does": "Selects Ultra amp channel: bypass ch3 CC13 (radio/latching selection)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles OD on/off, latching: bypass ch3 CC14."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay on/off, latching: bypass ch3 CC15."
+   },
+   {
+    "number": 7,
+    "does": "Picks scene A or B (yellow = A, purple = B), starts on A; toggles scene selection."
+   },
+   {
+    "number": 8,
+    "does": "Engages selected scene: A = Crunch + OD (bypass ch3 CC11 on, CC14 on, others off), B = Ultra + delay (bypass ch3 CC13 on, CC15 on, others off); unused fx off. Disengage = its fx off, amp untouched."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "4-chan generic MIDI amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 10
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 11
+    }
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 12
+    }
+   },
+   "amp_ultra": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 13
+    }
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 14
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 15
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "A",
+     "B"
+    ],
+    "default": "A"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead",
+     "ultra"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw8_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead",
+     "ultra": "amp_ultra"
+    }
+   }
+  ],
+  "scenes": {
+   "A": {
+    "effects_on": [
+     "od"
+    ],
+    "amp": "crunch"
+   },
+   "B": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "ultra"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ultra"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Ultra",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ultra"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "FFEE33",
+      "B": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "Scene A",
+      "B": "Scene B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw8_on"
+       },
+       "then": {
+        "match": {
+         "get": "scene"
+        },
+        "cases": {
+         "A": "FFEE33",
+         "B": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "scene"
+      },
+      "cases": {
+       "A": "1F1D06",
+       "B": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "scene"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw8_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw8_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "scene"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "scene"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 43,
+  "checks": 43
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 43,
+  "passed": 43,
+  "fails": []
+ },
+ "invented": []
+}

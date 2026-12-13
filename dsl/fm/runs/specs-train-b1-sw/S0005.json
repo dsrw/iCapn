@@ -1,0 +1,103 @@
+{
+ "name": "S0005",
+ "steps": [
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 40"
+   ],
+   "label_has": {
+    "1": [
+     "dot",
+     "3/16",
+     "1/8."
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 80"
+   ],
+   "label_has": {
+    "1": [
+     "8th",
+     "1/8",
+     "eighth"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 120"
+   ],
+   "label_has": {
+    "1": [
+     "trip",
+     "1/8t",
+     "3"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 0"
+   ],
+   "label_has": {
+    "1": [
+     "1/4",
+     "quarter",
+     "4th"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 40"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

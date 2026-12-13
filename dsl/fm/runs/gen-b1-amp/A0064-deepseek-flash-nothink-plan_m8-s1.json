@@ -1,0 +1,272 @@
+{
+ "case": "A0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 916,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000238,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 964,
+    "output": 142,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000234,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 8390,
+    "output": 160,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.00237,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Iridium",
+    "controls_mentioned": [
+     "two buttons for presets",
+     "first button (PC 7)",
+     "second button (PC 8)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 7 on MIDI channel 9; lit (radio) while preset 7 is active, unlit when preset 8 is selected."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 8 on MIDI channel 9; lit (radio) while preset 8 is active, unlit when preset 7 is selected."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 7 (radio, lit while active)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_preset",
+      "value": "7",
+      "member": "none",
+      "channel": 9,
+      "program": 7,
+      "colour": "blue",
+      "label": "PC7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 8 (radio, lit while active)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_preset",
+      "value": "8",
+      "member": "none",
+      "channel": 9,
+      "program": 8,
+      "colour": "green",
+      "label": "PC8"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [],
+  "programs": [
+   7,
+   8
+  ],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (two buttons for presets; first button (PC 7); second button (PC 8)) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Iridium",
+  "controls_mentioned": [
+   "two buttons for presets",
+   "first button (PC 7)",
+   "second button (PC 8)"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 7 on MIDI channel 9; lit (radio) while preset 7 is active, unlit when preset 8 is selected."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 8 on MIDI channel 9; lit (radio) while preset 8 is active, unlit when preset 7 is selected."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Iridium",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "iridium_preset",
+    "type": "enum",
+    "values": [
+     "7",
+     "8"
+    ],
+    "default": "7"
+   }
+  ],
+  "groups": [
+   {
+    "id": "iridium_preset",
+    "kind": "radio",
+    "state": "iridium_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_preset",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_preset",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 8
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

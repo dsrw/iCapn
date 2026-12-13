@@ -1,0 +1,304 @@
+{
+ "case": "S0048",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 972,
+    "output": 147,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00028,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 8370,
+    "output": 267,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002493,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles gain steps Rhythm -> Lead -> Screaming on press (Ch 4): Lead sends CC 50 = 80, Screaming sends CC 50 = 127; stops at Screaming (further presses do nothing); LED green at Rhythm, orange at Lead, red at Screaming."
+     },
+     {
+      "number": 2,
+      "does": "Resets to Rhythm on press (Ch 4): sends CC 50 = 40; LED green at Rhythm."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps gain Rhythm -> Lead -> Screaming, stops at Screaming",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "gain_step",
+      "transitions": [
+       {
+        "from": "rhythm",
+        "to": "lead",
+        "channel": 4,
+        "cc": 50,
+        "cc_value": 80
+       },
+       {
+        "from": "lead",
+        "to": "screaming",
+        "channel": 4,
+        "cc": 50,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "Rhythm"
+       },
+       {
+        "value": "lead",
+        "colour": "orange",
+        "label": "Lead"
+       },
+       {
+        "value": "screaming",
+        "colour": "red",
+        "label": "Screaming"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Resets gain step to Rhythm",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "gain_step",
+      "value": "rhythm",
+      "channel": 4,
+      "cc": 50,
+      "cc_value": 40,
+      "colour": "green",
+      "label": "Rhythm"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles gain steps Rhythm -> Lead -> Screaming on press (Ch 4): Lead sends CC 50 = 80, Screaming sends CC 50 = 127; stops at Screaming (further presses do nothing); LED green at Rhythm, orange at Lead, red at Screaming."
+   },
+   {
+    "number": 2,
+    "does": "Resets to Rhythm on press (Ch 4): sends CC 50 = 40; LED green at Rhythm."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "gain_step",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead",
+     "screaming"
+    ],
+    "default": "rhythm"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "gain_step"
+     },
+     "cases": {
+      "rhythm": "00FF00",
+      "lead": "FF8000",
+      "screaming": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "gain_step"
+     },
+     "cases": {
+      "rhythm": "Rhythm",
+      "lead": "Lead",
+      "screaming": "Screaming"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "gain_step"
+         },
+         "rhythm"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "gain_step",
+         "value": "lead"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 50,
+          "value": 80
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "gain_step"
+           },
+           "lead"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "gain_step",
+           "value": "screaming"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 50,
+            "value": 127
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "gain_step",
+       "value": "rhythm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 50,
+        "value": 40
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

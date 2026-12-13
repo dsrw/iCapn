@@ -1,0 +1,388 @@
+{
+ "case": "M0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.57,
+   "tok": {
+    "prompt": 1001,
+    "output": 337,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000479,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 9278,
+    "output": 313,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000562,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects analog delay only: sends bypass off (CC60 value 0, ch5) for analog_delay and bypass on (CC61 value 127, CC62 value 127, ch5) for tape_delay and digital_delay; lit when active, other two blocks off."
+     },
+     {
+      "number": 2,
+      "does": "Selects tape delay only: sends bypass off (CC61 value 0, ch5) for tape_delay and bypass on (CC60 value 127, CC62 value 127, ch5) for analog_delay and digital_delay; lit when active, other two blocks off."
+     },
+     {
+      "number": 3,
+      "does": "Selects digital delay only: sends bypass off (CC62 value 0, ch5) for digital_delay and bypass on (CC60 value 127, CC61 value 127, ch5) for analog_delay and tape_delay; lit when active, other two blocks off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off: sends bypass CC63 on ch5 (0 = on, 127 = off), lit when reverb is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select analog delay only, others off, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay_type",
+      "value": "analog_delay",
+      "member": "analog_delay",
+      "channel": 5,
+      "program": -1,
+      "colour": "green",
+      "label": "ANALOG"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select tape delay only, others off, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay_type",
+      "value": "tape_delay",
+      "member": "tape_delay",
+      "channel": 5,
+      "program": -1,
+      "colour": "amber",
+      "label": "TAPE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select digital delay only, others off, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay_type",
+      "value": "digital_delay",
+      "member": "digital_delay",
+      "channel": 5,
+      "program": -1,
+      "colour": "blue",
+      "label": "DIGITAL"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Stomp XL",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects analog delay only: sends bypass off (CC60 value 0, ch5) for analog_delay and bypass on (CC61 value 127, CC62 value 127, ch5) for tape_delay and digital_delay; lit when active, other two blocks off."
+   },
+   {
+    "number": 2,
+    "does": "Selects tape delay only: sends bypass off (CC61 value 0, ch5) for tape_delay and bypass on (CC60 value 127, CC62 value 127, ch5) for analog_delay and digital_delay; lit when active, other two blocks off."
+   },
+   {
+    "number": 3,
+    "does": "Selects digital delay only: sends bypass off (CC62 value 0, ch5) for digital_delay and bypass on (CC60 value 127, CC61 value 127, ch5) for analog_delay and tape_delay; lit when active, other two blocks off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off: sends bypass CC63 on ch5 (0 = on, 127 = off), lit when reverb is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "analog_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 60
+    }
+   },
+   "tape_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 61
+    }
+   },
+   "digital_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 62
+    }
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 63
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_type",
+    "type": "enum",
+    "values": [
+     "analog_delay",
+     "tape_delay",
+     "digital_delay"
+    ],
+    "default": "analog_delay"
+   }
+  ],
+  "groups": [
+   {
+    "id": "delay_type",
+    "kind": "radio",
+    "state": "delay_type",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "analog_delay": "analog_delay",
+     "tape_delay": "tape_delay",
+     "digital_delay": "digital_delay"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay_type",
+          "prop": "active"
+         },
+         "analog_delay"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "ANALOG",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_type",
+       "value": "analog_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay_type",
+          "prop": "active"
+         },
+         "tape_delay"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "TAPE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_type",
+       "value": "tape_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay_type",
+          "prop": "active"
+         },
+         "digital_delay"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DIGITAL",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay_type",
+       "value": "digital_delay"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

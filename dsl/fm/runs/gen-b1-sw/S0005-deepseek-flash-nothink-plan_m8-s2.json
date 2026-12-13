@@ -1,0 +1,293 @@
+{
+ "case": "S0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 945,
+    "output": 105,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000184,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 8158,
+    "output": 225,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000384,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Polymoon",
+    "controls_mentioned": [
+     "one button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the time division through quarter -> dotted eighth -> eighth -> triplet and back to quarter, sending CC 17 on channel 5 with values 0 (quarter), 40 (dotted eighth), 80 (eighth), 120 (triplet) in that order; the screen shows which division is selected."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles time division quarter -> dotted eighth -> eighth -> triplet and back, sending CC 17 values 0/40/80/120 on channel 5 and showing the selected division.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "time_division",
+      "channel": 5,
+      "cc": 17,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 17
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "amber",
+        "label": "1/8.",
+        "cc_value": 40,
+        "cc": 17
+       },
+       {
+        "value": "eighth",
+        "colour": "blue",
+        "label": "1/8",
+        "cc_value": 80,
+        "cc": 17
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "1/8T",
+        "cc_value": 120,
+        "cc": 17
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   17
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Meris Polymoon",
+  "controls_mentioned": [
+   "one button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps the time division through quarter -> dotted eighth -> eighth -> triplet and back to quarter, sending CC 17 on channel 5 with values 0 (quarter), 40 (dotted eighth), 80 (eighth), 120 (triplet) in that order; the screen shows which division is selected."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Polymoon",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "time_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "FFA000",
+      "eighth": "0000FF",
+      "triplet": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8.",
+      "eighth": "1/8",
+      "triplet": "1/8T"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "time_division"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "quarter"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "dotted_eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 40
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 80
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "triplet"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 120
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

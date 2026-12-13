@@ -1,0 +1,283 @@
+{
+ "case": "M0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 966,
+    "output": 133,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000261,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 8708,
+    "output": 203,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002555,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "little board",
+    "controls_mentioned": [
+     "left one",
+     "middle",
+     "right one"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Left footswitch: latching toggle of Kemper stomp A (bypass ch1 CC17)"
+     },
+     {
+      "number": 2,
+      "does": "Middle footswitch: latching toggle of Kemper stomp B (bypass ch1 CC18)"
+     },
+     {
+      "number": 3,
+      "does": "Right footswitch: tap tempo, sends CC 30 value 1 on each press"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Left footswitch latches Kemper stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "STOMP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Middle footswitch latches Kemper stomp B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "STOMP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Right footswitch sends tap tempo CC 30 value 1 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 30,
+      "value": 1,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   17,
+   18,
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "little board",
+  "controls_mentioned": [
+   "left one",
+   "middle",
+   "right one"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Left footswitch: latching toggle of Kemper stomp A (bypass ch1 CC17)"
+   },
+   {
+    "number": 2,
+    "does": "Middle footswitch: latching toggle of Kemper stomp B (bypass ch1 CC18)"
+   },
+   {
+    "number": 3,
+    "does": "Right footswitch: tap tempo, sends CC 30 value 1 on each press"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "little board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

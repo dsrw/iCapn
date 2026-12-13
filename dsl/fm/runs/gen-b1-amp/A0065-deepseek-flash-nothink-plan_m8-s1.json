@@ -1,0 +1,357 @@
+{
+ "case": "A0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1010,
+    "output": 241,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000404,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 8715,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002622,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the selected amp between Clean and Dirt; starts on Clean (blue LED). Clean sends bypass ch1 CC51 (chorus) and CC52 (reverb) on; Dirt sends bypass ch1 CC49 (drive) and CC52 (reverb) on. LED blue = Clean, red = Dirt."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the currently selected amp on/off. If Clean is selected: turning on sends ch1 CC51 (chorus) and CC52 (reverb) on and sends ch1 CC49 (drive) off; turning off sends ch1 CC51 and CC52 off. If Dirt is selected: turning on sends ch1 CC49 (drive) and CC52 (reverb) on and sends ch1 CC51 (chorus) off; turning off sends ch1 CC49 and CC52 off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean or Dirt amp, starting on Clean; blue = Clean, red = Dirt",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "blue",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dirt",
+        "colour": "red",
+        "label": "Dirt",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the selected amp's effects on/off (Clean: chorus+reverb, Dirt: drive+reverb), turning off unused effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "amp",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "dirt",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Stomp",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the selected amp between Clean and Dirt; starts on Clean (blue LED). Clean sends bypass ch1 CC51 (chorus) and CC52 (reverb) on; Dirt sends bypass ch1 CC49 (drive) and CC52 (reverb) on. LED blue = Clean, red = Dirt."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the currently selected amp on/off. If Clean is selected: turning on sends ch1 CC51 (chorus) and CC52 (reverb) on and sends ch1 CC49 (drive) off; turning off sends ch1 CC51 and CC52 off. If Dirt is selected: turning on sends ch1 CC49 (drive) and CC52 (reverb) on and sends ch1 CC51 (chorus) off; turning off sends ch1 CC49 and CC52 off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "dirt"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "clean": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ]
+   },
+   "dirt": {
+    "effects_on": [
+     "drive",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "0000FF",
+      "dirt": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "Clean",
+      "dirt": "Dirt"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw2_on"
+       },
+       "then": {
+        "match": {
+         "get": "amp"
+        },
+        "cases": {
+         "clean": "0000FF",
+         "dirt": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "amp"
+      },
+      "cases": {
+       "clean": "00001F",
+       "dirt": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "amp"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw2_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "amp"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "amp"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

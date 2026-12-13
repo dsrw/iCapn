@@ -1,0 +1,766 @@
+{
+ "case": "R0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1052,
+    "output": 337,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000532,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.59,
+   "tok": {
+    "prompt": 9850,
+    "output": 830,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003537,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex + Boss RC-5",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "QC preset PC 7 on ch 6 (radio)"
+     },
+     {
+      "number": 2,
+      "does": "QC preset PC 8 on ch 6 (radio)"
+     },
+     {
+      "number": 3,
+      "does": "QC preset PC 9 on ch 6 (radio)"
+     },
+     {
+      "number": 4,
+      "does": "QC drive block on/off via ch 6 CC40 bypass"
+     },
+     {
+      "number": 5,
+      "does": "QC delay block on/off via ch 6 CC41 bypass"
+     },
+     {
+      "number": 6,
+      "does": "RC-5 looper ch 3 CC80 value 127: rec -> play -> dub -> play...; from stopped it plays. Red recording, green playing, orange overdubbing, blue when stopped."
+     },
+     {
+      "number": 7,
+      "does": "RC-5 stop, ch 3 CC81 value 127"
+     },
+     {
+      "number": 8,
+      "does": "RC-5 clear, ch 3 CC82 value 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select QC preset PC 7 on ch 6, radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc7",
+      "member": "none",
+      "channel": 6,
+      "program": 7,
+      "colour": "white",
+      "label": "PC7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select QC preset PC 8 on ch 6, radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc8",
+      "member": "none",
+      "channel": 6,
+      "program": 8,
+      "colour": "white",
+      "label": "PC8"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select QC preset PC 9 on ch 6, radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc9",
+      "member": "none",
+      "channel": 6,
+      "program": 9,
+      "colour": "white",
+      "label": "PC9"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle QC drive block bypass on ch 6 CC40",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle QC delay block bypass on ch 6 CC41",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "RC-5 looper rec -> play -> dub -> play, from stopped plays",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc5_looper",
+      "channel": 3,
+      "record_cc": 80,
+      "record_value": 127,
+      "play_cc": 80,
+      "play_value": 127,
+      "overdub_cc": 80,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "blue"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-5 looper stop on ch 3 CC81 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_looper",
+      "value": "stopped",
+      "channel": 3,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "Stop"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-5 looper clear on ch 3 CC82 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_looper",
+      "value": "empty",
+      "channel": 3,
+      "cc": 82,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   6
+  ],
+  "ccs": [
+   40,
+   41,
+   80,
+   81,
+   82
+  ],
+  "programs": [
+   7,
+   8,
+   9
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex + Boss RC-5",
+  "controls_mentioned": [
+   "Switches 1-3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "QC preset PC 7 on ch 6 (radio)"
+   },
+   {
+    "number": 2,
+    "does": "QC preset PC 8 on ch 6 (radio)"
+   },
+   {
+    "number": 3,
+    "does": "QC preset PC 9 on ch 6 (radio)"
+   },
+   {
+    "number": 4,
+    "does": "QC drive block on/off via ch 6 CC40 bypass"
+   },
+   {
+    "number": 5,
+    "does": "QC delay block on/off via ch 6 CC41 bypass"
+   },
+   {
+    "number": 6,
+    "does": "RC-5 looper ch 3 CC80 value 127: rec -> play -> dub -> play...; from stopped it plays. Red recording, green playing, orange overdubbing, blue when stopped."
+   },
+   {
+    "number": 7,
+    "does": "RC-5 stop, ch 3 CC81 value 127"
+   },
+   {
+    "number": 8,
+    "does": "RC-5 clear, ch 3 CC82 value 127"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex + Boss RC-5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 40
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 41
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc5_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "qc_preset",
+    "type": "enum",
+    "values": [
+     "pc7",
+     "pc8",
+     "pc9"
+    ],
+    "default": "pc7"
+   }
+  ],
+  "groups": [
+   {
+    "id": "qc_preset",
+    "kind": "radio",
+    "state": "qc_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc7"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc8"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc9"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc9"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "rc5_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc5_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc5_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc5_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc5_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc5_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 80,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc5_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc5_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 80,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc5_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc5_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 80,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc5_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc5_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 3,
+                  "cc": 80,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "0000FF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

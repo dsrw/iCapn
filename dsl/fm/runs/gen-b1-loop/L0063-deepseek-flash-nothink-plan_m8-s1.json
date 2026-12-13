@@ -1,0 +1,387 @@
+{
+ "case": "L0063",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 977,
+    "output": 157,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000293,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 8571,
+    "output": 354,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002657,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Simple Looper (ch 3)",
+    "controls_mentioned": [
+     "one button",
+     "button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record/play/stop: record sends CC 40 value 127, play sends CC 41 value 127, stop sends CC 42 value 127 on ch 3; after button 2 clears, next press records again. Red while recording, green when playing, white when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press clears the loop: sends CC 43 value 127 on ch 3; resets button 1 so its next press records again."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "One-button looper: record -> play -> stop -> play -> stop ...",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "looper_state",
+      "transitions": [
+       {
+        "from": "empty",
+        "to": "recording",
+        "channel": 3,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "recording",
+        "to": "playing",
+        "channel": 3,
+        "cc": 41,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "stopped",
+        "channel": 3,
+        "cc": 42,
+        "cc_value": 127
+       },
+       {
+        "from": "stopped",
+        "to": "playing",
+        "channel": 3,
+        "cc": 41,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "empty",
+        "colour": "dark",
+        "label": "REC"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "stopped",
+        "colour": "white",
+        "label": "STOP"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Clear the loop and reset button 1 to record again",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper_state",
+      "value": "empty",
+      "channel": 3,
+      "cc": 43,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Simple Looper (ch 3)",
+  "controls_mentioned": [
+   "one button",
+   "button 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles record/play/stop: record sends CC 40 value 127, play sends CC 41 value 127, stop sends CC 42 value 127 on ch 3; after button 2 clears, next press records again. Red while recording, green when playing, white when stopped."
+   },
+   {
+    "number": 2,
+    "does": "Press clears the loop: sends CC 43 value 127 on ch 3; resets button 1 so its next press records again."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Simple Looper (ch 3)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper_state",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "empty": "000000",
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "empty": "REC",
+      "recording": "REC",
+      "playing": "PLAY",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper_state"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper_state",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper_state"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper_state",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 41,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper_state"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper_state",
+             "value": "stopped"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 42,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper_state"
+               },
+               "stopped"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper_state",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 41,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF8000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper_state",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 43,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,740 @@
+{
+ "case": "L0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1011,
+    "output": 338,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000521,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.22,
+   "wall": 2.27,
+   "tok": {
+    "prompt": 9726,
+    "output": 705,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.00335,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset A via PC 0 (radio style)."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset B via PC 1 (radio style)."
+     },
+     {
+      "number": 3,
+      "does": "Selects preset C via PC 2 (radio style)."
+     },
+     {
+      "number": 4,
+      "does": "Selects preset D via PC 3 (radio style)."
+     },
+     {
+      "number": 5,
+      "does": "Looper record/overdub: sends CC 53 value 127 to record, then CC 54 value 127 to play; cycles rec -> play -> dub -> play. LED red for record, green for play, yellow for dub."
+     },
+     {
+      "number": 6,
+      "does": "Looper stop: sends CC 54 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Looper undo: sends CC 56 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Tap tempo: sends CC 44 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects preset A via PC 0, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "A",
+      "member": "none",
+      "channel": 7,
+      "program": 0,
+      "colour": "red",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects preset B via PC 1, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "B",
+      "member": "none",
+      "channel": 7,
+      "program": 1,
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects preset C via PC 2, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "C",
+      "member": "none",
+      "channel": 7,
+      "program": 2,
+      "colour": "blue",
+      "label": "C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects preset D via PC 3, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "D",
+      "member": "none",
+      "channel": 7,
+      "program": 3,
+      "colour": "yellow",
+      "label": "D"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Looper rec/play/dub: rec CC 53 127, play CC 54 127, rec -> play -> dub -> play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 53,
+      "record_value": 127,
+      "play_cc": 54,
+      "play_value": 127,
+      "overdub_cc": 53,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper stop: CC 54 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 7,
+      "cc": 54,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "Stop"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Looper undo: CC 56 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 56,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Undo"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo: CC 44 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   8
+  ],
+  "ccs": [
+   44,
+   53,
+   54,
+   56
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset A via PC 0 (radio style)."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset B via PC 1 (radio style)."
+   },
+   {
+    "number": 3,
+    "does": "Selects preset C via PC 2 (radio style)."
+   },
+   {
+    "number": 4,
+    "does": "Selects preset D via PC 3 (radio style)."
+   },
+   {
+    "number": 5,
+    "does": "Looper record/overdub: sends CC 53 value 127 to record, then CC 54 value 127 to play; cycles rec -> play -> dub -> play. LED red for record, green for play, yellow for dub."
+   },
+   {
+    "number": 6,
+    "does": "Looper stop: sends CC 54 value 127."
+   },
+   {
+    "number": 7,
+    "does": "Looper undo: sends CC 56 value 127."
+   },
+   {
+    "number": 8,
+    "does": "Tap tempo: sends CC 44 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "A"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "B"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "B"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "C"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "C",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "C"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "D"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "D",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "D"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 53,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 54,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 53,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 54,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 54,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF8000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 54,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Undo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 56,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

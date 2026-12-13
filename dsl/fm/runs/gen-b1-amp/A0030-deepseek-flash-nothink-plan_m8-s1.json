@@ -1,0 +1,520 @@
+{
+ "case": "A0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 1000,
+    "output": 316,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000491,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.14,
+   "tok": {
+    "prompt": 10240,
+    "output": 469,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003258,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Victory head with MIDI",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean: sends amp_clean bypass on ch3 CC20 (on = Clean active); mutually exclusive with sw2 (Lead), LED lit when active"
+     },
+     {
+      "number": 2,
+      "does": "Selects Lead: sends amp_lead bypass on ch3 CC21 (on = Lead active); mutually exclusive with sw1 (Clean), LED lit when active"
+     },
+     {
+      "number": 3,
+      "does": "Toggles boost: sends boost bypass on ch3 CC22 (off = boost engaged); LED reflects boost state"
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay: sends delay bypass on ch6 CC30 (off = delay engaged); LED reflects delay state"
+     },
+     {
+      "number": 5,
+      "does": "Resets: sends boost bypass ch3 CC22 on (boost off), delay bypass ch6 CC30 on (delay off), amp_clean bypass ch3 CC20 on (Clean on) and amp_lead bypass ch3 CC21 on (Lead off); LEDs update to Clean on, boost off, delay off"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Master volume: sends CC7 on MIDI ch3 with continuous 0-127 value"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp, exclusive with Lead, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Lead amp, exclusive with Clean, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle boost on/off, LED follows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off, LED follows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reset: boost and delay off, Clean amp on",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "delay",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Master volume continuous CC7 on ch3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   6
+  ],
+  "ccs": [
+   7,
+   20,
+   21,
+   22,
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Victory head with MIDI",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean: sends amp_clean bypass on ch3 CC20 (on = Clean active); mutually exclusive with sw2 (Lead), LED lit when active"
+   },
+   {
+    "number": 2,
+    "does": "Selects Lead: sends amp_lead bypass on ch3 CC21 (on = Lead active); mutually exclusive with sw1 (Clean), LED lit when active"
+   },
+   {
+    "number": 3,
+    "does": "Toggles boost: sends boost bypass on ch3 CC22 (off = boost engaged); LED reflects boost state"
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay: sends delay bypass on ch6 CC30 (off = delay engaged); LED reflects delay state"
+   },
+   {
+    "number": 5,
+    "does": "Resets: sends boost bypass ch3 CC22 on (boost off), delay bypass ch6 CC30 on (delay off), amp_clean bypass ch3 CC20 on (Clean on) and amp_lead bypass ch3 CC21 on (Lead off); LEDs update to Clean on, boost off, delay off"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Master volume: sends CC7 on MIDI ch3 with continuous 0-127 value"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Victory head with MIDI",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    },
+    "state": "amp_lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 22
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 30
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

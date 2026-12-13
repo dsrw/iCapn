@@ -1,0 +1,7 @@
+
+gen-b1-loop
+| teacher | mode | scored | lost to network | first answer fully correct | after corrections | checks passed | median s/case | mean s/case (outliers dropped) | $/case |
+|---|---|---|---|---|---|---|---|---|---|
+| deepseek-flash-nothink | plan/m8 | 160 | 0 | 157/160 (98%) | 159/160 (99%) | 100% | 3 | 3 (2 dropped) | 0.0021 |
+balance: 29.98 USD | estimated spend so far: $4.5859
+gen done: gen-b1-loop at Sun 13 Dec 2026 01:01:08 AST

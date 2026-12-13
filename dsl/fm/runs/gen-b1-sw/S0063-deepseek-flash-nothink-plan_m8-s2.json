@@ -1,0 +1,240 @@
+{
+ "case": "S0063",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 963,
+    "output": 119,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000206,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 8457,
+    "output": 120,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000273,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Ultrawave bypass on/off: ch10 CC102 (0=off, 127=on); LED purple."
+     },
+     {
+      "number": 2,
+      "does": "Toggles EQ2 bypass on/off: ch10 CC103 (0=off, 127=on); LED yellow."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for the Ultrawave, purple LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ultrawave",
+      "colour": "purple",
+      "label": "ULTRAWAVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off for the EQ2, yellow LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "eq2",
+      "colour": "yellow",
+      "label": "EQ2"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Source Audio MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Ultrawave bypass on/off: ch10 CC102 (0=off, 127=on); LED purple."
+   },
+   {
+    "number": 2,
+    "does": "Toggles EQ2 bypass on/off: ch10 CC103 (0=off, 127=on); LED yellow."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ultrawave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 102
+    },
+    "state": "ultrawave_on"
+   },
+   "eq2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 103
+    },
+    "state": "eq2_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ultrawave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "eq2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ultrawave_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "ULTRAWAVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ultrawave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ultrawave",
+       "on": {
+        "get": "ultrawave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "eq2_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "EQ2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "eq2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "eq2",
+       "on": {
+        "get": "eq2_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

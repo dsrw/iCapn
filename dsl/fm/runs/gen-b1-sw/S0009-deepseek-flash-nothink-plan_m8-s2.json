@@ -1,0 +1,293 @@
+{
+ "case": "S0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 969,
+    "output": 119,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000208,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 8255,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000435,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss MD-500",
+    "controls_mentioned": [
+     "one switch for the rotary"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "First press (LED off): sends CC 80 value 127 on ch 10 to turn the rotary on in slow mode, LED green. Subsequent presses never turn it off: toggles speed \u2014 to fast sends CC 81 value 127 on ch 10 with LED red; to slow sends CC 81 value 0 on ch 10 with LED green."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "First press turns rotary on slow (CC80=127, green); then toggles speed fast (CC81=127, red) / slow (CC81=0, green), never off",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "rotary_speed",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 10,
+        "cc": 80,
+        "cc_value": 127
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 10,
+        "cc": 81,
+        "cc_value": 127
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 10,
+        "cc": 81,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "off",
+        "label": "OFF"
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "SLOW"
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "FAST"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss MD-500",
+  "controls_mentioned": [
+   "one switch for the rotary"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "First press (LED off): sends CC 80 value 127 on ch 10 to turn the rotary on in slow mode, LED green. Subsequent presses never turn it off: toggles speed \u2014 to fast sends CC 81 value 127 on ch 10 with LED red; to slow sends CC 81 value 0 on ch 10 with LED green."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss MD-500",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rotary_speed",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rotary_speed"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rotary_speed"
+     },
+     "cases": {
+      "off": "OFF",
+      "slow": "SLOW",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rotary_speed"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rotary_speed",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rotary_speed"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rotary_speed",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 81,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rotary_speed"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rotary_speed",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 81,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

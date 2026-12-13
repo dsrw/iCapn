@@ -1,0 +1,261 @@
+{
+ "case": "S0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 963,
+    "output": 121,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000208,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 8175,
+    "output": 167,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.00032,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Blooper (channel 2)",
+    "controls_mentioned": [
+     "one switch to step the playback speed"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps playback speed through a cycle: normal (CC 20, value 0, green) -> half speed (CC 20, value 64, yellow) -> reverse (CC 20, value 127, red) -> back to normal (CC 20, value 0, green), repeating."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles playback speed normal -> half -> reverse -> normal, sending CC 20 with values 0/64/127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "playback_speed",
+      "channel": 2,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "normal",
+        "colour": "green",
+        "label": "Normal",
+        "cc_value": 0,
+        "cc": 20
+       },
+       {
+        "value": "half",
+        "colour": "yellow",
+        "label": "Half",
+        "cc_value": 64,
+        "cc": 20
+       },
+       {
+        "value": "reverse",
+        "colour": "red",
+        "label": "Reverse",
+        "cc_value": 127,
+        "cc": 20
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Chase Bliss Blooper (channel 2)",
+  "controls_mentioned": [
+   "one switch to step the playback speed"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps playback speed through a cycle: normal (CC 20, value 0, green) -> half speed (CC 20, value 64, yellow) -> reverse (CC 20, value 127, red) -> back to normal (CC 20, value 0, green), repeating."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Blooper (channel 2)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "playback_speed",
+    "type": "enum",
+    "values": [
+     "normal",
+     "half",
+     "reverse"
+    ],
+    "default": "normal"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "playback_speed"
+     },
+     "cases": {
+      "normal": "00FF00",
+      "half": "FFEE33",
+      "reverse": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "playback_speed"
+     },
+     "cases": {
+      "normal": "Normal",
+      "half": "Half",
+      "reverse": "Reverse"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "playback_speed"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "playback_speed"
+         },
+         "normal"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 20,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "playback_speed"
+         },
+         "half"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 20,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "playback_speed"
+         },
+         "reverse"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

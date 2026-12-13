@@ -1,0 +1,441 @@
+{
+ "case": "A0044",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 978,
+    "output": 226,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000376,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 9007,
+    "output": 325,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002716,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney Lionheart",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 0 on MIDI channel 9 to select the clean channel."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 1 on MIDI channel 9 to select the drive channel (mutually exclusive with switch 1)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles reverb on/off via bypass CC20 on MIDI channel 9."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off via bypass CC21 on MIDI channel 9."
+     },
+     {
+      "number": 5,
+      "does": "Turns both reverb and boost off via bypass CC20 and CC21 on MIDI channel 9."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel via PC 0, one of two channels",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 9,
+      "program": 0,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select drive channel via PC 1, one of two channels",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "drive",
+      "member": "none",
+      "channel": 9,
+      "program": 1,
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Turn reverb and boost both off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb",
+       "boost"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   20,
+   21
+  ],
+  "programs": [
+   0,
+   1
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney Lionheart",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 0 on MIDI channel 9 to select the clean channel."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 1 on MIDI channel 9 to select the drive channel (mutually exclusive with switch 1)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles reverb on/off via bypass CC20 on MIDI channel 9."
+   },
+   {
+    "number": 4,
+    "does": "Toggles boost on/off via bypass CC21 on MIDI channel 9."
+   },
+   {
+    "number": 5,
+    "does": "Turns both reverb and boost off via bypass CC20 and CC21 on MIDI channel 9."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney Lionheart",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 21
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "drive"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "drive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "drive"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

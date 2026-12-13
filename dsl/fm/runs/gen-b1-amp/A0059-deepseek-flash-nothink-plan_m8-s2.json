@@ -1,0 +1,421 @@
+{
+ "case": "A0059",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1020,
+    "output": 189,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000307,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9221,
+    "output": 223,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.0004,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss Katana-50 MkII",
+    "controls_mentioned": [
+     "1 = boost",
+     "2 = mod",
+     "3 = delay",
+     "4 = panic"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles boost on/off: bypass on ch9 CC16."
+     },
+     {
+      "number": 2,
+      "does": "Toggles mod on/off: bypass on ch9 CC17."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off: bypass on ch9 CC19."
+     },
+     {
+      "number": 4,
+      "does": "Panic: sends bypass for boost (ch9 CC16), mod (ch9 CC17) and delay (ch9 CC19) to turn all three off, and bypasses to the Clean channel via ch9 CC80."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle mod on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "MOD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Panic: all three effects off, back to Clean amp",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "mod",
+       "delay",
+       "amp_crunch"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   16,
+   17,
+   19,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss Katana-50 MkII",
+  "controls_mentioned": [
+   "1 = boost",
+   "2 = mod",
+   "3 = delay",
+   "4 = panic"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles boost on/off: bypass on ch9 CC16."
+   },
+   {
+    "number": 2,
+    "does": "Toggles mod on/off: bypass on ch9 CC17."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay on/off: bypass on ch9 CC19."
+   },
+   {
+    "number": 4,
+    "does": "Panic: sends bypass for boost (ch9 CC16), mod (ch9 CC17) and delay (ch9 CC19) to turn all three off, and bypasses to the Clean channel via ch9 CC80."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss Katana-50 MkII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 81
+    },
+    "state": "amp_crunch_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 16
+    },
+    "state": "boost_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

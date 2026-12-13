@@ -1,0 +1,115 @@
+{
+ "name": "R0040",
+ "steps": [
+  {
+   "comment": "exp 1 to 64",
+   "expression": 1,
+   "action": "change",
+   "position": 64,
+   "expect_midi": [
+    "cc ch2 cc7 64"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc12 127"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc20 20"
+   ],
+   "label_has": {
+    "1": [
+     "2"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc13 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc20 30"
+   ],
+   "label_has": {
+    "1": [
+     "down",
+     "dn",
+     "-"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc20 10"
+   ],
+   "label_has": {
+    "1": [
+     "up"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc12 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 127",
+   "expression": 1,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch2 cc7 127"
+   ]
+  }
+ ]
+}

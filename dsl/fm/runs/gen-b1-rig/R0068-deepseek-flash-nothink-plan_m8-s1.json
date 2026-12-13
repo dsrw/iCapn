@@ -1,0 +1,890 @@
+{
+ "case": "R0068",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.06,
+   "tok": {
+    "prompt": 1059,
+    "output": 315,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000508,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.88,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 10740,
+    "output": 570,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003492,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.12,
+   "wall": 3.17,
+   "tok": {
+    "prompt": 11401,
+    "output": 464,
+    "reasoning": null,
+    "cache_hit": 10624
+   },
+   "error": null,
+   "usd": 0.000854,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.82,
+   "wall": 1.87,
+   "tok": {
+    "prompt": 11354,
+    "output": 505,
+    "reasoning": null,
+    "cache_hit": 10624
+   },
+   "error": null,
+   "usd": 0.000889,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1's toe switch",
+     "Exp 2",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles C4 octave on/off (bypass ch11 CC45)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Ventris on/off (bypass ch12 CC41)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Collider on/off (bypass ch13 CC41)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo to Collider: CC93 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Momentary Ventris freeze: press sends CC60 value 127, release sends CC60 value 0."
+     },
+     {
+      "number": 6,
+      "does": "Press turns all three pedals off: bypass ch11 CC45, ch12 CC41, ch13 CC41."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles the octave C4 (channel 11) on/off and nothing else."
+     },
+     {
+      "number": 2,
+      "does": "Sweeps the C4 filter on CC 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle C4 octave on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "green",
+      "label": "OCT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Ventris on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "blue",
+      "label": "VENTRIS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Collider on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "collider",
+      "colour": "purple",
+      "label": "COLLIDER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo for Collider",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary Ventris freeze",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn all three pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "octave",
+       "c4",
+       "ventris",
+       "collider"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles C4 octave on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "octave"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sweep C4 filter on CC 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 3
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 22
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Source Audio MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1's toe switch",
+     "Exp 2",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles C4 octave on/off (bypass ch11 CC45)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Ventris on/off (bypass ch12 CC41)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Collider on/off (bypass ch13 CC41)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo to Collider: CC93 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Momentary Ventris freeze: press sends CC60 value 127, release sends CC60 value 0."
+     },
+     {
+      "number": 6,
+      "does": "Press turns all three pedals off: bypass ch11 CC45, ch12 CC41, ch13 CC41."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles the octave C4 (channel 11) on/off and nothing else."
+     },
+     {
+      "number": 2,
+      "does": "Sweeps the C4 filter on CC 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle C4 octave on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "c4",
+      "colour": "green",
+      "label": "C4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Ventris on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "blue",
+      "label": "VENTRIS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Collider on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "collider",
+      "colour": "purple",
+      "label": "COLLIDER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo for Collider",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary Ventris freeze",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn all three pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "c4",
+       "ventris",
+       "collider"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles C4 octave on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "c4"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sweep C4 filter on CC 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 3
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle C4 octave on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"octave\", \"colour\": \"green\", \"label\": \"OCT\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle Ventris on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"ventris\", \"colour\": \"blue\", \"label\": \"VENTRIS\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle Collider on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"collider\", \"colour\": \"purple\", \"label\": \"COLLIDER\"}}, \"sw4\": {\"what_it_must_do\": \"Tap tempo for Collider\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 13, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"cyan\", \"label\": \"TAP\"}}, \"sw5\": {\"what_it_must_do\": \"Momentary Ventris freeze\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 12, \"cc\": 60, \"on_value\": 127, \"off_value\": 0, \"colour\": \"yellow\", \"label\": \"FREEZE\"}}, \"sw6\": {\"what_it_must_do\": \"Turn all three pedals off\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"octave\", \"c4\", \"ventris\", \"collider\"], \"effects_on\": [], \"colour\": \"red\", \"label\": \"ALL OFF\"}}, \"exp1\": {\"what_it_must_do\": \"Toe switch toggles C4 octave on/off\", \"pattern\": {\"pattern\": \"pedal_toggle\", \"effect\": \"octave\"}}, \"exp2\": {\"what_it_must_do\": \"Sweep C4 filter on CC 3\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 11, \"cc\": 3}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[\"cc ch11 cc41 127\"] got @[\"cc ch11 cc45 0\"]\n- press 1: led 1 want lit got dark (001F00)\n- press 6: midi want @[\"cc ch11 cc41 0\", \"cc ch12 cc41 0\", \"cc ch13 cc41 0\"] got @[\"cc ch11 cc41 0\", \"cc ch11 cc45 0\", \"cc ch12 cc41 0\", \"cc ch13 cc41 0\"]\n- exp 1 toe switch: midi want @[\"cc ch11 cc45 0\"] got @[\"cc ch11 cc45 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 18,
+    "checks": 22
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Source Audio MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1's toe switch",
+     "Exp 2",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles C4 octave on/off (bypass ch11 CC45)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Ventris on/off (bypass ch12 CC41)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Collider on/off (bypass ch13 CC41)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo to Collider: CC93 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Momentary Ventris freeze: press sends CC60 value 127, release sends CC60 value 0."
+     },
+     {
+      "number": 6,
+      "does": "Press turns all three pedals off: bypass ch11 CC45, ch12 CC41, ch13 CC41."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles the octave C4 (channel 11) on/off and nothing else."
+     },
+     {
+      "number": 2,
+      "does": "Sweeps the C4 filter on CC 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle C4 octave on/off (bypass ch11 CC45)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "green",
+      "label": "C4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Ventris on/off (bypass ch12 CC41)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "blue",
+      "label": "VENTRIS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Collider on/off (bypass ch13 CC41)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "collider",
+      "colour": "purple",
+      "label": "COLLIDER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo for Collider (CC93 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary Ventris freeze (CC60 127/0)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn all three pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "octave",
+       "ventris",
+       "collider"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles C4 octave on/off (bypass ch11 CC45)",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "octave"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sweep C4 filter on CC 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 3
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle C4 octave on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"c4\", \"colour\": \"green\", \"label\": \"C4\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle Ventris on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"ventris\", \"colour\": \"blue\", \"label\": \"VENTRIS\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle Collider on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"collider\", \"colour\": \"purple\", \"label\": \"COLLIDER\"}}, \"sw4\": {\"what_it_must_do\": \"Tap tempo for Collider\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 13, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"cyan\", \"label\": \"TAP\"}}, \"sw5\": {\"what_it_must_do\": \"Momentary Ventris freeze\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 12, \"cc\": 60, \"on_value\": 127, \"off_value\": 0, \"colour\": \"yellow\", \"label\": \"FREEZE\"}}, \"sw6\": {\"what_it_must_do\": \"Turn all three pedals off\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"c4\", \"ventris\", \"collider\"], \"effects_on\": [], \"colour\": \"red\", \"label\": \"ALL OFF\"}}, \"exp1\": {\"what_it_must_do\": \"Toe switch toggles C4 octave on/off\", \"pattern\": {\"pattern\": \"pedal_toggle\", \"effect\": \"c4\"}}, \"exp2\": {\"what_it_must_do\": \"Sweep C4 filter on CC 3\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 11, \"cc\": 3}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch11 cc45 127\"] got @[\"cc ch11 cc41 127\"]\n- press 1: midi want @[\"cc ch11 cc41 127\"] got @[\"cc ch11 cc41 0\"]\n- press 1: led 1 want lit got dark (001F00)\n- exp 1 toe switch: midi want @[\"cc ch11 cc45 0\"] got @[\"cc ch11 cc41 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 18,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11,
+   12,
+   13
+  ],
+  "ccs": [
+   3,
+   41,
+   45,
+   60,
+   93
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Source Audio MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1's toe switch",
+   "Exp 2",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles C4 octave on/off (bypass ch11 CC45)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Ventris on/off (bypass ch12 CC41)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles Collider on/off (bypass ch13 CC41)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo to Collider: CC93 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Momentary Ventris freeze: press sends CC60 value 127, release sends CC60 value 0."
+   },
+   {
+    "number": 6,
+    "does": "Press turns all three pedals off: bypass ch11 CC45, ch12 CC41, ch13 CC41."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe switch toggles the octave C4 (channel 11) on/off and nothing else."
+   },
+   {
+    "number": 2,
+    "does": "Sweeps the C4 filter on CC 3."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 9.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 45
+    },
+    "state": "octave_on"
+   },
+   "c4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 41
+    },
+    "state": "c4_on"
+   },
+   "ventris": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 41
+    },
+    "state": "ventris_on"
+   },
+   "collider": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 41
+    },
+    "state": "collider_on"
+   }
+  },
+  "state": [
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "c4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ventris_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "collider_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "C4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ventris_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VENTRIS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ventris_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": {
+        "get": "ventris_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "collider_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "COLLIDER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "collider_on"
+      },
+      {
+       "op": "effect",
+       "ref": "collider",
+       "on": {
+        "get": "collider_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 60,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "octave_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ventris_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "collider_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "collider",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 3,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 8.9,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 18,
+  "fails": [
+   "press 1: midi want @[\"cc ch11 cc41 127\"] got @[\"cc ch11 cc45 0\"]",
+   "press 1: led 1 want lit got dark (001F00)",
+   "press 6: midi want @[\"cc ch11 cc41 0\", \"cc ch12 cc41 0\", \"cc ch13 cc41 0\"] got @[\"cc ch11 cc45 0\", \"cc ch12 cc41 0\", \"cc ch13 cc41 0\"]",
+   "exp 1 toe switch: midi want @[\"cc ch11 cc45 0\"] got @[\"cc ch11 cc45 127\"]"
+  ]
+ },
+ "invented": []
+}

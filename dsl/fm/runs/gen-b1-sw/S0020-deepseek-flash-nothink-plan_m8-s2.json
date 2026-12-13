@@ -1,0 +1,500 @@
+{
+ "case": "S0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1021,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000405,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 9638,
+    "output": 367,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000585,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1000 Core",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor on/off via bypass ch5 CC16; green."
+     },
+     {
+      "number": 2,
+      "does": "Toggles overdrive on/off via bypass ch5 CC17; yellow."
+     },
+     {
+      "number": 3,
+      "does": "Toggles distortion on/off via bypass ch5 CC18; red."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus on/off via bypass ch5 CC19; cyan."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off via bypass ch5 CC20; blue."
+     },
+     {
+      "number": 6,
+      "does": "Toggles reverb on/off via bypass ch5 CC21; white."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles compressor on/off (bypass ch5 CC16); green",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles overdrive on/off (bypass ch5 CC17); yellow",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles distortion on/off (bypass ch5 CC18); red",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "distortion",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles chorus on/off (bypass ch5 CC19); cyan",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles delay on/off (bypass ch5 CC20); blue",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles reverb on/off (bypass ch5 CC21); white",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   21
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1000 Core",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles compressor on/off via bypass ch5 CC16; green."
+   },
+   {
+    "number": 2,
+    "does": "Toggles overdrive on/off via bypass ch5 CC17; yellow."
+   },
+   {
+    "number": 3,
+    "does": "Toggles distortion on/off via bypass ch5 CC18; red."
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus on/off via bypass ch5 CC19; cyan."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay on/off via bypass ch5 CC20; blue."
+   },
+   {
+    "number": 6,
+    "does": "Toggles reverb on/off via bypass ch5 CC21; white."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1000 Core",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 16
+    },
+    "state": "compressor_on"
+   },
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    },
+    "state": "overdrive_on"
+   },
+   "distortion": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 18
+    },
+    "state": "distortion_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 19
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 20
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 21
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "distortion_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "distortion_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "distortion_on"
+      },
+      {
+       "op": "effect",
+       "ref": "distortion",
+       "on": {
+        "get": "distortion_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

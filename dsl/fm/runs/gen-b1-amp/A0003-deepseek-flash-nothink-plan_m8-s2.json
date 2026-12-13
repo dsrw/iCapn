@@ -1,0 +1,517 @@
+{
+ "case": "A0003",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1006,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00044,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.67,
+   "tok": {
+    "prompt": 9369,
+    "output": 406,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000664,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "1. Clean preset",
+     "2. Crunch preset",
+     "3. Lead preset",
+     "4. Drive on/off",
+     "5. Delay on/off",
+     "6. Reverb on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 12 on MIDI ch4 to select the Clean preset; mutually exclusive with switches 2-3, lit only when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 13 on MIDI ch4 to select the Crunch preset; mutually exclusive with switches 1 and 3, lit only when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 14 on MIDI ch4 to select the Lead preset; mutually exclusive with switches 1-2, lit only when active."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass via CC37 on MIDI ch4; lit red when drive is on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass via CC47 on MIDI ch4; lit blue when delay is on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles reverb bypass via CC83 on MIDI ch4; lit white when reverb is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean preset (PC 12), one of three exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "clean",
+      "member": "none",
+      "channel": 4,
+      "program": 12,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch preset (PC 13), one of three exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "crunch",
+      "member": "none",
+      "channel": 4,
+      "program": 13,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead preset (PC 14), one of three exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "none",
+      "channel": 4,
+      "program": 14,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass, lit red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay bypass, lit blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle reverb bypass, lit white when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   37,
+   47,
+   83
+  ],
+  "programs": [
+   12,
+   13,
+   14
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx III",
+  "controls_mentioned": [
+   "1. Clean preset",
+   "2. Crunch preset",
+   "3. Lead preset",
+   "4. Drive on/off",
+   "5. Delay on/off",
+   "6. Reverb on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 12 on MIDI ch4 to select the Clean preset; mutually exclusive with switches 2-3, lit only when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 13 on MIDI ch4 to select the Crunch preset; mutually exclusive with switches 1 and 3, lit only when active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 14 on MIDI ch4 to select the Lead preset; mutually exclusive with switches 1-2, lit only when active."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles drive bypass via CC37 on MIDI ch4; lit red when drive is on."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay bypass via CC47 on MIDI ch4; lit blue when delay is on."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles reverb bypass via CC83 on MIDI ch4; lit white when reverb is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 47
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 83
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 14
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,492 @@
+{
+ "case": "M0058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 988,
+    "output": 240,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000359,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 8887,
+    "output": 399,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000624,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.65,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 9370,
+    "output": 396,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.00069,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "El Capistan",
+    "controls_mentioned": [
+     "1. delay on/off",
+     "2. subdivision",
+     "3. back to quarter",
+     "4. tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay on/off via el_capistan bypass: ch 7 CC102, value 127 on press (0 to bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles subdivision quarter -> dotted eighth -> triplet -> quarter: ch 7 CC29 with values 1, 2, 3, then 1 again; current subdivision shown on screen."
+     },
+     {
+      "number": 3,
+      "does": "Returns subdivision to quarter in one press: ch 7 CC29 value 1."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: ch 7 CC28 value 127 on each press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the El Capistan delay on/off via its bypass CC.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles subdivision quarter -> dotted eighth -> triplet -> quarter on CC 29, showing the current step.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 7,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "blue",
+        "label": "1/4",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "cyan",
+        "label": "1/8D",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "1/8T",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Returns the subdivision to quarter in one press via CC 29 value 1.",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "subdivision",
+      "value": "quarter",
+      "channel": 7,
+      "cc": 29,
+      "cc_value": 1,
+      "colour": "white",
+      "label": "1/4 Reset"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo on CC 28 value 127 each press.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 20
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "El Capistan",
+    "controls_mentioned": [
+     "1. delay on/off",
+     "2. subdivision",
+     "3. back to quarter",
+     "4. tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay on/off via el_capistan bypass: ch 7 CC102, value 127 on press (0 to bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles subdivision quarter -> dotted eighth -> triplet -> quarter: ch 7 CC29 with values 1, 2, 3, then 1 again; current subdivision shown on screen."
+     },
+     {
+      "number": 3,
+      "does": "Returns subdivision to quarter in one press: ch 7 CC29 value 1."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: ch 7 CC28 value 127 on each press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the El Capistan delay on/off via its bypass CC.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles subdivision quarter -> dotted eighth -> triplet -> quarter on CC 29, showing the current step.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 7,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "blue",
+        "label": "1/4",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "cyan",
+        "label": "dot",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "1/8T",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Returns the subdivision to quarter in one press via CC 29 value 1.",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "subdivision",
+      "value": "quarter",
+      "channel": 7,
+      "cc": 29,
+      "cc_value": 1,
+      "colour": "white",
+      "label": "1/4 Reset"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo on CC 28 value 127 each press.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggles the El Capistan delay on/off via its bypass CC.\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"el_capistan\", \"colour\": \"green\", \"label\": \"Delay\"}}, \"sw2\": {\"what_it_must_do\": \"Cycles subdivision quarter -> dotted eighth -> triplet -> quarter on CC 29, showing the current step.\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"subdivision\", \"channel\": 7, \"cc\": 29, \"steps\": [{\"value\": \"quarter\", \"colour\": \"blue\", \"label\": \"1/4\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"dotted_eighth\", \"colour\": \"cyan\", \"label\": \"1/8D\", \"cc_value\": 2, \"cc\": -1}, {\"value\": \"triplet\", \"colour\": \"purple\", \"label\": \"1/8T\", \"cc_value\": 3, \"cc\": -1}]}}, \"sw3\": {\"what_it_must_do\": \"Returns the subdivision to quarter in one press via CC 29 value 1.\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"subdivision\", \"value\": \"quarter\", \"channel\": 7, \"cc\": 29, \"cc_value\": 1, \"colour\": \"white\", \"label\": \"1/4 Reset\"}}, \"sw4\": {\"what_it_must_do\": \"Sends tap tempo on CC 28 value 127 each press.\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 7, \"cc\": 28, \"value\": 127, \"release_value\": -1, \"colour\": \"amber\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: label 2 want one of [\"dot\"] got '1/8D'\n- press 2: label 2 want one of [\"dot\"] got '1/8D'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   28,
+   29,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "El Capistan",
+  "controls_mentioned": [
+   "1. delay on/off",
+   "2. subdivision",
+   "3. back to quarter",
+   "4. tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles delay on/off via el_capistan bypass: ch 7 CC102, value 127 on press (0 to bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Cycles subdivision quarter -> dotted eighth -> triplet -> quarter: ch 7 CC29 with values 1, 2, 3, then 1 again; current subdivision shown on screen."
+   },
+   {
+    "number": 3,
+    "does": "Returns subdivision to quarter in one press: ch 7 CC29 value 1."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo: ch 7 CC28 value 127 on each press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "El Capistan",
+   "default_channel": 1
+  },
+  "bindings": {
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   }
+  },
+  "state": [
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "0000FF",
+      "dotted_eighth": "00FFFF",
+      "triplet": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "dot",
+      "triplet": "1/8T"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "subdivision"
+         },
+         "cases": {
+          "quarter": 1,
+          "dotted_eighth": 2,
+          "triplet": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "1/4 Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "subdivision",
+       "value": "quarter"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 29,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFA000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.4,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

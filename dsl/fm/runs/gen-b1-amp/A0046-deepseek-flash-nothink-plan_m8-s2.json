@@ -1,0 +1,407 @@
+{
+ "case": "A0046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1022,
+    "output": 227,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000353,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9038,
+    "output": 285,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000494,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper rack",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends rig PC 40 (clean) on MIDI ch 5 and turns on stomp A (compressor) via bypass CC17 ch 5; lights to show clean rig active with compressor on."
+     },
+     {
+      "number": 2,
+      "does": "Sends rig PC 41 (crunch) on MIDI ch 5, nothing extra; lights to show crunch rig active."
+     },
+     {
+      "number": 3,
+      "does": "Sends rig PC 42 (lead) on MIDI ch 5 and turns on stomp D (boost) via bypass CC20 ch 5; lights to show lead rig active with boost on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off via bypass CC27 ch 5; lights to show delay state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean rig PC 40 and turn on compressor",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "clean",
+      "member": "compressor",
+      "channel": 5,
+      "program": 40,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch rig PC 41, no stomp",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "crunch",
+      "member": "none",
+      "channel": 5,
+      "program": 41,
+      "colour": "amber",
+      "label": "CRUNCH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead rig PC 42 and turn on boost",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "lead",
+      "member": "boost",
+      "channel": 5,
+      "program": 42,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   17,
+   20,
+   27
+  ],
+  "programs": [
+   40,
+   41,
+   42
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper rack",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends rig PC 40 (clean) on MIDI ch 5 and turns on stomp A (compressor) via bypass CC17 ch 5; lights to show clean rig active with compressor on."
+   },
+   {
+    "number": 2,
+    "does": "Sends rig PC 41 (crunch) on MIDI ch 5, nothing extra; lights to show crunch rig active."
+   },
+   {
+    "number": 3,
+    "does": "Sends rig PC 42 (lead) on MIDI ch 5 and turns on stomp D (boost) via bypass CC20 ch 5; lights to show lead rig active with boost on."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off via bypass CC27 ch 5; lights to show delay state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper rack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 20
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "compressor",
+     "lead": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CRUNCH",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 42
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

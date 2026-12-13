@@ -1,0 +1,512 @@
+{
+ "case": "M0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 1050,
+    "output": 360,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000559,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.07,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 9587,
+    "output": 461,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003053,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush",
+    "controls_mentioned": [
+     "drive",
+     "delay",
+     "reverb",
+     "tap",
+     "alt"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive bypass on ch13 CC20 (127 = on, 0 = bypass); when alt is held, becomes momentary stutter on ch13 CC50 (127 while pressed, 0 on release) and lights red; on alt release returns to normal on/off and remembers prior on state."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay bypass on ch13 CC21 (127 = on, 0 = bypass); when alt is held, becomes momentary feedback runaway on ch13 CC51 (127 while pressed, 0 on release) and lights yellow; on alt release returns to normal on/off and remembers prior on state."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb bypass on ch13 CC22 (127 = on, 0 = bypass)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo on ch13 CC64 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Alt button: does nothing by itself; while held, switch 1 becomes momentary stutter on ch13 CC50 (red) and switch 2 becomes momentary feedback runaway on ch13 CC51 (yellow), both 127 while pressed and 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive; while alt held, momentary stutter CC50 red",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE",
+      "while_held": "sw5",
+      "override_channel": 13,
+      "override_cc": 50,
+      "override_colour": "red",
+      "override_label": "STUTTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay; while alt held, momentary runaway CC51 yellow",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY",
+      "while_held": "sw5",
+      "override_channel": 13,
+      "override_cc": 51,
+      "override_colour": "yellow",
+      "override_label": "RUNAWAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles reverb bypass on CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Alt modifier; does nothing itself, changes sw1 and sw2 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "orange",
+      "label": "ALT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   50,
+   51,
+   64
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "HeadRush",
+  "controls_mentioned": [
+   "drive",
+   "delay",
+   "reverb",
+   "tap",
+   "alt"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles drive bypass on ch13 CC20 (127 = on, 0 = bypass); when alt is held, becomes momentary stutter on ch13 CC50 (127 while pressed, 0 on release) and lights red; on alt release returns to normal on/off and remembers prior on state."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles delay bypass on ch13 CC21 (127 = on, 0 = bypass); when alt is held, becomes momentary feedback runaway on ch13 CC51 (127 while pressed, 0 on release) and lights yellow; on alt release returns to normal on/off and remembers prior on state."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles reverb bypass on ch13 CC22 (127 = on, 0 = bypass)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo on ch13 CC64 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Alt button: does nothing by itself; while held, switch 1 becomes momentary stutter on ch13 CC50 (red) and switch 2 becomes momentary feedback runaway on ch13 CC51 (yellow), both 127 while pressed and 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 21
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 22
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "STUTTER"
+      }
+     ],
+     "else": "DRIVE"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "effect",
+         "ref": "drive",
+         "on": {
+          "get": "drive_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "RUNAWAY"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 51,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "ALT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

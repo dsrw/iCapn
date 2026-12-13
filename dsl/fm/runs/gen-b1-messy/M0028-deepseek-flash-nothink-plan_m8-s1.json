@@ -1,0 +1,500 @@
+{
+ "case": "M0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1015,
+    "output": 281,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000454,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 9660,
+    "output": 318,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002903,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "switch 1 (comp)",
+     "switch 2 (od)",
+     "switch 3 (dist)",
+     "switch 4 (chorus)",
+     "switch 5 (delay)",
+     "switch 6 (verb)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on ch4 CC1 (127 on / 0 off); lit blue when on, dim when off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles od bypass on ch4 CC2 (127 on / 0 off); lit yellow when on, dim when off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles dist bypass on ch4 CC3 (127 on / 0 off); lit red when on, dim when off."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles chorus bypass on ch4 CC4 (127 on / 0 off); lit cyan when on, dim when off."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on ch4 CC5 (127 on / 0 off); lit green when on, dim when off."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles verb bypass on ch4 CC6 (127 on / 0 off); lit white when on, dim when off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp on/off, blue LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "blue",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle od on/off, yellow LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle dist on/off, red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus on/off, cyan LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off, green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle verb on/off, white LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "white",
+      "label": "VERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Effects",
+  "controls_mentioned": [
+   "switch 1 (comp)",
+   "switch 2 (od)",
+   "switch 3 (dist)",
+   "switch 4 (chorus)",
+   "switch 5 (delay)",
+   "switch 6 (verb)"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles comp bypass on ch4 CC1 (127 on / 0 off); lit blue when on, dim when off."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles od bypass on ch4 CC2 (127 on / 0 off); lit yellow when on, dim when off."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles dist bypass on ch4 CC3 (127 on / 0 off); lit red when on, dim when off."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles chorus bypass on ch4 CC4 (127 on / 0 off); lit cyan when on, dim when off."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay bypass on ch4 CC5 (127 on / 0 off); lit green when on, dim when off."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles verb bypass on ch4 CC6 (127 on / 0 off); lit white when on, dim when off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 2
+    },
+    "state": "od_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 3
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 4
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 5
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 6
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

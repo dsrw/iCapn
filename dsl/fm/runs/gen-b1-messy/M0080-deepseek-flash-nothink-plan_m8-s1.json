@@ -1,0 +1,489 @@
+{
+ "case": "M0080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.8,
+   "wall": 2.81,
+   "tok": {
+    "prompt": 987,
+    "output": 329,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000503,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 9522,
+    "output": 437,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003005,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss ME-90",
+    "controls_mentioned": [
+     "1 comp",
+     "2 drive",
+     "3 mod",
+     "4 delay",
+     "5 tap",
+     "6 all off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on channel 5: CC70, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on channel 5: CC71, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Toggles mod bypass on channel 5: CC72, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on channel 5: CC73, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Tap tempo: sends CC80 value 127 on channel 5 on press; no colour change."
+     },
+     {
+      "number": 6,
+      "does": "All off: sends CC70, CC71, CC72 and CC73 value 0 on channel 5 to bypass comp, drive, mod and delay; switches 1-4 turn unlit."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "red",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive bypass, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle mod bypass, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "red",
+      "label": "MOD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass, LED red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, send CC80 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "grey",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "All effects off (bypass comp, drive, mod, delay)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "mod",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "grey",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   70,
+   71,
+   72,
+   73,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss ME-90",
+  "controls_mentioned": [
+   "1 comp",
+   "2 drive",
+   "3 mod",
+   "4 delay",
+   "5 tap",
+   "6 all off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on channel 5: CC70, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive bypass on channel 5: CC71, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Toggles mod bypass on channel 5: CC72, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on channel 5: CC73, value 0 = bypassed / 127 = on; colours: red when on, unlit when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Tap tempo: sends CC80 value 127 on channel 5 on press; no colour change."
+   },
+   {
+    "number": 6,
+    "does": "All off: sends CC70, CC71, CC72 and CC73 value 0 on channel 5 to bypass comp, drive, mod and delay; switches 1-4 turn unlit."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss ME-90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 70
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 71
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 72
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 73
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "808080",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "808080",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

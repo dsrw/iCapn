@@ -1,0 +1,379 @@
+{
+ "case": "R0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 1042,
+    "output": 206,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000372,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9904,
+    "output": 263,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002948,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Helix drive bypass on channel 1 via CC41 (value 0/127), with the switch colour reflecting drive state."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Helix delay bypass on channel 1 via CC42 (value 0/127), with the switch colour reflecting delay state."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah expression on channel 1: sweep sends CC4; toe switch toggles wah bypass on channel 1 via CC40 (value 0/127)."
+     },
+     {
+      "number": 2,
+      "does": "Whammy expression on channel 9: position sends CC11; toe switch toggles whammy bypass on channel 9 via CC12 (value 0/127)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Helix drive bypass on channel 1 via CC41, LED reflects state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Helix delay bypass on channel 1 via CC42, LED reflects state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep on CC4 plus toe switch toggles wah bypass via CC40 on channel 1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 4
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Whammy sweep on CC11 plus toe switch toggles whammy bypass via CC12 on channel 9",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "whammy",
+      "channel": 9,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   9
+  ],
+  "ccs": [
+   4,
+   11,
+   12,
+   40,
+   41,
+   42
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1",
+   "Exp 2",
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Helix drive bypass on channel 1 via CC41 (value 0/127), with the switch colour reflecting drive state."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Helix delay bypass on channel 1 via CC42 (value 0/127), with the switch colour reflecting delay state."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah expression on channel 1: sweep sends CC4; toe switch toggles wah bypass on channel 1 via CC40 (value 0/127)."
+   },
+   {
+    "number": 2,
+    "does": "Whammy expression on channel 9: position sends CC11; toe switch toggles whammy bypass on channel 9 via CC12 (value 0/127)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 40
+    },
+    "state": "wah_on"
+   },
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 42
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

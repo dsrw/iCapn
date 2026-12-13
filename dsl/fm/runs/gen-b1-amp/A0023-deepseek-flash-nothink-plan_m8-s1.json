@@ -1,0 +1,647 @@
+{
+ "case": "A0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1067,
+    "output": 320,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000516,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 9749,
+    "output": 798,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003468,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on ch14 CC37; normal stomp on/off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles phaser bypass on ch14 CC38; normal stomp on/off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass on ch14 CC39; normal stomp on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass on ch14 CC40; normal stomp on/off."
+     },
+     {
+      "number": 5,
+      "does": "Cycles song part: Intro \u2192 Verse \u2192 Lead \u2192 Intro; shows part name on display."
+     },
+     {
+      "number": 6,
+      "does": "Toggles the current part on/off: Intro = phaser+reverb, Verse = drive+reverb, Lead = drive+delay+reverb; turning a part on turns off effects it doesn't use (ch14 CC37\u2013CC40), turning it off turns its effects off."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC14 value 127 on ch14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass on ch14 CC37; normal stomp on/off.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles phaser bypass on ch14 CC38; normal stomp on/off.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "orange",
+      "label": "Phaser"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay bypass on ch14 CC39; normal stomp on/off.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles reverb bypass on ch14 CC40; normal stomp on/off.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycles song part Intro \u2192 Verse \u2192 Lead \u2192 Intro; shows part name on display.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song_part",
+      "channel": 14,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "green",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "amber",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles the current part on/off: Intro = phaser+reverb, Verse = drive+reverb, Lead = drive+delay+reverb; on turns off unused effects, off turns its effects off.",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "none",
+        "effects_on": [
+         "phaser",
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "amber"
+       },
+       {
+        "value": "lead",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo: sends CC14 value 127 on ch14.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   14,
+   37,
+   38,
+   39,
+   40
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "FM9",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on ch14 CC37; normal stomp on/off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles phaser bypass on ch14 CC38; normal stomp on/off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass on ch14 CC39; normal stomp on/off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb bypass on ch14 CC40; normal stomp on/off."
+   },
+   {
+    "number": 5,
+    "does": "Cycles song part: Intro \u2192 Verse \u2192 Lead \u2192 Intro; shows part name on display."
+   },
+   {
+    "number": 6,
+    "does": "Toggles the current part on/off: Intro = phaser+reverb, Verse = drive+reverb, Lead = drive+delay+reverb; turning a part on turns off effects it doesn't use (ch14 CC37\u2013CC40), turning it off turns its effects off."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends CC14 value 127 on ch14."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 38
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 39
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_part",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "lead"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [
+     "phaser",
+     "reverb"
+    ]
+   },
+   "verse": {
+    "effects_on": [
+     "drive",
+     "reverb"
+    ]
+   },
+   "lead": {
+    "effects_on": [
+     "drive",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Phaser",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "intro": "00FF00",
+      "verse": "FFA000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song_part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "song_part"
+        },
+        "cases": {
+         "intro": "00FF00",
+         "verse": "FFA000",
+         "lead": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song_part"
+      },
+      "cases": {
+       "intro": "001F00",
+       "verse": "1F1400",
+       "lead": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song_part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song_part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song_part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,487 @@
+{
+ "case": "A0043",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.81,
+   "wall": 2.81,
+   "tok": {
+    "prompt": 1027,
+    "output": 415,
+    "reasoning": null,
+    "cache_hit": 893
+   },
+   "error": null,
+   "usd": 0.000544,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.18,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 9850,
+    "output": 613,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000943,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy SYN-5",
+    "controls_mentioned": [
+     "Slot 1 (Plexi)",
+     "Slot 2 (Deluxe)",
+     "Slot 3 (Recto)",
+     "Slot 4 (Friedman)",
+     "Tap tempo for my delay",
+     "Back to slot 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects amp slot 1 (Plexi): unbypass ch5 CC14 (val 127) and bypass slots 2-4 (ch5 CC15/16/17 val 0); lit when active, unlit otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Selects amp slot 2 (Deluxe): unbypass ch5 CC15 (val 127) and bypass slots 1, 3, 4 (ch5 CC14/16/17 val 0); lit when active, unlit otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Selects amp slot 3 (Recto): unbypass ch5 CC16 (val 127) and bypass slots 1, 2, 4 (ch5 CC14/15/17 val 0); lit when active, unlit otherwise."
+     },
+     {
+      "number": 4,
+      "does": "Selects amp slot 4 (Friedman): unbypass ch5 CC17 (val 127) and bypass slots 1-3 (ch5 CC14/15/16 val 0); lit when active, unlit otherwise."
+     },
+     {
+      "number": 5,
+      "does": "Sends tap tempo for the delay: ch10 CC72 val 127 on press."
+     },
+     {
+      "number": 6,
+      "does": "Returns to slot 1 (Plexi): unbypass ch5 CC14 (val 127) and bypass slots 2-4 (ch5 CC15/16/17 val 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects amp slot 1 (Plexi), exactly one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot1",
+      "member": "amp_slot1",
+      "channel": 5,
+      "program": -1,
+      "colour": "red",
+      "label": "Plexi"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects amp slot 2 (Deluxe), exactly one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot2",
+      "member": "amp_slot2",
+      "channel": 5,
+      "program": -1,
+      "colour": "amber",
+      "label": "Deluxe"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects amp slot 3 (Recto), exactly one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot3",
+      "member": "amp_slot3",
+      "channel": 5,
+      "program": -1,
+      "colour": "orange",
+      "label": "Recto"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects amp slot 4 (Friedman), exactly one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot4",
+      "member": "amp_slot4",
+      "channel": 5,
+      "program": -1,
+      "colour": "purple",
+      "label": "Friedman"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo for delay, ch10 CC72 val 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 72,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Returns to slot 1 (Plexi)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot1",
+      "member": "amp_slot1",
+      "channel": 5,
+      "program": -1,
+      "colour": "green",
+      "label": "Slot 1"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   10
+  ],
+  "ccs": [
+   14,
+   15,
+   16,
+   17,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Synergy SYN-5",
+  "controls_mentioned": [
+   "Slot 1 (Plexi)",
+   "Slot 2 (Deluxe)",
+   "Slot 3 (Recto)",
+   "Slot 4 (Friedman)",
+   "Tap tempo for my delay",
+   "Back to slot 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects amp slot 1 (Plexi): unbypass ch5 CC14 (val 127) and bypass slots 2-4 (ch5 CC15/16/17 val 0); lit when active, unlit otherwise."
+   },
+   {
+    "number": 2,
+    "does": "Selects amp slot 2 (Deluxe): unbypass ch5 CC15 (val 127) and bypass slots 1, 3, 4 (ch5 CC14/16/17 val 0); lit when active, unlit otherwise."
+   },
+   {
+    "number": 3,
+    "does": "Selects amp slot 3 (Recto): unbypass ch5 CC16 (val 127) and bypass slots 1, 2, 4 (ch5 CC14/15/17 val 0); lit when active, unlit otherwise."
+   },
+   {
+    "number": 4,
+    "does": "Selects amp slot 4 (Friedman): unbypass ch5 CC17 (val 127) and bypass slots 1-3 (ch5 CC14/15/16 val 0); lit when active, unlit otherwise."
+   },
+   {
+    "number": 5,
+    "does": "Sends tap tempo for the delay: ch10 CC72 val 127 on press."
+   },
+   {
+    "number": 6,
+    "does": "Returns to slot 1 (Plexi): unbypass ch5 CC14 (val 127) and bypass slots 2-4 (ch5 CC15/16/17 val 0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy SYN-5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_slot1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 14
+    }
+   },
+   "amp_slot2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 15
+    }
+   },
+   "amp_slot3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 16
+    }
+   },
+   "amp_slot4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_slot1",
+     "amp_slot2",
+     "amp_slot3",
+     "amp_slot4"
+    ],
+    "default": "amp_slot1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_slot1": "amp_slot1",
+     "amp_slot2": "amp_slot2",
+     "amp_slot3": "amp_slot3",
+     "amp_slot4": "amp_slot4"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Deluxe",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot3"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Recto",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot3"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot4"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Friedman",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot4"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 72,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Slot 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot1"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

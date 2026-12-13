@@ -1,0 +1,766 @@
+{
+ "case": "A0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.31,
+   "wall": 2.32,
+   "tok": {
+    "prompt": 1042,
+    "output": 466,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000684,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.82,
+   "wall": 2.84,
+   "tok": {
+    "prompt": 10378,
+    "output": 851,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003683,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9",
+     "switch 10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset select: sends PC 0 on MIDI ch 8; lit only when it is the current preset."
+     },
+     {
+      "number": 2,
+      "does": "Preset select: sends PC 1 on MIDI ch 8; lit only when it is the current preset."
+     },
+     {
+      "number": 3,
+      "does": "Preset select: sends PC 2 on MIDI ch 8; lit only when it is the current preset."
+     },
+     {
+      "number": 4,
+      "does": "Preset select: sends PC 3 on MIDI ch 8; lit only when it is the current preset."
+     },
+     {
+      "number": 5,
+      "does": "Overdrive stomp on/off: toggles bypass ch 8 CC49 (127 = on, 0 = bypass); orange when on."
+     },
+     {
+      "number": 6,
+      "does": "Chorus stomp on/off: toggles bypass ch 8 CC50 (127 = on, 0 = bypass); purple when on."
+     },
+     {
+      "number": 7,
+      "does": "Delay stomp on/off: toggles bypass ch 8 CC51 (127 = on, 0 = bypass); green when on."
+     },
+     {
+      "number": 8,
+      "does": "Reverb stomp on/off: toggles bypass ch 8 CC52 (127 = on, 0 = bypass); blue when on."
+     },
+     {
+      "number": 9,
+      "does": "All-off: sends bypass value 0 on ch 8 CC49, CC50, CC51 and CC52, turning off overdrive, chorus, delay and reverb at once."
+     },
+     {
+      "number": 10,
+      "does": "Tap tempo: sends CC 64 value 127 on MIDI ch 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Preset select PC 0, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "0",
+      "member": "none",
+      "channel": 8,
+      "program": 0,
+      "colour": "white",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Preset select PC 1, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "1",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "white",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Preset select PC 2, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "2",
+      "member": "none",
+      "channel": 8,
+      "program": 2,
+      "colour": "white",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Preset select PC 3, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "3",
+      "member": "none",
+      "channel": 8,
+      "program": 3,
+      "colour": "white",
+      "label": "Preset 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Overdrive stomp on/off, orange when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "orange",
+      "label": "Overdrive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Chorus stomp on/off, purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "purple",
+      "label": "Chorus"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Delay stomp on/off, green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Reverb stomp on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "All-off: bypass overdrive, chorus, delay and reverb at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "overdrive",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "All Off"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Tap tempo: sends CC 64 value 127 on ch 8",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52,
+   64
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8",
+   "switch 9",
+   "switch 10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Preset select: sends PC 0 on MIDI ch 8; lit only when it is the current preset."
+   },
+   {
+    "number": 2,
+    "does": "Preset select: sends PC 1 on MIDI ch 8; lit only when it is the current preset."
+   },
+   {
+    "number": 3,
+    "does": "Preset select: sends PC 2 on MIDI ch 8; lit only when it is the current preset."
+   },
+   {
+    "number": 4,
+    "does": "Preset select: sends PC 3 on MIDI ch 8; lit only when it is the current preset."
+   },
+   {
+    "number": 5,
+    "does": "Overdrive stomp on/off: toggles bypass ch 8 CC49 (127 = on, 0 = bypass); orange when on."
+   },
+   {
+    "number": 6,
+    "does": "Chorus stomp on/off: toggles bypass ch 8 CC50 (127 = on, 0 = bypass); purple when on."
+   },
+   {
+    "number": 7,
+    "does": "Delay stomp on/off: toggles bypass ch 8 CC51 (127 = on, 0 = bypass); green when on."
+   },
+   {
+    "number": 8,
+    "does": "Reverb stomp on/off: toggles bypass ch 8 CC52 (127 = on, 0 = bypass); blue when on."
+   },
+   {
+    "number": 9,
+    "does": "All-off: sends bypass value 0 on ch 8 CC49, CC50, CC51 and CC52, turning off overdrive, chorus, delay and reverb at once."
+   },
+   {
+    "number": 10,
+    "does": "Tap tempo: sends CC 64 value 127 on MIDI ch 8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 49
+    },
+    "state": "overdrive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Preset 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Overdrive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

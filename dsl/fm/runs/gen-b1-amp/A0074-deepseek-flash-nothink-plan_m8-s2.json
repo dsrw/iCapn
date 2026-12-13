@@ -1,0 +1,593 @@
+{
+ "case": "A0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.11,
+   "wall": 2.12,
+   "tok": {
+    "prompt": 1047,
+    "output": 485,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000633,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.21,
+   "tok": {
+    "prompt": 9709,
+    "output": 630,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000959,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney Lionheart",
+    "controls_mentioned": [
+     "1 = clean channel",
+     "2 = drive channel",
+     "3 = tremolo",
+     "4 = reverb",
+     "5 alternates between Jangle and Crunch",
+     "6 = on/off for the one picked"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean channel (amp_clean on, amp_drive off); MIDI ch5 CC30 value 127, CC31 value 0; colour not specified."
+     },
+     {
+      "number": 2,
+      "does": "Selects drive channel (amp_drive on, amp_clean off); MIDI ch5 CC31 value 127, CC30 value 0; colour not specified."
+     },
+     {
+      "number": 3,
+      "does": "Toggles tremolo on/off; MIDI ch5 CC32 value 127 on, 0 off; colour not specified."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off; MIDI ch5 CC33 value 127 on, 0 off; colour not specified."
+     },
+     {
+      "number": 5,
+      "does": "Alternates selection between Jangle and Crunch and shows the selected name; selection state only, no direct MIDI specified."
+     },
+     {
+      "number": 6,
+      "does": "Toggles the selected preset on/off: Jangle on = amp_clean on (ch5 CC30 127), tremolo on (ch5 CC32 127), reverb on (ch5 CC33 127), amp_drive off (ch5 CC31 0); Jangle off = tremolo off (CC32 0), reverb off (CC33 0), channel left unchanged; Crunch on = amp_drive on (ch5 CC31 127), reverb on (ch5 CC33 127), amp_clean off (ch5 CC30 0); Crunch off = reverb off (CC33 0), channel left unchanged; colour not specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel, one of the amp group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 5,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select drive channel, one of the amp group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_drive",
+      "member": "amp_drive",
+      "channel": 5,
+      "program": -1,
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle tremolo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tremolo",
+      "colour": "blue",
+      "label": "TREM"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Alternate Jangle/Crunch selection, showing its name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 5,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "jangle",
+        "colour": "cyan",
+        "label": "JANGLE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "CRUNCH",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle the selected preset on/off via a scene",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "preset",
+      "scenes": [
+       {
+        "value": "jangle",
+        "amp": "amp_clean",
+        "effects_on": [
+         "tremolo",
+         "reverb"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "crunch",
+        "amp": "amp_drive",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney Lionheart",
+  "controls_mentioned": [
+   "1 = clean channel",
+   "2 = drive channel",
+   "3 = tremolo",
+   "4 = reverb",
+   "5 alternates between Jangle and Crunch",
+   "6 = on/off for the one picked"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects clean channel (amp_clean on, amp_drive off); MIDI ch5 CC30 value 127, CC31 value 0; colour not specified."
+   },
+   {
+    "number": 2,
+    "does": "Selects drive channel (amp_drive on, amp_clean off); MIDI ch5 CC31 value 127, CC30 value 0; colour not specified."
+   },
+   {
+    "number": 3,
+    "does": "Toggles tremolo on/off; MIDI ch5 CC32 value 127 on, 0 off; colour not specified."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off; MIDI ch5 CC33 value 127 on, 0 off; colour not specified."
+   },
+   {
+    "number": 5,
+    "does": "Alternates selection between Jangle and Crunch and shows the selected name; selection state only, no direct MIDI specified."
+   },
+   {
+    "number": 6,
+    "does": "Toggles the selected preset on/off: Jangle on = amp_clean on (ch5 CC30 127), tremolo on (ch5 CC32 127), reverb on (ch5 CC33 127), amp_drive off (ch5 CC31 0); Jangle off = tremolo off (CC32 0), reverb off (CC33 0), channel left unchanged; Crunch on = amp_drive on (ch5 CC31 127), reverb on (ch5 CC33 127), amp_clean off (ch5 CC30 0); Crunch off = reverb off (CC33 0), channel left unchanged; colour not specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney Lionheart",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 30
+    }
+   },
+   "amp_drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 31
+    }
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 32
+    },
+    "state": "tremolo_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 33
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "jangle",
+     "crunch"
+    ],
+    "default": "jangle"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_drive"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_drive": "amp_drive"
+    }
+   }
+  ],
+  "scenes": {
+   "jangle": {
+    "effects_on": [
+     "tremolo",
+     "reverb"
+    ],
+    "amp": "amp_clean"
+   },
+   "crunch": {
+    "effects_on": [
+     "reverb"
+    ],
+    "amp": "amp_drive"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_drive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_drive"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tremolo_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TREM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tremolo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": {
+        "get": "tremolo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "jangle": "00FFFF",
+      "crunch": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "jangle": "JANGLE",
+      "crunch": "CRUNCH"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "preset"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "preset"
+        },
+        "cases": {
+         "jangle": "00FFFF",
+         "crunch": "FF8000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "preset"
+      },
+      "cases": {
+       "jangle": "001F1F",
+       "crunch": "1F1000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "preset"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "preset"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "preset"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

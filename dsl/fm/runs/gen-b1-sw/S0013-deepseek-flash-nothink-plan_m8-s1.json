@@ -1,0 +1,267 @@
+{
+ "case": "S0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 957,
+    "output": 122,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000245,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 8409,
+    "output": 312,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002558,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press advances to the next scene, cycling A\u2192B\u2192C\u2192D and wrapping back to A; sends CC 43 on MIDI ch 7 with value 0=A, 1=B, 2=C, 3=D; label shows the current scene letter."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo: CC 44 on MIDI ch 7 at value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles scenes A\u2192B\u2192C\u2192D and wraps, sending CC 43 with value 0-3, label shows scene letter",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 7,
+      "cc": 43,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "blue",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "blue",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "blue",
+        "label": "C",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "D",
+        "colour": "blue",
+        "label": "D",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC 44 at 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   43,
+   44
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "FS1",
+   "FS2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press advances to the next scene, cycling A\u2192B\u2192C\u2192D and wrapping back to A; sends CC 43 on MIDI ch 7 with value 0=A, 1=B, 2=C, 3=D; label shows the current scene letter."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo: CC 44 on MIDI ch 7 at value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "0000FF",
+      "B": "0000FF",
+      "C": "0000FF",
+      "D": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 43,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1,
+          "C": 2,
+          "D": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

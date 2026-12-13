@@ -1,0 +1,323 @@
+{
+ "case": "R0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 984,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000254,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 9543,
+    "output": 220,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000417,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Whammy bypass on ch 1 CC 30."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Harmony bypass on ch 1 CC 31."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Whammy treadle, sends CC 11 on ch 1."
+     },
+     {
+      "number": 2,
+      "does": "Volume pedal, sends CC 7 on ch 15."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Whammy bypass on channel 1 CC 30",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "whammy",
+      "colour": "red",
+      "label": "WHAMMY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Harmony bypass on channel 1 CC 31",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "blue",
+      "label": "HARMONY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Whammy treadle position as CC 11 on channel 1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal position as CC 7 on channel 15",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 15,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   15
+  ],
+  "ccs": [
+   7,
+   11,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "exp 1",
+   "exp 2",
+   "sw 1",
+   "sw 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Whammy bypass on ch 1 CC 30."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Harmony bypass on ch 1 CC 31."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Whammy treadle, sends CC 11 on ch 1."
+   },
+   {
+    "number": 2,
+    "does": "Volume pedal, sends CC 7 on ch 15."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    },
+    "state": "whammy_on"
+   },
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    },
+    "state": "harmony_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "whammy_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "WHAMMY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HARMONY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

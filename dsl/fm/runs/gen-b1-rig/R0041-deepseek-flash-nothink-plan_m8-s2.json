@@ -1,0 +1,764 @@
+{
+ "case": "R0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.39,
+   "tok": {
+    "prompt": 1064,
+    "output": 350,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000476,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.85,
+   "wall": 3.89,
+   "tok": {
+    "prompt": 9932,
+    "output": 783,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.001134,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix + TimeLine",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on ch1 (radio-style selection)"
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on ch1 (radio-style selection)"
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on ch1 (radio-style selection)"
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive bypass on ch1 CC50 (127 = on, 0 = off)"
+     },
+     {
+      "number": 5,
+      "does": "Press toggles TimeLine bypass on ch3 CC102 (127 = on, 0 = off)"
+     },
+     {
+      "number": 6,
+      "does": "Press sends TimeLine tap tempo CC 93 value 127 on ch3"
+     },
+     {
+      "number": 7,
+      "does": "Press cycles Helix looper: record = ch1 CC60 127, play = ch1 CC61 127, overdub = ch1 CC60 0; sequence record > play > overdub > play > overdub..., and from stopped it plays. LED red = record, green = play, yellow = overdub"
+     },
+     {
+      "number": 8,
+      "does": "Press sends Helix looper stop ch1 CC61 value 0"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 0 (radio-style)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 1 (radio-style)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 2 (radio-style)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "red",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle TimeLine on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "blue",
+      "label": "TimeLine"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send TimeLine tap tempo CC93 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Helix looper: record > play > overdub > play > overdub...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "helix_looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop Helix looper via CC61 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "helix_looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "orange",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 38,
+    "checks": 38
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   3
+  ],
+  "ccs": [
+   50,
+   60,
+   61,
+   93,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix + TimeLine",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Helix preset PC 0 on ch1 (radio-style selection)"
+   },
+   {
+    "number": 2,
+    "does": "Press sends Helix preset PC 1 on ch1 (radio-style selection)"
+   },
+   {
+    "number": 3,
+    "does": "Press sends Helix preset PC 2 on ch1 (radio-style selection)"
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Helix drive bypass on ch1 CC50 (127 = on, 0 = off)"
+   },
+   {
+    "number": 5,
+    "does": "Press toggles TimeLine bypass on ch3 CC102 (127 = on, 0 = off)"
+   },
+   {
+    "number": 6,
+    "does": "Press sends TimeLine tap tempo CC 93 value 127 on ch3"
+   },
+   {
+    "number": 7,
+    "does": "Press cycles Helix looper: record = ch1 CC60 127, play = ch1 CC61 127, overdub = ch1 CC60 0; sequence record > play > overdub > play > overdub..., and from stopped it plays. LED red = record, green = play, yellow = overdub"
+   },
+   {
+    "number": 8,
+    "does": "Press sends Helix looper stop ch1 CC61 value 0"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix + TimeLine",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "helix_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TimeLine",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "helix_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "helix_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "helix_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "helix_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "helix_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "helix_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "helix_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "helix_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "helix_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "helix_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "helix_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "helix_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF8000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "helix_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 38,
+  "checks": 38
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 38,
+  "passed": 38,
+  "fails": []
+ },
+ "invented": []
+}

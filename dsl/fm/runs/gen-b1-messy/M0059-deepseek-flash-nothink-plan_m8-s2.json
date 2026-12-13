@@ -1,0 +1,310 @@
+{
+ "case": "M0059",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 987,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000258,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 9382,
+    "output": 214,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.0004,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Stompbox for Source Audio pedals",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "expression pedal (exp 1)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle Ventris bypass on MIDI ch 6 CC20 (value 0-127)."
+     },
+     {
+      "number": 2,
+      "does": "Toggle Collider bypass on MIDI ch 6 CC21 (value 0-127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah on the Spectrum: toe switch toggles on/off (bypass ch 6 CC22), sweep on CC 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for the Ventris",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "blue",
+      "label": "VENTRIS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off for the Collider",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "collider",
+      "colour": "green",
+      "label": "COLLIDER"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah on the Spectrum: toe switch toggles it, sweep on CC4",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "spectrum",
+      "channel": 6,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   4,
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Stompbox for Source Audio pedals",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "expression pedal (exp 1)"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle Ventris bypass on MIDI ch 6 CC20 (value 0-127)."
+   },
+   {
+    "number": 2,
+    "does": "Toggle Collider bypass on MIDI ch 6 CC21 (value 0-127)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah on the Spectrum: toe switch toggles on/off (bypass ch 6 CC22), sweep on CC 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Stompbox for Source Audio pedals",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ventris": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "ventris_on"
+   },
+   "collider": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    },
+    "state": "collider_on"
+   },
+   "spectrum": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 22
+    },
+    "state": "spectrum_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ventris_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "collider_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "spectrum_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ventris_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VENTRIS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ventris_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": {
+        "get": "ventris_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "collider_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COLLIDER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "collider_on"
+      },
+      {
+       "op": "effect",
+       "ref": "collider",
+       "on": {
+        "get": "collider_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "spectrum_on"
+      },
+      {
+       "op": "effect",
+       "ref": "spectrum",
+       "on": {
+        "get": "spectrum_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

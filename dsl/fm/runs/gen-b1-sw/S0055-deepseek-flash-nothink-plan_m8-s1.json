@@ -1,0 +1,348 @@
+{
+ "case": "S0055",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 972,
+    "output": 196,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000339,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.34,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 9054,
+    "output": 357,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002806,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Walrus Mako R1",
+    "controls_mentioned": [
+     "sw 1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles bypass on/off on MIDI channel 11, CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo on MIDI channel 11, CC22 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Press-and-hold sends momentary swell on MIDI channel 11, CC25 value 127 while held, 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Press-and-hold sends momentary 'freeze' on MIDI channel 11, CC26 value 127 while held, 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the Mako R1 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mako_r1",
+      "colour": "blue",
+      "label": "R1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC22 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary swell: CC25 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 25,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "SWELL"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary freeze: CC26 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 26,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   22,
+   25,
+   26,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Walrus Mako R1",
+  "controls_mentioned": [
+   "sw 1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles bypass on/off on MIDI channel 11, CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo on MIDI channel 11, CC22 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Press-and-hold sends momentary swell on MIDI channel 11, CC25 value 127 while held, 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Press-and-hold sends momentary 'freeze' on MIDI channel 11, CC26 value 127 while held, 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Walrus Mako R1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mako_r1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "mako_r1_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mako_r1_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mako_r1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "R1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mako_r1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mako_r1",
+       "on": {
+        "get": "mako_r1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "SWELL",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 25,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 26,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 26,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,468 @@
+{
+ "case": "L0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 989,
+    "output": 174,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000317,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1036,
+    "output": 188,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000273,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9416,
+    "output": 277,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002856,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Looper (MIDI ch 12)",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "exp 1",
+     "exp 1's toe switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles looper state: press sends CC 50 (rec), then CC 51 (play), then CC 52 (dub/play), all value 127 on ch 12."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 53 value 127 on ch 12 to stop the loop."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Moving exp 1 sends loop volume as CC 7 on ch 12; its toe switch toggles the loop's reverse on and off via bypass ch 12 CC 54."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub cycling",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 12,
+      "record_cc": 50,
+      "record_value": 127,
+      "play_cc": 51,
+      "play_value": 127,
+      "overdub_cc": 52,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 12,
+      "cc": 53,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles reverse; position sends volume",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "reverse",
+      "channel": 12,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   7,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 4 controls (switch 1; switch 2; exp 1; exp 1's toe switch) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "Looper (MIDI ch 12)",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "exp 1",
+   "exp 1's toe switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles looper state: press sends CC 50 (rec), then CC 51 (play), then CC 52 (dub/play), all value 127 on ch 12."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 53 value 127 on ch 12 to stop the loop."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Moving exp 1 sends loop volume as CC 7 on ch 12; its toe switch toggles the loop's reverse on and off via bypass ch 12 CC 54."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper (MIDI ch 12)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverse": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 54
+    },
+    "state": "reverse_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverse_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 51,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 52,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 12,
+                "cc": 51,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 12,
+                  "cc": 51,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 53,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverse_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverse",
+       "on": {
+        "get": "reverse_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

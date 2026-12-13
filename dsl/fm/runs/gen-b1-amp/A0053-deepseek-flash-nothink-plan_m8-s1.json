@@ -1,0 +1,813 @@
+{
+ "case": "A0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.21,
+   "wall": 2.21,
+   "tok": {
+    "prompt": 1055,
+    "output": 633,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000888,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.48,
+   "wall": 2.5,
+   "tok": {
+    "prompt": 10980,
+    "output": 775,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003772,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BOSS ES-5",
+    "controls_mentioned": [
+     "1 comp",
+     "2 OD",
+     "3 fuzz",
+     "4 mod",
+     "5 delay",
+     "6 amp Clean",
+     "7 amp Lead",
+     "8 tap",
+     "9 tuner",
+     "10 panic"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp loop on/off; MIDI ch 11 CC1 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+     },
+     {
+      "number": 2,
+      "does": "Toggles OD loop on/off; MIDI ch 11 CC2 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+     },
+     {
+      "number": 3,
+      "does": "Toggles fuzz loop on/off; MIDI ch 11 CC3 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+     },
+     {
+      "number": 4,
+      "does": "Toggles mod loop on/off; MIDI ch 11 CC4 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay loop on/off; MIDI ch 11 CC5 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+     },
+     {
+      "number": 6,
+      "does": "Selects amp Clean via CTL out; MIDI ch 11 CC16 (bypass), value 127 = on, 0 = off; colour: green when active, dim when off"
+     },
+     {
+      "number": 7,
+      "does": "Selects amp Lead via CTL out; MIDI ch 11 CC17 (bypass), value 127 = on, 0 = off; colour: green when active, dim when off"
+     },
+     {
+      "number": 8,
+      "does": "Tap tempo; MIDI ch 11 CC90, value 127; colour: amber flash on press"
+     },
+     {
+      "number": 9,
+      "does": "Tuner momentary; MIDI ch 11 CC91, value 127 while held, 0 on release; colour: blue while held"
+     },
+     {
+      "number": 10,
+      "does": "Panic: all loops off and amp to Clean; MIDI ch 11 CC1-CC5 value 0, CC16 value 127, CC17 value 0; colour: red flash"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "red",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle OD loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle fuzz loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle mod loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "red",
+      "label": "MOD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select amp Clean, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Select amp Lead, one of two amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "LEAD"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tuner momentary while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 91,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "TUNER"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Panic: all loops off, amp to Clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "od",
+       "fuzz",
+       "mod",
+       "delay",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   16,
+   17,
+   90,
+   91
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "BOSS ES-5",
+  "controls_mentioned": [
+   "1 comp",
+   "2 OD",
+   "3 fuzz",
+   "4 mod",
+   "5 delay",
+   "6 amp Clean",
+   "7 amp Lead",
+   "8 tap",
+   "9 tuner",
+   "10 panic"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp loop on/off; MIDI ch 11 CC1 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+   },
+   {
+    "number": 2,
+    "does": "Toggles OD loop on/off; MIDI ch 11 CC2 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+   },
+   {
+    "number": 3,
+    "does": "Toggles fuzz loop on/off; MIDI ch 11 CC3 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+   },
+   {
+    "number": 4,
+    "does": "Toggles mod loop on/off; MIDI ch 11 CC4 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay loop on/off; MIDI ch 11 CC5 (bypass), value 127 = on, 0 = off; colour: red when on, dim when off"
+   },
+   {
+    "number": 6,
+    "does": "Selects amp Clean via CTL out; MIDI ch 11 CC16 (bypass), value 127 = on, 0 = off; colour: green when active, dim when off"
+   },
+   {
+    "number": 7,
+    "does": "Selects amp Lead via CTL out; MIDI ch 11 CC17 (bypass), value 127 = on, 0 = off; colour: green when active, dim when off"
+   },
+   {
+    "number": 8,
+    "does": "Tap tempo; MIDI ch 11 CC90, value 127; colour: amber flash on press"
+   },
+   {
+    "number": 9,
+    "does": "Tuner momentary; MIDI ch 11 CC91, value 127 while held, 0 on release; colour: blue while held"
+   },
+   {
+    "number": 10,
+    "does": "Panic: all loops off and amp to Clean; MIDI ch 11 CC1-CC5 value 0, CC16 value 127, CC17 value 0; colour: red flash"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BOSS ES-5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 2
+    },
+    "state": "od_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 3
+    },
+    "state": "fuzz_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 4
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 5
+    },
+    "state": "delay_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 16
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 17
+    },
+    "state": "amp_lead_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFA000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "od_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

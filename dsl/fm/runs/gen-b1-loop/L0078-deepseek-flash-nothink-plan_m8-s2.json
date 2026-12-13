@@ -1,0 +1,380 @@
+{
+ "case": "L0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 994,
+    "output": 129,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 8227,
+    "output": 332,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000533,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Looper",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sampler-style looper on ch 12: each press steps off \u2192 armed (CC 20 val 1) \u2192 recording (CC 20 val 2) \u2192 playing (CC 20 val 3) \u2192 stopped (CC 20 val 4) \u2192 playing (CC 20 val 3) \u2192 stopped \u2026; colour: armed orange, recording red, playing green, stopped dark, off dark"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Sampler-style looper: steps off -> armed -> recording -> playing <-> stopped, sending CC 20 values 1-4",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sampler",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "armed",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 1
+       },
+       {
+        "from": "armed",
+        "to": "recording",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 2
+       },
+       {
+        "from": "recording",
+        "to": "playing",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 3
+       },
+       {
+        "from": "playing",
+        "to": "stopped",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 4
+       },
+       {
+        "from": "stopped",
+        "to": "playing",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 3
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "armed",
+        "colour": "orange",
+        "label": "ARMED"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "stopped",
+        "colour": "dark",
+        "label": "STOP"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Looper",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sampler-style looper on ch 12: each press steps off \u2192 armed (CC 20 val 1) \u2192 recording (CC 20 val 2) \u2192 playing (CC 20 val 3) \u2192 stopped (CC 20 val 4) \u2192 playing (CC 20 val 3) \u2192 stopped \u2026; colour: armed orange, recording red, playing green, stopped dark, off dark"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sampler",
+    "type": "enum",
+    "values": [
+     "off",
+     "armed",
+     "recording",
+     "playing",
+     "stopped"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sampler"
+     },
+     "cases": {
+      "off": "000000",
+      "armed": "FF8000",
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sampler"
+     },
+     "cases": {
+      "off": "OFF",
+      "armed": "ARMED",
+      "recording": "REC",
+      "playing": "PLAY",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sampler"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sampler",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 20,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sampler"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sampler",
+           "value": "recording"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 20,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sampler"
+             },
+             "recording"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sampler",
+             "value": "playing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 20,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "sampler"
+               },
+               "playing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "sampler",
+               "value": "stopped"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 12,
+                "cc": 20,
+                "value": 4
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "sampler"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "sampler",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 12,
+                  "cc": 20,
+                  "value": 3
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

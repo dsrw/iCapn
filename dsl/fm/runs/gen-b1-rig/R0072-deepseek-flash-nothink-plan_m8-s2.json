@@ -1,0 +1,893 @@
+{
+ "case": "R0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.9,
+   "wall": 2.9,
+   "tok": {
+    "prompt": 1064,
+    "output": 422,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000562,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.8,
+   "wall": 2.85,
+   "tok": {
+    "prompt": 10316,
+    "output": 983,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001377,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix (MIDI channel 3)",
+    "controls_mentioned": [
+     "preset 1",
+     "preset 2",
+     "preset 3",
+     "preset 4",
+     "drive",
+     "mod",
+     "delay",
+     "tap tempo",
+     "looper",
+     "looper stop"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset 1: sends PC 12 on channel 3; lit only when active."
+     },
+     {
+      "number": 2,
+      "does": "Preset 2: sends PC 13 on channel 3; lit only when active."
+     },
+     {
+      "number": 3,
+      "does": "Preset 3: sends PC 14 on channel 3; lit only when active."
+     },
+     {
+      "number": 4,
+      "does": "Preset 4: sends PC 15 on channel 3; lit only when active."
+     },
+     {
+      "number": 5,
+      "does": "Drive: toggles bypass on channel 3 CC40; orange when engaged."
+     },
+     {
+      "number": 6,
+      "does": "Mod: toggles bypass on channel 3 CC41; purple when engaged."
+     },
+     {
+      "number": 7,
+      "does": "Delay: toggles bypass on channel 3 CC42; blue when engaged."
+     },
+     {
+      "number": 8,
+      "does": "Tap tempo: sends CC 64 value 127 on channel 3."
+     },
+     {
+      "number": 9,
+      "does": "Looper: record sends CC 60 value 127, play sends CC 61 value 127, overdub sends CC 60 value 0; cycles record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Looper stop: sends CC 61 value 0 on channel 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Preset 1: sends PC 12, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset1",
+      "member": "none",
+      "channel": 3,
+      "program": 12,
+      "colour": "white",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Preset 2: sends PC 13, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset2",
+      "member": "none",
+      "channel": 3,
+      "program": 13,
+      "colour": "white",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Preset 3: sends PC 14, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset3",
+      "member": "none",
+      "channel": 3,
+      "program": 14,
+      "colour": "white",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Preset 4: sends PC 15, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset4",
+      "member": "none",
+      "channel": 3,
+      "program": 15,
+      "colour": "white",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Drive toggle on CC40, orange when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Mod toggle on CC41, purple when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Delay toggle on CC42, blue when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo: sends CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper: record CC60 127, play CC61 127, overdub CC60 0, cycling record->play->overdub->play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 3,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Looper stop: sets looper to stopped, sending CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 3,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 38,
+    "checks": 38
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   60,
+   61,
+   64
+  ],
+  "programs": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix (MIDI channel 3)",
+  "controls_mentioned": [
+   "preset 1",
+   "preset 2",
+   "preset 3",
+   "preset 4",
+   "drive",
+   "mod",
+   "delay",
+   "tap tempo",
+   "looper",
+   "looper stop"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Preset 1: sends PC 12 on channel 3; lit only when active."
+   },
+   {
+    "number": 2,
+    "does": "Preset 2: sends PC 13 on channel 3; lit only when active."
+   },
+   {
+    "number": 3,
+    "does": "Preset 3: sends PC 14 on channel 3; lit only when active."
+   },
+   {
+    "number": 4,
+    "does": "Preset 4: sends PC 15 on channel 3; lit only when active."
+   },
+   {
+    "number": 5,
+    "does": "Drive: toggles bypass on channel 3 CC40; orange when engaged."
+   },
+   {
+    "number": 6,
+    "does": "Mod: toggles bypass on channel 3 CC41; purple when engaged."
+   },
+   {
+    "number": 7,
+    "does": "Delay: toggles bypass on channel 3 CC42; blue when engaged."
+   },
+   {
+    "number": 8,
+    "does": "Tap tempo: sends CC 64 value 127 on channel 3."
+   },
+   {
+    "number": 9,
+    "does": "Looper: record sends CC 60 value 127, play sends CC 61 value 127, overdub sends CC 60 value 0; cycles record -> play -> overdub -> play..."
+   },
+   {
+    "number": 10,
+    "does": "Looper stop: sends CC 61 value 0 on channel 3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix (MIDI channel 3)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 40
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 41
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 42
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset1",
+     "preset2",
+     "preset3",
+     "preset4"
+    ],
+    "default": "preset1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 14
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset4"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 15
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 3,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 38,
+  "checks": 38
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 38,
+  "passed": 38,
+  "fails": []
+ },
+ "invented": []
+}

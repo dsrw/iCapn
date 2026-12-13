@@ -1,0 +1,536 @@
+{
+ "case": "M0042",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 984,
+    "output": 284,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000448,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1039,
+    "output": 302,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000411,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.36,
+   "wall": 3.41,
+   "tok": {
+    "prompt": 9260,
+    "output": 516,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002983,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex MIDI foot controller",
+    "controls_mentioned": [
+     "six switches",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 0 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 1 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Sends Program Change 2 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Sends Program Change 3 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Sends Program Change 4 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     },
+     {
+      "number": 6,
+      "does": "Sends Program Change 5 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 via Program Change 0 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc0",
+      "member": "none",
+      "channel": 14,
+      "program": 0,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 via Program Change 1 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc1",
+      "member": "none",
+      "channel": 14,
+      "program": 1,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 via Program Change 2 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc2",
+      "member": "none",
+      "channel": 14,
+      "program": 2,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 4 via Program Change 3 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc3",
+      "member": "none",
+      "channel": 14,
+      "program": 3,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select preset 5 via Program Change 4 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc4",
+      "member": "none",
+      "channel": 14,
+      "program": 4,
+      "colour": "red",
+      "label": "P5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select preset 6 via Program Change 5 on channel 14, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc5",
+      "member": "none",
+      "channel": 14,
+      "program": 5,
+      "colour": "red",
+      "label": "P6"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [],
+  "programs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 7 controls (six switches; switch 1; switch 2; switch 3; switch 4; switch 5; switch 6) but only 6 were listed. List every one.",
+ "layout_raw": {
+  "device": "Quad Cortex MIDI foot controller",
+  "controls_mentioned": [
+   "six switches",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 0 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 1 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Sends Program Change 2 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Sends Program Change 3 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   },
+   {
+    "number": 5,
+    "does": "Sends Program Change 4 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   },
+   {
+    "number": 6,
+    "does": "Sends Program Change 5 on MIDI channel 14 to the Quad Cortex; lit when active, one switch lit at a time."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "pc0",
+     "pc1",
+     "pc2",
+     "pc3",
+     "pc4",
+     "pc5"
+    ],
+    "default": "pc0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 5
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": [
+  2,
+  3,
+  4
+ ]
+}

@@ -1,0 +1,643 @@
+{
+ "case": "A0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 1003,
+    "output": 345,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000489,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.41,
+   "wall": 2.43,
+   "tok": {
+    "prompt": 9915,
+    "output": 701,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.001031,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "1-3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 40 on channel 12 to select setlist preset 1 (exactly one)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 41 on channel 12 to select setlist preset 2 (exactly one)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 42 on channel 12 to select setlist preset 3 (exactly one)."
+     },
+     {
+      "number": 4,
+      "does": "In stomp mode, press toggles comp bypass: CC35 on channel 12, value 127 to engage and 0 to bypass."
+     },
+     {
+      "number": 5,
+      "does": "In stomp mode, press toggles drive bypass: CC36 on channel 12, value 127 to engage and 0 to bypass."
+     },
+     {
+      "number": 6,
+      "does": "In stomp mode, press toggles delay bypass: CC37 on channel 12, value 127 to engage and 0 to bypass."
+     },
+     {
+      "number": 7,
+      "does": "Hold sends CC45 on channel 12: value 127 on press, value 0 on release (tuner)."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC35, CC36 and CC37 on channel 12 at value 0 to switch stomps 4-6 off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select setlist preset 1 via PC 40, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "setlist",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 12,
+      "program": 40,
+      "colour": "red",
+      "label": "PRESET 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select setlist preset 2 via PC 41, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "setlist",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 12,
+      "program": 41,
+      "colour": "green",
+      "label": "PRESET 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select setlist preset 3 via PC 42, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "setlist",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 12,
+      "program": 42,
+      "colour": "blue",
+      "label": "PRESET 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle comp bypass, CC35 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "amber",
+      "label": "COMP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass, CC36 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass, CC37 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tuner: CC45 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 45,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "TUNER"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Turn stomps 4-6 off (CC35/36/37 = 0)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "STOMPS OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   35,
+   36,
+   37,
+   45
+  ],
+  "programs": [
+   40,
+   41,
+   42
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "1-3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 40 on channel 12 to select setlist preset 1 (exactly one)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 41 on channel 12 to select setlist preset 2 (exactly one)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 42 on channel 12 to select setlist preset 3 (exactly one)."
+   },
+   {
+    "number": 4,
+    "does": "In stomp mode, press toggles comp bypass: CC35 on channel 12, value 127 to engage and 0 to bypass."
+   },
+   {
+    "number": 5,
+    "does": "In stomp mode, press toggles drive bypass: CC36 on channel 12, value 127 to engage and 0 to bypass."
+   },
+   {
+    "number": 6,
+    "does": "In stomp mode, press toggles delay bypass: CC37 on channel 12, value 127 to engage and 0 to bypass."
+   },
+   {
+    "number": 7,
+    "does": "Hold sends CC45 on channel 12: value 127 on press, value 0 on release (tuner)."
+   },
+   {
+    "number": 8,
+    "does": "Press sends CC35, CC36 and CC37 on channel 12 at value 0 to switch stomps 4-6 off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 35
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 36
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 37
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setlist",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "setlist",
+    "kind": "radio",
+    "state": "setlist",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "setlist",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PRESET 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "setlist",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "setlist",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "setlist",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "setlist",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "setlist",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 42
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 45,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "STOMPS OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

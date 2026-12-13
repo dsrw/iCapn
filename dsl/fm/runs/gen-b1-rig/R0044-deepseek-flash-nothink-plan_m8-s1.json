@@ -1,0 +1,951 @@
+{
+ "case": "R0044",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1087,
+    "output": 506,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000745,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.58,
+   "tok": {
+    "prompt": 10774,
+    "output": 944,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003913,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps through scenes 1-4 on channel 12 with CC 34: scene 1 = value 0, scene 2 = value 1, scene 3 = value 2, scene 4 = value 3; label 'Scene n'."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off on channel 12 with CC 50 (bypass)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles comp on/off on channel 12 with CC 51 (bypass)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus on/off on channel 12 with CC 52 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off on channel 12 with CC 53 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles reverb on/off on channel 12 with CC 54 (bypass)."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo on channel 12 with CC 14 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper control on channel 12: record CC 28 value 127, play CC 29 value 127, overdub CC 30 value 127; cycles record then play then overdub/play."
+     },
+     {
+      "number": 9,
+      "does": "Looper stop on channel 12 with CC 31 value 127."
+     },
+     {
+      "number": 10,
+      "does": "Panic: turns all five effects off on channel 12 (drive CC 50, comp CC 51, chorus CC 52, delay CC 53, reverb CC 54)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps through scenes 1-4 on CC 34 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 12,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "scene_1",
+        "colour": "white",
+        "label": "Scene 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "scene_2",
+        "colour": "white",
+        "label": "Scene 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "scene_3",
+        "colour": "white",
+        "label": "Scene 3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "scene_4",
+        "colour": "white",
+        "label": "Scene 4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles comp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "Chorus"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, CC 14 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper record/play/overdub on CC 28/29/30 value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 12,
+      "record_cc": 28,
+      "record_value": 127,
+      "play_cc": 29,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper stop, CC 31 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 12,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "Stop"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Panic: turns all five effects off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "comp",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Panic"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 39,
+    "checks": 39
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   14,
+   28,
+   29,
+   30,
+   31,
+   34,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx III",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps through scenes 1-4 on channel 12 with CC 34: scene 1 = value 0, scene 2 = value 1, scene 3 = value 2, scene 4 = value 3; label 'Scene n'."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive on/off on channel 12 with CC 50 (bypass)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles comp on/off on channel 12 with CC 51 (bypass)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus on/off on channel 12 with CC 52 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay on/off on channel 12 with CC 53 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles reverb on/off on channel 12 with CC 54 (bypass)."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo on channel 12 with CC 14 value 127."
+   },
+   {
+    "number": 8,
+    "does": "Looper control on channel 12: record CC 28 value 127, play CC 29 value 127, overdub CC 30 value 127; cycles record then play then overdub/play."
+   },
+   {
+    "number": 9,
+    "does": "Looper stop on channel 12 with CC 31 value 127."
+   },
+   {
+    "number": 10,
+    "does": "Panic: turns all five effects off on channel 12 (drive CC 50, comp CC 51, chorus CC 52, delay CC 53, reverb CC 54)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 51
+    },
+    "state": "comp_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 52
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 53
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 54
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "scene_1",
+     "scene_2",
+     "scene_3",
+     "scene_4"
+    ],
+    "default": "scene_1"
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "scene_1": "FFFFFF",
+      "scene_2": "FFFFFF",
+      "scene_3": "FFFFFF",
+      "scene_4": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "scene_1": "Scene 1",
+      "scene_2": "Scene 2",
+      "scene_3": "Scene 3",
+      "scene_4": "Scene 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 34,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "scene_1": 0,
+          "scene_2": 1,
+          "scene_3": 2,
+          "scene_4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 28,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 29,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 12,
+                "cc": 29,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 12,
+                  "cc": 29,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "0000FF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "Panic",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 39,
+  "checks": 39
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 39,
+  "passed": 39,
+  "fails": []
+ },
+ "invented": []
+}

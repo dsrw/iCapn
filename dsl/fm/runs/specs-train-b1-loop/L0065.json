@@ -1,0 +1,144 @@
+{
+ "name": "L0065",
+ "steps": [
+  {
+   "comment": "press 3: memory PC 2",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch15 prog2"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: record",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc80 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: play",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc80 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: overdub",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc80 127"
+   ],
+   "led": {
+    "4": "yellow"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: stop",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc81 127"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: clear",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc82 127"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: memory PC 1",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch15 prog1"
+   ],
+   "led": {
+    "3": "dark",
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: record",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc80 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

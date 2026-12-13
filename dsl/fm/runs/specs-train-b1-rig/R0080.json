@@ -1,0 +1,227 @@
+{
+ "name": "R0080",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc51 127",
+    "cc ch2 cc50 0"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc53 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc54 127"
+   ],
+   "led": {
+    "5": "blue"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc56 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 90",
+   "expression": 1,
+   "action": "change",
+   "position": 90,
+   "expect_midi": [
+    "cc ch2 cc1 90"
+   ]
+  },
+  {
+   "comment": "exp 2 to 120",
+   "expression": 2,
+   "action": "change",
+   "position": 120,
+   "expect_midi": [
+    "cc ch2 cc7 120"
+   ]
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc70 64"
+   ],
+   "label_has": {
+    "9": [
+     "mid"
+    ]
+   }
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "8 down",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "8 held 2 s",
+   "switch": 8,
+   "action": "hold",
+   "expect_midi": [],
+   "led": {
+    "5": "yellow"
+   }
+  },
+  {
+   "comment": "5 down",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc71 127"
+   ]
+  },
+  {
+   "comment": "5 up",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc71 0"
+   ]
+  },
+  {
+   "comment": "8 up",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": [],
+   "led": {
+    "5": "blue"
+   }
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc52 0",
+    "cc ch2 cc53 0",
+    "cc ch2 cc54 0",
+    "cc ch2 cc55 0",
+    "cc ch2 cc50 127",
+    "cc ch2 cc51 0"
+   ],
+   "led": {
+    "3": "dark",
+    "4": "dark",
+    "5": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc56 0"
+   ]
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc70 100"
+   ],
+   "label_has": {
+    "9": [
+     "high",
+     "hi"
+    ]
+   }
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc55 127"
+   ],
+   "led": {
+    "6": "neutral"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

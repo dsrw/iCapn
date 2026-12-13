@@ -1,0 +1,507 @@
+{
+ "case": "A0002",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.39,
+   "tok": {
+    "prompt": 980,
+    "output": 298,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000426,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.11,
+   "wall": 4.15,
+   "tok": {
+    "prompt": 9304,
+    "output": 614,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000931,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "buttons 1 to 5",
+     "button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 0 on MIDI channel 2 to recall slot 1 of the current performance; switch is lit only while that slot is active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 1 on MIDI channel 2 to recall slot 2 of the current performance; switch is lit only while that slot is active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 2 on MIDI channel 2 to recall slot 3 of the current performance; switch is lit only while that slot is active."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change 3 on MIDI channel 2 to recall slot 4 of the current performance; switch is lit only while that slot is active."
+     },
+     {
+      "number": 5,
+      "does": "Press sends Program Change 4 on MIDI channel 2 to recall slot 5 of the current performance; switch is lit only while that slot is active."
+     },
+     {
+      "number": 6,
+      "does": "Tap tempo: press sends CC 30 value 1 on MIDI channel 2, release sends CC 30 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall performance slot 1 via Program Change 0, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_1",
+      "member": "none",
+      "channel": 2,
+      "program": 0,
+      "colour": "red",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall performance slot 2 via Program Change 1, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_2",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "red",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall performance slot 3 via Program Change 2, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_3",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "red",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall performance slot 4 via Program Change 3, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_4",
+      "member": "none",
+      "channel": 2,
+      "program": 3,
+      "colour": "red",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Recall performance slot 5 via Program Change 4, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_5",
+      "member": "none",
+      "channel": 2,
+      "program": 4,
+      "colour": "red",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo: CC 30 value 1 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 30,
+      "on_value": 1,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   30
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Kemper Profiler",
+  "controls_mentioned": [
+   "buttons 1 to 5",
+   "button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 0 on MIDI channel 2 to recall slot 1 of the current performance; switch is lit only while that slot is active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 1 on MIDI channel 2 to recall slot 2 of the current performance; switch is lit only while that slot is active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 2 on MIDI channel 2 to recall slot 3 of the current performance; switch is lit only while that slot is active."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Program Change 3 on MIDI channel 2 to recall slot 4 of the current performance; switch is lit only while that slot is active."
+   },
+   {
+    "number": 5,
+    "does": "Press sends Program Change 4 on MIDI channel 2 to recall slot 5 of the current performance; switch is lit only while that slot is active."
+   },
+   {
+    "number": 6,
+    "does": "Tap tempo: press sends CC 30 value 1 on MIDI channel 2, release sends CC 30 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Profiler",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "performance_slot",
+    "type": "enum",
+    "values": [
+     "slot_1",
+     "slot_2",
+     "slot_3",
+     "slot_4",
+     "slot_5"
+    ],
+    "default": "slot_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "performance_slot",
+    "kind": "radio",
+    "state": "performance_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

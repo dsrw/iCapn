@@ -1,0 +1,344 @@
+{
+ "case": "L0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.73,
+   "wall": 2.74,
+   "tok": {
+    "prompt": 950,
+    "output": 202,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000302,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 9001,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.00045,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "kemper looper",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Rec/Play on MIDI ch 3: sends CC 81 value 127 on press, value 0 on release."
+     },
+     {
+      "number": 2,
+      "does": "Stop on MIDI ch 3: sends CC 82 value 127 on press, value 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Erase on MIDI ch 3: sends CC 83 value 127 on press, value 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo on MIDI ch 3: sends CC 30 value 127 on press, nothing on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Rec/Play: CC 81, 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 81,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "REC/PLAY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop: CC 82, 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 82,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Erase: CC 83, 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 83,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "ERASE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: CC 30 value 127 on press only",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   30,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "kemper looper",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Rec/Play on MIDI ch 3: sends CC 81 value 127 on press, value 0 on release."
+   },
+   {
+    "number": 2,
+    "does": "Stop on MIDI ch 3: sends CC 82 value 127 on press, value 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Erase on MIDI ch 3: sends CC 83 value 127 on press, value 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo on MIDI ch 3: sends CC 30 value 127 on press, nothing on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "kemper looper",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "REC/PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 81,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 82,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "ERASE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 83,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 83,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

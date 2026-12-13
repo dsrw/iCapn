@@ -1,0 +1,585 @@
+{
+ "case": "R0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.87,
+   "wall": 1.87,
+   "tok": {
+    "prompt": 1071,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000475,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.37,
+   "wall": 3.4,
+   "tok": {
+    "prompt": 10177,
+    "output": 502,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000795,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon MIDI foot controller",
+    "controls_mentioned": [
+     "1 = Riverside",
+     "2 = Brigadier",
+     "3 = El Capistan",
+     "4 = Mobius",
+     "5 = Flint",
+     "6 = BigSky",
+     "7 = tap the Brigadier",
+     "8 = tap the El Cap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Riverside bypass on channel 1 (CC102, 0/127); LED red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Brigadier bypass on channel 2 (CC102, 0/127); LED blue."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles El Capistan bypass on channel 3 (CC102, 0/127); LED green."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Mobius bypass on channel 4 (CC102, 0/127); LED purple."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Flint bypass on channel 5 (CC102, 0/127); LED orange."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles BigSky bypass on channel 6 (CC102, 0/127); LED white."
+     },
+     {
+      "number": 7,
+      "does": "Press sends tap tempo to Brigadier: CC93 value 127 on channel 2."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo to El Capistan: CC93 value 127 on channel 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Riverside bypass on ch1, red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "riverside",
+      "colour": "red",
+      "label": "Riverside"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Brigadier bypass on ch2, blue LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brigadier",
+      "colour": "blue",
+      "label": "Brigadier"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle El Capistan bypass on ch3, green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "green",
+      "label": "El Cap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Mobius bypass on ch4, purple LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "purple",
+      "label": "Mobius"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Flint bypass on ch5, orange LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flint",
+      "colour": "orange",
+      "label": "Flint"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle BigSky bypass on ch6, white LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "white",
+      "label": "BigSky"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo to Brigadier, CC93 127 on ch2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap Brig"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo to El Capistan, CC93 127 on ch3",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Tap El Cap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "ccs": [
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon MIDI foot controller",
+  "controls_mentioned": [
+   "1 = Riverside",
+   "2 = Brigadier",
+   "3 = El Capistan",
+   "4 = Mobius",
+   "5 = Flint",
+   "6 = BigSky",
+   "7 = tap the Brigadier",
+   "8 = tap the El Cap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Riverside bypass on channel 1 (CC102, 0/127); LED red."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Brigadier bypass on channel 2 (CC102, 0/127); LED blue."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles El Capistan bypass on channel 3 (CC102, 0/127); LED green."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Mobius bypass on channel 4 (CC102, 0/127); LED purple."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Flint bypass on channel 5 (CC102, 0/127); LED orange."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles BigSky bypass on channel 6 (CC102, 0/127); LED white."
+   },
+   {
+    "number": 7,
+    "does": "Press sends tap tempo to Brigadier: CC93 value 127 on channel 2."
+   },
+   {
+    "number": 8,
+    "does": "Press sends tap tempo to El Capistan: CC93 value 127 on channel 3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "riverside": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    },
+    "state": "riverside_on"
+   },
+   "brigadier": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "brigadier_on"
+   },
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   },
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   },
+   "flint": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "flint_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "riverside_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "brigadier_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flint_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "riverside_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Riverside",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "riverside_on"
+      },
+      {
+       "op": "effect",
+       "ref": "riverside",
+       "on": {
+        "get": "riverside_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "brigadier_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Brigadier",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "brigadier_on"
+      },
+      {
+       "op": "effect",
+       "ref": "brigadier",
+       "on": {
+        "get": "brigadier_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "El Cap",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mobius",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "flint_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Flint",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "flint_on"
+      },
+      {
+       "op": "effect",
+       "ref": "flint",
+       "on": {
+        "get": "flint_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "0000FF",
+    "label": "Tap Brig",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FF00",
+    "label": "Tap El Cap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

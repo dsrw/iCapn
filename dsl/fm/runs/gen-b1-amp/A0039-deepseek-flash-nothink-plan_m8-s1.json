@@ -1,0 +1,641 @@
+{
+ "case": "A0039",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 989,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000433,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.1,
+   "tok": {
+    "prompt": 9235,
+    "output": 563,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00307,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 9858,
+    "output": 473,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000815,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon rig",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 10 on MIDI ch 3 to Iridium (favourite 1); radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 11 on MIDI ch 3 to Iridium (favourite 2); radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 12 on MIDI ch 3 to Iridium (favourite 3); radio colour."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles BigSky bypass via CC 102 on MIDI ch 4 (on/off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Iridium bypass via CC 102 on MIDI ch 3 (on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Press turns both pedals off: BigSky bypass CC 102 on ch 4 and Iridium bypass CC 102 on ch 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Iridium favourite 1 (PC 10, ch 3), radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "10",
+      "member": "iridium",
+      "channel": 3,
+      "program": 10,
+      "colour": "red",
+      "label": "FAV 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Iridium favourite 2 (PC 11, ch 3), radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "11",
+      "member": "iridium",
+      "channel": 3,
+      "program": 11,
+      "colour": "red",
+      "label": "FAV 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Iridium favourite 3 (PC 12, ch 3), radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "12",
+      "member": "iridium",
+      "channel": 3,
+      "program": 12,
+      "colour": "red",
+      "label": "FAV 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle BigSky bypass on/off (CC 102, ch 4)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BIGSKY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Iridium bypass on/off (CC 102, ch 3)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "green",
+      "label": "IRIDIUM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn both pedals off (BigSky and Iridium bypass)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "bigsky",
+       "iridium"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 26
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Strymon rig",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 10 on MIDI ch 3 to Iridium (favourite 1); radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 11 on MIDI ch 3 to Iridium (favourite 2); radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 12 on MIDI ch 3 to Iridium (favourite 3); radio colour."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles BigSky bypass via CC 102 on MIDI ch 4 (on/off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Iridium bypass via CC 102 on MIDI ch 3 (on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Press turns both pedals off: BigSky bypass CC 102 on ch 4 and Iridium bypass CC 102 on ch 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Iridium favourite 1 (PC 10, ch 3), radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "10",
+      "member": "none",
+      "channel": 3,
+      "program": 10,
+      "colour": "red",
+      "label": "FAV 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Iridium favourite 2 (PC 11, ch 3), radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "11",
+      "member": "none",
+      "channel": 3,
+      "program": 11,
+      "colour": "red",
+      "label": "FAV 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Iridium favourite 3 (PC 12, ch 3), radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "iridium_favourite",
+      "value": "12",
+      "member": "none",
+      "channel": 3,
+      "program": 12,
+      "colour": "red",
+      "label": "FAV 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle BigSky bypass on/off (CC 102, ch 4)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BIGSKY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Iridium bypass on/off (CC 102, ch 3)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "green",
+      "label": "IRIDIUM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn both pedals off (BigSky and Iridium bypass)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "bigsky",
+       "iridium"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select Iridium favourite 1 (PC 10, ch 3), radio with sw2/sw3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"iridium_favourite\", \"value\": \"10\", \"member\": \"iridium\", \"channel\": 3, \"program\": 10, \"colour\": \"red\", \"label\": \"FAV 1\"}}, \"sw2\": {\"what_it_must_do\": \"Select Iridium favourite 2 (PC 11, ch 3), radio with sw1/sw3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"iridium_favourite\", \"value\": \"11\", \"member\": \"iridium\", \"channel\": 3, \"program\": 11, \"colour\": \"red\", \"label\": \"FAV 2\"}}, \"sw3\": {\"what_it_must_do\": \"Select Iridium favourite 3 (PC 12, ch 3), radio with sw1/sw2\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"iridium_favourite\", \"value\": \"12\", \"member\": \"iridium\", \"channel\": 3, \"program\": 12, \"colour\": \"red\", \"label\": \"FAV 3\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle BigSky bypass on/off (CC 102, ch 4)\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"bigsky\", \"colour\": \"blue\", \"label\": \"BIGSKY\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle Iridium bypass on/off (CC 102, ch 3)\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"iridium\", \"colour\": \"green\", \"label\": \"IRIDIUM\"}}, \"sw6\": {\"what_it_must_do\": \"Turn both pedals off (BigSky and Iridium bypass)\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"bigsky\", \"iridium\"], \"effects_on\": [], \"colour\": \"white\", \"label\": \"ALL OFF\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: midi want @[\"pc ch3 prog11\"] got @[\"cc ch3 cc102 0\", \"cc ch3 cc102 0\", \"cc ch3 cc102 127\", \"pc ch3 prog11\"]\n- press 3: midi want @[\"pc ch3 prog12\"] got @[\"cc ch3 cc102 0\", \"cc ch3 cc102 0\", \"cc ch3 cc102 127\", \"pc ch3 prog12\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   102
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon rig",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 10 on MIDI ch 3 to Iridium (favourite 1); radio colour."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 11 on MIDI ch 3 to Iridium (favourite 2); radio colour."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 12 on MIDI ch 3 to Iridium (favourite 3); radio colour."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles BigSky bypass via CC 102 on MIDI ch 4 (on/off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Iridium bypass via CC 102 on MIDI ch 3 (on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Press turns both pedals off: BigSky bypass CC 102 on ch 4 and Iridium bypass CC 102 on ch 3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   },
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "iridium_favourite",
+    "type": "enum",
+    "values": [
+     "10",
+     "11",
+     "12"
+    ],
+    "default": "10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "iridium_favourite",
+    "kind": "radio",
+    "state": "iridium_favourite",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "iridium_favourite",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FAV 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "iridium_favourite",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "IRIDIUM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "bigsky_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "iridium_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.7,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

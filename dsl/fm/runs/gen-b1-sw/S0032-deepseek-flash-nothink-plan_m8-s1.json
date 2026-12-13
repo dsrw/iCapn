@@ -1,0 +1,360 @@
+{
+ "case": "S0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 1002,
+    "output": 171,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000318,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8539,
+    "output": 311,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002596,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Flint (channel 9)",
+    "controls_mentioned": [
+     "ONE switch for the trem",
+     "Switch 2 is the reverb side on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tremolo: first press turns trem on (CC 102 val 127) at slow speed (CC 22 val 30); each subsequent press toggles speed: fast (CC 22 val 100) then slow (CC 22 val 30), never back to off. LED: dark when off, cyan when slow, purple when fast."
+     },
+     {
+      "number": 2,
+      "does": "Reverb side on/off: toggles reverb bypass on ch9 CC 103."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Trem: first press on at slow; then toggles fast/slow, never off",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "trem_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 9,
+        "cc": 102,
+        "cc_value": 127
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 9,
+        "cc": 22,
+        "cc_value": 100
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 9,
+        "cc": 22,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "slow",
+        "colour": "cyan",
+        "label": "SLOW"
+       },
+       {
+        "value": "fast",
+        "colour": "purple",
+        "label": "FAST"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Reverb side on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   22,
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Flint (channel 9)",
+  "controls_mentioned": [
+   "ONE switch for the trem",
+   "Switch 2 is the reverb side on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tremolo: first press turns trem on (CC 102 val 127) at slow speed (CC 22 val 30); each subsequent press toggles speed: fast (CC 22 val 100) then slow (CC 22 val 30), never back to off. LED: dark when off, cyan when slow, purple when fast."
+   },
+   {
+    "number": 2,
+    "does": "Reverb side on/off: toggles reverb bypass on ch9 CC 103."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Flint (channel 9)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 103
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "trem_state",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "trem_state"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FFFF",
+      "fast": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "trem_state"
+     },
+     "cases": {
+      "off": "OFF",
+      "slow": "SLOW",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "trem_state"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "trem_state",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 102,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "trem_state"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "trem_state",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 22,
+            "value": 100
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "trem_state"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "trem_state",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 22,
+              "value": 30
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

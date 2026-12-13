@@ -1,0 +1,540 @@
+{
+ "case": "R0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 970,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00045,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 1025,
+    "output": 234,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000363,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.92,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 9644,
+    "output": 556,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003146,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "Exp 1",
+     "toe switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press calls rig 1: PC 0 on channel 7."
+     },
+     {
+      "number": 2,
+      "does": "Press calls rig 2: PC 1 on channel 7."
+     },
+     {
+      "number": 3,
+      "does": "Press calls rig 3: PC 2 on channel 7."
+     },
+     {
+      "number": 4,
+      "does": "Press calls rig 4: PC 3 on channel 7."
+     },
+     {
+      "number": 5,
+      "does": "Press calls rig 5: PC 4 on channel 7."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sweeps wah via CC 1 on channel 7; its toe switch toggles wah bypass via CC 26 on channel 7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects rig 1 via program change 0",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig1",
+      "member": "none",
+      "channel": 7,
+      "program": 0,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects rig 2 via program change 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig2",
+      "member": "none",
+      "channel": 7,
+      "program": 1,
+      "colour": "orange",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects rig 3 via program change 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig3",
+      "member": "none",
+      "channel": 7,
+      "program": 2,
+      "colour": "yellow",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects rig 4 via program change 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig4",
+      "member": "none",
+      "channel": 7,
+      "program": 3,
+      "colour": "green",
+      "label": "RIG 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Selects rig 5 via program change 4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig5",
+      "member": "none",
+      "channel": 7,
+      "program": 4,
+      "colour": "blue",
+      "label": "RIG 5"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep on CC 1; toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 7,
+      "cc": 1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   1,
+   26
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 7 controls (switch 1; switch 2; switch 3; switch 4; switch 5; Exp 1; toe switch) but only 6 were listed. List every one.",
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "Exp 1",
+   "toe switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press calls rig 1: PC 0 on channel 7."
+   },
+   {
+    "number": 2,
+    "does": "Press calls rig 2: PC 1 on channel 7."
+   },
+   {
+    "number": 3,
+    "does": "Press calls rig 3: PC 2 on channel 7."
+   },
+   {
+    "number": 4,
+    "does": "Press calls rig 4: PC 3 on channel 7."
+   },
+   {
+    "number": 5,
+    "does": "Press calls rig 5: PC 4 on channel 7."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sweeps wah via CC 1 on channel 7; its toe switch toggles wah bypass via CC 26 on channel 7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 26
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "rig1",
+     "rig2",
+     "rig3",
+     "rig4",
+     "rig5"
+    ],
+    "default": "rig1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig3"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig4"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig5"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

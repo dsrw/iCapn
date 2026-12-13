@@ -1,0 +1,155 @@
+{
+ "name": "L0007",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "press 1: record",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc81 1"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc81 0"
+   ]
+  },
+  {
+   "comment": "press 2: stomp A on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc17 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc81 1"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc81 0"
+   ]
+  },
+  {
+   "comment": "press 1: overdub",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc81 1"
+   ],
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc81 0"
+   ]
+  },
+  {
+   "comment": "press 4: delay on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc27 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc81 1"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc81 0"
+   ]
+  },
+  {
+   "comment": "press 2: stomp A off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc17 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: stomp B on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc18 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

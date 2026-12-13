@@ -1,0 +1,390 @@
+{
+ "case": "M0051",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.95,
+   "tok": {
+    "prompt": 960,
+    "output": 199,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000301,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 8879,
+    "output": 325,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000532,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mark V",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects channel 1 (radio style, latching exclusive): sends PC 10 on ch 8; lit green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects channel 2 (radio style, latching exclusive): sends PC 11 on ch 8; lit orange when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects channel 3 (radio style, latching exclusive): sends PC 12 on ch 8; lit red when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the boost on/off: sends CC64 on ch 8 (bypass value 0/127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 (radio style), send PC 10 on ch 8, lit green",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "ch1",
+      "member": "none",
+      "channel": 8,
+      "program": 10,
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 (radio style), send PC 11 on ch 8, lit orange",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "ch2",
+      "member": "none",
+      "channel": 8,
+      "program": 11,
+      "colour": "orange",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 (radio style), send PC 12 on ch 8, lit red",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "ch3",
+      "member": "none",
+      "channel": 8,
+      "program": 12,
+      "colour": "red",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the boost on/off via CC64 on ch 8",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   8
+  ],
+  "ccs": [
+   64
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mark V",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects channel 1 (radio style, latching exclusive): sends PC 10 on ch 8; lit green when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects channel 2 (radio style, latching exclusive): sends PC 11 on ch 8; lit orange when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects channel 3 (radio style, latching exclusive): sends PC 12 on ch 8; lit red when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the boost on/off: sends CC64 on ch 8 (bypass value 0/127)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mark V",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 64
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "ch1",
+     "ch2",
+     "ch3"
+    ],
+    "default": "ch1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "ch1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "ch1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "ch2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "ch2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "ch3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "ch3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

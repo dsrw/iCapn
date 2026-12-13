@@ -1,0 +1,630 @@
+{
+ "case": "L0079",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 1025,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000443,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.21,
+   "tok": {
+    "prompt": 9475,
+    "output": 575,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003119,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "EHX 95000 + Helix",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 5 on ch 1; radio button colour."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 6 on ch 1; radio button colour."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 7 on ch 1; radio button colour."
+     },
+     {
+      "number": 4,
+      "does": "95000 loop control: press sends REC CC 102 value 127, then PLAY CC 103 value 127, then DUB CC 104 value 127; record goes into overdub, then play, dub, play; red when recording, yellow when dubbing, green when playing, blue when stopped."
+     },
+     {
+      "number": 5,
+      "does": "Press sends 95000 STOP CC 105 value 127."
+     },
+     {
+      "number": 6,
+      "does": "Press sends Helix tap tempo CC 64 value 127 on ch 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Send Helix preset PC 5 on ch 1, radio-style lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "PC5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send Helix preset PC 6 on ch 1, radio-style lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "red",
+      "label": "PC6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Helix preset PC 7 on ch 1, radio-style lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "7",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "red",
+      "label": "PC7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "95000 looper: rec, then play, then dub/play alternating",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "loop_95000",
+      "channel": 14,
+      "record_cc": 102,
+      "record_value": 127,
+      "play_cc": 103,
+      "play_value": 127,
+      "overdub_cc": 104,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "blue"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "95000 STOP: send CC 105 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop_95000",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 105,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Helix tap tempo: send CC 64 value 127 on ch 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   14
+  ],
+  "ccs": [
+   64,
+   102,
+   103,
+   104,
+   105
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "EHX 95000 + Helix",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Helix preset PC 5 on ch 1; radio button colour."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Helix preset PC 6 on ch 1; radio button colour."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Helix preset PC 7 on ch 1; radio button colour."
+   },
+   {
+    "number": 4,
+    "does": "95000 loop control: press sends REC CC 102 value 127, then PLAY CC 103 value 127, then DUB CC 104 value 127; record goes into overdub, then play, dub, play; red when recording, yellow when dubbing, green when playing, blue when stopped."
+   },
+   {
+    "number": 5,
+    "does": "Press sends 95000 STOP CC 105 value 127."
+   },
+   {
+    "number": 6,
+    "does": "Press sends Helix tap tempo CC 64 value 127 on ch 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "EHX 95000 + Helix",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "loop_95000",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "5"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "loop_95000"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop_95000"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop_95000"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop_95000",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 102,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop_95000"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop_95000",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 104,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop_95000"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop_95000",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 104,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop_95000"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop_95000",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 103,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "loop_95000"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "loop_95000",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 103,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop_95000",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 105,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

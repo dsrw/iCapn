@@ -1,0 +1,279 @@
+{
+ "case": "T0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 932,
+    "output": 108,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000183,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 8693,
+    "output": 230,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002319,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Tensor",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold = reverse, momentary, MIDI CC 30"
+     },
+     {
+      "number": 2,
+      "does": "Hold = freeze, momentary, MIDI CC 31"
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo, sends CC 15 value 127 per hit"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Hold for reverse, momentary CC 30",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 30,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "REV"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Hold for freeze, momentary CC 31",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 31,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FRZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC 15 value 127 per hit",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   15,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Tensor",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Hold = reverse, momentary, MIDI CC 30"
+   },
+   {
+    "number": 2,
+    "does": "Hold = freeze, momentary, MIDI CC 31"
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo, sends CC 15 value 127 per hit"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Tensor",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FRZ",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 31,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

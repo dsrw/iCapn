@@ -1,0 +1,826 @@
+{
+ "case": "R0051",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.35,
+   "wall": 2.36,
+   "tok": {
+    "prompt": 1089,
+    "output": 591,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000848,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.89,
+   "wall": 2.95,
+   "tok": {
+    "prompt": 11799,
+    "output": 1014,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.00423,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage + BigSky MIDI foot controller",
+    "controls_mentioned": [
+     "switches 1 to 4",
+     "switches 5 to 8",
+     "9",
+     "10",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 0 on channel 3 to the Kemper (performance slot 1); active slot lit, others unlit."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 1 on channel 3 to the Kemper (performance slot 2); active slot lit, others unlit."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 2 on channel 3 to the Kemper (performance slot 3); active slot lit, others unlit."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change 3 on channel 3 to the Kemper (performance slot 4); active slot lit, others unlit."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Kemper stomp A: Control Change 17 on channel 3, value 127 on / 0 off."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles Kemper stomp B: Control Change 18 on channel 3, value 127 on / 0 off."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles Kemper stomp C: Control Change 19 on channel 3, value 127 on / 0 off."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles Kemper stomp D: Control Change 20 on channel 3, value 127 on / 0 off."
+     },
+     {
+      "number": 9,
+      "does": "Press sends Kemper tap tempo: Control Change 30 on channel 3, value 127."
+     },
+     {
+      "number": 10,
+      "does": "Press toggles BigSky on/off: Control Change 102 on channel 9, value 127 on / 0 off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends wah: Control Change 1 on channel 3 to the Kemper."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends volume: Control Change 7 on channel 3 to the Kemper."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Kemper performance slot 1 (PC 0), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_1",
+      "member": "none",
+      "channel": 3,
+      "program": 0,
+      "colour": "red",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Kemper performance slot 2 (PC 1), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_2",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "red",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Kemper performance slot 3 (PC 2), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_3",
+      "member": "none",
+      "channel": 3,
+      "program": 2,
+      "colour": "red",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Kemper performance slot 4 (PC 3), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_4",
+      "member": "none",
+      "channel": 3,
+      "program": 3,
+      "colour": "red",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Kemper stomp A (ch3 CC17, 127/0)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "STOMP A"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Kemper stomp B (ch3 CC18, 127/0)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "STOMP B"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle Kemper stomp C (ch3 CC19, 127/0)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "green",
+      "label": "STOMP C"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle Kemper stomp D (ch3 CC20, 127/0)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_d",
+      "colour": "green",
+      "label": "STOMP D"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Send Kemper tap tempo (ch3 CC30 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Toggle BigSky on/off (ch9 CC102, 127/0)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BIGSKY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah expression to Kemper (ch3 CC1)",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume expression to Kemper (ch3 CC7)",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   9
+  ],
+  "ccs": [
+   1,
+   7,
+   17,
+   18,
+   19,
+   20,
+   30,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Stage + BigSky MIDI foot controller",
+  "controls_mentioned": [
+   "switches 1 to 4",
+   "switches 5 to 8",
+   "9",
+   "10",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 0 on channel 3 to the Kemper (performance slot 1); active slot lit, others unlit."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 1 on channel 3 to the Kemper (performance slot 2); active slot lit, others unlit."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 2 on channel 3 to the Kemper (performance slot 3); active slot lit, others unlit."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Program Change 3 on channel 3 to the Kemper (performance slot 4); active slot lit, others unlit."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Kemper stomp A: Control Change 17 on channel 3, value 127 on / 0 off."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles Kemper stomp B: Control Change 18 on channel 3, value 127 on / 0 off."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles Kemper stomp C: Control Change 19 on channel 3, value 127 on / 0 off."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles Kemper stomp D: Control Change 20 on channel 3, value 127 on / 0 off."
+   },
+   {
+    "number": 9,
+    "does": "Press sends Kemper tap tempo: Control Change 30 on channel 3, value 127."
+   },
+   {
+    "number": 10,
+    "does": "Press toggles BigSky on/off: Control Change 102 on channel 9, value 127 on / 0 off."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sends wah: Control Change 1 on channel 3 to the Kemper."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sends volume: Control Change 7 on channel 3 to the Kemper."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 5.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage + BigSky MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "performance_slot",
+    "type": "enum",
+    "values": [
+     "slot_1",
+     "slot_2",
+     "slot_3",
+     "slot_4"
+    ],
+    "default": "slot_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "performance_slot",
+    "kind": "radio",
+    "state": "performance_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot_4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_d_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP D",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_d_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": {
+        "get": "stomp_d_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

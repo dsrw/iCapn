@@ -1,0 +1,381 @@
+{
+ "case": "M0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 930,
+    "output": 106,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000218,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 974,
+    "output": 127,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000219,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.63,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 8827,
+    "output": 378,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002725,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90 ch 7",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "1+2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects program A, sending PC 20 on channel 7."
+     },
+     {
+      "number": 2,
+      "does": "Press selects program B, sending PC 21 on channel 7."
+     },
+     {
+      "number": 3,
+      "does": "Press sends momentary CC 40 on channel 7 (hotswitch)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 41 on channel 7 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select program A (PC 20), one of a radio pair with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "A",
+      "member": "none",
+      "channel": 7,
+      "program": 20,
+      "colour": "green",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select program B (PC 21), one of a radio pair with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "B",
+      "member": "none",
+      "channel": 7,
+      "program": 21,
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary CC 40 hotswitch while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 7,
+      "cc": 40,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "HOT"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send CC 41 on press for tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 41,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   40,
+   41
+  ],
+  "programs": [
+   20,
+   21
+  ],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 5 controls (1; 2; 1+2; 3; 4) but only 4 were listed. List every one.",
+ "layout_raw": {
+  "device": "H90 ch 7",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "1+2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects program A, sending PC 20 on channel 7."
+   },
+   {
+    "number": 2,
+    "does": "Press selects program B, sending PC 21 on channel 7."
+   },
+   {
+    "number": 3,
+    "does": "Press sends momentary CC 40 on channel 7 (hotswitch)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 41 on channel 7 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90 ch 7",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "program",
+    "type": "enum",
+    "values": [
+     "A",
+     "B"
+    ],
+    "default": "A"
+   }
+  ],
+  "groups": [
+   {
+    "id": "program",
+    "kind": "radio",
+    "state": "program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "A"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "B"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "B"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "HOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 40,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 41,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,263 @@
+{
+ "case": "S0014",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 958,
+    "output": 123,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000209,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 8308,
+    "output": 172,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000328,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Collider",
+    "controls_mentioned": [
+     "One button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through engines in a loop starting on Plate: 1st press selects Plate (CC 51, value 127, white), 2nd press selects Tape Echo (CC 52, value 127, orange), 3rd press selects Shimmer (CC 53, value 127, cyan), then loops back to Plate; initial state Plate (white)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through Plate, Tape Echo and Shimmer engines, looping back to Plate; each step sends its own CC at 127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "engine",
+      "channel": 13,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "plate",
+        "colour": "white",
+        "label": "Plate",
+        "cc_value": 127,
+        "cc": 51
+       },
+       {
+        "value": "tape_echo",
+        "colour": "orange",
+        "label": "Tape Echo",
+        "cc_value": 127,
+        "cc": 52
+       },
+       {
+        "value": "shimmer",
+        "colour": "cyan",
+        "label": "Shimmer",
+        "cc_value": 127,
+        "cc": 53
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   51,
+   52,
+   53
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Source Audio Collider",
+  "controls_mentioned": [
+   "One button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through engines in a loop starting on Plate: 1st press selects Plate (CC 51, value 127, white), 2nd press selects Tape Echo (CC 52, value 127, orange), 3rd press selects Shimmer (CC 53, value 127, cyan), then loops back to Plate; initial state Plate (white)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Collider",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "engine",
+    "type": "enum",
+    "values": [
+     "plate",
+     "tape_echo",
+     "shimmer"
+    ],
+    "default": "plate"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "engine"
+     },
+     "cases": {
+      "plate": "FFFFFF",
+      "tape_echo": "FF8000",
+      "shimmer": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "engine"
+     },
+     "cases": {
+      "plate": "Plate",
+      "tape_echo": "Tape Echo",
+      "shimmer": "Shimmer"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "engine"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "engine"
+         },
+         "plate"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "engine"
+         },
+         "tape_echo"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 52,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "engine"
+         },
+         "shimmer"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 53,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

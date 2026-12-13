@@ -1,0 +1,763 @@
+{
+ "case": "M0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 1027,
+    "output": 233,
+    "reasoning": null,
+    "cache_hit": 893
+   },
+   "error": null,
+   "usd": 0.000325,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.27,
+   "wall": 4.31,
+   "tok": {
+    "prompt": 9488,
+    "output": 687,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000999,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.39,
+   "wall": 4.42,
+   "tok": {
+    "prompt": 10330,
+    "output": 627,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.001067,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Victory V40",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles amp clean (radio button group with sw2): ch12 CC50, radio colour"
+     },
+     {
+      "number": 2,
+      "does": "Press toggles amp OD (radio button group with sw1): ch12 CC51, radio colour"
+     },
+     {
+      "number": 3,
+      "does": "Press toggles chorus: ch12 CC52"
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay: ch12 CC53"
+     },
+     {
+      "number": 5,
+      "does": "Press flips between verse and chorus parts; starts on verse; green for verse, red for chorus"
+     },
+     {
+      "number": 6,
+      "does": "Press toggles part on/off; part on kills the other part's fx, part off kills only its own fx and leaves the amp"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp channel, radio with OD",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 12,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select OD amp channel, radio with clean",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "od",
+      "member": "amp_od",
+      "channel": 12,
+      "program": -1,
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Flip verse/chorus part, starts verse",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 12,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "VERSE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "red",
+        "label": "CHORUS",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle part on/off: on kills other part's fx, off kills own fx only, amp untouched",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "part_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "on",
+        "channel": 12,
+        "cc": -1,
+        "cc_value": 0
+       },
+       {
+        "from": "on",
+        "to": "off",
+        "channel": 12,
+        "cc": -1,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "on",
+        "colour": "white",
+        "label": "ON"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 27
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Victory V40",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles amp clean (radio button group with sw2): ch12 CC50, radio colour"
+     },
+     {
+      "number": 2,
+      "does": "Press toggles amp OD (radio button group with sw1): ch12 CC51, radio colour"
+     },
+     {
+      "number": 3,
+      "does": "Press toggles chorus: ch12 CC52"
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay: ch12 CC53"
+     },
+     {
+      "number": 5,
+      "does": "Press flips between verse and chorus parts; starts on verse; green for verse, red for chorus"
+     },
+     {
+      "number": 6,
+      "does": "Press toggles part on/off; part on kills the other part's fx, part off kills only its own fx and leaves the amp"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp channel, radio with OD",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 12,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select OD amp channel, radio with clean",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "od",
+      "member": "amp_od",
+      "channel": 12,
+      "program": -1,
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Flip verse/chorus part, starts verse",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 12,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "VERSE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "red",
+        "label": "CHORUS",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle part on/off: on applies verse/chorus fx (kills other part's), off kills only own part's fx, amp untouched",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "amp_clean",
+         "chorus"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "amp_od",
+         "delay"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select clean amp channel, radio with OD\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"clean\", \"member\": \"amp_clean\", \"channel\": 12, \"program\": -1, \"colour\": \"green\", \"label\": \"CLEAN\"}}, \"sw2\": {\"what_it_must_do\": \"Select OD amp channel, radio with clean\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"od\", \"member\": \"amp_od\", \"channel\": 12, \"program\": -1, \"colour\": \"red\", \"label\": \"OD\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle chorus on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"blue\", \"label\": \"CHORUS\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle delay on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"purple\", \"label\": \"DELAY\"}}, \"sw5\": {\"what_it_must_do\": \"Flip verse/chorus part, starts verse\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"part\", \"channel\": 12, \"cc\": -1, \"steps\": [{\"value\": \"verse\", \"colour\": \"green\", \"label\": \"VERSE\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"chorus\", \"colour\": \"red\", \"label\": \"CHORUS\", \"cc_value\": 0, \"cc\": -1}]}}, \"sw6\": {\"what_it_must_do\": \"Toggle part on/off: on kills other part's fx, off kills own fx only, amp untouched\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"part_state\", \"transitions\": [{\"from\": \"off\", \"to\": \"on\", \"channel\": 12, \"cc\": -1, \"cc_value\": 0}, {\"from\": \"on\", \"to\": \"off\", \"channel\": 12, \"cc\": -1, \"cc_value\": 0}], \"looks\": [{\"value\": \"off\", \"colour\": \"dark\", \"label\": \"OFF\"}, {\"value\": \"on\", \"colour\": \"white\", \"label\": \"ON\"}], \"release_value\": -1}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 6: verse on: midi want @[\"cc ch12 cc50 127\", \"cc ch12 cc51 0\", \"cc ch12 cc52 127\", \"cc ch12 cc53 0\"] got @[]\n- press 6: verse on: led 3 want lit got dark (00001F)\n- press 6: verse off: midi want @[\"cc ch12 cc52 0\"] got @[]\n- press 6: chorus on: midi want @[\"cc ch12 cc50 0\", \"cc ch12 cc51 127\", \"cc ch12 cc52 0\", \"cc ch12 cc53 127\"] got @[]\n- press 6: chorus on: led 1 want dark got green (00FF00)\n- press 6: chorus on: led 2 want lit got dark (1F0000)\n- press 6: chorus on: led 4 want lit got dark (100010)\n- press 6: chorus off: midi want @[\"cc ch12 cc53 0\"] got @[]\n- press 6: chorus off: led 2 want lit got dark (1F0000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Victory V40",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles amp clean (radio button group with sw2): ch12 CC50, radio colour"
+   },
+   {
+    "number": 2,
+    "does": "Press toggles amp OD (radio button group with sw1): ch12 CC51, radio colour"
+   },
+   {
+    "number": 3,
+    "does": "Press toggles chorus: ch12 CC52"
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay: ch12 CC53"
+   },
+   {
+    "number": 5,
+    "does": "Press flips between verse and chorus parts; starts on verse; green for verse, red for chorus"
+   },
+   {
+    "number": 6,
+    "does": "Press toggles part on/off; part on kills the other part's fx, part off kills only its own fx and leaves the amp"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 10.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Victory V40",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 50
+    }
+   },
+   "amp_od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 51
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 52
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 53
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "part",
+    "type": "enum",
+    "values": [
+     "verse",
+     "chorus"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "od"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "od": "amp_od"
+    }
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "chorus"
+    ],
+    "amp": "clean"
+   },
+   "chorus": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "od"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "od"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "od"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "chorus": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "VERSE",
+      "chorus": "CHORUS"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "part"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "chorus": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "part"
+      },
+      "cases": {
+       "verse": "001F00",
+       "chorus": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.4,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

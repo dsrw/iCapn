@@ -1,0 +1,339 @@
+{
+ "case": "S0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 977,
+    "output": 185,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000327,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 8762,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002558,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ventris",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "hold sw3 and sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles reverb on/off, bypass via ch 6 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Tap: sends CC 91 value 127 on press, then CC 91 value 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Shift key: holding it changes sw1's function (no MIDI sent on its own)."
+     },
+     {
+      "number": 1,
+      "does": "While sw3 is held: momentary infinite-sustain, sends CC 12 value 127 on press and CC 12 value 0 on release, lit green."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles reverb on/off (ch 6 CC102); while sw3 held it becomes a momentary infinite-sustain on CC12 127/0, lit green",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb",
+      "while_held": "sw3",
+      "override_channel": 6,
+      "override_cc": 12,
+      "override_colour": "green",
+      "override_label": "Sustain"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap: CC 91 value 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 91,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Shift key: held down, changes sw1 to sustain; sends nothing itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   12,
+   91,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Ventris",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "hold sw3 and sw1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles reverb on/off, bypass via ch 6 CC102."
+   },
+   {
+    "number": 2,
+    "does": "Tap: sends CC 91 value 127 on press, then CC 91 value 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Shift key: holding it changes sw1's function (no MIDI sent on its own)."
+   },
+   {
+    "number": 1,
+    "does": "While sw3 is held: momentary infinite-sustain, sends CC 12 value 127 on press and CC 12 value 0 on release, lit green."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ventris",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      },
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "Sustain"
+      }
+     ],
+     "else": "Reverb"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 12,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "effect",
+         "ref": "reverb",
+         "on": {
+          "get": "reverb_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 12,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "Shift"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

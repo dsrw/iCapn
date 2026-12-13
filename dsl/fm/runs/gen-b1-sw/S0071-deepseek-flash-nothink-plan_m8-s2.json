@@ -1,0 +1,422 @@
+{
+ "case": "S0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 990,
+    "output": 229,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000346,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.87,
+   "wall": 1.91,
+   "tok": {
+    "prompt": 8970,
+    "output": 395,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000644,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H9",
+    "controls_mentioned": [
+     "Buttons 1",
+     "Button 2",
+     "Button 3",
+     "Button 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects preset PC 12 on MIDI channel 5; radio pair with switch 2 (one active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press selects preset PC 13 on MIDI channel 5; radio pair with switch 1 (one active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles H9 bypass on MIDI channel 5 via CC102; while switch 4 is held, becomes momentary HotKnob ride: CC25 value 127 on press, 0 on release, green, without changing bypass."
+     },
+     {
+      "number": 4,
+      "does": "Hold shift: while held, switch 3 acts as momentary HotKnob ride (CC25: 127 down, 0 up) instead of bypass toggle."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 12, radio pair with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc12",
+      "member": "none",
+      "channel": 5,
+      "program": 12,
+      "colour": "white",
+      "label": "PC12"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 13, radio pair with switch 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc13",
+      "member": "none",
+      "channel": 5,
+      "program": 13,
+      "colour": "white",
+      "label": "PC13"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle H9 bypass; while switch 4 held, momentary HotKnob CC25 127/0 without changing bypass",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "H9",
+      "while_held": "sw4",
+      "override_channel": 5,
+      "override_cc": 25,
+      "override_colour": "green",
+      "override_label": "HOTKNOB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift: hold to make switch 3 a momentary HotKnob ride",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "amber",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   25,
+   102
+  ],
+  "programs": [
+   12,
+   13
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "H9",
+  "controls_mentioned": [
+   "Buttons 1",
+   "Button 2",
+   "Button 3",
+   "Button 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects preset PC 12 on MIDI channel 5; radio pair with switch 2 (one active at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press selects preset PC 13 on MIDI channel 5; radio pair with switch 1 (one active at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles H9 bypass on MIDI channel 5 via CC102; while switch 4 is held, becomes momentary HotKnob ride: CC25 value 127 on press, 0 on release, green, without changing bypass."
+   },
+   {
+    "number": 4,
+    "does": "Hold shift: while held, switch 3 acts as momentary HotKnob ride (CC25: 127 down, 0 up) instead of bypass toggle."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "pc12",
+     "pc13"
+    ],
+    "default": "pc12"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc12"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc13"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC13",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc13"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      },
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "HOTKNOB"
+      }
+     ],
+     "else": "H9"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 25,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "h9_on"
+        },
+        {
+         "op": "effect",
+         "ref": "h9",
+         "on": {
+          "get": "h9_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 25,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "SHIFT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

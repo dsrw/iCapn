@@ -1,0 +1,407 @@
+{
+ "case": "A0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.65,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 1007,
+    "output": 291,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000463,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 9154,
+    "output": 287,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002752,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "PC 30 on MIDI ch 11 to load the Plexi preset, then CC35 value 127 on ch 11 to turn the TS block on; also sends CC36 value 0 on ch 11 so the noise gate block goes off (mutually exclusive with switch 2)"
+     },
+     {
+      "number": 2,
+      "does": "PC 31 on MIDI ch 11 to load the Recto preset, then CC36 value 127 on ch 11 to turn the noise gate on; also sends CC35 value 0 on ch 11 so the TS block goes off (mutually exclusive with switch 1)"
+     },
+     {
+      "number": 3,
+      "does": "Toggles the delay block: CC37 on MIDI ch 11, value 127 when on and 0 when off"
+     },
+     {
+      "number": 4,
+      "does": "Toggles the reverb block: CC38 on MIDI ch 11, value 127 when on and 0 when off"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Choose Plexi preset (PC 30) with TS on and gate off, one of two exclusive options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "plexi",
+      "member": "ts",
+      "channel": 11,
+      "program": 30,
+      "colour": "green",
+      "label": "Plexi"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Choose Recto preset (PC 31) with gate on and TS off, one of two exclusive options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "recto",
+      "member": "gate",
+      "channel": 11,
+      "program": 31,
+      "colour": "red",
+      "label": "Recto"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay block on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb block on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   35,
+   36,
+   37,
+   38
+  ],
+  "programs": [
+   30,
+   31
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "PC 30 on MIDI ch 11 to load the Plexi preset, then CC35 value 127 on ch 11 to turn the TS block on; also sends CC36 value 0 on ch 11 so the noise gate block goes off (mutually exclusive with switch 2)"
+   },
+   {
+    "number": 2,
+    "does": "PC 31 on MIDI ch 11 to load the Recto preset, then CC36 value 127 on ch 11 to turn the noise gate on; also sends CC35 value 0 on ch 11 so the TS block goes off (mutually exclusive with switch 1)"
+   },
+   {
+    "number": 3,
+    "does": "Toggles the delay block: CC37 on MIDI ch 11, value 127 when on and 0 when off"
+   },
+   {
+    "number": 4,
+    "does": "Toggles the reverb block: CC38 on MIDI ch 11, value 127 when on and 0 when off"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 35
+    }
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 36
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 37
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 38
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "plexi",
+     "recto"
+    ],
+    "default": "plexi"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "plexi": "ts",
+     "recto": "gate"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "plexi"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "plexi"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "recto"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Recto",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "recto"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,342 @@
+{
+ "case": "M0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 984,
+    "output": 168,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000309,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 8774,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002608,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 40 on ch 6 (clean preset) and enables comp (bypass ch6 CC30 off); selecting it disables fuzz (bypass ch6 CC31 on)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 41 on ch 6 (dirty preset) and enables fuzz (bypass ch6 CC31 off); selecting it disables comp (bypass ch6 CC30 on)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on ch 6 CC32."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Clean preset: PC 40 + comp on, fuzz off, one-of-two with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "clean",
+      "member": "comp",
+      "channel": 6,
+      "program": 40,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Dirty preset: PC 41 + fuzz on, comp off, one-of-two with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "dirty",
+      "member": "fuzz",
+      "channel": 6,
+      "program": 41,
+      "colour": "orange",
+      "label": "DIRTY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay stomp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   30,
+   31,
+   32
+  ],
+  "programs": [
+   40,
+   41
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 40 on ch 6 (clean preset) and enables comp (bypass ch6 CC30 off); selecting it disables fuzz (bypass ch6 CC31 on)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 41 on ch 6 (dirty preset) and enables fuzz (bypass ch6 CC31 off); selecting it disables comp (bypass ch6 CC30 on)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay bypass on ch 6 CC32."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 30
+    }
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 31
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 32
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "clean",
+     "dirty"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "comp",
+     "dirty": "fuzz"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "dirty"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DIRTY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "dirty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

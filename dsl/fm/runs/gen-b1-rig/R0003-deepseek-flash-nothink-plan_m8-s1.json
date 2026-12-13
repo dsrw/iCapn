@@ -1,0 +1,443 @@
+{
+ "case": "R0003",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 979,
+    "output": 225,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000376,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1030,
+    "output": 272,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000372,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.89,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 9433,
+    "output": 487,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003038,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy (MIDI channel 3)",
+    "controls_mentioned": [
+     "Expression 1",
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Footswitch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects two octaves up mode: sends PC 1 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+     },
+     {
+      "number": 2,
+      "does": "Press selects octave up mode: sends PC 3 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+     },
+     {
+      "number": 3,
+      "does": "Press selects octave down mode: sends PC 6 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+     },
+     {
+      "number": 4,
+      "does": "Press selects dive bomb mode: sends PC 8 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression 1 drives the Whammy treadle, sending CC 11 on MIDI channel 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select two octaves up mode, PC 1, one-at-a-time lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "two_octaves_up",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "red",
+      "label": "2 OCT UP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select octave up mode, PC 3, one-at-a-time lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "octave_up",
+      "member": "none",
+      "channel": 3,
+      "program": 3,
+      "colour": "green",
+      "label": "OCT UP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select octave down mode, PC 6, one-at-a-time lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "octave_down",
+      "member": "none",
+      "channel": 3,
+      "program": 6,
+      "colour": "blue",
+      "label": "OCT DOWN"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select dive bomb mode, PC 8, one-at-a-time lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "dive_bomb",
+      "member": "none",
+      "channel": 3,
+      "program": 8,
+      "colour": "purple",
+      "label": "DIVE BOMB"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Whammy treadle, sends CC 11 on channel 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   11
+  ],
+  "programs": [
+   1,
+   3,
+   6,
+   8
+  ],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 6 controls (Expression 1; Footswitches 1-4; 1; 2; 3; 4) but only 5 were listed. List every one.",
+ "layout_raw": {
+  "device": "Whammy (MIDI channel 3)",
+  "controls_mentioned": [
+   "Expression 1",
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3",
+   "Footswitch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects two octaves up mode: sends PC 1 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+   },
+   {
+    "number": 2,
+    "does": "Press selects octave up mode: sends PC 3 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+   },
+   {
+    "number": 3,
+    "does": "Press selects octave down mode: sends PC 6 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+   },
+   {
+    "number": 4,
+    "does": "Press selects dive bomb mode: sends PC 8 on MIDI channel 3; lit when active, others off (radio/one-at-a-time)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression 1 drives the Whammy treadle, sending CC 11 on MIDI channel 3."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy (MIDI channel 3)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "whammy_mode",
+    "type": "enum",
+    "values": [
+     "two_octaves_up",
+     "octave_up",
+     "octave_down",
+     "dive_bomb"
+    ],
+    "default": "two_octaves_up"
+   }
+  ],
+  "groups": [
+   {
+    "id": "whammy_mode",
+    "kind": "radio",
+    "state": "whammy_mode",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "two_octaves_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "2 OCT UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "two_octaves_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "octave_up"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OCT UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "octave_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "octave_down"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "OCT DOWN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "octave_down"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "dive_bomb"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DIVE BOMB",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "dive_bomb"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

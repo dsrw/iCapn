@@ -1,0 +1,627 @@
+{
+ "case": "A0045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 1058,
+    "output": 429,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000644,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.41,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 9601,
+    "output": 724,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003373,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "1 drive",
+     "2 chorus",
+     "3 delay",
+     "4 reverb",
+     "5 picks the vibe",
+     "6 turns that vibe on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass: on press sends CC40 value 127, on release sends CC40 value 0 on ch7; switch lights when drive is on."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus bypass: on press sends CC41 value 127, on release sends CC41 value 0 on ch7; switch lights when chorus is on."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass: on press sends CC42 value 127, on release sends CC42 value 0 on ch7; switch lights when delay is on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass: on press sends CC43 value 127, on release sends CC43 value 0 on ch7; switch lights when reverb is on."
+     },
+     {
+      "number": 5,
+      "does": "Cycles the vibe selection through Clean (white), Shimmer (cyan), Heavy (red), Lead (orange), then back to Clean; selection sets which effects switch 6 will enable/disable."
+     },
+     {
+      "number": 6,
+      "does": "Turns the selected vibe on/off: when on, enables exactly its effects (Clean = reverb, Shimmer = chorus+delay+reverb, Heavy = drive, Lead = drive+delay) and disables all others, lighting in the vibe's colour (Clean white, Shimmer cyan, Heavy red, Lead orange); when off, disables its own effects and goes dark."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching chorus bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycles vibe selection Clean, Shimmer, Heavy, Lead, wrapping to Clean",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "vibe",
+      "channel": 7,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "white",
+        "label": "CLEAN",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "cyan",
+        "label": "SHIMMER",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "heavy",
+        "colour": "red",
+        "label": "HEAVY",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "orange",
+        "label": "LEAD",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turns the selected vibe on/off, applying its effects and lighting in its colour",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "vibe",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "none",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "white"
+       },
+       {
+        "value": "shimmer",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "delay",
+         "reverb"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "heavy",
+        "amp": "none",
+        "effects_on": [
+         "drive"
+        ],
+        "colour": "red"
+       },
+       {
+        "value": "lead",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 45,
+    "checks": 45
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "1 drive",
+   "2 chorus",
+   "3 delay",
+   "4 reverb",
+   "5 picks the vibe",
+   "6 turns that vibe on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass: on press sends CC40 value 127, on release sends CC40 value 0 on ch7; switch lights when drive is on."
+   },
+   {
+    "number": 2,
+    "does": "Toggles chorus bypass: on press sends CC41 value 127, on release sends CC41 value 0 on ch7; switch lights when chorus is on."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass: on press sends CC42 value 127, on release sends CC42 value 0 on ch7; switch lights when delay is on."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb bypass: on press sends CC43 value 127, on release sends CC43 value 0 on ch7; switch lights when reverb is on."
+   },
+   {
+    "number": 5,
+    "does": "Cycles the vibe selection through Clean (white), Shimmer (cyan), Heavy (red), Lead (orange), then back to Clean; selection sets which effects switch 6 will enable/disable."
+   },
+   {
+    "number": 6,
+    "does": "Turns the selected vibe on/off: when on, enables exactly its effects (Clean = reverb, Shimmer = chorus+delay+reverb, Heavy = drive, Lead = drive+delay) and disables all others, lighting in the vibe's colour (Clean white, Shimmer cyan, Heavy red, Lead orange); when off, disables its own effects and goes dark."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 40
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 41
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 43
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vibe",
+    "type": "enum",
+    "values": [
+     "clean",
+     "shimmer",
+     "heavy",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "clean": {
+    "effects_on": [
+     "reverb"
+    ]
+   },
+   "shimmer": {
+    "effects_on": [
+     "chorus",
+     "delay",
+     "reverb"
+    ]
+   },
+   "heavy": {
+    "effects_on": [
+     "drive"
+    ]
+   },
+   "lead": {
+    "effects_on": [
+     "drive",
+     "delay"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "vibe"
+     },
+     "cases": {
+      "clean": "FFFFFF",
+      "shimmer": "00FFFF",
+      "heavy": "FF0000",
+      "lead": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "vibe"
+     },
+     "cases": {
+      "clean": "CLEAN",
+      "shimmer": "SHIMMER",
+      "heavy": "HEAVY",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "vibe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "vibe"
+        },
+        "cases": {
+         "clean": "FFFFFF",
+         "shimmer": "00FFFF",
+         "heavy": "FF0000",
+         "lead": "FF8000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "vibe"
+      },
+      "cases": {
+       "clean": "1F1F1F",
+       "shimmer": "001F1F",
+       "heavy": "1F0000",
+       "lead": "1F1000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "vibe"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "vibe"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "vibe"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 45,
+  "checks": 45
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 45,
+  "passed": 45,
+  "fails": []
+ },
+ "invented": []
+}

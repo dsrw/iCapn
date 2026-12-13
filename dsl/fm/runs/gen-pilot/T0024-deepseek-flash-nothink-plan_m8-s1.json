@@ -1,0 +1,258 @@
+{
+ "case": "T0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 946,
+    "output": 176,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000269,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 8509,
+    "output": 118,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.002167,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Friedman amp channel foot controller",
+    "controls_mentioned": [
+     "button 1 for clean",
+     "button 2 for BE"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the clean channel: sends ch14 CC110 value 127 (bypass off) to engage amp_clean and value 0 to amp_be (bypass on); lit when active, unlit when BE is active (radio/one-of-two)."
+     },
+     {
+      "number": 2,
+      "does": "Selects the BE channel: sends ch14 CC111 value 127 (bypass off) to engage amp_be and value 0 to amp_clean (bypass on); lit when active, unlit when clean is active (radio/one-of-two)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 14,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select BE channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_be",
+      "member": "amp_be",
+      "channel": 14,
+      "program": -1,
+      "colour": "red",
+      "label": "BE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   110,
+   111
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Friedman amp channel foot controller",
+  "controls_mentioned": [
+   "button 1 for clean",
+   "button 2 for BE"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the clean channel: sends ch14 CC110 value 127 (bypass off) to engage amp_clean and value 0 to amp_be (bypass on); lit when active, unlit when BE is active (radio/one-of-two)."
+   },
+   {
+    "number": 2,
+    "does": "Selects the BE channel: sends ch14 CC111 value 127 (bypass off) to engage amp_be and value 0 to amp_clean (bypass on); lit when active, unlit when clean is active (radio/one-of-two)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Friedman amp channel foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 110
+    }
+   },
+   "amp_be": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 111
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_be"
+    ],
+    "default": "amp_clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_be": "amp_be"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_be"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_be"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,165 @@
+{
+ "name": "L0018",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "press 2: preset PC 1",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch4 prog1"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: record",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc60 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: play",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc61 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: overdub",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc60 0"
+   ],
+   "led": {
+    "4": "purple"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: undo",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc63 127"
+   ]
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: play",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc61 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: preset PC 2",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch4 prog2"
+   ],
+   "led": {
+    "2": "dark",
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: stop",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc61 0"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: preset PC 0",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "pc ch4 prog0"
+   ],
+   "led": {
+    "1": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

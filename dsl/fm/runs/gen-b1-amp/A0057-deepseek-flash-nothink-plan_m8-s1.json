@@ -1,0 +1,645 @@
+{
+ "case": "A0057",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1032,
+    "output": 295,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000475,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.58,
+   "wall": 2.6,
+   "tok": {
+    "prompt": 9619,
+    "output": 702,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003314,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5",
+     "FS6",
+     "FS7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching comp bypass on ch5 CC20 (127=on, 0=off)."
+     },
+     {
+      "number": 2,
+      "does": "Latching OD bypass on ch5 CC21 (127=on, 0=off)."
+     },
+     {
+      "number": 3,
+      "does": "Latching delay bypass on ch5 CC22 (127=on, 0=off)."
+     },
+     {
+      "number": 4,
+      "does": "Latching reverb bypass on ch5 CC23 (127=on, 0=off)."
+     },
+     {
+      "number": 5,
+      "does": "Cycles part select Verse > Pre > Chorus > Verse and shows the part name."
+     },
+     {
+      "number": 6,
+      "does": "Part on/off: on = unused fx off, off = part's fx off; Verse comp+reverb, Pre comp+OD+reverb, Chorus OD+delay+reverb."
+     },
+     {
+      "number": 7,
+      "does": "Resets the part to Verse."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching comp bypass on ch5 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching OD bypass on ch5 CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching delay bypass on ch5 CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching reverb bypass on ch5 CC23",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycles part select Verse > Pre > Chorus > Verse, shows part name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 5,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "VERSE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "pre",
+        "colour": "yellow",
+        "label": "PRE",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "cyan",
+        "label": "CHORUS",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Part on/off: on applies part fx (unused off), off turns part fx off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "pre",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "od",
+         "reverb"
+        ],
+        "colour": "yellow"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "od",
+         "delay",
+         "reverb"
+        ],
+        "colour": "cyan"
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Resets the part to Verse",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "part",
+      "value": "verse",
+      "channel": 5,
+      "cc": -1,
+      "cc_value": 0,
+      "colour": "green",
+      "label": "VERSE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-1000",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5",
+   "FS6",
+   "FS7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching comp bypass on ch5 CC20 (127=on, 0=off)."
+   },
+   {
+    "number": 2,
+    "does": "Latching OD bypass on ch5 CC21 (127=on, 0=off)."
+   },
+   {
+    "number": 3,
+    "does": "Latching delay bypass on ch5 CC22 (127=on, 0=off)."
+   },
+   {
+    "number": 4,
+    "does": "Latching reverb bypass on ch5 CC23 (127=on, 0=off)."
+   },
+   {
+    "number": 5,
+    "does": "Cycles part select Verse > Pre > Chorus > Verse and shows the part name."
+   },
+   {
+    "number": 6,
+    "does": "Part on/off: on = unused fx off, off = part's fx off; Verse comp+reverb, Pre comp+OD+reverb, Chorus OD+delay+reverb."
+   },
+   {
+    "number": 7,
+    "does": "Resets the part to Verse."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 21
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 22
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 23
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "part",
+    "type": "enum",
+    "values": [
+     "verse",
+     "pre",
+     "chorus"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "comp",
+     "reverb"
+    ]
+   },
+   "pre": {
+    "effects_on": [
+     "comp",
+     "od",
+     "reverb"
+    ]
+   },
+   "chorus": {
+    "effects_on": [
+     "od",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "pre": "FFEE33",
+      "chorus": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "VERSE",
+      "pre": "PRE",
+      "chorus": "CHORUS"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "part"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "pre": "FFEE33",
+         "chorus": "00FFFF"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "part"
+      },
+      "cases": {
+       "verse": "001F00",
+       "pre": "1F1D06",
+       "chorus": "001F1F"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "00FF00",
+    "label": "VERSE",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "part",
+       "value": "verse"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

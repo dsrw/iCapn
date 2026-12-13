@@ -1,0 +1,528 @@
+{
+ "case": "A0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 1006,
+    "output": 274,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000405,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.86,
+   "tok": {
+    "prompt": 9062,
+    "output": 361,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000593,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.96,
+   "tok": {
+    "prompt": 9507,
+    "output": 361,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000651,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the selected setup between Ambient and Grit, flipping on each press; sends CC 11 on channel 11 (value 0 for Ambient, 127 for Grit). No colour change mentioned."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off. Ambient On sends CC40 val 127 (chorus on) and CC41 val 127 (reverb on) plus CC42 val 0 and CC43 val 0 (turns off the other setup's drive and gate); Ambient Off sends CC40 val 0 and CC41 val 0. Grit On sends CC42 val 127 (drive on) and CC43 val 127 (gate on) plus CC40 val 0 and CC41 val 0; Grit Off sends CC42 val 0 and CC43 val 0. All on channel 11. No colours mentioned."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo as CC 45 val 127 on channel 11. No colours mentioned."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the selected setup between Ambient and Grit, flipping each press; sends CC 11 (0=Ambient, 127=Grit)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": 40,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "blue",
+        "label": "AMBIENT",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "GRIT",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the picked setup on/off: Ambient On = chorus+reverb on, drive+gate off; Grit On = drive+gate on, chorus+reverb off; Off turns its own effects off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "gate"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: sends CC 45 val 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the selected setup between Ambient and Grit, flipping on each press; sends CC 11 on channel 11 (value 0 for Ambient, 127 for Grit). No colour change mentioned."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off. Ambient On sends CC40 val 127 (chorus on) and CC41 val 127 (reverb on) plus CC42 val 0 and CC43 val 0 (turns off the other setup's drive and gate); Ambient Off sends CC40 val 0 and CC41 val 0. Grit On sends CC42 val 127 (drive on) and CC43 val 127 (gate on) plus CC40 val 0 and CC41 val 0; Grit Off sends CC42 val 0 and CC43 val 0. All on channel 11. No colours mentioned."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo as CC 45 val 127 on channel 11. No colours mentioned."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the selected setup between Ambient and Grit, flipping each press; sends CC 11 (0=Ambient, 127=Grit)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "blue",
+        "label": "AMBIENT",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "GRIT",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the picked setup on/off: Ambient On = chorus+reverb on, drive+gate off; Grit On = drive+gate on, chorus+reverb off; Off turns its own effects off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "gate"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: sends CC 45 val 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle the selected setup between Ambient and Grit, flipping each press; sends CC 11 (0=Ambient, 127=Grit)\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"setup\", \"channel\": 11, \"cc\": 40, \"steps\": [{\"value\": \"ambient\", \"colour\": \"blue\", \"label\": \"AMBIENT\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"grit\", \"colour\": \"red\", \"label\": \"GRIT\", \"cc_value\": 127, \"cc\": -1}]}}, \"sw2\": {\"what_it_must_do\": \"Toggle the picked setup on/off: Ambient On = chorus+reverb on, drive+gate off; Grit On = drive+gate on, chorus+reverb off; Off turns its own effects off\", \"pattern\": {\"pattern\": \"scene_switch\", \"selector\": \"setup\", \"scenes\": [{\"value\": \"ambient\", \"amp\": \"none\", \"effects_on\": [\"chorus\", \"reverb\"], \"colour\": \"blue\"}, {\"value\": \"grit\", \"amp\": \"none\", \"effects_on\": [\"drive\", \"gate\"], \"colour\": \"red\"}]}}, \"sw3\": {\"what_it_must_do\": \"Tap tempo: sends CC 45 val 127 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 11, \"cc\": 45, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[] got @[\"cc ch11 cc40 127\"]\n- press 1: midi want @[] got @[\"cc ch11 cc40 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43,
+   45
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the selected setup between Ambient and Grit, flipping on each press; sends CC 11 on channel 11 (value 0 for Ambient, 127 for Grit). No colour change mentioned."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the picked setup on/off. Ambient On sends CC40 val 127 (chorus on) and CC41 val 127 (reverb on) plus CC42 val 0 and CC43 val 0 (turns off the other setup's drive and gate); Ambient Off sends CC40 val 0 and CC41 val 0. Grit On sends CC42 val 127 (drive on) and CC43 val 127 (gate on) plus CC40 val 0 and CC41 val 0; Grit Off sends CC42 val 0 and CC43 val 0. All on channel 11. No colours mentioned."
+   },
+   {
+    "number": 3,
+    "does": "Press sends tap tempo as CC 45 val 127 on channel 11. No colours mentioned."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 40
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 42
+    },
+    "state": "drive_on"
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 43
+    },
+    "state": "gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setup",
+    "type": "enum",
+    "values": [
+     "ambient",
+     "grit"
+    ],
+    "default": "ambient"
+   },
+   {
+    "id": "sw2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "ambient": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ]
+   },
+   "grit": {
+    "effects_on": [
+     "drive",
+     "gate"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "ambient": "0000FF",
+      "grit": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "ambient": "AMBIENT",
+      "grit": "GRIT"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "setup"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw2_on"
+       },
+       "then": {
+        "match": {
+         "get": "setup"
+        },
+        "cases": {
+         "ambient": "0000FF",
+         "grit": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "setup"
+      },
+      "cases": {
+       "ambient": "00001F",
+       "grit": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "setup"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw2_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "setup"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "setup"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

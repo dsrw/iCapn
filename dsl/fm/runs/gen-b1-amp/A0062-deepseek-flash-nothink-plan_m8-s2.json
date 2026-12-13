@@ -1,0 +1,398 @@
+{
+ "case": "A0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 945,
+    "output": 195,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 9396,
+    "output": 431,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000664,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney IRT-Studio",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 1 on MIDI ch 4 (channel 1); radio mode."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 2 on MIDI ch 4 (channel 2); radio mode."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 3 on MIDI ch 4 (channel 3); radio mode."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 7 on MIDI ch 4 for volume."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sending CC 8 on MIDI ch 4 for gain."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 via PC 1, radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "laney_channel",
+      "value": "channel_1",
+      "member": "none",
+      "channel": 4,
+      "program": 1,
+      "colour": "red",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 via PC 2, radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "laney_channel",
+      "value": "channel_2",
+      "member": "none",
+      "channel": 4,
+      "program": 2,
+      "colour": "amber",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 via PC 3, radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "laney_channel",
+      "value": "channel_3",
+      "member": "none",
+      "channel": 4,
+      "program": 3,
+      "colour": "green",
+      "label": "CH3"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 7 volume on ch 4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends CC 8 gain on ch 4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 8
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   7,
+   8
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney IRT-Studio",
+  "controls_mentioned": [
+   "Switches 1-3",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 1 on MIDI ch 4 (channel 1); radio mode."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 2 on MIDI ch 4 (channel 2); radio mode."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 3 on MIDI ch 4 (channel 3); radio mode."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sending CC 7 on MIDI ch 4 for volume."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sending CC 8 on MIDI ch 4 for gain."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney IRT-Studio",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "laney_channel",
+    "type": "enum",
+    "values": [
+     "channel_1",
+     "channel_2",
+     "channel_3"
+    ],
+    "default": "channel_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "laney_channel",
+    "kind": "radio",
+    "state": "laney_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "laney_channel",
+          "prop": "active"
+         },
+         "channel_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "laney_channel",
+       "value": "channel_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "laney_channel",
+          "prop": "active"
+         },
+         "channel_2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "laney_channel",
+       "value": "channel_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "laney_channel",
+          "prop": "active"
+         },
+         "channel_3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "laney_channel",
+       "value": "channel_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 8,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

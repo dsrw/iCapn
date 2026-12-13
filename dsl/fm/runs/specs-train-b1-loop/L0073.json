@@ -1,0 +1,183 @@
+{
+ "name": "L0073",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "press 1: track 1 record",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc1 127"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: track 2 record",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc4 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: track 2 overdub",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc4 127"
+   ],
+   "led": {
+    "4": "yellow"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: track 1 play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc1 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: track 2 play",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc4 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: stop track 1",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc2 127"
+   ],
+   "led": {
+    "1": "dark",
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: clear track 1",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc3 127"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: stop track 2",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc5 127"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: track 1 record again",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc1 127"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: track 2 play from stopped",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc4 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

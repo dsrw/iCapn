@@ -1,0 +1,333 @@
+{
+ "case": "R0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 992,
+    "output": 197,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000346,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 9194,
+    "output": 309,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002828,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Enzo on/off via bypass on channel 5, CC14."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles synth mode Mono \u2192 Poly \u2192 Arp \u2192 Dry \u2192 Mono, sending CC29 on channel 5 with values 0 (Mono, cyan), 1 (Poly, purple), 2 (Arp, orange), 3 (Dry, white); label shows the current mode."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls the filter, sending CC4 on channel 5."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Enzo on/off via bypass CC14 on channel 5",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "cyan",
+      "label": "Enzo"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles synth mode Mono \u2192 Poly \u2192 Arp \u2192 Dry \u2192 Mono via CC29 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_mode",
+      "channel": 5,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "mono",
+        "colour": "cyan",
+        "label": "Mono",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "poly",
+        "colour": "purple",
+        "label": "Poly",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "arp",
+        "colour": "orange",
+        "label": "Arp",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "dry",
+        "colour": "white",
+        "label": "Dry",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends filter position as CC4 on channel 5",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   4,
+   14,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Enzo",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Enzo on/off via bypass on channel 5, CC14."
+   },
+   {
+    "number": 2,
+    "does": "Press cycles synth mode Mono \u2192 Poly \u2192 Arp \u2192 Dry \u2192 Mono, sending CC29 on channel 5 with values 0 (Mono, cyan), 1 (Poly, purple), 2 (Arp, orange), 3 (Dry, white); label shows the current mode."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls the filter, sending CC4 on channel 5."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "mono",
+     "poly",
+     "arp",
+     "dry"
+    ],
+    "default": "mono"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Enzo",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "mono": "00FFFF",
+      "poly": "800080",
+      "arp": "FF8000",
+      "dry": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "mono": "Mono",
+      "poly": "Poly",
+      "arp": "Arp",
+      "dry": "Dry"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "synth_mode"
+         },
+         "cases": {
+          "mono": 0,
+          "poly": 1,
+          "arp": 2,
+          "dry": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

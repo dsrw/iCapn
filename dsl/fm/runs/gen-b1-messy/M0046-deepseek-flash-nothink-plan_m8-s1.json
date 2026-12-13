@@ -1,0 +1,284 @@
+{
+ "case": "M0046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 977,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 8831,
+    "output": 218,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00261,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo on MIDI channel 13: sends CC 21 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Freeze on MIDI channel 13: sends CC 22 value 127 while held, CC 22 value 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Turns the whole pedal on and off on MIDI channel 13: sends CC 102 value 127 (on) and 0 (off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo, sends CC 21 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Freeze, CC 22 value 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 22,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "FREEZE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Turns the whole pedal on and off via CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pedal",
+      "colour": "red",
+      "label": "PEDAL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   13
+  ],
+  "ccs": [
+   21,
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo on MIDI channel 13: sends CC 21 value 127."
+   },
+   {
+    "number": 2,
+    "does": "Freeze on MIDI channel 13: sends CC 22 value 127 while held, CC 22 value 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Turns the whole pedal on and off on MIDI channel 13: sends CC 102 value 127 (on) and 0 (off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pedal": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 102
+    },
+    "state": "pedal_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pedal_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 22,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pedal_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PEDAL",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pedal_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pedal",
+       "on": {
+        "get": "pedal_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

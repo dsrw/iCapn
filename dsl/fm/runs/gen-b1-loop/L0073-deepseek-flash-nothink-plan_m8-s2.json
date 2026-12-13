@@ -1,0 +1,711 @@
+{
+ "case": "L0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1022,
+    "output": 253,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000384,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 1072,
+    "output": 276,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000389,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.11,
+   "wall": 2.15,
+   "tok": {
+    "prompt": 9236,
+    "output": 651,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000955,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC-500",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw1 + sw4 lights"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: track 1 rec/play \u2014 CC 1 value 127; cycles rec \u2192 play \u2192 dub \u2192 play; LED red when recording, green when playing, yellow when dubbing, off otherwise (LED shared with sw4)."
+     },
+     {
+      "number": 2,
+      "does": "Press: track 1 stop \u2014 CC 2 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Press: track 1 clear \u2014 CC 3 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Press: track 2 rec/play \u2014 CC 4 value 127; track 2 record goes straight into overdub (rec \u2192 dub \u2192 play \u2192 dub \u2192 play); LED red when recording, green when playing, yellow when dubbing, off otherwise (LED shared with sw1)."
+     },
+     {
+      "number": 5,
+      "does": "Press: track 2 stop \u2014 CC 5 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Track 1 rec/play/dub cycling with rec/play/dub LED colours",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "track1_looper",
+      "channel": 8,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "off"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop track 1 looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "track1_looper",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "T1 STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Clear track 1 looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "track1_looper",
+      "value": "empty",
+      "channel": 8,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "T1 CLEAR"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Track 2 rec/play/dub cycling, overdub right after record",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "track2_looper",
+      "channel": 8,
+      "record_cc": 4,
+      "record_value": 127,
+      "play_cc": 4,
+      "play_value": 127,
+      "overdub_cc": 4,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "off"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop track 2 looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "track2_looper",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 5,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "T2 STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 6 controls (sw1; sw2; sw3; sw4; sw5; sw1 + sw4 lights) but only 5 were listed. List every one.",
+ "layout_raw": {
+  "device": "RC-500",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw1 + sw4 lights"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: track 1 rec/play \u2014 CC 1 value 127; cycles rec \u2192 play \u2192 dub \u2192 play; LED red when recording, green when playing, yellow when dubbing, off otherwise (LED shared with sw4)."
+   },
+   {
+    "number": 2,
+    "does": "Press: track 1 stop \u2014 CC 2 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Press: track 1 clear \u2014 CC 3 value 127."
+   },
+   {
+    "number": 4,
+    "does": "Press: track 2 rec/play \u2014 CC 4 value 127; track 2 record goes straight into overdub (rec \u2192 dub \u2192 play \u2192 dub \u2192 play); LED red when recording, green when playing, yellow when dubbing, off otherwise (LED shared with sw1)."
+   },
+   {
+    "number": 5,
+    "does": "Press: track 2 stop \u2014 CC 5 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC-500",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "track1_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "track2_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "track1_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "track1_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "track1_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "track1_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "track1_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "track1_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "track1_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "track1_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "track1_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "track1_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "track1_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "track1_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "T1 STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "track1_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "T1 CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "track1_looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "track2_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "track2_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "track2_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "track2_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 4,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "track2_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "track2_looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 4,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "track2_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "track2_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 4,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "track2_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "track2_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 4,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "track2_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "track2_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 4,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "000000",
+    "label": "T2 STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "track2_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 5,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.8,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

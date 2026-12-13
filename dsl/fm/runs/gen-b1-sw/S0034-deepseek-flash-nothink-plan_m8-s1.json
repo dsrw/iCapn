@@ -1,0 +1,283 @@
+{
+ "case": "S0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 968,
+    "output": 130,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000258,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 8753,
+    "output": 215,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002583,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Enzo bypass on/off on MIDI channel 2 (CC14)."
+     },
+     {
+      "number": 2,
+      "does": "Momentary sustain hold: sends CC31 value 127 on MIDI channel 2 while held, and CC31 value 64 on release (64 is the parked value)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC28 value 127 on MIDI channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Enzo bypass on/off via CC14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary sustain hold: CC31 127 held, 64 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 31,
+      "on_value": 127,
+      "off_value": 64,
+      "colour": "amber",
+      "label": "SUSTAIN"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: send CC28 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   14,
+   28,
+   31
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Enzo",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Enzo bypass on/off on MIDI channel 2 (CC14)."
+   },
+   {
+    "number": 2,
+    "does": "Momentary sustain hold: sends CC31 value 127 on MIDI channel 2 while held, and CC31 value 64 on release (64 is the parked value)."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends CC28 value 127 on MIDI channel 2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "SUSTAIN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 64
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

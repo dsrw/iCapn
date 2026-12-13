@@ -1,0 +1,475 @@
+{
+ "case": "T0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1032,
+    "output": 295,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.0004,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.24,
+   "tok": {
+    "prompt": 9164,
+    "output": 342,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000563,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp stomp bypass via ch16 CC60 (0=off, 127=on)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz stomp bypass via ch16 CC61 (0=off, 127=on)."
+     },
+     {
+      "number": 3,
+      "does": "Each press flips selection between Rhythm and Lead; starts on Rhythm. LED cyan on Rhythm, orange on Lead. No MIDI sent."
+     },
+     {
+      "number": 4,
+      "does": "Engages the FS3-selected group: Rhythm sends ch16 CC60=127 (comp on), CC62=127 (chorus on), CC61=0 (fuzz off), CC63=0 (delay off); Lead sends ch16 CC61=127 (fuzz on), CC63=127 (delay on), CC62=127 (chorus on), CC60=0 (comp off). Press again to drop that group's effects (send 0 for its on-effects)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp stomp bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "white",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle fuzz stomp bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "white",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Flip between Rhythm and Lead selection, no MIDI",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "fs3_group",
+      "channel": 16,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "cyan",
+        "label": "RHYTHM",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "orange",
+        "label": "LEAD",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Engage/drop the FS3-selected group's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "fs3_group",
+      "scenes": [
+       {
+        "value": "rhythm",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "chorus"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "lead",
+        "amp": "none",
+        "effects_on": [
+         "fuzz",
+         "delay",
+         "chorus"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Effects",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp stomp bypass via ch16 CC60 (0=off, 127=on)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles fuzz stomp bypass via ch16 CC61 (0=off, 127=on)."
+   },
+   {
+    "number": 3,
+    "does": "Each press flips selection between Rhythm and Lead; starts on Rhythm. LED cyan on Rhythm, orange on Lead. No MIDI sent."
+   },
+   {
+    "number": 4,
+    "does": "Engages the FS3-selected group: Rhythm sends ch16 CC60=127 (comp on), CC62=127 (chorus on), CC61=0 (fuzz off), CC63=0 (delay off); Lead sends ch16 CC61=127 (fuzz on), CC63=127 (delay on), CC62=127 (chorus on), CC60=0 (comp off). Press again to drop that group's effects (send 0 for its on-effects)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 60
+    },
+    "state": "comp_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 61
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 62
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 63
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fs3_group",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "sw4_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "rhythm": {
+    "effects_on": [
+     "comp",
+     "chorus"
+    ]
+   },
+   "lead": {
+    "effects_on": [
+     "fuzz",
+     "delay",
+     "chorus"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "fs3_group"
+     },
+     "cases": {
+      "rhythm": "00FFFF",
+      "lead": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "fs3_group"
+     },
+     "cases": {
+      "rhythm": "RHYTHM",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "fs3_group"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw4_on"
+       },
+       "then": {
+        "match": {
+         "get": "fs3_group"
+        },
+        "cases": {
+         "rhythm": "00FFFF",
+         "lead": "FF8000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "fs3_group"
+      },
+      "cases": {
+       "rhythm": "001F1F",
+       "lead": "1F1000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "fs3_group"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw4_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw4_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "fs3_group"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "fs3_group"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

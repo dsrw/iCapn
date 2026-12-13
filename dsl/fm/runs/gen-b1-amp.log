@@ -1,0 +1,7 @@
+
+gen-b1-amp
+| teacher | mode | scored | lost to network | first answer fully correct | after corrections | checks passed | median s/case | mean s/case (outliers dropped) | $/case |
+|---|---|---|---|---|---|---|---|---|---|
+| deepseek-flash-nothink | plan/m8 | 160 | 0 | 155/160 (97%) | 158/160 (99%) | 100% | 4 | 4 (0 dropped) | 0.0024 |
+balance: 29.57 USD | estimated spend so far: $5.0276
+gen done: gen-b1-amp at Sun 13 Dec 2026 01:04:35 AST

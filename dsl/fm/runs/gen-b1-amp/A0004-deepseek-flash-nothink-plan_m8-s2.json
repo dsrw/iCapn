@@ -1,0 +1,402 @@
+{
+ "case": "A0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.66,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 1008,
+    "output": 293,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000428,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 9194,
+    "output": 302,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000524,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy SYN-2",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: enable amp_slot1 (ch7 CC20 value 127, on) and disable amp_slot2 (ch7 CC21 value 0, off) so only slot 1 is on; LED green when on, dim/off when not."
+     },
+     {
+      "number": 2,
+      "does": "Press: enable amp_slot2 (ch7 CC21 value 127, on) and disable amp_slot1 (ch7 CC20 value 0, off) so only slot 2 is on; LED green when on, dim/off when not."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggle reverb in the loop (ch9 CC14, 127 on / 0 off); LED amber when on, dim/off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Press: reset - send reverb off (ch9 CC14 value 0) and select slot 1 (ch7 CC20 value 127, ch7 CC21 value 0); LED flashes white on press, then reflects slot 1 active (green)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select amp slot 1, mutually exclusive with slot 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot1",
+      "member": "amp_slot1",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select amp slot 2, mutually exclusive with slot 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slot2",
+      "member": "amp_slot2",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb in the loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "amber",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Reset: reverb off, back to slot 1",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb",
+       "amp_slot2"
+      ],
+      "effects_on": [
+       "amp_slot1"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   9
+  ],
+  "ccs": [
+   14,
+   20,
+   21
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Synergy SYN-2",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: enable amp_slot1 (ch7 CC20 value 127, on) and disable amp_slot2 (ch7 CC21 value 0, off) so only slot 1 is on; LED green when on, dim/off when not."
+   },
+   {
+    "number": 2,
+    "does": "Press: enable amp_slot2 (ch7 CC21 value 127, on) and disable amp_slot1 (ch7 CC20 value 0, off) so only slot 2 is on; LED green when on, dim/off when not."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggle reverb in the loop (ch9 CC14, 127 on / 0 off); LED amber when on, dim/off when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Press: reset - send reverb off (ch9 CC14 value 0) and select slot 1 (ch7 CC20 value 127, ch7 CC21 value 0); LED flashes white on press, then reflects slot 1 active (green)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy SYN-2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_slot1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 20
+    },
+    "state": "amp_slot1_on"
+   },
+   "amp_slot2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 21
+    },
+    "state": "amp_slot2_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 14
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_slot1",
+     "amp_slot2"
+    ],
+    "default": "amp_slot1"
+   },
+   {
+    "id": "amp_slot1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_slot2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_slot1": "amp_slot1",
+     "amp_slot2": "amp_slot2"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slot2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slot2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_slot2_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_slot2",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_slot1_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_slot1",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,340 @@
+{
+ "case": "S0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 991,
+    "output": 163,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000267,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 8395,
+    "output": 354,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000572,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MOOD MkII, ch 2",
+    "controls_mentioned": [
+     "One switch for freeze with an arm step",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Pressing cycles freeze state: first press arms (CC 103 value 64), second press freezes (CC 103 value 127), third press unfreezes back to armed (CC 103 value 64), alternating frozen/armed thereafter and never returning to disarmed; colour reflects state: disarmed dark, armed yellow, frozen cyan."
+     },
+     {
+      "number": 2,
+      "does": "Pressing disarms freeze (CC 103 value 0); colour dark when disarmed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Arm on first press, then alternate frozen/armed, never disarmed; LED dark/yellow/cyan",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "freeze_state",
+      "transitions": [
+       {
+        "from": "disarmed",
+        "to": "armed",
+        "channel": 2,
+        "cc": 103,
+        "cc_value": 64
+       },
+       {
+        "from": "armed",
+        "to": "frozen",
+        "channel": 2,
+        "cc": 103,
+        "cc_value": 127
+       },
+       {
+        "from": "frozen",
+        "to": "armed",
+        "channel": 2,
+        "cc": 103,
+        "cc_value": 64
+       }
+      ],
+      "looks": [
+       {
+        "value": "disarmed",
+        "colour": "dark",
+        "label": "DISARMED"
+       },
+       {
+        "value": "armed",
+        "colour": "yellow",
+        "label": "ARMED"
+       },
+       {
+        "value": "frozen",
+        "colour": "cyan",
+        "label": "FROZEN"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Disarm freeze, sending CC 103 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "freeze_state",
+      "value": "disarmed",
+      "channel": 2,
+      "cc": 103,
+      "cc_value": 0,
+      "colour": "dark",
+      "label": "DISARM"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   103
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MOOD MkII, ch 2",
+  "controls_mentioned": [
+   "One switch for freeze with an arm step",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Pressing cycles freeze state: first press arms (CC 103 value 64), second press freezes (CC 103 value 127), third press unfreezes back to armed (CC 103 value 64), alternating frozen/armed thereafter and never returning to disarmed; colour reflects state: disarmed dark, armed yellow, frozen cyan."
+   },
+   {
+    "number": 2,
+    "does": "Pressing disarms freeze (CC 103 value 0); colour dark when disarmed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MOOD MkII, ch 2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "freeze_state",
+    "type": "enum",
+    "values": [
+     "disarmed",
+     "armed",
+     "frozen"
+    ],
+    "default": "disarmed"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "freeze_state"
+     },
+     "cases": {
+      "disarmed": "000000",
+      "armed": "FFEE33",
+      "frozen": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "freeze_state"
+     },
+     "cases": {
+      "disarmed": "DISARMED",
+      "armed": "ARMED",
+      "frozen": "FROZEN"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "freeze_state"
+         },
+         "disarmed"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "freeze_state",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 103,
+          "value": 64
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "freeze_state"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "freeze_state",
+           "value": "frozen"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 103,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "freeze_state"
+             },
+             "frozen"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "freeze_state",
+             "value": "armed"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 103,
+              "value": 64
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "DISARM",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "freeze_state",
+       "value": "disarmed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 103,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

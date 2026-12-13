@@ -1,0 +1,377 @@
+{
+ "case": "S0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1009,
+    "output": 217,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000375,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.29,
+   "wall": 2.33,
+   "tok": {
+    "prompt": 8637,
+    "output": 327,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002645,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss SY-200",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "MIDI ch 8: press 1 = Synth on (CC 1 = 127); press 2 = Hold (CC 2 = 127); press 3 = Release hold (CC 2 = 0); press 4 = Hold (CC 2 = 127); press 5 = Release (CC 2 = 0), repeating hold/release; never sends CC 1 = 0. LED: Off = dark, Synth on = green, Hold = red."
+     },
+     {
+      "number": 2,
+      "does": "MIDI ch 8: Synth off (CC 1 = 0) and resets switch 1 to Off (LED dark)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Off -> Synth on -> Hold -> Release, then alternate Hold/Release forever",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "synth_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "on",
+        "channel": 8,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "on",
+        "to": "hold",
+        "channel": 8,
+        "cc": 2,
+        "cc_value": 127
+       },
+       {
+        "from": "hold",
+        "to": "on",
+        "channel": 8,
+        "cc": 2,
+        "cc_value": 0
+       },
+       {
+        "from": "on",
+        "to": "hold",
+        "channel": 8,
+        "cc": 2,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "on",
+        "colour": "green",
+        "label": "Synth"
+       },
+       {
+        "value": "hold",
+        "colour": "red",
+        "label": "Hold"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Synth off and reset switch 1 to Off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "synth_state",
+      "value": "off",
+      "channel": 8,
+      "cc": 1,
+      "cc_value": 0,
+      "colour": "dark",
+      "label": "Off"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   1,
+   2
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Boss SY-200",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "MIDI ch 8: press 1 = Synth on (CC 1 = 127); press 2 = Hold (CC 2 = 127); press 3 = Release hold (CC 2 = 0); press 4 = Hold (CC 2 = 127); press 5 = Release (CC 2 = 0), repeating hold/release; never sends CC 1 = 0. LED: Off = dark, Synth on = green, Hold = red."
+   },
+   {
+    "number": 2,
+    "does": "MIDI ch 8: Synth off (CC 1 = 0) and resets switch 1 to Off (LED dark)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss SY-200",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "synth_state",
+    "type": "enum",
+    "values": [
+     "off",
+     "on",
+     "hold"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "synth_state"
+     },
+     "cases": {
+      "off": "000000",
+      "on": "00FF00",
+      "hold": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_state"
+     },
+     "cases": {
+      "off": "Off",
+      "on": "Synth",
+      "hold": "Hold"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "synth_state"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "synth_state",
+         "value": "on"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "synth_state"
+           },
+           "on"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "synth_state",
+           "value": "hold"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 2,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "synth_state"
+             },
+             "hold"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "synth_state",
+             "value": "on"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 2,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "synth_state"
+               },
+               "on"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "synth_state",
+               "value": "hold"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 2,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "synth_state",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

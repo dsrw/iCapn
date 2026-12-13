@@ -1,0 +1,464 @@
+{
+ "case": "A0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 990,
+    "output": 291,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000458,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 9215,
+    "output": 470,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002952,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects Clean: sends PC 0 on ch7; radio button (one of 4 mutually exclusive), lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+     },
+     {
+      "number": 2,
+      "does": "Press selects Crunch: sends PC 1 on ch7; radio button, lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+     },
+     {
+      "number": 3,
+      "does": "Press selects Lead: sends PC 2 on ch7; radio button, lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+     },
+     {
+      "number": 4,
+      "does": "Press selects Ultra: sends PC 3 on ch7; radio button, lit when active. Also sends ch9 CC64 value 0 (noise gate on)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles the amp's FX loop: sends ch7 CC40 alternating 127 (on) / 0 (off); lit when the FX loop is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean channel (PC 0), radio button, noise gate off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 7,
+      "program": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch channel (PC 1), radio button, noise gate off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "crunch",
+      "member": "none",
+      "channel": 7,
+      "program": 1,
+      "colour": "yellow",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead channel (PC 2), radio button, noise gate off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "lead",
+      "member": "none",
+      "channel": 7,
+      "program": 2,
+      "colour": "orange",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Ultra channel (PC 3), radio button, noise gate on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "ultra",
+      "member": "noise_gate",
+      "channel": 7,
+      "program": 3,
+      "colour": "red",
+      "label": "Ultra"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle the amp's FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "blue",
+      "label": "FX Loop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   9
+  ],
+  "ccs": [
+   40,
+   64
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects Clean: sends PC 0 on ch7; radio button (one of 4 mutually exclusive), lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+   },
+   {
+    "number": 2,
+    "does": "Press selects Crunch: sends PC 1 on ch7; radio button, lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+   },
+   {
+    "number": 3,
+    "does": "Press selects Lead: sends PC 2 on ch7; radio button, lit when active. Also sends ch9 CC64 value 127 (noise gate off)."
+   },
+   {
+    "number": 4,
+    "does": "Press selects Ultra: sends PC 3 on ch7; radio button, lit when active. Also sends ch9 CC64 value 0 (noise gate on)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles the amp's FX loop: sends ch7 CC40 alternating 127 (on) / 0 (off); lit when the FX loop is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 64
+    }
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 40
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead",
+     "ultra"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ultra": "noise_gate"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "ultra"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Ultra",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "ultra"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX Loop",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

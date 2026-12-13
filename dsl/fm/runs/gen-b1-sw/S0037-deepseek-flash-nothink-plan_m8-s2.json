@@ -1,0 +1,292 @@
+{
+ "case": "S0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 985,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000255,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 8517,
+    "output": 253,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.00045,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky (MIDI ch 11)",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps through reverb presets 1 > 2 > 3 > 4 > back to 1, sending CC 25 on ch 11 with values 0, 1, 2, 3; colour per step: green (preset 1), yellow (2), orange (3), red (4)."
+     },
+     {
+      "number": 2,
+      "does": "On/off (bypass) toggle for BigSky on ch 11, CC 102."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles reverb presets 1-4 on CC 25, wrapping back to 1, with per-step colours",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "reverb_preset",
+      "channel": 11,
+      "cc": 25,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latches BigSky bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BigSky"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   0,
+   25,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "BigSky (MIDI ch 11)",
+  "controls_mentioned": [
+   "sw1",
+   "sw2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps through reverb presets 1 > 2 > 3 > 4 > back to 1, sending CC 25 on ch 11 with values 0, 1, 2, 3; colour per step: green (preset 1), yellow (2), orange (3), red (4)."
+   },
+   {
+    "number": 2,
+    "does": "On/off (bypass) toggle for BigSky on ch 11, CC 102."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky (MIDI ch 11)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_preset",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "reverb_preset"
+     },
+     "cases": {
+      "1": "00FF00",
+      "2": "FFEE33",
+      "3": "FF8000",
+      "4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "reverb_preset"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "reverb_preset"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 25,
+        "value": {
+         "match": {
+          "get": "reverb_preset"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

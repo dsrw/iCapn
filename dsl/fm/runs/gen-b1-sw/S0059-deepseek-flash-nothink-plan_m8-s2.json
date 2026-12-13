@@ -1,0 +1,443 @@
+{
+ "case": "S0059",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 992,
+    "output": 184,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000293,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9098,
+    "output": 354,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000558,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Reverb, ch 6",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles reverb on/off (bypass ch6 CC102)."
+     },
+     {
+      "number": 2,
+      "does": "Steps the mix: Low (CC 30 val 40), Mid (CC 30 val 80), High (CC 30 val 120), then back to Low."
+     },
+     {
+      "number": 3,
+      "does": "Immediately returns mix to Low (CC 30 val 40)."
+     },
+     {
+      "number": 4,
+      "does": "Momentary freeze: CC 31 val 127 on press, CC 31 val 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Steps mix Low/Mid/High and wraps to Low",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "mix",
+      "channel": 6,
+      "cc": 30,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "green",
+        "label": "LOW",
+        "cc_value": 40,
+        "cc": 30
+       },
+       {
+        "value": "mid",
+        "colour": "amber",
+        "label": "MID",
+        "cc_value": 80,
+        "cc": 30
+       },
+       {
+        "value": "high",
+        "colour": "red",
+        "label": "HIGH",
+        "cc_value": 120,
+        "cc": 30
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Immediately sets mix back to Low",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "mix",
+      "value": "low",
+      "channel": 6,
+      "cc": 30,
+      "cc_value": 40,
+      "colour": "green",
+      "label": "LOW"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary freeze while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 31,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   0,
+   30,
+   31,
+   102,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Empress Reverb, ch 6",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles reverb on/off (bypass ch6 CC102)."
+   },
+   {
+    "number": 2,
+    "does": "Steps the mix: Low (CC 30 val 40), Mid (CC 30 val 80), High (CC 30 val 120), then back to Low."
+   },
+   {
+    "number": 3,
+    "does": "Immediately returns mix to Low (CC 30 val 40)."
+   },
+   {
+    "number": 4,
+    "does": "Momentary freeze: CC 31 val 127 on press, CC 31 val 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Reverb, ch 6",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mix",
+    "type": "enum",
+    "values": [
+     "low",
+     "mid",
+     "high"
+    ],
+    "default": "low"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "mix"
+     },
+     "cases": {
+      "low": "00FF00",
+      "mid": "FFA000",
+      "high": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "mix"
+     },
+     "cases": {
+      "low": "LOW",
+      "mid": "MID",
+      "high": "HIGH"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "mix"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "mix"
+         },
+         "low"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 30,
+          "value": 40
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "mix"
+         },
+         "mid"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 30,
+          "value": 80
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "mix"
+         },
+         "high"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 30,
+          "value": 120
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "LOW",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "mix",
+       "value": "low"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 30,
+        "value": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 31,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

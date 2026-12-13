@@ -1,0 +1,160 @@
+{
+ "name": "L0020",
+ "steps": [
+  {
+   "comment": "press 1: drive on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc37 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc39 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: record",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc40 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: play",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc41 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: all off",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc37 0",
+    "cc ch2 cc38 0",
+    "cc ch2 cc39 0",
+    "cc ch2 cc47 0"
+   ],
+   "led": {
+    "1": "dark",
+    "3": "dark",
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: overdub",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc40 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: reverb on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc47 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: stop",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc42 127"
+   ]
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: play from stopped",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc41 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

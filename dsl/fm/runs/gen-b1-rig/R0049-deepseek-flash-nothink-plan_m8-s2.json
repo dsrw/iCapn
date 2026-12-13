@@ -1,0 +1,812 @@
+{
+ "case": "R0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.13,
+   "tok": {
+    "prompt": 1070,
+    "output": 349,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000476,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 9938,
+    "output": 496,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000792,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 10498,
+    "output": 496,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.000847,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Looper (Pigtronix Infinity) + Strymon Flint",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 20 127 (record) then release CC 20 0; cycles record (CC 20 127) -> play (CC 21 127) -> overdub (CC 22 127) -> play -> overdub..., and when stopped sends play; all on channel 7 with press-then-release (value 0 on release); LED red (record) / green (play) / yellow (overdub) / white (stopped)"
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 23 127 (stop) then release CC 23 0 on channel 7"
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 24 127 (clear) then release CC 24 0 on channel 7"
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 40 127 then release CC 40 0 on channel 8: toggles tremolo bypass"
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 41 127 then release CC 41 0 on channel 8: toggles reverb bypass"
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 93 127 (tap) then release CC 93 0 on channel 8"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub cycle on ch7, press-then-release, red/green/yellow/white",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "white"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop on ch7, press-then-release",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 7,
+      "cc": 23,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "Stop"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper clear on ch7, press-then-release",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 7,
+      "cc": 24,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tremolo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tremolo",
+      "colour": "green",
+      "label": "Trem"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo on ch8",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 93,
+      "value": 127,
+      "release_value": 0,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 31
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Looper (Pigtronix Infinity) + Strymon Flint",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 20 127 (record) then release CC 20 0; cycles record (CC 20 127) -> play (CC 21 127) -> overdub (CC 22 127) -> play -> overdub..., and when stopped sends play; all on channel 7 with press-then-release (value 0 on release); LED red (record) / green (play) / yellow (overdub) / white (stopped)"
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 23 127 (stop) then release CC 23 0 on channel 7"
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 24 127 (clear) then release CC 24 0 on channel 7"
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 40 127 then release CC 40 0 on channel 8: toggles tremolo bypass"
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 41 127 then release CC 41 0 on channel 8: toggles reverb bypass"
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 93 127 (tap) then release CC 93 0 on channel 8"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub cycle on ch7, press-then-release, red/green/yellow/white",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "white"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop on ch7, press-then-release",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 7,
+      "cc": 23,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "Stop"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper clear on ch7, press-then-release",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 7,
+      "cc": 24,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tremolo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tremolo",
+      "colour": "green",
+      "label": "Trem"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo on ch8",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Looper rec/play/dub cycle on ch7, press-then-release, red/green/yellow/white\", \"pattern\": {\"pattern\": \"looper\", \"selector\": \"looper\", \"channel\": 7, \"record_cc\": 20, \"record_value\": 127, \"play_cc\": 21, \"play_value\": 127, \"overdub_cc\": 22, \"overdub_value\": 127, \"after_record\": \"play\", \"release_value\": 0, \"record_colour\": \"red\", \"play_colour\": \"green\", \"overdub_colour\": \"yellow\", \"stopped_colour\": \"white\"}}, \"sw2\": {\"what_it_must_do\": \"Looper stop on ch7, press-then-release\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"looper\", \"value\": \"stopped\", \"channel\": 7, \"cc\": 23, \"cc_value\": 127, \"colour\": \"white\", \"label\": \"Stop\"}}, \"sw3\": {\"what_it_must_do\": \"Looper clear on ch7, press-then-release\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"looper\", \"value\": \"empty\", \"channel\": 7, \"cc\": 24, \"cc_value\": 127, \"colour\": \"red\", \"label\": \"Clear\"}}, \"sw4\": {\"what_it_must_do\": \"Tremolo on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"tremolo\", \"colour\": \"green\", \"label\": \"Trem\"}}, \"sw5\": {\"what_it_must_do\": \"Reverb on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"reverb\", \"colour\": \"blue\", \"label\": \"Reverb\"}}, \"sw6\": {\"what_it_must_do\": \"Tap tempo on ch8\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 8, \"cc\": 93, \"value\": 127, \"release_value\": 0, \"colour\": \"amber\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- release 6: midi want @[] got @[\"cc ch8 cc93 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   8
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   40,
+   41,
+   93
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Looper (Pigtronix Infinity) + Strymon Flint",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 20 127 (record) then release CC 20 0; cycles record (CC 20 127) -> play (CC 21 127) -> overdub (CC 22 127) -> play -> overdub..., and when stopped sends play; all on channel 7 with press-then-release (value 0 on release); LED red (record) / green (play) / yellow (overdub) / white (stopped)"
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 23 127 (stop) then release CC 23 0 on channel 7"
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 24 127 (clear) then release CC 24 0 on channel 7"
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 40 127 then release CC 40 0 on channel 8: toggles tremolo bypass"
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 41 127 then release CC 41 0 on channel 8: toggles reverb bypass"
+   },
+   {
+    "number": 6,
+    "does": "Press sends CC 93 127 (tap) then release CC 93 0 on channel 8"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper (Pigtronix Infinity) + Strymon Flint",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 40
+    },
+    "state": "tremolo_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 21,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 22,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 21,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 21,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 20,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 21,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 22,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tremolo_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Trem",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tremolo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": {
+        "get": "tremolo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFA000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

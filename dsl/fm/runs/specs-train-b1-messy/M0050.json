@@ -1,0 +1,75 @@
+{
+ "name": "M0050",
+ "steps": [
+  {
+   "comment": "exp 1 to 20",
+   "expression": 1,
+   "action": "change",
+   "position": 20,
+   "expect_midi": [
+    "cc ch3 cc7 20"
+   ]
+  },
+  {
+   "comment": "exp 2 to 64",
+   "expression": 2,
+   "action": "change",
+   "position": 64,
+   "expect_midi": [
+    "cc ch5 cc100 64"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc102 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 127",
+   "expression": 2,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch5 cc100 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 100",
+   "expression": 1,
+   "action": "change",
+   "position": 100,
+   "expect_midi": [
+    "cc ch3 cc7 100"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc102 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

@@ -1,0 +1,415 @@
+{
+ "case": "M0076",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1012,
+    "output": 213,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000333,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 9851,
+    "output": 362,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000605,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy 5 + Helix (ch 4)",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "fs1",
+     "fs2",
+     "fs3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles octaver bypass on ch4 CC13."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles harmony bypass on ch4 CC14."
+     },
+     {
+      "number": 3,
+      "does": "Press is panic: sends ch4 CC12 (whammy off), CC13 (octaver off) and CC14 (harmony off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Heel-toe sweeps pitch on ch4 CC11; toe switch toggles whammy bypass on ch4 CC12."
+     },
+     {
+      "number": 2,
+      "does": "Heel-toe controls volume on ch4 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle octaver bypass on ch4 CC13",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octaver",
+      "colour": "green",
+      "label": "OCT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle harmony bypass on ch4 CC14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "blue",
+      "label": "HARM"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Panic: turn whammy, octaver and harmony off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "whammy",
+       "octaver",
+       "harmony"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles whammy; heel-toe sweeps pitch on CC11",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "whammy",
+      "channel": 4,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Heel-toe volume on ch4 CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   7,
+   11,
+   12,
+   13,
+   14
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Whammy 5 + Helix (ch 4)",
+  "controls_mentioned": [
+   "exp 1",
+   "exp 2",
+   "fs1",
+   "fs2",
+   "fs3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles octaver bypass on ch4 CC13."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles harmony bypass on ch4 CC14."
+   },
+   {
+    "number": 3,
+    "does": "Press is panic: sends ch4 CC12 (whammy off), CC13 (octaver off) and CC14 (harmony off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Heel-toe sweeps pitch on ch4 CC11; toe switch toggles whammy bypass on ch4 CC12."
+   },
+   {
+    "number": 2,
+    "does": "Heel-toe controls volume on ch4 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy 5 + Helix (ch 4)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   },
+   "octaver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 13
+    },
+    "state": "octaver_on"
+   },
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "harmony_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octaver_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octaver_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octaver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": {
+        "get": "octaver_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HARM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "whammy_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "octaver_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "harmony_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

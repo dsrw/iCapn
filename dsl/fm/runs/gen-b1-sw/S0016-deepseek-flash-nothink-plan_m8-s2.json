@@ -1,0 +1,294 @@
+{
+ "case": "S0016",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 956,
+    "output": 108,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000191,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8287,
+    "output": 166,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000314,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "generic MIDI drum machine (ch 10)",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "First press: start, sends CC 90 value 127. Each subsequent press alternates: pause (CC 91 value 127) then continue (CC 92 value 127); never returns to start. LED off before starting, green while running, yellow while paused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "start drum machine, then alternate pause/continue, never back to start",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "drum_machine",
+      "transitions": [
+       {
+        "from": "stopped",
+        "to": "running",
+        "channel": 10,
+        "cc": 90,
+        "cc_value": 127
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 10,
+        "cc": 91,
+        "cc_value": 127
+       },
+       {
+        "from": "paused",
+        "to": "running",
+        "channel": 10,
+        "cc": 92,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "STOP"
+       },
+       {
+        "value": "running",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "paused",
+        "colour": "yellow",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   90,
+   91,
+   92
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "generic MIDI drum machine (ch 10)",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "First press: start, sends CC 90 value 127. Each subsequent press alternates: pause (CC 91 value 127) then continue (CC 92 value 127); never returns to start. LED off before starting, green while running, yellow while paused."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "generic MIDI drum machine (ch 10)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "drum_machine",
+    "type": "enum",
+    "values": [
+     "stopped",
+     "running",
+     "paused"
+    ],
+    "default": "stopped"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "drum_machine"
+     },
+     "cases": {
+      "stopped": "000000",
+      "running": "00FF00",
+      "paused": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "drum_machine"
+     },
+     "cases": {
+      "stopped": "STOP",
+      "running": "RUN",
+      "paused": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "drum_machine"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "drum_machine",
+         "value": "running"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 90,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "drum_machine"
+           },
+           "running"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "drum_machine",
+           "value": "paused"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 91,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "drum_machine"
+             },
+             "paused"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "drum_machine",
+             "value": "running"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 92,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

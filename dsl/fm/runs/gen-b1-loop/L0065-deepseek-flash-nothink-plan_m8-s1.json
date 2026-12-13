@@ -1,0 +1,733 @@
+{
+ "case": "L0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 996,
+    "output": 298,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000468,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.88,
+   "wall": 2.91,
+   "tok": {
+    "prompt": 9476,
+    "output": 915,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003527,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC-500 MIDI foot controller",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3",
+     "button 4",
+     "button 5",
+     "button 6",
+     "loop button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 0 on channel 15 to select memory slot 1; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 1 on channel 15 to select memory slot 2; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 2 on channel 15 to select memory slot 3; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Control Change 80 value 127 on channel 15 for rec/play; cycles rec, play, dub, play, dub."
+     },
+     {
+      "number": 5,
+      "does": "Press sends Control Change 81 value 127 on channel 15 to stop."
+     },
+     {
+      "number": 6,
+      "does": "Press sends Control Change 82 value 127 on channel 15 to clear."
+     },
+     {
+      "number": 7,
+      "does": "Loop status indicator: green when playing, red when recording, yellow when overdubbing."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select memory slot 1 via PC 0, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory_slot",
+      "value": "1",
+      "member": "none",
+      "channel": 15,
+      "program": 0,
+      "colour": "white",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select memory slot 2 via PC 1, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory_slot",
+      "value": "2",
+      "member": "none",
+      "channel": 15,
+      "program": 1,
+      "colour": "white",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select memory slot 3 via PC 2, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory_slot",
+      "value": "3",
+      "member": "none",
+      "channel": 15,
+      "program": 2,
+      "colour": "white",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Rec/play/dub looper transport on CC 80",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc500_loop",
+      "channel": 15,
+      "record_cc": 80,
+      "record_value": 127,
+      "play_cc": 80,
+      "play_value": 127,
+      "overdub_cc": 80,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop the looper via CC 81 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "stopped",
+      "channel": 15,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Clear the looper via CC 82 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "empty",
+      "channel": 15,
+      "cc": 82,
+      "cc_value": 127,
+      "colour": "amber",
+      "label": "CLEAR"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Loop status indicator: green play, red rec, yellow dub",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "loop_status_display",
+      "channel": 15,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "stopped",
+        "colour": "dark",
+        "label": "STOP",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "overdubbing",
+        "colour": "yellow",
+        "label": "DUB",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   80,
+   81,
+   82
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "RC-500 MIDI foot controller",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3",
+   "button 4",
+   "button 5",
+   "button 6",
+   "loop button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 0 on channel 15 to select memory slot 1; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 1 on channel 15 to select memory slot 2; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 2 on channel 15 to select memory slot 3; when it is the most recently pressed of switches 1-3 it lights (lit indicator)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Control Change 80 value 127 on channel 15 for rec/play; cycles rec, play, dub, play, dub."
+   },
+   {
+    "number": 5,
+    "does": "Press sends Control Change 81 value 127 on channel 15 to stop."
+   },
+   {
+    "number": 6,
+    "does": "Press sends Control Change 82 value 127 on channel 15 to clear."
+   },
+   {
+    "number": 7,
+    "does": "Loop status indicator: green when playing, red when recording, yellow when overdubbing."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC-500 MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rc500_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "loop_status_display",
+    "type": "enum",
+    "values": [
+     "stopped",
+     "playing",
+     "recording",
+     "overdubbing"
+    ],
+    "default": "stopped"
+   },
+   {
+    "id": "memory_slot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "memory_slot",
+    "kind": "radio",
+    "state": "memory_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory_slot",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory_slot",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory_slot",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory_slot",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory_slot",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory_slot",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "rc500_loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc500_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc500_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc500_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc500_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc500_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 15,
+            "cc": 80,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc500_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc500_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 15,
+              "cc": 80,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc500_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc500_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 15,
+                "cc": 80,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc500_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc500_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 15,
+                  "cc": 80,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFA000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500_loop",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "loop_status_display"
+     },
+     "cases": {
+      "stopped": "000000",
+      "playing": "00FF00",
+      "recording": "FF0000",
+      "overdubbing": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop_status_display"
+     },
+     "cases": {
+      "stopped": "STOP",
+      "playing": "PLAY",
+      "recording": "REC",
+      "overdubbing": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "loop_status_display"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

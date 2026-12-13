@@ -1,0 +1,535 @@
+{
+ "case": "L0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.03,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 1000,
+    "output": 209,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000363,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.06,
+   "tok": {
+    "prompt": 8944,
+    "output": 513,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002922,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC-10R (MIDI ch 8)",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loop REC/PLAY: each press sends CC 80 value 127 on ch 8; cycles rec, play, dub, play, dub."
+     },
+     {
+      "number": 2,
+      "does": "Loop STOP: press sends CC 81 value 127 on ch 8."
+     },
+     {
+      "number": 3,
+      "does": "Rhythm start/stop: each press sends CC 82 value 127 on ch 8."
+     },
+     {
+      "number": 4,
+      "does": "Rhythm part cycle: each press sends CC 83 on ch 8 with values Intro=0, Verse=1, Chorus=2, Fill=3, then back to Intro (0); starts on Intro."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub on one switch, same CC 80 value 127 each press",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "loop",
+      "channel": 8,
+      "record_cc": 80,
+      "record_value": 127,
+      "play_cc": 80,
+      "play_value": 127,
+      "overdub_cc": 80,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Loop stop: sends CC 81 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "yellow",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Rhythm start/stop: each press sends CC 82 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 82,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "RHYTHM"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle rhythm part Intro/Verse/Chorus/Fill on CC 83 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rhythm_part",
+      "channel": 8,
+      "cc": 83,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "green",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "cyan",
+        "label": "Verse",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "purple",
+        "label": "Chorus",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "fill",
+        "colour": "orange",
+        "label": "Fill",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "RC-10R (MIDI ch 8)",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loop REC/PLAY: each press sends CC 80 value 127 on ch 8; cycles rec, play, dub, play, dub."
+   },
+   {
+    "number": 2,
+    "does": "Loop STOP: press sends CC 81 value 127 on ch 8."
+   },
+   {
+    "number": 3,
+    "does": "Rhythm start/stop: each press sends CC 82 value 127 on ch 8."
+   },
+   {
+    "number": 4,
+    "does": "Rhythm part cycle: each press sends CC 83 on ch 8 with values Intro=0, Verse=1, Chorus=2, Fill=3, then back to Intro (0); starts on Intro."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC-10R (MIDI ch 8)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "rhythm_part",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus",
+     "fill"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 80,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 80,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 80,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 80,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFEE33",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "rhythm_part"
+     },
+     "cases": {
+      "intro": "00FF00",
+      "verse": "00FFFF",
+      "chorus": "800080",
+      "fill": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rhythm_part"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus",
+      "fill": "Fill"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rhythm_part"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 83,
+        "value": {
+         "match": {
+          "get": "rhythm_part"
+         },
+         "cases": {
+          "intro": 0,
+          "verse": 1,
+          "chorus": 2,
+          "fill": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

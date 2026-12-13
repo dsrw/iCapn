@@ -1,0 +1,467 @@
+{
+ "case": "S0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1021,
+    "output": 328,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000474,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 9182,
+    "output": 403,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000604,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Zoia on MIDI ch 8",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "1 while alt is held",
+     "2 while alt is held"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles stompswitch L bypass on ch 8 CC32; LED orange when on."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles stompswitch R bypass on ch 8 CC33; LED cyan when on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap on ch 8 CC30 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Press does nothing by itself; holding it is the alt key modifier."
+     },
+     {
+      "number": 1,
+      "does": "While alt (switch 4) is held, press sends momentary ch 8 CC40 value 127 on press and 0 on release; LED red while held; L on/off state unchanged."
+     },
+     {
+      "number": 2,
+      "does": "While alt (switch 4) is held, press sends momentary ch 8 CC41 value 127 on press and 0 on release; LED purple while held; R on/off state unchanged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles stompswitch L on/off, orange LED; while alt (sw4) is held it becomes a momentary CC 40 (127/0) in red instead, leaving the on/off state unchanged",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "stomp_l",
+      "colour": "orange",
+      "label": "STOMP L",
+      "while_held": "sw4",
+      "override_channel": 8,
+      "override_cc": 40,
+      "override_colour": "red",
+      "override_label": "ALT 40"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles stompswitch R on/off, cyan LED; while alt (sw4) is held it becomes a momentary CC 41 (127/0) in purple instead, leaving the on/off state unchanged",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "stomp_r",
+      "colour": "cyan",
+      "label": "STOMP R",
+      "while_held": "sw4",
+      "override_channel": 8,
+      "override_cc": 41,
+      "override_colour": "purple",
+      "override_label": "ALT 41"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends tap tempo, CC 30 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Alt key: does nothing by itself, other switches read it as held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "yellow",
+      "label": "ALT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   30,
+   32,
+   33,
+   40,
+   41
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Empress Zoia on MIDI ch 8",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "1 while alt is held",
+   "2 while alt is held"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles stompswitch L bypass on ch 8 CC32; LED orange when on."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles stompswitch R bypass on ch 8 CC33; LED cyan when on."
+   },
+   {
+    "number": 3,
+    "does": "Press sends tap on ch 8 CC30 value 127."
+   },
+   {
+    "number": 4,
+    "does": "Press does nothing by itself; holding it is the alt key modifier."
+   },
+   {
+    "number": 1,
+    "does": "While alt (switch 4) is held, press sends momentary ch 8 CC40 value 127 on press and 0 on release; LED red while held; L on/off state unchanged."
+   },
+   {
+    "number": 2,
+    "does": "While alt (switch 4) is held, press sends momentary ch 8 CC41 value 127 on press and 0 on release; LED purple while held; R on/off state unchanged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Zoia on MIDI ch 8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_l": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 32
+    },
+    "state": "stomp_l_on"
+   },
+   "stomp_r": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 33
+    },
+    "state": "stomp_r_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_l_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_r_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "stomp_l_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "ALT 40"
+      }
+     ],
+     "else": "STOMP L"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "stomp_l_on"
+        },
+        {
+         "op": "effect",
+         "ref": "stomp_l",
+         "on": {
+          "get": "stomp_l_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "stomp_r_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "ALT 41"
+      }
+     ],
+     "else": "STOMP R"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 41,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "stomp_r_on"
+        },
+        {
+         "op": "effect",
+         "ref": "stomp_r",
+         "on": {
+          "get": "stomp_r_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 41,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "ALT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

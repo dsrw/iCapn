@@ -1,0 +1,625 @@
+{
+ "case": "R0063",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.86,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 1081,
+    "output": 485,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000718,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.03,
+   "wall": 2.08,
+   "tok": {
+    "prompt": 11025,
+    "output": 595,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003608,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GX-100",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 1 on channel 6 (Clean preset) and CC20 value 127 on channel 6 (compressor on); turns switch 2's effect off (CC21 value 0 on channel 6). Active colour on, other off."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 2 on channel 6 (Lead preset) and CC21 value 127 on channel 6 (boost on); turns switch 1's effect off (CC20 value 0 on channel 6). Only one of switch 1/2 active at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggles chorus on/off via CC22 on channel 6 (127 = on, 0 = off); colour reflects state."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggles delay on/off via CC23 on channel 6 (127 = on, 0 = off); colour reflects state."
+     },
+     {
+      "number": 5,
+      "does": "Press: sends tap tempo CC80 value 127 on channel 6."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggles noise gate on/off via CC24 on channel 6 (127 = on, 0 = off); colour reflects state."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression: wah sweep on CC1 channel 6; toe switch toggles wah bypass via CC25 channel 6 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Expression: volume on CC7 channel 6."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Clean preset PC1, compressor on, boost off; exclusive with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "clean",
+      "member": "compressor",
+      "channel": 6,
+      "program": 1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Lead preset PC2, boost on, compressor off; exclusive with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "boost",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Noise gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gate",
+      "colour": "purple",
+      "label": "Gate"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep CC1; toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 6,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume on CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   1,
+   7,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   80
+  ],
+  "programs": [
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GX-100",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 1 on channel 6 (Clean preset) and CC20 value 127 on channel 6 (compressor on); turns switch 2's effect off (CC21 value 0 on channel 6). Active colour on, other off."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 2 on channel 6 (Lead preset) and CC21 value 127 on channel 6 (boost on); turns switch 1's effect off (CC20 value 0 on channel 6). Only one of switch 1/2 active at a time."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggles chorus on/off via CC22 on channel 6 (127 = on, 0 = off); colour reflects state."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggles delay on/off via CC23 on channel 6 (127 = on, 0 = off); colour reflects state."
+   },
+   {
+    "number": 5,
+    "does": "Press: sends tap tempo CC80 value 127 on channel 6."
+   },
+   {
+    "number": 6,
+    "does": "Press: toggles noise gate on/off via CC24 on channel 6 (127 = on, 0 = off); colour reflects state."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression: wah sweep on CC1 channel 6; toe switch toggles wah bypass via CC25 channel 6 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Expression: volume on CC7 channel 6."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GX-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 22
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 23
+    },
+    "state": "delay_on"
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 24
+    },
+    "state": "gate_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 25
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "compressor",
+     "lead": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gate_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Gate",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": {
+        "get": "gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

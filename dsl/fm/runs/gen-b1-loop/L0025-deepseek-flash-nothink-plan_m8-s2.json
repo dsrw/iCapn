@@ -1,0 +1,511 @@
+{
+ "case": "L0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.3,
+   "wall": 2.31,
+   "tok": {
+    "prompt": 1014,
+    "output": 233,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000358,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 1059,
+    "output": 208,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000304,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 8859,
+    "output": 402,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000619,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Infinity 3",
+    "controls_mentioned": [
+     "Loop 1 footswitch",
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loop 1: sends CC 24 on ch 16 with value 127 on press and 0 on release every time; cycles record \u2192 play \u2192 overdub \u2192 play \u2192 overdub; glows red for record, green for play, orange for overdub, and blue while stopped."
+     },
+     {
+      "number": 2,
+      "does": "Stop: sends CC 28 on ch 16 with value 1 on press and nothing on release; switch 1 glows blue while stopped."
+     },
+     {
+      "number": 3,
+      "does": "Erase: sends CC 30 on ch 16 with value 1 on press; returns loop to empty and turns its light off, next press records."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Loop 1: record/play/overdub cycling, CC 24 press 127 release 0, blue when stopped",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "loop1",
+      "channel": 16,
+      "record_cc": 24,
+      "record_value": 127,
+      "play_cc": 24,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the loop: CC 28 value 1 on press, nothing on release",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 16,
+      "cc": 28,
+      "cc_value": 1,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Erase the loop: CC 30 value 1, back to empty, light off, next press records",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "empty",
+      "channel": 16,
+      "cc": 30,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "ERASE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   24,
+   28,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 4 controls (Loop 1 footswitch; switch 1; switch 2; switch 3) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "Infinity 3",
+  "controls_mentioned": [
+   "Loop 1 footswitch",
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loop 1: sends CC 24 on ch 16 with value 127 on press and 0 on release every time; cycles record \u2192 play \u2192 overdub \u2192 play \u2192 overdub; glows red for record, green for play, orange for overdub, and blue while stopped."
+   },
+   {
+    "number": 2,
+    "does": "Stop: sends CC 28 on ch 16 with value 1 on press and nothing on release; switch 1 glows blue while stopped."
+   },
+   {
+    "number": 3,
+    "does": "Erase: sends CC 30 on ch 16 with value 1 on press; returns loop to empty and turns its light off, next press records."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Infinity 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "loop1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop1",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 24,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop1"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop1",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 16,
+            "cc": 24,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop1"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop1",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 16,
+              "cc": 24,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop1"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop1",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 16,
+                "cc": 24,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "loop1"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "loop1",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 16,
+                  "cc": 24,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop1",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 28,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "ERASE",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop1",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

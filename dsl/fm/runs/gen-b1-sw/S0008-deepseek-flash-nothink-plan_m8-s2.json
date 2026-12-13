@@ -1,0 +1,256 @@
+{
+ "case": "S0008",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 979,
+    "output": 142,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000238,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 8434,
+    "output": 277,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000454,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through snapshots cyclically: snapshot 1 = CC 69 value 0 (red LED), snapshot 2 = CC 69 value 1 (green LED), snapshot 3 = CC 69 value 2 (blue LED), then back to snapshot 1; all on channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 64 value 127 on channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through snapshots 1-2-3 then wrap to 1, sending CC 69 values 0/1/2 on channel 1 with red/green/blue LEDs",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "snapshot_1",
+        "colour": "red",
+        "label": "SNAP 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_2",
+        "colour": "green",
+        "label": "SNAP 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_3",
+        "colour": "blue",
+        "label": "SNAP 3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127 on channel 1 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   64,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Stomp",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through snapshots cyclically: snapshot 1 = CC 69 value 0 (red LED), snapshot 2 = CC 69 value 1 (green LED), snapshot 3 = CC 69 value 2 (blue LED), then back to snapshot 1; all on channel 1."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo CC 64 value 127 on channel 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "snapshot_1",
+     "snapshot_2",
+     "snapshot_3"
+    ],
+    "default": "snapshot_1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "FF0000",
+      "snapshot_2": "00FF00",
+      "snapshot_3": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "SNAP 1",
+      "snapshot_2": "SNAP 2",
+      "snapshot_3": "SNAP 3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "snapshot_1": 0,
+          "snapshot_2": 1,
+          "snapshot_3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

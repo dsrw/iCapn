@@ -1,0 +1,291 @@
+{
+ "case": "M0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1009,
+    "output": 145,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000251,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 8461,
+    "output": 251,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000431,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "one switch",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles boost (channel 2) through four states starting at off: press 1 sends CC 69 value 40 with yellow light; press 2 sends CC 69 value 80 with orange light; press 3 sends CC 69 value 127 with red light; press 4 sends CC 69 value 0 with light off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay on/off via bypass ch2 CC27."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles boost through off, level 1, level 2, level 3 then back to off",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boost_level",
+      "channel": 2,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "off",
+        "label": "OFF",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "level1",
+        "colour": "yellow",
+        "label": "LVL1",
+        "cc_value": 40,
+        "cc": -1
+       },
+       {
+        "value": "level2",
+        "colour": "orange",
+        "label": "LVL2",
+        "cc_value": 80,
+        "cc": -1
+       },
+       {
+        "value": "level3",
+        "colour": "red",
+        "label": "LVL3",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   27,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "one switch",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles boost (channel 2) through four states starting at off: press 1 sends CC 69 value 40 with yellow light; press 2 sends CC 69 value 80 with orange light; press 3 sends CC 69 value 127 with red light; press 4 sends CC 69 value 0 with light off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay on/off via bypass ch2 CC27."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_level",
+    "type": "enum",
+    "values": [
+     "off",
+     "level1",
+     "level2",
+     "level3"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "boost_level"
+     },
+     "cases": {
+      "off": "000000",
+      "level1": "FFEE33",
+      "level2": "FF8000",
+      "level3": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "boost_level"
+     },
+     "cases": {
+      "off": "OFF",
+      "level1": "LVL1",
+      "level2": "LVL2",
+      "level3": "LVL3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "boost_level"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "boost_level"
+         },
+         "cases": {
+          "off": 0,
+          "level1": 40,
+          "level2": 80,
+          "level3": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

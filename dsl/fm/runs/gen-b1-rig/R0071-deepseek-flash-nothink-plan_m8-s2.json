@@ -1,0 +1,665 @@
+{
+ "case": "R0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 1043,
+    "output": 397,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000526,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 4.49,
+   "tok": {
+    "prompt": 10841,
+    "output": 596,
+    "reasoning": null,
+    "cache_hit": 10624
+   },
+   "error": null,
+   "usd": 0.001876,
+   "net_wait": 0.0,
+   "retried": 1
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex + H90 MIDI foot controller",
+    "controls_mentioned": [
+     "1-3 = QC presets",
+     "4 = QC drive on/off",
+     "5 = QC reverb on/off",
+     "6 = H90 on/off",
+     "7 = quick duck",
+     "8 = H90 tap",
+     "exp 1 = H90 expression"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: QC preset PC 30 on ch13; radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Press: QC preset PC 31 on ch13; radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Press: QC preset PC 32 on ch13; radio colour."
+     },
+     {
+      "number": 4,
+      "does": "Press: QC drive bypass toggle CC50 ch13; colour reflects drive state."
+     },
+     {
+      "number": 5,
+      "does": "Press: QC reverb bypass toggle CC51 ch13; colour reflects reverb state."
+     },
+     {
+      "number": 6,
+      "does": "Press: H90 bypass toggle CC20 ch14; colour reflects H90 state."
+     },
+     {
+      "number": 7,
+      "does": "Hold: QC CC7 ch13 value 40 (duck); release: CC7 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Press: H90 tap CC99 ch14 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "H90 expression on CC15 ch14."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "QC preset PC 30 on ch13, radio",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc30",
+      "member": "none",
+      "channel": 13,
+      "program": 30,
+      "colour": "grey",
+      "label": "QC 30"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "QC preset PC 31 on ch13, radio",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc31",
+      "member": "none",
+      "channel": 13,
+      "program": 31,
+      "colour": "grey",
+      "label": "QC 31"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "QC preset PC 32 on ch13, radio",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "pc32",
+      "member": "none",
+      "channel": 13,
+      "program": 32,
+      "colour": "grey",
+      "label": "QC 32"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "QC drive bypass toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "QC reverb bypass toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "H90 bypass toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90",
+      "colour": "purple",
+      "label": "H90"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "QC duck while held: CC7 40, release 127",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 7,
+      "on_value": 40,
+      "off_value": 127,
+      "colour": "orange",
+      "label": "Duck"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "H90 tap CC99 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 99,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "H90 expression on CC15 ch14",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 14,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13,
+   14
+  ],
+  "ccs": [
+   7,
+   15,
+   20,
+   50,
+   51,
+   99
+  ],
+  "programs": [
+   30,
+   31,
+   32
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Quad Cortex + H90 MIDI foot controller",
+  "controls_mentioned": [
+   "1-3 = QC presets",
+   "4 = QC drive on/off",
+   "5 = QC reverb on/off",
+   "6 = H90 on/off",
+   "7 = quick duck",
+   "8 = H90 tap",
+   "exp 1 = H90 expression"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: QC preset PC 30 on ch13; radio colour."
+   },
+   {
+    "number": 2,
+    "does": "Press: QC preset PC 31 on ch13; radio colour."
+   },
+   {
+    "number": 3,
+    "does": "Press: QC preset PC 32 on ch13; radio colour."
+   },
+   {
+    "number": 4,
+    "does": "Press: QC drive bypass toggle CC50 ch13; colour reflects drive state."
+   },
+   {
+    "number": 5,
+    "does": "Press: QC reverb bypass toggle CC51 ch13; colour reflects reverb state."
+   },
+   {
+    "number": 6,
+    "does": "Press: H90 bypass toggle CC20 ch14; colour reflects H90 state."
+   },
+   {
+    "number": 7,
+    "does": "Hold: QC CC7 ch13 value 40 (duck); release: CC7 value 127."
+   },
+   {
+    "number": 8,
+    "does": "Press: H90 tap CC99 ch14 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "H90 expression on CC15 ch14."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 6.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex + H90 MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 51
+    },
+    "state": "reverb_on"
+   },
+   "h90": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 20
+    },
+    "state": "h90_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "h90_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "qc_preset",
+    "type": "enum",
+    "values": [
+     "pc30",
+     "pc31",
+     "pc32"
+    ],
+    "default": "pc30"
+   }
+  ],
+  "groups": [
+   {
+    "id": "qc_preset",
+    "kind": "radio",
+    "state": "qc_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc30"
+        ]
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "QC 30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc30"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc31"
+        ]
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "QC 31",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc31"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "pc32"
+        ]
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "QC 32",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "pc32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "H90",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90",
+       "on": {
+        "get": "h90_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Duck",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 7,
+        "value": 40
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 7,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 99,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

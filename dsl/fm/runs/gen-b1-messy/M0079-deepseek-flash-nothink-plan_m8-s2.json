@@ -1,0 +1,959 @@
+{
+ "case": "M0079",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.37,
+   "wall": 2.37,
+   "tok": {
+    "prompt": 1081,
+    "output": 502,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000663,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 10331,
+    "output": 657,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.001028,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.02,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 11412,
+    "output": 655,
+    "reasoning": null,
+    "cache_hit": 10240
+   },
+   "error": null,
+   "usd": 0.001199,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy rack",
+    "controls_mentioned": [
+     "1. clean amp",
+     "2. crunch amp",
+     "3. lead amp",
+     "4. chorus",
+     "5. delay",
+     "6. verb",
+     "7. part picker",
+     "8. part on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean amp: bypass ch1 CC100 (value 0 = clean on), and turns off crunch (CC101) and lead (CC102) so only one amp is active; LED red when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch amp: bypass ch1 CC101 (value 0 = crunch on), and turns off clean (CC100) and lead (CC102) so only one amp is active; LED amber when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects lead amp: bypass ch1 CC102 (value 0 = lead on), and turns off clean (CC100) and crunch (CC101) so only one amp is active; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus: bypass ch1 CC103 (value 0 = chorus on, 127 = off); LED on when active."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay: bypass ch1 CC104 (value 0 = delay on, 127 = off); LED on when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles verb: bypass ch1 CC105 (value 0 = verb on, 127 = off); LED on when active."
+     },
+     {
+      "number": 7,
+      "does": "Part picker cycling intro / riff / solo in round-robin, starting on intro; selects the part but does not itself change effects (LED colour per part: intro blue, riff yellow, solo red)."
+     },
+     {
+      "number": 8,
+      "does": "Part on/off toggles the current part: on = applies part's fx (intro: chorus CC103 on + verb CC105 on; riff: delay CC104 on; solo: delay CC104 on + verb CC105 on) and turns off any fx used by other parts, amp unchanged; off = turns off that part's fx only, amp stays; LED on when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "red",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 1,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle verb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "purple",
+      "label": "Verb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle part intro/riff/solo, no fx change",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "riff",
+        "colour": "yellow",
+        "label": "Riff",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle current part's effects on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "verb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "riff",
+        "amp": "none",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "yellow"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "delay",
+         "verb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 37
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Synergy rack",
+    "controls_mentioned": [
+     "1. clean amp",
+     "2. crunch amp",
+     "3. lead amp",
+     "4. chorus",
+     "5. delay",
+     "6. verb",
+     "7. part picker",
+     "8. part on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean amp: bypass ch1 CC100 (value 0 = clean on), and turns off crunch (CC101) and lead (CC102) so only one amp is active; LED red when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch amp: bypass ch1 CC101 (value 0 = crunch on), and turns off clean (CC100) and lead (CC102) so only one amp is active; LED amber when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects lead amp: bypass ch1 CC102 (value 0 = lead on), and turns off clean (CC100) and crunch (CC101) so only one amp is active; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus: bypass ch1 CC103 (value 0 = chorus on, 127 = off); LED on when active."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay: bypass ch1 CC104 (value 0 = delay on, 127 = off); LED on when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles verb: bypass ch1 CC105 (value 0 = verb on, 127 = off); LED on when active."
+     },
+     {
+      "number": 7,
+      "does": "Part picker cycling intro / riff / solo in round-robin, starting on intro; selects the part but does not itself change effects (LED colour per part: intro blue, riff yellow, solo red)."
+     },
+     {
+      "number": 8,
+      "does": "Part on/off toggles the current part: on = applies part's fx (intro: chorus CC103 on + verb CC105 on; riff: delay CC104 on; solo: delay CC104 on + verb CC105 on) and turns off any fx used by other parts, amp unchanged; off = turns off that part's fx only, amp stays; LED on when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "red",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 1,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead amp exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle verb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "purple",
+      "label": "Verb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle part intro/riff/solo, no fx change",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "riff",
+        "colour": "yellow",
+        "label": "Riff",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle current part's amp and effects on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "clean",
+        "effects_on": [
+         "chorus",
+         "verb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "riff",
+        "amp": "crunch",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "yellow"
+       },
+       {
+        "value": "solo",
+        "amp": "lead",
+        "effects_on": [
+         "delay",
+         "verb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select clean amp exclusively\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"clean\", \"member\": \"amp_clean\", \"channel\": 1, \"program\": -1, \"colour\": \"red\", \"label\": \"Clean\"}}, \"sw2\": {\"what_it_must_do\": \"Select crunch amp exclusively\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"crunch\", \"member\": \"amp_crunch\", \"channel\": 1, \"program\": -1, \"colour\": \"amber\", \"label\": \"Crunch\"}}, \"sw3\": {\"what_it_must_do\": \"Select lead amp exclusively\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"lead\", \"member\": \"amp_lead\", \"channel\": 1, \"program\": -1, \"colour\": \"green\", \"label\": \"Lead\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle chorus on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"blue\", \"label\": \"Chorus\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle delay on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"cyan\", \"label\": \"Delay\"}}, \"sw6\": {\"what_it_must_do\": \"Toggle verb on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"verb\", \"colour\": \"purple\", \"label\": \"Verb\"}}, \"sw7\": {\"what_it_must_do\": \"Cycle part intro/riff/solo, no fx change\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"part\", \"channel\": 1, \"cc\": -1, \"steps\": [{\"value\": \"intro\", \"colour\": \"blue\", \"label\": \"Intro\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"riff\", \"colour\": \"yellow\", \"label\": \"Riff\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"solo\", \"colour\": \"red\", \"label\": \"Solo\", \"cc_value\": 0, \"cc\": -1}]}}, \"sw8\": {\"what_it_must_do\": \"Toggle current part's effects on/off\", \"pattern\": {\"pattern\": \"scene_switch\", \"selector\": \"part\", \"scenes\": [{\"value\": \"intro\", \"amp\": \"none\", \"effects_on\": [\"chorus\", \"verb\"], \"colour\": \"blue\"}, {\"value\": \"riff\", \"amp\": \"none\", \"effects_on\": [\"delay\"], \"colour\": \"yellow\"}, {\"value\": \"solo\", \"amp\": \"none\", \"effects_on\": [\"delay\", \"verb\"], \"colour\": \"red\"}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 8: intro on: midi want @[\"cc ch1 cc100 127\", \"cc ch1 cc101 0\", \"cc ch1 cc102 0\", \"cc ch1 cc103 127\", \"cc ch1 cc104 0\", \"cc ch1 cc105 127\"] got @[\"cc ch1 cc103 127\", \"cc ch1 cc104 0\", \"cc ch1 cc105 127\"]\n- press 8: riff on: midi want @[\"cc ch1 cc100 0\", \"cc ch1 cc101 127\", \"cc ch1 cc102 0\", \"cc ch1 cc103 0\", \"cc ch1 cc104 127\", \"cc ch1 cc105 0\"] got @[\"cc ch1 cc103 0\", \"cc ch1 cc104 127\", \"cc ch1 cc105 0\"]\n- press 8: riff on: led 2 want lit got dark (1F1400)\n- press 8: riff on: led 1 want dark got red (FF0000)\n- press 8: riff off: led 2 want lit got dark (1F1400)\n- press 8: solo on: midi want @[\"cc ch1 cc100 0\", \"cc ch1 cc101 0\", \"cc ch1 cc102 127\", \"cc ch1 cc103 0\", \"cc ch1 cc104 127\", \"cc ch1 cc105 127\"] got @[\"cc ch1 cc103 0\", \"cc ch1 cc104 127\", \"cc ch1 cc105 127\"]\n- press 8: solo on: led 3 want lit got dark (001F00)\n- press 8: solo off: led 3 want lit got dark (001F00)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 37,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Synergy rack",
+  "controls_mentioned": [
+   "1. clean amp",
+   "2. crunch amp",
+   "3. lead amp",
+   "4. chorus",
+   "5. delay",
+   "6. verb",
+   "7. part picker",
+   "8. part on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects clean amp: bypass ch1 CC100 (value 0 = clean on), and turns off crunch (CC101) and lead (CC102) so only one amp is active; LED red when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects crunch amp: bypass ch1 CC101 (value 0 = crunch on), and turns off clean (CC100) and lead (CC102) so only one amp is active; LED amber when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects lead amp: bypass ch1 CC102 (value 0 = lead on), and turns off clean (CC100) and crunch (CC101) so only one amp is active; LED green when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus: bypass ch1 CC103 (value 0 = chorus on, 127 = off); LED on when active."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay: bypass ch1 CC104 (value 0 = delay on, 127 = off); LED on when active."
+   },
+   {
+    "number": 6,
+    "does": "Toggles verb: bypass ch1 CC105 (value 0 = verb on, 127 = off); LED on when active."
+   },
+   {
+    "number": 7,
+    "does": "Part picker cycling intro / riff / solo in round-robin, starting on intro; selects the part but does not itself change effects (LED colour per part: intro blue, riff yellow, solo red)."
+   },
+   {
+    "number": 8,
+    "does": "Part on/off toggles the current part: on = applies part's fx (intro: chorus CC103 on + verb CC105 on; riff: delay CC104 on; solo: delay CC104 on + verb CC105 on) and turns off any fx used by other parts, amp unchanged; off = turns off that part's fx only, amp stays; LED on when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy rack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 100
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 101
+    }
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 103
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 104
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 105
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "part",
+    "type": "enum",
+    "values": [
+     "intro",
+     "riff",
+     "solo"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw8_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [
+     "chorus",
+     "verb"
+    ],
+    "amp": "clean"
+   },
+   "riff": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "crunch"
+   },
+   "solo": {
+    "effects_on": [
+     "delay",
+     "verb"
+    ],
+    "amp": "lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Verb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "riff": "FFEE33",
+      "solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "intro": "Intro",
+      "riff": "Riff",
+      "solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw8_on"
+       },
+       "then": {
+        "match": {
+         "get": "part"
+        },
+        "cases": {
+         "intro": "0000FF",
+         "riff": "FFEE33",
+         "solo": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "part"
+      },
+      "cases": {
+       "intro": "00001F",
+       "riff": "1F1D06",
+       "solo": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw8_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw8_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 6.4,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 37,
+  "fails": []
+ },
+ "invented": []
+}

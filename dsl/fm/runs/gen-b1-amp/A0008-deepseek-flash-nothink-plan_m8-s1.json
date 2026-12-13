@@ -1,0 +1,658 @@
+{
+ "case": "A0008",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.11,
+   "wall": 3.12,
+   "tok": {
+    "prompt": 1066,
+    "output": 421,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000637,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.22,
+   "wall": 2.27,
+   "tok": {
+    "prompt": 9965,
+    "output": 674,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003384,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana MKII",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4",
+     "sw 5",
+     "sw 6",
+     "sw 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel: amp_clean bypass ch11 CC70 (on for Clean); mutually exclusive with switches 2 and 3."
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch channel: amp_crunch bypass ch11 CC71 (on for Crunch); mutually exclusive with switches 1 and 3."
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead channel: amp_lead bypass ch11 CC72 (on for Lead); mutually exclusive with switches 1 and 2."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: boost bypass ch11 CC16 (on = boost active)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off: delay bypass ch11 CC19 (on = delay active)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles between setups Rhythm and Solo; starts on Rhythm; colour cyan for Rhythm, red for Solo."
+     },
+     {
+      "number": 7,
+      "does": "Turns the picked setup on/off. On: Rhythm = amp_crunch CC71 on + delay CC19 on, and turns off amp_clean CC70, amp_lead CC72 and boost CC16; Solo = amp_lead CC72 on + boost CC16 on + delay CC19 on, and turns off amp_clean CC70 and amp_crunch CC71. Off: only turns off that setup's effects (Rhythm: delay CC19 off; Solo: boost CC16 off, delay CC19 off) and leaves the channel unchanged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean channel (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch channel (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 11,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead channel (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 11,
+      "program": -1,
+      "colour": "orange",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Flip setups Rhythm/Solo, starts Rhythm",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "cyan",
+        "label": "Rhythm",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle picked setup on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "rhythm",
+        "amp": "crunch",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "solo",
+        "amp": "lead",
+        "effects_on": [
+         "boost",
+         "delay"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 38,
+    "checks": 38
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   16,
+   19,
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana MKII",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4",
+   "sw 5",
+   "sw 6",
+   "sw 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean channel: amp_clean bypass ch11 CC70 (on for Clean); mutually exclusive with switches 2 and 3."
+   },
+   {
+    "number": 2,
+    "does": "Selects Crunch channel: amp_crunch bypass ch11 CC71 (on for Crunch); mutually exclusive with switches 1 and 3."
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead channel: amp_lead bypass ch11 CC72 (on for Lead); mutually exclusive with switches 1 and 2."
+   },
+   {
+    "number": 4,
+    "does": "Toggles boost on/off: boost bypass ch11 CC16 (on = boost active)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay on/off: delay bypass ch11 CC19 (on = delay active)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles between setups Rhythm and Solo; starts on Rhythm; colour cyan for Rhythm, red for Solo."
+   },
+   {
+    "number": 7,
+    "does": "Turns the picked setup on/off. On: Rhythm = amp_crunch CC71 on + delay CC19 on, and turns off amp_clean CC70, amp_lead CC72 and boost CC16; Solo = amp_lead CC72 on + boost CC16 on + delay CC19 on, and turns off amp_clean CC70 and amp_crunch CC71. Off: only turns off that setup's effects (Rhythm: delay CC19 off; Solo: boost CC16 off, delay CC19 off) and leaves the channel unchanged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana MKII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 70
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 71
+    }
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 72
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 16
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setup",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "solo"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw7_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "rhythm": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "crunch"
+   },
+   "solo": {
+    "effects_on": [
+     "boost",
+     "delay"
+    ],
+    "amp": "lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "rhythm": "00FFFF",
+      "solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "rhythm": "Rhythm",
+      "solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "setup"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw7_on"
+       },
+       "then": {
+        "match": {
+         "get": "setup"
+        },
+        "cases": {
+         "rhythm": "00FFFF",
+         "solo": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "setup"
+      },
+      "cases": {
+       "rhythm": "001F1F",
+       "solo": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "setup"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw7_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw7_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "setup"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "setup"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 38,
+  "checks": 38
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 38,
+  "passed": 38,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,633 @@
+{
+ "case": "R0060",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 1009,
+    "output": 395,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000551,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.74,
+   "wall": 4.79,
+   "tok": {
+    "prompt": 9781,
+    "output": 788,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.001133,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa/TimeLine/Flint foot controller",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switches 4-6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio group A (Mesa amp channel 1): press sends PC 1 on channel 1; only one of switches 1-3 stays lit."
+     },
+     {
+      "number": 2,
+      "does": "Radio group A (Mesa amp channel 1): press sends PC 2 on channel 1; only one of switches 1-3 stays lit."
+     },
+     {
+      "number": 3,
+      "does": "Radio group A (Mesa amp channel 1): press sends PC 3 on channel 1; only one of switches 1-3 stays lit."
+     },
+     {
+      "number": 4,
+      "does": "Radio group B (TimeLine presets, channel 5): press sends PC 10; only one of switches 4-6 stays lit, independent of switches 1-3."
+     },
+     {
+      "number": 5,
+      "does": "Radio group B (TimeLine presets, channel 5): press sends PC 11; only one of switches 4-6 stays lit, independent of switches 1-3."
+     },
+     {
+      "number": 6,
+      "does": "Radio group B (TimeLine presets, channel 5): press sends PC 12; only one of switches 4-6 stays lit, independent of switches 1-3."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC 93 value 127 (TimeLine tap)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles Flint reverb on/off via bypass CC 41 on channel 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Mesa channel 1 radio: sends PC 1 on ch1, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "red",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Mesa channel 1 radio: sends PC 2 on ch1, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "amber",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Mesa channel 1 radio: sends PC 3 on ch1, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "green",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "TimeLine preset radio: sends PC 10 on ch5, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "timeline_preset",
+      "value": "10",
+      "member": "none",
+      "channel": 5,
+      "program": 10,
+      "colour": "blue",
+      "label": "P10"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "TimeLine preset radio: sends PC 11 on ch5, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "timeline_preset",
+      "value": "11",
+      "member": "none",
+      "channel": 5,
+      "program": 11,
+      "colour": "cyan",
+      "label": "P11"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "TimeLine preset radio: sends PC 12 on ch5, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "timeline_preset",
+      "value": "12",
+      "member": "none",
+      "channel": 5,
+      "program": 12,
+      "colour": "purple",
+      "label": "P12"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "TimeLine tap: sends CC 93 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Flint reverb on/off via bypass CC 41 on ch8",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "orange",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   5,
+   8
+  ],
+  "ccs": [
+   41,
+   93
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mesa/TimeLine/Flint foot controller",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switches 4-6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Radio group A (Mesa amp channel 1): press sends PC 1 on channel 1; only one of switches 1-3 stays lit."
+   },
+   {
+    "number": 2,
+    "does": "Radio group A (Mesa amp channel 1): press sends PC 2 on channel 1; only one of switches 1-3 stays lit."
+   },
+   {
+    "number": 3,
+    "does": "Radio group A (Mesa amp channel 1): press sends PC 3 on channel 1; only one of switches 1-3 stays lit."
+   },
+   {
+    "number": 4,
+    "does": "Radio group B (TimeLine presets, channel 5): press sends PC 10; only one of switches 4-6 stays lit, independent of switches 1-3."
+   },
+   {
+    "number": 5,
+    "does": "Radio group B (TimeLine presets, channel 5): press sends PC 11; only one of switches 4-6 stays lit, independent of switches 1-3."
+   },
+   {
+    "number": 6,
+    "does": "Radio group B (TimeLine presets, channel 5): press sends PC 12; only one of switches 4-6 stays lit, independent of switches 1-3."
+   },
+   {
+    "number": 7,
+    "does": "Press sends CC 93 value 127 (TimeLine tap)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles Flint reverb on/off via bypass CC 41 on channel 8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa/TimeLine/Flint foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mesa_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "timeline_preset",
+    "type": "enum",
+    "values": [
+     "10",
+     "11",
+     "12"
+    ],
+    "default": "10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mesa_channel",
+    "kind": "radio",
+    "state": "mesa_channel",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "timeline_preset",
+    "kind": "radio",
+    "state": "timeline_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "timeline_preset",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "timeline_preset",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "timeline_preset",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "P11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "timeline_preset",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "timeline_preset",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "P12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "timeline_preset",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 36,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}

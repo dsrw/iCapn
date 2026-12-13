@@ -1,0 +1,987 @@
+{
+ "case": "R0080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.92,
+   "tok": {
+    "prompt": 1159,
+    "output": 481,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.000624,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.04,
+   "wall": 3.1,
+   "tok": {
+    "prompt": 12202,
+    "output": 1083,
+    "reasoning": null,
+    "cache_hit": 11648
+   },
+   "error": null,
+   "usd": 0.001536,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Amp Clean on/off, exclusive with switch 2; ch2 CC50 bypass; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Amp Lead on/off, exclusive with switch 1; ch2 CC51 bypass; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Compressor on/off; ch2 CC52 bypass; green when on."
+     },
+     {
+      "number": 4,
+      "does": "Drive on/off; ch2 CC53 bypass; red when on."
+     },
+     {
+      "number": 5,
+      "does": "Delay on/off; ch2 CC54 bypass; blue when on. While switch 8 is held, becomes momentary delay swell on ch2 CC71 (127 down, 0 up) and lights yellow."
+     },
+     {
+      "number": 6,
+      "does": "Reverb on/off; ch2 CC55 bypass; white when on."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends ch2 CC64 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Shift: does nothing alone; while held, switch 5 becomes momentary delay swell on ch2 CC71 (127 down, 0 up) and switch 5 lights yellow."
+     },
+     {
+      "number": 9,
+      "does": "Delay mix steps Low/Mid/High and back on ch2 CC70 (values 30, 64, 100); label shows the setting."
+     },
+     {
+      "number": 10,
+      "does": "Reset: turns off compressor, drive, delay, reverb and returns to Clean amp."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch on/off; sweep on ch2 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume on ch2 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Amp Clean on/off, exclusive with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Amp Lead on/off, exclusive with switch 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 2,
+      "program": -1,
+      "colour": "orange",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Compressor on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Delay on/off; while switch 8 held, momentary delay swell on CC71",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay",
+      "while_held": "sw8",
+      "override_channel": 2,
+      "override_cc": 71,
+      "override_colour": "yellow",
+      "override_label": "Swell"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo: sends CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Shift: does nothing alone; while held switch 5 becomes delay swell",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "Shift"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Delay mix steps Low/Mid/High and back on CC70",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_mix",
+      "channel": 2,
+      "cc": 70,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "cyan",
+        "label": "Low",
+        "cc_value": 30,
+        "cc": -1
+       },
+       {
+        "value": "mid",
+        "colour": "blue",
+        "label": "Mid",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "purple",
+        "label": "High",
+        "cc_value": 100,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Reset: compressor, drive, delay, reverb off and back to Clean amp",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "drive",
+       "delay",
+       "reverb",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah: toe switch on/off; sweep on CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 2,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume on CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 38,
+    "checks": 38
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   1,
+   7,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   64,
+   70,
+   71
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Amp Clean on/off, exclusive with switch 2; ch2 CC50 bypass; lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Amp Lead on/off, exclusive with switch 1; ch2 CC51 bypass; lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Compressor on/off; ch2 CC52 bypass; green when on."
+   },
+   {
+    "number": 4,
+    "does": "Drive on/off; ch2 CC53 bypass; red when on."
+   },
+   {
+    "number": 5,
+    "does": "Delay on/off; ch2 CC54 bypass; blue when on. While switch 8 is held, becomes momentary delay swell on ch2 CC71 (127 down, 0 up) and lights yellow."
+   },
+   {
+    "number": 6,
+    "does": "Reverb on/off; ch2 CC55 bypass; white when on."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends ch2 CC64 value 127."
+   },
+   {
+    "number": 8,
+    "does": "Shift: does nothing alone; while held, switch 5 becomes momentary delay swell on ch2 CC71 (127 down, 0 up) and switch 5 lights yellow."
+   },
+   {
+    "number": 9,
+    "does": "Delay mix steps Low/Mid/High and back on ch2 CC70 (values 30, 64, 100); label shows the setting."
+   },
+   {
+    "number": 10,
+    "does": "Reset: turns off compressor, drive, delay, reverb and returns to Clean amp."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah: toe switch on/off; sweep on ch2 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Volume on ch2 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 5.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "amp_lead_on"
+   },
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 52
+    },
+    "state": "compressor_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 53
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 54
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 55
+    },
+    "state": "reverb_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 56
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_mix",
+    "type": "enum",
+    "values": [
+     "low",
+     "mid",
+     "high"
+    ],
+    "default": "low"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "Swell"
+      }
+     ],
+     "else": "Delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 71,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 71,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "Shift"
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "match": {
+      "get": "delay_mix"
+     },
+     "cases": {
+      "low": "00FFFF",
+      "mid": "0000FF",
+      "high": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_mix"
+     },
+     "cases": {
+      "low": "Low",
+      "mid": "Mid",
+      "high": "High"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_mix"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 70,
+        "value": {
+         "match": {
+          "get": "delay_mix"
+         },
+         "cases": {
+          "low": 30,
+          "mid": 64,
+          "high": 100
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 38,
+  "checks": 38
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 38,
+  "passed": 38,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,457 @@
+{
+ "case": "T0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 989,
+    "output": 141,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00024,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 8602,
+    "output": 377,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000587,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 9054,
+    "output": 338,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.0006,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Nemesis delay",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay on/off via MIDI ch 8 CC 50."
+     },
+     {
+      "number": 2,
+      "does": "Cycles feedback through low, medium, high, self-oscillate, round and round via MIDI ch 8 CC 21 values 20, 60, 100, 127, starting on low."
+     },
+     {
+      "number": 3,
+      "does": "Returns feedback straight to low via MIDI ch 8 CC 21 value 20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the delay effect on/off (ch 8 CC 50).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles feedback low/med/high/self-osc/round-and-round, starting on low.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "feedback",
+      "channel": 8,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "green",
+        "label": "Low",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "yellow",
+        "label": "Med",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "orange",
+        "label": "High",
+        "cc_value": 100,
+        "cc": -1
+       },
+       {
+        "value": "self_oscillate",
+        "colour": "red",
+        "label": "Self Osc",
+        "cc_value": 127,
+        "cc": -1
+       },
+       {
+        "value": "round_and_round",
+        "colour": "purple",
+        "label": "Round",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Jumps feedback straight back to low (ch 8 CC 21 value 20).",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "feedback",
+      "value": "low",
+      "channel": 8,
+      "cc": 21,
+      "cc_value": 20,
+      "colour": "green",
+      "label": "Low"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 17
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Nemesis delay",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay on/off via MIDI ch 8 CC 50."
+     },
+     {
+      "number": 2,
+      "does": "Cycles feedback through low, medium, high, self-oscillate, round and round via MIDI ch 8 CC 21 values 20, 60, 100, 127, starting on low."
+     },
+     {
+      "number": 3,
+      "does": "Returns feedback straight to low via MIDI ch 8 CC 21 value 20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the delay effect on/off (ch 8 CC 50).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles feedback low/med/high/self-osc, starting on low.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "feedback",
+      "channel": 8,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "green",
+        "label": "Low",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "yellow",
+        "label": "Med",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "orange",
+        "label": "High",
+        "cc_value": 100,
+        "cc": -1
+       },
+       {
+        "value": "self_oscillate",
+        "colour": "red",
+        "label": "Self Osc",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Jumps feedback straight back to low (ch 8 CC 21 value 20).",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "feedback",
+      "value": "low",
+      "channel": 8,
+      "cc": 21,
+      "cc_value": 20,
+      "colour": "green",
+      "label": "Low"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggles the delay effect on/off (ch 8 CC 50).\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"blue\", \"label\": \"Delay\"}}, \"sw2\": {\"what_it_must_do\": \"Cycles feedback low/med/high/self-osc/round-and-round, starting on low.\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"feedback\", \"channel\": 8, \"cc\": 21, \"steps\": [{\"value\": \"low\", \"colour\": \"green\", \"label\": \"Low\", \"cc_value\": 20, \"cc\": -1}, {\"value\": \"medium\", \"colour\": \"yellow\", \"label\": \"Med\", \"cc_value\": 60, \"cc\": -1}, {\"value\": \"high\", \"colour\": \"orange\", \"label\": \"High\", \"cc_value\": 100, \"cc\": -1}, {\"value\": \"self_oscillate\", \"colour\": \"red\", \"label\": \"Self Osc\", \"cc_value\": 127, \"cc\": -1}, {\"value\": \"round_and_round\", \"colour\": \"purple\", \"label\": \"Round\", \"cc_value\": 127, \"cc\": -1}]}}, \"sw3\": {\"what_it_must_do\": \"Jumps feedback straight back to low (ch 8 CC 21 value 20).\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"feedback\", \"value\": \"low\", \"channel\": 8, \"cc\": 21, \"cc_value\": 20, \"colour\": \"green\", \"label\": \"Low\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: wraps to low: midi want @[\"cc ch8 cc21 20\"] got @[\"cc ch8 cc21 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   21,
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Nemesis delay",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles delay on/off via MIDI ch 8 CC 50."
+   },
+   {
+    "number": 2,
+    "does": "Cycles feedback through low, medium, high, self-oscillate, round and round via MIDI ch 8 CC 21 values 20, 60, 100, 127, starting on low."
+   },
+   {
+    "number": 3,
+    "does": "Returns feedback straight to low via MIDI ch 8 CC 21 value 20."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Nemesis delay",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "feedback",
+    "type": "enum",
+    "values": [
+     "low",
+     "medium",
+     "high",
+     "self_oscillate"
+    ],
+    "default": "low"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "low": "00FF00",
+      "medium": "FFEE33",
+      "high": "FF8000",
+      "self_oscillate": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "low": "Low",
+      "medium": "Med",
+      "high": "High",
+      "self_oscillate": "Self Osc"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "feedback"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "feedback"
+         },
+         "cases": {
+          "low": 20,
+          "medium": 60,
+          "high": 100,
+          "self_oscillate": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "Low",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "feedback",
+       "value": "low"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 21,
+        "value": 20
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

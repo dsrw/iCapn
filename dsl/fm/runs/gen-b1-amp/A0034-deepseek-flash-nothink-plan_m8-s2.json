@@ -1,0 +1,636 @@
+{
+ "case": "A0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 1029,
+    "output": 408,
+    "reasoning": null,
+    "cache_hit": 895
+   },
+   "error": null,
+   "usd": 0.000535,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.04,
+   "wall": 2.06,
+   "tok": {
+    "prompt": 10000,
+    "output": 577,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.00087,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Friedman BE-100 and Strymon Strymons",
+    "controls_mentioned": [
+     "1. Clean",
+     "2. BE",
+     "3. HBE",
+     "4. TimeLine on/off",
+     "5. BigSky on/off",
+     "6. Mobius on/off",
+     "7. Everything off and back to BE"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Clean amp channel (bypass ch1 CC20), mutually exclusive with switches 2 and 3; colour not specified."
+     },
+     {
+      "number": 2,
+      "does": "Press: select BE amp channel (bypass ch1 CC21), mutually exclusive with switches 1 and 3; colour not specified."
+     },
+     {
+      "number": 3,
+      "does": "Press: select HBE amp channel (bypass ch1 CC22), mutually exclusive with switches 1 and 2; colour not specified."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggle TimeLine on/off (bypass ch3 CC102); colour not specified."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggle BigSky on/off (bypass ch4 CC102); colour not specified."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggle Mobius on/off (bypass ch5 CC102); colour not specified."
+     },
+     {
+      "number": 7,
+      "does": "Press: turn everything off and recall BE (bypass ch1 CC21, ch3 CC102, ch4 CC102, ch5 CC102) as default rhythm sound; colour not specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, one of three amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select BE amp channel, one of three amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_be",
+      "member": "amp_be",
+      "channel": 1,
+      "program": -1,
+      "colour": "orange",
+      "label": "BE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select HBE amp channel, one of three amps",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_hbe",
+      "member": "amp_hbe",
+      "channel": 1,
+      "program": -1,
+      "colour": "red",
+      "label": "HBE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle TimeLine on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "blue",
+      "label": "TimeLine"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle BigSky on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "cyan",
+      "label": "BigSky"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Mobius on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "purple",
+      "label": "Mobius"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Everything off and back to BE default rhythm",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "amp_clean",
+       "amp_hbe",
+       "timeline",
+       "bigsky",
+       "mobius"
+      ],
+      "effects_on": [
+       "amp_be"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   3,
+   4,
+   5
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Friedman BE-100 and Strymon Strymons",
+  "controls_mentioned": [
+   "1. Clean",
+   "2. BE",
+   "3. HBE",
+   "4. TimeLine on/off",
+   "5. BigSky on/off",
+   "6. Mobius on/off",
+   "7. Everything off and back to BE"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select Clean amp channel (bypass ch1 CC20), mutually exclusive with switches 2 and 3; colour not specified."
+   },
+   {
+    "number": 2,
+    "does": "Press: select BE amp channel (bypass ch1 CC21), mutually exclusive with switches 1 and 3; colour not specified."
+   },
+   {
+    "number": 3,
+    "does": "Press: select HBE amp channel (bypass ch1 CC22), mutually exclusive with switches 1 and 2; colour not specified."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggle TimeLine on/off (bypass ch3 CC102); colour not specified."
+   },
+   {
+    "number": 5,
+    "does": "Press: toggle BigSky on/off (bypass ch4 CC102); colour not specified."
+   },
+   {
+    "number": 6,
+    "does": "Press: toggle Mobius on/off (bypass ch5 CC102); colour not specified."
+   },
+   {
+    "number": 7,
+    "does": "Press: turn everything off and recall BE (bypass ch1 CC21, ch3 CC102, ch4 CC102, ch5 CC102) as default rhythm sound; colour not specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Friedman BE-100 and Strymon Strymons",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_be": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 21
+    },
+    "state": "amp_be_on"
+   },
+   "amp_hbe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 22
+    },
+    "state": "amp_hbe_on"
+   },
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   },
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_be",
+     "amp_hbe"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_be_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_hbe_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_be": "amp_be",
+     "amp_hbe": "amp_hbe"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_be"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_be"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_hbe"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "HBE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_hbe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TimeLine",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mobius",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_hbe_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_hbe",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "timeline_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "bigsky_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mobius_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_be_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_be",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,7 @@
+
+gen-b1-rig
+| teacher | mode | scored | lost to network | first answer fully correct | after corrections | checks passed | median s/case | mean s/case (outliers dropped) | $/case |
+|---|---|---|---|---|---|---|---|---|---|
+| deepseek-flash-nothink | plan/m8 | 160 | 0 | 151/160 (94%) | 158/160 (99%) | 100% | 4 | 4 (3 dropped) | 0.0026 |
+balance: 29.98 USD | estimated spend so far: $4.7400
+gen done: gen-b1-rig at Sun 13 Dec 2026 01:01:54 AST

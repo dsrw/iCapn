@@ -1,0 +1,683 @@
+{
+ "case": "A0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 1068,
+    "output": 311,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.00043,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.41,
+   "wall": 2.45,
+   "tok": {
+    "prompt": 9952,
+    "output": 724,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.00107,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy SYN-2 rig",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Plexi preamp module (one at a time with SLO): bypass amp_plexi, ch7 CC30."
+     },
+     {
+      "number": 2,
+      "does": "Selects the SLO preamp module (one at a time with Plexi): bypass amp_slo, ch7 CC31."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus, stomp style: bypass chorus, ch10 CC40."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay, stomp style: bypass delay, ch10 CC41."
+     },
+     {
+      "number": 5,
+      "does": "Toggles boost, stomp style: bypass boost, ch10 CC42."
+     },
+     {
+      "number": 6,
+      "does": "Cycles through looks Intro \u2192 Verse \u2192 Solo \u2192 Intro (round and round), selecting the look but not engaging it."
+     },
+     {
+      "number": 7,
+      "does": "Engages/disengages the selected look: Intro = Plexi only (amp_slo, chorus, delay, boost off); Verse = Plexi + chorus + delay (amp_slo, boost off); Solo = SLO + boost + delay (amp_plexi, chorus off). Engaging switches off effects the look doesn't use; disengaging turns off only that look's own effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Plexi preamp, one at a time with SLO",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 7,
+      "program": -1,
+      "colour": "orange",
+      "label": "Plexi"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select SLO preamp, one at a time with Plexi",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_slo",
+      "member": "amp_slo",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLO"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus stomp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay stomp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle boost stomp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycle looks Intro -> Verse -> Solo -> Intro, selecting only",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "look",
+      "channel": 7,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "white",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "cyan",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "purple",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Engage/disengage the selected look",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "look",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "amp_plexi",
+        "effects_on": [],
+        "colour": "white"
+       },
+       {
+        "value": "verse",
+        "amp": "amp_plexi",
+        "effects_on": [
+         "chorus",
+         "delay"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "solo",
+        "amp": "amp_slo",
+        "effects_on": [
+         "boost",
+         "delay"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 40,
+    "checks": 40
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   10
+  ],
+  "ccs": [
+   30,
+   31,
+   40,
+   41,
+   42
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Synergy SYN-2 rig",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the Plexi preamp module (one at a time with SLO): bypass amp_plexi, ch7 CC30."
+   },
+   {
+    "number": 2,
+    "does": "Selects the SLO preamp module (one at a time with Plexi): bypass amp_slo, ch7 CC31."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus, stomp style: bypass chorus, ch10 CC40."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay, stomp style: bypass delay, ch10 CC41."
+   },
+   {
+    "number": 5,
+    "does": "Toggles boost, stomp style: bypass boost, ch10 CC42."
+   },
+   {
+    "number": 6,
+    "does": "Cycles through looks Intro \u2192 Verse \u2192 Solo \u2192 Intro (round and round), selecting the look but not engaging it."
+   },
+   {
+    "number": 7,
+    "does": "Engages/disengages the selected look: Intro = Plexi only (amp_slo, chorus, delay, boost off); Verse = Plexi + chorus + delay (amp_slo, boost off); Solo = SLO + boost + delay (amp_plexi, chorus off). Engaging switches off effects the look doesn't use; disengaging turns off only that look's own effects."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy SYN-2 rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_plexi": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 30
+    }
+   },
+   "amp_slo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 31
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 40
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 41
+    },
+    "state": "delay_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 42
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "look",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "solo"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_plexi",
+     "amp_slo"
+    ],
+    "default": "amp_plexi"
+   },
+   {
+    "id": "sw7_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_plexi": "amp_plexi",
+     "amp_slo": "amp_slo"
+    }
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [],
+    "amp": "amp_plexi"
+   },
+   "verse": {
+    "effects_on": [
+     "chorus",
+     "delay"
+    ],
+    "amp": "amp_plexi"
+   },
+   "solo": {
+    "effects_on": [
+     "boost",
+     "delay"
+    ],
+    "amp": "amp_slo"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_plexi"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_plexi"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_slo"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLO",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_slo"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "intro": "FFFFFF",
+      "verse": "00FFFF",
+      "solo": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "look"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw7_on"
+       },
+       "then": {
+        "match": {
+         "get": "look"
+        },
+        "cases": {
+         "intro": "FFFFFF",
+         "verse": "00FFFF",
+         "solo": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "look"
+      },
+      "cases": {
+       "intro": "1F1F1F",
+       "verse": "001F1F",
+       "solo": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "look"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw7_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw7_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "look"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "look"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 40,
+  "checks": 40
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 40,
+  "passed": 40,
+  "fails": []
+ },
+ "invented": []
+}

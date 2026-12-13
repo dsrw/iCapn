@@ -1,0 +1,424 @@
+{
+ "case": "S0052",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 960,
+    "output": 222,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000366,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 9093,
+    "output": 413,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002847,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "DL4 MkII",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press loads preset via PC 4 on channel 1; radio-style group with switches 2-3, lights active state."
+     },
+     {
+      "number": 2,
+      "does": "Press loads preset via PC 5 on channel 1; radio-style group with switches 1 and 3, lights active state."
+     },
+     {
+      "number": 3,
+      "does": "Press loads preset via PC 6 on channel 1; radio-style group with switches 1-2, lights active state."
+     },
+     {
+      "number": 4,
+      "does": "Tap sends CC 64 value 127 on channel 1."
+     },
+     {
+      "number": 5,
+      "does": "Hold sends CC 67 value 127 on channel 1, release sends CC 67 value 0 (momentary)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Loads preset PC 4, radio-style with sw2/sw3, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "4",
+      "member": "none",
+      "channel": 1,
+      "program": 4,
+      "colour": "red",
+      "label": "PC4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Loads preset PC 5, radio-style with sw1/sw3, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "green",
+      "label": "PC5"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Loads preset PC 6, radio-style with sw1/sw2, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "blue",
+      "label": "PC6"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap sends CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary hold on CC 67, 127 down / 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 67,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   64,
+   67
+  ],
+  "programs": [
+   4,
+   5,
+   6
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "DL4 MkII",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press loads preset via PC 4 on channel 1; radio-style group with switches 2-3, lights active state."
+   },
+   {
+    "number": 2,
+    "does": "Press loads preset via PC 5 on channel 1; radio-style group with switches 1 and 3, lights active state."
+   },
+   {
+    "number": 3,
+    "does": "Press loads preset via PC 6 on channel 1; radio-style group with switches 1-2, lights active state."
+   },
+   {
+    "number": 4,
+    "does": "Tap sends CC 64 value 127 on channel 1."
+   },
+   {
+    "number": 5,
+    "does": "Hold sends CC 67 value 127 on channel 1, release sends CC 67 value 0 (momentary)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "DL4 MkII",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "4",
+     "5",
+     "6"
+    ],
+    "default": "4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 67,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 67,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

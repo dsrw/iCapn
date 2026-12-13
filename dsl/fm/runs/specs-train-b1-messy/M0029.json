@@ -1,0 +1,138 @@
+{
+ "name": "M0029",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "7": "blue"
+   }
+  },
+  {
+   "comment": "press 8: quiet on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc42 127",
+    "cc ch7 cc45 127",
+    "cc ch7 cc43 0",
+    "cc ch7 cc44 0",
+    "cc ch7 cc40 127",
+    "cc ch7 cc41 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "lit",
+    "6": "lit",
+    "4": "dark",
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: quiet off",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc42 0",
+    "cc ch7 cc45 0"
+   ],
+   "led": {
+    "1": "lit",
+    "3": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "7": "red"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: loud on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc43 127",
+    "cc ch7 cc44 127",
+    "cc ch7 cc42 0",
+    "cc ch7 cc45 0",
+    "cc ch7 cc40 0",
+    "cc ch7 cc41 127"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "4": "lit",
+    "5": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc40 127",
+    "cc ch7 cc41 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: loud off, amp stays",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc43 0",
+    "cc ch7 cc44 0"
+   ],
+   "led": {
+    "1": "lit",
+    "4": "dark",
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

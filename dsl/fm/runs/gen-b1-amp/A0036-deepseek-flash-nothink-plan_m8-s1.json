@@ -1,0 +1,578 @@
+{
+ "case": "A0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.9,
+   "wall": 1.9,
+   "tok": {
+    "prompt": 1021,
+    "output": 296,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000473,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.47,
+   "tok": {
+    "prompt": 9780,
+    "output": 613,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003293,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 0 on channel 3 to select rig 1; lit only while rig 1 is the current rig."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 1 on channel 3 to select rig 2; lit only while rig 2 is the current rig."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 2 on channel 3 to select rig 3; lit only while rig 3 is the current rig."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change 3 on channel 3 to select rig 4; lit only while rig 4 is the current rig."
+     },
+     {
+      "number": 5,
+      "does": "Hold sends CC 31 value 127 on channel 3 (tuner on); release sends CC 31 value 0 (tuner off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends bypass 'on' for stomps A, B, C and D on channel 3 (CC 17, CC 18, CC 19, CC 20) to switch all four stomps off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rig 1 via PC 0; lit only while rig 1 is current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 3,
+      "program": 0,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select rig 2 via PC 1; lit only while rig 2 is current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "red",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select rig 3 via PC 2; lit only while rig 3 is current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_3",
+      "member": "none",
+      "channel": 3,
+      "program": 2,
+      "colour": "red",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select rig 4 via PC 3; lit only while rig 4 is current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_4",
+      "member": "none",
+      "channel": 3,
+      "program": 3,
+      "colour": "red",
+      "label": "RIG 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Hold for tuner: CC 31 127 down, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 31,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "TUNER"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Kill all four stomps (A, B, C, D off)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "stomp_a",
+       "stomp_b",
+       "stomp_c",
+       "stomp_d"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   20,
+   31
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "buttons 1-4",
+   "Button 5",
+   "Button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 0 on channel 3 to select rig 1; lit only while rig 1 is the current rig."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 1 on channel 3 to select rig 2; lit only while rig 2 is the current rig."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 2 on channel 3 to select rig 3; lit only while rig 3 is the current rig."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Program Change 3 on channel 3 to select rig 4; lit only while rig 4 is the current rig."
+   },
+   {
+    "number": 5,
+    "does": "Hold sends CC 31 value 127 on channel 3 (tuner on); release sends CC 31 value 0 (tuner off)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends bypass 'on' for stomps A, B, C and D on channel 3 (CC 17, CC 18, CC 19, CC 20) to switch all four stomps off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "rig_1",
+     "rig_2",
+     "rig_3",
+     "rig_4"
+    ],
+    "default": "rig_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 31,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "stomp_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_b_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_c_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_d_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

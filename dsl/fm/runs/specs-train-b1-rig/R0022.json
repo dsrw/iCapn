@@ -1,0 +1,115 @@
+{
+ "name": "R0022",
+ "steps": [
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc102 127"
+   ]
+  },
+  {
+   "comment": "exp 2 to 45",
+   "expression": 2,
+   "action": "change",
+   "position": 45,
+   "expect_midi": [
+    "cc ch6 cc16 45"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc93 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc21 1"
+   ],
+   "label_has": {
+    "2": [
+     "8",
+     "eighth"
+    ]
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc21 2"
+   ],
+   "label_has": {
+    "2": [
+     "dot",
+     "3/16",
+     "1/8."
+    ]
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc21 0"
+   ],
+   "label_has": {
+    "2": [
+     "1/4",
+     "quarter",
+     "4"
+    ]
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc102 0"
+   ]
+  },
+  {
+   "comment": "exp 2 to 127",
+   "expression": 2,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch6 cc16 127"
+   ]
+  }
+ ]
+}

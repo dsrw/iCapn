@@ -1,0 +1,560 @@
+{
+ "case": "R0079",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 1054,
+    "output": 381,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000585,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.43,
+   "tok": {
+    "prompt": 10393,
+    "output": 618,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003446,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Ottobit Jr bypass on channel 2 via CC 14 (0 = off, 127 = on)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Polymoon bypass on channel 3 via CC 14 (0 = off, 127 = on)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles MercuryX bypass on channel 4 via CC 14 (0 = off, 127 = on)."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap to Polymoon on channel 3 via CC 28 with value 127."
+     },
+     {
+      "number": 5,
+      "does": "Steps Polymoon note division on channel 3 via CC 21 through Quarter (0), Eighth (1), Triplet (2), then back to Quarter (0); label shows the current division."
+     },
+     {
+      "number": 6,
+      "does": "Turns all three pedals off: Ottobit Jr channel 2 CC 14 = 0, Polymoon channel 3 CC 14 = 0, MercuryX channel 4 CC 14 = 0."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends expression to MercuryX on channel 4 via CC 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Ottobit Jr bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ottobit",
+      "colour": "green",
+      "label": "OTTOBIT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Polymoon bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "polymoon",
+      "colour": "blue",
+      "label": "POLYMOON"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "MercuryX bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercuryx",
+      "colour": "purple",
+      "label": "MERCURYX"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap Polymoon",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle Polymoon note division",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "polymoon_div",
+      "channel": 3,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "QUARTER",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "yellow",
+        "label": "EIGHTH",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "triplet",
+        "colour": "orange",
+        "label": "TRIPLET",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "All three pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "ottobit",
+       "polymoon",
+       "mercuryx"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "MercuryX expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3,
+   4
+  ],
+  "ccs": [
+   4,
+   14,
+   21,
+   28
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Ottobit Jr bypass on channel 2 via CC 14 (0 = off, 127 = on)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Polymoon bypass on channel 3 via CC 14 (0 = off, 127 = on)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles MercuryX bypass on channel 4 via CC 14 (0 = off, 127 = on)."
+   },
+   {
+    "number": 4,
+    "does": "Sends tap to Polymoon on channel 3 via CC 28 with value 127."
+   },
+   {
+    "number": 5,
+    "does": "Steps Polymoon note division on channel 3 via CC 21 through Quarter (0), Eighth (1), Triplet (2), then back to Quarter (0); label shows the current division."
+   },
+   {
+    "number": 6,
+    "does": "Turns all three pedals off: Ottobit Jr channel 2 CC 14 = 0, Polymoon channel 3 CC 14 = 0, MercuryX channel 4 CC 14 = 0."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Sends expression to MercuryX on channel 4 via CC 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ottobit": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "ottobit_on"
+   },
+   "polymoon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 14
+    },
+    "state": "polymoon_on"
+   },
+   "mercuryx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "mercuryx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ottobit_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "polymoon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercuryx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "polymoon_div",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ottobit_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OTTOBIT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ottobit_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ottobit",
+       "on": {
+        "get": "ottobit_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "polymoon_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "POLYMOON",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "polymoon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "polymoon",
+       "on": {
+        "get": "polymoon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercuryx_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MERCURYX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercuryx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercuryx",
+       "on": {
+        "get": "mercuryx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "polymoon_div"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "eighth": "FFEE33",
+      "triplet": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "polymoon_div"
+     },
+     "cases": {
+      "quarter": "QUARTER",
+      "eighth": "EIGHTH",
+      "triplet": "TRIPLET"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "polymoon_div"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "polymoon_div"
+         },
+         "cases": {
+          "quarter": 0,
+          "eighth": 1,
+          "triplet": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "ottobit_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ottobit",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "polymoon_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "polymoon",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mercuryx_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mercuryx",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

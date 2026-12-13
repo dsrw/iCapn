@@ -1,0 +1,336 @@
+{
+ "case": "M0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 969,
+    "output": 118,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000244,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.83,
+   "wall": 2.87,
+   "tok": {
+    "prompt": 8184,
+    "output": 293,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002506,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Microcosm",
+    "controls_mentioned": [
+     "one switch for the looper side"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles looper state on MIDI channel 16: first press sends CC 28 value 1 (arm), next press value 2 (start), then alternates value 3 (pause) / value 2 (start) forever; LED off until armed, yellow when armed, green when running, orange when paused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle looper: off -> armed (CC28=1) -> running (CC28=2) -> paused (CC28=3) -> running (CC28=2) -> paused ...",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "looper_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "armed",
+        "channel": 16,
+        "cc": 28,
+        "cc_value": 1
+       },
+       {
+        "from": "armed",
+        "to": "running",
+        "channel": 16,
+        "cc": 28,
+        "cc_value": 2
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 16,
+        "cc": 28,
+        "cc_value": 3
+       },
+       {
+        "from": "paused",
+        "to": "running",
+        "channel": 16,
+        "cc": 28,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "off",
+        "label": "OFF"
+       },
+       {
+        "value": "armed",
+        "colour": "yellow",
+        "label": "ARM"
+       },
+       {
+        "value": "running",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "paused",
+        "colour": "orange",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   28
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Microcosm",
+  "controls_mentioned": [
+   "one switch for the looper side"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles looper state on MIDI channel 16: first press sends CC 28 value 1 (arm), next press value 2 (start), then alternates value 3 (pause) / value 2 (start) forever; LED off until armed, yellow when armed, green when running, orange when paused."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Microcosm",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper_state",
+    "type": "enum",
+    "values": [
+     "off",
+     "armed",
+     "running",
+     "paused"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "off": "000000",
+      "armed": "FFEE33",
+      "running": "00FF00",
+      "paused": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "off": "OFF",
+      "armed": "ARM",
+      "running": "RUN",
+      "paused": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper_state"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper_state",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 28,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper_state"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper_state",
+           "value": "running"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 16,
+            "cc": 28,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper_state"
+             },
+             "running"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper_state",
+             "value": "paused"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 16,
+              "cc": 28,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper_state"
+               },
+               "paused"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper_state",
+               "value": "running"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 16,
+                "cc": 28,
+                "value": 2
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

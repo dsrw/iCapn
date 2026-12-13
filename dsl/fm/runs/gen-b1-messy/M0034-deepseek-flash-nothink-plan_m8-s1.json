@@ -1,0 +1,582 @@
+{
+ "case": "M0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 984,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000413,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.63,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 9488,
+    "output": 462,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002987,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE300",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4 drive",
+     "sw5 delay",
+     "sw6 verb",
+     "sw7 reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects patch via PC 30 on ch15; exclusive with switches 2 and 3 (only one patch active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Selects patch via PC 31 on ch15; exclusive with switches 1 and 3 (only one patch active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Selects patch via PC 32 on ch15; exclusive with switches 1 and 2 (only one patch active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on ch15 CC20."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay bypass on ch15 CC21."
+     },
+     {
+      "number": 6,
+      "does": "Toggles verb bypass on ch15 CC22."
+     },
+     {
+      "number": 7,
+      "does": "Reset: turns drive, delay and verb all off (sends ch15 CC20, CC21, CC22 off values); does not change the selected patch."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch via PC 30, exclusive with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "30",
+      "member": "none",
+      "channel": 15,
+      "program": 30,
+      "colour": "red",
+      "label": "PATCH 30"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch via PC 31, exclusive with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "31",
+      "member": "none",
+      "channel": 15,
+      "program": 31,
+      "colour": "green",
+      "label": "PATCH 31"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch via PC 32, exclusive with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "32",
+      "member": "none",
+      "channel": 15,
+      "program": 32,
+      "colour": "blue",
+      "label": "PATCH 32"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle verb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "purple",
+      "label": "VERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Reset: all effects off, patch untouched",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "delay",
+       "verb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [
+   30,
+   31,
+   32
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mooer GE300",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4 drive",
+   "sw5 delay",
+   "sw6 verb",
+   "sw7 reset"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects patch via PC 30 on ch15; exclusive with switches 2 and 3 (only one patch active at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Selects patch via PC 31 on ch15; exclusive with switches 1 and 3 (only one patch active at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Selects patch via PC 32 on ch15; exclusive with switches 1 and 2 (only one patch active at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles drive bypass on ch15 CC20."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay bypass on ch15 CC21."
+   },
+   {
+    "number": 6,
+    "does": "Toggles verb bypass on ch15 CC22."
+   },
+   {
+    "number": 7,
+    "does": "Reset: turns drive, delay and verb all off (sends ch15 CC20, CC21, CC22 off values); does not change the selected patch."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE300",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 21
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 22
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "30",
+     "31",
+     "32"
+    ],
+    "default": "30"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "30"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PATCH 30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "30"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "31"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PATCH 31",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "31"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "32"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PATCH 32",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "verb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

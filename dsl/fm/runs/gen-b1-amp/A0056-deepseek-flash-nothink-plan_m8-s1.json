@@ -1,0 +1,422 @@
+{
+ "case": "A0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 996,
+    "output": 218,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000372,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.6,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 8970,
+    "output": 365,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002753,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset PC 12 on MIDI ch 9 (exclusive with FS2)."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset PC 13 on MIDI ch 9 (exclusive with FS1)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles reverb on/off via bypass CC60 on MIDI ch 9; while FS4 (shift) is held it instead acts as momentary reverb freeze: CC50 value 127 on press, 0 on release, lit purple, without changing reverb on/off state."
+     },
+     {
+      "number": 4,
+      "does": "Shift switch: does nothing alone; while held, FS3 becomes momentary reverb freeze (CC50, 127 press / 0 release, purple)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 12, exclusive with FS2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc12",
+      "member": "none",
+      "channel": 9,
+      "program": 12,
+      "colour": "blue",
+      "label": "FS1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 13, exclusive with FS1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc13",
+      "member": "none",
+      "channel": 9,
+      "program": 13,
+      "colour": "blue",
+      "label": "FS2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb; while shift held, momentary freeze CC50",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "FS3",
+      "while_held": "sw4",
+      "override_channel": 9,
+      "override_cc": 50,
+      "override_colour": "purple",
+      "override_label": "FREEZE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift switch, does nothing alone",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   50,
+   60
+  ],
+  "programs": [
+   12,
+   13
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset PC 12 on MIDI ch 9 (exclusive with FS2)."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset PC 13 on MIDI ch 9 (exclusive with FS1)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles reverb on/off via bypass CC60 on MIDI ch 9; while FS4 (shift) is held it instead acts as momentary reverb freeze: CC50 value 127 on press, 0 on release, lit purple, without changing reverb on/off state."
+   },
+   {
+    "number": 4,
+    "does": "Shift switch: does nothing alone; while held, FS3 becomes momentary reverb freeze (CC50, 127 press / 0 release, purple)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 60
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "pc12",
+     "pc13"
+    ],
+    "default": "pc12"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc12"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FS1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc13"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FS2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc13"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FREEZE"
+      }
+     ],
+     "else": "FS3"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "effect",
+         "ref": "reverb",
+         "on": {
+          "get": "reverb_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

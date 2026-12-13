@@ -1,0 +1,640 @@
+{
+ "case": "A0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1010,
+    "output": 167,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000278,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 8641,
+    "output": 268,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000468,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.58,
+   "tok": {
+    "prompt": 9043,
+    "output": 216,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000451,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 9037,
+    "output": 422,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000696,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles between Clean and Dirt: LED blue when Clean, red when Dirt; starts on Clean."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the currently selected Clean/Dirt effect pair on and off: Clean = chorus (bypass ch1 CC51) + reverb (bypass ch1 CC52); Dirt = drive (bypass ch1 CC49) + reverb (bypass ch1 CC52). Turning one on bypasses anything it doesn't use; turning it off bypasses only its own two effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Choose between Clean and Dirt, starting on Clean; blue for Clean, red for Dirt.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "blue",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the selected Clean/Dirt pair: Clean = chorus + reverb, Dirt = drive + reverb; turning on bypasses unused effects, turning off bypasses only its own two.",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "amp",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "clean",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "dirt",
+        "amp": "dirt",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 12
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles between Clean and Dirt: LED blue when Clean, red when Dirt; starts on Clean."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the currently selected Clean/Dirt effect pair on and off: Clean = chorus (bypass ch1 CC51) + reverb (bypass ch1 CC52); Dirt = drive (bypass ch1 CC49) + reverb (bypass ch1 CC52). Turning one on bypasses anything it doesn't use; turning it off bypasses only its own two effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Choose Clean or Dirt, starting on Clean; blue for Clean, red for Dirt.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "blue",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the selected pair: Clean = chorus + reverb, Dirt = drive + reverb; on bypasses unused effects, off bypasses only its own two.",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "amp",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "clean",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "dirt",
+        "amp": "dirt",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Choose between Clean and Dirt, starting on Clean; blue for Clean, red for Dirt.\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"clean\", \"member\": \"none\", \"channel\": 1, \"program\": -1, \"colour\": \"blue\", \"label\": \"Clean\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle the selected Clean/Dirt pair: Clean = chorus + reverb, Dirt = drive + reverb; turning on bypasses unused effects, turning off bypasses only its own two.\", \"pattern\": {\"pattern\": \"scene_switch\", \"selector\": \"amp\", \"scenes\": [{\"value\": \"clean\", \"amp\": \"clean\", \"effects_on\": [\"chorus\", \"reverb\"], \"colour\": \"blue\"}, {\"value\": \"dirt\", \"amp\": \"dirt\", \"effects_on\": [\"drive\", \"reverb\"], \"colour\": \"red\"}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: led 1 want red got blue (0000FF)\n- press 2: on/off: midi want @[\"cc ch1 cc49 127\", \"cc ch1 cc51 0\", \"cc ch1 cc52 127\"] got @[\"cc ch1 cc49 0\", \"cc ch1 cc51 127\", \"cc ch1 cc52 127\"]\n- press 2: on/off: midi want @[\"cc ch1 cc49 0\", \"cc ch1 cc52 0\"] got @[\"cc ch1 cc51 0\", \"cc ch1 cc52 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 9,
+    "checks": 12
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles between Clean and Dirt: LED blue when Clean, red when Dirt; starts on Clean."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the currently selected Clean/Dirt effect pair on and off: Clean = chorus (bypass ch1 CC51) + reverb (bypass ch1 CC52); Dirt = drive (bypass ch1 CC49) + reverb (bypass ch1 CC52). Turning one on bypasses anything it doesn't use; turning it off bypasses only its own two effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles between Clean and Dirt, starting on Clean; blue for Clean, red for Dirt.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp",
+      "channel": 1,
+      "cc": 51,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "blue",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dirt",
+        "colour": "red",
+        "label": "Dirt",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the selected pair on/off: Clean = chorus (CC51) + reverb (CC52), Dirt = drive (CC49) + reverb (CC52); on bypasses unused effects, off bypasses only its own two.",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "pair_toggle",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "clean_on",
+        "channel": 1,
+        "cc": 51,
+        "cc_value": 127
+       },
+       {
+        "from": "clean_on",
+        "to": "off",
+        "channel": 1,
+        "cc": 51,
+        "cc_value": 0
+       },
+       {
+        "from": "off",
+        "to": "dirt_on",
+        "channel": 1,
+        "cc": 49,
+        "cc_value": 127
+       },
+       {
+        "from": "dirt_on",
+        "to": "off",
+        "channel": 1,
+        "cc": 49,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "clean_on",
+        "colour": "blue",
+        "label": "Clean"
+       },
+       {
+        "value": "dirt_on",
+        "colour": "red",
+        "label": "Dirt"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Choose Clean or Dirt, starting on Clean; blue for Clean, red for Dirt.\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"amp\", \"value\": \"clean\", \"member\": \"none\", \"channel\": 1, \"program\": -1, \"colour\": \"blue\", \"label\": \"Clean\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle the selected pair: Clean = chorus + reverb, Dirt = drive + reverb; on bypasses unused effects, off bypasses only its own two.\", \"pattern\": {\"pattern\": \"scene_switch\", \"selector\": \"amp\", \"scenes\": [{\"value\": \"clean\", \"amp\": \"clean\", \"effects_on\": [\"chorus\", \"reverb\"], \"colour\": \"blue\"}, {\"value\": \"dirt\", \"amp\": \"dirt\", \"effects_on\": [\"drive\", \"reverb\"], \"colour\": \"red\"}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: led 1 want red got blue (0000FF)\n- press 2: on/off: midi want @[\"cc ch1 cc49 127\", \"cc ch1 cc51 0\", \"cc ch1 cc52 127\"] got @[\"cc ch1 cc49 0\", \"cc ch1 cc51 127\", \"cc ch1 cc52 127\"]\n- press 2: on/off: midi want @[\"cc ch1 cc49 0\", \"cc ch1 cc52 0\"] got @[\"cc ch1 cc51 0\", \"cc ch1 cc52 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 7,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Stomp",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles between Clean and Dirt: LED blue when Clean, red when Dirt; starts on Clean."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the currently selected Clean/Dirt effect pair on and off: Clean = chorus (bypass ch1 CC51) + reverb (bypass ch1 CC52); Dirt = drive (bypass ch1 CC49) + reverb (bypass ch1 CC52). Turning one on bypasses anything it doesn't use; turning it off bypasses only its own two effects."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "dirt"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "pair_toggle",
+    "type": "enum",
+    "values": [
+     "off",
+     "clean_on",
+     "dirt_on"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "0000FF",
+      "dirt": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "clean": "Clean",
+      "dirt": "Dirt"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 51,
+        "value": {
+         "match": {
+          "get": "amp"
+         },
+         "cases": {
+          "clean": 0,
+          "dirt": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "pair_toggle"
+     },
+     "cases": {
+      "off": "000000",
+      "clean_on": "0000FF",
+      "dirt_on": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "pair_toggle"
+     },
+     "cases": {
+      "off": "Off",
+      "clean_on": "Clean",
+      "dirt_on": "Dirt"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "pair_toggle"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "pair_toggle",
+         "value": "clean_on"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "pair_toggle"
+           },
+           "clean_on"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "pair_toggle",
+           "value": "off"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 51,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "pair_toggle"
+             },
+             "off"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "pair_toggle",
+             "value": "dirt_on"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 49,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "pair_toggle"
+               },
+               "dirt_on"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "pair_toggle",
+               "value": "off"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 49,
+                "value": 0
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 6.3,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 7,
+  "fails": [
+   "press 2: on/off: midi want @[\"cc ch1 cc49 0\", \"cc ch1 cc51 127\", \"cc ch1 cc52 127\"] got @[\"cc ch1 cc51 127\"]",
+   "press 2: on/off: midi want @[\"cc ch1 cc51 0\", \"cc ch1 cc52 0\"] got @[\"cc ch1 cc51 0\"]",
+   "press 1: midi want @[] got @[\"cc ch1 cc51 0\"]",
+   "press 2: on/off: midi want @[\"cc ch1 cc49 127\", \"cc ch1 cc51 0\", \"cc ch1 cc52 127\"] got @[\"cc ch1 cc51 127\"]",
+   "press 2: on/off: midi want @[\"cc ch1 cc49 0\", \"cc ch1 cc52 0\"] got @[\"cc ch1 cc51 0\"]"
+  ]
+ },
+ "invented": []
+}

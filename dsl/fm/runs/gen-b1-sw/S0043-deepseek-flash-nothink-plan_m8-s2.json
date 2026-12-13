@@ -1,0 +1,280 @@
+{
+ "case": "S0043",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 966,
+    "output": 127,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000216,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 8409,
+    "output": 227,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000387,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "C4 Synth",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles filter mode: Off (LED dark) -> Envelope (green) -> LFO (blue) -> back to Off, sending CC 40 with values 0, 64, 127 on ch 14."
+     },
+     {
+      "number": 2,
+      "does": "Toggles C4 on/off via bypass CC 104 on ch 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles filter mode Off -> Envelope -> LFO -> Off, CC 40 values 0/64/127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "filter_mode",
+      "channel": 14,
+      "cc": 40,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "envelope",
+        "colour": "green",
+        "label": "Envelope",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "lfo",
+        "colour": "blue",
+        "label": "LFO",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles C4 on/off via bypass CC 104",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "c4",
+      "colour": "white",
+      "label": "C4"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   40,
+   104
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "C4 Synth",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles filter mode: Off (LED dark) -> Envelope (green) -> LFO (blue) -> back to Off, sending CC 40 with values 0, 64, 127 on ch 14."
+   },
+   {
+    "number": 2,
+    "does": "Toggles C4 on/off via bypass CC 104 on ch 14."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "C4 Synth",
+   "default_channel": 1
+  },
+  "bindings": {
+   "c4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 104
+    },
+    "state": "c4_on"
+   }
+  },
+  "state": [
+   {
+    "id": "c4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "filter_mode",
+    "type": "enum",
+    "values": [
+     "off",
+     "envelope",
+     "lfo"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "filter_mode"
+     },
+     "cases": {
+      "off": "000000",
+      "envelope": "00FF00",
+      "lfo": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "filter_mode"
+     },
+     "cases": {
+      "off": "Off",
+      "envelope": "Envelope",
+      "lfo": "LFO"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "filter_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 40,
+        "value": {
+         "match": {
+          "get": "filter_mode"
+         },
+         "cases": {
+          "off": 0,
+          "envelope": 64,
+          "lfo": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "c4_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "C4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "c4_on"
+      },
+      {
+       "op": "effect",
+       "ref": "c4",
+       "on": {
+        "get": "c4_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

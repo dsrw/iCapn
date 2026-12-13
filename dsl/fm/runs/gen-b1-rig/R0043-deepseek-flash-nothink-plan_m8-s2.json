@@ -1,0 +1,764 @@
+{
+ "case": "R0043",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 1064,
+    "output": 458,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000605,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.71,
+   "tok": {
+    "prompt": 10327,
+    "output": 887,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001265,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Sw 1",
+     "Sw 2",
+     "Sw 3",
+     "Sw 4",
+     "Sw 5",
+     "Sw 6",
+     "Sw 7",
+     "Sw 8",
+     "Sw 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on ch2 to select Kemper rig 1; lit when active (exclusive with Sw 2/Sw 3)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on ch2 to select Kemper rig 2; lit when active (exclusive with Sw 1/Sw 3)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on ch2 to select Kemper rig 3; lit when active (exclusive with Sw 1/Sw 2)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles loop 1 on ch15 CC21 (bypass, stompbox in/out); lit when loop engaged."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles loop 2 on ch15 CC22 (bypass, stompbox in/out); lit when loop engaged."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles loop 3 on ch15 CC23 (bypass, stompbox in/out); lit when loop engaged."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles loop 4 on ch15 CC24 (bypass, stompbox in/out); lit when loop engaged."
+     },
+     {
+      "number": 8,
+      "does": "Press steps Kemper morph Off -> Half -> Full -> Off via ch2 CC11 values 0, 64, 127; LED green (Off), yellow (Half), red (Full)."
+     },
+     {
+      "number": 9,
+      "does": "Press pulls all four loops out (bypass all: ch15 CC21-CC24 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Kemper rig 1 via PC 0, exclusive with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 2,
+      "program": 0,
+      "colour": "red",
+      "label": "Rig 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Kemper rig 2 via PC 1, exclusive with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "red",
+      "label": "Rig 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Kemper rig 3 via PC 2, exclusive with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_3",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "red",
+      "label": "Rig 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle loop 1 in/out on ch15 CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_1",
+      "colour": "green",
+      "label": "Loop 1"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle loop 2 in/out on ch15 CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_2",
+      "colour": "green",
+      "label": "Loop 2"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle loop 3 in/out on ch15 CC23",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_3",
+      "colour": "green",
+      "label": "Loop 3"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle loop 4 in/out on ch15 CC24",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_4",
+      "colour": "green",
+      "label": "Loop 4"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Step Kemper morph Off -> Half -> Full -> Off on ch2 CC11 (0/64/127)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "kemper_morph",
+      "channel": 2,
+      "cc": 11,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "green",
+        "label": "Off",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "half",
+        "colour": "yellow",
+        "label": "Half",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "full",
+        "colour": "red",
+        "label": "Full",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Bypass all four loops",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "loop_1",
+       "loop_2",
+       "loop_3",
+       "loop_4"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "All Loops Off"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   15
+  ],
+  "ccs": [
+   11,
+   21,
+   22,
+   23,
+   24
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Sw 1",
+   "Sw 2",
+   "Sw 3",
+   "Sw 4",
+   "Sw 5",
+   "Sw 6",
+   "Sw 7",
+   "Sw 8",
+   "Sw 9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on ch2 to select Kemper rig 1; lit when active (exclusive with Sw 2/Sw 3)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on ch2 to select Kemper rig 2; lit when active (exclusive with Sw 1/Sw 3)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on ch2 to select Kemper rig 3; lit when active (exclusive with Sw 1/Sw 2)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles loop 1 on ch15 CC21 (bypass, stompbox in/out); lit when loop engaged."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles loop 2 on ch15 CC22 (bypass, stompbox in/out); lit when loop engaged."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles loop 3 on ch15 CC23 (bypass, stompbox in/out); lit when loop engaged."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles loop 4 on ch15 CC24 (bypass, stompbox in/out); lit when loop engaged."
+   },
+   {
+    "number": 8,
+    "does": "Press steps Kemper morph Off -> Half -> Full -> Off via ch2 CC11 values 0, 64, 127; LED green (Off), yellow (Half), red (Full)."
+   },
+   {
+    "number": 9,
+    "does": "Press pulls all four loops out (bypass all: ch15 CC21-CC24 off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "loop_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 21
+    },
+    "state": "loop_1_on"
+   },
+   "loop_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 22
+    },
+    "state": "loop_2_on"
+   },
+   "loop_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 23
+    },
+    "state": "loop_3_on"
+   },
+   "loop_4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 24
+    },
+    "state": "loop_4_on"
+   }
+  },
+  "state": [
+   {
+    "id": "loop_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "kemper_morph",
+    "type": "enum",
+    "values": [
+     "off",
+     "half",
+     "full"
+    ],
+    "default": "off"
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "rig_1",
+     "rig_2",
+     "rig_3"
+    ],
+    "default": "rig_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_1_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Loop 1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_1",
+       "on": {
+        "get": "loop_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_2_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Loop 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_2",
+       "on": {
+        "get": "loop_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_3_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Loop 3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_3",
+       "on": {
+        "get": "loop_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_4_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Loop 4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_4_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_4",
+       "on": {
+        "get": "loop_4_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "match": {
+      "get": "kemper_morph"
+     },
+     "cases": {
+      "off": "00FF00",
+      "half": "FFEE33",
+      "full": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "kemper_morph"
+     },
+     "cases": {
+      "off": "Off",
+      "half": "Half",
+      "full": "Full"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "kemper_morph"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": {
+         "match": {
+          "get": "kemper_morph"
+         },
+         "cases": {
+          "off": 0,
+          "half": 64,
+          "full": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "All Loops Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop_1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_2_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_2",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_3_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_3",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_4_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_4",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

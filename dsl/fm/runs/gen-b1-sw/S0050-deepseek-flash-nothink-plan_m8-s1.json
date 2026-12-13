@@ -1,0 +1,376 @@
+{
+ "case": "S0050",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 989,
+    "output": 178,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000322,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 9449,
+    "output": 382,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002992,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mobius",
+    "controls_mentioned": [
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Mobius on/off via bypass on ch 10 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 93 value 127 on ch 10."
+     },
+     {
+      "number": 3,
+      "does": "Steps through Chorus, Phaser, Rotary, Vibe and wraps around, sending CC 19 values 0, 6, 9, 11 on ch 10."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sends its position on CC 100."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Mobius on/off via bypass CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "blue",
+      "label": "Mobius"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycles Chorus/Phaser/Rotary/Vibe, CC19 values 0,6,9,11",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "modulation",
+      "channel": 10,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "chorus",
+        "colour": "green",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "phaser",
+        "colour": "cyan",
+        "label": "Phaser",
+        "cc_value": 6,
+        "cc": -1
+       },
+       {
+        "value": "rotary",
+        "colour": "orange",
+        "label": "Rotary",
+        "cc_value": 9,
+        "cc": -1
+       },
+       {
+        "value": "vibe",
+        "colour": "purple",
+        "label": "Vibe",
+        "cc_value": 11,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Sends pedal position on CC100",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   19,
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mobius",
+  "controls_mentioned": [
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Mobius on/off via bypass on ch 10 CC102."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 93 value 127 on ch 10."
+   },
+   {
+    "number": 3,
+    "does": "Steps through Chorus, Phaser, Rotary, Vibe and wraps around, sending CC 19 values 0, 6, 9, 11 on ch 10."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sends its position on CC 100."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mobius",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "modulation",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "phaser",
+     "rotary",
+     "vibe"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Mobius",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "modulation"
+     },
+     "cases": {
+      "chorus": "00FF00",
+      "phaser": "00FFFF",
+      "rotary": "FF8000",
+      "vibe": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "modulation"
+     },
+     "cases": {
+      "chorus": "Chorus",
+      "phaser": "Phaser",
+      "rotary": "Rotary",
+      "vibe": "Vibe"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "modulation"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "modulation"
+         },
+         "cases": {
+          "chorus": 0,
+          "phaser": 6,
+          "rotary": 9,
+          "vibe": 11
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

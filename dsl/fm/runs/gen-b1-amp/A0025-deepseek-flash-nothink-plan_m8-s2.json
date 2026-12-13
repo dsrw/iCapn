@@ -1,0 +1,399 @@
+{
+ "case": "A0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.07,
+   "wall": 2.07,
+   "tok": {
+    "prompt": 986,
+    "output": 235,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000352,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 8938,
+    "output": 355,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000586,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mark V",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects amp channel I: sends PC 1 on ch12 (one at a time); also sends CC20 value 0 on ch13 to bypass the boost (boost off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects amp channel II: sends PC 2 on ch12 (one at a time); also sends CC20 value 0 on ch13 to bypass the boost (boost off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects amp channel III: sends PC 3 on ch12 (one at a time); also sends CC20 value 127 on ch13 to engage the boost (boost on)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the amp's graphic EQ: sends CC70 on ch12, alternating value 127 (EQ on) and 0 (EQ off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select amp channel I, one at a time, boost off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "I",
+      "member": "none",
+      "channel": 12,
+      "program": 1,
+      "colour": "green",
+      "label": "I"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select amp channel II, one at a time, boost off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "II",
+      "member": "none",
+      "channel": 12,
+      "program": 2,
+      "colour": "amber",
+      "label": "II"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select amp channel III, one at a time, boost on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "III",
+      "member": "boost",
+      "channel": 12,
+      "program": 3,
+      "colour": "red",
+      "label": "III"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the amp's graphic EQ on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "eq",
+      "colour": "blue",
+      "label": "EQ"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12,
+   13
+  ],
+  "ccs": [
+   20,
+   70
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mark V",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects amp channel I: sends PC 1 on ch12 (one at a time); also sends CC20 value 0 on ch13 to bypass the boost (boost off)."
+   },
+   {
+    "number": 2,
+    "does": "Selects amp channel II: sends PC 2 on ch12 (one at a time); also sends CC20 value 0 on ch13 to bypass the boost (boost off)."
+   },
+   {
+    "number": 3,
+    "does": "Selects amp channel III: sends PC 3 on ch12 (one at a time); also sends CC20 value 127 on ch13 to engage the boost (boost on)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the amp's graphic EQ: sends CC70 on ch12, alternating value 127 (EQ on) and 0 (EQ off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mark V",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 20
+    }
+   },
+   "eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 70
+    },
+    "state": "eq_on"
+   }
+  },
+  "state": [
+   {
+    "id": "eq_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "I",
+     "II",
+     "III"
+    ],
+    "default": "I"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "III": "boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "I"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "I",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "I"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "II"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "II",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "II"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "III"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "III",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "III"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "eq_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "EQ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "eq_on"
+      },
+      {
+       "op": "effect",
+       "ref": "eq",
+       "on": {
+        "get": "eq_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

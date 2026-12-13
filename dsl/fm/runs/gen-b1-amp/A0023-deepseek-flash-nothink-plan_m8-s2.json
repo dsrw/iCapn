@@ -1,0 +1,647 @@
+{
+ "case": "A0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.47,
+   "wall": 3.48,
+   "tok": {
+    "prompt": 1067,
+    "output": 397,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000533,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.23,
+   "tok": {
+    "prompt": 9841,
+    "output": 707,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.001054,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass: ch14 CC37, value 127 = on / 0 = off; green when on, dim when off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles phaser bypass: ch14 CC38, value 127 = on / 0 = off; green when on, dim when off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass: ch14 CC39, value 127 = on / 0 = off; green when on, dim when off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass: ch14 CC40, value 127 = on / 0 = off; green when on, dim when off."
+     },
+     {
+      "number": 5,
+      "does": "Cycles song part Intro \u2192 Verse \u2192 Lead \u2192 Intro; shows part name on display; no MIDI sent, colour shows current part (e.g. white Intro, blue Verse, red Lead)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles current part on/off: on sends ch14 CC37/38/39/40 127 for the part's effects and 0 for all others (Intro: phaser+reverb; Verse: drive+reverb; Lead: drive+delay+reverb); off sends 0 to that part's effects only; lit when part on, dim when off."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends ch14 CC14 value 127 on each press; flashes on beat."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle phaser bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "green",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle song part Intro \u2192 Verse \u2192 Lead \u2192 Intro, showing part name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song_part",
+      "channel": 14,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "white",
+        "label": "INTRO",
+        "cc_value": 127,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "blue",
+        "label": "VERSE",
+        "cc_value": 127,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "LEAD",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle current song part on/off, applying its effect set",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "none",
+        "effects_on": [
+         "phaser",
+         "reverb"
+        ],
+        "colour": "white"
+       },
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "lead",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   14,
+   37,
+   38,
+   39,
+   40
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "FM9",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass: ch14 CC37, value 127 = on / 0 = off; green when on, dim when off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles phaser bypass: ch14 CC38, value 127 = on / 0 = off; green when on, dim when off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass: ch14 CC39, value 127 = on / 0 = off; green when on, dim when off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb bypass: ch14 CC40, value 127 = on / 0 = off; green when on, dim when off."
+   },
+   {
+    "number": 5,
+    "does": "Cycles song part Intro \u2192 Verse \u2192 Lead \u2192 Intro; shows part name on display; no MIDI sent, colour shows current part (e.g. white Intro, blue Verse, red Lead)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles current part on/off: on sends ch14 CC37/38/39/40 127 for the part's effects and 0 for all others (Intro: phaser+reverb; Verse: drive+reverb; Lead: drive+delay+reverb); off sends 0 to that part's effects only; lit when part on, dim when off."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends ch14 CC14 value 127 on each press; flashes on beat."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 38
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 39
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_part",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "lead"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [
+     "phaser",
+     "reverb"
+    ]
+   },
+   "verse": {
+    "effects_on": [
+     "drive",
+     "reverb"
+    ]
+   },
+   "lead": {
+    "effects_on": [
+     "drive",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "intro": "FFFFFF",
+      "verse": "0000FF",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "intro": "INTRO",
+      "verse": "VERSE",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song_part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "song_part"
+        },
+        "cases": {
+         "intro": "FFFFFF",
+         "verse": "0000FF",
+         "lead": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song_part"
+      },
+      "cases": {
+       "intro": "1F1F1F",
+       "verse": "00001F",
+       "lead": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song_part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song_part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song_part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

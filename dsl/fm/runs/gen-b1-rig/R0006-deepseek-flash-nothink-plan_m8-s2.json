@@ -1,0 +1,486 @@
+{
+ "case": "R0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 973,
+    "output": 318,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000448,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 9660,
+    "output": 517,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003142,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switches 1-4",
+     "toe switch on exp 1",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 20 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 21 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 22 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 23 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Toe switch on Exp 1: press toggles the wah block on/off via CC55 on MIDI channel 2 (0 = bypass, 127 = on); no MIDI sent for the pedal sweep."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sweep is assigned inside the Quad Cortex; no MIDI is sent for the sweep. Its toe switch toggles the wah block via CC55 on channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-style preset button sending PC 20",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "20",
+      "member": "none",
+      "channel": 2,
+      "program": 20,
+      "colour": "red",
+      "label": "PRESET 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-style preset button sending PC 21",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "21",
+      "member": "none",
+      "channel": 2,
+      "program": 21,
+      "colour": "green",
+      "label": "PRESET 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-style preset button sending PC 22",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "22",
+      "member": "none",
+      "channel": 2,
+      "program": 22,
+      "colour": "blue",
+      "label": "PRESET 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Radio-style preset button sending PC 23",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "23",
+      "member": "none",
+      "channel": 2,
+      "program": 23,
+      "colour": "purple",
+      "label": "PRESET 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toe switch toggles wah block on/off via CC55",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "yellow",
+      "label": "WAH"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah; sweep handled inside QC, no MIDI",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   55
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "switches 1-4",
+   "toe switch on exp 1",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 20 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 21 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 22 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 23 on MIDI channel 2; radio-style preset button (only one of 1-4 active at a time)."
+   },
+   {
+    "number": 5,
+    "does": "Toe switch on Exp 1: press toggles the wah block on/off via CC55 on MIDI channel 2 (0 = bypass, 127 = on); no MIDI sent for the pedal sweep."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sweep is assigned inside the Quad Cortex; no MIDI is sent for the sweep. Its toe switch toggles the wah block via CC55 on channel 2."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 55
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "20",
+     "21",
+     "22",
+     "23"
+    ],
+    "default": "20"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "20"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PRESET 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "20"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "21"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "21"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "22"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "22"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "23"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PRESET 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "23"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

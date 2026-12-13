@@ -1,0 +1,329 @@
+{
+ "case": "S0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 974,
+    "output": 113,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00024,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.2,
+   "wall": 2.24,
+   "tok": {
+    "prompt": 8479,
+    "output": 306,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00261,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles three routings and wraps, starting on Series: Series = CC 50 value 0 (green), Parallel = CC 50 value 1 (blue), A/B = CC 51 value 127 (orange)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Program A on/off via ch9 CC102 (bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles three routings and wraps, starting on Series: Series = CC 50 value 0 (green), Parallel = CC 50 value 1 (blue), A/B = CC 51 value 127 (orange).",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "routing",
+      "channel": 9,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "series",
+        "colour": "green",
+        "label": "Series",
+        "cc_value": 0,
+        "cc": 50
+       },
+       {
+        "value": "parallel",
+        "colour": "blue",
+        "label": "Parallel",
+        "cc_value": 1,
+        "cc": 50
+       },
+       {
+        "value": "a_b",
+        "colour": "orange",
+        "label": "A/B",
+        "cc_value": 127,
+        "cc": 51
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Program A on/off via ch9 CC102 (bypass).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "program_a",
+      "colour": "white",
+      "label": "Program A"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   50,
+   51,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles three routings and wraps, starting on Series: Series = CC 50 value 0 (green), Parallel = CC 50 value 1 (blue), A/B = CC 51 value 127 (orange)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Program A on/off via ch9 CC102 (bypass)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "program_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "program_a_on"
+   }
+  },
+  "state": [
+   {
+    "id": "program_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "routing",
+    "type": "enum",
+    "values": [
+     "series",
+     "parallel",
+     "a_b"
+    ],
+    "default": "series"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "routing"
+     },
+     "cases": {
+      "series": "00FF00",
+      "parallel": "0000FF",
+      "a_b": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "routing"
+     },
+     "cases": {
+      "series": "Series",
+      "parallel": "Parallel",
+      "a_b": "A/B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "routing"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "routing"
+         },
+         "series"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "routing"
+         },
+         "parallel"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "routing"
+         },
+         "a_b"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "program_a_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Program A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "program_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "program_a",
+       "on": {
+        "get": "program_a_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

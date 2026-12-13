@@ -1,0 +1,512 @@
+{
+ "case": "M0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 1050,
+    "output": 310,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000424,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 9566,
+    "output": 468,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.00076,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush",
+    "controls_mentioned": [
+     "drive",
+     "delay",
+     "reverb",
+     "tap",
+     "alt"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on MIDI ch13 CC20 (127 = on, 0 = off); while alt is held it becomes a momentary stutter on ch13 CC50 (127 while pressed, 0 on release) and shows red."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on MIDI ch13 CC21 (127 = on, 0 = off); while alt is held it becomes a momentary feedback runaway on ch13 CC51 (127 while pressed, 0 on release) and shows yellow."
+     },
+     {
+      "number": 3,
+      "does": "Toggles reverb bypass on MIDI ch13 CC22 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on MIDI ch13 CC64 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Alt modifier: does nothing by itself; while held, switch 1 becomes momentary stutter (CC50) and switch 2 becomes momentary feedback runaway (CC51); on release, switches 1 and 2 return to normal on/off and retain their previous on/off state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass; while alt held, momentary stutter on CC50, red",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE",
+      "while_held": "sw5",
+      "override_channel": 13,
+      "override_cc": 50,
+      "override_colour": "red",
+      "override_label": "STUTTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay bypass; while alt held, momentary feedback runaway on CC51, yellow",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY",
+      "while_held": "sw5",
+      "override_channel": 13,
+      "override_cc": 51,
+      "override_colour": "yellow",
+      "override_label": "FEEDBACK"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles reverb bypass on CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Alt modifier: held changes sw1/sw2 to momentary; does nothing itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "orange",
+      "label": "ALT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   50,
+   51,
+   64
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "HeadRush",
+  "controls_mentioned": [
+   "drive",
+   "delay",
+   "reverb",
+   "tap",
+   "alt"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on MIDI ch13 CC20 (127 = on, 0 = off); while alt is held it becomes a momentary stutter on ch13 CC50 (127 while pressed, 0 on release) and shows red."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on MIDI ch13 CC21 (127 = on, 0 = off); while alt is held it becomes a momentary feedback runaway on ch13 CC51 (127 while pressed, 0 on release) and shows yellow."
+   },
+   {
+    "number": 3,
+    "does": "Toggles reverb bypass on MIDI ch13 CC22 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Sends tap tempo on MIDI ch13 CC64 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Alt modifier: does nothing by itself; while held, switch 1 becomes momentary stutter (CC50) and switch 2 becomes momentary feedback runaway (CC51); on release, switches 1 and 2 return to normal on/off and retain their previous on/off state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 21
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 22
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "STUTTER"
+      }
+     ],
+     "else": "DRIVE"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "effect",
+         "ref": "drive",
+         "on": {
+          "get": "drive_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FEEDBACK"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 51,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 51,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "ALT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,283 @@
+{
+ "case": "S0066",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 962,
+    "output": 150,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00028,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 8761,
+    "output": 213,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002583,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide TimeFactor",
+    "controls_mentioned": [
+     "1 bypass toggle",
+     "2 tap",
+     "3 momentary Repeat"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle bypass on MIDI ch 16 with CC102 (127 = bypassed, 0 = active)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on MIDI ch 16: sends CC15 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Momentary Repeat on MIDI ch 16: sends CC16 value 127 on press and 0 on release; LED 3 lights blue while held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle TimeFactor bypass via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC15 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary Repeat, CC16 127 press / 0 release, blue while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 16,
+      "cc": 16,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "REPEAT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   15,
+   16,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Eventide TimeFactor",
+  "controls_mentioned": [
+   "1 bypass toggle",
+   "2 tap",
+   "3 momentary Repeat"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle bypass on MIDI ch 16 with CC102 (127 = bypassed, 0 = active)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo on MIDI ch 16: sends CC15 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Momentary Repeat on MIDI ch 16: sends CC16 value 127 on press and 0 on release; LED 3 lights blue while held."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide TimeFactor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "timefactor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 102
+    },
+    "state": "timefactor_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timefactor_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timefactor_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timefactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timefactor",
+       "on": {
+        "get": "timefactor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REPEAT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 16,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 16,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

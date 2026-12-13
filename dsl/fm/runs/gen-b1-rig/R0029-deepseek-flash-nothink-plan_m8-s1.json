@@ -1,0 +1,268 @@
+{
+ "case": "R0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 990,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00026,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 1028,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000267,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 9056,
+    "output": 137,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00258,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI Foot Controller",
+    "controls_mentioned": [
+     "exp 1",
+     "toe switch",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles fuzz on/off: ch12 CC3, 127 on / 0 off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1: rocking sends wah sweep on ch12 CC1; toe switch toggles wah on/off on ch12 CC2, 127 on / 0 off."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz on/off via ch12 CC3 (127 on, 0 off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "green",
+      "label": "FUZZ"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah on/off on ch12 CC2; rocking sends wah sweep on ch12 CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 12,
+      "cc": 1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (exp 1; toe switch; sw1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "MIDI Foot Controller",
+  "controls_mentioned": [
+   "exp 1",
+   "toe switch",
+   "sw1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles fuzz on/off: ch12 CC3, 127 on / 0 off."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1: rocking sends wah sweep on ch12 CC1; toe switch toggles wah on/off on ch12 CC2, 127 on / 0 off."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 2
+    },
+    "position": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 1
+    },
+    "state": "wah_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 3
+    },
+    "state": "fuzz_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

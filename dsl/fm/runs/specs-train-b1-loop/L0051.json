@@ -1,0 +1,143 @@
+{
+ "name": "L0051",
+ "steps": [
+  {
+   "comment": "press 3: PC 22",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog22"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: record",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc60 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 127",
+   "expression": 2,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch12 cc2 127"
+   ]
+  },
+  {
+   "comment": "press 5: play",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc61 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: PC 23",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog23"
+   ],
+   "led": {
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: overdub",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc60 0"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: stop",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc61 0"
+   ]
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 45",
+   "expression": 2,
+   "action": "change",
+   "position": 45,
+   "expect_midi": [
+    "cc ch12 cc2 45"
+   ]
+  },
+  {
+   "comment": "press 5: play from stopped",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc61 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

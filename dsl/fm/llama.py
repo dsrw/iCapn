@@ -28,14 +28,21 @@ MODELS = {
 LAMQ_MODELS = {
     "inkling54": "shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB",
 }
+# Fine-tuned students: MLX base model + LoRA adapter, served by mlx_student_server.py (.venv-mlx).
+# Prompts go without the schema text, as in training; the schema is still enforced.
+STUDENT_BASE = "mlx-community/gemma-4-e2b-it-4bit"
+STUDENT_MODELS = {"student-e2b": (STUDENT_BASE, "train/adapters/e2b-b1"),
+                  "base-e2b": (STUDENT_BASE, None)}  # the untuned base, same server, for comparison
 PORT = 8089
 LAMQ_PORT = 8090
+STUDENT_PORT = 8091
 CTX = 32768
 _server: dict = {"model": None, "proc": None}
 
 
 def url(model: str) -> str:
-    return f"http://127.0.0.1:{LAMQ_PORT if model in LAMQ_MODELS else PORT}"
+    port = LAMQ_PORT if model in LAMQ_MODELS else STUDENT_PORT if model in STUDENT_MODELS else PORT
+    return f"http://127.0.0.1:{port}"
 
 
 def to_json_schema(node: dict, defs: dict | None = None) -> dict:
@@ -107,8 +114,13 @@ def ensure_server(model: str):
     stop_server()
     subprocess.run(["pkill", "-f", f"llama-server.*--port {PORT}"], capture_output=True)
     subprocess.run(["pkill", "-f", f"lamq_server.py.*--port {LAMQ_PORT}"], capture_output=True)
+    subprocess.run(["pkill", "-f", f"mlx_student_server.py.*--port {STUDENT_PORT}"], capture_output=True)
     log = open(HERE / "runs" / f"llama-server-{model}.log", "w")
-    if model in LAMQ_MODELS:
+    if model in STUDENT_MODELS:
+        base, adapter = STUDENT_MODELS[model]
+        cmd = [str(HERE / ".venv-mlx" / "bin" / "python"), "-I", str(HERE / "mlx_student_server.py"), base,
+               "--port", str(STUDENT_PORT)] + (["--adapter", str(HERE / adapter)] if adapter else [])
+    elif model in LAMQ_MODELS:
         cmd = [str(HERE / ".venv-lamq" / "bin" / "python"), "-I", str(HERE / "lamq_server.py"),
                LAMQ_MODELS[model], "--port", str(LAMQ_PORT)]
     else:
@@ -141,7 +153,7 @@ def run_one(job: dict, model: str) -> dict:
     w0 = time.time()
     schema = job_schema(job)
     system = job.get("instructions") or "You are a helpful assistant."
-    if schema is not None and job.get("include_schema", True):
+    if schema is not None and job.get("include_schema", True) and not (STUDENT_MODELS.get(model) or (0, None))[1]:
         system += "\n\nRespond with JSON matching this schema:\n" + json.dumps(schema)
     body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": job["prompt"]}],
             "max_tokens": job.get("max_tokens", 2048),

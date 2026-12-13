@@ -1,0 +1,425 @@
+{
+ "case": "A0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 963,
+    "output": 216,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000322,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 9379,
+    "output": 416,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002937,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Victory V4 preamp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "Exp 1's toe switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 13 to select Clean (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 13 to select Gain 1 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 13 to select Gain 2 (one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Exp 1 toe switch press toggles boost: sends CC30 on channel 13 (bypass toggle)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 expression pedal; its toe switch toggles the boost (CC30 on channel 13)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean preamp (PC 0), one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp",
+      "value": "clean",
+      "member": "none",
+      "channel": 13,
+      "program": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Gain 1 preamp (PC 1), one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp",
+      "value": "gain1",
+      "member": "none",
+      "channel": 13,
+      "program": 1,
+      "colour": "amber",
+      "label": "Gain 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Gain 2 preamp (PC 2), one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp",
+      "value": "gain2",
+      "member": "none",
+      "channel": 13,
+      "program": 2,
+      "colour": "red",
+      "label": "Gain 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles boost (bypass CC30)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles boost (CC30)",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "boost"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   30
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Victory V4 preamp",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "Exp 1's toe switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on channel 13 to select Clean (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on channel 13 to select Gain 1 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on channel 13 to select Gain 2 (one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Exp 1 toe switch press toggles boost: sends CC30 on channel 13 (bypass toggle)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 expression pedal; its toe switch toggles the boost (CC30 on channel 13)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Victory V4 preamp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 30
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preamp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "gain1",
+     "gain2"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preamp",
+    "kind": "radio",
+    "state": "preamp",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp",
+          "prop": "active"
+         },
+         "gain1"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Gain 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp",
+       "value": "gain1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp",
+          "prop": "active"
+         },
+         "gain2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Gain 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp",
+       "value": "gain2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

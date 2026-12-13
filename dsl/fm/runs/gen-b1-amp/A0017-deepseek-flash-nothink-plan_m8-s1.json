@@ -1,0 +1,692 @@
+{
+ "case": "A0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.66,
+   "wall": 1.67,
+   "tok": {
+    "prompt": 988,
+    "output": 384,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000569,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.64,
+   "wall": 2.69,
+   "tok": {
+    "prompt": 9998,
+    "output": 758,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003457,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects patch PC 0 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Selects patch PC 1 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Selects patch PC 2 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Selects patch PC 3 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Toggles comp bypass on MIDI ch 13 CC16 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles OD/DS bypass on MIDI ch 13 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles delay bypass on MIDI ch 13 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo CC 80 value 127 on MIDI ch 13."
+     },
+     {
+      "number": 9,
+      "does": "Turns all effects off: sends CC16, CC17 and CC18 value 0 on MIDI ch 13."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch PC 0, radio-style with sw2-4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patches",
+      "value": "0",
+      "member": "none",
+      "channel": 13,
+      "program": 0,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch PC 1, radio-style with sw1-4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patches",
+      "value": "1",
+      "member": "none",
+      "channel": 13,
+      "program": 1,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch PC 2, radio-style with sw1-4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patches",
+      "value": "2",
+      "member": "none",
+      "channel": 13,
+      "program": 2,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select patch PC 3, radio-style with sw1-4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patches",
+      "value": "3",
+      "member": "none",
+      "channel": 13,
+      "program": 3,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp bypass on CC16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle OD/DS bypass on CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od_ds",
+      "colour": "orange",
+      "label": "OD/DS"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay bypass on CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Turn all effects off via CC16/17/18 = 0",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "od_ds",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   80
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-1000",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects patch PC 0 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Selects patch PC 1 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Selects patch PC 2 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Selects patch PC 3 on MIDI ch 13; radio-style, only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 5,
+    "does": "Toggles comp bypass on MIDI ch 13 CC16 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles OD/DS bypass on MIDI ch 13 CC17 (127 = on, 0 = off)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles delay bypass on MIDI ch 13 CC18 (127 = on, 0 = off)."
+   },
+   {
+    "number": 8,
+    "does": "Sends tap tempo CC 80 value 127 on MIDI ch 13."
+   },
+   {
+    "number": 9,
+    "does": "Turns all effects off: sends CC16, CC17 and CC18 value 0 on MIDI ch 13."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 16
+    },
+    "state": "comp_on"
+   },
+   "od_ds": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 17
+    },
+    "state": "od_ds_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 18
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_ds_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patches",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patches",
+    "kind": "radio",
+    "state": "patches",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patches",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patches",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patches",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patches",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patches",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patches",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patches",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patches",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_ds_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD/DS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_ds_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od_ds",
+       "on": {
+        "get": "od_ds_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "od_ds_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od_ds",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": [
+  2
+ ]
+}

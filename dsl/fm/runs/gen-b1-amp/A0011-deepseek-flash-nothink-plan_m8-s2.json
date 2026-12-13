@@ -1,0 +1,323 @@
+{
+ "case": "A0011",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 960,
+    "output": 249,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000361,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 8883,
+    "output": 222,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000448,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Victory Kraken preamp",
+    "controls_mentioned": [
+     "sw1 Gain 1",
+     "sw2 Gain 2",
+     "sw3 the boost"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Gain 1 on bypass channel 2 via CC20 (value 127 on, 0 off); turning Gain 1 on sends CC21 value 0 to switch Gain 2 off, so both are never on; LED red when Gain 1 is active, dim/off otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Gain 2 on bypass channel 2 via CC21 (value 127 on, 0 off); turning Gain 2 on sends CC20 value 0 to switch Gain 1 off, so both are never on; LED red when Gain 2 is active, dim/off otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles the boost on bypass channel 2 via CC22 (value 127 on, 0 off); LED green when boost is active, dim/off otherwise."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Gain 1, mutually exclusive with Gain 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_gain1",
+      "member": "amp_gain1",
+      "channel": 2,
+      "program": -1,
+      "colour": "red",
+      "label": "Gain 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Gain 2, mutually exclusive with Gain 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_gain2",
+      "member": "amp_gain2",
+      "channel": 2,
+      "program": -1,
+      "colour": "red",
+      "label": "Gain 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle the boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "Boost"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Victory Kraken preamp",
+  "controls_mentioned": [
+   "sw1 Gain 1",
+   "sw2 Gain 2",
+   "sw3 the boost"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Gain 1 on bypass channel 2 via CC20 (value 127 on, 0 off); turning Gain 1 on sends CC21 value 0 to switch Gain 2 off, so both are never on; LED red when Gain 1 is active, dim/off otherwise."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Gain 2 on bypass channel 2 via CC21 (value 127 on, 0 off); turning Gain 2 on sends CC20 value 0 to switch Gain 1 off, so both are never on; LED red when Gain 2 is active, dim/off otherwise."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles the boost on bypass channel 2 via CC22 (value 127 on, 0 off); LED green when boost is active, dim/off otherwise."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Victory Kraken preamp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_gain1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    }
+   },
+   "amp_gain2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 22
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_gain1",
+     "amp_gain2"
+    ],
+    "default": "amp_gain1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_gain1": "amp_gain1",
+     "amp_gain2": "amp_gain2"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_gain1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Gain 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_gain1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_gain2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Gain 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_gain2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

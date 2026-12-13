@@ -1,0 +1,551 @@
+{
+ "case": "L0011",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1019,
+    "output": 237,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000364,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 9262,
+    "output": 502,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000747,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 DL4 MkII",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Record/overdub/play toggle: press sends CC 60 value 127 (record), then CC 61 value 127 (play), cycling record \u2192 play \u2192 overdub \u2192 play \u2192 overdub; CC 60 value 0 selects overdub."
+     },
+     {
+      "number": 2,
+      "does": "Stop: sends CC 61 value 0 on channel 8."
+     },
+     {
+      "number": 3,
+      "does": "Play once: sends CC 62 value 127 on channel 8."
+     },
+     {
+      "number": 4,
+      "does": "Reverse on/off: toggles bypass of reverse effect via CC 65 on channel 8."
+     },
+     {
+      "number": 5,
+      "does": "Half speed on/off: toggles bypass of half_speed effect via CC 66 on channel 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Record/overdub/play looper cycling: record then play then overdub, play, overdub...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 8,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper: CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Play once: sends CC 62 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 62,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "PLAY ONCE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Reverse on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverse",
+      "colour": "purple",
+      "label": "REVERSE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Half speed on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "half_speed",
+      "colour": "cyan",
+      "label": "HALF SPD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   65,
+   66
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 DL4 MkII",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Record/overdub/play toggle: press sends CC 60 value 127 (record), then CC 61 value 127 (play), cycling record \u2192 play \u2192 overdub \u2192 play \u2192 overdub; CC 60 value 0 selects overdub."
+   },
+   {
+    "number": 2,
+    "does": "Stop: sends CC 61 value 0 on channel 8."
+   },
+   {
+    "number": 3,
+    "does": "Play once: sends CC 62 value 127 on channel 8."
+   },
+   {
+    "number": 4,
+    "does": "Reverse on/off: toggles bypass of reverse effect via CC 65 on channel 8."
+   },
+   {
+    "number": 5,
+    "does": "Half speed on/off: toggles bypass of half_speed effect via CC 66 on channel 8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 DL4 MkII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverse": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 65
+    },
+    "state": "reverse_on"
+   },
+   "half_speed": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 66
+    },
+    "state": "half_speed_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverse_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "half_speed_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "PLAY ONCE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 62,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverse_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERSE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverse_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverse",
+       "on": {
+        "get": "reverse_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "half_speed_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "HALF SPD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "half_speed_on"
+      },
+      {
+       "op": "effect",
+       "ref": "half_speed",
+       "on": {
+        "get": "half_speed_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

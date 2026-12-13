@@ -1,0 +1,385 @@
+{
+ "case": "A0052",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 990,
+    "output": 138,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000274,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 8672,
+    "output": 384,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002724,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Iridium",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles the amp: Round (yellow) > Chime (cyan) > Punch (red) > Round; ch2 CC19 values 1/2/3."
+     },
+     {
+      "number": 2,
+      "does": "Cycles room size: small > medium > large > small; ch2 CC20 values 0/64/127."
+     },
+     {
+      "number": 3,
+      "does": "Toggles on/off (bypass); ch2 CC102."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle amp Round > Chime > Punch > Round on CC19 values 1/2/3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp",
+      "channel": 2,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "round",
+        "colour": "yellow",
+        "label": "Round",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "chime",
+        "colour": "cyan",
+        "label": "Chime",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "punch",
+        "colour": "red",
+        "label": "Punch",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle room size small > medium > large > small on CC20 values 0/64/127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "room_size",
+      "channel": 2,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "small",
+        "colour": "green",
+        "label": "Small",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "Medium",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "large",
+        "colour": "blue",
+        "label": "Large",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Iridium on/off (bypass) via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "white",
+      "label": "Iridium"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   19,
+   20,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Iridium",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles the amp: Round (yellow) > Chime (cyan) > Punch (red) > Round; ch2 CC19 values 1/2/3."
+   },
+   {
+    "number": 2,
+    "does": "Cycles room size: small > medium > large > small; ch2 CC20 values 0/64/127."
+   },
+   {
+    "number": 3,
+    "does": "Toggles on/off (bypass); ch2 CC102."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Iridium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "round",
+     "chime",
+     "punch"
+    ],
+    "default": "round"
+   },
+   {
+    "id": "room_size",
+    "type": "enum",
+    "values": [
+     "small",
+     "medium",
+     "large"
+    ],
+    "default": "small"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "round": "FFEE33",
+      "chime": "00FFFF",
+      "punch": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp"
+     },
+     "cases": {
+      "round": "Round",
+      "chime": "Chime",
+      "punch": "Punch"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "amp"
+         },
+         "cases": {
+          "round": 1,
+          "chime": 2,
+          "punch": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "room_size"
+     },
+     "cases": {
+      "small": "00FF00",
+      "medium": "FFA000",
+      "large": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "room_size"
+     },
+     "cases": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "room_size"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "room_size"
+         },
+         "cases": {
+          "small": 0,
+          "medium": 64,
+          "large": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Iridium",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

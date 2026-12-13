@@ -1,0 +1,315 @@
+{
+ "case": "S0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 965,
+    "output": 142,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000272,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.32,
+   "wall": 2.36,
+   "tok": {
+    "prompt": 8572,
+    "output": 338,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002601,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TimeLine ch 1",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps feedback through 25/50/75/100% and loops, starting at 25%: CC 15 with values 32, 64, 96, 127."
+     },
+     {
+      "number": 2,
+      "does": "Returns straight back to 25% feedback: CC 15 value 32."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: CC 93 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles feedback 25/50/75/100% and loops, starting at 25%",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "feedback",
+      "channel": 1,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "25",
+        "colour": "green",
+        "label": "25%",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "50",
+        "colour": "yellow",
+        "label": "50%",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "75",
+        "colour": "orange",
+        "label": "75%",
+        "cc_value": 96,
+        "cc": -1
+       },
+       {
+        "value": "100",
+        "colour": "red",
+        "label": "100%",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jumps feedback straight back to 25%",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "feedback",
+      "value": "25",
+      "channel": 1,
+      "cc": 15,
+      "cc_value": 32,
+      "colour": "blue",
+      "label": "25%"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   15,
+   93
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "TimeLine ch 1",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps feedback through 25/50/75/100% and loops, starting at 25%: CC 15 with values 32, 64, 96, 127."
+   },
+   {
+    "number": 2,
+    "does": "Returns straight back to 25% feedback: CC 15 value 32."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: CC 93 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TimeLine ch 1",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "feedback",
+    "type": "enum",
+    "values": [
+     "25",
+     "50",
+     "75",
+     "100"
+    ],
+    "default": "25"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "25": "00FF00",
+      "50": "FFEE33",
+      "75": "FF8000",
+      "100": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "25": "25%",
+      "50": "50%",
+      "75": "75%",
+      "100": "100%"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "feedback"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 15,
+        "value": {
+         "match": {
+          "get": "feedback"
+         },
+         "cases": {
+          "25": 32,
+          "50": 64,
+          "75": 96,
+          "100": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "25%",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "feedback",
+       "value": "25"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 15,
+        "value": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

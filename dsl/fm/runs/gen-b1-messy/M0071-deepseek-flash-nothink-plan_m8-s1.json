@@ -1,0 +1,306 @@
+{
+ "case": "M0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 998,
+    "output": 138,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000277,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 8576,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002526,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide H9",
+    "controls_mentioned": [
+     "one switch",
+     "a second switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Each press cycles the reverb type on channel 8: Room (CC 30, value 127, green) \u2192 Hall (CC 31, value 127, blue) \u2192 Plate (CC 32, value 127, white) \u2192 back to Room; starts on Room."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 33, value 127 on channel 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles reverb type Room -> Hall -> Plate -> Room, each press sending its own CC on channel 8",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "reverb_type",
+      "channel": 8,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "room",
+        "colour": "green",
+        "label": "Room",
+        "cc_value": 127,
+        "cc": 30
+       },
+       {
+        "value": "hall",
+        "colour": "blue",
+        "label": "Hall",
+        "cc_value": 127,
+        "cc": 31
+       },
+       {
+        "value": "plate",
+        "colour": "white",
+        "label": "Plate",
+        "cc_value": 127,
+        "cc": 32
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: sends CC 33 value 127 on channel 8",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 33,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Eventide H9",
+  "controls_mentioned": [
+   "one switch",
+   "a second switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Each press cycles the reverb type on channel 8: Room (CC 30, value 127, green) \u2192 Hall (CC 31, value 127, blue) \u2192 Plate (CC 32, value 127, white) \u2192 back to Room; starts on Room."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 33, value 127 on channel 8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide H9",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "reverb_type",
+    "type": "enum",
+    "values": [
+     "room",
+     "hall",
+     "plate"
+    ],
+    "default": "room"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "reverb_type"
+     },
+     "cases": {
+      "room": "00FF00",
+      "hall": "0000FF",
+      "plate": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "reverb_type"
+     },
+     "cases": {
+      "room": "Room",
+      "hall": "Hall",
+      "plate": "Plate"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "reverb_type"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "room"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "hall"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 31,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "plate"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 32,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 33,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

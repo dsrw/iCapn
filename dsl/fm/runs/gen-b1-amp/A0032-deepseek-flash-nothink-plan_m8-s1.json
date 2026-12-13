@@ -1,0 +1,441 @@
+{
+ "case": "A0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.82,
+   "wall": 1.82,
+   "tok": {
+    "prompt": 1007,
+    "output": 310,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000486,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 9242,
+    "output": 380,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002852,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-100",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Select patch 1: send PC 0 on ch10; radio-button group with 2 and 3 (LED on when selected, off otherwise); also sends CC 79 value 0 on ch10 to switch solo_boost off."
+     },
+     {
+      "number": 2,
+      "does": "Select patch 2: send PC 1 on ch10; radio-button group with 1 and 3 (LED on when selected, off otherwise); also sends CC 79 value 0 on ch10 to switch solo_boost off."
+     },
+     {
+      "number": 3,
+      "does": "Select solo patch 3: send PC 2 on ch10; radio-button group with 1 and 2 (LED on when selected, off otherwise); also sends CC 79 value 127 on ch10 to switch solo_boost on."
+     },
+     {
+      "number": 4,
+      "does": "Toggle delay on/off: send CC 80 on ch10, alternating 127 (on) and 0 (off); LED on when delay is on, off when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Tap tempo: send CC 78 value 127 on ch10 on each press; LED flashes briefly on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch 1 (PC 0), radio group, solo boost off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "1",
+      "member": "none",
+      "channel": 10,
+      "program": 0,
+      "colour": "green",
+      "label": "PATCH 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch 2 (PC 1), radio group, solo boost off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "2",
+      "member": "none",
+      "channel": 10,
+      "program": 1,
+      "colour": "green",
+      "label": "PATCH 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select solo patch 3 (PC 2), radio group, solo boost on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "3",
+      "member": "solo_boost",
+      "channel": 10,
+      "program": 2,
+      "colour": "red",
+      "label": "SOLO"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, CC 78 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 78,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   78,
+   79,
+   80
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-100",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Select patch 1: send PC 0 on ch10; radio-button group with 2 and 3 (LED on when selected, off otherwise); also sends CC 79 value 0 on ch10 to switch solo_boost off."
+   },
+   {
+    "number": 2,
+    "does": "Select patch 2: send PC 1 on ch10; radio-button group with 1 and 3 (LED on when selected, off otherwise); also sends CC 79 value 0 on ch10 to switch solo_boost off."
+   },
+   {
+    "number": 3,
+    "does": "Select solo patch 3: send PC 2 on ch10; radio-button group with 1 and 2 (LED on when selected, off otherwise); also sends CC 79 value 127 on ch10 to switch solo_boost on."
+   },
+   {
+    "number": 4,
+    "does": "Toggle delay on/off: send CC 80 on ch10, alternating 127 (on) and 0 (off); LED on when delay is on, off when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Tap tempo: send CC 78 value 127 on ch10 on each press; LED flashes briefly on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "solo_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 79
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 80
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "3": "solo_boost"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PATCH 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PATCH 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SOLO",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 78,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

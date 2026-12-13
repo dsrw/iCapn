@@ -1,0 +1,378 @@
+{
+ "case": "A0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 984,
+    "output": 271,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000395,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.86,
+   "tok": {
+    "prompt": 9099,
+    "output": 379,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000626,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Rectifier",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel exclusively (radio with 2 and 3): sends ch16 CC90 value 127 to enable amp_clean, and CC91/CC92 value 0 to disable Vintage and Modern; lit when Clean is active."
+     },
+     {
+      "number": 2,
+      "does": "Selects Vintage channel exclusively (radio with 1 and 3): sends ch16 CC91 value 127 to enable amp_vintage, and CC90/CC92 value 0 to disable Clean and Modern; lit when Vintage is active."
+     },
+     {
+      "number": 3,
+      "does": "Selects Modern channel exclusively (radio with 1 and 2): sends ch16 CC92 value 127 to enable amp_modern, and CC90/CC91 value 0 to disable Clean and Vintage; lit when Modern is active."
+     },
+     {
+      "number": 4,
+      "does": "'Home' button: returns to Clean \u2014 sends ch16 CC90 value 127 and CC91/CC92 value 0, same as switch 1; Clean's light shows active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects Clean channel exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 16,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects Vintage channel exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_vintage",
+      "member": "amp_vintage",
+      "channel": 16,
+      "program": -1,
+      "colour": "orange",
+      "label": "Vintage"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects Modern channel exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_modern",
+      "member": "amp_modern",
+      "channel": 16,
+      "program": -1,
+      "colour": "red",
+      "label": "Modern"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Home button returns to Clean",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 16,
+      "program": -1,
+      "colour": "white",
+      "label": "Home"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   90,
+   91,
+   92
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Rectifier",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean channel exclusively (radio with 2 and 3): sends ch16 CC90 value 127 to enable amp_clean, and CC91/CC92 value 0 to disable Vintage and Modern; lit when Clean is active."
+   },
+   {
+    "number": 2,
+    "does": "Selects Vintage channel exclusively (radio with 1 and 3): sends ch16 CC91 value 127 to enable amp_vintage, and CC90/CC92 value 0 to disable Clean and Modern; lit when Vintage is active."
+   },
+   {
+    "number": 3,
+    "does": "Selects Modern channel exclusively (radio with 1 and 2): sends ch16 CC92 value 127 to enable amp_modern, and CC90/CC91 value 0 to disable Clean and Vintage; lit when Modern is active."
+   },
+   {
+    "number": 4,
+    "does": "'Home' button: returns to Clean \u2014 sends ch16 CC90 value 127 and CC91/CC92 value 0, same as switch 1; Clean's light shows active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Rectifier",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 90
+    }
+   },
+   "amp_vintage": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 91
+    }
+   },
+   "amp_modern": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 92
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_vintage",
+     "amp_modern"
+    ],
+    "default": "amp_clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_vintage": "amp_vintage",
+     "amp_modern": "amp_modern"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_vintage"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Vintage",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_vintage"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_modern"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Modern",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_modern"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Home",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

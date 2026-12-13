@@ -1,0 +1,552 @@
+{
+ "case": "L0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 1048,
+    "output": 278,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00046,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 10075,
+    "output": 471,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003211,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal Axe-Fx III",
+    "controls_mentioned": [
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Footswitch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles looper record/play/overdub: sends CC28 value 127 to record (red), CC29 value 127 to play (green), CC30 value 127 to overdub (yellow), sequence record -> play -> overdub -> play -> overdub, all on MIDI ch 13."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC31 value 127 on MIDI ch 13 to stop the loop."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles loop reverse on/off via bypass CC32 on MIDI ch 13."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles loop half-speed on/off via bypass CC33 on MIDI ch 13."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 controls loop level, sent as CC34 on MIDI ch 13."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record/play/overdub cycling: record -> play -> overdub -> play -> overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 13,
+      "record_cc": 28,
+      "record_value": 127,
+      "play_cc": 29,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the loop with CC31 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 13,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle loop reverse on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_reverse",
+      "colour": "blue",
+      "label": "REV"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle loop half-speed on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_half_speed",
+      "colour": "purple",
+      "label": "HALF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal controls loop level via CC34",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 13,
+      "cc": 34
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal Axe-Fx III",
+  "controls_mentioned": [
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3",
+   "Footswitch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles looper record/play/overdub: sends CC28 value 127 to record (red), CC29 value 127 to play (green), CC30 value 127 to overdub (yellow), sequence record -> play -> overdub -> play -> overdub, all on MIDI ch 13."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC31 value 127 on MIDI ch 13 to stop the loop."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles loop reverse on/off via bypass CC32 on MIDI ch 13."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles loop half-speed on/off via bypass CC33 on MIDI ch 13."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 controls loop level, sent as CC34 on MIDI ch 13."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal Axe-Fx III",
+   "default_channel": 1
+  },
+  "bindings": {
+   "loop_reverse": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 32
+    },
+    "state": "loop_reverse_on"
+   },
+   "loop_half_speed": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 33
+    },
+    "state": "loop_half_speed_on"
+   }
+  },
+  "state": [
+   {
+    "id": "loop_reverse_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_half_speed_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 28,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 13,
+            "cc": 29,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 13,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 13,
+                "cc": 29,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 13,
+                  "cc": 29,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_reverse_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_reverse_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_reverse",
+       "on": {
+        "get": "loop_reverse_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_half_speed_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HALF",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_half_speed_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_half_speed",
+       "on": {
+        "get": "loop_half_speed_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 34,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

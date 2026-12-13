@@ -1,0 +1,385 @@
+{
+ "case": "S0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 1011,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000302,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.73,
+   "wall": 2.77,
+   "tok": {
+    "prompt": 8480,
+    "output": 412,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.0027,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "NightSky",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles states: bypassed -> on (CC 102 value 127) -> frozen (CC 22 value 127) -> unfrozen (CC 22 value 0, back to plain on) -> frozen -> unfrozen; after on, only flips freeze. LED: off when bypassed, white when on, blue when frozen."
+     },
+     {
+      "number": 2,
+      "does": "Turns NightSky off (CC 102 value 0) and resets switch 1 to bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps bypassed -> on -> frozen -> unfrozen, then only flips freeze; LEDs off/white/blue",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "nightsky_state",
+      "transitions": [
+       {
+        "from": "bypassed",
+        "to": "on",
+        "channel": 4,
+        "cc": 102,
+        "cc_value": 127
+       },
+       {
+        "from": "on",
+        "to": "frozen",
+        "channel": 4,
+        "cc": 22,
+        "cc_value": 127
+       },
+       {
+        "from": "frozen",
+        "to": "unfrozen",
+        "channel": 4,
+        "cc": 22,
+        "cc_value": 0
+       },
+       {
+        "from": "unfrozen",
+        "to": "frozen",
+        "channel": 4,
+        "cc": 22,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "bypassed",
+        "colour": "off",
+        "label": "BYP"
+       },
+       {
+        "value": "on",
+        "colour": "white",
+        "label": "ON"
+       },
+       {
+        "value": "frozen",
+        "colour": "blue",
+        "label": "FRZ"
+       },
+       {
+        "value": "unfrozen",
+        "colour": "white",
+        "label": "ON"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Turns NightSky off and resets switch 1 to bypassed",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "nightsky_state",
+      "value": "bypassed",
+      "channel": 4,
+      "cc": 102,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "NightSky",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles states: bypassed -> on (CC 102 value 127) -> frozen (CC 22 value 127) -> unfrozen (CC 22 value 0, back to plain on) -> frozen -> unfrozen; after on, only flips freeze. LED: off when bypassed, white when on, blue when frozen."
+   },
+   {
+    "number": 2,
+    "does": "Turns NightSky off (CC 102 value 0) and resets switch 1 to bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "NightSky",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "nightsky_state",
+    "type": "enum",
+    "values": [
+     "bypassed",
+     "on",
+     "frozen",
+     "unfrozen"
+    ],
+    "default": "bypassed"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "nightsky_state"
+     },
+     "cases": {
+      "bypassed": "000000",
+      "on": "FFFFFF",
+      "frozen": "0000FF",
+      "unfrozen": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "nightsky_state"
+     },
+     "cases": {
+      "bypassed": "BYP",
+      "on": "ON",
+      "frozen": "FRZ",
+      "unfrozen": "ON"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "nightsky_state"
+         },
+         "bypassed"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "nightsky_state",
+         "value": "on"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 102,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "nightsky_state"
+           },
+           "on"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "nightsky_state",
+           "value": "frozen"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 22,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "nightsky_state"
+             },
+             "frozen"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "nightsky_state",
+             "value": "unfrozen"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 22,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "nightsky_state"
+               },
+               "unfrozen"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "nightsky_state",
+               "value": "frozen"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 4,
+                "cc": 22,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "nightsky_state",
+       "value": "bypassed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 102,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

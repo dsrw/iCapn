@@ -1,0 +1,516 @@
+{
+ "case": "A0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 994,
+    "output": 258,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00042,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 9837,
+    "output": 452,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003117,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana Gen 3",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects channel A1 via PC 1 on MIDI ch 3; switch lit in radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Press selects channel A2 via PC 2 on MIDI ch 3; switch lit in radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Press selects channel B1 via PC 3 on MIDI ch 3; switch lit in radio colour."
+     },
+     {
+      "number": 4,
+      "does": "Press selects channel B2 via PC 4 on MIDI ch 3; switch lit in radio colour."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb on/off via ch 3 CC20 bypass."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls wah: toe switch toggles wah on/off via ch 3 CC18 bypass, and the pedal sweeps wah on ch 3 CC17."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel A1 via PC 1, one of four radio choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "A1",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "red",
+      "label": "A1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel A2 via PC 2, one of four radio choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "A2",
+      "member": "none",
+      "channel": 3,
+      "program": 2,
+      "colour": "red",
+      "label": "A2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel B1 via PC 3, one of four radio choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "B1",
+      "member": "none",
+      "channel": 3,
+      "program": 3,
+      "colour": "red",
+      "label": "B1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select channel B2 via PC 4, one of four radio choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "B2",
+      "member": "none",
+      "channel": 3,
+      "program": 4,
+      "colour": "red",
+      "label": "B2"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off via CC20 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah, pedal sweeps wah on CC17",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 3,
+      "cc": 17
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   17,
+   18,
+   20
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana Gen 3",
+  "controls_mentioned": [
+   "buttons 1-4",
+   "Button 5",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects channel A1 via PC 1 on MIDI ch 3; switch lit in radio colour."
+   },
+   {
+    "number": 2,
+    "does": "Press selects channel A2 via PC 2 on MIDI ch 3; switch lit in radio colour."
+   },
+   {
+    "number": 3,
+    "does": "Press selects channel B1 via PC 3 on MIDI ch 3; switch lit in radio colour."
+   },
+   {
+    "number": 4,
+    "does": "Press selects channel B2 via PC 4 on MIDI ch 3; switch lit in radio colour."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles reverb on/off via ch 3 CC20 bypass."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls wah: toe switch toggles wah on/off via ch 3 CC18 bypass, and the pedal sweeps wah on ch 3 CC17."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana Gen 3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "wah_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "A1",
+     "A2",
+     "B1",
+     "B2"
+    ],
+    "default": "A1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "A1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "A1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "A2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "A2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "B1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "B1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "B1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "B2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "B2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "B2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 17,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

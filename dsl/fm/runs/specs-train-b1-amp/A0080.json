@@ -1,0 +1,147 @@
+{
+ "name": "A0080",
+ "steps": [
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc50 0",
+    "cc ch4 cc51 0",
+    "cc ch4 cc52 0",
+    "cc ch4 cc53 127"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark",
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc54 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc55 127"
+   ],
+   "led": {
+    "6": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: reset",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc54 0",
+    "cc ch4 cc55 0",
+    "cc ch4 cc51 0",
+    "cc ch4 cc52 0",
+    "cc ch4 cc53 0",
+    "cc ch4 cc50 127"
+   ],
+   "led": {
+    "5": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc50 0",
+    "cc ch4 cc51 127",
+    "cc ch4 cc52 0",
+    "cc ch4 cc53 0"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "yellow",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc55 127"
+   ],
+   "led": {
+    "6": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: reset",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc54 0",
+    "cc ch4 cc55 0",
+    "cc ch4 cc51 0",
+    "cc ch4 cc52 0",
+    "cc ch4 cc53 0",
+    "cc ch4 cc50 127"
+   ],
+   "led": {
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

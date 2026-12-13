@@ -1,0 +1,280 @@
+{
+ "case": "M0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 989,
+    "output": 140,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000277,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 8466,
+    "output": 209,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00249,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mercury 7 MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Mercury 7 bypass on channel 4 (CC14, 0/127) like a normal pedal."
+     },
+     {
+      "number": 2,
+      "does": "Press steps the Mercury 7 flux knob through Low (CC19=20) \u2192 Med (CC19=64) \u2192 High (CC19=110) on channel 4, wrapping back to Low after High; the screen shows Low, Med or High to indicate the current setting."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Mercury 7 bypass like a normal pedal",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercury7",
+      "colour": "blue",
+      "label": "M7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle flux knob Low/Med/High, wrapping back to Low",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "flux",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "green",
+        "label": "Low",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "med",
+        "colour": "amber",
+        "label": "Med",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "red",
+        "label": "High",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   14,
+   19
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mercury 7 MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Mercury 7 bypass on channel 4 (CC14, 0/127) like a normal pedal."
+   },
+   {
+    "number": 2,
+    "does": "Press steps the Mercury 7 flux knob through Low (CC19=20) \u2192 Med (CC19=64) \u2192 High (CC19=110) on channel 4, wrapping back to Low after High; the screen shows Low, Med or High to indicate the current setting."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mercury 7 MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mercury7": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "mercury7_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mercury7_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flux",
+    "type": "enum",
+    "values": [
+     "low",
+     "med",
+     "high"
+    ],
+    "default": "low"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercury7_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "M7",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercury7_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercury7",
+       "on": {
+        "get": "mercury7_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "flux"
+     },
+     "cases": {
+      "low": "00FF00",
+      "med": "FFA000",
+      "high": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "flux"
+     },
+     "cases": {
+      "low": "Low",
+      "med": "Med",
+      "high": "High"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "flux"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "flux"
+         },
+         "cases": {
+          "low": 20,
+          "med": 64,
+          "high": 110
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,594 @@
+{
+ "case": "A0050",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.88,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 1037,
+    "output": 435,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000645,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.11,
+   "wall": 2.12,
+   "tok": {
+    "prompt": 9754,
+    "output": 607,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003278,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Victory Sheriff",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Select Clean: bypass amp_clean (ch10 CC20, value 0 = engaged) and engage Overdrive's complement by bypassing amp_overdrive (ch10 CC21, value 127); mutually exclusive with switch 2. No colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Select Overdrive: bypass amp_overdrive (ch10 CC21, value 0 = engaged) and bypass amp_clean (ch10 CC20, value 127); mutually exclusive with switch 1. No colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Toggle chorus on/off: bypass chorus (ch15 CC30), value 0 = on, 127 = off. No colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Toggle delay on/off: bypass delay (ch15 CC31), value 0 = on, 127 = off. No colour specified."
+     },
+     {
+      "number": 5,
+      "does": "Toggle Quiet/Loud setting, starting on Quiet; Quiet = blue, Loud = red. Pressing flips state and updates colour; no MIDI sent by itself."
+     },
+     {
+      "number": 6,
+      "does": "Engage current setting: Quiet = engage amp_clean (ch10 CC20 value 0), bypass amp_overdrive (ch10 CC21 value 127), engage chorus (ch15 CC30 value 0), engage delay (ch15 CC31 value 0); Loud = engage amp_overdrive (ch10 CC21 value 0), bypass amp_clean (ch10 CC20 value 127), bypass chorus (ch15 CC30 value 127), engage delay (ch15 CC31 value 0). Disengaging turns off only the setting's effects (bypass them) and leaves the amp alone. No colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp, mutually exclusive with Overdrive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 10,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Overdrive amp, mutually exclusive with Clean",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "overdrive",
+      "member": "amp_overdrive",
+      "channel": 10,
+      "program": -1,
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Flip Quiet/Loud setting, starts Quiet (blue), Loud red",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setting",
+      "channel": 10,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "quiet",
+        "colour": "blue",
+        "label": "Quiet",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "loud",
+        "colour": "red",
+        "label": "Loud",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Engage/disengage the current Quiet or Loud setting",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setting",
+      "scenes": [
+       {
+        "value": "quiet",
+        "amp": "clean",
+        "effects_on": [
+         "chorus",
+         "delay"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "loud",
+        "amp": "overdrive",
+        "effects_on": [
+         "delay"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 37,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10,
+   15
+  ],
+  "ccs": [
+   20,
+   21,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Victory Sheriff",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Select Clean: bypass amp_clean (ch10 CC20, value 0 = engaged) and engage Overdrive's complement by bypassing amp_overdrive (ch10 CC21, value 127); mutually exclusive with switch 2. No colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Select Overdrive: bypass amp_overdrive (ch10 CC21, value 0 = engaged) and bypass amp_clean (ch10 CC20, value 127); mutually exclusive with switch 1. No colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Toggle chorus on/off: bypass chorus (ch15 CC30), value 0 = on, 127 = off. No colour specified."
+   },
+   {
+    "number": 4,
+    "does": "Toggle delay on/off: bypass delay (ch15 CC31), value 0 = on, 127 = off. No colour specified."
+   },
+   {
+    "number": 5,
+    "does": "Toggle Quiet/Loud setting, starting on Quiet; Quiet = blue, Loud = red. Pressing flips state and updates colour; no MIDI sent by itself."
+   },
+   {
+    "number": 6,
+    "does": "Engage current setting: Quiet = engage amp_clean (ch10 CC20 value 0), bypass amp_overdrive (ch10 CC21 value 127), engage chorus (ch15 CC30 value 0), engage delay (ch15 CC31 value 0); Loud = engage amp_overdrive (ch10 CC21 value 0), bypass amp_clean (ch10 CC20 value 127), bypass chorus (ch15 CC30 value 127), engage delay (ch15 CC31 value 0). Disengaging turns off only the setting's effects (bypass them) and leaves the amp alone. No colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Victory Sheriff",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 20
+    }
+   },
+   "amp_overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 21
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 30
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 31
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setting",
+    "type": "enum",
+    "values": [
+     "quiet",
+     "loud"
+    ],
+    "default": "quiet"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "overdrive"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "overdrive": "amp_overdrive"
+    }
+   }
+  ],
+  "scenes": {
+   "quiet": {
+    "effects_on": [
+     "chorus",
+     "delay"
+    ],
+    "amp": "clean"
+   },
+   "loud": {
+    "effects_on": [
+     "delay"
+    ],
+    "amp": "overdrive"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "overdrive"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "overdrive"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "setting"
+     },
+     "cases": {
+      "quiet": "0000FF",
+      "loud": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "setting"
+     },
+     "cases": {
+      "quiet": "Quiet",
+      "loud": "Loud"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "setting"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "setting"
+        },
+        "cases": {
+         "quiet": "0000FF",
+         "loud": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "setting"
+      },
+      "cases": {
+       "quiet": "00001F",
+       "loud": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "setting"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "setting"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "setting"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 37,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 37,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,495 @@
+{
+ "case": "M0048",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 1014,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000442,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 9338,
+    "output": 523,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000795,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper MIDI foot controller",
+    "controls_mentioned": [
+     "bottom row switch 1",
+     "bottom row switch 2",
+     "bottom row switch 3",
+     "top row switch 4",
+     "top row switch 5",
+     "top row switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Amp channel 1 select: sends PC 1 on channel 2; lights only while active (one-of-three), others off."
+     },
+     {
+      "number": 2,
+      "does": "Amp channel 2 select: sends PC 2 on channel 2; lights only while active (one-of-three), others off."
+     },
+     {
+      "number": 3,
+      "does": "Amp channel 3 select: sends PC 3 on channel 2; lights only while active (one-of-three), others off."
+     },
+     {
+      "number": 4,
+      "does": "Delay bypass toggle (latching): sends CC27 on channel 2, value 0/127 alternating; lit when delay on."
+     },
+     {
+      "number": 5,
+      "does": "Reverb bypass toggle (latching): sends CC28 on channel 2, value 0/127 alternating; lit when reverb on."
+     },
+     {
+      "number": 6,
+      "does": "Tap tempo: sends CC30 on channel 2 on each press; brief flash colour on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Amp channel 1 select, one of three, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Amp channel 2 select, one of three, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "green",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Amp channel 3 select, one of three, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 2,
+      "program": 3,
+      "colour": "green",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Delay bypass toggle, lit when delay on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reverb bypass toggle, lit when reverb on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REV"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo, sends CC30 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   27,
+   28,
+   30
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper MIDI foot controller",
+  "controls_mentioned": [
+   "bottom row switch 1",
+   "bottom row switch 2",
+   "bottom row switch 3",
+   "top row switch 4",
+   "top row switch 5",
+   "top row switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Amp channel 1 select: sends PC 1 on channel 2; lights only while active (one-of-three), others off."
+   },
+   {
+    "number": 2,
+    "does": "Amp channel 2 select: sends PC 2 on channel 2; lights only while active (one-of-three), others off."
+   },
+   {
+    "number": 3,
+    "does": "Amp channel 3 select: sends PC 3 on channel 2; lights only while active (one-of-three), others off."
+   },
+   {
+    "number": 4,
+    "does": "Delay bypass toggle (latching): sends CC27 on channel 2, value 0/127 alternating; lit when delay on."
+   },
+   {
+    "number": 5,
+    "does": "Reverb bypass toggle (latching): sends CC28 on channel 2, value 0/127 alternating; lit when reverb on."
+   },
+   {
+    "number": 6,
+    "does": "Tap tempo: sends CC30 on channel 2 on each press; brief flash colour on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 28
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

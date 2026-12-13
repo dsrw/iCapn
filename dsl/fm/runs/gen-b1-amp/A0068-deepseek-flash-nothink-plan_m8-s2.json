@@ -1,0 +1,541 @@
+{
+ "case": "A0068",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 944,
+    "output": 187,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000282,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 1.99,
+   "tok": {
+    "prompt": 8896,
+    "output": 474,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000716,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Stomp XL",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends preset PC 20 on channel 3; colour radio."
+     },
+     {
+      "number": 2,
+      "does": "Press sends preset PC 21 on channel 3; colour radio."
+     },
+     {
+      "number": 3,
+      "does": "Press sends preset PC 22 on channel 3; colour radio."
+     },
+     {
+      "number": 4,
+      "does": "Press sends preset PC 23 on channel 3; colour radio."
+     },
+     {
+      "number": 5,
+      "does": "Press cycles snapshots 1 > 2 > 3 > 1, sending CC 69 on channel 3 with value 0 for snapshot 1, 1 for snapshot 2, 2 for snapshot 3; displays the snapshot number."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 20, one of four radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "20",
+      "member": "none",
+      "channel": 3,
+      "program": 20,
+      "colour": "red",
+      "label": "PC20"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 21, one of four radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "21",
+      "member": "none",
+      "channel": 3,
+      "program": 21,
+      "colour": "red",
+      "label": "PC21"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 22, one of four radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "22",
+      "member": "none",
+      "channel": 3,
+      "program": 22,
+      "colour": "red",
+      "label": "PC22"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 23, one of four radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "23",
+      "member": "none",
+      "channel": 3,
+      "program": 23,
+      "colour": "red",
+      "label": "PC23"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle snapshots 1 > 2 > 3 > 1 on CC 69, showing number",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 3,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "green",
+        "label": "3",
+        "cc_value": 2,
+        "cc": 69
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   69
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Stomp XL",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends preset PC 20 on channel 3; colour radio."
+   },
+   {
+    "number": 2,
+    "does": "Press sends preset PC 21 on channel 3; colour radio."
+   },
+   {
+    "number": 3,
+    "does": "Press sends preset PC 22 on channel 3; colour radio."
+   },
+   {
+    "number": 4,
+    "does": "Press sends preset PC 23 on channel 3; colour radio."
+   },
+   {
+    "number": 5,
+    "does": "Press cycles snapshots 1 > 2 > 3 > 1, sending CC 69 on channel 3 with value 0 for snapshot 1, 1 for snapshot 2, 2 for snapshot 3; displays the snapshot number."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Stomp XL",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "20",
+     "21",
+     "22",
+     "23"
+    ],
+    "default": "20"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "20"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC20",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "20"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "21"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC21",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "21"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "22"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC22",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "22"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "23"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC23",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "23"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "00FF00",
+      "2": "00FF00",
+      "3": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": [
+  21,
+  22
+ ]
+}

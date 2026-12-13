@@ -1,0 +1,468 @@
+{
+ "case": "A0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 963,
+    "output": 283,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000403,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.82,
+   "wall": 1.87,
+   "tok": {
+    "prompt": 9033,
+    "output": 501,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.00079,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX on MIDI channel 4",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 64 on MIDI channel 4 to recall preset 1; one of sw1/sw2/sw3 is lit to show the active preset."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 65 on MIDI channel 4 to recall preset 2; one of sw1/sw2/sw3 is lit to show the active preset."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 66 on MIDI channel 4 to recall preset 3; one of sw1/sw2/sw3 is lit to show the active preset."
+     },
+     {
+      "number": 4,
+      "does": "Press cycles snapshots 1 > 2 > 3 > 1 via CC 69 on MIDI channel 4 with values 0, 1, 2; coloured red for snapshot 1, green for snapshot 2, blue for snapshot 3."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 64 value 127 on MIDI channel 4 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 64, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 64,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 65, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 65,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 66, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 4,
+      "program": 66,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle snapshots 1>2>3>1 via CC 69 values 0,1,2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 4,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "snapshot_1",
+        "colour": "red",
+        "label": "S1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_2",
+        "colour": "green",
+        "label": "S2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_3",
+        "colour": "blue",
+        "label": "S3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo: send CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   64,
+   69
+  ],
+  "programs": [
+   64,
+   65,
+   66
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX on MIDI channel 4",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 64 on MIDI channel 4 to recall preset 1; one of sw1/sw2/sw3 is lit to show the active preset."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 65 on MIDI channel 4 to recall preset 2; one of sw1/sw2/sw3 is lit to show the active preset."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 66 on MIDI channel 4 to recall preset 3; one of sw1/sw2/sw3 is lit to show the active preset."
+   },
+   {
+    "number": 4,
+    "does": "Press cycles snapshots 1 > 2 > 3 > 1 via CC 69 on MIDI channel 4 with values 0, 1, 2; coloured red for snapshot 1, green for snapshot 2, blue for snapshot 3."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 64 value 127 on MIDI channel 4 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX on MIDI channel 4",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "snapshot_1",
+     "snapshot_2",
+     "snapshot_3"
+    ],
+    "default": "snapshot_1"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 64
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 65
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 66
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "FF0000",
+      "snapshot_2": "00FF00",
+      "snapshot_3": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "S1",
+      "snapshot_2": "S2",
+      "snapshot_3": "S3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "snapshot_1": 0,
+          "snapshot_2": 1,
+          "snapshot_3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

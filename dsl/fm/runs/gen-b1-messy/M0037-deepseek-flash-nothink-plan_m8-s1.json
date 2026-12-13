@@ -1,0 +1,312 @@
+{
+ "case": "M0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 975,
+    "output": 174,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000313,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 9509,
+    "output": 235,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002796,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "SY-1000",
+    "controls_mentioned": [
+     "exp1",
+     "exp2 toe switch",
+     "fs1",
+     "fs2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the lead synth on/off via bypass on ch16 CC82 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Sends tap tempo on ch16 CC80, value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal bending pitch, sent as ch16 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch only: toggles the harmonist via bypass on ch16 CC81 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles lead synth on/off via bypass CC82 on ch16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lead_synth",
+      "colour": "blue",
+      "label": "LEAD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo on CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Pitch bend expression sent as CC1 on ch16",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 16,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles harmonist via bypass CC81 on ch16",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "harmonist"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   1,
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "SY-1000",
+  "controls_mentioned": [
+   "exp1",
+   "exp2 toe switch",
+   "fs1",
+   "fs2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the lead synth on/off via bypass on ch16 CC82 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Sends tap tempo on ch16 CC80, value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal bending pitch, sent as ch16 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Toe switch only: toggles the harmonist via bypass on ch16 CC81 (127 = on, 0 = off)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "SY-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmonist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 81
+    },
+    "state": "harmonist_on"
+   },
+   "lead_synth": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 82
+    },
+    "state": "lead_synth_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmonist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lead_synth_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lead_synth_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lead_synth_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lead_synth",
+       "on": {
+        "get": "lead_synth_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmonist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmonist",
+       "on": {
+        "get": "harmonist_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

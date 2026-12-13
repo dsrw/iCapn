@@ -1,0 +1,569 @@
+{
+ "case": "R0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 1041,
+    "output": 262,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000363,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.02,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 9769,
+    "output": 562,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000858,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Nord-ish organ guitar controller (Lex rotary ch9, HX Effects ch4)",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Lex rotary on/off via ch9 CC20 bypass; LED shows Lex state."
+     },
+     {
+      "number": 2,
+      "does": "Each press steps rotor speed Slow -> Fast -> Brake -> Slow: Slow sends ch9 CC30 value 127 with blue LED, Fast sends CC31 value 127 with red LED, Brake sends CC32 value 127 with white LED; starts on Slow."
+     },
+     {
+      "number": 3,
+      "does": "Toggles HX drive on/off via ch4 CC50 bypass."
+     },
+     {
+      "number": 4,
+      "does": "Toggles HX chorus on/off via ch4 CC51 bypass."
+     },
+     {
+      "number": 5,
+      "does": "Toggles HX reverb on/off via ch4 CC52 bypass."
+     },
+     {
+      "number": 6,
+      "does": "Sends HX tap tempo on ch4 CC64 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Lex rotary on/off; LED shows its state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lex",
+      "colour": "blue",
+      "label": "LEX"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Steps rotor speed Slow -> Fast -> Brake -> Slow",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rotor_speed",
+      "channel": 9,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "slow",
+        "colour": "blue",
+        "label": "SLOW",
+        "cc_value": 127,
+        "cc": 30
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "FAST",
+        "cc_value": 127,
+        "cc": 31
+       },
+       {
+        "value": "brake",
+        "colour": "white",
+        "label": "BRAKE",
+        "cc_value": 127,
+        "cc": 32
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles HX drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles HX chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles HX reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Sends HX tap tempo CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   9
+  ],
+  "ccs": [
+   20,
+   30,
+   31,
+   32,
+   50,
+   51,
+   52,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Nord-ish organ guitar controller (Lex rotary ch9, HX Effects ch4)",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Lex rotary on/off via ch9 CC20 bypass; LED shows Lex state."
+   },
+   {
+    "number": 2,
+    "does": "Each press steps rotor speed Slow -> Fast -> Brake -> Slow: Slow sends ch9 CC30 value 127 with blue LED, Fast sends CC31 value 127 with red LED, Brake sends CC32 value 127 with white LED; starts on Slow."
+   },
+   {
+    "number": 3,
+    "does": "Toggles HX drive on/off via ch4 CC50 bypass."
+   },
+   {
+    "number": 4,
+    "does": "Toggles HX chorus on/off via ch4 CC51 bypass."
+   },
+   {
+    "number": 5,
+    "does": "Toggles HX reverb on/off via ch4 CC52 bypass."
+   },
+   {
+    "number": 6,
+    "does": "Sends HX tap tempo on ch4 CC64 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Nord-ish organ guitar controller (Lex rotary ch9, HX Effects ch4)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "lex": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 20
+    },
+    "state": "lex_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "lex_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rotor_speed",
+    "type": "enum",
+    "values": [
+     "slow",
+     "fast",
+     "brake"
+    ],
+    "default": "slow"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lex_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LEX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lex_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lex",
+       "on": {
+        "get": "lex_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "rotor_speed"
+     },
+     "cases": {
+      "slow": "0000FF",
+      "fast": "FF0000",
+      "brake": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rotor_speed"
+     },
+     "cases": {
+      "slow": "SLOW",
+      "fast": "FAST",
+      "brake": "BRAKE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rotor_speed"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rotor_speed"
+         },
+         "slow"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rotor_speed"
+         },
+         "fast"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 31,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rotor_speed"
+         },
+         "brake"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 32,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

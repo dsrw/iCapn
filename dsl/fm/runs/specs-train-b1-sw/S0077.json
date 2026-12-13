@@ -1,0 +1,135 @@
+{
+ "name": "S0077",
+ "steps": [
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc37 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc38 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "6 down",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "6 held 2 s",
+   "switch": 6,
+   "action": "hold",
+   "expect_midi": [],
+   "led": {
+    "3": "red",
+    "4": "blue"
+   }
+  },
+  {
+   "comment": "3 down",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc60 127"
+   ]
+  },
+  {
+   "comment": "3 up",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": [
+    "cc ch11 cc60 0"
+   ]
+  },
+  {
+   "comment": "4 down",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc61 127"
+   ]
+  },
+  {
+   "comment": "4 up",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": [
+    "cc ch11 cc61 0"
+   ]
+  },
+  {
+   "comment": "6 up",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": [],
+   "led": {
+    "3": "lit",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc35 0",
+    "cc ch11 cc36 0",
+    "cc ch11 cc37 0",
+    "cc ch11 cc38 0"
+   ],
+   "led": {
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch11 cc35 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

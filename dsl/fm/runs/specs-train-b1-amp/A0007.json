@@ -1,0 +1,175 @@
+{
+ "name": "A0007",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "green"
+   }
+  },
+  {
+   "comment": "press 4: part on/off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc32 127",
+    "cc ch9 cc30 127",
+    "cc ch9 cc33 0",
+    "cc ch9 cc31 0",
+    "cc ch9 cc34 0"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: part on/off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc30 0",
+    "cc ch9 cc32 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: part on/off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc32 127",
+    "cc ch9 cc30 0",
+    "cc ch9 cc33 127",
+    "cc ch9 cc31 127",
+    "cc ch9 cc34 0"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc30 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: part on/off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc31 0",
+    "cc ch9 cc32 0",
+    "cc ch9 cc33 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "3": "purple"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: part on/off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc32 0",
+    "cc ch9 cc30 0",
+    "cc ch9 cc33 127",
+    "cc ch9 cc31 0",
+    "cc ch9 cc34 127"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc44 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

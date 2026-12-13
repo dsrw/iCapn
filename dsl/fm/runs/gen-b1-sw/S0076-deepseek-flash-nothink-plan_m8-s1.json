@@ -1,0 +1,354 @@
+{
+ "case": "S0076",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 985,
+    "output": 148,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000285,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 1024,
+    "output": 189,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000308,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 8522,
+    "output": 290,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002566,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Tremolo2",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "LED 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles on channel 11: Off -> Full (CC 40 value 127) -> Half (CC 41 value 127) -> Full (CC 40 value 127) -> Half (CC 41 value 127) ... once going it bounces between Full and Half, never returning to Off; LED 1 is dark when off, orange on Full, yellow on Half."
+     },
+     {
+      "number": 2,
+      "does": "Press sends plain tap tempo, CC 42 value 127 on channel 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Off -> Full -> Half, then bounces Full/Half forever",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "tremolo_mode",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "full",
+        "channel": 11,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "full",
+        "to": "half",
+        "channel": 11,
+        "cc": 41,
+        "cc_value": 127
+       },
+       {
+        "from": "half",
+        "to": "full",
+        "channel": 11,
+        "cc": 40,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "full",
+        "colour": "orange",
+        "label": "Full"
+       },
+       {
+        "value": "half",
+        "colour": "yellow",
+        "label": "Half"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Plain tap tempo, CC 42 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 42,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   40,
+   41,
+   42
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (switch 1; switch 2; LED 1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Empress Tremolo2",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "LED 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles on channel 11: Off -> Full (CC 40 value 127) -> Half (CC 41 value 127) -> Full (CC 40 value 127) -> Half (CC 41 value 127) ... once going it bounces between Full and Half, never returning to Off; LED 1 is dark when off, orange on Full, yellow on Half."
+   },
+   {
+    "number": 2,
+    "does": "Press sends plain tap tempo, CC 42 value 127 on channel 11."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Tremolo2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "tremolo_mode",
+    "type": "enum",
+    "values": [
+     "off",
+     "full",
+     "half"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "tremolo_mode"
+     },
+     "cases": {
+      "off": "000000",
+      "full": "FF8000",
+      "half": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tremolo_mode"
+     },
+     "cases": {
+      "off": "Off",
+      "full": "Full",
+      "half": "Half"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tremolo_mode"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "tremolo_mode",
+         "value": "full"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "tremolo_mode"
+           },
+           "full"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "tremolo_mode",
+           "value": "half"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 11,
+            "cc": 41,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "tremolo_mode"
+             },
+             "half"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "tremolo_mode",
+             "value": "full"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 11,
+              "cc": 40,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 42,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

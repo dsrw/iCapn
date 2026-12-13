@@ -1,0 +1,507 @@
+{
+ "case": "A0060",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.84,
+   "tok": {
+    "prompt": 984,
+    "output": 309,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000478,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.03,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 9353,
+    "output": 547,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003086,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper + Strymon Flint",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Kemper PC 1 (ch 1) to select rig 1; lit when active, only one of switches 1-3 lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Kemper PC 2 (ch 1) to select rig 2; lit when active, only one of switches 1-3 lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Kemper PC 3 (ch 1) to select rig 3; lit when active, only one of switches 1-3 lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Flint reverb bypass via ch 4 CC20 (0/127); lit when reverb is on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Flint tremolo bypass via ch 4 CC21 (0/127); lit when tremolo is on."
+     },
+     {
+      "number": 6,
+      "does": "Press sends ch 4 CC20 value 0 and CC21 value 0 to turn Flint reverb and tremolo off; unlit when both are off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Kemper rig 1 via PC 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Kemper rig 2 via PC 2, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "green",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Kemper rig 3 via PC 3, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "3",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "blue",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Flint reverb bypass on ch 4 CC20, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Flint tremolo bypass on ch 4 CC21, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tremolo",
+      "colour": "purple",
+      "label": "TREM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn Flint reverb and tremolo off (CC20=0, CC21=0)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb",
+       "tremolo"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "FLINT OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   4
+  ],
+  "ccs": [
+   20,
+   21
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper + Strymon Flint",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Kemper PC 1 (ch 1) to select rig 1; lit when active, only one of switches 1-3 lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Kemper PC 2 (ch 1) to select rig 2; lit when active, only one of switches 1-3 lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Kemper PC 3 (ch 1) to select rig 3; lit when active, only one of switches 1-3 lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Flint reverb bypass via ch 4 CC20 (0/127); lit when reverb is on."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Flint tremolo bypass via ch 4 CC21 (0/127); lit when tremolo is on."
+   },
+   {
+    "number": 6,
+    "does": "Press sends ch 4 CC20 value 0 and CC21 value 0 to turn Flint reverb and tremolo off; unlit when both are off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper + Strymon Flint",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    },
+    "state": "tremolo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tremolo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tremolo_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "TREM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tremolo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": {
+        "get": "tremolo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "FLINT OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "tremolo_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "tremolo",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

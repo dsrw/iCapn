@@ -1,0 +1,492 @@
+{
+ "case": "A0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 980,
+    "output": 207,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000354,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 9011,
+    "output": 491,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002916,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Iridium",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps amp type Round > Chime > Punch > Round, sending MIDI ch 5 CC 19 value 1 (Round), 2 (Chime), 3 (Punch), and shows the amp type name."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset 1, sending MIDI ch 5 PC 0; shown as a radio button."
+     },
+     {
+      "number": 3,
+      "does": "Selects preset 2, sending MIDI ch 5 PC 1; shown as a radio button."
+     },
+     {
+      "number": 4,
+      "does": "Selects preset 3, sending MIDI ch 5 PC 2; shown as a radio button."
+     },
+     {
+      "number": 5,
+      "does": "Toggles bypass on/off, sending MIDI ch 5 CC 102."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle amp type Round > Chime > Punch > Round on CC19 values 1/2/3, showing the name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_type",
+      "channel": 5,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "round",
+        "colour": "green",
+        "label": "Round",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "chime",
+        "colour": "amber",
+        "label": "Chime",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "punch",
+        "colour": "red",
+        "label": "Punch",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 1 as one of a radio group, sending PC 0",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 5,
+      "program": 0,
+      "colour": "blue",
+      "label": "Preset 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 2 as one of a radio group, sending PC 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 5,
+      "program": 1,
+      "colour": "blue",
+      "label": "Preset 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 3 as one of a radio group, sending PC 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 5,
+      "program": 2,
+      "colour": "blue",
+      "label": "Preset 3"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle bypass on/off via ch5 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "cyan",
+      "label": "Bypass"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   19,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Iridium",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps amp type Round > Chime > Punch > Round, sending MIDI ch 5 CC 19 value 1 (Round), 2 (Chime), 3 (Punch), and shows the amp type name."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset 1, sending MIDI ch 5 PC 0; shown as a radio button."
+   },
+   {
+    "number": 3,
+    "does": "Selects preset 2, sending MIDI ch 5 PC 1; shown as a radio button."
+   },
+   {
+    "number": 4,
+    "does": "Selects preset 3, sending MIDI ch 5 PC 2; shown as a radio button."
+   },
+   {
+    "number": 5,
+    "does": "Toggles bypass on/off, sending MIDI ch 5 CC 102."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Iridium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_type",
+    "type": "enum",
+    "values": [
+     "round",
+     "chime",
+     "punch"
+    ],
+    "default": "round"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_type"
+     },
+     "cases": {
+      "round": "00FF00",
+      "chime": "FFA000",
+      "punch": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_type"
+     },
+     "cases": {
+      "round": "Round",
+      "chime": "Chime",
+      "punch": "Punch"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "amp_type"
+         },
+         "cases": {
+          "round": 1,
+          "chime": 2,
+          "punch": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

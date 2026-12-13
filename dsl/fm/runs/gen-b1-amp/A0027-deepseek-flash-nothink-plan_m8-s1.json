@@ -1,0 +1,487 @@
+{
+ "case": "A0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 989,
+    "output": 265,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.97,
+   "wall": 2.0,
+   "tok": {
+    "prompt": 9157,
+    "output": 519,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002956,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects rig PC 0 on ch 1; only one of FS1-3 is active at a time."
+     },
+     {
+      "number": 2,
+      "does": "Selects rig PC 1 on ch 1; only one of FS1-3 is active at a time."
+     },
+     {
+      "number": 3,
+      "does": "Selects rig PC 2 on ch 1; only one of FS1-3 is active at a time."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off via bypass ch 1 CC27 (127 on, 0 off); while FS5 is held, instead sends momentary delay infinity CC34 (127 down, 0 up), lit cyan, without touching delay on/off."
+     },
+     {
+      "number": 5,
+      "does": "Does nothing by itself; while held, FS4 becomes momentary delay infinity CC34 (127 down, 0 up), lit cyan, and delay on/off is not touched."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects rig PC 0 on ch 1; only one of FS1-3 active at a time.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "pc0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "RIG 0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects rig PC 1 on ch 1; only one of FS1-3 active at a time.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "pc1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "RIG 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects rig PC 2 on ch 1; only one of FS1-3 active at a time.",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "pc2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "RIG 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay on/off via CC27; while FS5 held, momentary CC34 127/0 lit cyan without touching delay.",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY",
+      "while_held": "sw5",
+      "override_channel": 1,
+      "override_cc": 34,
+      "override_colour": "cyan",
+      "override_label": "INF"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Does nothing by itself; while held, FS4 becomes momentary delay infinity.",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   27,
+   34
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects rig PC 0 on ch 1; only one of FS1-3 is active at a time."
+   },
+   {
+    "number": 2,
+    "does": "Selects rig PC 1 on ch 1; only one of FS1-3 is active at a time."
+   },
+   {
+    "number": 3,
+    "does": "Selects rig PC 2 on ch 1; only one of FS1-3 is active at a time."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off via bypass ch 1 CC27 (127 on, 0 off); while FS5 is held, instead sends momentary delay infinity CC34 (127 down, 0 up), lit cyan, without touching delay on/off."
+   },
+   {
+    "number": 5,
+    "does": "Does nothing by itself; while held, FS4 becomes momentary delay infinity CC34 (127 down, 0 up), lit cyan, and delay on/off is not touched."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "pc0",
+     "pc1",
+     "pc2"
+    ],
+    "default": "pc0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "pc0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "pc0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "pc1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "pc1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "pc2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "pc2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "INF"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 34,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 34,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "HOLD"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

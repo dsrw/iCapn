@@ -1,0 +1,200 @@
+{
+ "name": "A0045",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark",
+    "4": "dark",
+    "5": "neutral",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "press 6: vibe on/off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc41 0",
+    "cc ch7 cc42 0",
+    "cc ch7 cc40 0",
+    "cc ch7 cc43 127"
+   ],
+   "led": {
+    "4": "lit",
+    "6": "neutral"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: vibe on/off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc43 0"
+   ],
+   "led": {
+    "4": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "cyan"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: vibe on/off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc41 127",
+    "cc ch7 cc42 127",
+    "cc ch7 cc40 0",
+    "cc ch7 cc43 127"
+   ],
+   "led": {
+    "2": "lit",
+    "3": "lit",
+    "4": "lit",
+    "6": "cyan"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc42 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: vibe on/off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc41 0",
+    "cc ch7 cc42 0",
+    "cc ch7 cc43 0"
+   ],
+   "led": {
+    "2": "dark",
+    "4": "dark",
+    "6": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "red"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "orange"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: vibe on/off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc41 0",
+    "cc ch7 cc42 127",
+    "cc ch7 cc40 127",
+    "cc ch7 cc43 0"
+   ],
+   "led": {
+    "1": "lit",
+    "3": "lit",
+    "6": "orange"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc41 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

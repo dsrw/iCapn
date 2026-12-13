@@ -1,0 +1,284 @@
+{
+ "case": "M0047",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 980,
+    "output": 164,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000303,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8853,
+    "output": 198,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002555,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss MD-500",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the MD-500 on/off: MIDI CC16 on channel 4, value 127 on press and 0 on release (bypass); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: MIDI CC68 on channel 4, value 127 on press."
+     },
+     {
+      "number": 3,
+      "does": "Momentary 'hold' effect: MIDI CC69 on channel 4, value 127 on press and 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the MD-500 on/off (bypass)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "md500",
+      "colour": "blue",
+      "label": "MD-500"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 68,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary hold effect while pressed",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 69,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   16,
+   64,
+   68,
+   69
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Boss MD-500",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the MD-500 on/off: MIDI CC16 on channel 4, value 127 on press and 0 on release (bypass); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: MIDI CC68 on channel 4, value 127 on press."
+   },
+   {
+    "number": 3,
+    "does": "Momentary 'hold' effect: MIDI CC69 on channel 4, value 127 on press and 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss MD-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "md500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 16
+    },
+    "state": "md500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "md500_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "md500_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "md500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "md500",
+       "on": {
+        "get": "md500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 68,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 69,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 69,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

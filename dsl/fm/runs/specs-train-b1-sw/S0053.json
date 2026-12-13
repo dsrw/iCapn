@@ -1,0 +1,94 @@
+{
+ "name": "S0053",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc12 60"
+   ],
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "med"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc12 110"
+   ],
+   "led": {
+    "1": "blue"
+   },
+   "label_has": {
+    "1": [
+     "long"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc12 15"
+   ],
+   "led": {
+    "1": "yellow"
+   },
+   "label_has": {
+    "1": [
+     "slap"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc12 60"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

@@ -1,0 +1,585 @@
+{
+ "case": "T0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 987,
+    "output": 215,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000328,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 9176,
+    "output": 394,
+    "reasoning": null,
+    "cache_hit": 2048
+   },
+   "error": null,
+   "usd": 0.002623,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 9640,
+    "output": 397,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000697,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H9",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio: sends PC 40 on ch 3 (no colour change)."
+     },
+     {
+      "number": 2,
+      "does": "Radio: sends PC 41 on ch 3 (no colour change)."
+     },
+     {
+      "number": 3,
+      "does": "Press: H9 bypass on/off via ch 3 CC30. While 5 is held: momentary HotKnob sweep, ch 3 CC22 127 on press / 0 on release, without touching bypass."
+     },
+     {
+      "number": 4,
+      "does": "Tap: sends ch 3 CC25 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Shift: nothing on its own; while held, 3 becomes a momentary HotKnob sweep (CC22 127/0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio preset: sends PC 40 on ch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "radio_a",
+      "member": "none",
+      "channel": 3,
+      "program": 40,
+      "colour": "off",
+      "label": "Radio A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio preset: sends PC 41 on ch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "radio_b",
+      "member": "none",
+      "channel": 3,
+      "program": 41,
+      "colour": "off",
+      "label": "Radio B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "H9 bypass toggle; while 5 held, momentary HotKnob sweep CC22 127/0",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "Bypass",
+      "while_held": "sw5",
+      "override_channel": 3,
+      "override_cc": 22,
+      "override_colour": "cyan",
+      "override_label": "HotKnob"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: sends CC25 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 25,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Shift: held to change sw3 into momentary sweep",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 22
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "H9",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio: sends PC 40 on ch 3 (no colour change)."
+     },
+     {
+      "number": 2,
+      "does": "Radio: sends PC 41 on ch 3 (no colour change)."
+     },
+     {
+      "number": 3,
+      "does": "Press: H9 bypass on/off via ch 3 CC30. While 5 is held: momentary HotKnob sweep, ch 3 CC22 127 on press / 0 on release, without touching bypass."
+     },
+     {
+      "number": 4,
+      "does": "Tap: sends ch 3 CC25 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Shift: nothing on its own; while held, 3 becomes a momentary HotKnob sweep (CC22 127/0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio preset: sends PC 40 on ch 3, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "radio_a",
+      "member": "none",
+      "channel": 3,
+      "program": 40,
+      "colour": "red",
+      "label": "Radio A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio preset: sends PC 41 on ch 3, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "radio_b",
+      "member": "none",
+      "channel": 3,
+      "program": 41,
+      "colour": "amber",
+      "label": "Radio B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "H9 bypass toggle; while 5 held, momentary HotKnob sweep CC22 127/0",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "Bypass",
+      "while_held": "sw5",
+      "override_channel": 3,
+      "override_cc": 22,
+      "override_colour": "cyan",
+      "override_label": "HotKnob"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: sends CC25 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 25,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Shift: held to change sw3 into momentary sweep",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Radio preset: sends PC 40 on ch 3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"radio\", \"value\": \"radio_a\", \"member\": \"none\", \"channel\": 3, \"program\": 40, \"colour\": \"off\", \"label\": \"Radio A\"}}, \"sw2\": {\"what_it_must_do\": \"Radio preset: sends PC 41 on ch 3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"radio\", \"value\": \"radio_b\", \"member\": \"none\", \"channel\": 3, \"program\": 41, \"colour\": \"off\", \"label\": \"Radio B\"}}, \"sw3\": {\"what_it_must_do\": \"H9 bypass toggle; while 5 held, momentary HotKnob sweep CC22 127/0\", \"pattern\": {\"pattern\": \"toggle_with_override\", \"effect\": \"h9\", \"colour\": \"blue\", \"label\": \"Bypass\", \"while_held\": \"sw5\", \"override_channel\": 3, \"override_cc\": 22, \"override_colour\": \"cyan\", \"override_label\": \"HotKnob\"}}, \"sw4\": {\"what_it_must_do\": \"Tap tempo: sends CC25 value 127\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 3, \"cc\": 25, \"value\": 127, \"release_value\": -1, \"colour\": \"green\", \"label\": \"Tap\"}}, \"sw5\": {\"what_it_must_do\": \"Shift: held to change sw3 into momentary sweep\", \"pattern\": {\"pattern\": \"modifier\", \"colour\": \"white\", \"label\": \"Shift\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: led 2 want lit got dark (000000)\n- press 1: led 1 want lit got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   22,
+   25,
+   30
+  ],
+  "programs": [
+   40,
+   41
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "H9",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Radio: sends PC 40 on ch 3 (no colour change)."
+   },
+   {
+    "number": 2,
+    "does": "Radio: sends PC 41 on ch 3 (no colour change)."
+   },
+   {
+    "number": 3,
+    "does": "Press: H9 bypass on/off via ch 3 CC30. While 5 is held: momentary HotKnob sweep, ch 3 CC22 127 on press / 0 on release, without touching bypass."
+   },
+   {
+    "number": 4,
+    "does": "Tap: sends ch 3 CC25 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Shift: nothing on its own; while held, 3 becomes a momentary HotKnob sweep (CC22 127/0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 30
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "radio",
+    "type": "enum",
+    "values": [
+     "radio_a",
+     "radio_b"
+    ],
+    "default": "radio_a"
+   }
+  ],
+  "groups": [
+   {
+    "id": "radio",
+    "kind": "radio",
+    "state": "radio",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio",
+          "prop": "active"
+         },
+         "radio_a"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Radio A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio",
+       "value": "radio_a"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio",
+          "prop": "active"
+         },
+         "radio_b"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Radio B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio",
+       "value": "radio_b"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "HotKnob"
+      }
+     ],
+     "else": "Bypass"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 22,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "h9_on"
+        },
+        {
+         "op": "effect",
+         "ref": "h9",
+         "on": {
+          "get": "h9_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 22,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FF00",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Shift"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

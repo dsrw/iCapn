@@ -1,0 +1,688 @@
+{
+ "case": "A0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 1079,
+    "output": 323,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000448,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.54,
+   "wall": 4.59,
+   "tok": {
+    "prompt": 9904,
+    "output": 692,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.001017,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Triple Crown + pedals",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean amp channel: bypass ch4 CC10 (one at a time)"
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch amp channel: bypass ch4 CC11 (one at a time)"
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead amp channel: bypass ch4 CC12 (one at a time)"
+     },
+     {
+      "number": 4,
+      "does": "Song picker: toggles between Ballad (purple) and Rocker (orange) each press, starting on Ballad"
+     },
+     {
+      "number": 5,
+      "does": "Turns picked song on/off: Ballad on = Clean + chorus + delay (bypass ch4 CC10, ch16 CC20, ch16 CC21), Rocker on = Lead + boost (bypass ch4 CC12, ch16 CC22); on also kills other song's effects; off turns off that song's pedals only, amp stays"
+     },
+     {
+      "number": 6,
+      "does": "Reset: turns chorus, delay, boost all off (bypass ch16 CC20, CC21, CC22) and returns to Clean (bypass ch4 CC10)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch amp channel, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 4,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead amp channel, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 4,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Song picker: flip Ballad/Rocker each press, start Ballad",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song",
+      "channel": 4,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "ballad",
+        "colour": "purple",
+        "label": "Ballad",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "rocker",
+        "colour": "orange",
+        "label": "Rocker",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Turn picked song on/off; on applies its pedals and kills the other song's, off turns its pedals off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song",
+      "scenes": [
+       {
+        "value": "ballad",
+        "amp": "clean",
+        "effects_on": [
+         "chorus",
+         "delay"
+        ],
+        "colour": "purple"
+       },
+       {
+        "value": "rocker",
+        "amp": "lead",
+        "effects_on": [
+         "boost"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: chorus, delay, boost off and back to Clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "chorus",
+       "delay",
+       "boost",
+       "amp_crunch",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   16
+  ],
+  "ccs": [
+   10,
+   11,
+   12,
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mesa Triple Crown + pedals",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean amp channel: bypass ch4 CC10 (one at a time)"
+   },
+   {
+    "number": 2,
+    "does": "Selects Crunch amp channel: bypass ch4 CC11 (one at a time)"
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead amp channel: bypass ch4 CC12 (one at a time)"
+   },
+   {
+    "number": 4,
+    "does": "Song picker: toggles between Ballad (purple) and Rocker (orange) each press, starting on Ballad"
+   },
+   {
+    "number": 5,
+    "does": "Turns picked song on/off: Ballad on = Clean + chorus + delay (bypass ch4 CC10, ch16 CC20, ch16 CC21), Rocker on = Lead + boost (bypass ch4 CC12, ch16 CC22); on also kills other song's effects; off turns off that song's pedals only, amp stays"
+   },
+   {
+    "number": 6,
+    "does": "Reset: turns chorus, delay, boost all off (bypass ch16 CC20, CC21, CC22) and returns to Clean (bypass ch4 CC10)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Triple Crown + pedals",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 10
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 11
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 12
+    },
+    "state": "amp_lead_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 21
+    },
+    "state": "delay_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 22
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song",
+    "type": "enum",
+    "values": [
+     "ballad",
+     "rocker"
+    ],
+    "default": "ballad"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw5_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "ballad": {
+    "effects_on": [
+     "chorus",
+     "delay"
+    ],
+    "amp": "clean"
+   },
+   "rocker": {
+    "effects_on": [
+     "boost"
+    ],
+    "amp": "lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "ballad": "800080",
+      "rocker": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song"
+     },
+     "cases": {
+      "ballad": "Ballad",
+      "rocker": "Rocker"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw5_on"
+       },
+       "then": {
+        "match": {
+         "get": "song"
+        },
+        "cases": {
+         "ballad": "800080",
+         "rocker": "FF8000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song"
+      },
+      "cases": {
+       "ballad": "100010",
+       "rocker": "1F1000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw5_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw5_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

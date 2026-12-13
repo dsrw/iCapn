@@ -1,0 +1,559 @@
+{
+ "case": "A0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 1001,
+    "output": 372,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000521,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.88,
+   "wall": 2.92,
+   "tok": {
+    "prompt": 9704,
+    "output": 416,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000701,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Friedman BE-100 Deluxe",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5",
+     "FS6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Select clean channel exclusively: engage amp_clean (bypass ch6 CC80), disengage amp_be (bypass ch6 CC81) and amp_hbe (bypass ch6 CC82)."
+     },
+     {
+      "number": 2,
+      "does": "Select BE channel exclusively: engage amp_be (bypass ch6 CC81), disengage amp_clean (bypass ch6 CC80) and amp_hbe (bypass ch6 CC82)."
+     },
+     {
+      "number": 3,
+      "does": "Select HBE channel exclusively: engage amp_hbe (bypass ch6 CC82), disengage amp_clean (bypass ch6 CC80) and amp_be (bypass ch6 CC81)."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle of boost: press toggles boost (bypass ch6 CC83) on/off."
+     },
+     {
+      "number": 5,
+      "does": "Latching toggle of FX loop: press toggles fx_loop (bypass ch6 CC84) on/off."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turn boost off (bypass ch6 CC83) and FX loop off (bypass ch6 CC84), and switch to clean (engage amp_clean bypass ch6 CC80, disengage amp_be bypass ch6 CC81 and amp_hbe bypass ch6 CC82)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select BE channel exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_be",
+      "member": "amp_be",
+      "channel": 6,
+      "program": -1,
+      "colour": "amber",
+      "label": "BE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select HBE channel exclusively",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_hbe",
+      "member": "amp_hbe",
+      "channel": 6,
+      "program": -1,
+      "colour": "red",
+      "label": "HBE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "BOOST"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "LOOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: boost and loop off, back to clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "amp_be",
+       "amp_hbe"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83,
+   84
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Friedman BE-100 Deluxe",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5",
+   "FS6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Select clean channel exclusively: engage amp_clean (bypass ch6 CC80), disengage amp_be (bypass ch6 CC81) and amp_hbe (bypass ch6 CC82)."
+   },
+   {
+    "number": 2,
+    "does": "Select BE channel exclusively: engage amp_be (bypass ch6 CC81), disengage amp_clean (bypass ch6 CC80) and amp_hbe (bypass ch6 CC82)."
+   },
+   {
+    "number": 3,
+    "does": "Select HBE channel exclusively: engage amp_hbe (bypass ch6 CC82), disengage amp_clean (bypass ch6 CC80) and amp_be (bypass ch6 CC81)."
+   },
+   {
+    "number": 4,
+    "does": "Latching toggle of boost: press toggles boost (bypass ch6 CC83) on/off."
+   },
+   {
+    "number": 5,
+    "does": "Latching toggle of FX loop: press toggles fx_loop (bypass ch6 CC84) on/off."
+   },
+   {
+    "number": 6,
+    "does": "Panic: turn boost off (bypass ch6 CC83) and FX loop off (bypass ch6 CC84), and switch to clean (engage amp_clean bypass ch6 CC80, disengage amp_be bypass ch6 CC81 and amp_hbe bypass ch6 CC82)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Friedman BE-100 Deluxe",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_be": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 81
+    },
+    "state": "amp_be_on"
+   },
+   "amp_hbe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 82
+    },
+    "state": "amp_hbe_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 83
+    },
+    "state": "boost_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 84
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_be",
+     "amp_hbe"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_be_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_hbe_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_be": "amp_be",
+     "amp_hbe": "amp_hbe"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_be"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "BE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_be"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_hbe"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "HBE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_hbe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_loop_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_be_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_be",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_hbe_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_hbe",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

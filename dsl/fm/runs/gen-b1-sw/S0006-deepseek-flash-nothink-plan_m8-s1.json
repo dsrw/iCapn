@@ -1,0 +1,334 @@
+{
+ "case": "S0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 990,
+    "output": 191,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000338,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 8709,
+    "output": 322,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002698,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Walrus Mako D1",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Mako D1 bypass on/off on MIDI ch 9 via CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 22 value 127 on MIDI ch 9."
+     },
+     {
+      "number": 3,
+      "does": "Steps through delay programs on MIDI ch 9 with CC 21: Digital (value 1, blue), Analog (value 2, orange), Lo-Fi (value 3, purple), Slapback (value 4, green), then back to Digital; starts on Digital (blue)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Mako D1 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mako",
+      "colour": "white",
+      "label": "D1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, CC 22 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle delay programs Digital/Analog/Lo-Fi/Slapback",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_program",
+      "channel": 9,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "digital",
+        "colour": "blue",
+        "label": "Digital",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "analog",
+        "colour": "orange",
+        "label": "Analog",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "lofi",
+        "colour": "purple",
+        "label": "Lo-Fi",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "slapback",
+        "colour": "green",
+        "label": "Slapback",
+        "cc_value": 4,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   21,
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Walrus Mako D1",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the Mako D1 bypass on/off on MIDI ch 9 via CC 102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 22 value 127 on MIDI ch 9."
+   },
+   {
+    "number": 3,
+    "does": "Steps through delay programs on MIDI ch 9 with CC 21: Digital (value 1, blue), Analog (value 2, orange), Lo-Fi (value 3, purple), Slapback (value 4, green), then back to Digital; starts on Digital (blue)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Walrus Mako D1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mako": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "mako_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mako_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_program",
+    "type": "enum",
+    "values": [
+     "digital",
+     "analog",
+     "lofi",
+     "slapback"
+    ],
+    "default": "digital"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mako_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "D1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mako_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mako",
+       "on": {
+        "get": "mako_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "delay_program"
+     },
+     "cases": {
+      "digital": "0000FF",
+      "analog": "FF8000",
+      "lofi": "800080",
+      "slapback": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_program"
+     },
+     "cases": {
+      "digital": "Digital",
+      "analog": "Analog",
+      "lofi": "Lo-Fi",
+      "slapback": "Slapback"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_program"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "delay_program"
+         },
+         "cases": {
+          "digital": 1,
+          "analog": 2,
+          "lofi": 3,
+          "slapback": 4
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,292 @@
+{
+ "case": "M0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.86,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 969,
+    "output": 125,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000215,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 8191,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000401,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Flint trem on channel 4",
+    "controls_mentioned": [
+     "One switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Starts off (LED dark). Press 1: trem on slow \u2014 CC 20 value 30, LED green. Press 2: fast \u2014 CC 20 value 90, LED red. Subsequent presses alternate slow (CC 20 value 30, green) and fast (CC 20 value 90, red); never returns to off from this switch."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Off -> slow trem (CC20=30, green) -> fast (CC20=90, red), then slow/fast alternate forever",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "flint_trem",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 30
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 90
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "SLOW"
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "FAST"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Flint trem on channel 4",
+  "controls_mentioned": [
+   "One switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Starts off (LED dark). Press 1: trem on slow \u2014 CC 20 value 30, LED green. Press 2: fast \u2014 CC 20 value 90, LED red. Subsequent presses alternate slow (CC 20 value 30, green) and fast (CC 20 value 90, red); never returns to off from this switch."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Flint trem on channel 4",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "flint_trem",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "flint_trem"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "flint_trem"
+     },
+     "cases": {
+      "off": "OFF",
+      "slow": "SLOW",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "flint_trem"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "flint_trem",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 20,
+          "value": 30
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "flint_trem"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "flint_trem",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 20,
+            "value": 90
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "flint_trem"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "flint_trem",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 20,
+              "value": 30
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

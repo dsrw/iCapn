@@ -1,0 +1,271 @@
+{
+ "case": "R0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 960,
+    "output": 170,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000266,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 9292,
+    "output": 136,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000317,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Deco",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: on press send CC 64 value 127 on MIDI channel 9, on release send CC 64 value 0 on MIDI channel 9 (both required)."
+     },
+     {
+      "number": 2,
+      "does": "Tape saturation on/off: toggle bypass on MIDI channel 9 CC 102 (press sends 127, press again sends 0)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Delay feedback: send CC 22 on MIDI channel 9 with the pedal position value (0-127)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: CC64 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 64,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tape saturation on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "saturation",
+      "colour": "amber",
+      "label": "SAT"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Delay feedback from pedal position",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 22
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   22,
+   64,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Deco",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: on press send CC 64 value 127 on MIDI channel 9, on release send CC 64 value 0 on MIDI channel 9 (both required)."
+   },
+   {
+    "number": 2,
+    "does": "Tape saturation on/off: toggle bypass on MIDI channel 9 CC 102 (press sends 127, press again sends 0)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Delay feedback: send CC 22 on MIDI channel 9 with the pedal position value (0-127)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Deco",
+   "default_channel": 1
+  },
+  "bindings": {
+   "saturation": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "saturation_on"
+   }
+  },
+  "state": [
+   {
+    "id": "saturation_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "saturation_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "SAT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "saturation_on"
+      },
+      {
+       "op": "effect",
+       "ref": "saturation",
+       "on": {
+        "get": "saturation_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

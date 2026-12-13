@@ -1,0 +1,391 @@
+{
+ "case": "M0043",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 982,
+    "output": 166,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000306,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 9186,
+    "output": 336,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002783,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles OD bypass on ch12 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles DLY bypass on ch12 CC2."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles VERB bypass on ch12 CC3."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Bank Down, ch12 CC80 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Press sends Bank Up, ch12 CC81 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles OD bypass on ch12 CC1, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "amber",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles DLY bypass on ch12 CC2, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dly",
+      "colour": "cyan",
+      "label": "DLY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles VERB bypass on ch12 CC3, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "blue",
+      "label": "VERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends Bank Down on ch12 CC80 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "BANK DN"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Sends Bank Up on ch12 CC81 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 81,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "BANK UP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-1000",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles OD bypass on ch12 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles DLY bypass on ch12 CC2."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles VERB bypass on ch12 CC3."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Bank Down, ch12 CC80 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Press sends Bank Up, ch12 CC81 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 1
+    },
+    "state": "od_on"
+   },
+   "dly": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 2
+    },
+    "state": "dly_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 3
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dly_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dly_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dly_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dly",
+       "on": {
+        "get": "dly_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FF00",
+    "label": "BANK DN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "BANK UP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}
