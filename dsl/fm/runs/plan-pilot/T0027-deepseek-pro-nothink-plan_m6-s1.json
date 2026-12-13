@@ -1,0 +1,392 @@
+{
+ "case": "T0027",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.5,
+   "wall": 2.51,
+   "tok": {
+    "prompt": 981,
+    "output": 183,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00104,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.11,
+   "wall": 4.15,
+   "tok": {
+    "prompt": 8485,
+    "output": 341,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.010917,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TimeLine looper",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 87 value 127, red LED), play (CC 86 value 127, green LED), overdub (CC 87 value 127, orange LED), then play/overdub alternately; after stop, press plays again"
+     },
+     {
+      "number": 2,
+      "does": "Press sends stop CC 85 value 127"
+     },
+     {
+      "number": 3,
+      "does": "Press sends undo CC 89 value 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "record -> play -> overdub -> play -> overdub ...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "timeline_looper",
+      "channel": 7,
+      "record_cc": 87,
+      "record_value": 127,
+      "play_cc": 86,
+      "play_value": 127,
+      "overdub_cc": 87,
+      "overdub_value": 127,
+      "after_record": "play",
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "timeline_looper",
+      "value": "stopped",
+      "channel": 7,
+      "cc": 85,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "Stop"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "undo the last looper action",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 89,
+      "value": 127,
+      "release_value": -1,
+      "colour": "off",
+      "label": "Undo"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   85,
+   86,
+   87,
+   89
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 6.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TimeLine looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "timeline_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "timeline_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "timeline_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "timeline_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 87,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "timeline_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "timeline_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 86,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "timeline_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "timeline_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 87,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "timeline_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "timeline_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 86,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "timeline_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "timeline_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 86,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "timeline_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 85,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "Undo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 89,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

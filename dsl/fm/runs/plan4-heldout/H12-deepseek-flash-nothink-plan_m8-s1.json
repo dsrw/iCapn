@@ -1,0 +1,514 @@
+{
+ "case": "H12",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 1045,
+    "output": 398,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000528,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 9769,
+    "output": 398,
+    "reasoning": null,
+    "cache_hit": 2176
+   },
+   "error": null,
+   "usd": 0.002769,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3",
+     "button 4",
+     "button 5",
+     "button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Fender Twin amp: turns amp_twin on and amp_ac30 off, so only one amp is active at a time; lit when active (bypass ch2 CC71, value 0 = on, 127 = off; colour when active)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Vox AC30 amp: turns amp_ac30 on and amp_twin off, so only one amp is active at a time; lit when active (bypass ch2 CC72, value 0 = on, 127 = off; colour when active)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles phaser on/off (bypass ch2 CC73, value 0 = on, 127 = off; lit when on)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus on/off (bypass ch2 CC74, value 0 = on, 127 = off; lit when on)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles octaver on/off (bypass ch2 CC75, value 0 = on, 127 = off; lit when on)."
+     },
+     {
+      "number": 6,
+      "does": "Reset: turns off phaser, chorus and octaver (bypass ch2 CC73, CC74, CC75 = 127) and selects Fender Twin (amp_twin on, amp_ac30 off; bypass ch2 CC71 = 0, CC72 = 127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Fender Twin amp, only one amp lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_twin",
+      "member": "amp_twin",
+      "channel": 2,
+      "program": -1,
+      "colour": "green",
+      "label": "Twin"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Vox AC30 amp, only one amp lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_ac30",
+      "member": "amp_ac30",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "AC30"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle phaser on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "purple",
+      "label": "Phaser"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle octaver on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octaver",
+      "colour": "cyan",
+      "label": "Octaver"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: effects off, back to Fender Twin",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "phaser",
+       "chorus",
+       "octaver",
+       "amp_ac30"
+      ],
+      "effects_on": [
+       "amp_twin"
+      ],
+      "colour": "red",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   71,
+   72,
+   73,
+   74,
+   75
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_twin": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 71
+    },
+    "state": "amp_twin_on"
+   },
+   "amp_ac30": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 72
+    },
+    "state": "amp_ac30_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 73
+    },
+    "state": "phaser_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 74
+    },
+    "state": "chorus_on"
+   },
+   "octaver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 75
+    },
+    "state": "octaver_on"
+   }
+  },
+  "state": [
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octaver_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_twin",
+     "amp_ac30"
+    ],
+    "default": "amp_twin"
+   },
+   {
+    "id": "amp_ac30_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_twin_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_twin": "amp_twin",
+     "amp_ac30": "amp_ac30"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_twin"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Twin",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_twin"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_ac30"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "AC30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_ac30"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Phaser",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octaver_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Octaver",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octaver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": {
+        "get": "octaver_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "octaver_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_ac30_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_ac30",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_twin_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_twin",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,501 @@
+{
+ "case": "T0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 967,
+    "output": 284,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000405,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.81,
+   "tok": {
+    "prompt": 9682,
+    "output": 599,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.003285,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "switches 1 to 5",
+     "Exp 1",
+     "toe switch on exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 50 on MIDI channel 1 (radio-style: lights only this switch); preset 1"
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 51 on MIDI channel 1 (radio-style: lights only this switch); preset 2"
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 52 on MIDI channel 1 (radio-style: lights only this switch); preset 3"
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 53 on MIDI channel 1 (radio-style: lights only this switch); preset 4"
+     },
+     {
+      "number": 5,
+      "does": "Press sends PC 54 on MIDI channel 1 (radio-style: lights only this switch); preset 5"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends its position as CC 4 on MIDI channel 1 for volume"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles the wah block bypass via CC 9 on MIDI channel 1"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-style preset 1, sends PC 50",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 1,
+      "program": 50,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-style preset 2, sends PC 51",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 1,
+      "program": 51,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-style preset 3, sends PC 52",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 1,
+      "program": 52,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Radio-style preset 4, sends PC 53",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 1,
+      "program": 53,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Radio-style preset 5, sends PC 54",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_5",
+      "member": "none",
+      "channel": 1,
+      "program": 54,
+      "colour": "red",
+      "label": "P5"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression position as CC 4 for volume",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 4
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles wah bypass via CC 9",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   4,
+   9
+  ],
+  "programs": [
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "release_ok": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 9
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4",
+     "preset_5"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 51
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 52
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 53
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 54
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": [
+  51,
+  52,
+  53
+ ]
+}

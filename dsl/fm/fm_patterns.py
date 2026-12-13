@@ -24,7 +24,7 @@ import gen_schema as G
 from gen_schema import COLOURS, obj, prop, s_arr, s_bool, s_const, s_int, s_str
 
 COL = s_str(list(COLOURS) + ["dark"])  # "dark" = off: users say "dark" for an unlit LED
-MENU_REV = 4  # 4: release only if asked, state_machine states before transitions, layout counts controls, 'dark' colour; 3: optional release values; 2: per-step CC in cycle; cycle vs state_machine described by whether the sequence wraps
+MENU_REV = 8  # 8: looper stopped colour; 7: looper release value (press-then-release devices); 6: looper pattern (starts empty; stop/clear via set_value), momentary on/off values, scenes never list amp-group members as effects; 5: pedal_toggle_and_position (wah: toe switch + sweep); 4: release only if asked, state_machine states before transitions, layout counts controls, 'dark' colour; 3: optional release values; 2: per-step CC in cycle; cycle vs state_machine described by whether the sequence wraps
 
 
 # ---------------------------------------------------------------------------
@@ -94,12 +94,13 @@ def design_schema(binding_ids):
 PATTERN_INSTR = """You configure one control of a MIDI foot controller by choosing the ONE pattern that matches what it does, and filling its fields from the user's description.
 Switch patterns:
 - toggle_effect: latching on/off of a bound effect; LED shows it.
-- momentary_cc: a CC that is 127 while the switch is down, 0 when released.
+- momentary_cc: a CC sent with one value when the switch goes down and another when it is released (usually 127 and 0).
 - send_on_press: sends one fixed CC value on every press (e.g. tap tempo).
 - choose: this switch is one option of an exactly-one-of choice (all its switches share one group name); optionally sends a program change and/or switches an effect on while chosen; lit while chosen.
 - cycle: each press steps a selector to its next value, wrapping from the last back to the first; per-value colour, label and optional MIDI (a CC value, and optionally that step's own CC number).
 - state_machine: each press moves a selector along explicit from -> to transitions, sending MIDI on each. Use it when the sequence does not simply wrap back to the start (e.g. off -> arm -> run -> pause -> run -> pause ...).
-- set_value: each press sets a selector to one value (e.g. stop/clear), optionally sending a CC.
+- looper: one switch runs a looper: from empty it records, then plays, then overdub -> play -> overdub ...; from stopped it plays. Each step sends its own CC and value. Other switches stop or clear it with set_value on its selector ('stopped' or 'empty').
+- set_value: each press sets a selector to one value (e.g. a looper's stop/clear), optionally sending a CC.
 - scene_switch: toggles the scene chosen by a selector on/off; on applies that scene's effects (others off) and amp, off turns its effects off and leaves the amp.
 - all_off: one press turns a list of effects off (and can turn a default, e.g. the clean amp, on).
 - toggle_with_override: latching effect normally, but while another switch is held down it is a momentary CC instead, with its own colour and label.
@@ -107,10 +108,15 @@ Switch patterns:
 Pedal patterns:
 - pedal_toggle: the pedal's toe switch toggles a bound effect.
 - pedal_position: the pedal's position is sent as a CC.
+- pedal_toggle_and_position: both on one pedal, like a wah: the toe switch toggles a bound effect and the position is sent as a CC.
 Use only numbers the user gave. Colours are names; the off look is derived."""
 
 
-def _switch_patterns(ids):
+LOOPER_STATES = ["empty", "recording", "playing", "overdubbing", "stopped"]
+
+
+def _switch_patterns(ids, free=False):
+    """free: selector/group names are open strings (a whole-plan call declares and uses them at once)."""
     sel_vals = ids["selector_values"]
     grp_vals = ids["group_values"]
     eff = s_str(ids["effects"]) if ids["effects"] else s_str(["none"])
@@ -124,7 +130,17 @@ def _switch_patterns(ids):
         obj("ToggleEffect", [prop("pattern", s_const("toggle_effect")), prop("effect", eff),
                              prop("colour", COL), prop("label", label)]),
         obj("MomentaryCC", [prop("pattern", s_const("momentary_cc")), prop("channel", s_int(1, 16)),
-                            prop("cc", s_int(0, 127)), prop("colour", COL), prop("label", label)]),
+                            prop("cc", s_int(0, 127)), prop("on_value", s_int(0, 127, "value sent when pressed")),
+                            prop("off_value", s_int(0, 127, "value sent when released")),
+                            prop("colour", COL), prop("label", label)]),
+        obj("Looper", [prop("pattern", s_const("looper")), prop("selector", sel_name), prop("channel", s_int(1, 16)),
+                       prop("record_cc", s_int(0, 127)), prop("record_value", s_int(0, 127)),
+                       prop("play_cc", s_int(0, 127)), prop("play_value", s_int(0, 127)),
+                       prop("overdub_cc", s_int(0, 127)), prop("overdub_value", s_int(0, 127)),
+                       prop("after_record", s_str(["play", "overdub"], "what the press after recording does")),
+                       prop("release_value", s_int(-1, 127, "value the same CC is sent again with on release (devices that need press then release, e.g. 0), or -1")),
+                       prop("record_colour", COL), prop("play_colour", COL), prop("overdub_colour", COL),
+                       prop("stopped_colour", COL, "LED while stopped ('dark' unless the user says otherwise)")]),
         obj("SendOnPress", [prop("pattern", s_const("send_on_press")), prop("channel", s_int(1, 16)),
                             prop("cc", s_int(0, 127)), prop("value", s_int(0, 127)),
                             prop("release_value", s_int(-1, 127, "CC value sent on release, or -1")),
@@ -161,14 +177,15 @@ def _switch_patterns(ids):
                                    prop("override_colour", COL), prop("override_label", label)]),
         obj("Modifier", [prop("pattern", s_const("modifier")), prop("colour", COL), prop("label", label)]),
     ]
-    if sel_vals:
-        sv = s_str(sorted({v for vs in sel_vals.values() for v in vs}))
-        sels = s_str(list(sel_vals))
+    if sel_vals or free:
+        sv = s_str() if free else s_str(sorted({v for vs in sel_vals.values() for v in vs}))
+        sels = s_str(desc="the selector of a cycle, state_machine or looper") if free else s_str(list(sel_vals))
         pats.append(obj("SetValue", [prop("pattern", s_const("set_value")), prop("selector", sels),
                                      prop("value", sv), prop("channel", s_int(1, 16)),
                                      prop("cc", s_int(-1, 127)), prop("cc_value", s_int(0, 127)),
                                      prop("colour", COL), prop("label", label)]))
-        gv = s_str(sorted({v for vs in grp_vals.values() for v in vs} | {"none"}))
+        gv = (s_str(desc="the chosen option of a choose group, or none") if free
+              else s_str(sorted({v for vs in grp_vals.values() for v in vs} | {"none"})))
         pats.append(obj("SceneSwitch", [prop("pattern", s_const("scene_switch")), prop("selector", sels),
                                         prop("scenes", s_arr(obj("SceneDef", [
                                             prop("value", sv), prop("amp", gv),
@@ -181,7 +198,10 @@ def _pedal_patterns(ids):
     eff = s_str(ids["effects"]) if ids["effects"] else s_str()
     return [obj("PedalToggle", [prop("pattern", s_const("pedal_toggle")), prop("effect", eff)]),
             obj("PedalPosition", [prop("pattern", s_const("pedal_position")), prop("channel", s_int(1, 16)),
-                                  prop("cc", s_int(0, 127))])]
+                                  prop("cc", s_int(0, 127))]),
+            obj("PedalToggleAndPosition", [prop("pattern", s_const("pedal_toggle_and_position")),
+                                           prop("effect", eff), prop("channel", s_int(1, 16)),
+                                           prop("cc", s_int(0, 127))])]
 
 
 def pattern_schema(ids, kind):
@@ -215,8 +235,8 @@ def expand(cid, kind, p, design_groups, flags):
                       "else": hx(p.get("colour"), True)}
         c["_params_of"] = e
     elif t == "momentary_cc":
-        on["press"] = [cc(p.get("channel", 1), p.get("cc", 0), 127)]
-        on["release"] = [cc(p.get("channel", 1), p.get("cc", 0), 0)]
+        on["press"] = [cc(p.get("channel", 1), p.get("cc", 0), p.get("on_value", 127))]
+        on["release"] = [cc(p.get("channel", 1), p.get("cc", 0), p.get("off_value", 0))]
         c["color"] = {"cond": [{"when": {"ctl": cid, "prop": "down"}, "then": hx(p.get("colour"))}],
                       "else": hx(p.get("colour"), True)}
     elif t == "send_on_press":
@@ -275,6 +295,32 @@ def expand(cid, kind, p, design_groups, flags):
         c["color"] = {"match": {"get": s}, "cases": {lk.get("value"): hx(lk.get("colour")) for lk in looks},
                       "else": "000000"}
         c["label"] = {"match": {"get": s}, "cases": {lk.get("value"): lk.get("label", "") for lk in looks}}
+    elif t == "looper":
+        s, ch = p.get("selector") or "looper", p.get("channel", 1)
+        msg = {k: cc(ch, p.get(f"{k}_cc", 0), p.get(f"{k}_value", 127)) for k in ("record", "play", "overdub")}
+        after = "overdubbing" if p.get("after_record") == "overdub" else "playing"
+        steps = [("empty", "recording", "record"), ("recording", after, "overdub" if after == "overdubbing" else "play"),
+                 ("playing", "overdubbing", "overdub"), ("overdubbing", "playing", "play"),
+                 ("stopped", "playing", "play")]
+        chain = None
+        for frm, to, m in reversed(steps):
+            node = {"op": "if", "cond": eq({"get": s}, frm),
+                    "then": [{"op": "set", "target": s, "value": to}, msg[m]]}
+            if chain:
+                node["else"] = [chain]
+            chain = node
+        on["press"] = [chain]
+        if p.get("release_value", -1) >= 0:  # re-send the step's CC with the release value
+            on["release"] = [{"op": "if", "cond": eq({"get": s}, st),
+                              "then": [cc(ch, p.get(f"{k}_cc", 0), p["release_value"])]}
+                             for st, k in (("recording", "record"), ("playing", "play"), ("overdubbing", "overdub"))]
+        c["color"] = {"match": {"get": s}, "cases": {"recording": hx(p.get("record_colour") or "red"),
+                                                    "playing": hx(p.get("play_colour") or "green"),
+                                                    "overdubbing": hx(p.get("overdub_colour") or "yellow"),
+                                                    "stopped": hx(p.get("stopped_colour") or "dark")},
+                      "else": "000000"}
+        c["label"] = {"match": {"get": s}, "cases": {"empty": "EMPTY", "recording": "REC", "playing": "PLAY",
+                                                    "overdubbing": "DUB", "stopped": "STOP"}}
     elif t == "set_value":
         on["press"] = [{"op": "set", "target": p.get("selector"), "value": p.get("value")}]
         if p.get("cc", -1) >= 0:
@@ -328,6 +374,11 @@ def expand(cid, kind, p, design_groups, flags):
     elif t == "pedal_position":
         on["change"] = [cc(p.get("channel", 1), p.get("cc", 0), {"input": "position"})]
         c["exp_mode"] = "continuous"
+    elif t == "pedal_toggle_and_position":
+        e = p.get("effect")
+        on["press"] = [{"op": "toggle", "target": f"{e}_on"}, {"op": "effect", "ref": e, "on": {"get": f"{e}_on"}}]
+        on["change"] = [cc(p.get("channel", 1), p.get("cc", 0), {"input": "position"})]
+        c["exp_mode"] = "continuous"
     if "label" not in c and kind == "switch":
         c["label"] = p.get("label", "")
     on = {k: v for k, v in on.items() if v}
@@ -347,6 +398,8 @@ def declared(pats):
             for st in p.get("steps") or []:
                 if st.get("value") and st["value"] not in vals:
                     vals.append(st["value"])
+        elif t == "looper":
+            sels[p.get("selector") or "looper"] = list(LOOPER_STATES)
         elif t == "state_machine" and p.get("selector"):
             vals = sels.setdefault(p["selector"], [])
             for tr in p.get("transitions") or []:
@@ -389,8 +442,15 @@ def assemble(layout, design, pats, given):
         if b in bindings and f"{b}_on" not in have and "bypass" in bindings[b]:
             states.append({"id": f"{b}_on", "type": "bool", "default": False})
             bindings[b]["state"] = f"{b}_on"
+    member_of = {b: v for mem in gmembers.values() for v, b in (mem or {}).items() if b not in (None, "none")}
     for sc in scenes.values():
         sc["effects_on"] = [e for e in sc.get("effects_on", []) if e in bindings]
+        # An amp-group member is chosen through the scene's amp (the group sends its on/off), never as an
+        # effect too: listed both ways it is sent twice, and clearing the scene would switch the amp off.
+        amps = [e for e in sc["effects_on"] if e in member_of]
+        if amps and not sc.get("amp"):
+            sc["amp"] = member_of[amps[0]]
+        sc["effects_on"] = [e for e in sc["effects_on"] if e not in member_of]
     tree = {"icapn_dsl": "0.1", "device": {"name": layout.get("device") or "device", "default_channel": 1}}
     if bindings:
         tree["bindings"] = bindings

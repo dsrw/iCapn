@@ -1,0 +1,84 @@
+{
+ "name": "E1_solo_boost",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc2 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc2 0"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "B (sw1) goes down",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "B held 2 s",
+   "switch": 1,
+   "action": "hold",
+   "expect_midi": [],
+   "led": {
+    "2": "orange"
+   }
+  },
+  {
+   "comment": "A down while B held: solo lift on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc30 127"
+   ]
+  },
+  {
+   "comment": "A up while B held: solo lift off",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc30 0"
+   ]
+  },
+  {
+   "comment": "B released",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc2 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

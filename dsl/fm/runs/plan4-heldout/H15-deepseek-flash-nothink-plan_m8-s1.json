@@ -1,0 +1,255 @@
+{
+ "case": "H15",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 951,
+    "output": 176,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000271,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 8757,
+    "output": 249,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002361,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "synth MIDI foot controller (MIDI ch 16)",
+    "controls_mentioned": [
+     "sw1 sustain",
+     "sw2 sostenuto",
+     "sw3 all notes off panic"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary sustain: on press sends CC 64 value 127 on MIDI ch 16, on release sends CC 64 value 0."
+     },
+     {
+      "number": 2,
+      "does": "Momentary sostenuto: on press sends CC 66 value 127 on MIDI ch 16, on release sends CC 66 value 0."
+     },
+     {
+      "number": 3,
+      "does": "All Notes Off panic: each press sends CC 123 value 0 on MIDI ch 16."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary sustain: CC 64 = 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 16,
+      "cc": 64,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "green",
+      "label": "Sustain"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary sostenuto: CC 66 = 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 16,
+      "cc": 66,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "Sostenuto"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "All Notes Off panic: sends CC 123 value 0 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 123,
+      "value": 0,
+      "release_value": -1,
+      "colour": "red",
+      "label": "Panic"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   64,
+   66,
+   123
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "synth MIDI foot controller (MIDI ch 16)",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Sustain",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Sostenuto",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 66,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 66,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "Panic",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 123,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

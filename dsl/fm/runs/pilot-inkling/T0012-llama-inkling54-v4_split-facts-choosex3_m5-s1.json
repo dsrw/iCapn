@@ -1,0 +1,612 @@
+{
+ "case": "T0012",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 24.59,
+   "wall": 24.59,
+   "tok": {
+    "prompt": 748,
+    "output": 252
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 11.92,
+   "wall": 11.92,
+   "tok": {
+    "prompt": 509,
+    "output": 112
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 11.17,
+   "wall": 11.17,
+   "tok": {
+    "prompt": 1367,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 11.36,
+   "wall": 11.36,
+   "tok": {
+    "prompt": 1367,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 11.08,
+   "wall": 11.08,
+   "tok": {
+    "prompt": 1367,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 10.11,
+   "wall": 10.11,
+   "tok": {
+    "prompt": 1219,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 11.16,
+   "wall": 11.16,
+   "tok": {
+    "prompt": 1367,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 11.79,
+   "wall": 11.79,
+   "tok": {
+    "prompt": 1367,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 11.62,
+   "wall": 11.62,
+   "tok": {
+    "prompt": 1367,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 10.21,
+   "wall": 10.21,
+   "tok": {
+    "prompt": 1219,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 11.49,
+   "wall": 11.49,
+   "tok": {
+    "prompt": 1366,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 11.4,
+   "wall": 11.4,
+   "tok": {
+    "prompt": 1366,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 11.14,
+   "wall": 11.14,
+   "tok": {
+    "prompt": 1366,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 9.8,
+   "wall": 9.8,
+   "tok": {
+    "prompt": 1218,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 11.56,
+   "wall": 11.56,
+   "tok": {
+    "prompt": 1371,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 9.99,
+   "wall": 9.99,
+   "tok": {
+    "prompt": 1371,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 11.19,
+   "wall": 11.19,
+   "tok": {
+    "prompt": 1371,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 11.44,
+   "wall": 11.44,
+   "tok": {
+    "prompt": 1356,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 9.2,
+   "wall": 9.2,
+   "tok": {
+    "prompt": 1326,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 9.82,
+   "wall": 9.82,
+   "tok": {
+    "prompt": 1326,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 9.53,
+   "wall": 9.53,
+   "tok": {
+    "prompt": 1326,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 7.92,
+   "wall": 7.92,
+   "tok": {
+    "prompt": 1127,
+    "output": 33
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1000",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "press/hold toggles overdrive on/off via ch5 CC16, 127 on, 0 off"
+     },
+     {
+      "number": 2,
+      "does": "press/hold toggles chorus on/off via ch5 CC17, 127 on, 0 off"
+     },
+     {
+      "number": 3,
+      "does": "press/hold toggles delay on/off via ch5 CC18, 127 on, 0 off"
+     },
+     {
+      "number": 4,
+      "does": "press/hold kills overdrive, chorus and delay at once via ch5 CC16/17/18 set to 0"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "expression pedal 1 controls volume sent as ch5 CC7"
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "effects_on": [],
+      "effects_off": [
+       "overdrive",
+       "chorus",
+       "delay"
+      ],
+      "colour": "red",
+      "label": "Kill"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 7
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   7,
+   16,
+   17,
+   18
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "boss gt1000 on chanel 5. sw1 od on/off cc 16, sw2 chorus cc 17, sw3 delay cc 18 (all 127 on 0 off). sw4 kills all three at once. exp 1 is volume, send it as cc 7",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4",
+    "exp1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw4": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ],
+  "exp1": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ]
+ },
+ "wall": 249.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 16
+    },
+    "state": "overdrive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 18
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 249.5,
+ "n_calls": 22,
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,408 @@
+{
+ "case": "T0029",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.3,
+   "wall": 2.3,
+   "tok": {
+    "prompt": 1007,
+    "output": 169,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001019,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.5,
+   "wall": 5.54,
+   "tok": {
+    "prompt": 8164,
+    "output": 517,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011191,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 11 value 1, red) -> play (CC 11 value 2, green) -> overdub (CC 11 value 3, yellow) -> play -> overdub... on MIDI channel 2; from stopped, press sends play (CC 11 value 2)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends stop (CC 11 value 4) on MIDI channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "record -> play -> overdub -> play -> overdub..., from stopped goes to play",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "blooper_action",
+      "transitions": [
+       {
+        "from": "empty",
+        "to": "record",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 1
+       },
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 3
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       },
+       {
+        "from": "stopped",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "empty",
+        "colour": "off",
+        "label": "Empty"
+       },
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "Rec"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "Play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "Dub"
+       },
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "Stop"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "stop the blooper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "blooper_action",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 11,
+      "cc_value": 4,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   11
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 7.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "blooper_action",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "blooper_action"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "blooper_action"
+     },
+     "cases": {
+      "empty": "Empty",
+      "record": "Rec",
+      "play": "Play",
+      "overdub": "Dub",
+      "stopped": "Stop"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "blooper_action"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "blooper_action",
+         "value": "record"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 11,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "blooper_action"
+           },
+           "record"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "blooper_action",
+           "value": "play"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 11,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "blooper_action"
+             },
+             "play"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "blooper_action",
+             "value": "overdub"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 11,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "blooper_action"
+               },
+               "overdub"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "blooper_action",
+               "value": "play"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 11,
+                "value": 2
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "blooper_action"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "blooper_action",
+                 "value": "play"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 11,
+                  "value": 2
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "blooper_action",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 7.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

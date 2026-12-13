@@ -1,0 +1,777 @@
+{
+ "case": "H03",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.54,
+   "wall": 13.54,
+   "tok": {
+    "prompt": 643,
+    "output": 402
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 12.39,
+   "wall": 12.39,
+   "tok": {
+    "prompt": 520,
+    "output": 341
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.32,
+   "wall": 2.32,
+   "tok": {
+    "prompt": 1291,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1291,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1291,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 4.71,
+   "wall": 4.71,
+   "tok": {
+    "prompt": 1246,
+    "output": 89
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 2.59,
+   "tok": {
+    "prompt": 1299,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1299,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 1299,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 4.63,
+   "wall": 4.63,
+   "tok": {
+    "prompt": 1260,
+    "output": 89
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 1303,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1303,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1303,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 3.92,
+   "tok": {
+    "prompt": 1264,
+    "output": 89
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.6,
+   "wall": 2.6,
+   "tok": {
+    "prompt": 1307,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1307,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1307,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.94,
+   "wall": 3.94,
+   "tok": {
+    "prompt": 1268,
+    "output": 89
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 1289,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1289,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1289,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 3.16,
+   "wall": 3.16,
+   "tok": {
+    "prompt": 1100,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 2.41,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 1292,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1292,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1292,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 4.35,
+   "wall": 4.35,
+   "tok": {
+    "prompt": 1189,
+    "output": 84
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3 setlist rig",
+    "controls_mentioned": [
+     "1. Song 1 preset (PC 20)",
+     "2. Song 2 (PC 21)",
+     "3. Song 3 (PC 22)",
+     "4. Song 4 (PC 23)",
+     "5. tuner on/off (CC 15)",
+     "6. tap tempo (CC 14, value 127)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "select Song 1 preset, PC 20, MIDI channel 1, color cyan if selected, dark otherwise"
+     },
+     {
+      "number": 2,
+      "does": "select Song 2, PC 21, MIDI channel 1, color cyan if selected, dark otherwise"
+     },
+     {
+      "number": 3,
+      "does": "select Song 3, PC 22, MIDI channel 1, color cyan if selected, dark otherwise"
+     },
+     {
+      "number": 4,
+      "does": "select Song 4, PC 23, MIDI channel 1, color cyan if selected, dark otherwise"
+     },
+     {
+      "number": 5,
+      "does": "toggle tuner on/off via CC 15 on MIDI channel 1, bypassing ch1 effects"
+     },
+     {
+      "number": 6,
+      "does": "set tap tempo via CC 14 to value 127 on MIDI channel 1"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_selector",
+      "value": "Song 1",
+      "member": "none",
+      "channel": 1,
+      "program": 20,
+      "colour": "cyan",
+      "label": "Song 1"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_selector",
+      "value": "Song 2",
+      "member": "none",
+      "channel": 1,
+      "program": 21,
+      "colour": "cyan",
+      "label": "Song 2"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_selector",
+      "value": "Song 3",
+      "member": "none",
+      "channel": 1,
+      "program": 22,
+      "colour": "dark",
+      "label": "Song 3"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_selector",
+      "value": "Song 4",
+      "member": "none",
+      "channel": 1,
+      "program": 23,
+      "colour": "dark",
+      "label": "Song 4"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "white",
+      "label": "Tuner"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "tap tempo"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   14,
+   15
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Song 1 preset (PC 20) on MIDI ch 1",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Song 2 (PC 21) on MIDI ch 1",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Song 3 (PC 22) on MIDI ch 1",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Song 4 (PC 23) on MIDI ch 1",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "tuner on/off (CC 15) on MIDI ch 1",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "tap tempo (CC 14, value 127) on MIDI ch 1",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "1-4 work like radio buttons, the current song lit cyan and the others dark.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw6": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 80.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3 setlist rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 15
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_selector",
+    "type": "enum",
+    "values": [
+     "Song 1",
+     "Song 2",
+     "Song 3",
+     "Song 4"
+    ],
+    "default": "Song 1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "song_selector",
+    "kind": "radio",
+    "state": "song_selector",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_selector",
+          "prop": "active"
+         },
+         "Song 1"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_selector",
+       "value": "Song 1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_selector",
+          "prop": "active"
+         },
+         "Song 2"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_selector",
+       "value": "Song 2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_selector",
+          "prop": "active"
+         },
+         "Song 3"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Song 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_selector",
+       "value": "Song 3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_selector",
+          "prop": "active"
+         },
+         "Song 4"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Song 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_selector",
+       "value": "Song 4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "tap tempo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 80.9,
+ "n_calls": 26,
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 26,
+  "fails": [
+   "press 4: led 4 want cyan got dark (000000)",
+   "press 3: led 3 want cyan got dark (000000)"
+  ]
+ },
+ "invented": []
+}

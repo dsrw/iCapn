@@ -1,0 +1,105 @@
+{
+ "name": "T0011",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc27 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: FN alone does nothing",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "1 down",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "1 held 2 s",
+   "switch": 1,
+   "action": "hold",
+   "expect_midi": [],
+   "led": {
+    "2": "red"
+   }
+  },
+  {
+   "comment": "2 down: runaway on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc47 127"
+   ]
+  },
+  {
+   "comment": "2 up: runaway off",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": [
+    "cc ch1 cc47 0"
+   ]
+  },
+  {
+   "comment": "1 up",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: delay latch was still on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc27 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc29 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

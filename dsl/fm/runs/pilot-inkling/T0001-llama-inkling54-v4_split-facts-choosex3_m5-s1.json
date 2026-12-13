@@ -1,0 +1,174 @@
+{
+ "case": "T0001",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.05,
+   "wall": 10.05,
+   "tok": {
+    "prompt": 664,
+    "output": 84
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 5.51,
+   "wall": 5.51,
+   "tok": {
+    "prompt": 321,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 7.81,
+   "wall": 7.81,
+   "tok": {
+    "prompt": 1122,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 8.47,
+   "wall": 8.47,
+   "tok": {
+    "prompt": 1122,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 9.12,
+   "wall": 9.12,
+   "tok": {
+    "prompt": 1122,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 10.35,
+   "wall": 10.35,
+   "tok": {
+    "prompt": 1075,
+    "output": 69
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo into Timeline: sends MIDI ch 3 CC 93 val 127 on each stomp"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap tempo"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   93
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "one switch only. tap tempo into my Timeline, ch 3 CC 93 val 127 every stomp",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 58.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "Tap tempo",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 51.3,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

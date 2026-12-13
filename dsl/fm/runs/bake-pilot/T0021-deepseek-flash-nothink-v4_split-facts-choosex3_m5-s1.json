@@ -1,0 +1,546 @@
+{
+ "case": "T0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 980,
+    "output": 214,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 544,
+    "output": 84,
+    "reasoning": null,
+    "cache_hit": 0
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1275,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1275,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1275,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1182,
+    "output": 25,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.64,
+   "wall": 0.64,
+   "tok": {
+    "prompt": 1275,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.62,
+   "wall": 0.62,
+   "tok": {
+    "prompt": 1275,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1275,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1182,
+    "output": 25,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 0.64,
+   "wall": 0.64,
+   "tok": {
+    "prompt": 1216,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 0.64,
+   "wall": 0.65,
+   "tok": {
+    "prompt": 1216,
+    "output": 29,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 1216,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 1032,
+    "output": 18,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_0",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 1227,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_1",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 1227,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_2",
+   "ok": true,
+   "secs": 0.66,
+   "wall": 0.66,
+   "tok": {
+    "prompt": 1227,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 0.56,
+   "wall": 0.56,
+   "tok": {
+    "prompt": 1010,
+    "output": 17,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy rig",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2's toe switch",
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles detune bypass: sends ch1 CC13 (127 = on, 0 = off); LED colour reflects detune state."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles octave bypass: sends ch1 CC14 (127 = on, 0 = off); LED colour reflects octave state."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sweeps whammy pitch position on ch1 CC11 (0\u2013127)."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles whammy bypass on ch1 CC12 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "detune",
+      "colour": "cyan",
+      "label": "DETUNE"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "blue",
+      "label": "OCTAVE"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 11
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "whammy"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   11,
+   12,
+   13,
+   14
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "exp 1 sweeps the whammy pitch",
+   "controls": [
+    "exp1"
+   ]
+  },
+  {
+   "text": "exp 2's toe switch = whammy on/off",
+   "controls": [
+    "exp2"
+   ]
+  },
+  {
+   "text": "sw1 = detune on/off",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2 = octave on/off",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "exp1": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ],
+  "exp2": [
+   "pedal_toggle",
+   "pedal_toggle",
+   "pedal_toggle"
+  ]
+ },
+ "wall": 8.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 12
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 11
+    },
+    "state": "whammy_on"
+   },
+   "detune": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 13
+    },
+    "state": "detune_on"
+   },
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 14
+    },
+    "state": "octave_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "detune_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "detune_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DETUNE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "detune_on"
+      },
+      {
+       "op": "effect",
+       "ref": "detune",
+       "on": {
+        "get": "detune_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "OCTAVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 14.1,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

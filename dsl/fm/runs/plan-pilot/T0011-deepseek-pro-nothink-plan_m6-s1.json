@@ -1,0 +1,332 @@
+{
+ "case": "T0011",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.53,
+   "wall": 2.54,
+   "tok": {
+    "prompt": 994,
+    "output": 214,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00118,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.08,
+   "wall": 5.09,
+   "tok": {
+    "prompt": 1068,
+    "output": 216,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.001122,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.87,
+   "wall": 3.89,
+   "tok": {
+    "prompt": 8533,
+    "output": 248,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.010776,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper stage-style layout",
+    "controls_mentioned": [
+     "FS1 is a shift/FN button, does nothing by itself",
+     "FS2 = delay on/off",
+     "FS3 = reverb on/off",
+     "While FN is held, FS2 turns into a momentary feedback-runaway"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Shift/FN button; does nothing by itself."
+     },
+     {
+      "number": 2,
+      "does": "Delay on/off: bypass ch1 CC27. While FN is held, becomes momentary feedback-runaway: ch1 CC47, 127 on, 0 off, shows red; delay on/off state is not touched."
+     },
+     {
+      "number": 3,
+      "does": "Reverb on/off: bypass ch1 CC29."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Shift/FN modifier, does nothing by itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "FN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Delay on/off; while FN held, momentary feedback-runaway CC47",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY",
+      "while_held": "sw1",
+      "override_channel": 1,
+      "override_cc": 47,
+      "override_colour": "red",
+      "override_label": "FDBK"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   27,
+   29,
+   47
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 4 controls (FS1 is a shift/FN button, does nothing by itself; FS2 = delay on/off; FS3 = reverb on/off; While FN is held, FS2 turns into a momentary feedback-runaway) but only 3 were listed. List every one.",
+ "wall": 11.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper stage-style layout",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 29
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FDBK"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 47,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 47,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 11.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

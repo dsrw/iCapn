@@ -1,0 +1,371 @@
+{
+ "case": "H09",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1024,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000344,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 8933,
+    "output": 297,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002472,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa amp MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps amp channels clean -> crunch -> lead -> clean; sends CC 20 (clean, value 127), CC 21 (crunch, value 127), CC 22 (lead, value 127) on MIDI ch 13; LED green on clean, yellow on crunch, red on lead; starts on clean"
+     },
+     {
+      "number": 2,
+      "does": "Toggles FX loop latching; sends CC 25 on MIDI ch 13 (bypass)"
+     },
+     {
+      "number": 3,
+      "does": "Toggles amp reverb latching; sends CC 26 on MIDI ch 13 (bypass); LED blue"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps amp channels clean -> crunch -> lead -> clean, sending each CC with value 127, LED green/yellow/red, starts on clean",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_channel",
+      "channel": 13,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "Clean",
+        "cc_value": 127,
+        "cc": 20
+       },
+       {
+        "value": "crunch",
+        "colour": "yellow",
+        "label": "Crunch",
+        "cc_value": 127,
+        "cc": 21
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 127,
+        "cc": 22
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching FX loop on/off via bypass on CC 25",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "cyan",
+      "label": "FX Loop"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching amp reverb on/off via bypass on CC 26, LED blue",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   25,
+   26
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa amp MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 25
+    },
+    "state": "fx_loop_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 26
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "crunch": "FFEE33",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 21,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 22,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FX Loop",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,721 @@
+{
+ "case": "T0037",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.45,
+   "wall": 2.46,
+   "tok": {
+    "prompt": 966,
+    "output": 309,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001519,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.09,
+   "wall": 4.11,
+   "tok": {
+    "prompt": 8777,
+    "output": 487,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011881,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.56,
+   "wall": 13.67,
+   "tok": {
+    "prompt": 9319,
+    "output": 487,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.009006,
+   "net_wait": 0.0,
+   "retried": 2
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.83,
+   "wall": 12.87,
+   "tok": {
+    "prompt": 9319,
+    "output": 487,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.00247,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "Switches 1 to 5",
+     "Exp 1",
+     "toe switch on exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset 1, sends PC 50 on MIDI channel 1"
+     },
+     {
+      "number": 2,
+      "does": "Selects preset 2, sends PC 51 on MIDI channel 1"
+     },
+     {
+      "number": 3,
+      "does": "Selects preset 3, sends PC 52 on MIDI channel 1"
+     },
+     {
+      "number": 4,
+      "does": "Selects preset 4, sends PC 53 on MIDI channel 1"
+     },
+     {
+      "number": 5,
+      "does": "Selects preset 5, sends PC 54 on MIDI channel 1"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends its position as CC 4 on MIDI channel 1 for volume"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles the wah block bypass on/off, sends CC 9 on MIDI channel 1"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 and send PC 50",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 1,
+      "program": 50,
+      "colour": "green",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 and send PC 51",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 1,
+      "program": 51,
+      "colour": "green",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 and send PC 52",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 1,
+      "program": 52,
+      "colour": "green",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 4 and send PC 53",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 1,
+      "program": 53,
+      "colour": "green",
+      "label": "Preset 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select preset 5 and send PC 54",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset5",
+      "member": "none",
+      "channel": 1,
+      "program": 54,
+      "colour": "green",
+      "label": "Preset 5"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "Switches 1 to 5",
+     "Exp 1",
+     "toe switch on exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset 1, sends PC 50 on MIDI channel 1"
+     },
+     {
+      "number": 2,
+      "does": "Selects preset 2, sends PC 51 on MIDI channel 1"
+     },
+     {
+      "number": 3,
+      "does": "Selects preset 3, sends PC 52 on MIDI channel 1"
+     },
+     {
+      "number": 4,
+      "does": "Selects preset 4, sends PC 53 on MIDI channel 1"
+     },
+     {
+      "number": 5,
+      "does": "Selects preset 5, sends PC 54 on MIDI channel 1"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends its position as CC 4 on MIDI channel 1 for volume"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles the wah block bypass on/off, sends CC 9 on MIDI channel 1"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 and send PC 50",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 1,
+      "program": 50,
+      "colour": "green",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 and send PC 51",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 1,
+      "program": 51,
+      "colour": "green",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 and send PC 52",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 1,
+      "program": 52,
+      "colour": "green",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 4 and send PC 53",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 1,
+      "program": 53,
+      "colour": "green",
+      "label": "Preset 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select preset 5 and send PC 54",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset5",
+      "member": "none",
+      "channel": 1,
+      "program": 54,
+      "colour": "green",
+      "label": "Preset 5"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "Switches 1 to 5",
+     "Exp 1",
+     "toe switch on exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset 1, sends PC 50 on MIDI channel 1"
+     },
+     {
+      "number": 2,
+      "does": "Selects preset 2, sends PC 51 on MIDI channel 1"
+     },
+     {
+      "number": 3,
+      "does": "Selects preset 3, sends PC 52 on MIDI channel 1"
+     },
+     {
+      "number": 4,
+      "does": "Selects preset 4, sends PC 53 on MIDI channel 1"
+     },
+     {
+      "number": 5,
+      "does": "Selects preset 5, sends PC 54 on MIDI channel 1"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends its position as CC 4 on MIDI channel 1 for volume"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles the wah block bypass on/off, sends CC 9 on MIDI channel 1"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 and send PC 50",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 1,
+      "program": 50,
+      "colour": "green",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 and send PC 51",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 1,
+      "program": 51,
+      "colour": "green",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 and send PC 52",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 1,
+      "program": 52,
+      "colour": "green",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 4 and send PC 53",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 1,
+      "program": 53,
+      "colour": "green",
+      "label": "Preset 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select preset 5 and send PC 54",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset5",
+      "member": "none",
+      "channel": 1,
+      "program": 54,
+      "colour": "green",
+      "label": "Preset 5"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   4,
+   9
+  ],
+  "programs": [
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "release_ok": false
+ },
+ "wall": 33.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 9
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset1",
+     "preset2",
+     "preset3",
+     "preset4",
+     "preset5"
+    ],
+    "default": "preset1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 51
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 52
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset4"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 53
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset5"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 54
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 23.9,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 15,
+  "fails": [
+   "exp 1 to 30: midi want @[\"cc ch1 cc4 30\"] got @[]",
+   "exp 2 toe switch: midi want @[\"cc ch1 cc9 127\"] got @[]",
+   "exp 1 to 127: midi want @[\"cc ch1 cc4 127\"] got @[]",
+   "exp 2 toe switch: midi want @[\"cc ch1 cc9 0\"] got @[]"
+  ]
+ },
+ "invented": [
+  51,
+  52,
+  53
+ ]
+}

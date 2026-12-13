@@ -1,0 +1,349 @@
+{
+ "case": "H17",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 1003,
+    "output": 196,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00031,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 1051,
+    "output": 224,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000321,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 9694,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 2048
+   },
+   "error": null,
+   "usd": 0.002583,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "its toe switch",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch15 CC52; lit when phaser is on, dim when off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles uni-vibe bypass on ch15 CC53; glows purple when on, dim when off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal; sends position on ch15 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Wah pedal; sends position on ch15 CC2, and its toe switch toggles wah bypass on ch15 CC58."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching phaser on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "white",
+      "label": "PHASER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching uni-vibe on/off, glowing purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "univibe",
+      "colour": "purple",
+      "label": "VIBE"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal, sends position on CC1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 15,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Wah pedal: position on CC2, toe switch toggles wah bypass CC58",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 15,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   1,
+   2,
+   52,
+   53,
+   58
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 5 controls (Exp 1; Exp 2; its toe switch; Switch 1; Switch 2) but only 4 were listed. List every one.",
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 1
+    }
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 58
+    },
+    "position": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 2
+    },
+    "state": "wah_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 52
+    },
+    "state": "phaser_on"
+   },
+   "univibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 53
+    },
+    "state": "univibe_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "univibe_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "univibe_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VIBE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "univibe_on"
+      },
+      {
+       "op": "effect",
+       "ref": "univibe",
+       "on": {
+        "get": "univibe_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

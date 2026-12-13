@@ -1,0 +1,386 @@
+{
+ "case": "T0008",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.87,
+   "wall": 1.87,
+   "tok": {
+    "prompt": 973,
+    "output": 412,
+    "reasoning": 302,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 508,
+    "output": 286,
+    "reasoning": 154,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1283,
+    "output": 72,
+    "reasoning": 21,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1283,
+    "output": 56,
+    "reasoning": 8,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 1283,
+    "output": 81,
+    "reasoning": 20,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 5.5,
+   "wall": 5.5,
+   "tok": {
+    "prompt": 1570,
+    "output": 1197,
+    "reasoning": 1075,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.91,
+   "tok": {
+    "prompt": 1250,
+    "output": 60,
+    "reasoning": 26,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1250,
+    "output": 75,
+    "reasoning": 42,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1250,
+    "output": 61,
+    "reasoning": 26,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 1278,
+    "output": 172,
+    "reasoning": 121,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "SW1",
+     "SW2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps synth mode Poly > Mono > Arp > Dry and wraps; sends CC 29 with values 0 / 40 / 80 / 120; scribble strip shows the mode name; no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap on CC 28 with value 127; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_mode",
+      "channel": 2,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "Poly",
+        "colour": "white",
+        "label": "Poly",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "Mono",
+        "colour": "white",
+        "label": "Mono",
+        "cc_value": 40,
+        "cc": -1
+       },
+       {
+        "value": "Arp",
+        "colour": "white",
+        "label": "Arp",
+        "cc_value": 80,
+        "cc": -1
+       },
+       {
+        "value": "Dry",
+        "colour": "white",
+        "label": "Dry",
+        "cc_value": 120,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   28,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Enzo on ch 2",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "SW1 steps synth mode Poly > Mono > Arp > Dry and wraps",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "SW1 sends CC 29 vals 0 / 40 / 80 / 120",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "SW1: show the mode name on the scribble strip",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "SW2 = tap",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "SW2 sends CC 28 127",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw2": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 11.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "Poly",
+     "Mono",
+     "Arp",
+     "Dry"
+    ],
+    "default": "Poly"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "Poly": "FFFFFF",
+      "Mono": "FFFFFF",
+      "Arp": "FFFFFF",
+      "Dry": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "Poly": "Poly",
+      "Mono": "Mono",
+      "Arp": "Arp",
+      "Dry": "Dry"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "synth_mode"
+         },
+         "cases": {
+          "Poly": 0,
+          "Mono": 40,
+          "Arp": 80,
+          "Dry": 120
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.1,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

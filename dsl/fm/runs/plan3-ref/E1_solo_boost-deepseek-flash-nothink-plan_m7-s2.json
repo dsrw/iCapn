@@ -1,0 +1,256 @@
+{
+ "case": "E1_solo_boost",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 995,
+    "output": 175,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000283,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 8417,
+    "output": 121,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000299,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Button B (SELECT)",
+     "Button A"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "HOLD to make switch 2 a momentary solo lift (ch2 CC30, on while pressed, off on release) and glow switch 2 amber to preview; release restores switch 2's latching boost behavior (ch2 CC2, 0/127)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles latching clean boost on ch2 CC2 (0 off / 127 on); while switch 1 is held it becomes a momentary solo lift on ch2 CC30 (127 while pressed, 0 on release) and glows amber to preview."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Hold to make switch 2 a momentary solo lift instead of its latching boost",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SELECT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching clean boost, momentary solo lift while SELECT held",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "boost",
+      "colour": "green",
+      "label": "BOOST",
+      "while_held": "sw1",
+      "override_channel": 2,
+      "override_cc": 30,
+      "override_colour": "amber",
+      "override_label": "SOLO"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   2,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 2
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SELECT"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      },
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "SOLO"
+      }
+     ],
+     "else": "BOOST"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "boost_on"
+        },
+        {
+         "op": "effect",
+         "ref": "boost",
+         "on": {
+          "get": "boost_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 30,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

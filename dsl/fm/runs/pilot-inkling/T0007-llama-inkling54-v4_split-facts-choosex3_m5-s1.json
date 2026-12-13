@@ -1,0 +1,421 @@
+{
+ "case": "T0007",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 15.01,
+   "wall": 15.01,
+   "tok": {
+    "prompt": 712,
+    "output": 146
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 8.71,
+   "wall": 8.72,
+   "tok": {
+    "prompt": 393,
+    "output": 86
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 8.29,
+   "wall": 8.29,
+   "tok": {
+    "prompt": 1182,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 8.51,
+   "wall": 8.51,
+   "tok": {
+    "prompt": 1182,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 8.26,
+   "wall": 8.26,
+   "tok": {
+    "prompt": 1182,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 8.11,
+   "wall": 8.11,
+   "tok": {
+    "prompt": 1029,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 8.57,
+   "wall": 8.57,
+   "tok": {
+    "prompt": 1182,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 8.47,
+   "wall": 8.47,
+   "tok": {
+    "prompt": 1182,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 8.88,
+   "wall": 8.88,
+   "tok": {
+    "prompt": 1182,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 8.63,
+   "wall": 8.63,
+   "tok": {
+    "prompt": 1029,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 9.94,
+   "wall": 9.94,
+   "tok": {
+    "prompt": 1204,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 9.49,
+   "wall": 9.49,
+   "tok": {
+    "prompt": 1204,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 9.37,
+   "wall": 9.37,
+   "tok": {
+    "prompt": 1204,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 9.12,
+   "wall": 9.12,
+   "tok": {
+    "prompt": 1085,
+    "output": 52
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3",
+    "controls_mentioned": [
+     "1 drive",
+     "2 delay",
+     "3 reverb freeze"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "latching drive bypass (ch1 CC37)"
+     },
+     {
+      "number": 2,
+      "does": "latching delay bypass (ch1 CC47)"
+     },
+     {
+      "number": 3,
+      "does": "momentary CC 45 ch 1, 127 down / 0 up, for the reverb freeze"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 45,
+      "colour": "cyan",
+      "label": "Reverb freeze"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   37,
+   45,
+   47
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "1 drive, 2 delay, both latching",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "3 = momentary CC 45 ch 1 (127 down / 0 up) for the reverb freeze",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 129.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 47
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb freeze",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 129.4,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

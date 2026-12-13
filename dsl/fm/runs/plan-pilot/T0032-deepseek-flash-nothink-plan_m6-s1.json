@@ -1,0 +1,216 @@
+{
+ "case": "T0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.08,
+   "wall": 2.09,
+   "tok": {
+    "prompt": 930,
+    "output": 104,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000178,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.2,
+   "wall": 13.24,
+   "tok": {
+    "prompt": 8185,
+    "output": 167,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002317,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper looper",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 81 value 1 on MIDI channel 1 (record/play); release sends CC 81 value 0."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 82 value 1 on MIDI channel 1 (stop); release sends CC 82 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press sends CC 81 value 1 (record/play), release sends value 0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 81,
+      "on_value": 1,
+      "off_value": 0,
+      "colour": "red",
+      "label": "REC/PLAY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Press sends CC 82 value 1 (stop), release sends value 0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 82,
+      "on_value": 1,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 15.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper looper",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "REC/PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 81,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 81,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 82,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 82,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

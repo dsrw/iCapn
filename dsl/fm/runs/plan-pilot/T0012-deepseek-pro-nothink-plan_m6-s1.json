@@ -1,0 +1,557 @@
+{
+ "case": "T0012",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.7,
+   "wall": 2.71,
+   "tok": {
+    "prompt": 985,
+    "output": 248,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001302,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.48,
+   "wall": 3.53,
+   "tok": {
+    "prompt": 8772,
+    "output": 290,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011094,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.43,
+   "wall": 2.47,
+   "tok": {
+    "prompt": 9098,
+    "output": 286,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.002036,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.18,
+   "wall": 3.22,
+   "tok": {
+    "prompt": 9098,
+    "output": 286,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.001546,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BOSS GT-1000",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "OD on/off, MIDI ch5 CC16, 127 on / 0 off"
+     },
+     {
+      "number": 2,
+      "does": "Chorus on/off, MIDI ch5 CC17, 127 on / 0 off"
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off, MIDI ch5 CC18, 127 on / 0 off"
+     },
+     {
+      "number": 4,
+      "does": "Kills all three at once: sends CC16, CC17, CC18 value 0 on MIDI ch5"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume, sends MIDI ch5 CC7"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "OD on/off via CC16 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Chorus on/off via CC17 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off via CC18 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DL"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all three effects at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "overdrive",
+       "chorus",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "amber",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "BOSS GT-1000",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "OD on/off, MIDI ch5 CC16, 127 on / 0 off"
+     },
+     {
+      "number": 2,
+      "does": "Chorus on/off, MIDI ch5 CC17, 127 on / 0 off"
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off, MIDI ch5 CC18, 127 on / 0 off"
+     },
+     {
+      "number": 4,
+      "does": "Kills all three at once: sends CC16, CC17, CC18 value 0 on MIDI ch5"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume, sends MIDI ch5 CC7"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "OD on/off via CC16 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Chorus on/off via CC17 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off via CC18 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DL"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all three effects at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "overdrive",
+       "chorus",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "amber",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "BOSS GT-1000",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "OD on/off, MIDI ch5 CC16, 127 on / 0 off"
+     },
+     {
+      "number": 2,
+      "does": "Chorus on/off, MIDI ch5 CC17, 127 on / 0 off"
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off, MIDI ch5 CC18, 127 on / 0 off"
+     },
+     {
+      "number": 4,
+      "does": "Kills all three at once: sends CC16, CC17, CC18 value 0 on MIDI ch5"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume, sends MIDI ch5 CC7"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "OD on/off via CC16 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Chorus on/off via CC17 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off via CC18 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DL"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all three effects at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "overdrive",
+       "chorus",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "amber",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   7,
+   16,
+   17,
+   18
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 12.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BOSS GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 16
+    },
+    "state": "overdrive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 18
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DL",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFA000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 11.8,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 14,
+  "fails": [
+   "exp 1 to 0: midi want @[\"cc ch5 cc7 0\"] got @[]",
+   "exp 1 to 100: midi want @[\"cc ch5 cc7 100\"] got @[]"
+  ]
+ },
+ "invented": []
+}

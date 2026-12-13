@@ -1,0 +1,23 @@
+{
+ "name": "E10_panic",
+ "steps": [
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc40 0",
+    "cc ch2 cc41 0",
+    "cc ch2 cc42 0",
+    "cc ch2 cc50 127",
+    "cc ch2 cc51 0"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

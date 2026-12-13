@@ -1,0 +1,224 @@
+{
+ "case": "T0023",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 932,
+    "output": 304,
+    "reasoning": 236,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 416,
+    "output": 155,
+    "reasoning": 78,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1156,
+    "output": 49,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1156,
+    "output": 69,
+    "reasoning": 21,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 1156,
+    "output": 70,
+    "reasoning": 22,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 1083,
+    "output": 227,
+    "reasoning": 198,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary footswitch sends MIDI CC 28 on channel 9 for the Mercury7 swell; value and colour unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 28,
+      "colour": "white",
+      "label": "Swell"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   28
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "just need one footswitch",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "the footswitch should be momentary",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "the footswitch is for the Mercury7 swell",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "the footswitch sends CC 28 on channel 9",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 6.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Swell",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 28,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 7.8,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 4,
+  "passed": 4,
+  "fails": []
+ },
+ "invented": []
+}

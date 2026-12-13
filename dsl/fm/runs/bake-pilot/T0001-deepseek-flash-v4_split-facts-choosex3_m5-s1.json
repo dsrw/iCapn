@@ -1,0 +1,198 @@
+{
+ "case": "T0001",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 935,
+    "output": 187,
+    "reasoning": 107,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 429,
+    "output": 83,
+    "reasoning": 27,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 1166,
+    "output": 58,
+    "reasoning": 16,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.86,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1166,
+    "output": 62,
+    "reasoning": 26,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 1166,
+    "output": 54,
+    "reasoning": 16,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1206,
+    "output": 38,
+    "reasoning": 0,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Single-switch MIDI foot controller",
+    "controls_mentioned": [
+     "one switch only"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Each stomp (press) sends Control Change 93 with value 127 on MIDI channel 3 to tap tempo into the Strymon Timeline; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "off",
+      "label": "Tap"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   93
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "one switch only",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "tap tempo into my Timeline",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "ch 3 CC 93 val 127 every stomp",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Single-switch MIDI foot controller",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "000000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.0,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

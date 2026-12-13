@@ -1,0 +1,520 @@
+{
+ "case": "T0010",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.13,
+   "tok": {
+    "prompt": 1032,
+    "output": 454,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000591,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 9627,
+    "output": 535,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003154,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy preamp controller",
+    "controls_mentioned": [
+     "1. Clean amp",
+     "2. Crunch amp",
+     "3. Lead amp",
+     "4. Boost on/off",
+     "5. Reverb on/off",
+     "6. Reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean amp: sends amp_clean bypass ch1 CC80 (value 127 to engage, 0 to disengage); when active this switch is lit and switches 2 and 3 are unlit (only one amp at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch amp: sends amp_crunch bypass ch1 CC81 (value 127 to engage, 0 to disengage); when active this switch is lit and switches 1 and 3 are unlit (only one amp at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Selects lead amp: sends amp_lead bypass ch1 CC82 (value 127 to engage, 0 to disengage); when active this switch is lit and switches 1 and 2 are unlit (only one amp at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: sends boost bypass ch2 CC20 (value 127 on, 0 off); lit when boost is on."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off: sends reverb bypass ch2 CC21 (value 127 on, 0 off); lit when reverb is on."
+     },
+     {
+      "number": 6,
+      "does": "Reset: turns boost off (ch2 CC20 value 0) and reverb off (ch2 CC21 value 0), and selects clean amp (amp_clean ch1 CC80 value 127, amp_crunch ch1 CC81 value 0, amp_lead ch1 CC82 value 0); after reset switch 1 is lit and switches 2-5 are unlit."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp, lit when active, only one amp at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch amp, lit when active, only one amp at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_crunch",
+      "member": "amp_crunch",
+      "channel": 1,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead amp, lit when active, only one amp at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 1,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: boost and reverb off, back to clean amp",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "reverb",
+       "amp_crunch",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy preamp controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 82
+    },
+    "state": "amp_lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "boost_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_crunch",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_crunch": "amp_crunch",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

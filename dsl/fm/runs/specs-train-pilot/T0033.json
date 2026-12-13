@@ -1,0 +1,129 @@
+{
+ "name": "T0033",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "5": "blue"
+   }
+  },
+  {
+   "comment": "press 6: Intro on",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc19 127",
+    "cc ch1 cc18 0",
+    "cc ch1 cc80 127",
+    "cc ch1 cc81 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: Intro off, amp stays",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc19 0"
+   ],
+   "led": {
+    "4": "dark",
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "5": "red"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: Big on",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc18 127",
+    "cc ch1 cc19 127",
+    "cc ch1 cc81 127",
+    "cc ch1 cc80 0"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "lit",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 127",
+    "cc ch1 cc81 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: Big off, amp stays",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc18 0",
+    "cc ch1 cc19 0"
+   ],
+   "led": {
+    "1": "lit",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

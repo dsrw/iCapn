@@ -1,0 +1,139 @@
+{
+ "name": "T0009",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "press 5: Verse on",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc51 127",
+    "cc ch1 cc52 127",
+    "cc ch1 cc49 0",
+    "cc ch1 cc50 0"
+   ],
+   "led": {
+    "3": "lit",
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: Verse off",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc51 0",
+    "cc ch1 cc52 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "4": "blue"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: Solo on",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc49 127",
+    "cc ch1 cc50 127",
+    "cc ch1 cc52 127",
+    "cc ch1 cc51 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: Solo off",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc49 0",
+    "cc ch1 cc50 0",
+    "cc ch1 cc52 0"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: drive stomp after the section turned it off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc49 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

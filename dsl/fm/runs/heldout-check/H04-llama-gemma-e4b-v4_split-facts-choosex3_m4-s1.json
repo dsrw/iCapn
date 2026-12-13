@@ -1,0 +1,434 @@
+{
+ "case": "H04",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.69,
+   "wall": 6.69,
+   "tok": {
+    "prompt": 677,
+    "output": 185
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 16.13,
+   "wall": 16.13,
+   "tok": {
+    "prompt": 450,
+    "output": 457
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 1291,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1291,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1291,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.55,
+   "wall": 3.55,
+   "tok": {
+    "prompt": 1129,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.18,
+   "wall": 2.18,
+   "tok": {
+    "prompt": 1186,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1186,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1186,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 4.19,
+   "wall": 4.19,
+   "tok": {
+    "prompt": 1097,
+    "output": 83
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.18,
+   "wall": 2.18,
+   "tok": {
+    "prompt": 1193,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1193,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1193,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 3.61,
+   "wall": 3.61,
+   "tok": {
+    "prompt": 1104,
+    "output": 84
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127, release sends CC 24 value 0"
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 26 value 127"
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 27 value 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 24,
+      "colour": "white",
+      "label": "Loop"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 26,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Stop"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 27,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Erase"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   24,
+   26,
+   27
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Switch 1 is the loop button",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "every press of switch 1 should send CC 24 value 127",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "every press of switch 1 should send CC 24 value 0 when I lift my foot",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 is stop: CC 26 value 127",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 3 is erase: CC 27 value 127, which takes it back to empty",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "If it's stopped, the loop button starts it playing again",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Loop button LED: off when empty",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Loop button LED: purple while recording",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Loop button LED: cyan while playing",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Loop button LED: orange while overdubbing",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Loop button LED: white when stopped",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ],
+  "sw2": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 49.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Loop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 24,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 26,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Erase",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 49.4,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 18,
+  "fails": [
+   "press 1: record: led 1 want purple got neutral (FFFFFF)",
+   "press 1: play: led 1 want cyan got neutral (FFFFFF)",
+   "press 1: overdub: led 1 want orange got neutral (FFFFFF)",
+   "press 1: play: led 1 want cyan got neutral (FFFFFF)",
+   "press 2: stop: led 1 want neutral got dark (1F1F1F)",
+   "press 1: play from stopped: led 1 want cyan got neutral (FFFFFF)",
+   "press 1: record again: led 1 want purple got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}

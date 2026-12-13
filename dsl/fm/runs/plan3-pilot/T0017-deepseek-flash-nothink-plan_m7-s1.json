@@ -1,0 +1,690 @@
+{
+ "case": "T0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 1036,
+    "output": 386,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000511,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.35,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 10344,
+    "output": 817,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001186,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "switches 1-4",
+     "switches 5-8",
+     "switch 9",
+     "switch 10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: preset select, sends PC 32 on ch 1, exactly one of switches 1-4 lit."
+     },
+     {
+      "number": 2,
+      "does": "Press: preset select, sends PC 33 on ch 1, exactly one of switches 1-4 lit."
+     },
+     {
+      "number": 3,
+      "does": "Press: preset select, sends PC 34 on ch 1, exactly one of switches 1-4 lit."
+     },
+     {
+      "number": 4,
+      "does": "Press: preset select, sends PC 35 on ch 1, exactly one of switches 1-4 lit."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggles drive bypass, sends CC 49 on ch 1 (127 on / 0 off), lit yellow when on."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggles mod bypass, sends CC 50 on ch 1 (127 on / 0 off), lit purple when on."
+     },
+     {
+      "number": 7,
+      "does": "Press: toggles delay bypass, sends CC 51 on ch 1 (127 on / 0 off), lit blue when on."
+     },
+     {
+      "number": 8,
+      "does": "Press: toggles reverb bypass, sends CC 52 on ch 1 (127 on / 0 off), lit white when on."
+     },
+     {
+      "number": 9,
+      "does": "Press: tap tempo, sends CC 64 value 127 on ch 1."
+     },
+     {
+      "number": 10,
+      "does": "Hold: tuner on, sends CC 68 value 127 on ch 1 on press; release sends CC 68 value 0 (tuner only while held)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Preset select 32, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "32",
+      "member": "none",
+      "channel": 1,
+      "program": 32,
+      "colour": "red",
+      "label": "P32"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Preset select 33, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "33",
+      "member": "none",
+      "channel": 1,
+      "program": 33,
+      "colour": "amber",
+      "label": "P33"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Preset select 34, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "34",
+      "member": "none",
+      "channel": 1,
+      "program": 34,
+      "colour": "green",
+      "label": "P34"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Preset select 35, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "35",
+      "member": "none",
+      "channel": 1,
+      "program": 35,
+      "colour": "cyan",
+      "label": "P35"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass, lit yellow",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle mod bypass, lit purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "MOD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay bypass, lit blue",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle reverb bypass, lit white",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tap tempo, CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Tuner only while held, CC 68 127/0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 68,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "grey",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52,
+   64,
+   68
+  ],
+  "programs": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "release_ok": true
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "32",
+     "33",
+     "34",
+     "35"
+    ],
+    "default": "32"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "32"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P32",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "33"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "P33",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "33"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 33
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "34"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P34",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "34"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 34
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "35"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "P35",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "35"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 35
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF8000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw10",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 68,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

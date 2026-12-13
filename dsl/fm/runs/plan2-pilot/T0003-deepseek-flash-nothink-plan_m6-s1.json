@@ -1,0 +1,294 @@
+{
+ "case": "T0003",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 941,
+    "output": 120,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000201,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 8340,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000423,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Mark V",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects clean channel (PC 10, MIDI ch 4); lights when active."
+     },
+     {
+      "number": 2,
+      "does": "Press selects crunch channel (PC 11, MIDI ch 4); lights when active."
+     },
+     {
+      "number": 3,
+      "does": "Press selects lead channel (PC 12, MIDI ch 4); lights when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel via PC 10, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 4,
+      "program": 10,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch channel via PC 11, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "crunch",
+      "member": "none",
+      "channel": 4,
+      "program": 11,
+      "colour": "orange",
+      "label": "CRUNCH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead channel via PC 12, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "lead",
+      "member": "none",
+      "channel": 4,
+      "program": 12,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Mark V",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CRUNCH",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 12
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

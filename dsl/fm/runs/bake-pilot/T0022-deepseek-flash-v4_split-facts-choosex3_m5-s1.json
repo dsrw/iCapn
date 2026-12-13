@@ -1,0 +1,224 @@
+{
+ "case": "T0022",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.48,
+   "wall": 2.49,
+   "tok": {
+    "prompt": 942,
+    "output": 436,
+    "reasoning": 364,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 413,
+    "output": 146,
+    "reasoning": 69,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1170,
+    "output": 65,
+    "reasoning": 28,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 1170,
+    "output": 39,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 1170,
+    "output": 37,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1061,
+    "output": 27,
+    "reasoning": 0,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Dark World bypass on/off via MIDI CC102 on channel 2 (127 = on, 0 = off); purple."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "purple",
+      "label": "Dark World"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "one switch: dark world on/off",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "the switch is purple",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Press toggles Dark World bypass on/off via MIDI CC102 on channel 2 (127 = on, 0 = off)",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 5.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Dark World",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.9,
+ "n_calls": 6,
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

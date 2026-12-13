@@ -1,0 +1,270 @@
+{
+ "case": "E10_panic",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.24,
+   "wall": 2.25,
+   "tok": {
+    "prompt": 1018,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000974,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.02,
+   "tok": {
+    "prompt": 1070,
+    "output": 171,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000946,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.77,
+   "wall": 2.81,
+   "tok": {
+    "prompt": 8475,
+    "output": 104,
+    "reasoning": null,
+    "cache_hit": 0
+   },
+   "error": null,
+   "usd": 0.011599,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "A button that turns every effect off and resets the amp radio group to Clean",
+     "a separate 4-state selector"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Panic button: press sends reverb bypass ch2 CC40 value 0, drive bypass ch2 CC41 value 0, delay bypass ch2 CC42 value 0, amp_clean bypass ch2 CC50 value 127, and amp_lead bypass ch2 CC51 value 0 to turn every effect off and reset the amp radio group to Clean, without disturbing a separate 4-state selector."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Turn all effects off and reset amp choice to Clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb",
+       "drive",
+       "delay",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "red",
+      "label": "Panic"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 2,
+    "checks": 2
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 2 controls (A button that turns every effect off and resets the amp radio group to Clean; a separate 4-state selector) but only 1 were listed. List every one.",
+ "wall": 7.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "amp_lead_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FF0000",
+    "label": "Panic",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 7.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 2,
+  "checks": 2
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 2,
+  "fails": []
+ },
+ "invented": []
+}

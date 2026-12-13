@@ -1,0 +1,358 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 953,
+    "output": 124,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 488,
+    "output": 97,
+    "reasoning": null,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 1201,
+    "output": 30,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.56,
+   "wall": 0.57,
+   "tok": {
+    "prompt": 1201,
+    "output": 30,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 1201,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1247,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 256
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1245,
+    "output": 50,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 1245,
+    "output": 59,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1245,
+    "output": 56,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1532,
+    "output": 105,
+    "reasoning": null,
+    "cache_hit": 256
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "One button",
+     "A second button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "On every press sends tap-tempo CC on channel 1 CC64 with value 127."
+     },
+     {
+      "number": 2,
+      "does": "On each press cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8, sending a distinct value on channel 1 CC31 per step; its label shows the current subdivision."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_subdivision",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "amber",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "cyan",
+        "label": "1/8D",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Its label shows the current subdivision",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 5.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "delay_subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "eighth",
+     "dotted_eighth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "eighth": "FFA000",
+      "dotted_eighth": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "eighth": "1/8",
+      "dotted_eighth": "1/8D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "delay_subdivision"
+         },
+         "cases": {
+          "quarter": 0,
+          "eighth": 1,
+          "dotted_eighth": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 8.3,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 12,
+  "fails": [
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got '1/8D'"
+  ]
+ },
+ "invented": []
+}

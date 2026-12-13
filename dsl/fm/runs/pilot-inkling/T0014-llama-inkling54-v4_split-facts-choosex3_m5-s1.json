@@ -1,0 +1,380 @@
+{
+ "case": "T0014",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 14.97,
+   "wall": 14.97,
+   "tok": {
+    "prompt": 714,
+    "output": 141
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 11.53,
+   "wall": 11.53,
+   "tok": {
+    "prompt": 423,
+    "output": 117
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 9.74,
+   "wall": 9.74,
+   "tok": {
+    "prompt": 1293,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 10.36,
+   "wall": 10.36,
+   "tok": {
+    "prompt": 1293,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 10.46,
+   "wall": 10.46,
+   "tok": {
+    "prompt": 1293,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 20.74,
+   "wall": 20.74,
+   "tok": {
+    "prompt": 1428,
+    "output": 173
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 8.86,
+   "wall": 8.86,
+   "tok": {
+    "prompt": 1224,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 8.63,
+   "wall": 8.63,
+   "tok": {
+    "prompt": 1224,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 8.82,
+   "wall": 8.82,
+   "tok": {
+    "prompt": 1224,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 10.73,
+   "wall": 10.73,
+   "tok": {
+    "prompt": 1177,
+    "output": 68
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "Button 1",
+     "Button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "cycles A -> B -> Dual and back round on tap: A = CC 30 val 127 (green), B = CC 31 val 127 (blue), Dual = CC 32 val 127 (purple); starts on A"
+     },
+     {
+      "number": 2,
+      "does": "tap: CC 95 val 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "sw1",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 127,
+        "cc": 30
+       },
+       {
+        "value": "B",
+        "colour": "blue",
+        "label": "B",
+        "cc_value": 127,
+        "cc": 31
+       },
+       {
+        "value": "Dual",
+        "colour": "purple",
+        "label": "Dual",
+        "cc_value": 127,
+        "cc": 32
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 95,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "tap"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   95
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "H90 on ch 1. Button 1 cycles A -> B -> Dual and back round: A = CC 30 val 127 (green), B = CC 31 val 127 (blue), Dual = CC 32 val 127 (purple); starts on A",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Button 2 = tap, CC 95 127",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw2": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 114.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw1",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "Dual"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "0000FF",
+      "Dual": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw1"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "Dual": "Dual"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw1"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 31,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1"
+         },
+         "Dual"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 32,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 95,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 114.8,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

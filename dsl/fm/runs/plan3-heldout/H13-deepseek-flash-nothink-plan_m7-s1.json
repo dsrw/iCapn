@@ -1,0 +1,1166 @@
+{
+ "case": "H13",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.33,
+   "wall": 2.33,
+   "tok": {
+    "prompt": 1168,
+    "output": 661,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000955,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.52,
+   "wall": 2.57,
+   "tok": {
+    "prompt": 10462,
+    "output": 870,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003731,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.2,
+   "wall": 2.25,
+   "tok": {
+    "prompt": 11257,
+    "output": 734,
+    "reasoning": null,
+    "cache_hit": 10368
+   },
+   "error": null,
+   "usd": 0.00121,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.44,
+   "tok": {
+    "prompt": 11257,
+    "output": 734,
+    "reasoning": null,
+    "cache_hit": 11008
+   },
+   "error": null,
+   "usd": 0.001022,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III / Boss RC-500 MIDI foot controller",
+    "controls_mentioned": [
+     "1 = drive (CC 49)",
+     "2 = chorus (CC 50)",
+     "3 = delay (CC 51)",
+     "4 = pitch (CC 52)",
+     "5 = Rhythm preset, PC 30",
+     "6 = Lead preset, PC 31, and Lead also switches on my lead EQ block (CC 53), which goes off again when I pick Rhythm",
+     "7 = RC-500 rec/play/overdub",
+     "8 = RC-500 stop, CC 2 value 127 (pressing 7 after a stop starts it playing again)",
+     "9 = RC-500 clear, CC 3 value 127, back to empty"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive block bypass on Axe-Fx III ch1 CC49 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles chorus block bypass on Axe-Fx III ch1 CC50 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay block bypass on Axe-Fx III ch1 CC51 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles pitch block bypass on Axe-Fx III ch1 CC52 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 5,
+      "does": "Press sends PC 30 on ch1 to select Rhythm preset and sends CC53 value 0 on ch1 to turn lead EQ off; mutually exclusive with switch 6, lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Press sends PC 31 on ch1 to select Lead preset and sends CC53 value 127 on ch1 to turn lead EQ on; mutually exclusive with switch 5, lit when active."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC1 value 127 on ch2 to RC-500 rec/play/overdub; RC-500 steps record\u2192play\u2192overdub\u2192play\u2192overdub; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC2 value 127 on ch2 to RC-500 stop; pressing 7 after a stop starts it playing again."
+     },
+     {
+      "number": 9,
+      "does": "Press sends CC3 value 127 on ch2 to RC-500 clear, returning it to empty."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive block bypass on Axe-Fx III ch1 CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus block bypass on Axe-Fx III ch1 CC50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay block bypass on Axe-Fx III ch1 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle pitch block bypass on Axe-Fx III ch1 CC52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "purple",
+      "label": "PITCH"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Choose Rhythm preset PC30, lead EQ off, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 1,
+      "program": 30,
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Choose Lead preset PC31, lead EQ on, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "lead_eq",
+      "channel": 1,
+      "program": 31,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-500 rec/play/overdub stepping, CC1 127, LED follows state",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc500_loop",
+      "channel": 2,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "orange",
+      "play_colour": "blue",
+      "overdub_colour": "purple"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-500 stop, CC2 127, sets looper to stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "RC-500 clear, CC3 127, sets looper to empty",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "empty",
+      "channel": 2,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 48,
+    "checks": 49
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Axe-Fx III / Boss RC-500 MIDI foot controller",
+    "controls_mentioned": [
+     "1 = drive (CC 49)",
+     "2 = chorus (CC 50)",
+     "3 = delay (CC 51)",
+     "4 = pitch (CC 52)",
+     "5 = Rhythm preset, PC 30",
+     "6 = Lead preset, PC 31, and Lead also switches on my lead EQ block (CC 53), which goes off again when I pick Rhythm",
+     "7 = RC-500 rec/play/overdub",
+     "8 = RC-500 stop, CC 2 value 127 (pressing 7 after a stop starts it playing again)",
+     "9 = RC-500 clear, CC 3 value 127, back to empty"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive block bypass on Axe-Fx III ch1 CC49 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles chorus block bypass on Axe-Fx III ch1 CC50 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay block bypass on Axe-Fx III ch1 CC51 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles pitch block bypass on Axe-Fx III ch1 CC52 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 5,
+      "does": "Press sends PC 30 on ch1 to select Rhythm preset and sends CC53 value 0 on ch1 to turn lead EQ off; mutually exclusive with switch 6, lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Press sends PC 31 on ch1 to select Lead preset and sends CC53 value 127 on ch1 to turn lead EQ on; mutually exclusive with switch 5, lit when active."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC1 value 127 on ch2 to RC-500 rec/play/overdub; RC-500 steps record\u2192play\u2192overdub\u2192play\u2192overdub; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC2 value 127 on ch2 to RC-500 stop; pressing 7 after a stop starts it playing again."
+     },
+     {
+      "number": 9,
+      "does": "Press sends CC3 value 127 on ch2 to RC-500 clear, returning it to empty."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive block bypass on Axe-Fx III ch1 CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus block bypass on Axe-Fx III ch1 CC50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay block bypass on Axe-Fx III ch1 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle pitch block bypass on Axe-Fx III ch1 CC52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "purple",
+      "label": "PITCH"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Choose Rhythm preset PC30, lead EQ off, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 1,
+      "program": 30,
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Choose Lead preset PC31, lead EQ on, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "lead_eq",
+      "channel": 1,
+      "program": 31,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-500 rec/play/overdub stepping, CC1 127, LED follows state",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc500_loop",
+      "channel": 2,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "orange",
+      "play_colour": "blue",
+      "overdub_colour": "purple"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-500 stop, CC2 127, sets looper to stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "RC-500 clear, CC3 127, sets looper to empty",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "empty",
+      "channel": 2,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle drive block bypass on Axe-Fx III ch1 CC49\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"green\", \"label\": \"DRIVE\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle chorus block bypass on Axe-Fx III ch1 CC50\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"cyan\", \"label\": \"CHORUS\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle delay block bypass on Axe-Fx III ch1 CC51\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"blue\", \"label\": \"DELAY\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle pitch block bypass on Axe-Fx III ch1 CC52\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"pitch\", \"colour\": \"purple\", \"label\": \"PITCH\"}}, \"sw5\": {\"what_it_must_do\": \"Choose Rhythm preset PC30, lead EQ off, one of two lit\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"rhythm\", \"member\": \"none\", \"channel\": 1, \"program\": 30, \"colour\": \"green\", \"label\": \"RHYTHM\"}}, \"sw6\": {\"what_it_must_do\": \"Choose Lead preset PC31, lead EQ on, one of two lit\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"lead\", \"member\": \"lead_eq\", \"channel\": 1, \"program\": 31, \"colour\": \"red\", \"label\": \"LEAD\"}}, \"sw7\": {\"what_it_must_do\": \"RC-500 rec/play/overdub stepping, CC1 127, LED follows state\", \"pattern\": {\"pattern\": \"looper\", \"selector\": \"rc500_loop\", \"channel\": 2, \"record_cc\": 1, \"record_value\": 127, \"play_cc\": 1, \"play_value\": 127, \"overdub_cc\": 1, \"overdub_value\": 127, \"after_record\": \"play\", \"release_value\": -1, \"record_colour\": \"orange\", \"play_colour\": \"blue\", \"overdub_colour\": \"purple\"}}, \"sw8\": {\"what_it_must_do\": \"RC-500 stop, CC2 127, sets looper to stopped\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc500_loop\", \"value\": \"stopped\", \"channel\": 2, \"cc\": 2, \"cc_value\": 127, \"colour\": \"white\", \"label\": \"STOP\"}}, \"sw9\": {\"what_it_must_do\": \"RC-500 clear, CC3 127, sets looper to empty\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc500_loop\", \"value\": \"empty\", \"channel\": 2, \"cc\": 3, \"cc_value\": 127, \"colour\": \"grey\", \"label\": \"CLEAR\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 8: stop: led 7 want neutral got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 48,
+    "checks": 49
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Axe-Fx III / Boss RC-500 MIDI foot controller",
+    "controls_mentioned": [
+     "1 = drive (CC 49)",
+     "2 = chorus (CC 50)",
+     "3 = delay (CC 51)",
+     "4 = pitch (CC 52)",
+     "5 = Rhythm preset, PC 30",
+     "6 = Lead preset, PC 31, and Lead also switches on my lead EQ block (CC 53), which goes off again when I pick Rhythm",
+     "7 = RC-500 rec/play/overdub",
+     "8 = RC-500 stop, CC 2 value 127 (pressing 7 after a stop starts it playing again)",
+     "9 = RC-500 clear, CC 3 value 127, back to empty"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive block bypass on Axe-Fx III ch1 CC49 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles chorus block bypass on Axe-Fx III ch1 CC50 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay block bypass on Axe-Fx III ch1 CC51 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles pitch block bypass on Axe-Fx III ch1 CC52 (127 = on, 0 = off); normal on/off."
+     },
+     {
+      "number": 5,
+      "does": "Press sends PC 30 on ch1 to select Rhythm preset and sends CC53 value 0 on ch1 to turn lead EQ off; mutually exclusive with switch 6, lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Press sends PC 31 on ch1 to select Lead preset and sends CC53 value 127 on ch1 to turn lead EQ on; mutually exclusive with switch 5, lit when active."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC1 value 127 on ch2 to RC-500 rec/play/overdub; RC-500 steps record\u2192play\u2192overdub\u2192play\u2192overdub; light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC2 value 127 on ch2 to RC-500 stop; pressing 7 after a stop starts it playing again."
+     },
+     {
+      "number": 9,
+      "does": "Press sends CC3 value 127 on ch2 to RC-500 clear, returning it to empty."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive block bypass on Axe-Fx III ch1 CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus block bypass on Axe-Fx III ch1 CC50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay block bypass on Axe-Fx III ch1 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle pitch block bypass on Axe-Fx III ch1 CC52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "purple",
+      "label": "PITCH"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Choose Rhythm preset PC30, lead EQ off, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 1,
+      "program": 30,
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Choose Lead preset PC31, lead EQ on, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "lead_eq",
+      "channel": 1,
+      "program": 31,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-500 rec/play/overdub stepping, CC1 127, LED follows state",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc500_loop",
+      "channel": 2,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "orange",
+      "play_colour": "blue",
+      "overdub_colour": "purple"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-500 stop, CC2 127, sets looper to stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "RC-500 clear, CC3 127, sets looper to empty",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc500_loop",
+      "value": "empty",
+      "channel": 2,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle drive block bypass on Axe-Fx III ch1 CC49\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"green\", \"label\": \"DRIVE\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle chorus block bypass on Axe-Fx III ch1 CC50\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"cyan\", \"label\": \"CHORUS\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle delay block bypass on Axe-Fx III ch1 CC51\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"blue\", \"label\": \"DELAY\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle pitch block bypass on Axe-Fx III ch1 CC52\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"pitch\", \"colour\": \"purple\", \"label\": \"PITCH\"}}, \"sw5\": {\"what_it_must_do\": \"Choose Rhythm preset PC30, lead EQ off, one of two lit\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"rhythm\", \"member\": \"none\", \"channel\": 1, \"program\": 30, \"colour\": \"green\", \"label\": \"RHYTHM\"}}, \"sw6\": {\"what_it_must_do\": \"Choose Lead preset PC31, lead EQ on, one of two lit\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"lead\", \"member\": \"lead_eq\", \"channel\": 1, \"program\": 31, \"colour\": \"red\", \"label\": \"LEAD\"}}, \"sw7\": {\"what_it_must_do\": \"RC-500 rec/play/overdub stepping, CC1 127, LED follows state\", \"pattern\": {\"pattern\": \"looper\", \"selector\": \"rc500_loop\", \"channel\": 2, \"record_cc\": 1, \"record_value\": 127, \"play_cc\": 1, \"play_value\": 127, \"overdub_cc\": 1, \"overdub_value\": 127, \"after_record\": \"play\", \"release_value\": -1, \"record_colour\": \"orange\", \"play_colour\": \"blue\", \"overdub_colour\": \"purple\"}}, \"sw8\": {\"what_it_must_do\": \"RC-500 stop, CC2 127, sets looper to stopped\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc500_loop\", \"value\": \"stopped\", \"channel\": 2, \"cc\": 2, \"cc_value\": 127, \"colour\": \"white\", \"label\": \"STOP\"}}, \"sw9\": {\"what_it_must_do\": \"RC-500 clear, CC3 127, sets looper to empty\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc500_loop\", \"value\": \"empty\", \"channel\": 2, \"cc\": 3, \"cc_value\": 127, \"colour\": \"grey\", \"label\": \"CLEAR\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 8: stop: led 7 want neutral got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 48,
+    "checks": 49
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   49,
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [
+   30,
+   31
+  ],
+  "release_ok": false
+ },
+ "wall": 9.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III / Boss RC-500 MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "pitch_on"
+   },
+   "lead_eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc500_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "lead": "lead_eq"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PITCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "rhythm"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "rhythm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "rc500_loop"
+     },
+     "cases": {
+      "recording": "FF8000",
+      "playing": "0000FF",
+      "overdubbing": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc500_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc500_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc500_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc500_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc500_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc500_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc500_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc500_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc500_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc500_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc500_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "808080",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc500_loop",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 9.4,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 48,
+  "checks": 49
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 49,
+  "passed": 48,
+  "fails": [
+   "press 8: stop: led 7 want neutral got dark (000000)"
+  ]
+ },
+ "invented": []
+}

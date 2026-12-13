@@ -1,0 +1,466 @@
+{
+ "case": "T0018",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 16.5,
+   "wall": 16.5,
+   "tok": {
+    "prompt": 722,
+    "output": 163
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 13.26,
+   "wall": 13.26,
+   "tok": {
+    "prompt": 429,
+    "output": 141
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 8.89,
+   "wall": 8.89,
+   "tok": {
+    "prompt": 1217,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 8.9,
+   "wall": 8.9,
+   "tok": {
+    "prompt": 1217,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 8.89,
+   "wall": 8.89,
+   "tok": {
+    "prompt": 1217,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 8.33,
+   "wall": 8.33,
+   "tok": {
+    "prompt": 1061,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 10.24,
+   "wall": 10.24,
+   "tok": {
+    "prompt": 1260,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 10.44,
+   "wall": 10.44,
+   "tok": {
+    "prompt": 1260,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 10.63,
+   "wall": 10.63,
+   "tok": {
+    "prompt": 1260,
+    "output": 57
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 20.4,
+   "wall": 20.41,
+   "tok": {
+    "prompt": 1387,
+    "output": 176
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 8.75,
+   "wall": 8.75,
+   "tok": {
+    "prompt": 1238,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 9.77,
+   "wall": 9.77,
+   "tok": {
+    "prompt": 1238,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 9.2,
+   "wall": 9.2,
+   "tok": {
+    "prompt": 1238,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 9.24,
+   "wall": 9.24,
+   "tok": {
+    "prompt": 1107,
+    "output": 51
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "toggles BigSky bypass on/off on ch 4, CC 102"
+     },
+     {
+      "number": 2,
+      "does": "cycles Hall -> Plate -> Shimmer -> back to Hall on ch 4, CC 19 values 0, 1, 2, labeled with the name"
+     },
+     {
+      "number": 3,
+      "does": "momentary infinite hold on ch 4, CC 23"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "white",
+      "label": "Bypass"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "sw2",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "hall",
+        "colour": "off",
+        "label": "Hall",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "plate",
+        "colour": "white",
+        "label": "Plate",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "red",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 23,
+      "colour": "white",
+      "label": "Infinite"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   19,
+   23,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "BigSky, ch 4. sw1 bypass on/off.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "BigSky, ch 4. sw2 cycles Hall -> Plate -> Shimmer -> back to Hall, CC 19 values 0, 1, 2, label it with the name.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "BigSky, ch 4. sw3 momentary infinite hold, CC 23.",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw3": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 153.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "sw2",
+    "type": "enum",
+    "values": [
+     "hall",
+     "plate",
+     "shimmer"
+    ],
+    "default": "hall"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "hall": "000000",
+      "plate": "FFFFFF",
+      "shimmer": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2"
+     },
+     "cases": {
+      "hall": "Hall",
+      "plate": "Plate",
+      "shimmer": "Shimmer"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "sw2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "sw2"
+         },
+         "cases": {
+          "hall": 0,
+          "plate": 1,
+          "shimmer": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Infinite",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 153.4,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

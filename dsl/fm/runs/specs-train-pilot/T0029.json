@@ -1,0 +1,121 @@
+{
+ "name": "T0029",
+ "steps": [
+  {
+   "comment": "press 1: record",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 1"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 2"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: overdub",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 3"
+   ],
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 2"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: stop",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 4"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: play from stopped",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 2"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: overdub",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc11 3"
+   ],
+   "led": {
+    "1": "yellow"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

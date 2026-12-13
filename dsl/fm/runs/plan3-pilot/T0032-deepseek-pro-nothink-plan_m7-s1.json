@@ -1,0 +1,505 @@
+{
+ "case": "T0032",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 929,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000582,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.18,
+   "wall": 3.22,
+   "tok": {
+    "prompt": 8294,
+    "output": 252,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.010313,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.34,
+   "wall": 2.37,
+   "tok": {
+    "prompt": 8570,
+    "output": 247,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.001838,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper looper",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Rec/Play on CC 81, sends value 1 when pressed and 0 when released, channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Stop on CC 82, sends value 1 when pressed and 0 when released, channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Rec/Play looper control",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "kemper_looper",
+      "channel": 1,
+      "record_cc": 81,
+      "record_value": 1,
+      "play_cc": 81,
+      "play_value": 1,
+      "overdub_cc": 81,
+      "overdub_value": 1,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "kemper_looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 82,
+      "cc_value": 1,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 5,
+    "checks": 6
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Kemper looper",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Rec/Play on CC 81, sends value 1 when pressed and 0 when released, channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Stop on CC 82, sends value 1 when pressed and 0 when released, channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Rec/Play looper control",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "kemper_looper",
+      "channel": 1,
+      "record_cc": 81,
+      "record_value": 1,
+      "play_cc": 81,
+      "play_value": 1,
+      "overdub_cc": 81,
+      "overdub_value": 1,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop looper with press and release CC",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 82,
+      "value": 1,
+      "release_value": 0,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Rec/Play looper control\", \"pattern\": {\"pattern\": \"looper\", \"selector\": \"kemper_looper\", \"channel\": 1, \"record_cc\": 81, \"record_value\": 1, \"play_cc\": 81, \"play_value\": 1, \"overdub_cc\": 81, \"overdub_value\": 1, \"after_record\": \"play\", \"release_value\": 0, \"record_colour\": \"red\", \"play_colour\": \"green\", \"overdub_colour\": \"amber\"}}, \"sw2\": {\"what_it_must_do\": \"Stop looper\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"kemper_looper\", \"value\": \"stopped\", \"channel\": 1, \"cc\": 82, \"cc_value\": 1, \"colour\": \"red\", \"label\": \"Stop\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- release 2: midi want @[\"cc ch1 cc82 0\"] got @[]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 7.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "kemper_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "kemper_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "kemper_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "kemper_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "kemper_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "kemper_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "kemper_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 81,
+            "value": 1
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "kemper_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "kemper_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 81,
+              "value": 1
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "kemper_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "kemper_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 81,
+                "value": 1
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "kemper_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "kemper_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 81,
+                  "value": 1
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "kemper_looper"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "kemper_looper"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "kemper_looper"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 82,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 82,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 5,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

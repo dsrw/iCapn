@@ -1,0 +1,7 @@
+E3_looper          deepseek-pro-nothink plan/m6   s1 valid1=1 valid=1 rep=0 beh=19/19  calls=2 model=5.0s wall=5.1s inv=[] 
+E3_looper          deepseek-pro-nothink plan/m6   s2 valid1=1 valid=1 rep=0 beh=19/19  calls=2 model=4.3s wall=4.3s inv=[] 
+E3_looper          deepseek-pro-nothink plan/m6   s3 valid1=1 valid=1 rep=0 beh=19/19  calls=2 model=4.9s wall=4.9s inv=[] 
+E0_demo            deepseek-pro-nothink plan/m6   s1 valid1=1 valid=1 rep=0 beh=47/47  calls=2 model=11.6s wall=11.7s inv=[] 
+E0_demo            deepseek-pro-nothink plan/m6   s2 valid1=1 valid=1 rep=0 beh=47/47  calls=2 model=12.2s wall=12.3s inv=[] 
+E0_demo            deepseek-pro-nothink plan/m6   s3 valid1=1 valid=1 rep=0 beh=47/47  calls=2 model=10.9s wall=11.0s inv=[] 
+T0003              deepseek-pro-nothink plan/m7   s1 valid1=1 valid=1 rep=0 beh=19/19  calls=2 model=5.2s wall=5.3s inv=[] 

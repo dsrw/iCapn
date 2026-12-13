@@ -1,0 +1,530 @@
+{
+ "case": "T0003",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.13,
+   "tok": {
+    "prompt": 966,
+    "output": 475,
+    "reasoning": 229,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 1.99,
+   "tok": {
+    "prompt": 615,
+    "output": 563,
+    "reasoning": 224,
+    "cache_hit": 0
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 1463,
+    "output": 43,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.83,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 1463,
+    "output": 34,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1463,
+    "output": 41,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 1614,
+    "output": 388,
+    "reasoning": 345,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1474,
+    "output": 44,
+    "reasoning": 0,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.83,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 1474,
+    "output": 69,
+    "reasoning": 24,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 1474,
+    "output": 61,
+    "reasoning": 19,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.32,
+   "wall": 2.32,
+   "tok": {
+    "prompt": 1643,
+    "output": 413,
+    "reasoning": 368,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 1476,
+    "output": 42,
+    "reasoning": 0,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1476,
+    "output": 40,
+    "reasoning": 0,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 1476,
+    "output": 86,
+    "reasoning": 30,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 1645,
+    "output": 390,
+    "reasoning": 347,
+    "cache_hit": 1024
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Mark V (MIDI ch 4)",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 10 on MIDI ch 4 to select the clean channel; acts as a radio button (selecting it deselects 2 and 3) and its LED lights while clean is the active channel, off otherwise (no colour specified)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 11 on MIDI ch 4 to select the crunch channel; acts as a radio button (selecting it deselects 1 and 3) and its LED lights while crunch is the active channel, off otherwise (no colour specified)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 12 on MIDI ch 4 to select the lead channel; acts as a radio button (selecting it deselects 1 and 2) and its LED lights while lead is the active channel, off otherwise (no colour specified)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_mark_v_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 4,
+      "program": 10,
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_mark_v_channel",
+      "value": "crunch",
+      "member": "none",
+      "channel": 4,
+      "program": 11,
+      "colour": "off",
+      "label": "Crunch"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mesa_mark_v_channel",
+      "value": "lead",
+      "member": "none",
+      "channel": 4,
+      "program": 12,
+      "colour": "white",
+      "label": "Lead"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Mesa Mark V on MIDI ch 4",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switches 1-3 = radio buttons for the channels",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 1 = clean channel: press sends PC 10 on MIDI ch 4",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 1 acts as a radio button: selecting it deselects 2 and 3",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 1's LED lights while clean is the active channel, off otherwise (no colour specified)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 = crunch channel: press sends PC 11 on MIDI ch 4",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 2 acts as a radio button: selecting it deselects 1 and 3",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 2's LED lights while crunch is the active channel, off otherwise (no colour specified)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 3 = lead channel: press sends PC 12 on MIDI ch 4",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 3 acts as a radio button: selecting it deselects 1 and 2",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 3's LED lights while lead is the active channel, off otherwise (no colour specified)",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ]
+ },
+ "wall": 13.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Mark V (MIDI ch 4)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "mesa_mark_v_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mesa_mark_v_channel",
+    "kind": "radio",
+    "state": "mesa_mark_v_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_mark_v_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_mark_v_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_mark_v_channel",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_mark_v_channel",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mesa_mark_v_channel",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mesa_mark_v_channel",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 12
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 18.9,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 18,
+  "fails": [
+   "press 2: led 2 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

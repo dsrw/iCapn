@@ -1,0 +1,683 @@
+{
+ "case": "H18",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.89,
+   "wall": 8.89,
+   "tok": {
+    "prompt": 645,
+    "output": 246
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 9.71,
+   "wall": 9.71,
+   "tok": {
+    "prompt": 388,
+    "output": 271
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 3.02,
+   "wall": 3.02,
+   "tok": {
+    "prompt": 1232,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1232,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 1232,
+    "output": 33
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 4.95,
+   "wall": 4.95,
+   "tok": {
+    "prompt": 1190,
+    "output": 83
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.55,
+   "wall": 2.55,
+   "tok": {
+    "prompt": 1238,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1238,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1238,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 5.09,
+   "wall": 5.09,
+   "tok": {
+    "prompt": 1200,
+    "output": 83
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.65,
+   "wall": 2.65,
+   "tok": {
+    "prompt": 1242,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 1242,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1242,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 4.29,
+   "wall": 4.29,
+   "tok": {
+    "prompt": 1204,
+    "output": 91
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.49,
+   "tok": {
+    "prompt": 1205,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1205,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1205,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.59,
+   "wall": 3.59,
+   "tok": {
+    "prompt": 1033,
+    "output": 53
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 2.34,
+   "wall": 2.34,
+   "tok": {
+    "prompt": 1206,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1206,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1206,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 2.94,
+   "wall": 2.94,
+   "tok": {
+    "prompt": 1034,
+    "output": 55
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero II",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "select TS drive, MIDI CC60, color lit"
+     },
+     {
+      "number": 2,
+      "does": "select Rat drive, MIDI CC61, color lit"
+     },
+     {
+      "number": 3,
+      "does": "select Fuzz Face drive, MIDI CC62, color lit"
+     },
+     {
+      "number": 4,
+      "does": "toggle Chorus, MIDI CC63, color lit"
+     },
+     {
+      "number": 5,
+      "does": "toggle Noise Gate, MIDI CC64, color lit"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "ts",
+      "member": "ts",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "TS"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "rat",
+      "member": "rat",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Rat"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "fuzz_face",
+      "member": "fuzz_face",
+      "channel": 10,
+      "program": -1,
+      "colour": "white",
+      "label": "Fuzz Face"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "white",
+      "label": "Chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "noise_gate",
+      "colour": "white",
+      "label": "Noise Gate"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Ampero II. fs1-3 are my drives as radio buttons: TS on 1, Rat on 2, Fuzz Face on 3.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "always exactly one drive on",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "picking one kills the other two",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "active one lit.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "fs4 chorus and fs5 noise gate, both plain on/off.",
+   "controls": [
+    "sw4",
+    "sw5"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 65.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 60
+    }
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 61
+    }
+   },
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 62
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 63
+    },
+    "state": "chorus_on"
+   },
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 64
+    },
+    "state": "noise_gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "noise_gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive",
+    "type": "enum",
+    "values": [
+     "ts",
+     "rat",
+     "fuzz_face"
+    ],
+    "default": "ts"
+   }
+  ],
+  "groups": [
+   {
+    "id": "drive",
+    "kind": "radio",
+    "state": "drive",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ts": "ts",
+     "rat": "rat",
+     "fuzz_face": "fuzz_face"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "ts"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "ts"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Rat",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "fuzz_face"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Fuzz Face",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "fuzz_face"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "noise_gate_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Noise Gate",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "noise_gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": {
+        "get": "noise_gate_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 65.4,
+ "n_calls": 22,
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

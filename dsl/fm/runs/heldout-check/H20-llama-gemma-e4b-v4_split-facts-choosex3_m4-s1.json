@@ -1,0 +1,1007 @@
+{
+ "case": "H20",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 12.99,
+   "wall": 12.99,
+   "tok": {
+    "prompt": 717,
+    "output": 361
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 12.67,
+   "wall": 12.67,
+   "tok": {
+    "prompt": 578,
+    "output": 324
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.86,
+   "wall": 2.86,
+   "tok": {
+    "prompt": 1352,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1352,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1352,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.94,
+   "wall": 3.94,
+   "tok": {
+    "prompt": 1174,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.78,
+   "wall": 2.78,
+   "tok": {
+    "prompt": 1353,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 1353,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 1353,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.27,
+   "wall": 3.27,
+   "tok": {
+    "prompt": 1175,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 3.3,
+   "wall": 3.3,
+   "tok": {
+    "prompt": 1441,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1441,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1441,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 6.56,
+   "wall": 6.56,
+   "tok": {
+    "prompt": 1482,
+    "output": 109
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.67,
+   "wall": 2.67,
+   "tok": {
+    "prompt": 1352,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1352,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1352,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.87,
+   "wall": 3.87,
+   "tok": {
+    "prompt": 1174,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 2.87,
+   "wall": 2.87,
+   "tok": {
+    "prompt": 1396,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1396,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1396,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 4.67,
+   "wall": 4.67,
+   "tok": {
+    "prompt": 1184,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 2.89,
+   "wall": 2.89,
+   "tok": {
+    "prompt": 1396,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1396,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.58,
+   "tok": {
+    "prompt": 1396,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 9.86,
+   "wall": 9.86,
+   "tok": {
+    "prompt": 1447,
+    "output": 209
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 3.08,
+   "wall": 3.08,
+   "tok": {
+    "prompt": 1359,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1359,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 1359,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw7",
+   "ok": true,
+   "secs": 6.1,
+   "wall": 6.1,
+   "tok": {
+    "prompt": 1280,
+    "output": 87
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "Switches 1-4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Compressor on/off (Bypass ch1 CC80)"
+     },
+     {
+      "number": 2,
+      "does": "Fuzz on/off (Bypass ch1 CC81)"
+     },
+     {
+      "number": 3,
+      "does": "Flanger on/off (Bypass ch1 CC82), or Momentary Jet Sweep (CC 40: 127 while pressed, 0 on release) when Switch 5 is held, with orange light"
+     },
+     {
+      "number": 4,
+      "does": "Delay on/off (Bypass ch1 CC83)"
+     },
+     {
+      "number": 5,
+      "does": "Shift button (no action by itself)"
+     },
+     {
+      "number": 6,
+      "does": "Steps through snapshots 1 -> 2 -> 3 -> 1 using CC 69 with values 0, 1, 2"
+     },
+     {
+      "number": 7,
+      "does": "Turns all four stomps off"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "white",
+      "label": "Compressor"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "white",
+      "label": "Fuzz"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "flanger",
+      "colour": "white",
+      "label": "Flanger",
+      "while_held": "sw5",
+      "override_channel": 1,
+      "override_cc": 40,
+      "override_colour": "orange",
+      "override_label": "Jet Sweep"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "Shift"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot_selector",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "white",
+        "label": "1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "3",
+        "cc_value": 2,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "effects_on": [],
+      "effects_off": [
+       "compressor",
+       "fuzz",
+       "flanger",
+       "delay"
+      ],
+      "colour": "off",
+      "label": "All Off"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   40,
+   69,
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Switches 1-4 are compressor, fuzz, flanger and delay, normal on/off.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Switch 5 is a shift button, it does nothing by itself.",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "While I hold shift, switch 3 stops being the flanger on/off and becomes a momentary jet sweep instead (CC 40: 127 while pressed, 0 on release) and lights orange; the flanger stays however it was.",
+   "controls": [
+    "sw3",
+    "sw5"
+   ]
+  },
+  {
+   "text": "Switch 6 steps through snapshots 1 -> 2 -> 3 -> 1 using CC 69 with values 0, 1, 2, and its label shows the snapshot number (we start on snapshot 1).",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "Switch 7 turns all four stomps off.",
+   "controls": [
+    "sw7"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "modifier",
+   "modifier",
+   "modifier"
+  ],
+  "sw6": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw7": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ]
+ },
+ "wall": 103.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "compressor_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "fuzz_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 82
+    },
+    "state": "flanger_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 83
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot_selector",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Compressor",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Fuzz",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "Jet Sweep"
+      }
+     ],
+     "else": "Flanger"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "flanger_on"
+        },
+        {
+         "op": "effect",
+         "ref": "flanger",
+         "on": {
+          "get": "flanger_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "Shift"
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "snapshot_selector"
+     },
+     "cases": {
+      "1": "FFFFFF",
+      "2": "FFEE33",
+      "3": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot_selector"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot_selector"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot_selector"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot_selector"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot_selector"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "000000",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "flanger_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 103.7,
+ "n_calls": 30,
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

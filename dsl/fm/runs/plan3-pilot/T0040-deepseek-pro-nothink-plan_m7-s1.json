@@ -1,0 +1,825 @@
+{
+ "case": "T0040",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.27,
+   "wall": 3.29,
+   "tok": {
+    "prompt": 1132,
+    "output": 502,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002176,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.2,
+   "wall": 5.25,
+   "tok": {
+    "prompt": 11626,
+    "output": 907,
+    "reasoning": null,
+    "cache_hit": 1664
+   },
+   "error": null,
+   "usd": 0.016815,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Switches 1-6 are stomps",
+     "Switch 7",
+     "Switch 8",
+     "Switch 9",
+     "Switch 10",
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor bypass on CC49 value 127/0, LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on CC50 value 127/0, LED red when on."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on CC51 value 127/0, LED cyan when on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on CC52 value 127/0, LED blue when on; while switch 9 is held, sends momentary CC71 value 127 on press and 0 on release, LED yellow."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on CC53 value 127/0, LED white when on."
+     },
+     {
+      "number": 6,
+      "does": "Toggles octave bypass on CC54 value 127/0, LED purple when on."
+     },
+     {
+      "number": 7,
+      "does": "Steps delay mix through Low, Med, High, back to Low on CC70 with values 42, 84, 127, showing current setting."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo on CC64 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Shift key: does nothing by itself; while held, switch 4 becomes momentary delay spin on CC71 (127 down, 0 up) and shows yellow."
+     },
+     {
+      "number": 10,
+      "does": "Turns off all six stomps (compressor, drive, chorus, delay, reverb, octave)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Controls volume via CC7 position."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle compressor bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass, or momentary spin while sw9 held",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay",
+      "while_held": "sw9",
+      "override_channel": 1,
+      "override_cc": 71,
+      "override_colour": "yellow",
+      "override_label": "Spin"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle octave bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "purple",
+      "label": "Octave"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle delay mix Low/Med/High on CC70",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_mix",
+      "channel": 1,
+      "cc": 70,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "green",
+        "label": "Low",
+        "cc_value": 42,
+        "cc": -1
+       },
+       {
+        "value": "med",
+        "colour": "amber",
+        "label": "Med",
+        "cc_value": 84,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "red",
+        "label": "High",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Shift modifier for sw4",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "Shift"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn off all six stomps",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "drive",
+       "chorus",
+       "delay",
+       "reverb",
+       "octave"
+      ],
+      "effects_on": [],
+      "colour": "dark",
+      "label": "All Off"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume position CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   7,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   64,
+   70,
+   71
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 8.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "compressor_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    },
+    "state": "reverb_on"
+   },
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 54
+    },
+    "state": "octave_on"
+   },
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 7
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_mix",
+    "type": "enum",
+    "values": [
+     "low",
+     "med",
+     "high"
+    ],
+    "default": "low"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "Spin"
+      }
+     ],
+     "else": "Delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 71,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 71,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Octave",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "delay_mix"
+     },
+     "cases": {
+      "low": "00FF00",
+      "med": "FFA000",
+      "high": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_mix"
+     },
+     "cases": {
+      "low": "Low",
+      "med": "Med",
+      "high": "High"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_mix"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 70,
+        "value": {
+         "match": {
+          "get": "delay_mix"
+         },
+         "cases": {
+          "low": 42,
+          "med": 84,
+          "high": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "Shift"
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "000000",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "octave_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 8.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 36,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}

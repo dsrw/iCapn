@@ -1,0 +1,620 @@
+{
+ "case": "T0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 990,
+    "output": 185,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 577,
+    "output": 151,
+    "reasoning": null,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.69,
+   "tok": {
+    "prompt": 1272,
+    "output": 28,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1272,
+    "output": 30,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1272,
+    "output": 29,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.69,
+   "tok": {
+    "prompt": 1159,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1342,
+    "output": 49,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1342,
+    "output": 46,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.78,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1342,
+    "output": 40,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.83,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 1653,
+    "output": 121,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1313,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 1313,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.74,
+   "wall": 0.74,
+   "tok": {
+    "prompt": 1313,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 1369,
+    "output": 51,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1319,
+    "output": 40,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1319,
+    "output": 37,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1319,
+    "output": 39,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 0.62,
+   "wall": 0.62,
+   "tok": {
+    "prompt": 1246,
+    "output": 28,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide Space",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass on channel 12 via CC 102."
+     },
+     {
+      "number": 2,
+      "does": "Cycles mix through 25% > 50% > 75% > 100% then wraps back to 25%, sending CC 15 values 32/64/96/127 on channel 12; label shows the current percent."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC 90 value 127 on channel 12."
+     },
+     {
+      "number": 4,
+      "does": "Hold for infinite: momentary CC 91 on channel 12 (on while held, off on release)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "space",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "space_mix",
+      "channel": 12,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "25",
+        "colour": "blue",
+        "label": "25%",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "50",
+        "colour": "cyan",
+        "label": "50%",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "75",
+        "colour": "green",
+        "label": "75%",
+        "cc_value": 96,
+        "cc": -1
+       },
+       {
+        "value": "100",
+        "colour": "red",
+        "label": "100%",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 91,
+      "colour": "blue",
+      "label": "Infinite"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   15,
+   90,
+   91,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Eventide Space on channel 12",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "1: bypass toggle (CC 102)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "2: mix steps 25% > 50% > 75% > 100% then back round, CC 15 at 32/64/96/127",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "label shows the percent",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "3: tap tempo CC 90, value 127",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "4: hold-for-infinite, momentary CC 91",
+   "controls": [
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw4": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 9.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide Space",
+   "default_channel": 1
+  },
+  "bindings": {
+   "space": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "space_on"
+   }
+  },
+  "state": [
+   {
+    "id": "space_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "space_mix",
+    "type": "enum",
+    "values": [
+     "25",
+     "50",
+     "75",
+     "100"
+    ],
+    "default": "25"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "space_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "space_on"
+      },
+      {
+       "op": "effect",
+       "ref": "space",
+       "on": {
+        "get": "space_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "0000FF",
+      "50": "00FFFF",
+      "75": "00FF00",
+      "100": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "25%",
+      "50": "50%",
+      "75": "75%",
+      "100": "100%"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "space_mix"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 15,
+        "value": {
+         "match": {
+          "get": "space_mix"
+         },
+         "cases": {
+          "25": 32,
+          "50": 64,
+          "75": 96,
+          "100": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Infinite",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 15.8,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

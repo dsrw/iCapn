@@ -361,6 +361,58 @@ pursued. Caution when running: the first version of `lamq_server.py` used a gene
 swapped the Mac into a hard lock; the current one uses the runtime's own prefill, caps MLX memory,
 and `mem_watchdog.sh` kills the server near exhaustion.
 
+### 6.6 Choosing a teacher for distillation (added 2026-12-12)
+
+The plan is to fine-tune a small model (Gemma 4 E2B/E4B) on configs from a bigger teacher,
+keeping only configs that pass every behaviour check. Claude writes the requests and specs
+(`CASES.md`, `cases/*.jsonl`) but never the configs used as labels, since Anthropic's terms
+bar training competing models. DeepSeek's API terms explicitly allow distillation.
+
+Case files (`cases.py` format): `reference.jsonl` (the six evals above), `train-pilot.jsonl`
+(40 training-style cases) and `heldout.jsonl` (20 cases used only for scoring, never training).
+
+**First bake-off (v4 pipeline, menu rev 5):**
+- Flash without thinking got 82% of the pilot fully correct.
+- Thinking modes were worse and slower, and sometimes held a connection for 30+ min.
+- Inkling (local) got 70% at ~4 min/case, too slow for thousands of configs.
+
+Most failures were ours, not the models'. Two teachers failing the same looper cases pointed
+at the menu.
+
+**Fixes:**
+- New `plan` mode (`fm_v4.py --passes plan`): one call configures every control with the whole
+  request in view, plus the engine's conventions. On failure, the teacher is shown the failed
+  checks, with a fresh seed, up to twice.
+- Menu revs 6–8:
+  - a `looper` pattern (starts empty; stop and clear via `set_value`; release value; stopped colour);
+  - momentary on/off values;
+  - scenes no longer list amp-group members as effects (which double-sent and switched the amp off on clear).
+
+**Results (menu rev 7; held-out on rev 8):**
+
+| teacher, thinking off | set | first answer fully correct | after corrections | median s/case | $/case |
+|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash | pilot | 38/40 | 40/40 | 3 | 0.0026 |
+| DeepSeek V4.1 Flash | 6 evals × 3 seeds | 15/18 | 18/18 | 3 | 0.0017 |
+| DeepSeek V4.1 Flash | held-out | 18/20 | 20/20 | 3 | 0.0032 |
+| DeepSeek V4 Pro | pilot | 38/40 | 40/40 | 6 | 0.0118 |
+| DeepSeek V4 Pro | 6 evals × 3 seeds | 17/18 | 18/18 | 6 | 0.0093 |
+
+**Teacher: DeepSeek V4.1 Flash, thinking off.**
+- "After corrections" counts usable configs. Corrections see the specs' failed checks, so
+  first-answer accuracy (~90–95%) is the teacher's own skill.
+- The menu was fixed while looking at the pilot cases. The held-out set's rev-8 fix (stopped
+  colour) came from a held-out miss, so treat the held-out figures as slightly optimistic.
+
+`deepseek.py` (the bridge):
+- The key is read from `~/.config/icapn/deepseek.env`.
+- Every request has a hard deadline.
+- During outages it waits for DeepSeek to answer a real request again (up to an hour).
+- Cases lost to the network are re-run, not scored.
+- Spend is capped by an estimate in `runs/deepseek-spend.json`.
+
+The whole bake-off cost about $1.50.
+
 ## 7. Verdict
 
 | | Apple FM | own open model (Gemma 4 E4B) |
@@ -413,6 +465,9 @@ needed before trusting the numbers); prose evals E5–E14 were only run in part 
 | `LOOPER_MIDI.md` | how 10 real loopers are controlled over MIDI |
 | `run_menu.sh`, `run_e10.sh` | the rev-4 runs |
 | `summarize.py` | results tables (`./py summarize.py <tag>`) |
+
+Teacher runs: `./py fm_v4.py --case-file cases/heldout.jsonl --cases all --target deepseek-flash-nothink --passes plan --tag mine`
+then `./py bake_summary.py mine` (needs `DEEPSEEK_API_KEY` in `~/.config/icapn/deepseek.env`).
 
 Reproduce: `./build.sh` (Mac + phone) for Apple FM; `brew install llama.cpp` and the
 GGUFs above in `models/` for open models; then e.g.

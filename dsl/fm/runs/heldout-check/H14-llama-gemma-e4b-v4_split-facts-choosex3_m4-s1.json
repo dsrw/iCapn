@@ -1,0 +1,1215 @@
+{
+ "case": "H14",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 14.53,
+   "wall": 14.53,
+   "tok": {
+    "prompt": 700,
+    "output": 404
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 17.2,
+   "wall": 17.2,
+   "tok": {
+    "prompt": 498,
+    "output": 466
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 3.16,
+   "wall": 3.16,
+   "tok": {
+    "prompt": 1343,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 1343,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1343,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 5.1,
+   "wall": 5.1,
+   "tok": {
+    "prompt": 1194,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.74,
+   "wall": 2.74,
+   "tok": {
+    "prompt": 1343,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1343,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1343,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.4,
+   "wall": 3.4,
+   "tok": {
+    "prompt": 1194,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.72,
+   "wall": 2.72,
+   "tok": {
+    "prompt": 1339,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1339,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1339,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 3.28,
+   "wall": 3.28,
+   "tok": {
+    "prompt": 1190,
+    "output": 57
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.67,
+   "wall": 2.67,
+   "tok": {
+    "prompt": 1339,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1339,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1339,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.35,
+   "wall": 3.35,
+   "tok": {
+    "prompt": 1190,
+    "output": 57
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 2.63,
+   "wall": 2.63,
+   "tok": {
+    "prompt": 1326,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1326,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1326,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 3.23,
+   "wall": 3.23,
+   "tok": {
+    "prompt": 1177,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 2.59,
+   "tok": {
+    "prompt": 1329,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1329,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1329,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 3.11,
+   "wall": 3.11,
+   "tok": {
+    "prompt": 1180,
+    "output": 53
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 2.62,
+   "wall": 2.62,
+   "tok": {
+    "prompt": 1325,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1325,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 1325,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw7",
+   "ok": true,
+   "secs": 3.26,
+   "wall": 3.26,
+   "tok": {
+    "prompt": 1176,
+    "output": 58
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_0",
+   "ok": true,
+   "secs": 2.61,
+   "wall": 2.61,
+   "tok": {
+    "prompt": 1327,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_1",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1327,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_2",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1327,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw8",
+   "ok": true,
+   "secs": 3.08,
+   "wall": 3.08,
+   "tok": {
+    "prompt": 1178,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 2.81,
+   "wall": 2.81,
+   "tok": {
+    "prompt": 1286,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1286,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 1286,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 4.27,
+   "wall": 4.27,
+   "tok": {
+    "prompt": 1100,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_0",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.49,
+   "tok": {
+    "prompt": 1285,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1285,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp2_2",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1285,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp2",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.75,
+   "tok": {
+    "prompt": 1099,
+    "output": 45
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "kemper stage",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "bypass ch3 CC17 (Green)"
+     },
+     {
+      "number": 2,
+      "does": "bypass ch3 CC18 (Orange)"
+     },
+     {
+      "number": 3,
+      "does": "bypass ch3 CC19 (Orange)"
+     },
+     {
+      "number": 4,
+      "does": "bypass ch3 CC20 (Orange)"
+     },
+     {
+      "number": 5,
+      "does": "bypass ch3 CC24 (Color not specified)"
+     },
+     {
+      "number": 6,
+      "does": "bypass ch3 CC26 (Blue)"
+     },
+     {
+      "number": 7,
+      "does": "bypass ch3 CC28 (Color not specified)"
+     },
+     {
+      "number": 8,
+      "does": "bypass ch3 CC31 (White)"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "position ch3 CC1 (Wah)"
+     },
+     {
+      "number": 2,
+      "does": "position ch3 CC7 (Volume)"
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "bypass ch3 CC17"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "bypass ch3 CC18"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "orange",
+      "label": "stomp C"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_d",
+      "colour": "orange",
+      "label": "stomp d"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "grey",
+      "label": "MOD"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "off",
+      "label": "bypass ch3 CC28"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "white",
+      "label": "tuner"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1,
+   7,
+   17,
+   18,
+   19,
+   20,
+   24,
+   26,
+   28,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "set up like a normal kemper board: 1-4 are stomps A to D",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "5 is MOD",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "6 DLY",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "7 REV",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "8 tuner",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "all on/off",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4",
+    "sw5",
+    "sw6",
+    "sw7",
+    "sw8"
+   ]
+  },
+  {
+   "text": "A green",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "B orange",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "DLY blue",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "tuner white",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "exp 1 is wah",
+   "controls": [
+    "exp1"
+   ]
+  },
+  {
+   "text": "exp 2 volume",
+   "controls": [
+    "exp2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw6": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw7": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw8": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "exp1": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ],
+  "exp2": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ]
+ },
+ "wall": 119.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "kemper stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 24
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 26
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 28
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 31
+    },
+    "state": "tuner_on"
+   },
+   "wah": {
+    "position": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 1
+    }
+   },
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 7
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "bypass ch3 CC17",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "bypass ch3 CC18",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "stomp C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_d_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "stomp d",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_d_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": {
+        "get": "stomp_d_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "bypass ch3 CC28",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 119.9,
+ "n_calls": 42,
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 40,
+  "fails": [
+   "press 7: led 7 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

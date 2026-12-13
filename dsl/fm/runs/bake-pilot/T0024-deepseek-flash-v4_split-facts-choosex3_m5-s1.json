@@ -1,0 +1,409 @@
+{
+ "case": "T0024",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.89,
+   "wall": 8.89,
+   "tok": {
+    "prompt": 971,
+    "output": 1358,
+    "reasoning": 1187,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 537,
+    "output": 329,
+    "reasoning": 58,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1394,
+    "output": 39,
+    "reasoning": 5,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1394,
+    "output": 63,
+    "reasoning": 30,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1394,
+    "output": 55,
+    "reasoning": 23,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.98,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 1547,
+    "output": 328,
+    "reasoning": 288,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1400,
+    "output": 63,
+    "reasoning": 22,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1400,
+    "output": 58,
+    "reasoning": 26,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1400,
+    "output": 63,
+    "reasoning": 25,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 1561,
+    "output": 265,
+    "reasoning": 226,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Friedman",
+    "controls_mentioned": [
+     "1 = clean",
+     "2 = BE"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects the Friedman clean channel: sends MIDI ch14 CC110 value 0 to activate/unbypass amp_clean and ch14 CC111 value 127 to bypass amp_be; LED lit when clean is active (colour unspecified), off when BE is active, so only one is active."
+     },
+     {
+      "number": 2,
+      "does": "Press selects the Friedman BE channel: sends MIDI ch14 CC111 value 0 to activate/unbypass amp_be and ch14 CC110 value 127 to bypass amp_clean; LED lit when BE is active (colour unspecified), off when clean is active, so only one is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 14,
+      "program": -1,
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "be",
+      "member": "amp_be",
+      "channel": 14,
+      "program": -1,
+      "colour": "red",
+      "label": "BE"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   110,
+   111
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Two buttons for my Friedman's channels",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Button 1 = clean",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Button 2 = BE",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Only one can be active",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Whichever's on is lit",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Press selects the Friedman clean channel: sends MIDI ch14 CC110 value 0 to activate/unbypass amp_clean",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Press selects the Friedman clean channel: sends ch14 CC111 value 127 to bypass amp_be",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "LED lit when clean is active (colour unspecified), off when BE is active",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Press selects the Friedman BE channel: sends MIDI ch14 CC111 value 0 to activate/unbypass amp_be",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Press selects the Friedman BE channel: sends ch14 CC110 value 127 to bypass amp_clean",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "LED lit when BE is active (colour unspecified), off when clean is active",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ]
+ },
+ "wall": 15.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Friedman",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 110
+    }
+   },
+   "amp_be": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 111
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "be"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "be": "amp_be"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "be"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "be"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 19.2,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,641 @@
+{
+ "case": "H08",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1044,
+    "output": 358,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000479,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.11,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 10746,
+    "output": 713,
+    "reasoning": null,
+    "cache_hit": 2304
+   },
+   "error": null,
+   "usd": 0.003402,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex live board",
+    "controls_mentioned": [
+     "preset 1 Clean Verse",
+     "preset 2 Edge",
+     "preset 3 Big Rhythm",
+     "preset 4 Lead",
+     "compressor",
+     "Klon",
+     "chorus",
+     "delay",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: program change 8 on channel 2 (Clean Verse). Lit white when active; exactly one preset switch lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press: program change 9 on channel 2 (Edge). Lit white when active; exactly one preset switch lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press: program change 10 on channel 2 (Big Rhythm). Lit white when active; exactly one preset switch lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press: program change 11 on channel 2 (Lead). Lit white when active; exactly one preset switch lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggle compressor bypass, CC35 on channel 2."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggle Klon bypass, CC36 on channel 2."
+     },
+     {
+      "number": 7,
+      "does": "Press: toggle chorus bypass, CC37 on channel 2."
+     },
+     {
+      "number": 8,
+      "does": "Press: toggle delay bypass, CC38 on channel 2."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal: sends position as CC7 on channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean Verse preset (PC 8), exclusive, lit white",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "clean_verse",
+      "member": "none",
+      "channel": 2,
+      "program": 8,
+      "colour": "white",
+      "label": "Clean Verse"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Edge preset (PC 9), exclusive, lit white",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "edge",
+      "member": "none",
+      "channel": 2,
+      "program": 9,
+      "colour": "white",
+      "label": "Edge"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Big Rhythm preset (PC 10), exclusive, lit white",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "big_rhythm",
+      "member": "none",
+      "channel": 2,
+      "program": 10,
+      "colour": "white",
+      "label": "Big Rhythm"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Lead preset (PC 11), exclusive, lit white",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "none",
+      "channel": 2,
+      "program": 11,
+      "colour": "white",
+      "label": "Lead"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle compressor bypass (CC35 ch2)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "blue",
+      "label": "Comp"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Klon bypass (CC36 ch2)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "klon",
+      "colour": "yellow",
+      "label": "Klon"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle chorus bypass (CC37 ch2)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "Chorus"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle delay bypass (CC38 ch2)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal, sends position as CC7 ch2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 40,
+    "checks": 40
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   7,
+   35,
+   36,
+   37,
+   38
+  ],
+  "programs": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "release_ok": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex live board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 35
+    },
+    "state": "compressor_on"
+   },
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 36
+    },
+    "state": "klon_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 37
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 38
+    },
+    "state": "delay_on"
+   },
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 7
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "clean_verse",
+     "edge",
+     "big_rhythm",
+     "lead"
+    ],
+    "default": "clean_verse"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "clean_verse"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean Verse",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "clean_verse"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "edge"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Edge",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "edge"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "big_rhythm"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Big Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "big_rhythm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "klon_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "klon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": {
+        "get": "klon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 40,
+  "checks": 40
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 40,
+  "passed": 40,
+  "fails": []
+ },
+ "invented": []
+}

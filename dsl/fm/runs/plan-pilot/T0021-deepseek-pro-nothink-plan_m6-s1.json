@@ -1,0 +1,360 @@
+{
+ "case": "T0021",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.25,
+   "wall": 2.26,
+   "tok": {
+    "prompt": 979,
+    "output": 198,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001096,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.22,
+   "wall": 3.26,
+   "tok": {
+    "prompt": 8436,
+    "output": 144,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.010399,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.21,
+   "wall": 2.25,
+   "tok": {
+    "prompt": 8687,
+    "output": 140,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.001405,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": false,
+   "secs": 3.0,
+   "wall": 10.92,
+   "tok": {
+    "prompt": 8687,
+    "output": 309,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": "invalid or off-schema JSON from model: '{\\n  \"sw1\": {\\n    \"what_it_must_do\": \"Toggle detune on/off via ch1 CC13\",\\n    \"pattern\": {\\n      \"pattern\": \"toggle_effect\",\\n      \"effect\": \"detune\",\\n      \"colour\": \"green\",\\n      \"label\": \"Detune\"\\n '",
+   "usd": 0.006611,
+   "net_wait": 0.0,
+   "retried": 4
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy rig",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Detune on/off; sends ch1 CC13, toggles bypass"
+     },
+     {
+      "number": 2,
+      "does": "Octave on/off; sends ch1 CC14, toggles bypass"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sweeps whammy pitch; sends ch1 CC11"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles whammy on/off; sends ch1 CC12"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle detune on/off via ch1 CC13",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "detune",
+      "colour": "green",
+      "label": "Detune"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle octave on/off via ch1 CC14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "blue",
+      "label": "Octave"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 13
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Whammy rig",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Detune on/off; sends ch1 CC13, toggles bypass"
+     },
+     {
+      "number": 2,
+      "does": "Octave on/off; sends ch1 CC14, toggles bypass"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sweeps whammy pitch; sends ch1 CC11"
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles whammy on/off; sends ch1 CC12"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle detune on/off via ch1 CC13",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "detune",
+      "colour": "green",
+      "label": "Detune"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle octave on/off via ch1 CC14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "blue",
+      "label": "Octave"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 13
+   }
+  },
+  {
+   "round": 2,
+   "stage": "plan",
+   "error": "invalid or off-schema JSON from model: '{\\n  \"sw1\": {\\n    \"what_it_must_do\": \"Toggle detune on/off via ch1 CC13\",\\n    \"pattern\": {\\n      \"pattern\": \"toggle_effect\",\\n      \"effect\": \"detune\",\\n      \"colour\": \"green\",\\n      \"label\": \"Detune\"\\n '"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   11,
+   12,
+   13,
+   14
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 18.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 12
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 11
+    },
+    "state": "whammy_on"
+   },
+   "detune": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 13
+    },
+    "state": "detune_on"
+   },
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 14
+    },
+    "state": "octave_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "detune_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "detune_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Detune",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "detune_on"
+      },
+      {
+       "op": "effect",
+       "ref": "detune",
+       "on": {
+        "get": "detune_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Octave",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": false,
+ "repairs": 2,
+ "model_secs": 10.7,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 9,
+  "fails": [
+   "exp 2 toe switch: midi want @[\"cc ch1 cc12 127\"] got @[]",
+   "exp 1 to 64: midi want @[\"cc ch1 cc11 64\"] got @[]",
+   "exp 1 to 127: midi want @[\"cc ch1 cc11 127\"] got @[]",
+   "exp 2 toe switch: midi want @[\"cc ch1 cc12 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,429 @@
+{
+ "case": "T0034",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.51,
+   "wall": 2.52,
+   "tok": {
+    "prompt": 986,
+    "output": 254,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001327,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.05,
+   "wall": 4.1,
+   "tok": {
+    "prompt": 8881,
+    "output": 490,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.01203,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H9",
+    "controls_mentioned": [
+     "1+2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio group with switch 2: press sends PC 40 on ch 3"
+     },
+     {
+      "number": 2,
+      "does": "Radio group with switch 1: press sends PC 41 on ch 3"
+     },
+     {
+      "number": 3,
+      "does": "Press toggles H9 bypass on/off on ch 3 CC 30; while 5 is held, press instead sends momentary HotKnob sweep CC 22 value 127 on press and 0 on release, without touching bypass"
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 25 value 127 on ch 3"
+     },
+     {
+      "number": 5,
+      "does": "Shift only; no action on its own, modifies switch 3 while held"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio group with switch 2: press sends PC 40 on ch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "pc40",
+      "member": "none",
+      "channel": 3,
+      "program": 40,
+      "colour": "green",
+      "label": "PC 40"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio group with switch 1: press sends PC 41 on ch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "radio",
+      "value": "pc41",
+      "member": "none",
+      "channel": 3,
+      "program": 41,
+      "colour": "blue",
+      "label": "PC 41"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle H9 bypass; while 5 held, momentary HotKnob CC22 127/0 without touching bypass",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "h9",
+      "colour": "red",
+      "label": "Bypass",
+      "while_held": "sw5",
+      "override_channel": 3,
+      "override_cc": 22,
+      "override_colour": "yellow",
+      "override_label": "HotKnob"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Press sends tap tempo CC25 value 127 on ch 3",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 25,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Shift only; no action on its own, modifies switch 3 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "purple",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   22,
+   25,
+   30
+  ],
+  "programs": [
+   40,
+   41
+  ],
+  "release_ok": true
+ },
+ "wall": 6.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 30
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "radio",
+    "type": "enum",
+    "values": [
+     "pc40",
+     "pc41"
+    ],
+    "default": "pc40"
+   }
+  ],
+  "groups": [
+   {
+    "id": "radio",
+    "kind": "radio",
+    "state": "radio",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio",
+          "prop": "active"
+         },
+         "pc40"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 40",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio",
+       "value": "pc40"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "radio",
+          "prop": "active"
+         },
+         "pc41"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 41",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "radio",
+       "value": "pc41"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "HotKnob"
+      }
+     ],
+     "else": "Bypass"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 22,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "h9_on"
+        },
+        {
+         "op": "effect",
+         "ref": "h9",
+         "on": {
+          "get": "h9_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 22,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Shift"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

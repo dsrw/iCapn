@@ -1,0 +1,632 @@
+{
+ "case": "T0006",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 19.0,
+   "wall": 19.0,
+   "tok": {
+    "prompt": 790,
+    "output": 186
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 21.08,
+   "wall": 21.08,
+   "tok": {
+    "prompt": 832,
+    "output": 211
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 17.19,
+   "wall": 17.19,
+   "tok": {
+    "prompt": 559,
+    "output": 180
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 10.38,
+   "wall": 10.38,
+   "tok": {
+    "prompt": 1372,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 8.85,
+   "wall": 8.85,
+   "tok": {
+    "prompt": 1372,
+    "output": 31
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 10.97,
+   "wall": 10.97,
+   "tok": {
+    "prompt": 1372,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 9.73,
+   "wall": 9.73,
+   "tok": {
+    "prompt": 1253,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 12.85,
+   "wall": 12.85,
+   "tok": {
+    "prompt": 1426,
+    "output": 72
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 13.05,
+   "wall": 13.05,
+   "tok": {
+    "prompt": 1426,
+    "output": 72
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 12.93,
+   "wall": 12.93,
+   "tok": {
+    "prompt": 1426,
+    "output": 72
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw2",
+   "ok": true,
+   "secs": 14.05,
+   "wall": 14.05,
+   "tok": {
+    "prompt": 1314,
+    "output": 98
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw2",
+   "ok": true,
+   "secs": 21.23,
+   "wall": 21.23,
+   "tok": {
+    "prompt": 1418,
+    "output": 187
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 9.89,
+   "wall": 9.89,
+   "tok": {
+    "prompt": 1377,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 10.11,
+   "wall": 10.11,
+   "tok": {
+    "prompt": 1377,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 9.73,
+   "wall": 9.73,
+   "tok": {
+    "prompt": 1377,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 11.55,
+   "wall": 11.55,
+   "tok": {
+    "prompt": 1332,
+    "output": 66
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "loop button",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "press-and-release loop button: CC 24 value 127 on stomp, CC 24 value 0 on release, every time"
+     },
+     {
+      "number": 2,
+      "does": "switch 1: mirrors the pedal's record -> play -> overdub -> play -> overdub cycle, red recording, green playing, yellow overdubbing; CC 24 value 127 on press and 0 on release, starting playback again after a stop"
+     },
+     {
+      "number": 3,
+      "does": "switch 2: stop: CC 26 value 1 on short press, no release value"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 24,
+      "colour": "red",
+      "label": "loop"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sw2_state",
+      "looks": [
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "Record"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "Play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "Overdub"
+       }
+      ],
+      "transitions": [
+       {
+        "from": "recording",
+        "to": "play",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       }
+      ],
+      "release_value": 0
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 26,
+      "value": 1,
+      "release_value": -1,
+      "colour": "red",
+      "label": "stop"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   24,
+   26,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 3 controls (loop button; switch 1; switch 2) but only 2 were listed. List every one.",
+ "requirements": [
+  {
+   "text": "sw1: press-and-release loop button: CC 24 value 127 on stomp, CC 24 value 0 on release, every time",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2: switch 1: mirrors the pedal's record -> play -> overdub -> play -> overdub cycle, red recording, green playing, yellow overdubbing; CC 24 value 127 on press and 0 on release, starting playback again after a stop",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw3: switch 2: stop: CC 26 value 1 on short press, no release value",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "momentary_cc",
+   "toggle_effect",
+   "momentary_cc"
+  ],
+  "sw2": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 212.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw2_state",
+    "type": "enum",
+    "values": [
+     "recording",
+     "play",
+     "overdub"
+    ],
+    "default": "recording"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "loop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 24,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "sw2_state"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw2_state"
+     },
+     "cases": {
+      "recording": "Record",
+      "play": "Play",
+      "overdub": "Overdub"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2_state"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sw2_state",
+         "value": "play"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sw2_state"
+           },
+           "play"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sw2_state",
+           "value": "overdub"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 24,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sw2_state"
+             },
+             "overdub"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sw2_state",
+             "value": "play"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 24,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "sw2_state"
+               },
+               "play"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "sw2_state",
+               "value": "overdub"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 24,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2_state"
+         },
+         "play"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw2_state"
+         },
+         "overdub"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "stop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 26,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 212.6,
+ "n_calls": 16,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 9,
+  "fails": [
+   "press 1: play: led 1 want green got red (FF0000)",
+   "press 1: overdub: led 1 want yellow got red (FF0000)",
+   "press 2: stop: midi want @[\"cc ch3 cc26 1\"] got @[\"cc ch3 cc24 127\"]",
+   "release 2: midi want @[] got @[\"cc ch3 cc24 0\"]",
+   "press 1: play from stopped: led 1 want green got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,416 @@
+{
+ "case": "H19",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.32,
+   "wall": 7.32,
+   "tok": {
+    "prompt": 648,
+    "output": 205
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 8.53,
+   "wall": 8.53,
+   "tok": {
+    "prompt": 421,
+    "output": 236
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 1162,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1162,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 1162,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.19,
+   "wall": 3.19,
+   "tok": {
+    "prompt": 973,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.72,
+   "wall": 2.72,
+   "tok": {
+    "prompt": 1246,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 1246,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 1246,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 4.02,
+   "wall": 4.02,
+   "tok": {
+    "prompt": 1089,
+    "output": 63
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.47,
+   "wall": 2.47,
+   "tok": {
+    "prompt": 1197,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1197,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1197,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 4.79,
+   "wall": 4.79,
+   "tok": {
+    "prompt": 1113,
+    "output": 86
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "toggles the H9"
+     },
+     {
+      "number": 2,
+      "does": "while pressing sends CC 7 value 40 on channel 11 to the amp, and when released sends CC 7 value 110 on channel 11 to put it back"
+     },
+     {
+      "number": 3,
+      "does": "on press sends CC 91 value 127 on channel 12, nothing on release"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "white",
+      "label": "H9"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 7,
+      "colour": "blue",
+      "label": "Volume Dip"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 91,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "H9 Tap"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   11,
+   12
+  ],
+  "ccs": [
+   7,
+   91,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "switch 1 toggles the H9 (its in the database)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "switch 2 is a volume dip for when the singer talks between songs - while im standing on it send CC 7 value 40 on channel 11 to my amp",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "and when i take my foot off send CC 7 value 110 on channel 11 to put it back",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "swithc 3 is tap for the H9 which is cc 91 value 127 on ch 12 every press, nothing on release",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 43.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "H9",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Volume Dip",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 7,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 7,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "H9 Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 43.9,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 10,
+  "fails": [
+   "press 2: midi want @[\"cc ch11 cc7 40\"] got @[\"cc ch11 cc7 127\"]",
+   "release 2: midi want @[\"cc ch11 cc7 110\"] got @[\"cc ch11 cc7 0\"]",
+   "press 2: midi want @[\"cc ch11 cc7 40\"] got @[\"cc ch11 cc7 127\"]",
+   "release 2: midi want @[\"cc ch11 cc7 110\"] got @[\"cc ch11 cc7 0\"]"
+  ]
+ },
+ "invented": []
+}

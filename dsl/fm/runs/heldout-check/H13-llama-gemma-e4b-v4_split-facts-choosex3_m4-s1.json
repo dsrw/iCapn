@@ -1,0 +1,1392 @@
+{
+ "case": "H13",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 17.41,
+   "wall": 17.41,
+   "tok": {
+    "prompt": 830,
+    "output": 486
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 25.31,
+   "wall": 25.31,
+   "tok": {
+    "prompt": 769,
+    "output": 685
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 3.38,
+   "wall": 3.38,
+   "tok": {
+    "prompt": 1573,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1573,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1573,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 4.53,
+   "wall": 4.53,
+   "tok": {
+    "prompt": 1398,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.75,
+   "tok": {
+    "prompt": 1575,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1575,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1575,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.42,
+   "wall": 3.42,
+   "tok": {
+    "prompt": 1400,
+    "output": 53
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.71,
+   "wall": 2.71,
+   "tok": {
+    "prompt": 1563,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1563,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1563,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 3.39,
+   "wall": 3.39,
+   "tok": {
+    "prompt": 1388,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.75,
+   "tok": {
+    "prompt": 1563,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1563,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1563,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.21,
+   "wall": 3.21,
+   "tok": {
+    "prompt": 1388,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 3.02,
+   "wall": 3.02,
+   "tok": {
+    "prompt": 1610,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1610,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1610,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 7.31,
+   "wall": 7.31,
+   "tok": {
+    "prompt": 1574,
+    "output": 89
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 2.67,
+   "wall": 2.67,
+   "tok": {
+    "prompt": 1606,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1606,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1606,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 6.38,
+   "wall": 6.38,
+   "tok": {
+    "prompt": 1576,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 3.61,
+   "wall": 3.61,
+   "tok": {
+    "prompt": 1666,
+    "output": 59
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 1666,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.1,
+   "tok": {
+    "prompt": 1666,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw7",
+   "ok": true,
+   "secs": 9.2,
+   "wall": 9.2,
+   "tok": {
+    "prompt": 1519,
+    "output": 184
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw7",
+   "ok": true,
+   "secs": 14.27,
+   "wall": 14.27,
+   "tok": {
+    "prompt": 1614,
+    "output": 326
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_0",
+   "ok": true,
+   "secs": 3.91,
+   "wall": 3.91,
+   "tok": {
+    "prompt": 1617,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_1",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1617,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_2",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.64,
+   "tok": {
+    "prompt": 1617,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw8",
+   "ok": true,
+   "secs": 6.87,
+   "wall": 6.87,
+   "tok": {
+    "prompt": 1528,
+    "output": 82
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_0",
+   "ok": true,
+   "secs": 3.17,
+   "wall": 3.17,
+   "tok": {
+    "prompt": 1609,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_1",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 1609,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_2",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 1609,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw9",
+   "ok": true,
+   "secs": 4.14,
+   "wall": 4.14,
+   "tok": {
+    "prompt": 1520,
+    "output": 82
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III / Boss RC-500",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Drive effect on/off, sending MIDI CC 49"
+     },
+     {
+      "number": 2,
+      "does": "Toggles Chorus effect on/off, sending MIDI CC 50"
+     },
+     {
+      "number": 3,
+      "does": "Toggles Delay effect on/off, sending MIDI CC 51"
+     },
+     {
+      "number": 4,
+      "does": "Toggles Pitch effect on/off, sending MIDI CC 52"
+     },
+     {
+      "number": 5,
+      "does": "Sets Rhythm preset (PC 30) and turns off Lead EQ block (CC 53)"
+     },
+     {
+      "number": 6,
+      "does": "Sets Lead preset (PC 31) and turns on Lead EQ block (CC 53)"
+     },
+     {
+      "number": 7,
+      "does": "Controls RC-500 functions (Rec/Play/Overdub). Sends MIDI CC 1 value 127 on press. Light color: Orange (Recording), Blue (Playing), Purple (Overdubbing), White (Stopped), Off (Empty)."
+     },
+     {
+      "number": 8,
+      "does": "Controls RC-500 Stop. Sends MIDI CC 2 value 127 on press."
+     },
+     {
+      "number": 9,
+      "does": "Controls RC-500 Clear. Sends MIDI CC 3 value 127 on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "white",
+      "label": "Drive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "white",
+      "label": "Chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "white",
+      "label": "Pitch"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "dark_yellow",
+      "label": "Rhythm"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "Lead",
+      "member": "lead_eq",
+      "channel": 1,
+      "program": 31,
+      "colour": "white",
+      "label": "Lead"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "rc500_state",
+      "looks": [
+       {
+        "value": "empty",
+        "colour": "off",
+        "label": "Empty"
+       },
+       {
+        "value": "record",
+        "colour": "orange",
+        "label": "Recording"
+       },
+       {
+        "value": "play",
+        "colour": "blue",
+        "label": "Playing"
+       },
+       {
+        "value": "overdub",
+        "colour": "purple",
+        "label": "Overdubbing"
+       },
+       {
+        "value": "stopped",
+        "colour": "white",
+        "label": "Stopped"
+       }
+      ],
+      "transitions": [
+       {
+        "from": "empty",
+        "to": "record",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "overdub",
+        "to": "stopped",
+        "channel": 2,
+        "cc": 1,
+        "cc_value": 127
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 2,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Stop"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 3,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Clear"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   49,
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [
+   30,
+   31
+  ],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Axe-Fx III on channel 1",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Boss RC-500 on channel 2",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Layout: 1 = drive (CC 49)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Layout: 2 = chorus (CC 50)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Layout: 3 = delay (CC 51)",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Layout: 4 = pitch (CC 52)",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "(all four normal on/off)",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "5 = Rhythm preset, PC 30",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "6 = Lead preset, PC 31, and Lead also switches on my lead EQ block (CC 53), which goes off again when I pick Rhythm",
+   "controls": [
+    "sw5",
+    "sw6"
+   ]
+  },
+  {
+   "text": "5 and 6: one or the other, active one lit",
+   "controls": [
+    "sw5",
+    "sw6"
+   ]
+  },
+  {
+   "text": "7 = RC-500 rec/play/overdub. It sends CC 1 value 127 on every press and the RC-500 steps itself: record, play, overdub, play, overdub...",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "Make the light orange while recording, blue while playing, purple while overdubbing, white when stopped, off when empty",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "8 = RC-500 stop, CC 2 value 127 (pressing 7 after a stop starts it playing again)",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "9 = RC-500 clear, CC 3 value 127, back to empty",
+   "controls": [
+    "sw9"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw6": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw7": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ],
+  "sw8": [
+   "send_on_press",
+   "momentary_cc",
+   "send_on_press"
+  ],
+  "sw9": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 159.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III / Boss RC-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "pitch_on"
+   },
+   "lead_eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc500_state",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "preset_selector",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "Lead"
+    ],
+    "default": "rhythm"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset_selector",
+    "kind": "radio",
+    "state": "preset_selector",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "Lead": "lead_eq"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Pitch",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "rhythm"
+        ]
+       },
+       "then": "9A8000"
+      }
+     ],
+     "else": "131000"
+    },
+    "label": "Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "rhythm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "Lead"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "Lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "rc500_state"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF8000",
+      "play": "0000FF",
+      "overdub": "800080",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc500_state"
+     },
+     "cases": {
+      "empty": "Empty",
+      "record": "Recording",
+      "play": "Playing",
+      "overdub": "Overdubbing",
+      "stopped": "Stopped"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc500_state"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc500_state",
+         "value": "record"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc500_state"
+           },
+           "record"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc500_state",
+           "value": "play"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc500_state"
+             },
+             "play"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc500_state",
+             "value": "overdub"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc500_state"
+               },
+               "overdub"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc500_state",
+               "value": "play"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc500_state"
+                 },
+                 "play"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc500_state",
+                 "value": "overdub"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ],
+               "else": [
+                {
+                 "op": "if",
+                 "cond": {
+                  "eq": [
+                   {
+                    "get": "rc500_state"
+                   },
+                   "overdub"
+                  ]
+                 },
+                 "then": [
+                  {
+                   "op": "set",
+                   "target": "rc500_state",
+                   "value": "stopped"
+                  },
+                  {
+                   "op": "send",
+                   "midi": {
+                    "type": "cc",
+                    "channel": 2,
+                    "cc": 1,
+                    "value": 127
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 159.4,
+ "n_calls": 39,
+ "overflow": false,
+ "behaviour": {
+  "checks": 49,
+  "passed": 44,
+  "fails": [
+   "press 5: midi want @[\"cc ch1 cc53 0\", \"pc ch1 prog30\"] got @[\"cc ch1 cc53 0\", \"pc ch2 prog30\"]",
+   "press 8: stop: led 7 want neutral got blue (0000FF)",
+   "press 7: play from stopped: led 7 want blue got purple (800080)",
+   "press 9: clear: led 7 want dark got purple (800080)",
+   "press 7: record again: led 7 want orange got blue (0000FF)"
+  ]
+ },
+ "invented": []
+}

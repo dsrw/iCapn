@@ -1,0 +1,655 @@
+{
+ "case": "H20",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1087,
+    "output": 461,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000691,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 9877,
+    "output": 647,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003326,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5 (shift)",
+     "Switch 6 (snapshots)",
+     "Switch 7 (all off)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles compressor bypass: ch1 CC80, 127 = on, 0 = off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles fuzz bypass: ch1 CC81, 127 = on, 0 = off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles flanger bypass: ch1 CC82, 127 = on, 0 = off. While Switch 5 (shift) is held, becomes momentary jet sweep: ch1 CC40, 127 while pressed, 0 on release; lights orange; flanger bypass state is left unchanged."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass: ch1 CC83, 127 = on, 0 = off."
+     },
+     {
+      "number": 5,
+      "does": "Shift button: does nothing by itself; while held, modifies Switch 3 to momentary jet sweep (ch1 CC40, 127 pressed / 0 released)."
+     },
+     {
+      "number": 6,
+      "does": "Press steps through snapshots 1 -> 2 -> 3 -> 1: ch1 CC69 value 0 (snapshot 1), 1 (snapshot 2), 2 (snapshot 3); label shows current snapshot number, starting on snapshot 1."
+     },
+     {
+      "number": 7,
+      "does": "Press turns all four stomps off: sends ch1 CC80 0, CC81 0, CC82 0, CC83 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle compressor bypass, CC80 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle fuzz bypass, CC81 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "yellow",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle flanger; while shift held, momentary jet sweep CC40",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "flanger",
+      "colour": "blue",
+      "label": "FLANGE",
+      "while_held": "sw5",
+      "override_channel": 1,
+      "override_cc": 40,
+      "override_colour": "orange",
+      "override_label": "JET"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass, CC83 127/0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Shift button, modifies switch 3 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycle snapshots 1->2->3->1 via CC69 0/1/2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "red",
+        "label": "2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "red",
+        "label": "3",
+        "cc_value": 2,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Turn all four stomps off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "fuzz",
+       "flanger",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   40,
+   69,
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "compressor_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "fuzz_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 82
+    },
+    "state": "flanger_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 83
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "JET"
+      }
+     ],
+     "else": "FLANGE"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "flanger_on"
+        },
+        {
+         "op": "effect",
+         "ref": "flanger",
+         "on": {
+          "get": "flanger_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FF0000",
+      "3": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "flanger_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

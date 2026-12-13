@@ -1,0 +1,358 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.08,
+   "wall": 2.08,
+   "tok": {
+    "prompt": 978,
+    "output": 395,
+    "reasoning": 282,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 513,
+    "output": 233,
+    "reasoning": 135,
+    "cache_hit": 256
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.78,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1226,
+    "output": 63,
+    "reasoning": 23,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1226,
+    "output": 69,
+    "reasoning": 39,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 1226,
+    "output": 56,
+    "reasoning": 26,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1272,
+    "output": 38,
+    "reasoning": 0,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 1270,
+    "output": 90,
+    "reasoning": 28,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1270,
+    "output": 78,
+    "reasoning": 27,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 1270,
+    "output": 51,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 4.41,
+   "wall": 4.41,
+   "tok": {
+    "prompt": 1557,
+    "output": 1045,
+    "reasoning": 934,
+    "cache_hit": 1152
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one button",
+     "a second button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends tap-tempo on channel 1 CC64 with value 127 on every press."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, sending a distinct value on channel 1 CC31 for each subdivision; its label shows the current subdivision."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_subdivision",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "1/8",
+        "colour": "amber",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_1/8",
+        "colour": "blue",
+        "label": "D1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "One button sends a tap-tempo CC on every press (channel 1 CC64, value 127)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "A second button cycles the delay subdivision 1/4 -> 1/8 -> dotted-1/8, each sending a distinct value on channel 1 CC31",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Its label shows the current subdivision",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 10.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "delay_subdivision",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "1/8",
+     "dotted_1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "1/4": "00FF00",
+      "1/8": "FFA000",
+      "dotted_1/8": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "1/8": "1/8",
+      "dotted_1/8": "D1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "delay_subdivision"
+         },
+         "cases": {
+          "1/4": 0,
+          "1/8": 1,
+          "dotted_1/8": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 13.6,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 12,
+  "fails": [
+   "press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got 'D1/8'"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,341 @@
+{
+ "case": "H01",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 982,
+    "output": 202,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000311,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 9039,
+    "output": 221,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002412,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana MK2",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle of booster bypass on MIDI ch 1, CC16 (127 = on, 0 = off); LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of mod bypass on MIDI ch 1, CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of fx bypass on MIDI ch 1, CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle of delay bypass on MIDI ch 1, CC19 (127 = on, 0 = off); LED blue when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching booster bypass toggle on CC16, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "green",
+      "label": "BOOST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching mod bypass toggle on CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "yellow",
+      "label": "MOD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching fx bypass toggle on CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx",
+      "colour": "orange",
+      "label": "FX"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching delay bypass toggle on CC19, blue LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana MK2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "fx_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": {
+        "get": "fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,51 @@
+{
+ "case": "T0017",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": null,
+   "wall": 25.88,
+   "tok": null,
+   "error": "ConnectionResetError(54, 'Connection reset by peer')"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "ConnectionResetError(54, 'Connection reset by peer')"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52,
+   64,
+   68
+  ],
+  "programs": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "release_ok": true
+ },
+ "wall": 25.9,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 0,
+ "n_calls": 1,
+ "overflow": false
+}

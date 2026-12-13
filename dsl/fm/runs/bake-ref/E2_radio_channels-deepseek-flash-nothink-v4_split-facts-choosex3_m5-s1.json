@@ -1,0 +1,612 @@
+{
+ "case": "E2_radio_channels",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 966,
+    "output": 225,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 585,
+    "output": 155,
+    "reasoning": null,
+    "cache_hit": 0
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1343,
+    "output": 27,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 1343,
+    "output": 27,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1343,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 1506,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 256
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.66,
+   "wall": 0.66,
+   "tok": {
+    "prompt": 1353,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1353,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.75,
+   "tok": {
+    "prompt": 1353,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1528,
+    "output": 40,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 1353,
+    "output": 30,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 1353,
+    "output": 28,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 1353,
+    "output": 30,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1528,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1334,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 1334,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 0.74,
+   "wall": 0.75,
+   "tok": {
+    "prompt": 1334,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1221,
+    "output": 23,
+    "reasoning": null,
+    "cache_hit": 256
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Button 1",
+     "Button 2",
+     "Button 3",
+     "Button 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects amp channel Clean via Program Change 0 on channel 1; radio/latching exclusive with switches 2-3, lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press selects amp channel Crunch via Program Change 1 on channel 1; radio/latching exclusive with switches 1 and 3, lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press selects amp channel Lead via Program Change 2 on channel 1; radio/latching exclusive with switches 1-2, lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles independent latching boost via CC20 on channel 2 (bypass CC20); stacks on any channel and keeps its state across channel switches, lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "cyan",
+      "label": "Crunch"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "lead",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "Lead"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "BOOST"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Buttons 1-3 pick amp channel Clean/Crunch/Lead via Program Change 0/1/2 on channel 1",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Exactly one of buttons 1-3 is active and lit",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Button 4 is an independent latching boost (ch2 CC20)",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Button 4 stacks on any channel",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Button 4 keeps its state across channel switches",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 10.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 17.0,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

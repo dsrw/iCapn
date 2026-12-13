@@ -1,0 +1,442 @@
+{
+ "case": "T0016",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 17.08,
+   "wall": 17.08,
+   "tok": {
+    "prompt": 751,
+    "output": 169
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 16.46,
+   "wall": 16.46,
+   "tok": {
+    "prompt": 482,
+    "output": 178
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 9.6,
+   "wall": 9.6,
+   "tok": {
+    "prompt": 1289,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 8.93,
+   "wall": 8.93,
+   "tok": {
+    "prompt": 1289,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 10.21,
+   "wall": 10.21,
+   "tok": {
+    "prompt": 1289,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 8.6,
+   "wall": 8.6,
+   "tok": {
+    "prompt": 1133,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 11.07,
+   "wall": 11.07,
+   "tok": {
+    "prompt": 1299,
+    "output": 61
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 9.94,
+   "wall": 9.94,
+   "tok": {
+    "prompt": 1299,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 9.5,
+   "wall": 9.5,
+   "tok": {
+    "prompt": 1299,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 9.44,
+   "wall": 9.44,
+   "tok": {
+    "prompt": 1180,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 11.38,
+   "wall": 11.38,
+   "tok": {
+    "prompt": 1299,
+    "output": 61
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 10.0,
+   "wall": 10.0,
+   "tok": {
+    "prompt": 1299,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 10.39,
+   "wall": 10.39,
+   "tok": {
+    "prompt": 1299,
+    "output": 53
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 9.49,
+   "wall": 9.49,
+   "tok": {
+    "prompt": 1180,
+    "output": 51
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ventris reverb",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Turns the reverb on and off normally (bypass ch6 CC100)."
+     },
+     {
+      "number": 2,
+      "does": "Hold-to-edit/sustain: CC 12, 127 when pressed and 0 when lifted."
+     },
+     {
+      "number": 3,
+      "does": "Hold-to-edit/sustain: CC 14, 127 when pressed and 0 when lifted."
+     }
+    ],
+    "pedals": [],
+    "param_edit": true
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 12,
+      "colour": "green",
+      "label": "Sustain"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 14,
+      "colour": "white",
+      "label": "Kill dry"
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   12,
+   14,
+   100
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Ventris reverb on MIDI channel 6.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 1 turns the reverb on and off normally (bypass ch6 CC100).",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 is only active while held down - CC 12, 127 when pressed and 0 when lifted.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 3 is only active while held down - CC 14, 127 when pressed and 0 when lifted.",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "momentary_cc",
+   "momentary_cc",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 152.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ventris reverb",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 100
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "param_edit": {
+   "enabled": true,
+   "enter": "hold",
+   "hold_ms": 2000
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Sustain",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 12,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 12,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Kill dry",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 14,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "enc",
+    "kind": "encoder"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 152.1,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,141 @@
+{
+ "name": "H05",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "press 1: Chorus",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "1": "blue"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: Chorus scene on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc80 0",
+    "cc ch3 cc81 127",
+    "cc ch3 cc82 127",
+    "cc ch3 cc83 0",
+    "cc ch3 cc84 0",
+    "cc ch3 cc85 127"
+   ],
+   "led": {
+    "2": "lit",
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: Chorus scene off, amp stays",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc81 0",
+    "cc ch3 cc82 0"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: clean amp",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc84 127",
+    "cc ch3 cc85 0"
+   ],
+   "led": {
+    "3": "lit",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: Solo",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: Solo scene on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc80 0",
+    "cc ch3 cc81 127",
+    "cc ch3 cc82 127",
+    "cc ch3 cc83 127",
+    "cc ch3 cc84 0",
+    "cc ch3 cc85 127"
+   ],
+   "led": {
+    "2": "lit",
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: back to Verse",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

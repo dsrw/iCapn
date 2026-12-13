@@ -1,0 +1,9 @@
+E1_solo_boost      deepseek-pro v4:split+facts+choosex3/m5 s1 valid1=1 valid=1 rep=0 beh=12/12  calls=10 model=125.7s wall=116.5s inv=[] 
+E1_solo_boost      deepseek-pro v4:split+facts+choosex3/m5 s2 valid1=1 valid=1 rep=0 beh=12/12  calls=10 model=114.1s wall=103.3s inv=[] 
+E1_solo_boost      deepseek-pro v4:split+facts+choosex3/m5 s3 valid1=1 valid=1 rep=0 beh=12/12  calls=10 model=102.6s wall=94.0s inv=[] 
+E2_radio_channels  deepseek-pro v4:split+facts+choosex3/m5 s1 valid1=1 valid=1 rep=0 beh=20/20  calls=18 model=96.1s wall=79.6s inv=[] 
+E2_radio_channels  deepseek-pro v4:split+facts+choosex3/m5 s2 valid1=1 valid=1 rep=0 beh=15/20  calls=18 model=191.2s wall=173.9s inv=[] 
+E2_radio_channels  deepseek-pro v4:split+facts+choosex3/m5 s3 valid1=1 valid=1 rep=0 beh=20/20  calls=18 model=110.0s wall=3125.4s inv=[] 
+E3_looper          deepseek-pro v4:split+facts+choosex3/m5 s1 valid1=1 valid=1 rep=0 beh=19/19  calls=11 model=118.5s wall=107.1s inv=[] 
+./run_bakeoff.sh: line 5: 33190 Terminated: 15          ./py fm_v4.py --case-file cases/reference.jsonl --cases all --target $t --seeds 1,2,3 --tag bake-ref
+./run_bakeoff.sh: line 5: 36188 Terminated: 15          ./py fm_v4.py --case-file cases/train-pilot.jsonl --cases all --target $t --seeds 1 --tag bake-pilot

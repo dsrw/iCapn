@@ -1,0 +1,1267 @@
+{
+ "case": "T0039",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 1017,
+    "output": 423,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 756,
+    "output": 458,
+    "reasoning": null,
+    "cache_hit": 0
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1551,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1551,
+    "output": 29,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1551,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1730,
+    "output": 39,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.83,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1558,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1558,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1558,
+    "output": 37,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 1745,
+    "output": 39,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 1561,
+    "output": 28,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.69,
+   "wall": 0.69,
+   "tok": {
+    "prompt": 1561,
+    "output": 28,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.78,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 1561,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 0.7,
+   "wall": 0.7,
+   "tok": {
+    "prompt": 1748,
+    "output": 39,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 0.59,
+   "wall": 0.59,
+   "tok": {
+    "prompt": 1489,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 0.86,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 1489,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 0.74,
+   "wall": 0.74,
+   "tok": {
+    "prompt": 1489,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1398,
+    "output": 22,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1489,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 1489,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 0.7,
+   "wall": 0.7,
+   "tok": {
+    "prompt": 1489,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1398,
+    "output": 24,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1489,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1489,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 0.63,
+   "wall": 0.63,
+   "tok": {
+    "prompt": 1489,
+    "output": 35,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1398,
+    "output": 22,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1492,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1492,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 1492,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw7",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1401,
+    "output": 25,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_0",
+   "ok": true,
+   "secs": 0.69,
+   "wall": 0.69,
+   "tok": {
+    "prompt": 1483,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_1",
+   "ok": true,
+   "secs": 0.63,
+   "wall": 0.63,
+   "tok": {
+    "prompt": 1483,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_2",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1483,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw8",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.73,
+   "tok": {
+    "prompt": 1434,
+    "output": 29,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1471,
+    "output": 25,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_1",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.71,
+   "tok": {
+    "prompt": 1471,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw9_2",
+   "ok": true,
+   "secs": 0.67,
+   "wall": 0.67,
+   "tok": {
+    "prompt": 1471,
+    "output": 25,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw9",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1592,
+    "output": 40,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "AX8",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset PC 100 on channel 15; only one of switches 1-3 is active at a time."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset PC 101 on channel 15; only one of switches 1-3 is active at a time."
+     },
+     {
+      "number": 3,
+      "does": "Selects preset PC 102 on channel 15; only one of switches 1-3 is active at a time."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on channel 15 via CC 37 (regular on/off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles chorus bypass on channel 15 via CC 38 (regular on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on channel 15 via CC 39 (regular on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass on channel 15 via CC 40 (regular on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Hold for Leslie fast: sends momentary CC 70 on channel 15 while held."
+     },
+     {
+      "number": 9,
+      "does": "Turns all four effects off (drive CC 37, chorus CC 38, delay CC 39, reverb CC 40) on channel 15."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "100",
+      "member": "none",
+      "channel": 15,
+      "program": 100,
+      "colour": "red",
+      "label": "PC 100"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "101",
+      "member": "none",
+      "channel": 15,
+      "program": 101,
+      "colour": "green",
+      "label": "PC 101"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "102",
+      "member": "none",
+      "channel": 15,
+      "program": 102,
+      "colour": "blue",
+      "label": "PC 102"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 70,
+      "colour": "cyan",
+      "label": "Leslie Fast"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "effects_on": [],
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   37,
+   38,
+   39,
+   40,
+   70
+  ],
+  "programs": [
+   100,
+   101,
+   102
+  ],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "1-3 = presets PC 100 / 101 / 102, only one active",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "4 = drive CC 37",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "5 = chorus CC 38",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "6 = delay CC 39",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "7 = reverb CC 40",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "(4-7 regular on/off)",
+   "controls": [
+    "sw4",
+    "sw5",
+    "sw6",
+    "sw7"
+   ]
+  },
+  {
+   "text": "8 = hold for the Leslie fast, CC 70 momentary",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "9 = all four effects off",
+   "controls": [
+    "sw9"
+   ]
+  },
+  {
+   "text": "sw1: Selects preset PC 100 on channel 15; only one of switches 1-3 is active at a time.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw2: Selects preset PC 101 on channel 15; only one of switches 1-3 is active at a time.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw3: Selects preset PC 102 on channel 15; only one of switches 1-3 is active at a time.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw4: Toggles drive bypass on channel 15 via CC 37 (regular on/off).",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "sw5: Toggles chorus bypass on channel 15 via CC 38 (regular on/off).",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "sw6: Toggles delay bypass on channel 15 via CC 39 (regular on/off).",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "sw7: Toggles reverb bypass on channel 15 via CC 40 (regular on/off).",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "sw8: Hold for Leslie fast: sends momentary CC 70 on channel 15 while held.",
+   "controls": [
+    "sw8"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw6": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw7": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw8": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ],
+  "sw9": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ]
+ },
+ "wall": 18.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "AX8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 38
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 39
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "100",
+     "101",
+     "102"
+    ],
+    "default": "100"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "100"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 100",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "100"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "101"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 101",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "101"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 101
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "102"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 102",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "102"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 102
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Leslie Fast",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 70,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 31.1,
+ "n_calls": 38,
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

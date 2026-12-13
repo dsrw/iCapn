@@ -1,0 +1,412 @@
+{
+ "case": "H07",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1027,
+    "output": 286,
+    "reasoning": null,
+    "cache_hit": 893
+   },
+   "error": null,
+   "usd": 0.000389,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 9333,
+    "output": 293,
+    "reasoning": null,
+    "cache_hit": 2048
+   },
+   "error": null,
+   "usd": 0.002549,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Neuro Hub MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles C4 synth bypass on MIDI ch5 CC104 (0/127); LED green when engaged, dim/off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Spectrum filter bypass on MIDI ch6 CC104 (0/127); LED green when engaged, dim/off when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Vertigo tremolo bypass on MIDI ch7 CC104 (0/127); LED green when engaged, dim/off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Ventris reverb bypass on MIDI ch8 CC104 (0/127); LED green when engaged, dim/off when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Kill switch: sends bypass-off CC104 value 0 on ch5, ch6, ch7 and ch8 to mute all four pedals at once for a dry sound; LED red while active, off when released/restored."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle C4 synth on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "c4_synth",
+      "colour": "green",
+      "label": "C4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Spectrum filter on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "spectrum",
+      "colour": "green",
+      "label": "Spectrum"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Vertigo tremolo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vertigo",
+      "colour": "green",
+      "label": "Vertigo"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Ventris reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "green",
+      "label": "Ventris"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Kill switch: turn all four pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "c4_synth",
+       "spectrum",
+       "vertigo",
+       "ventris"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Kill"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "ccs": [
+   104
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Neuro Hub MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "c4_synth": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 104
+    },
+    "state": "c4_synth_on"
+   },
+   "spectrum": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 104
+    },
+    "state": "spectrum_on"
+   },
+   "vertigo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 104
+    },
+    "state": "vertigo_on"
+   },
+   "ventris": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 104
+    },
+    "state": "ventris_on"
+   }
+  },
+  "state": [
+   {
+    "id": "c4_synth_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "spectrum_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vertigo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ventris_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "c4_synth_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "C4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "c4_synth_on"
+      },
+      {
+       "op": "effect",
+       "ref": "c4_synth",
+       "on": {
+        "get": "c4_synth_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "spectrum_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Spectrum",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "spectrum_on"
+      },
+      {
+       "op": "effect",
+       "ref": "spectrum",
+       "on": {
+        "get": "spectrum_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "vertigo_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Vertigo",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "vertigo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "vertigo",
+       "on": {
+        "get": "vertigo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ventris_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Ventris",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ventris_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": {
+        "get": "ventris_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "c4_synth_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "c4_synth",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "spectrum_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "spectrum",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "vertigo_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "vertigo",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ventris_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

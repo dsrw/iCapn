@@ -1,0 +1,55 @@
+{
+ "case": "E0_demo",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 3,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 20.66,
+   "wall": 20.66,
+   "tok": {
+    "prompt": 1366,
+    "output": 6144,
+    "reasoning": 5459,
+    "cache_hit": 1152
+   },
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 2178 (char 2177)')"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 2178 (char 2177)')"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   1,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   48,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 20.7,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 20.7,
+ "n_calls": 1,
+ "overflow": false
+}

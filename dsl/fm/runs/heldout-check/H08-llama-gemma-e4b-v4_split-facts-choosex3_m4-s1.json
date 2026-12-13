@@ -1,0 +1,1120 @@
+{
+ "case": "H08",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.08,
+   "wall": 13.08,
+   "tok": {
+    "prompt": 676,
+    "output": 372
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 26.84,
+   "wall": 26.84,
+   "tok": {
+    "prompt": 536,
+    "output": 781
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.67,
+   "wall": 2.67,
+   "tok": {
+    "prompt": 1385,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1385,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1385,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 6.02,
+   "wall": 6.02,
+   "tok": {
+    "prompt": 1339,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 3.16,
+   "wall": 3.16,
+   "tok": {
+    "prompt": 1392,
+    "output": 58
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1392,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1392,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 6.04,
+   "wall": 6.04,
+   "tok": {
+    "prompt": 1352,
+    "output": 85
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.58,
+   "wall": 2.58,
+   "tok": {
+    "prompt": 1398,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1398,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1398,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 4.13,
+   "wall": 4.13,
+   "tok": {
+    "prompt": 1358,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 3.18,
+   "wall": 3.18,
+   "tok": {
+    "prompt": 1399,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1399,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1399,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 4.55,
+   "wall": 4.55,
+   "tok": {
+    "prompt": 1359,
+    "output": 85
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 3.01,
+   "wall": 3.01,
+   "tok": {
+    "prompt": 1362,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1362,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1362,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 4.71,
+   "wall": 4.71,
+   "tok": {
+    "prompt": 1187,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 2.56,
+   "wall": 2.56,
+   "tok": {
+    "prompt": 1362,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1362,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 1362,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 2.99,
+   "wall": 2.99,
+   "tok": {
+    "prompt": 1187,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_0",
+   "ok": true,
+   "secs": 2.54,
+   "wall": 2.54,
+   "tok": {
+    "prompt": 1362,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_1",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1362,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw7_2",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1362,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw7",
+   "ok": true,
+   "secs": 3.06,
+   "wall": 3.06,
+   "tok": {
+    "prompt": 1187,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_0",
+   "ok": true,
+   "secs": 2.48,
+   "wall": 2.48,
+   "tok": {
+    "prompt": 1360,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_1",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1360,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw8_2",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 1360,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw8",
+   "ok": true,
+   "secs": 3.13,
+   "wall": 3.13,
+   "tok": {
+    "prompt": 1185,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 3.11,
+   "wall": 3.11,
+   "tok": {
+    "prompt": 1307,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1307,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1307,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 4.29,
+   "wall": 4.29,
+   "tok": {
+    "prompt": 1102,
+    "output": 45
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex live board",
+    "controls_mentioned": [
+     "8 switches",
+     "an expression pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Program change to 8 on channel 2 (Clean Verse), lit white"
+     },
+     {
+      "number": 2,
+      "does": "Program change to 9 on channel 2 (Edge), lit white"
+     },
+     {
+      "number": 3,
+      "does": "Program change to 10 on channel 2 (Big Rhythm), lit white"
+     },
+     {
+      "number": 4,
+      "does": "Program change to 11 on channel 2 (Lead), lit white"
+     },
+     {
+      "number": 5,
+      "does": "Bypass channel 2 CC35 (compressor)"
+     },
+     {
+      "number": 6,
+      "does": "Bypass channel 2 CC36 (Klon)"
+     },
+     {
+      "number": 7,
+      "does": "Bypass channel 2 CC37 (chorus)"
+     },
+     {
+      "number": 8,
+      "does": "Bypass channel 2 CC38 (delay)"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Position channel 2 CC7 (volume)"
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "Clean Verse",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Clean Verse"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "Edge",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Edge"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "Big Rhythm",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Big Rhythm"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset_selector",
+      "value": "Lead",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "white",
+      "label": "Lead"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "white",
+      "label": "Compressor"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "klon",
+      "colour": "white",
+      "label": "Klon"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "white",
+      "label": "chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 7
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   7,
+   35,
+   36,
+   37,
+   38
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Quad Cortex live board, 8 switches and an expression pedal.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4",
+    "sw5",
+    "sw6",
+    "sw7",
+    "sw8",
+    "exp1"
+   ]
+  },
+  {
+   "text": "Top row (1-4) are my presets for the night: Clean Verse, Edge, Big Rhythm, Lead, which are program changes 8, 9, 10 and 11 on channel 2.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Exactly one active, the selected one lit white.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Bottom row is normal on/off stomps: 5 compressor, 6 Klon, 7 chorus, 8 delay.",
+   "controls": [
+    "sw5",
+    "sw6",
+    "sw7",
+    "sw8"
+   ]
+  },
+  {
+   "text": "Exp 1 is my volume pedal.",
+   "controls": [
+    "exp1"
+   ]
+  },
+  {
+   "text": "sw1 (switch 1): Program change to 8 on channel 2 (Clean Verse), lit white",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2 (switch 2): Program change to 9 on channel 2 (Edge), lit white",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw3 (switch 3): Program change to 10 on channel 2 (Big Rhythm), lit white",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw4 (switch 4): Program change to 11 on channel 2 (Lead), lit white",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "sw5 (switch 5): Bypass channel 2 CC35 (compressor)",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "sw6 (switch 6): Bypass channel 2 CC36 (Klon)",
+   "controls": [
+    "sw6"
+   ]
+  },
+  {
+   "text": "sw7 (switch 7): Bypass channel 2 CC37 (chorus)",
+   "controls": [
+    "sw7"
+   ]
+  },
+  {
+   "text": "sw8 (switch 8): Bypass channel 2 CC38 (delay)",
+   "controls": [
+    "sw8"
+   ]
+  },
+  {
+   "text": "exp1 (expression 1): Position channel 2 CC7 (volume)",
+   "controls": [
+    "exp1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "momentary_cc",
+   "toggle_effect"
+  ],
+  "sw6": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw7": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw8": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "exp1": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ]
+ },
+ "wall": 128.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex live board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 35
+    },
+    "state": "compressor_on"
+   },
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 36
+    },
+    "state": "klon_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 37
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 38
+    },
+    "state": "delay_on"
+   },
+   "volume": {
+    "position": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 7
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset_selector",
+    "type": "enum",
+    "values": [
+     "Clean Verse",
+     "Edge",
+     "Big Rhythm",
+     "Lead"
+    ],
+    "default": "Clean Verse"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset_selector",
+    "kind": "radio",
+    "state": "preset_selector",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "Clean Verse"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean Verse",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "Clean Verse"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "Edge"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Edge",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "Edge"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "Big Rhythm"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Big Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "Big Rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset_selector",
+          "prop": "active"
+         },
+         "Lead"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset_selector",
+       "value": "Lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Compressor",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "klon_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "klon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": {
+        "get": "klon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 128.0,
+ "n_calls": 38,
+ "overflow": false,
+ "behaviour": {
+  "checks": 40,
+  "passed": 36,
+  "fails": [
+   "press 2: midi want @[\"pc ch2 prog9\"] got @[]",
+   "press 4: midi want @[\"pc ch2 prog11\"] got @[]",
+   "press 1: midi want @[\"pc ch2 prog8\"] got @[]",
+   "press 3: midi want @[\"pc ch2 prog10\"] got @[]"
+  ]
+ },
+ "invented": []
+}

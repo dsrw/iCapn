@@ -1,0 +1,701 @@
+{
+ "case": "T0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 1064,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 797,
+    "output": 275,
+    "reasoning": null,
+    "cache_hit": 0
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.75,
+   "tok": {
+    "prompt": 1679,
+    "output": 29,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 1679,
+    "output": 26,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 0.75,
+   "wall": 0.75,
+   "tok": {
+    "prompt": 1679,
+    "output": 31,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 0.7,
+   "wall": 0.7,
+   "tok": {
+    "prompt": 1524,
+    "output": 17,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 1626,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.72,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1626,
+    "output": 42,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 1626,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1930,
+    "output": 55,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.73,
+   "wall": 0.74,
+   "tok": {
+    "prompt": 1633,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1633,
+    "output": 41,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1633,
+    "output": 37,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1937,
+    "output": 55,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1512,
+    "output": 35,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.77,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1512,
+    "output": 34,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 1512,
+    "output": 33,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1604,
+    "output": 38,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Switch 4 (FN key)",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 4,
+      "does": "Holding FN (does nothing on its own) puts the controller in shift mode: while held, switch 1 sends momentary pitch-dive CC 80 (127 on press, 0 on release) and shows purple, and switch 2 sends momentary delay-feedback swell CC 81 (127 on press, 0 on release) and shows cyan; normal on/off states of switches 1 and 2 are unchanged. All on channel 1."
+     },
+     {
+      "number": 1,
+      "does": "Normal press toggles drive bypass (ch1 CC 49), showing its normal on/off state; while FN (switch 4) is held, press sends CC 80 value 127 and release sends CC 80 value 0 (momentary pitch-dive) and shows purple, without changing the drive on/off state. Channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Normal press toggles delay bypass (ch1 CC 50), showing its normal on/off state; while FN (switch 4) is held, press sends CC 81 value 127 and release sends CC 81 value 0 (momentary delay-feedback swell) and shows cyan, without changing the delay on/off state. Channel 1."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends ch1 CC 64 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "FN"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "drive",
+      "colour": "white",
+      "label": "Drive",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 80,
+      "override_colour": "purple",
+      "override_label": "Pitch"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 81,
+      "override_colour": "cyan",
+      "override_label": "SWELL"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   0,
+   49,
+   50,
+   64,
+   80,
+   81,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Switch 4 is my FN key - it does nothing on its own",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Switch 1 is the drive, normal on/off",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 is the delay, normal on/off",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "While I'm holding FN, switch 1 becomes a momentary pitch-dive (CC 80, 127 down / 0 up)",
+   "controls": [
+    "sw4",
+    "sw1"
+   ]
+  },
+  {
+   "text": "While I'm holding FN, switch 2 becomes a momentary delay-feedback swell (CC 81, 127/0)",
+   "controls": [
+    "sw4",
+    "sw2"
+   ]
+  },
+  {
+   "text": "While FN is down switch 1 shows purple",
+   "controls": [
+    "sw4",
+    "sw1"
+   ]
+  },
+  {
+   "text": "While FN is down switch 2 shows cyan so I know I'm in shift mode",
+   "controls": [
+    "sw4",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Their normal on/off state shouldn't change when I do that",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 3 is tap, CC 64 at 127",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Everything on channel 1",
+   "controls": [
+    "sw4",
+    "sw1",
+    "sw2",
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw4": [
+   "modifier",
+   "modifier",
+   "modifier"
+  ],
+  "sw1": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw2": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 10.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "Pitch"
+      }
+     ],
+     "else": "Drive"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "effect",
+         "ref": "drive",
+         "on": {
+          "get": "drive_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "SWELL"
+      }
+     ],
+     "else": "DLY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 16.0,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

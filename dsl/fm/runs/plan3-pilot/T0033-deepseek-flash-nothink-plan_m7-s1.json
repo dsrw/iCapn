@@ -1,0 +1,553 @@
+{
+ "case": "T0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 1070,
+    "output": 455,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000604,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.26,
+   "wall": 2.31,
+   "tok": {
+    "prompt": 9502,
+    "output": 566,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002965,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana",
+    "controls_mentioned": [
+     "switches 1 and 2 choose the amp channel, Clean or Crunch",
+     "3 is delay on/off",
+     "4 is reverb on/off",
+     "Switch 5 flips between two setups, Intro and Big",
+     "switch 6 turns the selected setup on or off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Clean amp channel: sends amp_clean bypass ch1 CC80 (value 0 = on, 127 = off); lit when active, unlit when not."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Crunch amp channel: sends amp_crunch bypass ch1 CC81 (value 0 = on, 127 = off); lit when active, unlit when not."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off: sends delay bypass ch1 CC18 (value 0 = on, 127 = off); lit when delay is on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off: sends reverb bypass ch1 CC19 (value 0 = on, 127 = off); lit when reverb is on."
+     },
+     {
+      "number": 5,
+      "does": "Flips between setups Intro and Big, starting on Intro; blue when Intro is selected, red when Big is selected."
+     },
+     {
+      "number": 6,
+      "does": "Turns the selected setup on or off. Intro = Clean channel (amp_clean CC80 on) + reverb (CC19 on); Big = Crunch channel (amp_crunch CC81 on) + delay (CC18 on) + reverb (CC19 on). Turning on also turns off anything from the other setup it doesn't use; turning off only kills its effects and leaves the channel alone."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch amp channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 1,
+      "program": -1,
+      "colour": "orange",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Flip between Intro and Big setups",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "big",
+        "colour": "red",
+        "label": "Big",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn selected setup on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "clean",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "big",
+        "amp": "crunch",
+        "effects_on": [
+         "delay",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   18,
+   19,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setup",
+    "type": "enum",
+    "values": [
+     "intro",
+     "big"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch"
+    }
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [
+     "reverb"
+    ],
+    "amp": "clean"
+   },
+   "big": {
+    "effects_on": [
+     "delay",
+     "reverb"
+    ],
+    "amp": "crunch"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "big": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "intro": "Intro",
+      "big": "Big"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "setup"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "setup"
+        },
+        "cases": {
+         "intro": "0000FF",
+         "big": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "setup"
+      },
+      "cases": {
+       "intro": "00001F",
+       "big": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "setup"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "setup"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "setup"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

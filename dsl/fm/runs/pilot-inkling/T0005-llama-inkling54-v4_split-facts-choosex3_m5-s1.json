@@ -1,0 +1,531 @@
+{
+ "case": "T0005",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 21.08,
+   "wall": 21.08,
+   "tok": {
+    "prompt": 792,
+    "output": 213
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 17.81,
+   "wall": 17.81,
+   "tok": {
+    "prompt": 565,
+    "output": 187
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 11.1,
+   "wall": 11.1,
+   "tok": {
+    "prompt": 1413,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 10.6,
+   "wall": 10.6,
+   "tok": {
+    "prompt": 1413,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 11.4,
+   "wall": 11.4,
+   "tok": {
+    "prompt": 1413,
+    "output": 57
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw1",
+   "ok": true,
+   "secs": 14.18,
+   "wall": 14.18,
+   "tok": {
+    "prompt": 1301,
+    "output": 101
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw1",
+   "ok": true,
+   "secs": 17.75,
+   "wall": 17.75,
+   "tok": {
+    "prompt": 1382,
+    "output": 147
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 9.77,
+   "wall": 9.77,
+   "tok": {
+    "prompt": 1400,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 9.98,
+   "wall": 9.98,
+   "tok": {
+    "prompt": 1400,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 9.41,
+   "wall": 9.41,
+   "tok": {
+    "prompt": 1400,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 12.41,
+   "wall": 12.41,
+   "tok": {
+    "prompt": 1378,
+    "output": 78
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 10.65,
+   "wall": 10.65,
+   "tok": {
+    "prompt": 1420,
+    "output": 49
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 10.5,
+   "wall": 10.5,
+   "tok": {
+    "prompt": 1420,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 11.57,
+   "wall": 11.57,
+   "tok": {
+    "prompt": 1420,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 13.21,
+   "wall": 13.21,
+   "tok": {
+    "prompt": 1398,
+    "output": 79
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss RC-500",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "press sends CC 1 value 127 (MIDI ch 1); controller follows REC/PLAY: record -> play -> overdub -> play -> overdub; LED red while recording, green playing, yellow overdubbing"
+     },
+     {
+      "number": 2,
+      "does": "press sends CC 2 value 127 (MIDI ch 1); STOP, after which switch 1 returns to play"
+     },
+     {
+      "number": 3,
+      "does": "press sends CC 3 value 127 (MIDI ch 1); CLEAR back to empty (LED off), so the next press of switch 1 records again"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sw1_rec_play",
+      "looks": [
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "OVERDUB"
+       }
+      ],
+      "transitions": [
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 1,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 1,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 1,
+        "cc": 1,
+        "cc_value": 127
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "sw1_rec_play",
+      "value": "play",
+      "channel": 1,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "sw1_rec_play",
+      "value": "record",
+      "channel": 1,
+      "cc": 3,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "CLEAR"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Switch 1: press sends CC 1 value 127 (MIDI ch 1); controller follows REC/PLAY: record -> play -> overdub -> play -> overdub; LED red while recording, green playing, yellow overdubbing",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2: press sends CC 2 value 127 (MIDI ch 1); STOP, after which switch 1 returns to play",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 3: press sends CC 3 value 127 (MIDI ch 1); CLEAR back to empty (LED off), so the next press of switch 1 records again",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ],
+  "sw2": [
+   "set_value",
+   "set_value",
+   "set_value"
+  ],
+  "sw3": [
+   "set_value",
+   "set_value",
+   "set_value"
+  ]
+ },
+ "wall": 191.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss RC-500",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw1_rec_play",
+    "type": "enum",
+    "values": [
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "record"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sw1_rec_play"
+     },
+     "cases": {
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw1_rec_play"
+     },
+     "cases": {
+      "record": "REC",
+      "play": "PLAY",
+      "overdub": "OVERDUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1_rec_play"
+         },
+         "record"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sw1_rec_play",
+         "value": "play"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sw1_rec_play"
+           },
+           "play"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sw1_rec_play",
+           "value": "overdub"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sw1_rec_play"
+             },
+             "overdub"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sw1_rec_play",
+             "value": "play"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sw1_rec_play",
+       "value": "play"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sw1_rec_play",
+       "value": "record"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 191.4,
+ "n_calls": 15,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 14,
+  "fails": [
+   "press 1: record: led 1 want red got green (00FF00)",
+   "press 1: play: led 1 want green got yellow (FFEE33)",
+   "press 1: overdub: led 1 want yellow got green (00FF00)",
+   "press 1: play from stopped: led 1 want green got yellow (FFEE33)",
+   "press 3: clear: led 1 want dark got red (FF0000)",
+   "press 1: record again: led 1 want red got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

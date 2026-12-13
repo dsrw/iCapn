@@ -1,0 +1,369 @@
+{
+ "case": "T0025",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.78,
+   "wall": 2.79,
+   "tok": {
+    "prompt": 989,
+    "output": 263,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001367,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.82,
+   "wall": 3.86,
+   "tok": {
+    "prompt": 8715,
+    "output": 483,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011783,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide Space",
+    "controls_mentioned": [
+     "1: bypass toggle (CC 102)",
+     "2: mix steps 25% > 50% > 75% > 100% then back round, CC 15 at 32/64/96/127, label shows the percent",
+     "3: tap tempo CC 90, value 127",
+     "4: hold-for-infinite, momentary CC 91"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles bypass on channel 12, CC 102."
+     },
+     {
+      "number": 2,
+      "does": "Press steps mix 25% > 50% > 75% > 100% then back round, CC 15 values 32/64/96/127; label shows the percent."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo CC 90, value 127."
+     },
+     {
+      "number": 4,
+      "does": "Hold for infinite, momentary CC 91."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Space bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "space",
+      "colour": "red",
+      "label": "SPC BYP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle mix 25/50/75/100%",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "space_mix",
+      "channel": 12,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "25",
+        "colour": "green",
+        "label": "25%",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "50",
+        "colour": "yellow",
+        "label": "50%",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "75",
+        "colour": "orange",
+        "label": "75%",
+        "cc_value": 96,
+        "cc": -1
+       },
+       {
+        "value": "100",
+        "colour": "red",
+        "label": "100%",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send tap tempo CC 90 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Hold for infinite, momentary CC 91",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 91,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "INF"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   15,
+   90,
+   91,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 6.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide Space",
+   "default_channel": 1
+  },
+  "bindings": {
+   "space": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "space_on"
+   }
+  },
+  "state": [
+   {
+    "id": "space_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "space_mix",
+    "type": "enum",
+    "values": [
+     "25",
+     "50",
+     "75",
+     "100"
+    ],
+    "default": "25"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "space_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SPC BYP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "space_on"
+      },
+      {
+       "op": "effect",
+       "ref": "space",
+       "on": {
+        "get": "space_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "00FF00",
+      "50": "FFEE33",
+      "75": "FF8000",
+      "100": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "25%",
+      "50": "50%",
+      "75": "75%",
+      "100": "100%"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "space_mix"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 15,
+        "value": {
+         "match": {
+          "get": "space_mix"
+         },
+         "cases": {
+          "25": 32,
+          "50": 64,
+          "75": 96,
+          "100": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "INF",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

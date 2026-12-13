@@ -1,0 +1,350 @@
+{
+ "case": "H16",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 995,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00026,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.57,
+   "tok": {
+    "prompt": 8478,
+    "output": 256,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.002324,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 8882,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000472,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Dark World",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass: sends CC 102 on channel 9, value 127 on press (on) / 0 on release (off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles the Dark side algorithms Mod -> Shimmer -> Black Hole -> Mod, sending CC 21 on channel 9 with values 1 (Mod), 2 (Shimmer), 3 (Black Hole); LED cyan on Mod, white on Shimmer, purple on Black Hole; starts on Mod."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass on/off via momentary CC 102 (127 on, 0 off)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 102,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle Dark algorithms Mod -> Shimmer -> Black Hole -> Mod via CC 21 values 1/2/3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "dark_algorithm",
+      "channel": 9,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "mod",
+        "colour": "cyan",
+        "label": "Mod",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "white",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "black_hole",
+        "colour": "purple",
+        "label": "Black Hole",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 20
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Chase Bliss Dark World",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass: sends CC 102 on channel 9, value 127 on press (on) / 0 on release (off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles the Dark side algorithms Mod -> Shimmer -> Black Hole -> Mod, sending CC 21 on channel 9 with values 1 (Mod), 2 (Shimmer), 3 (Black Hole); LED cyan on Mod, white on Shimmer, purple on Black Hole; starts on Mod."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass on/off via CC 102 (127 on, 0 off), latch toggling with LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "red",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle Dark algorithms Mod -> Shimmer -> Black Hole -> Mod via CC 21 values 1/2/3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "dark_algorithm",
+      "channel": 9,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "mod",
+        "colour": "cyan",
+        "label": "Mod",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "white",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "black_hole",
+        "colour": "purple",
+        "label": "Black Hole",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Bypass on/off via momentary CC 102 (127 on, 0 off)\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 9, \"cc\": 102, \"on_value\": 127, \"off_value\": 0, \"colour\": \"red\", \"label\": \"Bypass\"}}, \"sw2\": {\"what_it_must_do\": \"Cycle Dark algorithms Mod -> Shimmer -> Black Hole -> Mod via CC 21 values 1/2/3\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"dark_algorithm\", \"channel\": 9, \"cc\": 21, \"steps\": [{\"value\": \"mod\", \"colour\": \"cyan\", \"label\": \"Mod\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"shimmer\", \"colour\": \"white\", \"label\": \"Shimmer\", \"cc_value\": 2, \"cc\": -1}, {\"value\": \"black_hole\", \"colour\": \"purple\", \"label\": \"Black Hole\", \"cc_value\": 3, \"cc\": -1}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- release 1: midi want @[] got @[\"cc ch9 cc102 0\"]\n- press 2: led 1 want lit got dark (1F0000)\n- press 1: midi want @[\"cc ch9 cc102 0\"] got @[\"cc ch9 cc102 127\"]\n- press 1: led 1 want dark got red (FF0000)\n- release 1: midi want @[] got @[\"cc ch9 cc102 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   21,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Dark World",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dark_algorithm",
+    "type": "enum",
+    "values": [
+     "mod",
+     "shimmer",
+     "black_hole"
+    ],
+    "default": "mod"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "dark_algorithm"
+     },
+     "cases": {
+      "mod": "00FFFF",
+      "shimmer": "FFFFFF",
+      "black_hole": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "dark_algorithm"
+     },
+     "cases": {
+      "mod": "Mod",
+      "shimmer": "Shimmer",
+      "black_hole": "Black Hole"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "dark_algorithm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "dark_algorithm"
+         },
+         "cases": {
+          "mod": 1,
+          "shimmer": 2,
+          "black_hole": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

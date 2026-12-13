@@ -1,0 +1,830 @@
+{
+ "case": "T0010",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 31.96,
+   "wall": 31.96,
+   "tok": {
+    "prompt": 796,
+    "output": 336
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 14.86,
+   "wall": 14.86,
+   "tok": {
+    "prompt": 594,
+    "output": 155
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 10.01,
+   "wall": 10.01,
+   "tok": {
+    "prompt": 1436,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 9.89,
+   "wall": 9.89,
+   "tok": {
+    "prompt": 1436,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 10.13,
+   "wall": 10.13,
+   "tok": {
+    "prompt": 1436,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 13.12,
+   "wall": 13.12,
+   "tok": {
+    "prompt": 1476,
+    "output": 76
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 10.42,
+   "wall": 10.42,
+   "tok": {
+    "prompt": 1446,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 12.7,
+   "wall": 12.7,
+   "tok": {
+    "prompt": 1446,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 12.28,
+   "wall": 12.28,
+   "tok": {
+    "prompt": 1446,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 14.12,
+   "wall": 14.12,
+   "tok": {
+    "prompt": 1490,
+    "output": 76
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 11.34,
+   "wall": 11.34,
+   "tok": {
+    "prompt": 1448,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 11.64,
+   "wall": 11.64,
+   "tok": {
+    "prompt": 1448,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 11.58,
+   "wall": 11.58,
+   "tok": {
+    "prompt": 1448,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 14.21,
+   "wall": 14.21,
+   "tok": {
+    "prompt": 1492,
+    "output": 76
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 13.41,
+   "wall": 13.41,
+   "tok": {
+    "prompt": 1455,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 12.94,
+   "wall": 12.94,
+   "tok": {
+    "prompt": 1455,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 13.59,
+   "wall": 13.59,
+   "tok": {
+    "prompt": 1455,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 10.81,
+   "wall": 10.81,
+   "tok": {
+    "prompt": 1321,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 10.91,
+   "wall": 10.91,
+   "tok": {
+    "prompt": 1457,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 11.23,
+   "wall": 11.23,
+   "tok": {
+    "prompt": 1457,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 12.23,
+   "wall": 12.23,
+   "tok": {
+    "prompt": 1457,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 11.15,
+   "wall": 11.15,
+   "tok": {
+    "prompt": 1323,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_0",
+   "ok": true,
+   "secs": 11.24,
+   "wall": 11.24,
+   "tok": {
+    "prompt": 1477,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_1",
+   "ok": true,
+   "secs": 11.5,
+   "wall": 11.5,
+   "tok": {
+    "prompt": 1477,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw6_2",
+   "ok": true,
+   "secs": 11.61,
+   "wall": 11.61,
+   "tok": {
+    "prompt": 1477,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw6",
+   "ok": true,
+   "secs": 14.36,
+   "wall": 14.37,
+   "tok": {
+    "prompt": 1490,
+    "output": 76
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy preamp",
+    "controls_mentioned": [
+     "1. Clean amp",
+     "2. Crunch amp",
+     "3. Lead amp",
+     "4. Boost on/off",
+     "5. Reverb on/off",
+     "6. Reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: selects clean amp; sends bypass ch1 CC80 (amp_clean); active/lit"
+     },
+     {
+      "number": 2,
+      "does": "Press: selects crunch amp; sends bypass ch1 CC81 (amp_crunch); active/lit"
+     },
+     {
+      "number": 3,
+      "does": "Press: selects lead amp; sends bypass ch1 CC82 (amp_lead); active/lit"
+     },
+     {
+      "number": 4,
+      "does": "Press: toggles boost on/off; sends bypass ch2 CC20 (boost); lit when on"
+     },
+     {
+      "number": 5,
+      "does": "Press: toggles reverb on/off; sends bypass ch2 CC21 (reverb); lit when on"
+     },
+     {
+      "number": 6,
+      "does": "Press: resets to clean amp, boost and reverb off; sends bypass ch1 CC80 (amp_clean) and bypass ch2 CC20/CC21 off"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 1,
+      "program": -1,
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_crunch",
+      "member": "amp_crunch",
+      "channel": 1,
+      "program": -1,
+      "colour": "white",
+      "label": "Crunch"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Lead"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "Reverb"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "all_off",
+      "effects_on": [
+       "amp_clean"
+      ],
+      "effects_off": [
+       "amp_crunch",
+       "amp_lead",
+       "boost",
+       "reverb"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Clean amp",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Crunch amp",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Lead amp",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Boost on/off",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Reverb on/off",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "Reset: boost and reverb off, back to the clean amp",
+   "controls": [
+    "sw6"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw6": [
+   "all_off",
+   "all_off",
+   "all_off"
+  ]
+ },
+ "wall": 333.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy preamp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 82
+    },
+    "state": "amp_lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "boost_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_crunch",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_crunch": "amp_crunch",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_crunch"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 333.2,
+ "n_calls": 26,
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

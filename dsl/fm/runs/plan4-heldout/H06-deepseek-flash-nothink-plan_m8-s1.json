@@ -1,0 +1,380 @@
+{
+ "case": "H06",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1049,
+    "output": 232,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.00033,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 9018,
+    "output": 252,
+    "reasoning": null,
+    "cache_hit": 1920
+   },
+   "error": null,
+   "usd": 0.002443,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris stack",
+    "controls_mentioned": [
+     "switch 3",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 3,
+      "does": "Shift key: no MIDI sent on its own; glows white while held."
+     },
+     {
+      "number": 1,
+      "does": "Tap: toggles Polymoon bypass (ch 2 CC 14, latching). Hold shift + press: momentary feedback swell on Polymoon (ch 2 CC 20 = 127 while down, 0 on release), lit purple; Polymoon bypass state unchanged."
+     },
+     {
+      "number": 2,
+      "does": "Tap: toggles Mercury7 bypass (ch 3 CC 14, latching). Hold shift + press: momentary swell on Mercury7 (ch 3 CC 28 = 127 while down, 0 on release), lit cyan; Mercury7 bypass state unchanged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw3": {
+     "what_it_must_do": "Shift key: no MIDI, glows white while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    },
+    "sw1": {
+     "what_it_must_do": "Toggles Polymoon; shift-held becomes momentary CC20 swell",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "polymoon",
+      "colour": "blue",
+      "label": "POLY",
+      "while_held": "sw3",
+      "override_channel": 2,
+      "override_cc": 20,
+      "override_colour": "purple",
+      "override_label": "SWELL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Mercury7; shift-held becomes momentary CC28 swell",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "mercury7",
+      "colour": "green",
+      "label": "MERC",
+      "while_held": "sw3",
+      "override_channel": 3,
+      "override_cc": 28,
+      "override_colour": "cyan",
+      "override_label": "SWELL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3
+  ],
+  "ccs": [
+   14,
+   20,
+   28
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris stack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "polymoon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "polymoon_on"
+   },
+   "mercury7": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 14
+    },
+    "state": "mercury7_on"
+   }
+  },
+  "state": [
+   {
+    "id": "polymoon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercury7_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   },
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "polymoon_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "SWELL"
+      }
+     ],
+     "else": "POLY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "polymoon_on"
+        },
+        {
+         "op": "effect",
+         "ref": "polymoon",
+         "on": {
+          "get": "polymoon_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 20,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "mercury7_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "SWELL"
+      }
+     ],
+     "else": "MERC"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 28,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "mercury7_on"
+        },
+        {
+         "op": "effect",
+         "ref": "mercury7",
+         "on": {
+          "get": "mercury7_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 28,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

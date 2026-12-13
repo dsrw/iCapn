@@ -1,0 +1,420 @@
+{
+ "case": "H16",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.39,
+   "wall": 6.39,
+   "tok": {
+    "prompt": 627,
+    "output": 184
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 9.11,
+   "wall": 9.11,
+   "tok": {
+    "prompt": 393,
+    "output": 245
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.41,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 1164,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1164,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1164,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.23,
+   "wall": 3.23,
+   "tok": {
+    "prompt": 976,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.63,
+   "wall": 2.63,
+   "tok": {
+    "prompt": 1228,
+    "output": 45
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1228,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1228,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 9.32,
+   "wall": 9.32,
+   "tok": {
+    "prompt": 1249,
+    "output": 215
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Dark World",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "bypass: CC 102, 127 on / 0 off"
+     },
+     {
+      "number": 2,
+      "does": "flips through the Dark side algorithms Mod -> Shimmer -> Black Hole -> back to Mod, sending CC 21 with values 1, 2 and 3. Light it cyan on Mod, white on Shimmer, purple on Black Hole. It starts on Mod."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "white",
+      "label": "bypass"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "dark_side_algorithms",
+      "channel": 9,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "Mod",
+        "colour": "cyan",
+        "label": "Mod",
+        "cc_value": 1,
+        "cc": 21
+       },
+       {
+        "value": "Shimmer",
+        "colour": "white",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": 21
+       },
+       {
+        "value": "Black Hole",
+        "colour": "purple",
+        "label": "Black Hole",
+        "cc_value": 3,
+        "cc": 21
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   21,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Chase Bliss Dark World, it listens on channel 9.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 1 is bypass: CC 102, 127 on / 0 off.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 flips through the Dark side algorithms Mod -> Shimmer -> Black Hole -> back to Mod, sending CC 21 with values 1, 2 and 3.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "Light it cyan on Mod, white on Shimmer, purple on Black Hole.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "It starts on Mod.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 38.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Dark World",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dark_side_algorithms",
+    "type": "enum",
+    "values": [
+     "Mod",
+     "Shimmer",
+     "Black Hole"
+    ],
+    "default": "Mod"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "dark_side_algorithms"
+     },
+     "cases": {
+      "Mod": "00FFFF",
+      "Shimmer": "FFFFFF",
+      "Black Hole": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "dark_side_algorithms"
+     },
+     "cases": {
+      "Mod": "Mod",
+      "Shimmer": "Shimmer",
+      "Black Hole": "Black Hole"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "dark_side_algorithms"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "dark_side_algorithms"
+         },
+         "Mod"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 21,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "dark_side_algorithms"
+         },
+         "Shimmer"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 21,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "dark_side_algorithms"
+         },
+         "Black Hole"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 21,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 38.5,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

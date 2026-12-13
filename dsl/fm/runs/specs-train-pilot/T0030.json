@@ -1,0 +1,143 @@
+{
+ "name": "T0030",
+ "steps": [
+  {
+   "comment": "press 7: Clean on",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc20 127",
+    "cc ch13 cc24 127",
+    "cc ch13 cc21 0",
+    "cc ch13 cc22 0",
+    "cc ch13 cc23 0"
+   ],
+   "led": {
+    "1": "lit",
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: Clean off",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc20 0",
+    "cc ch13 cc24 0"
+   ],
+   "led": {
+    "1": "dark",
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: Heavy picked",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: Heavy on",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc21 127",
+    "cc ch13 cc23 127",
+    "cc ch13 cc20 0",
+    "cc ch13 cc22 0",
+    "cc ch13 cc24 0"
+   ],
+   "led": {
+    "2": "lit",
+    "4": "lit",
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: Heavy off",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc21 0",
+    "cc ch13 cc23 0"
+   ],
+   "led": {
+    "2": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc23 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

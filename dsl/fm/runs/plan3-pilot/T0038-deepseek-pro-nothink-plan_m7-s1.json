@@ -1,0 +1,299 @@
+{
+ "case": "T0038",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.81,
+   "tok": {
+    "prompt": 981,
+    "output": 180,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000864,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.97,
+   "wall": 3.02,
+   "tok": {
+    "prompt": 8488,
+    "output": 369,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.011195,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Iridium",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press flips through amp types Round, Chime, Punch and back to Round - sends CC 19 values 1, 2, 3 - yellow for Round, cyan for Chime, red for Punch."
+     },
+     {
+      "number": 2,
+      "does": "Press turns the pedal on and off - sends CC 102 on channel 10."
+     },
+     {
+      "number": 3,
+      "does": "Press recalls favourite - sends CC 27 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle amp types Round, Chime, Punch, back to Round via CC19 values 1,2,3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "iridium_amp",
+      "channel": 10,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "round",
+        "colour": "yellow",
+        "label": "Round",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "chime",
+        "colour": "cyan",
+        "label": "Chime",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "punch",
+        "colour": "red",
+        "label": "Punch",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Iridium bypass on/off via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "green",
+      "label": "Iridium"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send CC27 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 27,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Fav"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   19,
+   27,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Iridium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "iridium_amp",
+    "type": "enum",
+    "values": [
+     "round",
+     "chime",
+     "punch"
+    ],
+    "default": "round"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "iridium_amp"
+     },
+     "cases": {
+      "round": "FFEE33",
+      "chime": "00FFFF",
+      "punch": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "iridium_amp"
+     },
+     "cases": {
+      "round": "Round",
+      "chime": "Chime",
+      "punch": "Punch"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "iridium_amp"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "iridium_amp"
+         },
+         "cases": {
+          "round": 1,
+          "chime": 2,
+          "punch": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Iridium",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "Fav",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

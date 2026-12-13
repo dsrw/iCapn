@@ -1,0 +1,713 @@
+{
+ "case": "T0019",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.52,
+   "wall": 6.52,
+   "tok": {
+    "prompt": 1057,
+    "output": 1766,
+    "reasoning": 1447,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 718,
+    "output": 367,
+    "reasoning": 181,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.78,
+   "wall": 0.78,
+   "tok": {
+    "prompt": 1448,
+    "output": 55,
+    "reasoning": 17,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1448,
+    "output": 55,
+    "reasoning": 19,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 1448,
+    "output": 62,
+    "reasoning": 17,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.25,
+   "wall": 2.26,
+   "tok": {
+    "prompt": 1357,
+    "output": 374,
+    "reasoning": 351,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 29.59,
+   "wall": 29.6,
+   "tok": {
+    "prompt": 1452,
+    "output": 156,
+    "reasoning": 101,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 29.15,
+   "wall": 29.15,
+   "tok": {
+    "prompt": 1452,
+    "output": 69,
+    "reasoning": 42,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 29.25,
+   "wall": 29.25,
+   "tok": {
+    "prompt": 1452,
+    "output": 53,
+    "reasoning": 19,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.18,
+   "wall": 2.18,
+   "tok": {
+    "prompt": 1361,
+    "output": 427,
+    "reasoning": 402,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1476,
+    "output": 91,
+    "reasoning": 48,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1476,
+    "output": 101,
+    "reasoning": 51,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.91,
+   "tok": {
+    "prompt": 1476,
+    "output": 85,
+    "reasoning": 43,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.54,
+   "wall": 2.54,
+   "tok": {
+    "prompt": 1787,
+    "output": 507,
+    "reasoning": 433,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1589,
+    "output": 87,
+    "reasoning": 56,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1589,
+    "output": 154,
+    "reasoning": 100,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 1589,
+    "output": 130,
+    "reasoning": 82,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 7.02,
+   "wall": 2860.56,
+   "tok": {
+    "prompt": 1710,
+    "output": 1665,
+    "reasoning": 1595,
+    "cache_hit": 1536
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on ch16 CC60 (value 0 = comp on, 127 = comp bypassed); LED colour not specified."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles fuzz bypass on ch16 CC61 (value 0 = fuzz on, 127 = fuzz bypassed); LED colour not specified."
+     },
+     {
+      "number": 3,
+      "does": "Press flips internal selection between Rhythm and Lead, starting on Rhythm; LED cyan on Rhythm, orange on Lead; no MIDI messages specified."
+     },
+     {
+      "number": 4,
+      "does": "Press engages the set selected by FS3: Rhythm = comp on (ch16 CC60=0) + chorus on (CC62=0), fuzz and delay bypassed (CC61=127, CC63=127); Lead = fuzz on (CC61=0) + delay on (CC63=0) + chorus on (CC62=0), comp bypassed (CC60=127). Press again bypasses the selected set's effects (turns them off). LED colour not specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "white",
+      "label": "COMP"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "white",
+      "label": "Fuzz"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 16,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "cyan",
+        "label": "Rhythm",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "orange",
+        "label": "Lead",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "preset",
+      "scenes": [
+       {
+        "value": "rhythm",
+        "amp": "none",
+        "effects_on": [
+         "comp",
+         "chorus"
+        ],
+        "colour": "off"
+       },
+       {
+        "value": "lead",
+        "amp": "none",
+        "effects_on": [
+         "fuzz",
+         "delay",
+         "chorus"
+        ],
+        "colour": "off"
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "FS1 = comp stomp",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "FS2 = fuzz stomp",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "FS3 picks a preset-within-a-preset: Rhythm or Lead (flips between the two each press)",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "LED cyan on Rhythm, orange on Lead, starts on Rhythm",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "FS4 engages whatever FS3 has selected",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Rhythm = comp + chorus",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Lead = fuzz + delay + chorus",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Engaging switches anything else from those lists off",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "Hit FS4 again to drop the selected one's effects",
+   "controls": [
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw4": [
+   "scene_switch",
+   "scene_switch",
+   "scene_switch"
+  ]
+ },
+ "wall": 2908.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 60
+    },
+    "state": "comp_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 61
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 62
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 63
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "sw4_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "rhythm": {
+    "effects_on": [
+     "comp",
+     "chorus"
+    ]
+   },
+   "lead": {
+    "effects_on": [
+     "fuzz",
+     "delay",
+     "chorus"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Fuzz",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "rhythm": "00FFFF",
+      "lead": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "rhythm": "Rhythm",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "preset"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw4_on"
+       },
+       "then": {
+        "match": {
+         "get": "preset"
+        },
+        "cases": {
+         "rhythm": "000000",
+         "lead": "000000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "preset"
+      },
+      "cases": {
+       "rhythm": "000000",
+       "lead": "000000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "preset"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw4_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw4_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "preset"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "preset"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 120.2,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

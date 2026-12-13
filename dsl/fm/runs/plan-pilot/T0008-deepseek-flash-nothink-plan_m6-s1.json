@@ -1,0 +1,247 @@
+{
+ "case": "T0008",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 948,
+    "output": 120,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000203,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 8145,
+    "output": 285,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002447,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "SW1",
+     "SW2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps synth mode Poly > Mono > Arp > Dry and wraps; sends CC 29 on ch 2 with values 0 / 40 / 80 / 120; scribble strip shows the mode name."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 28 value 127 on ch 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps synth mode Poly > Mono > Arp > Dry, wrapping, sending CC 29 values 0/40/80/120 and showing the mode name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_mode",
+      "channel": 2,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "poly",
+        "colour": "green",
+        "label": "Poly",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "mono",
+        "colour": "cyan",
+        "label": "Mono",
+        "cc_value": 40,
+        "cc": -1
+       },
+       {
+        "value": "arp",
+        "colour": "purple",
+        "label": "Arp",
+        "cc_value": 80,
+        "cc": -1
+       },
+       {
+        "value": "dry",
+        "colour": "amber",
+        "label": "Dry",
+        "cc_value": 120,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC 28 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   28,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "poly",
+     "mono",
+     "arp",
+     "dry"
+    ],
+    "default": "poly"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "poly": "00FF00",
+      "mono": "00FFFF",
+      "arp": "800080",
+      "dry": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "poly": "Poly",
+      "mono": "Mono",
+      "arp": "Arp",
+      "dry": "Dry"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "synth_mode"
+         },
+         "cases": {
+          "poly": 0,
+          "mono": 40,
+          "arp": 80,
+          "dry": 120
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

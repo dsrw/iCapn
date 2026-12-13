@@ -1,0 +1,432 @@
+{
+ "case": "T0018",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.95,
+   "wall": 3.95,
+   "tok": {
+    "prompt": 987,
+    "output": 1030,
+    "reasoning": 865,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 565,
+    "output": 292,
+    "reasoning": 131,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1288,
+    "output": 36,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1288,
+    "output": 96,
+    "reasoning": 69,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1288,
+    "output": 62,
+    "reasoning": 21,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 1177,
+    "output": 386,
+    "reasoning": 361,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 1351,
+    "output": 75,
+    "reasoning": 24,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1351,
+    "output": 68,
+    "reasoning": 20,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.7,
+   "wall": 0.7,
+   "tok": {
+    "prompt": 1351,
+    "output": 45,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1650,
+    "output": 298,
+    "reasoning": 200,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": false,
+   "secs": null,
+   "wall": 27.92,
+   "tok": null,
+   "error": "ConnectionResetError(54, 'Connection reset by peer')"
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": false,
+   "secs": null,
+   "wall": 27.92,
+   "tok": null,
+   "error": "ConnectionResetError(54, 'Connection reset by peer')"
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": false,
+   "secs": null,
+   "wall": 27.92,
+   "tok": null,
+   "error": "ConnectionResetError(54, 'Connection reset by peer')"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles BigSky bypass on/off on MIDI channel 4, CC 102 (values not specified); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles Hall -> Plate -> Shimmer -> Hall on MIDI channel 4, CC 19 with values 0=Hall, 1=Plate, 2=Shimmer; label each state with its name; no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Momentary infinite hold on MIDI channel 4, CC 23 (press/release; values not specified); no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "white",
+      "label": "BigSky"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "bigsky_reverb",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "Hall",
+        "colour": "green",
+        "label": "Hall",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "Plate",
+        "colour": "amber",
+        "label": "Plate",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "Shimmer",
+        "colour": "blue",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    null
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   19,
+   23,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "sw1: press toggles BigSky bypass on/off (MIDI channel 4, CC 102)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2: press cycles Hall -> Plate -> Shimmer -> back to Hall (MIDI channel 4, CC 19)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw2: CC 19 values 0, 1, 2 for Hall, Plate, Shimmer",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw2: label it with the name (Hall / Plate / Shimmer)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw3: momentary infinite hold (MIDI channel 4, CC 23)",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ]
+ },
+ "wall": 39.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_reverb",
+    "type": "enum",
+    "values": [
+     "Hall",
+     "Plate",
+     "Shimmer"
+    ],
+    "default": "Hall"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "bigsky_reverb"
+     },
+     "cases": {
+      "Hall": "00FF00",
+      "Plate": "FFA000",
+      "Shimmer": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "bigsky_reverb"
+     },
+     "cases": {
+      "Hall": "Hall",
+      "Plate": "Plate",
+      "Shimmer": "Shimmer"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "bigsky_reverb"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "bigsky_reverb"
+         },
+         "cases": {
+          "Hall": 0,
+          "Plate": 1,
+          "Shimmer": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "label": ""
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 14.6,
+ "n_calls": 13,
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 15,
+  "fails": [
+   "press 3: midi want @[\"cc ch4 cc23 127\"] got @[]",
+   "release 3: midi want @[\"cc ch4 cc23 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

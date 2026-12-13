@@ -1,0 +1,452 @@
+{
+ "case": "T0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 1.96,
+   "tok": {
+    "prompt": 970,
+    "output": 273,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000393,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.92,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 8993,
+    "output": 482,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000755,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Footswitches 1-4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects gig preset 1: sends PC 20 on MIDI ch 7; acts as a radio button (lit, others off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects gig preset 2: sends PC 21 on MIDI ch 7; acts as a radio button (lit, others off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects gig preset 3: sends PC 22 on MIDI ch 7; acts as a radio button (lit, others off)."
+     },
+     {
+      "number": 4,
+      "does": "Selects gig preset 4: sends PC 23 on MIDI ch 7; acts as a radio button (lit, others off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles the Tube Screamer block: sends CC35 on ch 7, alternating 127 (bypassed) and 0 (enabled)."
+     },
+     {
+      "number": 6,
+      "does": "Tap tempo: sends CC44 value 127 on MIDI ch 7."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select gig preset 1 (PC 20), radio button",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gig_preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 7,
+      "program": 20,
+      "colour": "red",
+      "label": "PRESET 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select gig preset 2 (PC 21), radio button",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gig_preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 7,
+      "program": 21,
+      "colour": "green",
+      "label": "PRESET 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select gig preset 3 (PC 22), radio button",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gig_preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 7,
+      "program": 22,
+      "colour": "blue",
+      "label": "PRESET 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select gig preset 4 (PC 23), radio button",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gig_preset",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 7,
+      "program": 23,
+      "colour": "purple",
+      "label": "PRESET 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Tube Screamer block on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tube_screamer",
+      "colour": "yellow",
+      "label": "TS"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo, sends CC44 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   35,
+   44
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tube_screamer": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 35
+    },
+    "state": "tube_screamer_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tube_screamer_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gig_preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "gig_preset",
+    "kind": "radio",
+    "state": "gig_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gig_preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PRESET 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gig_preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gig_preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gig_preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gig_preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gig_preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gig_preset",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PRESET 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gig_preset",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tube_screamer_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tube_screamer_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tube_screamer",
+       "on": {
+        "get": "tube_screamer_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

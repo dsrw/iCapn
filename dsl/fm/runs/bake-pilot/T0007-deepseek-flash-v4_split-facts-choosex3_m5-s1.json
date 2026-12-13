@@ -1,0 +1,488 @@
+{
+ "case": "T0007",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.98,
+   "wall": 2.99,
+   "tok": {
+    "prompt": 977,
+    "output": 726,
+    "reasoning": 556,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 7.25,
+   "wall": 7.25,
+   "tok": {
+    "prompt": 532,
+    "output": 2150,
+    "reasoning": 1933,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1281,
+    "output": 34,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 1281,
+    "output": 32,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 1281,
+    "output": 38,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 1174,
+    "output": 171,
+    "reasoning": 140,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.68,
+   "tok": {
+    "prompt": 1281,
+    "output": 35,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.76,
+   "tok": {
+    "prompt": 1281,
+    "output": 38,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 1281,
+    "output": 32,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.61,
+   "wall": 0.61,
+   "tok": {
+    "prompt": 1174,
+    "output": 23,
+    "reasoning": 0,
+    "cache_hit": 896
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1304,
+    "output": 37,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.71,
+   "wall": 0.72,
+   "tok": {
+    "prompt": 1304,
+    "output": 38,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1304,
+    "output": 37,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.16,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 1243,
+    "output": 361,
+    "reasoning": 322,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3",
+    "controls_mentioned": [
+     "1 drive",
+     "2 delay",
+     "3 = momentary CC 45 ch 1 (127 down / 0 up) for the reverb freeze"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive bypass on MIDI channel 1 via CC37, latching (values 127/0); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay bypass on MIDI channel 1 via CC47, latching (values 127/0); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Momentary: press sends CC45 on MIDI channel 1 value 127, release sends value 0, for reverb freeze; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "off",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 45,
+      "colour": "white",
+      "label": "Freeze"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   37,
+   45,
+   47
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "1 drive",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "2 delay",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "both latching",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "3 = momentary",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "CC 45 ch 1 (127 down / 0 up) for the reverb freeze",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw1: Press toggles drive bypass on MIDI channel 1 via CC37, latching (values 127/0); no colour specified.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2: Press toggles delay bypass on MIDI channel 1 via CC47, latching (values 127/0); no colour specified.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw3: Momentary: press sends CC45 on MIDI channel 1 value 127, release sends value 0, for reverb freeze; no colour specified.",
+   "controls": [
+    "sw3"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 16.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 47
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Freeze",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 21.3,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 12,
+  "fails": [
+   "press 2: led 2 want lit got dark (000000)",
+   "press 1: led 2 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

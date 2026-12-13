@@ -1,0 +1,544 @@
+{
+ "case": "T0011",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.29,
+   "wall": 6.29,
+   "tok": {
+    "prompt": 1020,
+    "output": 1484,
+    "reasoning": 1293,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 2.19,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 613,
+    "output": 517,
+    "reasoning": 242,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 1419,
+    "output": 50,
+    "reasoning": 18,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1419,
+    "output": 44,
+    "reasoning": 12,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.67,
+   "wall": 0.67,
+   "tok": {
+    "prompt": 1419,
+    "output": 32,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1264,
+    "output": 136,
+    "reasoning": 118,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.63,
+   "wall": 0.63,
+   "tok": {
+    "prompt": 1455,
+    "output": 35,
+    "reasoning": 0,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 1455,
+    "output": 59,
+    "reasoning": 8,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 1455,
+    "output": 94,
+    "reasoning": 53,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 3.93,
+   "tok": {
+    "prompt": 1729,
+    "output": 851,
+    "reasoning": 797,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1355,
+    "output": 57,
+    "reasoning": 18,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1355,
+    "output": 70,
+    "reasoning": 28,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1355,
+    "output": 57,
+    "reasoning": 20,
+    "cache_hit": 1024
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1250,
+    "output": 295,
+    "reasoning": 269,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage-style layout",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Shift/FN button; does nothing by itself, sends no MIDI alone, and has no specified colour. Holding it changes FS2 into the momentary feedback-runaway function."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay on/off via delay bypass on ch1 CC27 (values 127/0); no colour specified. While FN is held, it becomes momentary feedback-runaway on ch1 CC47 (127 on, 0 off), shows red, and does not change the delay on/off state."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb on/off via reverb bypass on ch1 CC29 (values 127/0); no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "off",
+      "label": "FN"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "off",
+      "label": "Delay",
+      "while_held": "sw1",
+      "override_channel": 1,
+      "override_cc": 47,
+      "override_colour": "red",
+      "override_label": "Feedback"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   27,
+   29,
+   47
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "FS1 is a shift/FN button",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "FS1 does nothing by itself",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "FS1 sends no MIDI alone",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "FS1 has no specified colour",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "FS2 = delay on/off (toggle via delay bypass on ch1 CC27, values 127/0)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "FS2 has no colour specified in its normal delay on/off role",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "FS3 = reverb on/off (toggle via reverb bypass on ch1 CC29, values 127/0)",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "FS3 has no colour specified",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "While FN is held, FS2 turns into a momentary feedback-runaway (ch1 CC 47, 127 on, 0 off)",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "While FN is held, FS2 shows red",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "While FN is held, the delay's on/off state isn't touched",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "modifier",
+   "modifier",
+   "modifier"
+  ],
+  "sw2": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 18.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage-style layout",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 29
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "Feedback"
+      }
+     ],
+     "else": "Delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 47,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 47,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 23.5,
+ "n_calls": 14,
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 16,
+  "fails": [
+   "press 2: led 2 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

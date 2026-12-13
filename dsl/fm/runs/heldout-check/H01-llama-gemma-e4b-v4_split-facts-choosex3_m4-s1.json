@@ -1,0 +1,575 @@
+{
+ "case": "H01",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.34,
+   "wall": 10.34,
+   "tok": {
+    "prompt": 613,
+    "output": 231
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 11.6,
+   "wall": 11.6,
+   "tok": {
+    "prompt": 374,
+    "output": 323
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 3.76,
+   "wall": 3.76,
+   "tok": {
+    "prompt": 1164,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 1164,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1164,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 3.88,
+   "wall": 3.88,
+   "tok": {
+    "prompt": 984,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 1159,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.6,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 1159,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1159,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.66,
+   "tok": {
+    "prompt": 979,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 1159,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1159,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 1159,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.46,
+   "wall": 2.46,
+   "tok": {
+    "prompt": 979,
+    "output": 52
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.18,
+   "wall": 2.18,
+   "tok": {
+    "prompt": 1164,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1164,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1164,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.66,
+   "tok": {
+    "prompt": 984,
+    "output": 54
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "katana mk2",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "fs1 booster sends MIDI CC16, value 127, color green"
+     },
+     {
+      "number": 2,
+      "does": "fs2 mod sends MIDI CC17, value 127, color unspecified"
+     },
+     {
+      "number": 3,
+      "does": "fs3 fx sends MIDI CC18, value 127, color unspecified"
+     },
+     {
+      "number": 4,
+      "does": "fs4 delay sends MIDI CC19, value 127, color blue"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "green",
+      "label": "booster"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "off",
+      "label": "mod"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx",
+      "colour": "white",
+      "label": "fx"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "fs4 delay"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "katana mk2 on midi ch 1",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "fs1 booster cc16",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "fs2 mod cc17",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "fs3 fx cc18",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "fs4 delay cc19",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "all latching like normal pedals",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "booster led green",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "delay led blue",
+   "controls": [
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw4": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ]
+ },
+ "wall": 59.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "katana mk2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "fx_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "booster",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "fx",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": {
+        "get": "fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "fs4 delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 54.5,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 23,
+  "fails": [
+   "press 2: led 2 want lit got dark (000000)",
+   "press 4: led 2 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

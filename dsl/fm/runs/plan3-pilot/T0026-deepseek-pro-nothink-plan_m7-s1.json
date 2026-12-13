@@ -1,0 +1,315 @@
+{
+ "case": "T0026",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 988,
+    "output": 200,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000953,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.39,
+   "wall": 3.44,
+   "tok": {
+    "prompt": 8420,
+    "output": 435,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.011367,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Nemesis delay",
+    "controls_mentioned": [
+     "delay on/off",
+     "feedback low, medium, high, self-oscillate, round and round",
+     "back to low feedback straight away"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Delay on/off, sends CC 50 on MIDI channel 8."
+     },
+     {
+      "number": 2,
+      "does": "Cycles feedback: low (CC 21 value 20), medium (60), high (100), self-oscillate (127), then round and round. Starts on low."
+     },
+     {
+      "number": 3,
+      "does": "Immediately sets feedback to low, sending CC 21 value 20 on MIDI channel 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Delay on/off, sends CC 50 on MIDI channel 8",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles feedback: low, medium, high, self-oscillate, round and round. Starts on low.",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "feedback",
+      "channel": 8,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "low",
+        "colour": "blue",
+        "label": "Fb Low",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "cyan",
+        "label": "Fb Med",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "high",
+        "colour": "yellow",
+        "label": "Fb High",
+        "cc_value": 100,
+        "cc": -1
+       },
+       {
+        "value": "self_oscillate",
+        "colour": "orange",
+        "label": "Fb Osc",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Immediately sets feedback to low, sending CC 21 value 20 on MIDI channel 8",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "feedback",
+      "value": "low",
+      "channel": 8,
+      "cc": 21,
+      "cc_value": 20,
+      "colour": "blue",
+      "label": "Fb Low"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   21,
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 5.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Nemesis delay",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "feedback",
+    "type": "enum",
+    "values": [
+     "low",
+     "medium",
+     "high",
+     "self_oscillate"
+    ],
+    "default": "low"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "low": "0000FF",
+      "medium": "00FFFF",
+      "high": "FFEE33",
+      "self_oscillate": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "feedback"
+     },
+     "cases": {
+      "low": "Fb Low",
+      "medium": "Fb Med",
+      "high": "Fb High",
+      "self_oscillate": "Fb Osc"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "feedback"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "feedback"
+         },
+         "cases": {
+          "low": 20,
+          "medium": 60,
+          "high": 100,
+          "self_oscillate": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "Fb Low",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "feedback",
+       "value": "low"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 21,
+        "value": 20
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

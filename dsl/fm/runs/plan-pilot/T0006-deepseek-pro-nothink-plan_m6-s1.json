@@ -1,0 +1,569 @@
+{
+ "case": "T0006",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.95,
+   "tok": {
+    "prompt": 1027,
+    "output": 161,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001013,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.84,
+   "wall": 2.85,
+   "tok": {
+    "prompt": 1065,
+    "output": 181,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.000816,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.15,
+   "wall": 10.19,
+   "tok": {
+    "prompt": 8314,
+    "output": 263,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.010383,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.36,
+   "wall": 4.4,
+   "tok": {
+    "prompt": 8666,
+    "output": 531,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.003089,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "loop button",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 3; release sends CC 24 value 0. Mirrors Infinity 3 loop cycle: red while recording, green while playing, yellow while overdubbing. After a stop, press starts playback again with the same press-and-release CC 24 127/0."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 26 value 1 on channel 3 (short press); no release message needed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Infinity 3 loop button: press/release CC24 127/0, cycle record/play/overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "infinity_loop",
+      "channel": 3,
+      "record_cc": 24,
+      "record_value": 127,
+      "play_cc": 24,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Infinity 3 stop: short press sends CC26 value 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 26,
+      "value": 1,
+      "release_value": -1,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 10,
+    "checks": 14
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "loop button",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 3; release sends CC 24 value 0. Mirrors Infinity 3 loop cycle: red while recording, green while playing, yellow while overdubbing. After a stop, press starts playback again with the same press-and-release CC 24 127/0."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 26 value 1 on channel 3 (short press); no release message needed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Infinity 3 loop button: press/release CC24 127/0, cycle record/play/overdub",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "infinity_loop",
+      "transitions": [
+       {
+        "from": "empty",
+        "to": "record",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       },
+       {
+        "from": "stopped",
+        "to": "play",
+        "channel": 3,
+        "cc": 24,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "empty",
+        "colour": "off",
+        "label": "Loop"
+       },
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "Rec"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "Play"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "Dub"
+       },
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "Stop"
+       }
+      ],
+      "release_value": 0
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Infinity 3 stop: short press sends CC26 value 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "infinity_loop",
+      "value": "stopped",
+      "channel": 3,
+      "cc": 26,
+      "cc_value": 1,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   24,
+   26
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 3 controls (loop button; switch 1; switch 2) but only 2 were listed. List every one.",
+ "wall": 19.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "infinity_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "record",
+     "play",
+     "overdub",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "infinity_loop"
+     },
+     "cases": {
+      "empty": "000000",
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "infinity_loop"
+     },
+     "cases": {
+      "empty": "Loop",
+      "record": "Rec",
+      "play": "Play",
+      "overdub": "Dub",
+      "stopped": "Stop"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "infinity_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "infinity_loop",
+         "value": "record"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "infinity_loop"
+           },
+           "record"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "infinity_loop",
+           "value": "play"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 24,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "infinity_loop"
+             },
+             "play"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "infinity_loop",
+             "value": "overdub"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 24,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "infinity_loop"
+               },
+               "overdub"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "infinity_loop",
+               "value": "play"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 24,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "infinity_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "infinity_loop",
+                 "value": "play"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 3,
+                  "cc": 24,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "infinity_loop"
+         },
+         "record"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "infinity_loop"
+         },
+         "play"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "infinity_loop"
+         },
+         "overdub"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 24,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "infinity_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 26,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 19.3,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,321 @@
+{
+ "case": "T0018",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.06,
+   "tok": {
+    "prompt": 961,
+    "output": 172,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000806,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.53,
+   "wall": 3.56,
+   "tok": {
+    "prompt": 8579,
+    "output": 357,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.011268,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on/off, MIDI ch 4 CC 102"
+     },
+     {
+      "number": 2,
+      "does": "Cycles Hall -> Plate -> Shimmer -> back to Hall, MIDI ch 4 CC 19 values 0, 1, 2, label shows the effect name"
+     },
+     {
+      "number": 3,
+      "does": "Momentary infinite hold, MIDI ch 4 CC 23"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle BigSky bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "green",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle Hall -> Plate -> Shimmer -> Hall",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "bigsky_reverb_type",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "hall",
+        "colour": "blue",
+        "label": "Hall",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "plate",
+        "colour": "cyan",
+        "label": "Plate",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "purple",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary infinite hold while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 23,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "pink",
+      "label": "Hold"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   19,
+   23,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "wall": 5.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_reverb_type",
+    "type": "enum",
+    "values": [
+     "hall",
+     "plate",
+     "shimmer"
+    ],
+    "default": "hall"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "bigsky_reverb_type"
+     },
+     "cases": {
+      "hall": "0000FF",
+      "plate": "00FFFF",
+      "shimmer": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "bigsky_reverb_type"
+     },
+     "cases": {
+      "hall": "Hall",
+      "plate": "Plate",
+      "shimmer": "Shimmer"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "bigsky_reverb_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "bigsky_reverb_type"
+         },
+         "cases": {
+          "hall": 0,
+          "plate": 1,
+          "shimmer": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Hold",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

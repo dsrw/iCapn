@@ -1,0 +1,653 @@
+{
+ "case": "T0020",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 22.91,
+   "wall": 22.91,
+   "tok": {
+    "prompt": 829,
+    "output": 229
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 25.58,
+   "wall": 25.58,
+   "tok": {
+    "prompt": 876,
+    "output": 262
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 31.11,
+   "wall": 31.11,
+   "tok": {
+    "prompt": 618,
+    "output": 350
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 11.65,
+   "wall": 11.65,
+   "tok": {
+    "prompt": 1562,
+    "output": 54
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 11.38,
+   "wall": 11.38,
+   "tok": {
+    "prompt": 1562,
+    "output": 50
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 11.06,
+   "wall": 11.06,
+   "tok": {
+    "prompt": 1562,
+    "output": 48
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 15.24,
+   "wall": 15.25,
+   "tok": {
+    "prompt": 1686,
+    "output": 96
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 12.66,
+   "wall": 12.66,
+   "tok": {
+    "prompt": 1560,
+    "output": 66
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 12.31,
+   "wall": 12.32,
+   "tok": {
+    "prompt": 1560,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 14.87,
+   "wall": 14.87,
+   "tok": {
+    "prompt": 1560,
+    "output": 93
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 15.04,
+   "wall": 15.04,
+   "tok": {
+    "prompt": 1684,
+    "output": 94
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 9.42,
+   "wall": 9.42,
+   "tok": {
+    "prompt": 1419,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 10.19,
+   "wall": 10.19,
+   "tok": {
+    "prompt": 1419,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 9.45,
+   "wall": 9.45,
+   "tok": {
+    "prompt": 1419,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 11.56,
+   "wall": 11.56,
+   "tok": {
+    "prompt": 1402,
+    "output": 66
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 13.1,
+   "wall": 13.1,
+   "tok": {
+    "prompt": 1590,
+    "output": 69
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 12.24,
+   "wall": 12.24,
+   "tok": {
+    "prompt": 1590,
+    "output": 59
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 12.32,
+   "wall": 12.32,
+   "tok": {
+    "prompt": 1590,
+    "output": 61
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 8.88,
+   "wall": 8.88,
+   "tok": {
+    "prompt": 1401,
+    "output": 31
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 4",
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "normal on/off drive control (bypass ch1 CC49); while FN (switch 4) is held, momentary pitch-dive CC 80 127 down / 0 up, and shows purple"
+     },
+     {
+      "number": 2,
+      "does": "normal on/off delay control (bypass ch1 CC50); while FN (switch 4) is held, momentary delay-feedback swell CC 81 127/0, and shows cyan"
+     },
+     {
+      "number": 3,
+      "does": "tap, CC 64 at 127"
+     },
+     {
+      "number": 4,
+      "does": "FN key, does nothing on its own; while held, switches 1 and 2 become momentary pitch-dive/delay-feedback swell and show purple/cyan, without changing their normal on/off state"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "drive",
+      "colour": "white",
+      "label": "drive",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 80,
+      "override_colour": "purple",
+      "override_label": "pitch-dive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "white",
+      "label": "delay",
+      "while_held": "sw4",
+      "override_channel": 1,
+      "override_cc": 81,
+      "override_colour": "cyan",
+      "override_label": "swell"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "tap"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "FN"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   0,
+   49,
+   50,
+   64,
+   80,
+   81,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 4 controls (switch 4; switch 1; switch 2; switch 3) but only 3 were listed. List every one.",
+ "requirements": [
+  {
+   "text": "Switch 1 is the drive and switch 2 is the delay, normal on/off.",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 1: normal on/off drive control (bypass ch1 CC49); while FN (switch 4) is held, momentary pitch-dive CC 80 127 down / 0 up, and shows purple",
+   "controls": [
+    "sw1",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Switch 2: normal on/off delay control (bypass ch1 CC50); while FN (switch 4) is held, momentary delay-feedback swell CC 81 127/0, and shows cyan",
+   "controls": [
+    "sw2",
+    "sw4"
+   ]
+  },
+  {
+   "text": "Switch 3 is tap, CC 64 at 127.",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "Switch 4 (FN key) does nothing on its own; while held, switches 1 and 2 become momentary pitch-dive/delay-feedback swell and show purple/cyan, without changing their normal on/off state.",
+   "controls": [
+    "sw4",
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Everything on channel 1.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw2": [
+   "toggle_with_override",
+   "toggle_with_override",
+   "toggle_with_override"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw4": [
+   "modifier",
+   "modifier",
+   "modifier"
+  ]
+ },
+ "wall": 271.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "pitch-dive"
+      }
+     ],
+     "else": "drive"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "drive_on"
+        },
+        {
+         "op": "effect",
+         "ref": "drive",
+         "on": {
+          "get": "drive_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 80,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "swell"
+      }
+     ],
+     "else": "delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "FN"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 271.0,
+ "n_calls": 19,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

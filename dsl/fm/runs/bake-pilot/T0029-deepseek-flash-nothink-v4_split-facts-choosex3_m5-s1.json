@@ -1,0 +1,498 @@
+{
+ "case": "T0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 1008,
+    "output": 172,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 592,
+    "output": 208,
+    "reasoning": null,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1458,
+    "output": 43,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.91,
+   "tok": {
+    "prompt": 1458,
+    "output": 43,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 1458,
+    "output": 60,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "states_sw1",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 1421,
+    "output": 71,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "transitions_sw1",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 1500,
+    "output": 79,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 1388,
+    "output": 39,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 1388,
+    "output": 36,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.79,
+   "tok": {
+    "prompt": 1388,
+    "output": 32,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 1446,
+    "output": 41,
+    "reasoning": null,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record -> play -> overdub -> play -> overdub... on MIDI channel 2, sending CC 11 with value 1 (record), 2 (play), 3 (overdub) as appropriate; after Switch 2 stops it, pressing sends CC 11 value 2 (play). LED red while recording, green while playing, yellow while overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 4 (stop) on MIDI channel 2, stopping the loop; from stopped, Switch 1 resumes play."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sw1_state",
+      "looks": [
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "DUB"
+       }
+      ],
+      "transitions": [
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 3
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "sw1_state",
+      "value": "play",
+      "channel": 2,
+      "cc": 11,
+      "cc_value": 4,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   11
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "My Blooper is on MIDI channel 2",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "use its single 'action' CC, CC 11, where the value says what to do: 1 = record, 2 = play, 3 = overdub, 4 = stop",
+   "controls": [
+    "sw1",
+    "sw2"
+   ]
+  },
+  {
+   "text": "Switch 1 should go record -> play -> overdub -> play -> overdub... sending the right CC 11 value each time",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Switch 2 stops (CC 11 value 4)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "from stopped switch 1 plays again",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Light switch 1 red for recording",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Light switch 1 green for play",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "Light switch 1 yellow for overdub",
+   "controls": [
+    "sw1"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "state_machine",
+   "state_machine",
+   "state_machine"
+  ],
+  "sw2": [
+   "set_value",
+   "send_on_press",
+   "set_value"
+  ]
+ },
+ "wall": 8.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sw1_state",
+    "type": "enum",
+    "values": [
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "record"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sw1_state"
+     },
+     "cases": {
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sw1_state"
+     },
+     "cases": {
+      "record": "REC",
+      "play": "PLAY",
+      "overdub": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sw1_state"
+         },
+         "record"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sw1_state",
+         "value": "play"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 11,
+          "value": 2
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sw1_state"
+           },
+           "play"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sw1_state",
+           "value": "overdub"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 11,
+            "value": 3
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sw1_state"
+             },
+             "overdub"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sw1_state",
+             "value": "play"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 11,
+              "value": 2
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sw1_state",
+       "value": "play"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 11.4,
+ "n_calls": 11,
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 8,
+  "fails": [
+   "press 1: record: midi want @[\"cc ch2 cc11 1\"] got @[\"cc ch2 cc11 2\"]",
+   "press 1: record: led 1 want red got green (00FF00)",
+   "press 1: play: midi want @[\"cc ch2 cc11 2\"] got @[\"cc ch2 cc11 3\"]",
+   "press 1: play: led 1 want green got yellow (FFEE33)",
+   "press 1: overdub: midi want @[\"cc ch2 cc11 3\"] got @[\"cc ch2 cc11 2\"]",
+   "press 1: overdub: led 1 want yellow got green (00FF00)",
+   "press 1: play: midi want @[\"cc ch2 cc11 2\"] got @[\"cc ch2 cc11 3\"]",
+   "press 1: play: led 1 want green got yellow (FFEE33)",
+   "press 1: play from stopped: midi want @[\"cc ch2 cc11 2\"] got @[\"cc ch2 cc11 3\"]",
+   "press 1: play from stopped: led 1 want green got yellow (FFEE33)",
+   "press 1: overdub: midi want @[\"cc ch2 cc11 3\"] got @[\"cc ch2 cc11 2\"]",
+   "press 1: overdub: led 1 want yellow got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

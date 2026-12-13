@@ -1,0 +1,451 @@
+{
+ "case": "H10",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 999,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000366,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 9718,
+    "output": 457,
+    "reasoning": null,
+    "cache_hit": 2048
+   },
+   "error": null,
+   "usd": 0.002862,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Whammy 5",
+    "controls_mentioned": [
+     "exp 1 treadle",
+     "switches 1-4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects 2 oct up mode (PC 1 on ch 4); radio-style, active switch lit red."
+     },
+     {
+      "number": 2,
+      "does": "Selects oct up mode (PC 2 on ch 4); radio-style, active switch lit red."
+     },
+     {
+      "number": 3,
+      "does": "Selects 5th up mode (PC 3 on ch 4); radio-style, active switch lit red."
+     },
+     {
+      "number": 4,
+      "does": "Selects oct down mode (PC 6 on ch 4); radio-style, active switch lit red."
+     },
+     {
+      "number": 5,
+      "does": "Toggles whammy on/off (CC 12 on ch 4)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle sends expression position as CC 11 on ch 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select 2 oct up mode via PC 1, one of four exclusive modes",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "2_oct_up",
+      "member": "none",
+      "channel": 4,
+      "program": 1,
+      "colour": "red",
+      "label": "2 OCT UP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select oct up mode via PC 2, one of four exclusive modes",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "oct_up",
+      "member": "none",
+      "channel": 4,
+      "program": 2,
+      "colour": "red",
+      "label": "OCT UP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select 5th up mode via PC 3, one of four exclusive modes",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "5th_up",
+      "member": "none",
+      "channel": 4,
+      "program": 3,
+      "colour": "red",
+      "label": "5TH UP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select oct down mode via PC 6, one of four exclusive modes",
+     "pattern": {
+      "pattern": "choose",
+      "group": "whammy_mode",
+      "value": "oct_down",
+      "member": "none",
+      "channel": 4,
+      "program": 6,
+      "colour": "red",
+      "label": "OCT DOWN"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle whammy on/off via CC 12",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "whammy",
+      "colour": "blue",
+      "label": "WHAMMY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Treadle sends position as CC 11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   11,
+   12
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "release_ok": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Whammy 5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "whammy_mode",
+    "type": "enum",
+    "values": [
+     "2_oct_up",
+     "oct_up",
+     "5th_up",
+     "oct_down"
+    ],
+    "default": "2_oct_up"
+   }
+  ],
+  "groups": [
+   {
+    "id": "whammy_mode",
+    "kind": "radio",
+    "state": "whammy_mode",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "2_oct_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "2 OCT UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "2_oct_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "oct_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OCT UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "oct_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "5th_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "5TH UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "5th_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "whammy_mode",
+          "prop": "active"
+         },
+         "oct_down"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OCT DOWN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "whammy_mode",
+       "value": "oct_down"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "whammy_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "WHAMMY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

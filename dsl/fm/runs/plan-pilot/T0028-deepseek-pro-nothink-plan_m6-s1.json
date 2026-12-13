@@ -1,0 +1,333 @@
+{
+ "case": "T0028",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m6",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 2.6,
+   "tok": {
+    "prompt": 933,
+    "output": 249,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.001238,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.75,
+   "wall": 3.78,
+   "tok": {
+    "prompt": 8477,
+    "output": 419,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011216,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 DL4 MkII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select preset 1, sends PC 0 on MIDI channel 1. LED on when active; exclusive with switches 2 and 3."
+     },
+     {
+      "number": 2,
+      "does": "Press: select preset 2, sends PC 1 on MIDI channel 1. LED on when active; exclusive with switches 1 and 3."
+     },
+     {
+      "number": 3,
+      "does": "Press: select preset 3, sends PC 2 on MIDI channel 1. LED on when active; exclusive with switches 1 and 2."
+     },
+     {
+      "number": 4,
+      "does": "Press: tap tempo, sends CC 64 value 127 on MIDI channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1, send PC 0, exclusive with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dl4_presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "green",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2, send PC 1, exclusive with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dl4_presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "amber",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3, send PC 2, exclusive with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dl4_presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "red",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo, send CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   64
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "wall": 6.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 DL4 MkII",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "dl4_presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "dl4_presets",
+    "kind": "radio",
+    "state": "dl4_presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dl4_presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dl4_presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dl4_presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dl4_presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dl4_presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dl4_presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 6.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,796 @@
+{
+ "case": "H10",
+ "target": "llama-gemma-e4b",
+ "mode": "v4:split+facts+choosex3/m4",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.69,
+   "wall": 9.69,
+   "tok": {
+    "prompt": 629,
+    "output": 284
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 14.21,
+   "wall": 14.21,
+   "tok": {
+    "prompt": 447,
+    "output": 397
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 2.35,
+   "wall": 2.35,
+   "tok": {
+    "prompt": 1209,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 1209,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1209,
+    "output": 43
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 5.89,
+   "wall": 5.89,
+   "tok": {
+    "prompt": 1164,
+    "output": 90
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 2.27,
+   "wall": 2.27,
+   "tok": {
+    "prompt": 1218,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1218,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1218,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 5.74,
+   "wall": 5.74,
+   "tok": {
+    "prompt": 1179,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 2.36,
+   "wall": 2.36,
+   "tok": {
+    "prompt": 1226,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1226,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1226,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 4.05,
+   "wall": 4.05,
+   "tok": {
+    "prompt": 1187,
+    "output": 91
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 2.14,
+   "wall": 2.14,
+   "tok": {
+    "prompt": 1228,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1228,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 1228,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 3.88,
+   "wall": 3.88,
+   "tok": {
+    "prompt": 1189,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 2.59,
+   "tok": {
+    "prompt": 1223,
+    "output": 46
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1223,
+    "output": 40
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1223,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 4.66,
+   "wall": 4.66,
+   "tok": {
+    "prompt": 1035,
+    "output": 56
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_0",
+   "ok": true,
+   "secs": 2.94,
+   "wall": 2.94,
+   "tok": {
+    "prompt": 1180,
+    "output": 42
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_1",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1180,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_exp1_2",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1180,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_exp1",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 3.92,
+   "tok": {
+    "prompt": 964,
+    "output": 46
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "whammy 5 on ch 4",
+    "controls_mentioned": [
+     "exp 1",
+     "switches 1-4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "select mode, 2 oct up, PC 1, lit red"
+     },
+     {
+      "number": 2,
+      "does": "select mode, oct up, PC 2, lit red"
+     },
+     {
+      "number": 3,
+      "does": "select mode, 5th up, PC 3, lit red"
+     },
+     {
+      "number": 4,
+      "does": "select mode, oct down, PC 6, lit red"
+     },
+     {
+      "number": 5,
+      "does": "whammy on/off, CC 12"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "send the position, CC 11"
+     }
+    ],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mode_selector",
+      "value": "2_oct_up",
+      "member": "none",
+      "channel": 4,
+      "program": 1,
+      "colour": "red",
+      "label": "2 oct up"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mode_selector",
+      "value": "oct_up",
+      "member": "none",
+      "channel": 4,
+      "program": 2,
+      "colour": "red",
+      "label": "oct up"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mode_selector",
+      "value": "5th_up",
+      "member": "whammy",
+      "channel": 4,
+      "program": 3,
+      "colour": "red",
+      "label": "5th up"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "choose",
+      "group": "mode_selector",
+      "value": "oct_down",
+      "member": "none",
+      "channel": 4,
+      "program": 6,
+      "colour": "red",
+      "label": "oct down"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "whammy",
+      "colour": "white",
+      "label": "whammy"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   11,
+   12
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   5,
+   6
+  ],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "whammy 5 on ch 4",
+   "controls": [
+    "sw5"
+   ]
+  },
+  {
+   "text": "exp 1 is the treadle -> CC 11, just send the position",
+   "controls": [
+    "exp1"
+   ]
+  },
+  {
+   "text": "switches 1-4 pick the mode, only one at a time",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "switches 1-4 active one lit red",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "2 oct up = PC 1",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "oct up = PC 2",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "5th up = PC 3",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "oct down = PC 6",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "sw5 = whammy on/off, CC 12",
+   "controls": [
+    "sw5"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw2": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw3": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw4": [
+   "choose",
+   "choose",
+   "choose"
+  ],
+  "sw5": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "exp1": [
+   "pedal_position",
+   "pedal_position",
+   "pedal_position"
+  ]
+ },
+ "wall": 82.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "whammy 5 on ch 4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 12
+    },
+    "state": "whammy_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mode_selector",
+    "type": "enum",
+    "values": [
+     "2_oct_up",
+     "oct_up",
+     "5th_up",
+     "oct_down"
+    ],
+    "default": "2_oct_up"
+   },
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "mode_selector",
+    "kind": "radio",
+    "state": "mode_selector",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "5th_up": "whammy"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mode_selector",
+          "prop": "active"
+         },
+         "2_oct_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "2 oct up",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mode_selector",
+       "value": "2_oct_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mode_selector",
+          "prop": "active"
+         },
+         "oct_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "oct up",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mode_selector",
+       "value": "oct_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mode_selector",
+          "prop": "active"
+         },
+         "5th_up"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "5th up",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mode_selector",
+       "value": "5th_up"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mode_selector",
+          "prop": "active"
+         },
+         "oct_down"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "oct down",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mode_selector",
+       "value": "oct_down"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "whammy_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "whammy",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 82.3,
+ "n_calls": 26,
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 21,
+  "fails": [
+   "press 3: midi want @[\"pc ch4 prog3\"] got @[\"cc ch4 cc12 127\", \"pc ch4 prog3\"]",
+   "press 1: midi want @[\"pc ch4 prog1\"] got @[\"cc ch4 cc12 0\", \"pc ch4 prog1\"]",
+   "press 4: midi want @[\"pc ch4 prog6\"] got @[\"cc ch4 cc12 0\", \"pc ch4 prog6\"]",
+   "press 4: led 5 want lit got dark (1F1F1F)",
+   "press 5: midi want @[\"cc ch4 cc12 0\"] got @[\"cc ch4 cc12 127\"]",
+   "press 5: led 5 want dark got neutral (FFFFFF)",
+   "press 2: midi want @[\"pc ch4 prog2\"] got @[\"cc ch4 cc12 0\", \"pc ch4 prog2\"]"
+  ]
+ },
+ "invented": []
+}

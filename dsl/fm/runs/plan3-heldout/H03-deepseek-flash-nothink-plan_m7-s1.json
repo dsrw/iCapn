@@ -1,0 +1,456 @@
+{
+ "case": "H03",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 1003,
+    "output": 307,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000481,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.81,
+   "wall": 1.85,
+   "tok": {
+    "prompt": 9080,
+    "output": 564,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003024,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3 setlist rig",
+    "controls_mentioned": [
+     "Song 1 preset",
+     "Song 2",
+     "Song 3",
+     "Song 4",
+     "tuner on/off",
+     "tap tempo"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 20 on MIDI ch 1 (Song 1 preset); acts as radio button \u2014 lit cyan when current song, dark otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 21 on MIDI ch 1 (Song 2); acts as radio button \u2014 lit cyan when current song, dark otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 22 on MIDI ch 1 (Song 3); acts as radio button \u2014 lit cyan when current song, dark otherwise."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change 23 on MIDI ch 1 (Song 4); acts as radio button \u2014 lit cyan when current song, dark otherwise."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles tuner on/off, sending Control Change 15 on MIDI ch 1 (tuner bypass bound to ch1 CC15)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends Control Change 14 value 127 on MIDI ch 1 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Song 1 preset radio button, PC 20, lit cyan when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song",
+      "value": "song_1",
+      "member": "none",
+      "channel": 1,
+      "program": 20,
+      "colour": "cyan",
+      "label": "Song 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Song 2 preset radio button, PC 21, lit cyan when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song",
+      "value": "song_2",
+      "member": "none",
+      "channel": 1,
+      "program": 21,
+      "colour": "cyan",
+      "label": "Song 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Song 3 preset radio button, PC 22, lit cyan when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song",
+      "value": "song_3",
+      "member": "none",
+      "channel": 1,
+      "program": 22,
+      "colour": "cyan",
+      "label": "Song 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Song 4 preset radio button, PC 23, lit cyan when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song",
+      "value": "song_4",
+      "member": "none",
+      "channel": 1,
+      "program": 23,
+      "colour": "cyan",
+      "label": "Song 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tuner on/off via ch1 CC15",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "white",
+      "label": "Tuner"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo, sends CC14 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   14,
+   15
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3 setlist rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 15
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song",
+    "type": "enum",
+    "values": [
+     "song_1",
+     "song_2",
+     "song_3",
+     "song_4"
+    ],
+    "default": "song_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "song",
+    "kind": "radio",
+    "state": "song",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song",
+          "prop": "active"
+         },
+         "song_1"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song",
+       "value": "song_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song",
+          "prop": "active"
+         },
+         "song_2"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song",
+       "value": "song_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song",
+          "prop": "active"
+         },
+         "song_3"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song",
+       "value": "song_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song",
+          "prop": "active"
+         },
+         "song_4"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Song 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song",
+       "value": "song_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,620 @@
+{
+ "case": "T0025",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.37,
+   "wall": 3.37,
+   "tok": {
+    "prompt": 1015,
+    "output": 866,
+    "reasoning": 607,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 631,
+    "output": 433,
+    "reasoning": 249,
+    "cache_hit": 128
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 1353,
+    "output": 40,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 1353,
+    "output": 68,
+    "reasoning": 39,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 1353,
+    "output": 85,
+    "reasoning": 57,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 2.43,
+   "wall": 2.44,
+   "tok": {
+    "prompt": 1240,
+    "output": 438,
+    "reasoning": 413,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.82,
+   "tok": {
+    "prompt": 1418,
+    "output": 74,
+    "reasoning": 24,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 0.68,
+   "wall": 0.69,
+   "tok": {
+    "prompt": 1418,
+    "output": 59,
+    "reasoning": 0,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.87,
+   "tok": {
+    "prompt": 1418,
+    "output": 62,
+    "reasoning": 30,
+    "cache_hit": 1280
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 2.96,
+   "wall": 2.96,
+   "tok": {
+    "prompt": 1729,
+    "output": 382,
+    "reasoning": 260,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 1370,
+    "output": 33,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1370,
+    "output": 33,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 1370,
+    "output": 33,
+    "reasoning": 0,
+    "cache_hit": 768
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 2.65,
+   "wall": 2.66,
+   "tok": {
+    "prompt": 1426,
+    "output": 512,
+    "reasoning": 474,
+    "cache_hit": 384
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 1378,
+    "output": 40,
+    "reasoning": 0,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1378,
+    "output": 36,
+    "reasoning": 0,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1378,
+    "output": 37,
+    "reasoning": 0,
+    "cache_hit": 1152
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 2.2,
+   "wall": 2.2,
+   "tok": {
+    "prompt": 1305,
+    "output": 199,
+    "reasoning": 170,
+    "cache_hit": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide Space",
+    "controls_mentioned": [
+     "1: bypass toggle (CC 102)",
+     "2: mix steps 25% > 50% > 75% > 100% then back round, CC 15 at 32/64/96/127, label shows the percent",
+     "3: tap tempo CC 90, value 127",
+     "4: hold-for-infinite, momentary CC 91"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles bypass; sends MIDI CC 102 on channel 12; no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles mix through 25% > 50% > 75% > 100% then back round; sends MIDI CC 15 with value 32 at 25%, 64 at 50%, 96 at 75%, and 127 at 100%; label shows the percent; no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo MIDI CC 90 with value 127; no colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Hold activates infinite as a momentary action via MIDI CC 91; release ends it; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "space",
+      "colour": "white",
+      "label": "Bypass"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "space_mix",
+      "channel": 12,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "25",
+        "colour": "white",
+        "label": "25%",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "50",
+        "colour": "cyan",
+        "label": "50%",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "75",
+        "colour": "amber",
+        "label": "75%",
+        "cc_value": 96,
+        "cc": -1
+       },
+       {
+        "value": "100",
+        "colour": "green",
+        "label": "100%",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "off",
+      "label": "Tap"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 91,
+      "colour": "white",
+      "label": "Infinite"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   15,
+   90,
+   91,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "requirements": [
+  {
+   "text": "Eventide Space on channel 12.",
+   "controls": [
+    "sw1",
+    "sw2",
+    "sw3",
+    "sw4"
+   ]
+  },
+  {
+   "text": "1: bypass toggle (CC 102) \u2014 press toggles bypass; sends MIDI CC 102 on channel 12.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "2: mix steps 25% > 50% > 75% > 100% then back round; sends MIDI CC 15 at 32/64/96/127.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "2: label shows the percent.",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "3: tap tempo CC 90, value 127.",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "4: hold-for-infinite, momentary CC 91; release ends it.",
+   "controls": [
+    "sw4"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw3": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ],
+  "sw4": [
+   "momentary_cc",
+   "momentary_cc",
+   "momentary_cc"
+  ]
+ },
+ "wall": 19.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide Space",
+   "default_channel": 1
+  },
+  "bindings": {
+   "space": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "space_on"
+   }
+  },
+  "state": [
+   {
+    "id": "space_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "space_mix",
+    "type": "enum",
+    "values": [
+     "25",
+     "50",
+     "75",
+     "100"
+    ],
+    "default": "25"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "space_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "space_on"
+      },
+      {
+       "op": "effect",
+       "ref": "space",
+       "on": {
+        "get": "space_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "FFFFFF",
+      "50": "00FFFF",
+      "75": "FFA000",
+      "100": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "space_mix"
+     },
+     "cases": {
+      "25": "25%",
+      "50": "50%",
+      "75": "75%",
+      "100": "100%"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "space_mix"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 15,
+        "value": {
+         "match": {
+          "get": "space_mix"
+         },
+         "cases": {
+          "25": 32,
+          "50": 64,
+          "75": 96,
+          "100": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Infinite",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 91,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 26.7,
+ "n_calls": 18,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

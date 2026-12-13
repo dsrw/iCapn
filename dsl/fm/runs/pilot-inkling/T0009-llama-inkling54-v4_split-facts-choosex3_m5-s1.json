@@ -1,0 +1,776 @@
+{
+ "case": "T0009",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 27.41,
+   "wall": 27.41,
+   "tok": {
+    "prompt": 835,
+    "output": 284
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 25.15,
+   "wall": 25.15,
+   "tok": {
+    "prompt": 627,
+    "output": 266
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 9.74,
+   "wall": 9.74,
+   "tok": {
+    "prompt": 1441,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 9.69,
+   "wall": 9.69,
+   "tok": {
+    "prompt": 1441,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 9.79,
+   "wall": 9.79,
+   "tok": {
+    "prompt": 1441,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 9.43,
+   "wall": 9.43,
+   "tok": {
+    "prompt": 1297,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 9.7,
+   "wall": 9.7,
+   "tok": {
+    "prompt": 1441,
+    "output": 35
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 9.82,
+   "wall": 9.82,
+   "tok": {
+    "prompt": 1441,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 9.7,
+   "wall": 9.7,
+   "tok": {
+    "prompt": 1441,
+    "output": 34
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 9.45,
+   "wall": 9.45,
+   "tok": {
+    "prompt": 1297,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_0",
+   "ok": true,
+   "secs": 9.63,
+   "wall": 9.63,
+   "tok": {
+    "prompt": 1443,
+    "output": 32
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_1",
+   "ok": true,
+   "secs": 9.93,
+   "wall": 9.93,
+   "tok": {
+    "prompt": 1443,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw3_2",
+   "ok": true,
+   "secs": 10.0,
+   "wall": 10.0,
+   "tok": {
+    "prompt": 1443,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw3",
+   "ok": true,
+   "secs": 9.99,
+   "wall": 9.99,
+   "tok": {
+    "prompt": 1299,
+    "output": 41
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_0",
+   "ok": true,
+   "secs": 10.66,
+   "wall": 10.66,
+   "tok": {
+    "prompt": 1457,
+    "output": 36
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_1",
+   "ok": true,
+   "secs": 10.98,
+   "wall": 10.98,
+   "tok": {
+    "prompt": 1457,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw4_2",
+   "ok": true,
+   "secs": 10.96,
+   "wall": 10.96,
+   "tok": {
+    "prompt": 1457,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw4",
+   "ok": true,
+   "secs": 24.19,
+   "wall": 24.19,
+   "tok": {
+    "prompt": 1592,
+    "output": 175
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_0",
+   "ok": true,
+   "secs": 15.0,
+   "wall": 15.0,
+   "tok": {
+    "prompt": 1582,
+    "output": 69
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_1",
+   "ok": true,
+   "secs": 14.31,
+   "wall": 14.31,
+   "tok": {
+    "prompt": 1582,
+    "output": 71
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw5_2",
+   "ok": true,
+   "secs": 13.34,
+   "wall": 13.34,
+   "tok": {
+    "prompt": 1582,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw5",
+   "ok": true,
+   "secs": 20.94,
+   "wall": 20.94,
+   "tok": {
+    "prompt": 1593,
+    "output": 165
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "press: toggles drive bypass ch1 CC49 (on/off)"
+     },
+     {
+      "number": 2,
+      "does": "press: toggles delay bypass ch1 CC50 (on/off)"
+     },
+     {
+      "number": 3,
+      "does": "press: toggles chorus bypass ch1 CC51 (on/off)"
+     },
+     {
+      "number": 4,
+      "does": "press: cycles Verse -> Bridge -> Solo (lit green for Verse, blue for Bridge, red for Solo)"
+     },
+     {
+      "number": 5,
+      "does": "press: sets up current section (Verse = chorus + reverb, Bridge = drive + reverb, Solo = drive + delay + reverb; other listed effects switched off); press again to turn that section's effects back off (reverb via bypass ch1 CC52, drive via CC49, delay via CC50, chorus via CC51)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "off",
+      "label": "Chorus"
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "section",
+      "channel": 1,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "bridge",
+        "colour": "blue",
+        "label": "Bridge",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "section",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "bridge",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "sw1: press toggles drive bypass ch1 CC49 (on/off)",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "sw2: press toggles delay bypass ch1 CC50 (on/off)",
+   "controls": [
+    "sw2"
+   ]
+  },
+  {
+   "text": "sw3: press toggles chorus bypass ch1 CC51 (on/off)",
+   "controls": [
+    "sw3"
+   ]
+  },
+  {
+   "text": "sw4: press cycles Verse -> Bridge -> Solo (lit green for Verse, blue for Bridge, red for Solo)",
+   "controls": [
+    "sw4"
+   ]
+  },
+  {
+   "text": "sw5: press sets up current section (Verse = chorus + reverb, Bridge = drive + reverb, Solo = drive + delay + reverb; other listed effects switched off); press again to turn that section's effects back off (reverb via bypass ch1 CC52, drive via CC49, delay via CC50, chorus via CC51)",
+   "controls": [
+    "sw5"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw2": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw3": [
+   "toggle_effect",
+   "toggle_effect",
+   "toggle_effect"
+  ],
+  "sw4": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw5": [
+   "scene_switch",
+   "state_machine",
+   "scene_switch"
+  ]
+ },
+ "wall": 289.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "delay_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "section",
+    "type": "enum",
+    "values": [
+     "verse",
+     "bridge",
+     "solo"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "sw5_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ]
+   },
+   "bridge": {
+    "effects_on": [
+     "drive",
+     "reverb"
+    ]
+   },
+   "solo": {
+    "effects_on": [
+     "drive",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "bridge": "0000FF",
+      "solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "verse": "Verse",
+      "bridge": "Bridge",
+      "solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "section"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw5_on"
+       },
+       "then": {
+        "match": {
+         "get": "section"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "bridge": "0000FF",
+         "solo": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "section"
+      },
+      "cases": {
+       "verse": "001F00",
+       "bridge": "00001F",
+       "solo": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "section"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw5_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw5_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "section"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "section"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 289.8,
+ "n_calls": 22,
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 25,
+  "fails": [
+   "press 5: Verse on: led 3 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

@@ -239,7 +239,8 @@ def invented_numbers(case, tree):
 
 
 def model_calls(results):
-    return [{k: r.get(k) for k in ("id", "ok", "secs", "wall", "tok", "error")} for r in results]
+    return [{k: r.get(k) for k in ("id", "ok", "secs", "wall", "tok", "error", "usd", "network", "net_wait", "retried", "net_errors", "busy")
+             if k in r or k in ("id", "ok", "secs", "wall", "tok", "error")} for r in results]
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,419 @@
+{
+ "case": "H18",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.6,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 1010,
+    "output": 382,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000536,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 9587,
+    "output": 454,
+    "reasoning": null,
+    "cache_hit": 2048
+   },
+   "error": null,
+   "usd": 0.002819,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero II",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio-button drive select: pressing turns TS drive on and turns Rat (fs2) and Fuzz Face (fs3) off; sends ch10 CC60 value 0 to bypass TS when another drive is selected, value 127 to engage TS when chosen; lit when TS is the active drive, unlit otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Radio-button drive select: pressing turns Rat drive on and turns TS (fs1) and Fuzz Face (fs3) off; sends ch10 CC61 value 127 to engage Rat, value 0 to bypass Rat when another drive is selected; lit when Rat is the active drive, unlit otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Radio-button drive select: pressing turns Fuzz Face drive on and turns TS (fs1) and Rat (fs2) off; sends ch10 CC62 value 127 to engage Fuzz Face, value 0 to bypass it when another drive is selected; lit when Fuzz Face is the active drive, unlit otherwise."
+     },
+     {
+      "number": 4,
+      "does": "Plain on/off toggle for chorus: sends ch10 CC63 value 127 to engage, value 0 to bypass on each press; lit when chorus is on, unlit when off."
+     },
+     {
+      "number": 5,
+      "does": "Plain on/off toggle for noise gate: sends ch10 CC64 value 127 to engage, value 0 to bypass on each press; lit when noise gate is on, unlit when off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-button drive select: TS on, Rat and Fuzz off; lit when TS active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "ts",
+      "member": "ts",
+      "channel": 10,
+      "program": -1,
+      "colour": "green",
+      "label": "TS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-button drive select: Rat on, TS and Fuzz off; lit when Rat active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "rat",
+      "member": "rat",
+      "channel": 10,
+      "program": -1,
+      "colour": "orange",
+      "label": "RAT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-button drive select: Fuzz Face on, TS and Rat off; lit when Fuzz active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "fuzz_face",
+      "member": "fuzz_face",
+      "channel": 10,
+      "program": -1,
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Plain on/off toggle for chorus; lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Plain on/off toggle for noise gate; lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "noise_gate",
+      "colour": "cyan",
+      "label": "GATE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 60
+    }
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 61
+    }
+   },
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 62
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 63
+    },
+    "state": "chorus_on"
+   },
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 64
+    },
+    "state": "noise_gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "noise_gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive",
+    "type": "enum",
+    "values": [
+     "ts",
+     "rat",
+     "fuzz_face"
+    ],
+    "default": "ts"
+   }
+  ],
+  "groups": [
+   {
+    "id": "drive",
+    "kind": "radio",
+    "state": "drive",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ts": "ts",
+     "rat": "rat",
+     "fuzz_face": "fuzz_face"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "ts"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "ts"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "RAT",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "fuzz_face"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "fuzz_face"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "noise_gate_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "GATE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "noise_gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": {
+        "get": "noise_gate_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

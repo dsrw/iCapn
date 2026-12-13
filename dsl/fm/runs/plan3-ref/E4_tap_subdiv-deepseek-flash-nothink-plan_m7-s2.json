@@ -1,0 +1,326 @@
+{
+ "case": "E4_tap_subdiv",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m7",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 953,
+    "output": 124,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000209,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.84,
+   "tok": {
+    "prompt": 8214,
+    "output": 256,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000438,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.52,
+   "tok": {
+    "prompt": 8542,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.00046,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one button",
+     "a second button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends tap-tempo CC on every press: channel 1 CC64, value 127."
+     },
+     {
+      "number": 2,
+      "does": "Cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8 on each press, sending a distinct value on channel 1 CC31; its label shows the current subdivision."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC64 value 127 on every press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8 on CC31, label shows subdivision",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_subdivision",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "amber",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "blue",
+        "label": "d1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 13
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "one button",
+     "a second button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends tap-tempo CC on every press: channel 1 CC64, value 127."
+     },
+     {
+      "number": 2,
+      "does": "Cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8 on each press, sending a distinct value on channel 1 CC31; its label shows the current subdivision."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC64 value 127 on every press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8 on CC31, label shows subdivision",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_subdivision",
+      "channel": 1,
+      "cc": 31,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "amber",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "blue",
+        "label": "1/8.",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Tap tempo: sends CC64 value 127 on every press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 1, \"cc\": 64, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}, \"sw2\": {\"what_it_must_do\": \"Cycles delay subdivision 1/4 -> 1/8 -> dotted-1/8 on CC31, label shows subdivision\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"delay_subdivision\", \"channel\": 1, \"cc\": 31, \"steps\": [{\"value\": \"quarter\", \"colour\": \"green\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"eighth\", \"colour\": \"amber\", \"label\": \"1/8\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"dotted_eighth\", \"colour\": \"blue\", \"label\": \"d1/8\", \"cc_value\": 2, \"cc\": -1}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: label 2 want one of [\"dot\",\"1/8.\",\"3/16\"] got 'd1/8'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "delay_subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "eighth",
+     "dotted_eighth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "eighth": "FFA000",
+      "dotted_eighth": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "eighth": "1/8",
+      "dotted_eighth": "1/8."
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 31,
+        "value": {
+         "match": {
+          "get": "delay_subdivision"
+         },
+         "cases": {
+          "quarter": 0,
+          "eighth": 1,
+          "dotted_eighth": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

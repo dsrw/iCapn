@@ -1,0 +1,55 @@
+{
+ "case": "E0_demo",
+ "target": "deepseek-flash",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 22.33,
+   "wall": 22.33,
+   "tok": {
+    "prompt": 1366,
+    "output": 6144,
+    "reasoning": 6144,
+    "cache_hit": 1152
+   },
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   1,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   48,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 22.3,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 22.3,
+ "n_calls": 1,
+ "overflow": false
+}

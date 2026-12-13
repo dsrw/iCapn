@@ -1,0 +1,341 @@
+{
+ "case": "T0008",
+ "target": "llama-inkling54",
+ "mode": "v4:split+facts+choosex3/m5",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.57,
+   "wall": 13.57,
+   "tok": {
+    "prompt": 701,
+    "output": 129
+   },
+   "error": null
+  },
+  {
+   "id": "split",
+   "ok": true,
+   "secs": 10.88,
+   "wall": 10.88,
+   "tok": {
+    "prompt": 401,
+    "output": 112
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_0",
+   "ok": true,
+   "secs": 9.36,
+   "wall": 9.36,
+   "tok": {
+    "prompt": 1248,
+    "output": 44
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_1",
+   "ok": true,
+   "secs": 10.8,
+   "wall": 10.8,
+   "tok": {
+    "prompt": 1248,
+    "output": 60
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw1_2",
+   "ok": true,
+   "secs": 11.04,
+   "wall": 11.04,
+   "tok": {
+    "prompt": 1248,
+    "output": 64
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw1",
+   "ok": true,
+   "secs": 23.52,
+   "wall": 23.52,
+   "tok": {
+    "prompt": 1367,
+    "output": 219
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_0",
+   "ok": true,
+   "secs": 8.7,
+   "wall": 8.7,
+   "tok": {
+    "prompt": 1204,
+    "output": 38
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_1",
+   "ok": true,
+   "secs": 8.54,
+   "wall": 8.54,
+   "tok": {
+    "prompt": 1204,
+    "output": 37
+   },
+   "error": null
+  },
+  {
+   "id": "choose_sw2_2",
+   "ok": true,
+   "secs": 8.76,
+   "wall": 8.76,
+   "tok": {
+    "prompt": 1204,
+    "output": 39
+   },
+   "error": null
+  },
+  {
+   "id": "fill_sw2",
+   "ok": true,
+   "secs": 10.68,
+   "wall": 10.68,
+   "tok": {
+    "prompt": 1149,
+    "output": 68
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Enzo",
+    "controls_mentioned": [
+     "SW1",
+     "SW2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "steps synth mode Poly > Mono > Arp > Dry and wraps; sends CC 29 with values 0 / 40 / 80 / 120 and shows the mode name on the scribble strip"
+     },
+     {
+      "number": 2,
+      "does": "tap sends CC 28 with value 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "patterns": [
+    {
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_mode",
+      "channel": 2,
+      "cc": 29,
+      "steps": [
+       {
+        "value": "Poly",
+        "colour": "white",
+        "label": "Poly",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "Mono",
+        "colour": "orange",
+        "label": "Mono",
+        "cc_value": 40,
+        "cc": -1
+       },
+       {
+        "value": "Arp",
+        "colour": "yellow",
+        "label": "Arp",
+        "cc_value": 80,
+        "cc": -1
+       },
+       {
+        "value": "Dry",
+        "colour": "blue",
+        "label": "Dry",
+        "cc_value": 120,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    {
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "tap"
+     }
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   28,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "requirements": [
+  {
+   "text": "Enzo on ch 2. SW1 steps synth mode Poly > Mono > Arp > Dry and wraps, sends CC 29 with values 0 / 40 / 80 / 120, and shows the mode name on the scribble strip.",
+   "controls": [
+    "sw1"
+   ]
+  },
+  {
+   "text": "SW2 = tap, sends CC 28 with value 127.",
+   "controls": [
+    "sw2"
+   ]
+  }
+ ],
+ "choices": {
+  "sw1": [
+   "cycle",
+   "cycle",
+   "cycle"
+  ],
+  "sw2": [
+   "send_on_press",
+   "send_on_press",
+   "send_on_press"
+  ]
+ },
+ "wall": 115.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Enzo",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "Poly",
+     "Mono",
+     "Arp",
+     "Dry"
+    ],
+    "default": "Poly"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "Poly": "FFFFFF",
+      "Mono": "FF8000",
+      "Arp": "FFEE33",
+      "Dry": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_mode"
+     },
+     "cases": {
+      "Poly": "Poly",
+      "Mono": "Mono",
+      "Arp": "Arp",
+      "Dry": "Dry"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 29,
+        "value": {
+         "match": {
+          "get": "synth_mode"
+         },
+         "cases": {
+          "Poly": 0,
+          "Mono": 40,
+          "Arp": 80,
+          "Dry": 120
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 115.8,
+ "n_calls": 10,
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -34,11 +34,23 @@ _groups: dict = {}
 # ---------------------------------------------------------------------------
 # facts: MIDI numbers parsed from the request (code, not the model)
 # ---------------------------------------------------------------------------
+_NUM = r"\d+(?![A-Za-z])"  # "5th", "20ms" are not numbers here
+_RANGE_SEP = r"(?:\s*[/-]\s*|\s+(?:to|thru|through)\s+)"
+_LIST_SEP = rf"(?:{_RANGE_SEP}|\s*[,&]\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)"
+SLASH_LIST = rf"({_NUM}(?:{_RANGE_SEP}{_NUM})*)"   # after a singular keyword: "CC 24, 127" is CC 24
+NUM_LIST = rf"({_NUM}(?:{_LIST_SEP}{_NUM})*)"      # after a plural one: "CCs 20, 21 and 22"
+_KW = r"(?:PC|prog(?:ram)?(?:\s*change)?|ch(?:an(?:nel)?)?)\s*#?\s*"
+PC_LIST = rf"({_NUM}(?:(?:{_LIST_SEP}|[ \t]+)(?:{_KW})?{_NUM})*)"  # also "0 1 2", "50 to PC 54"
+
+
 def _nums(spec):
-    """'0/1/2', '0-3', '20-27', '8/9' -> list of ints."""
+    """'0/1/2', '0-3', '8, 9, 10 and 11', '20 to 23', '0 1 2', '50 to PC 54' -> list of ints."""
     out = []
-    for part in re.split(r"\s*[/,]\s*", spec.strip()):
-        m = re.fullmatch(r"(\d+)\s*-\s*(\d+)", part)
+    spec = re.sub(_KW, " ", spec.strip(), flags=re.I)          # repeated keywords inside a list
+    spec = re.sub(r"\s+(?:to|thru|through)\s+", "-", spec)
+    spec = re.sub(r"\s*-\s*", "-", spec)
+    for part in re.split(r"\s*[/,&]\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+|\s+", spec.strip()):
+        m = re.fullmatch(r"(\d+)-(\d+)", part)
         if m:
             out += list(range(int(m.group(1)), int(m.group(2)) + 1))
         elif part.isdigit():
@@ -48,20 +60,30 @@ def _nums(spec):
 
 def midi_facts(prompt, given):
     t = prompt
-    ch = {int(x) for x in re.findall(r"\b(?:ch|channel)\s*(\d{1,2})\b", t, re.I)}
-    cc = set()
-    for m in re.finditer(r"\bCC\s*#?\s*(\d+(?:\s*-\s*\d+)?)", t, re.I):
-        cc |= set(_nums(m.group(1)))
-    pc = set()
-    for m in re.finditer(r"\b(?:program change|PC)\s*#?\s*(\d+(?:\s*[/,-]\s*\d+)*)", t, re.I):
-        pc |= set(_nums(m.group(1)))
+    def grab(keyword, lst, lo, hi):
+        out = set()
+        for m in re.finditer(rf"\b(?:{keyword})\s*#?\s*{lst}", t, re.I):
+            out |= {n for n in _nums(m.group(1)) if lo <= n <= hi}
+        return out
+    # Program changes and channels carry no value after them, so any list is a list of them
+    # ("PC 20, 21, 22", "PC 0 1 2", "PC 50 to PC 54"); a CC is followed by its value ("CC 24,
+    # 127"), so after "CC" a comma list counts only with 3+ numbers or and/or.
+    ch = grab(r"ch|chan|channels?", PC_LIST, 1, 16)
+    pc = grab(r"program\s*changes?|programs?|PCs?|prog", PC_LIST, 0, 127)
+    cc = grab(r"CCs", NUM_LIST, 0, 127) | grab(r"CC", SLASH_LIST, 0, 127)
+    for m in re.finditer(rf"\bCC\s*#?\s*{NUM_LIST}", t, re.I):
+        ns = _nums(m.group(1))
+        if len(ns) >= 3 or re.search(r"\b(?:and|or)\b", m.group(1), re.I):
+            cc |= {n for n in ns if n <= 127}
     for b in (given or {}).values():
         for slot in (v for k, v in b.items() if k in ("bypass", "select", "position")):
             ch.add(slot.get("channel"))
             if slot.get("type") == "cc":
                 cc.add(slot["cc"])
     ch.discard(None)
-    release_ok = bool(re.search(r"releas|let go|while (?:held|pressed|down)|momentary|lift", t, re.I))
+    release_ok = bool(re.search(
+        r"releas|let(?:ting)? go|lift|foot off|take (?:my |your )?foot|\bup\s*=\s*\d|"
+        r"while (?:i'?m |im |it'?s |its )?(?:held|pressed|down|holding|standing|on it)|momentary", t, re.I))
     return {"channels": sorted(ch), "ccs": sorted(cc), "programs": sorted(pc), "release_ok": release_ok}
 
 
@@ -72,7 +94,8 @@ def facts_text(f):
 
 
 INT_SLOTS = {"channel": "channels", "override_channel": "channels",
-             "cc": "ccs", "override_cc": "ccs", "program": "programs"}
+             "cc": "ccs", "override_cc": "ccs", "program": "programs",
+             "record_cc": "ccs", "play_cc": "ccs", "overdub_cc": "ccs"}
 INT_BACK = set(INT_SLOTS) | {"release_value"}
 
 
@@ -341,14 +364,128 @@ def run_v4(case, target, seed, rec, passes, votes):
     return tree
 
 
+# ---------------------------------------------------------------------------
+# plan: the teacher's mode. One call configures every control with the whole request in view;
+# when the result fails validation or the behaviour checks it is shown the failures and tries again.
+# (Its answers are split into per-control training examples for the small model afterwards.)
+# ---------------------------------------------------------------------------
+PLAN_INSTR = P.PATTERN_INSTR.replace(
+    "You configure one control of a MIDI foot controller by choosing the ONE pattern that matches what it does, and filling its fields",
+    "You configure every control of a MIDI foot controller: for each one, choose the ONE pattern that matches what it does and fill its fields",
+) + """
+
+Examples (not from this user):
+- "chorus on/off" -> toggle_effect
+- "kill switch, on only while held" -> momentary_cc (on_value 127, off_value 0 unless the user says otherwise)
+- "tap tempo" -> send_on_press
+- "three buttons pick preset A, B or C, one lit at a time" -> choose (one per button, same group)
+- "fuzz latches, but while FN is held it is a momentary stutter instead" -> toggle_with_override
+- "FN: hold it to change what other switches do" -> modifier
+- "reset: all effects off and back to the default amp" -> all_off (effects_on = the default amp)
+- "one button cycles slow / medium / fast, then back to slow" -> cycle
+- "one button steps a recorder off -> arm -> run -> pause -> run -> pause ..." -> state_machine
+- "rec/play/dub on one switch, stop on another, clear on a third" -> looper, set_value (stopped), set_value (empty)
+- "the looper's own button: same CC every press, the LED follows rec -> play -> dub" -> looper with that CC and value for record, play and overdub
+
+How this controller behaves:
+- Effects start off; a toggle's first press turns its effect on.
+- A cycle starts on its first step; the first press moves to the second step and sends that step's MIDI.
+- A state_machine starts in its first state. A looper starts empty; its first press records.
+- A scene's amp is the chosen option of a choose group; don't also list that amp's effect in effects_on.
+- Use only MIDI numbers the user gave. A CC number is the controller; its value (0-127) is separate.
+For each control, first say in a few words what it must do."""
+
+
+def plan_job(case, layout, heads, facts, seed, feedback=None):
+    ids, _, bindings = P.ids_for(layout, [], case["given_bindings"])
+    # each menu is defined once and referenced per control (inlined, it made 11-15K-token prompts)
+    menus = {"switch": {"anyOf": P._switch_patterns(ids, free=True), "name": "SwitchPattern"},
+             "expression": {"anyOf": P._pedal_patterns(ids), "name": "PedalPattern"}}
+    kinds = [k for k in menus if any(h["kind"] == k for h in heads)]
+    defs = [constrain(menus[k], facts) if facts else menus[k] for k in kinds]
+    sch = obj("Plan", [prop(h["id"], obj(f"Ctl_{h['id']}", [
+        prop("what_it_must_do", s_str(desc="a few words")), prop("pattern", {"ref": menus[h["kind"]]["name"]})]))
+        for h in heads if h["kind"] in menus])
+    ctx = ["Bindings:\n" + H.bindings_table(bindings)] if bindings else ["Bindings: none (send raw MIDI)"]
+    if facts:
+        ctx.append(facts_text(facts))
+    for g, members in case.get("given_groups", {}).items():
+        ctx.append(f"Device group {g} (exactly one on): {', '.join(members)}")
+    ctx.append("Controls:\n" + "\n".join(f"- {x['id']} ({x['kind']} {x['index']}): {x['does']}" for x in heads))
+    prompt = f"User's description:\n{case['prompt']}\n\n" + "\n".join(ctx) + "\n\nConfigure every control."
+    if feedback:
+        prompt += "\n\n" + feedback
+    return {"id": "plan", "instructions": PLAN_INSTR, "prompt": prompt, "schema": sch, "defs": defs,
+            "max_tokens": 6000, **H.job_common(seed)}
+
+
+def get_layout(case, seed, target, rec):
+    [r] = fm_device.run_jobs([counted_layout_job(case, seed)], target)
+    rec["calls"] += H.model_calls([r])
+    if not r.get("ok"):
+        rec["rounds"].append({"round": 0, "stage": "layout", "error": r.get("error")})
+        return None
+    raw = json.loads(r["json"])
+    said = raw.get("controls_mentioned") or []
+    if len(said) > len(raw.get("switches", [])) + len(raw.get("pedals", [])):
+        msg = (f"The request mentions {len(said)} controls ({'; '.join(said)}) but only "
+               f"{len(raw.get('switches', [])) + len(raw.get('pedals', []))} were listed. List every one.")
+        [r2] = fm_device.run_jobs([counted_layout_job(case, seed, msg)], target)
+        rec["calls"] += H.model_calls([r2])
+        if r2.get("ok"):
+            raw = json.loads(r2["json"])
+        rec["layout_redone"] = msg
+    return P.clean_layout(case, raw)
+
+
+PLAN_TRIES = 3  # the first answer plus two corrections
+
+
+def run_plan(case, target, seed, rec):
+    given = case["given_bindings"]
+    _groups.clear()
+    _groups.update(case.get("given_groups", {}))
+    facts = midi_facts(case["prompt"], given)
+    rec["facts"] = facts
+    layout = get_layout(case, seed, target, rec)
+    if layout is None:
+        return None
+    heads = C.v2_controls(layout)
+    tree, feedback = None, None
+    for rnd in range(PLAN_TRIES):
+        # a fresh seed per correction: with the same one the teacher tends to repeat its answer
+        [r] = fm_device.run_jobs([plan_job(case, layout, heads, facts, seed and seed * 10 + rnd, feedback)], target)
+        rec["calls"] += H.model_calls([r])
+        if not r.get("ok"):
+            rec["rounds"].append({"round": rnd, "stage": "plan", "error": r.get("error")})
+            return tree
+        plan = ints_back(json.loads(r["json"]))
+        pats = [normalise({"pattern": plan[h["id"]]["pattern"]}) if h["id"] in plan else None for h in heads]
+        tree = P.assemble(layout, None, pats, given)
+        errs = H.validate(tree)
+        beh = H.behaviour(case, tree) if not errs else None
+        rec["rounds"].append({"round": rnd, "layout": layout, "plan": plan, "errors": errs, "feedback_in": feedback,
+                              "behaviour": beh and {k: beh[k] for k in ("passed", "checks")}})
+        if not errs and beh and beh["passed"] == beh["checks"]:
+            break
+        lines = [H.fmt_errors(errs)] if errs else [f"- {f}" for f in (beh or {}).get("fails", [])[:10]]
+        feedback = ("Your previous answer was:\n" + json.dumps(plan) +
+                    "\n\nIt was tested on the controller and failed these checks (want = what the user asked "
+                    "for, got = what your configuration did):\n" + "\n".join(lines) +
+                    "\n\nFix the configuration so that it does what the user asked.")
+    return tree
+
+
 def run_case(case, target, seed, tag, passes, votes):
-    mode = "v4:" + "+".join(p for p in ALL_PASSES if p in passes) + (f"x{votes}" if "choose" in passes else "")
+    mode = "plan" if "plan" in passes else (
+        "v4:" + "+".join(p for p in ALL_PASSES if p in passes) + (f"x{votes}" if "choose" in passes else ""))
     if P.MENU_REV > 1:
         mode += f"/m{P.MENU_REV}"
     rec = {"case": case["id"], "target": target, "mode": mode, "seed": seed, "calls": [], "rounds": []}
     t = time.time()
     try:
-        tree = run_v4(case, target, seed, rec, passes, votes)
+        tree = (run_plan if "plan" in passes else
+                lambda c, t, s, r: run_v4(c, t, s, r, passes, votes))(case, target, seed, rec)
     except Exception as ex:
         tree = None
         rec["crash"] = repr(ex)
@@ -360,6 +497,10 @@ def run_case(case, target, seed, tag, passes, votes):
     rec["repairs"] = max(0, len(rec["rounds"]) - 1)
     rec["model_secs"] = round(sum(c.get("secs") or 0 for c in rec["calls"]), 1)
     rec["n_calls"] = len(rec["calls"])
+    rec["network"] = any(c.get("network") for c in rec["calls"])   # lost to the connection, not the model
+    rec["net_wait"] = round(sum(c.get("net_wait") or 0 for c in rec["calls"]), 1)
+    if "plan" in passes and rec["rounds"] and rec["rounds"][0].get("behaviour"):
+        rec["first_try"] = rec["rounds"][0]["behaviour"]
     rec["overflow"] = any("exceeds the maximum allowed context" in (c.get("error") or "") for c in rec["calls"])
     if tree is not None:
         rec["behaviour"] = H.behaviour(case, tree)
@@ -378,20 +519,39 @@ def main():
     ap.add_argument("--passes", default="split,facts,choose")
     ap.add_argument("--votes", type=int, default=3)
     ap.add_argument("--tag", default="v4")
+    ap.add_argument("--case-file", help="JSONL case file (cases.py format); --cases all runs every case")
+    ap.add_argument("--shard", default="1/1", help="i/n: run every n-th case starting at the i-th")
+    ap.add_argument("--net-reruns", type=int, default=3, help="re-run cases lost to the network this many times")
     a = ap.parse_args()
     passes = set(x for x in a.passes.split(",") if x)
-    cases = H.load_cases()
-    for cid, g in P.GIVEN.items():
-        if cid in cases:
-            cases[cid]["given_bindings"] = g
-    for cid, g in GIVEN_GROUPS.items():
-        if cid in cases:
-            cases[cid]["given_groups"] = g
-    sel = [c for c in cases if any(c == x or c.startswith(x + "_") for x in a.cases.split(","))]
-    for cid in sel:
-        for tgt in a.target.split(","):
-            for seed in [int(s) for s in a.seeds.split(",")]:
-                print(H.summary_line(run_case(cases[cid], tgt, seed, a.tag, passes, a.votes)), flush=True)
+    if a.case_file:
+        import cases as case_files
+        cases = case_files.load(a.case_file)
+    else:
+        cases = H.load_cases()
+        for cid, g in P.GIVEN.items():
+            if cid in cases:
+                cases[cid]["given_bindings"] = g
+        for cid, g in GIVEN_GROUPS.items():
+            if cid in cases:
+                cases[cid]["given_groups"] = g
+    if a.cases == "all":
+        sel = list(cases)
+    else:
+        sel = [c for c in cases if any(c == x or c.startswith(x + "_") for x in a.cases.split(","))]
+    i, n = (int(x) for x in a.shard.split("/"))
+    work = [(cid, tgt, int(sd)) for cid in sel[i - 1::n] for tgt in a.target.split(",") for sd in a.seeds.split(",")]
+    for attempt in range(a.net_reruns + 1):
+        lost = []
+        for cid, tgt, sd in work:
+            r = run_case(cases[cid], tgt, sd, a.tag, passes, a.votes)
+            print(H.summary_line(r) + (" NETWORK" if r["network"] else ""), flush=True)
+            if r["network"]:
+                lost.append((cid, tgt, sd))
+        if not lost:
+            break
+        print(f"re-running {len(lost)} case(s) lost to the network", flush=True)
+        work = lost
 
 
 if __name__ == "__main__":

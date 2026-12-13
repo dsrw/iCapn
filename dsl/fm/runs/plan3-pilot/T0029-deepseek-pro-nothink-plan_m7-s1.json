@@ -1,0 +1,479 @@
+{
+ "case": "T0029",
+ "target": "deepseek-pro-nothink",
+ "mode": "plan/m7",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.04,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 1007,
+    "output": 179,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000895,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.19,
+   "wall": 3.24,
+   "tok": {
+    "prompt": 8237,
+    "output": 505,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.011239,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.32,
+   "wall": 2.36,
+   "tok": {
+    "prompt": 8784,
+    "output": 282,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.002259,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles record -> play -> overdub -> play -> overdub... on MIDI channel 2, sending CC 11 with value 1 for record, 2 for play, 3 for overdub. Light red for recording, green for play, yellow for overdub. From stopped, pressing it plays again (CC 11 value 2)."
+     },
+     {
+      "number": 2,
+      "does": "Stops playback/recording on MIDI channel 2, sending CC 11 value 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Record/play/overdub sequence with CC 11 values 1,2,3; from stopped it plays",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "blooper_action",
+      "transitions": [
+       {
+        "from": "stopped",
+        "to": "record",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 1
+       },
+       {
+        "from": "record",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       },
+       {
+        "from": "play",
+        "to": "overdub",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 3
+       },
+       {
+        "from": "overdub",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       },
+       {
+        "from": "stopped",
+        "to": "play",
+        "channel": 2,
+        "cc": 11,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "STOP"
+       },
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop blooper with CC 11 value 4",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "blooper_action",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 11,
+      "cc_value": 4,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 20
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles record -> play -> overdub -> play -> overdub... on MIDI channel 2, sending CC 11 with value 1 for record, 2 for play, 3 for overdub. Light red for recording, green for play, yellow for overdub. From stopped, pressing it plays again (CC 11 value 2)."
+     },
+     {
+      "number": 2,
+      "does": "Stops playback/recording on MIDI channel 2, sending CC 11 value 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record/play/overdub sequence with CC 11 values 1,2,3; from stopped it plays",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "blooper_action",
+      "channel": 2,
+      "record_cc": 11,
+      "record_value": 1,
+      "play_cc": 11,
+      "play_value": 2,
+      "overdub_cc": 11,
+      "overdub_value": 3,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop blooper with CC 11 value 4",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "blooper_action",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 11,
+      "cc_value": 4,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Record/play/overdub sequence with CC 11 values 1,2,3; from stopped it plays\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"blooper_action\", \"transitions\": [{\"from\": \"stopped\", \"to\": \"record\", \"channel\": 2, \"cc\": 11, \"cc_value\": 1}, {\"from\": \"record\", \"to\": \"play\", \"channel\": 2, \"cc\": 11, \"cc_value\": 2}, {\"from\": \"play\", \"to\": \"overdub\", \"channel\": 2, \"cc\": 11, \"cc_value\": 3}, {\"from\": \"overdub\", \"to\": \"play\", \"channel\": 2, \"cc\": 11, \"cc_value\": 2}, {\"from\": \"stopped\", \"to\": \"play\", \"channel\": 2, \"cc\": 11, \"cc_value\": 2}], \"looks\": [{\"value\": \"stopped\", \"colour\": \"off\", \"label\": \"STOP\"}, {\"value\": \"record\", \"colour\": \"red\", \"label\": \"REC\"}, {\"value\": \"play\", \"colour\": \"green\", \"label\": \"PLAY\"}, {\"value\": \"overdub\", \"colour\": \"yellow\", \"label\": \"DUB\"}], \"release_value\": -1}}, \"sw2\": {\"what_it_must_do\": \"Stop blooper with CC 11 value 4\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"blooper_action\", \"value\": \"stopped\", \"channel\": 2, \"cc\": 11, \"cc_value\": 4, \"colour\": \"red\", \"label\": \"STOP\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: play from stopped: midi want @[\"cc ch2 cc11 2\"] got @[\"cc ch2 cc11 1\"]\n- press 1: play from stopped: led 1 want green got red (FF0000)\n- press 1: overdub: midi want @[\"cc ch2 cc11 3\"] got @[\"cc ch2 cc11 2\"]\n- press 1: overdub: led 1 want yellow got green (00FF00)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   11
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 7.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "blooper_action",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "blooper_action"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "blooper_action"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "blooper_action"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "blooper_action",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 11,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "blooper_action"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "blooper_action",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 11,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "blooper_action"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "blooper_action",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 11,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "blooper_action"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "blooper_action",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 11,
+                "value": 2
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "blooper_action"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "blooper_action",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 11,
+                  "value": 2
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "blooper_action",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}
