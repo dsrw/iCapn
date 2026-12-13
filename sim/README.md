@@ -7,16 +7,39 @@ in the browser (clickable hardware layout).
 
 ## One image, hardware and sim
 
-rp2040js emulates a **single** Cortex-M0+. The firmware runs the LVGL display
-loop on core1, so a naive `multicore_launch_core1()` would hang the boot
-handshake under a one-core emulator. Instead the firmware **probes for a second
-core at boot** (`icap_core1_try_launch` → `core1_present` in
-`csource/icap_core.c`): it exchanges one word over the inter-core FIFO and checks
-the echo. Real silicon echoes it in microseconds → dual-core (core1 renders);
-rp2040js has no core1 and reads the FIFO as `0xFFFFFFFF` → the echo mismatches →
-single-core, with the render run inline on core0 (same drivers / LVGL / UI, only
-where it runs differs). So **the same `.uf2` runs on the device and in the sim** —
-no special build.
+The firmware splits the work by core: core0 the I/O (switches, engine, MIDI,
+LEDs), core1 the UI (LVGL and the display). The sim's emulator (`nemu/`)
+emulates **both cores** by default, so the firmware runs as it does on silicon:
+core1 starts in the bootrom, and core0 launches the UI on it with the SDK's
+`multicore_launch_core1` handshake over the inter-core FIFOs.
+
+It can also run **one core** (`ICAP_SIM_DUAL=0`, `?dual=0`, `dual: false`;
+below), as stock rp2040js does. The firmware **probes for a second core at
+boot** (`core1_try_launch` → `core1_present` in `src/icaptain/hal/pico/cores.nim`):
+it pushes one word into the inter-core FIFO and checks the echo. Silicon, or
+the emulator's core1, echoes it from the bootrom → dual-core (core1 renders);
+a one-core emulator reads the FIFO as `0xFFFFFFFF` → the echo mismatches →
+single-core, with the UI run inline on core0 (same drivers / LVGL / UI, only
+where it runs differs). So **the same `.uf2` runs on the device and in the sim,
+with one core or two** — no special build.
+
+The firmware knows it's in the sim (no USB: MIDI goes through RAM, below) by a
+tag the sim writes into its flash, `ICAPSIM1` at offset `0x1F7000`
+(`uf2ToFlash` in `pedal-core.mjs`; `in_simulator` in
+`src/icaptain/hal/pico/flash.nim`), so it holds with either core count.
+
+**Switching it.** Dual-core is the default everywhere the sim runs except
+`emu_bench` (single-core there: the mode that must match rp2040js):
+
+- node tools (`engine.mjs`: the MCP server, `render.mjs`, `play_selftest.mjs`,
+  …): `ICAP_SIM_DUAL=0` for one core, `=1` for two; or `newCore({ dual })`;
+- the MCP server: also `sim_boot {dual: false}`;
+- the page and the editor's Play: `?dual=0` in the URL (`sim-entry.mjs`'s
+  `DUAL_DEFAULT`), or `new IcapSim({ dual })`;
+- `NemuCore({ dual, quantum })` itself defaults to one core;
+- `emu_bench.mjs --nemu --dual [quantum]`, `build/nemu-emu-bench --dual [quantum]`.
+
+Stock rp2040js (`ICAP_SIM_ENGINE=js`) has one core only.
 
 ```sh
 # from the repo root (toolchain env from ./local.env):
@@ -84,8 +107,8 @@ counter-clockwise, `Enter`/`Space` = knob (held as long as the key is).
 
 The page runs the emulator at **1x realtime**: each animation frame advances
 emulated time to match the wall clock, within a 12 ms CPU budget. The firmware
-parks its core between main-loop passes (WFI) and rp2040js fast-forwards a parked
-core to its next timer alarm, so an idle device costs ~20% of one host core
+parks its cores between passes (core0 in WFI, core1 in WFE) and the emulator
+fast-forwards to the next timer alarm while both are parked, so an idle device costs ~20% of one host core
 (the firmware's 250 Hz idle cadence still does real work each pass); full-screen
 redraws briefly run below realtime. The status line under the device shows speed and host load.
 
@@ -112,7 +135,7 @@ asserts boot + input.
 
 ## Driving it from Claude (MCP server)
 
-`mcp/server.mjs` is a stdio MCP server that holds one or more **warm** rp2040js
+`mcp/server.mjs` is a stdio MCP server that holds one or more **warm** emulator
 instances and exposes tools so Claude can poke the same booted chip across calls
 and get screenshots back inline — no browser. Registered in the repo's
 `.mcp.json` as `icap-sim` (Claude Code loads it on session start; approve it when
@@ -139,13 +162,13 @@ node mcp/selftest.mjs    # spawns the server, asserts boot + input + analog + tw
 
 Faithful: the exact ARM firmware, boot path, LVGL UI, ST7789 output, WS2812 LED
 colors, switch + encoder input, and the analog inputs as raw ADC values
-(expression pedals, battery sense, VBUS sense). **Not** modeled: USB-MIDI I/O
-(rp2040js has no USB device — MIDI out is read from the RAM tap above instead;
-MIDI in and CDC debug don't run), radio
-(UART), the battery's real electrical behavior (the pack voltage is whatever you
-set; it doesn't sag or bleed when charging is toggled); and single-core means no
-concurrency testing (the dual-core render path and core1 idle parking only run
-on silicon). See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
+(expression pedals, battery sense, VBUS sense), and both cores: the dual-core
+render path, core1's idle parking (WFE/SEV) and the flash-save lockout all run
+(see "Two cores" for how closely). **Not** modeled: USB-MIDI I/O (the emulator
+has no USB device — MIDI goes through the RAM rings below instead; CDC debug
+doesn't run), radio (UART), the battery's real electrical behavior (the pack
+voltage is whatever you set; it doesn't sag or bleed when charging is
+toggled). See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
 exercise.
 
 ## Booting with a program (the editor's Play)
@@ -157,8 +180,8 @@ been uploaded. `../build/rulesc upload doc.json out` writes what an upload of a
 document would store on a pedal with the default config (`out.rules`,
 `out.cfg`); the editor builds the same in the page.
 
-MIDI out: the emulator has no USB, so when the firmware finds no second core
-it also copies everything it sends into a ring in RAM tagged `ICAPMIDI`
+MIDI out: the emulator has no USB, so when the firmware finds the sim's flash
+tag (above; with one core or two) it also copies everything it sends into a ring in RAM tagged `ICAPMIDI`
 (`src/icaptain/hal/pico/usb.nim`). `core.takeMidi()` returns the bytes sent
 since the last call.
 
@@ -190,6 +213,7 @@ run; stock rp2040js stays as the reference it's checked against.
 
 ```sh
 sim/nemu/build.sh          # -> build/nemu.wasm (Homebrew llvm, lld, wasi-libc, binaryen)
+sim/bench_dual.sh [reps]   # one core vs two: emu_bench's session in wasm and natively
 sim/nemu/build.sh native   # -> build/nemu-bench (CPU speed), build/nemu-emu-bench
 node sim/emu_bench.mjs --nemu        # the firmware session on the wasm build
 build/nemu-emu-bench                 # the same session natively (nemu/pedal.nim)
@@ -211,15 +235,39 @@ the DC pin) and PIO0 SM0's words are logged with their emulated times and
 replayed to the display and LED code in time order after each run; the
 `runFor` inner loop (parked-core fast-forward, encoder edges) runs in Nim.
 
+**Two cores.** Off (`set_dual` not called), the emulator is rp2040js's, one
+core, bit for bit. On, core1 starts in the B1 bootrom at power-on and waits for
+core0's launch, as on silicon. Per core: the CPU state (registers, exceptions,
+NVIC, SCB with VTOR and SCR, SysTick, the SIO divider), CPUID and its receive
+FIFO with its status and IRQ (SIO_IRQ_PROC0/1, core-local); shared: memory,
+peripherals, GPIO, the spinlocks, the clock. Every other IRQ line goes to both
+NVICs; SEV sets both cores' event registers (WFE wakes on an event, WFI on an
+interrupt; SEVONPEND is honoured); PSM `FRCE_OFF.proc1` holds core1 in reset
+and releasing it restarts it in the bootrom (`multicore_reset_core1`). Not
+modelled: the interpolators (on neither core).
+While both cores have work they take turns in lockstep windows of 1000 cycles
+(8 µs; `quantum`), aligned to multiples of it in emulated time: core0 runs to
+the end of a window, then core1 through the same window. While one is parked
+and nothing could wake it, the other runs alone, as single-core, and finishes
+its window when it wakes the parked one; when both are parked the clock skips to
+the next alarm. So a core sees the other's actions up to one window late (on
+silicon: within a few cycles), which the firmware's FIFO handshakes, spinlocks
+and SEV/WFE waits don't mind, and every run is deterministic: the same inputs
+at the same emulated times give the same hashes. `bench_dual.sh` times one core
+against two (dual is not slower: the UI no longer runs inline on core0's
+passes).
+
 **Not modelled** (as in the firmware today, never reached): a USB host, PIO state
 machines running (forced instructions and the FIFOs are), I2C and DMA transfers
 (their registers are), the RTC. Reaching one sets a flag (`core.unsupported`,
 printed by `emu_bench`) so a run that would differ is known.
 
 **Checks.** `emu_bench.mjs --nemu` and `build/nemu-emu-bench` give the four
-hashes above; `nemu/fuzz.mjs` seeds 1 to 4, 1000 programs each (~215M
-instructions), are identical; `web/selftest.mjs`, `play_selftest.mjs` and
-`mcp/selftest.mjs` pass on both engines.
+hashes above (single-core); `nemu/fuzz.mjs` seeds 1 to 4, 1000 programs each
+(~215M instructions), are identical; `web/selftest.mjs`, `play_selftest.mjs` and
+`mcp/selftest.mjs` pass on both engines, and on the Nim one with one core and
+two. Dual-core has no reference to diff against: `emu_bench.mjs --nemu --dual
+--reps 2` checks it repeats, and the wasm and native builds give the same hashes.
 
 **Speed** (wall ms for `emu_bench.mjs`'s session, Apple M2, node 24, one run
 each; native from the same session in Nim):

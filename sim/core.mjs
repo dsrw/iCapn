@@ -13,7 +13,9 @@ import {
 export * from './pedal-core.mjs';
 
 export class IcapCore extends PedalCore {
-  _init({ uf2, store }) {
+  _init({ uf2, store, dual }) {
+    if (dual) throw new Error('rp2040js is single-core: dual-core needs the Nim emulator (ICAP_SIM_ENGINE=nemu)');
+    this.dual = false;
     this.sim = new Simulator();
     this.clock = this.sim.clock;
     this.mcu = this.sim.rp2040;

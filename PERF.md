@@ -92,7 +92,9 @@ Notes on the biggest items:
 
 ## Not verified on silicon
 
-These were exercised only in the single-core sim; flash a build and check:
+These were exercised only in the sim (dual-core there too since its emulator
+runs core1, but its cross-core timing is approximate: `sim/README.md`, "Two
+cores"); flash a build and check:
 
 1. **Dual-core idle parking.** core1 parks in WFE on `lv_timer_handler()`'s
    deadline (capped at 30 ms) and wakes on `render_mark_dirty` (SEV). Check

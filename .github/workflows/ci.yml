@@ -1,7 +1,7 @@
 # Build everything and run every test on the work branch (no deploy): host and
 # rules tests, the editor's, the firmware, the Nim emulator (wasm, with
-# wasi-sdk), the simulator's self-tests, and the emulator against stock
-# rp2040js (output hashes and a short fuzz).
+# wasi-sdk), the simulator's self-tests (with two emulated cores and one), and
+# the emulator against stock rp2040js (output hashes and a short fuzz).
 name: CI
 
 on:
@@ -97,7 +97,16 @@ jobs:
           cd sim && npm ci
           ./web/build.sh
 
-      - name: Simulator self-tests
+      - name: Simulator self-tests (dual-core, the default)
+        run: |
+          cd sim
+          node web/selftest.mjs
+          node play_selftest.mjs
+          node mcp/selftest.mjs
+
+      - name: Simulator self-tests (one core)
+        env:
+          ICAP_SIM_DUAL: '0'
         run: |
           cd sim
           node web/selftest.mjs
@@ -112,3 +121,10 @@ jobs:
           cat /tmp/nemu.txt
           test -s /tmp/js.txt && diff /tmp/js.txt /tmp/nemu.txt
           node nemu/fuzz.mjs 300 1
+
+      - name: Dual-core emulation repeats itself
+        run: |
+          cd sim
+          node emu_bench.mjs --nemu --dual --reps 2 | tee /tmp/dual.txt
+          grep -q '^busy .*midi [1-9]' /tmp/dual.txt
+          ! grep -q NONDETERMINISTIC /tmp/dual.txt

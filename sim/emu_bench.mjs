@@ -4,10 +4,14 @@
 // (rp2040js versions, the Nim emulator) can be compared
 // for speed and for bit-identical behaviour.
 //
-//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--nemu [path]]
+//   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--nemu [path]] [--dual [quantum]]
 //
 // --nemu runs the Nim emulator (nemu/, built by nemu/build.sh) instead of
 // rp2040js; path defaults to ../build/nemu.wasm.
+// --dual (or ICAP_SIM_DUAL=1; the Nim emulator only) emulates the second core
+// too, so the firmware runs dual-core as on silicon; `quantum` is the cores'
+// turn in cycles. Single-core by default here: the mode that must match
+// rp2040js's hashes.
 //
 // Phases:
 //   boot  power-on to the first full UI frame (1.5 frames of pixels, as the
@@ -36,6 +40,8 @@ const arg = (name, dflt) => {
 const UF2 = resolve(arg('--uf2', resolve(HERE, 'icaptain-sim.uf2')));
 const REPS = +arg('--reps', 1);
 const JSON_OUT = process.argv.includes('--json');
+const DUAL = process.argv.includes('--dual') || process.env.ICAP_SIM_DUAL === '1';
+const QUANTUM = (() => { const q = arg('--dual', ''); return /^\d+$/.test(q) ? +q : 0; })();
 const NEMU = process.argv.includes('--nemu')
   ? new WebAssembly.Module(readFileSync(resolve((() => { const a = arg('--nemu', ''); return a && !a.startsWith('--') ? a : resolve(HERE, '../build/nemu.wasm'); })())))
   : null;
@@ -56,8 +62,8 @@ function runOnce() {
   const tracedLcd = {
     push(dc, b) { trace.byte(dc ? 1 : 0); trace.byte(b); trace.num(core.clock.nanos); lcd.push(dc, b); },
   };
-  core = NEMU ? new NemuCore({ uf2: readFileSync(UF2), lcd: tracedLcd, nemu: NEMU })
-    : new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd });
+  core = NEMU ? new NemuCore({ uf2: readFileSync(UF2), lcd: tracedLcd, nemu: NEMU, dual: DUAL, quantum: QUANTUM })
+    : new IcapCore({ uf2: readFileSync(UF2), lcd: tracedLcd, dual: DUAL });
   core.onPioWord = (w) => { trace.word(w); trace.num(core.clock.nanos); };
   lastCore = core;
 
@@ -125,6 +131,10 @@ else {
       `${(p.instrs / 1e6).toFixed(1).padStart(6)} M instr  ${String(p.mips).padStart(6)} MIPS  ` +
       `${String(p.speed).padStart(7)}x realtime  midi ${p.midi}  hash ${p.hash}`);
   }
+}
+if (DUAL && !JSON_OUT) {
+  const [c0, c1] = lastCore.coreInstrs();
+  console.log(`dual-core: core0 ${(c0 / 1e6).toFixed(1)} M instr, core1 ${(c1 / 1e6).toFixed(1)} M instr`);
 }
 if (NEMU && lastCore.unsupported) console.log('nemu: reached unported behaviour, flags', lastCore.unsupported);
 process.exit(0);

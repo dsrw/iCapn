@@ -8,6 +8,10 @@
 // (mcp/driver.mjs) and the browser page (web/sim-entry.mjs) build on it and
 // differ only in how they pace the emulator and present the display.
 //
+// `dual`: emulate the RP2040's second core too (the Nim emulator only), so the
+// firmware runs as on silicon: core0 the I/O, core1 the UI. Off, one core, and
+// the firmware runs the UI on core0 (as under stock rp2040js).
+//
 // The display decoder is injected (`lcd`: anything with push(dc, byte)), so the
 // headless side can render PNGs and the browser side an ImageData.
 

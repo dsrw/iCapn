@@ -20,7 +20,9 @@ const FLASH_SIZE = 16 * 1024 * 1024, SRAM_SIZE = 264 * 1024;
 export class NemuCore extends PedalCore {
   // `lcdDirect`: decode the display inside the emulator (the page reads its
   // frame buffer: lcdFrame()) instead of replaying its bytes to `lcd`.
-  _init({ uf2, store, nemu, lcdDirect = false }) {
+  // `dual`: emulate core1 too (`quantum`: the cores' turns, in cycles; 0 = the
+  // emulator's default).
+  _init({ uf2, store, nemu, lcdDirect = false, dual = false, quantum = 0 }) {
     if (!(nemu instanceof WebAssembly.Module)) throw new Error('NemuCore: pass nemu: a compiled nemu.wasm module');
     const x = this.x = instantiateNemu(nemu);
     const e = this.e = x.nemu_new();
@@ -29,6 +31,8 @@ export class NemuCore extends PedalCore {
     this.clock = { get nanos() { return self._replayNs ?? x.nemu_nanos(e); } };
     new Uint32Array(x.memory.buffer, x.nemu_bootrom(e), bootromB1.length).set(bootromB1);
     x.nemu_reset(e);
+    this.dual = !!dual;
+    if (dual) x.nemu_set_dual(e, 1, quantum);
     const flash = new Uint8Array(x.memory.buffer, x.nemu_flash(e), FLASH_SIZE);
     uf2ToFlash(uf2, flash);
     if (store?.program?.length) storeToFlash(flash, RULES_OFFSET, 'IRP1', store.program);
@@ -52,6 +56,8 @@ export class NemuCore extends PedalCore {
   _adcValues() { return new Uint32Array(this.x.memory.buffer, this.x.nemu_adc_values(this.e), 5); }
   _sram() { return new Uint8Array(this.x.memory.buffer, this.x.nemu_sram(this.e), SRAM_SIZE); }
   registers() { return Array.from(this._regs()); }
+  // With dual: the instructions each core has run ([core0, core1]).
+  coreInstrs() { return [this.x.nemu_core_instrs(this.e, 0), this.x.nemu_core_instrs(this.e, 1)]; }
   // non-zero if the firmware reached something the Nim side does not model
   // (USB transfers, PIO instructions other than a forced JMP/SET)
   get unsupported() { return this.x.nemu_unsupported(this.e); }

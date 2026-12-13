@@ -11,13 +11,24 @@
 // burst after a stall (or a backgrounded tab).
 //
 // Engine: the Nim emulator (../nemu, built to wasm and embedded by build.sh).
+// Dual-core (the firmware's core1 emulated too, as on silicon): the `dual`
+// option, else the page's URL (?dual=1 or ?dual=0: the sim page, the editor's
+// Play), else DUAL_DEFAULT.
 
 import { NemuCore } from '../nemu/nemu-core.mjs';
 import { UF2_B64 } from './uf2-data.mjs';
 import { NEMU_WASM_B64 } from './nemu-data.mjs';
 
+export const DUAL_DEFAULT = true;    // not slower than one core (bench_dual.sh), and as on silicon
 const FRAME_BUDGET_MS = 12;   // max emulation CPU per animation frame
 const MAX_DEBT_MS = 100;      // max emulated-time lag carried between frames
+
+function dualFromUrl() {
+  try {
+    const v = new URLSearchParams(globalThis.location?.search ?? '').get('dual');
+    return v === null ? undefined : v !== '0' && v !== 'false';
+  } catch { return undefined; }
+}
 
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -39,10 +50,11 @@ class FrameView {
 }
 
 const simClass = (Engine) => class extends Engine {
-  constructor({ imageData, onLeds, uf2, store, nemu } = {}) {
+  constructor({ imageData, onLeds, uf2, store, nemu, dual, quantum } = {}) {
     // The emulator decodes the display itself; `lcd` copies its frame into the
     // page's ImageData when the page asks whether it changed (`lcd.dirty`).
-    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true });
+    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true,
+            dual: dual ?? dualFromUrl() ?? DUAL_DEFAULT, quantum });
     this.lcd = new FrameView(this, imageData);
     this._raf = null;
     this._lastWall = 0;
@@ -105,7 +117,11 @@ const simClass = (Engine) => class extends Engine {
     this._busyMs = 0; this._wallMs = 0; this._emuAdvNs = 0;
     return r;
   }
-  stats() { return { instrs: this.instrs, emuMs: Math.round(this.emuMs()) }; }
+  stats() {
+    const s = { instrs: this.instrs, emuMs: Math.round(this.emuMs()), dual: this.dual };
+    if (this.dual) s.coreInstrs = this.coreInstrs();
+    return s;
+  }
 };
 
 const IcapSimNemu = simClass(NemuCore);

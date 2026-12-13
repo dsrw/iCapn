@@ -49,9 +49,11 @@ Two layers (see memory `icaptain-binding-layers`):
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). The sim
   runs on its own emulator (`sim/nemu/`, rp2040js ported to Nim, built to wasm by
   `sim/nemu/build.sh`, which `sim/web/build.sh` runs; it needs the wasm toolchain:
-  `brew install llvm lld wasi-libc wasi-runtimes binaryen`). It must match stock rp2040js
+  `brew install llvm lld wasi-libc wasi-runtimes binaryen`). It emulates both cores by
+  default, so the firmware runs dual-core as on silicon (`ICAP_SIM_DUAL=0`, `?dual=0`: one
+  core; `sim/bench_dual.sh` times both). With one core it must match stock rp2040js
   (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
-  `node sim/emu_bench.mjs`, and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
+  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.

@@ -40,9 +40,12 @@ const inst = { instance: z.string().optional().describe('Sim instance id (defaul
 server.registerTool('sim_boot', {
   title: 'Boot / reset sim',
   description: 'Cold-boot a fresh sim instance from the current uf2 (resets all state). Returns a screenshot of the home screen.',
-  inputSchema: { ...inst },
-}, async ({ instance = 'default' }) => {
-  const d = new IcapSimHeadless(); sims.set(instance, d);
+  inputSchema: {
+    ...inst,
+    dual: z.boolean().optional().describe('Emulate the second core too, so the firmware runs dual-core as on silicon (default: ICAP_SIM_DUAL, else off).'),
+  },
+}, async ({ instance = 'default', dual }) => {
+  const d = new IcapSimHeadless(undefined, { dual }); sims.set(instance, d);
   return shot(d, `booted instance "${instance}"`);
 });
 

@@ -20,15 +20,18 @@ export const DEFAULT_UF2 = resolve(HERE, '..', 'icaptain-sim.uf2');
 const FRAME_PX = 240 * 240;
 
 export class IcapSimHeadless {
-  constructor(uf2Path = DEFAULT_UF2) {
+  // `dual`: emulate core1 too (undefined: ICAP_SIM_DUAL, else the default;
+  // engine.mjs).
+  constructor(uf2Path = DEFAULT_UF2, { dual } = {}) {
     this.uf2Path = uf2Path;
+    this.dual = dual;
     this.boot();
   }
 
   // (Re)create the emulator from the uf2 currently on disk and run to first frame.
   boot() {
     this.lcd = new ST7789(240, 240);
-    this.core = newCore({ uf2: readFileSync(this.uf2Path), lcd: this.lcd });
+    this.core = newCore({ uf2: readFileSync(this.uf2Path), lcd: this.lcd, dual: this.dual });
     this.sim = this.core.sim;
     this.bootedAt = Date.now();
     // Pump PAST the initial black clear (240x240 fill = one frame) into the first
@@ -90,6 +93,8 @@ export class IcapSimHeadless {
       exp: this.core.exp.map((v) => +v.toFixed(3)),
       uptimeS: +((Date.now() - this.bootedAt) / 1000).toFixed(1),
       uf2: this.uf2Path,
+      dual: !!this.core.dual,
+      ...(this.core.dual ? { coreInstrs: this.core.coreInstrs() } : {}),
     };
   }
 }
