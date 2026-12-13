@@ -866,7 +866,7 @@ proc colour_field(key: string, value: int, label: string, on_pick: proc (i: int)
   result = buildHtml(tdiv(class = "colour")):
     button(class = "btn swatchbtn", `aria-label` = label & ": colour " & $value, `aria-expanded` = $open):
       span(class = "swatch"): discard
-      text(if value > 0: "#" & $value elif hex != "": "#" & hex & " (not in the palette)" else: "Not in the palette")
+      text(if value > 0: "Colour " & $value elif hex != "": "#" & hex & " (not in the palette)" else: "Not in the palette")
       proc onclick(ev: Event, v: VNode) =
         colour_open = if open: "" else: key
     if open:
@@ -885,8 +885,8 @@ proc names_form(n: int, c: JsonNode): VNode =
     span: text "Short name"
     tdiv(class = "row"):
       text_input(c{"short"}.get_str, "Short name", proc (v: string) = upd(%*{"short": v}),
-                 cls = "in short", placeholder = switch_title(c, n).substr(0, 3))
-      span(class = "note"): text "Up to 4 letters, for the main screen"
+                 cls = "in short", placeholder = switch_title(c, n))
+      span(class = "note"): text "Up to 4 letters for the main screen; left empty, it shows the name"
 
 proc icon_button(label, glyph: string, enabled: bool, act: proc ()): VNode =
   buildHtml(button(class = "btn icon", `aria-label` = label, title = label, disabled = not enabled)):
