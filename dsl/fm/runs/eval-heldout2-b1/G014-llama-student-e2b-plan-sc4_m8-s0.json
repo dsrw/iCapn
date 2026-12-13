@@ -1,0 +1,310 @@
+{
+ "case": "G014",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.94,
+   "wall": 2.94,
+   "tok": {
+    "prompt": 208,
+    "output": 136
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.94,
+   "wall": 5.94,
+   "tok": {
+    "prompt": 1273,
+    "output": 247
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "revv d20",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the channel through the device's effects on MIDI ch 4: green (bypass), purple (ch 4 CC20 = 1), red (ch 4 CC20 = 2), then back to green; the light matches the channel colour."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the device's effects loop on/off via CC 24 on MIDI ch 4 (bypass ch 4 CC24)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "revv d20",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the channel through the device's effects on MIDI ch 4: green (bypass), purple (ch 4 CC20 = 1), red (ch 4 CC20 = 2), then back to green; the light matches the channel colour."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the device's effects loop on/off via CC 24 on MIDI ch 4 (bypass ch 4 CC24)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the device's effects on MIDI ch 4: green (bypass), purple (ch 4 CC20 = 1), red (ch 4 CC20 = 2), then back to green; the light matches the channel colour",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "channel",
+      "channel": 4,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "green",
+        "colour": "green",
+        "label": "Green",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "purple",
+        "colour": "purple",
+        "label": "Purple",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "red",
+        "colour": "red",
+        "label": "Red",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "green",
+        "colour": "green",
+        "label": "Green",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the device's effects loop on/off via CC 24 on MIDI ch 4 (bypass ch 4 CC24)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "blue",
+      "label": "FX Loop"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 13,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20,
+   24
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "revv d20",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the channel through the device's effects on MIDI ch 4: green (bypass), purple (ch 4 CC20 = 1), red (ch 4 CC20 = 2), then back to green; the light matches the channel colour."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the device's effects loop on/off via CC 24 on MIDI ch 4 (bypass ch 4 CC24)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 8.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "revv d20",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 24
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "green",
+     "purple",
+     "red"
+    ],
+    "default": "green"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "green": "00FF00",
+      "purple": "800080",
+      "red": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "green": "Green",
+      "purple": "Purple",
+      "red": "Red"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "channel"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "channel"
+         },
+         "cases": {
+          "green": 0,
+          "purple": 1,
+          "red": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX Loop",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 8.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 13,
+  "fails": [
+   "press 1: midi want @[\"cc ch4 cc20 2\"] got @[\"cc ch4 cc20 1\"]",
+   "press 1: midi want @[\"cc ch4 cc20 3\"] got @[\"cc ch4 cc20 2\"]",
+   "press 1: midi want @[\"cc ch4 cc20 1\"] got @[\"cc ch4 cc20 0\"]",
+   "press 1: midi want @[\"cc ch4 cc20 2\"] got @[\"cc ch4 cc20 1\"]"
+  ]
+ },
+ "invented": []
+}

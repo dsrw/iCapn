@@ -1,0 +1,500 @@
+{
+ "case": "G046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 988,
+    "output": 320,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000492,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 9688,
+    "output": 333,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00293,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RJM Effect Gizmo",
+    "controls_mentioned": [
+     "wah",
+     "compressor",
+     "OD",
+     "fuzz",
+     "chorus",
+     "delay"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching on/off toggle of the wah loop: sends ch15 CC1 value 127 on press to engage, value 0 on next press to bypass."
+     },
+     {
+      "number": 2,
+      "does": "Latching on/off toggle of the compressor loop: sends ch15 CC2 value 127 on press to engage, value 0 on next press to bypass."
+     },
+     {
+      "number": 3,
+      "does": "Latching on/off toggle of the OD loop: sends ch15 CC3 value 127 on press to engage, value 0 on next press to bypass."
+     },
+     {
+      "number": 4,
+      "does": "Latching on/off toggle of the fuzz loop: sends ch15 CC4 value 127 on press to engage, value 0 on next press to bypass."
+     },
+     {
+      "number": 5,
+      "does": "Latching on/off toggle of the chorus loop: sends ch15 CC5 value 127 on press to engage, value 0 on next press to bypass."
+     },
+     {
+      "number": 6,
+      "does": "Latching on/off toggle of the delay loop: sends ch15 CC6 value 127 on press to engage, value 0 on next press to bypass."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off toggle of the wah loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "white",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off toggle of the compressor loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "white",
+      "label": "COMP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off toggle of the OD loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "white",
+      "label": "OD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching on/off toggle of the fuzz loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "white",
+      "label": "FUZZ"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching on/off toggle of the chorus loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "white",
+      "label": "CHORUS"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching on/off toggle of the delay loop",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "RJM Effect Gizmo",
+  "controls_mentioned": [
+   "wah",
+   "compressor",
+   "OD",
+   "fuzz",
+   "chorus",
+   "delay"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching on/off toggle of the wah loop: sends ch15 CC1 value 127 on press to engage, value 0 on next press to bypass."
+   },
+   {
+    "number": 2,
+    "does": "Latching on/off toggle of the compressor loop: sends ch15 CC2 value 127 on press to engage, value 0 on next press to bypass."
+   },
+   {
+    "number": 3,
+    "does": "Latching on/off toggle of the OD loop: sends ch15 CC3 value 127 on press to engage, value 0 on next press to bypass."
+   },
+   {
+    "number": 4,
+    "does": "Latching on/off toggle of the fuzz loop: sends ch15 CC4 value 127 on press to engage, value 0 on next press to bypass."
+   },
+   {
+    "number": 5,
+    "does": "Latching on/off toggle of the chorus loop: sends ch15 CC5 value 127 on press to engage, value 0 on next press to bypass."
+   },
+   {
+    "number": 6,
+    "does": "Latching on/off toggle of the delay loop: sends ch15 CC6 value 127 on press to engage, value 0 on next press to bypass."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RJM Effect Gizmo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 1
+    },
+    "state": "wah_on"
+   },
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 2
+    },
+    "state": "compressor_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 3
+    },
+    "state": "od_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 4
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 5
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 6
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

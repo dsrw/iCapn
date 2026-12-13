@@ -1,0 +1,766 @@
+{
+ "case": "L0041",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.6,
+   "wall": 4.6,
+   "tok": {
+    "prompt": 234,
+    "output": 206
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.51,
+   "wall": 7.51,
+   "tok": {
+    "prompt": 1379,
+    "output": 320
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.45,
+   "wall": 8.45,
+   "tok": {
+    "prompt": 1379,
+    "output": 299
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper on channel 5: sends CC 81 value 127 on press and CC 81 value 0 on release; LED red when looper is active, green when playing, orange when overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Boost on/off toggle on channel 5: toggles boost bypass on CC 17 value 127 (on) and 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 5: sends CC 30 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal on channel 5: sends CC 7 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal on channel 5: sends CC 7 value 127."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper on channel 5: sends CC 81 value 127 on press and CC 81 value 0 on release; LED red when looper is active, green when playing, orange when overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Boost on/off toggle on channel 5: toggles boost bypass on CC 17 value 127 (on) and 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 5: sends CC 30 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal on channel 5: sends CC 7 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal on channel 5: sends CC 7 value 127."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: CC 81 = 127 on press, 0 on release; red = rec, green = play, orange = overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 81,
+      "record_value": 127,
+      "play_cc": 81,
+      "play_value": 127,
+      "overdub_cc": 81,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Boost on/off toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo CC 30 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal on channel 5",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "boost"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal on channel 5",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 1 sends nothing when moved"
+   ],
+   "behaviour": {
+    "passed": 20,
+    "checks": 21
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper on channel 5: sends CC 81 value 127 on press and CC 81 value 0 on release; LED red when looper is active, green when playing, orange when overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Boost on/off toggle on channel 5: toggles boost bypass on CC 17 value 127 (on) and 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 5: sends CC 30 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal on channel 5: sends CC 7 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal on channel 5: sends CC 7 value 127."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper on channel 5: sends CC 81 value 127 on press and CC 81 value 0 on release; LED red when looper is active, green when playing, orange when overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Boost on/off toggle on channel 5: toggles boost bypass on CC 17 value 127 (on) and 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 5: sends CC 30 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume pedal on channel 5: sends CC 7 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal on channel 5: sends CC 7 value 127."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: CC 81 127 on press, 0 on release, red/green/orange",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 81,
+      "record_value": 127,
+      "play_cc": 81,
+      "play_value": 127,
+      "overdub_cc": 81,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Boost on/off toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   7,
+   17,
+   30,
+   81
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "Kemper Player",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper on channel 5: sends CC 81 value 127 on press and CC 81 value 0 on release; LED red when looper is active, green when playing, orange when overdubbing."
+   },
+   {
+    "number": 2,
+    "does": "Boost on/off toggle on channel 5: toggles boost bypass on CC 17 value 127 (on) and 0 (off)."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo on channel 5: sends CC 30 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Volume pedal on channel 5: sends CC 7 value 127."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal on channel 5: sends CC 7 value 127."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 20.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Player",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 81,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 81,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 81,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 5,
+                "cc": 81,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 5,
+                  "cc": 81,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 81,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 20.6,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

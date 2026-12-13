@@ -1,0 +1,1001 @@
+{
+ "case": "S0080",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.62,
+   "wall": 5.62,
+   "tok": {
+    "prompt": 300,
+    "output": 255
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.7,
+   "wall": 7.7,
+   "tok": {
+    "prompt": 1513,
+    "output": 287
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.53,
+   "wall": 10.53,
+   "tok": {
+    "prompt": 1513,
+    "output": 346
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.89,
+   "wall": 10.89,
+   "tok": {
+    "prompt": 300,
+    "output": 353
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.17,
+   "wall": 13.17,
+   "tok": {
+    "prompt": 1611,
+    "output": 447
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.17,
+   "wall": 12.17,
+   "tok": {
+    "prompt": 1611,
+    "output": 403
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends tap tempo on ch 15 CC50 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Sends momentary stutter on ch 15 CC51 value 127 on press, 0 on release."
+     },
+     {
+      "number": 5,
+      "does": "Function key, nothing on its own; while held it changes switch 1 and switch 2 to momentary effects: switch 1 becomes momentary phaser-rate jump on ch 15 CC52 value 127 on press, 0 on release; switch 2 becomes momentary flanger sweep on ch 15 CC53 value 127 on press, 0 on release; both purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends tap tempo on ch 15 CC50 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Sends momentary stutter on ch 15 CC51 value 127 on press, 0 on release."
+     },
+     {
+      "number": 5,
+      "does": "Function key, nothing on its own; while held it changes switch 1 and switch 2 to momentary effects: switch 1 becomes momentary phaser-rate jump on ch 15 CC52 value 127 on press, 0 on release; switch 2 becomes momentary flanger sweep on ch 15 CC53 value 127 on press, 0 on release; both purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles phaser bypass on ch 15 CC40",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "blue",
+      "label": "PHASER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles flanger bypass on ch 15 CC41",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flanger",
+      "colour": "green",
+      "label": "FLANGER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends tap tempo on ch 15 CC50 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 50,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary stutter: CC51 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 51,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "STUTTER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Function key; while held, switches 1 and 2 to momentary effects",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "purple",
+      "label": "FN"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 10,
+    "checks": 20
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends tap tempo on ch 15 CC50 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Sends momentary stutter on ch 15 CC51 value 127 on press, 0 on release."
+     },
+     {
+      "number": 5,
+      "does": "Function key, nothing on its own; while held it changes switch 1 and switch 2 to momentary effects: switch 1 becomes momentary phaser-rate jump on ch 15 CC52 value 127 on press, 0 on release; switch 2 becomes momentary flanger sweep on ch 15 CC53 value 127 on press, 0 on release; both purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends tap tempo on ch 15 CC50 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Sends momentary stutter on ch 15 CC51 value 127 on press, 0 on release."
+     },
+     {
+      "number": 5,
+      "does": "Function key, nothing on its own; while held it changes switch 1 and switch 2 to momentary effects: switch 1 becomes momentary phaser-rate jump on ch 15 CC52 value 127 on press, 0 on release; switch 2 becomes momentary flanger sweep on ch 15 CC53 value 127 on press, 0 on release; both purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles phaser bypass on ch 15 CC40",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "green",
+      "label": "PHASER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles flanger bypass on ch 15 CC41",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flanger",
+      "colour": "blue",
+      "label": "FLANGER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends tap tempo on ch 15 CC50 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 50,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary stutter on ch 15 CC51 value 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 51,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "STUTTER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Function key, nothing on its own; while held it changes switch 1 and switch 2 to momentary effects: switch 1 becomes momentary phaser-rate jump CC52 127/0, switch 2 becomes momentary flanger sweep CC53 127/0, both purple while switch 5 is down",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "purple",
+      "label": "FN"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 10,
+    "checks": 20
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off); switch 1; however, while switch 5 is held, becomes a momentary phaser-rate jump on ch 15 CC52 (127 on, 0 off) and switch 2 becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), both purple while switch 5 is held."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off); switch 2; however, while switch 5 is held, becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), purple while switch 5 is held."
+     },
+     {
+      "number": 3,
+      "does": "Tap: sends ch 15 CC50 value 127; switch 3."
+     },
+     {
+      "number": 4,
+      "does": "Momentary stutter: sends ch 15 CC51 value 127 on press, 0 on release; switch 4."
+     },
+     {
+      "number": 5,
+      "does": "Function key: nothing is sent on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch 15 CC52 and CC53 (127 on, 0 off), purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off); switch 1; however, while switch 5 is held, becomes a momentary phaser-rate jump on ch 15 CC52 (127 on, 0 off) and switch 2 becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), both purple while switch 5 is held."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off); switch 2; however, while switch 5 is held, becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), purple while switch 5 is held."
+     },
+     {
+      "number": 3,
+      "does": "Tap: sends ch 15 CC50 value 127; switch 3."
+     },
+     {
+      "number": 4,
+      "does": "Momentary stutter: sends ch 15 CC51 value 127 on press, 0 on release; switch 4."
+     },
+     {
+      "number": 5,
+      "does": "Function key: nothing is sent on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch 15 CC52 and CC53 (127 on, 0 off), purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles phaser bypass on ch15 CC40; while switch 5 held, momentary phaser-rate jump CC52 and flanger-sweep CC53 (both 127/0, purple",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "phaser",
+      "colour": "blue",
+      "label": "PHASER",
+      "while_held": "sw5",
+      "override_channel": 15,
+      "override_cc": 52,
+      "override_colour": "purple",
+      "override_label": "JUMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles flanger bypass on ch15 CC41; while switch 5 held, momentary flanger sweep CC53 (127/0), purple",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "flanger",
+      "colour": "blue",
+      "label": "FLANGER",
+      "while_held": "sw5",
+      "override_channel": 15,
+      "override_cc": 53,
+      "override_colour": "purple",
+      "override_label": "SWEEP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends ch15 CC50 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 50,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary stutter: CC51 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 51,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "STUTTER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Function key, nothing on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch15 CC52 and CC53 (both 127/0), purple",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "FN"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 5: its description says purple but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off); switch 1; however, while switch 5 is held, becomes a momentary phaser-rate jump on ch 15 CC52 (127 on, 0 off) and switch 2 becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), both purple while switch 5 is held."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off); switch 2; however, while switch 5 is held, becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), purple while switch 5 is held."
+     },
+     {
+      "number": 3,
+      "does": "Tap: sends ch 15 CC50 value 127; switch 3."
+     },
+     {
+      "number": 4,
+      "does": "Momentary stutter: sends ch 15 CC51 value 127 on press, 0 on release; switch 4."
+     },
+     {
+      "number": 5,
+      "does": "Function key: nothing is sent on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch 15 CC52 and CC53 (127 on, 0 off), purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Generic MIDI multi-fx",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off); switch 1; however, while switch 5 is held, becomes a momentary phaser-rate jump on ch 15 CC52 (127 on, 0 off) and switch 2 becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), both purple while switch 5 is held."
+     },
+     {
+      "number": 2,
+      "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off); switch 2; however, while switch 5 is held, becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), purple while switch 5 is held."
+     },
+     {
+      "number": 3,
+      "does": "Tap: sends ch 15 CC50 value 127; switch 3."
+     },
+     {
+      "number": 4,
+      "does": "Momentary stutter: sends ch 15 CC51 value 127 on press, 0 on release; switch 4."
+     },
+     {
+      "number": 5,
+      "does": "Function key: nothing is sent on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch 15 CC52 and CC53 (127 on, 0 off), purple while switch 5 is held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles phaser bypass on ch15 CC40; while sw5 held, momentary phaser-rate jump CC52 and flanger sweep CC53 (purple",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "phaser",
+      "colour": "green",
+      "label": "PHASER",
+      "while_held": "sw5",
+      "override_channel": 15,
+      "override_cc": 52,
+      "override_colour": "purple",
+      "override_label": "JUMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles flanger bypass on ch15 CC41; while sw5 held, momentary flanger sweep CC53 (purple",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "flanger",
+      "colour": "blue",
+      "label": "FLANGER",
+      "while_held": "sw5",
+      "override_channel": 15,
+      "override_cc": 53,
+      "override_colour": "purple",
+      "override_label": "SWEEP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends ch15 CC50 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 50,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary stutter: ch15 CC51 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 51,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "STUTTER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Function key, nothing on its own; while held, switches 1 and 2 to momentary effects",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "yellow",
+      "label": "FN"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 5: its description says purple but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   0,
+   40,
+   41,
+   50,
+   51,
+   52,
+   53,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  2,
+  2,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Generic MIDI multi-fx",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles phaser bypass on ch 15 CC40 (127 = on, 0 = off); switch 1; however, while switch 5 is held, becomes a momentary phaser-rate jump on ch 15 CC52 (127 on, 0 off) and switch 2 becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), both purple while switch 5 is held."
+   },
+   {
+    "number": 2,
+    "does": "Toggles flanger bypass on ch 15 CC41 (127 = on, 0 = off); switch 2; however, while switch 5 is held, becomes a momentary flanger sweep on ch 15 CC53 (127 on, 0 off), purple while switch 5 is held."
+   },
+   {
+    "number": 3,
+    "does": "Tap: sends ch 15 CC50 value 127; switch 3."
+   },
+   {
+    "number": 4,
+    "does": "Momentary stutter: sends ch 15 CC51 value 127 on press, 0 on release; switch 4."
+   },
+   {
+    "number": 5,
+    "does": "Function key: nothing is sent on its own; while held, switches 1 and 2 become momentary phaser-rate jump and flanger-sweep on ch 15 CC52 and CC53 (127 on, 0 off), purple while switch 5 is held."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 60.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Generic MIDI multi-fx",
+   "default_channel": 1
+  },
+  "bindings": {
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 40
+    },
+    "state": "phaser_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 41
+    },
+    "state": "flanger_on"
+   }
+  },
+  "state": [
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "JUMP"
+      }
+     ],
+     "else": "PHASER"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 52,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "phaser_on"
+        },
+        {
+         "op": "effect",
+         "ref": "phaser",
+         "on": {
+          "get": "phaser_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 52,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "SWEEP"
+      }
+     ],
+     "else": "FLANGER"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 53,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "flanger_on"
+        },
+        {
+         "op": "effect",
+         "ref": "flanger",
+         "on": {
+          "get": "flanger_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 53,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 50,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STUTTER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 51,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 51,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FN"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 60.1,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

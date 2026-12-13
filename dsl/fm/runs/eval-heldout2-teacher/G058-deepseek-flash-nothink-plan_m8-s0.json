@@ -1,0 +1,371 @@
+{
+ "case": "G058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 976,
+    "output": 135,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000267,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8498,
+    "output": 233,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.00249,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE300",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper on channel 10, cycling record (CC 50 value 127), play (CC 51 value 127), overdub (CC 50 value 64), play (CC 51 value 127), overdub (CC 50 value 64); switch 1 lights orange while overdubbing."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on channel 10: sends CC 52 value 127 on every press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, play, overdub, play, overdub; orange while overdubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 10,
+      "record_cc": 50,
+      "record_value": 127,
+      "play_cc": 51,
+      "play_value": 127,
+      "overdub_cc": 50,
+      "overdub_value": 64,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: send CC 52 value 127 on every press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 52,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   50,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mooer GE300",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper on channel 10, cycling record (CC 50 value 127), play (CC 51 value 127), overdub (CC 50 value 64), play (CC 51 value 127), overdub (CC 50 value 64); switch 1 lights orange while overdubbing."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo on channel 10: sends CC 52 value 127 on every press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE300",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 51,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 50,
+              "value": 64
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 10,
+                "cc": 51,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 10,
+                  "cc": 51,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 52,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

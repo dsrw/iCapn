@@ -1,0 +1,561 @@
+{
+ "case": "G095",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.27,
+   "wall": 4.27,
+   "tok": {
+    "prompt": 236,
+    "output": 186
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.87,
+   "wall": 6.87,
+   "tok": {
+    "prompt": 1373,
+    "output": 280
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor bypass on channel 9: CC60 (green)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz bypass on channel 9: CC61 (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles flanger bypass on channel 9: CC62 (purple)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on channel 9: CC63 (blue)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on channel 9: CC64 (white)."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turns all five effects off: CC60, CC61, CC62, CC63 and CC64 on channel 9."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor bypass on channel 9: CC60 (green)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz bypass on channel 9: CC61 (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles flanger bypass on channel 9: CC62 (purple)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on channel 9: CC63 (blue)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on channel 9: CC64 (white)."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turns all five effects off: CC60, CC61, CC62, CC63 and CC64 on channel 9."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles compressor bypass on channel 9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles fuzz bypass on channel 9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles flanger bypass on channel 9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flanger",
+      "colour": "purple",
+      "label": "FLANGER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay bypass on channel 9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb bypass on channel 9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: turns all five effects off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "fuzz",
+       "flanger",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   9
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix LT",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles compressor bypass on channel 9: CC60 (green)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles fuzz bypass on channel 9: CC61 (orange)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles flanger bypass on channel 9: CC62 (purple)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on channel 9: CC63 (blue)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb bypass on channel 9: CC64 (white)."
+   },
+   {
+    "number": 6,
+    "does": "Panic: turns all five effects off: CC60, CC61, CC62, CC63 and CC64 on channel 9."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 60
+    },
+    "state": "compressor_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 61
+    },
+    "state": "fuzz_on"
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 62
+    },
+    "state": "flanger_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 63
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 64
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flanger_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "flanger_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FLANGER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "flanger_on"
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": {
+        "get": "flanger_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "flanger_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "flanger",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

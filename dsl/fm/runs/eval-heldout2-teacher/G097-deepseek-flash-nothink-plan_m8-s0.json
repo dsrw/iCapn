@@ -1,0 +1,664 @@
+{
+ "case": "G097",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.97,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 1109,
+    "output": 443,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000676,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.41,
+   "tok": {
+    "prompt": 10974,
+    "output": 733,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.00372,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex + Strymon BigSky",
+    "controls_mentioned": [
+     "the first three switches",
+     "Switch 4",
+     "switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8",
+     "expression pedal 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends Program Change 50 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends Program Change 51 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends Program Change 52 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggles Quad Cortex overdrive bypass via CC35 on channel 6; lit yellow when on."
+     },
+     {
+      "number": 5,
+      "does": "Press: toggles Quad Cortex delay bypass via CC36 on channel 6; lit blue when on."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggles Strymon BigSky bypass via CC102 on channel 10."
+     },
+     {
+      "number": 7,
+      "does": "Hold: sends CC21 value 127 on channel 10 (BigSky Infinite sustain on); release: sends CC21 value 0 (off)."
+     },
+     {
+      "number": 8,
+      "does": "Press: sends CC44 value 127 on channel 6 (Quad Cortex tap tempo)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression: controls Strymon BigSky mix via CC19 on channel 10."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select QC preset 50, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "50",
+      "member": "none",
+      "channel": 6,
+      "program": 50,
+      "colour": "white",
+      "label": "PRESET 50"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select QC preset 51, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "51",
+      "member": "none",
+      "channel": 6,
+      "program": 51,
+      "colour": "white",
+      "label": "PRESET 51"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select QC preset 52, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "52",
+      "member": "none",
+      "channel": 6,
+      "program": 52,
+      "colour": "white",
+      "label": "PRESET 52"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle QC overdrive on/off, yellow when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle QC delay on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle BigSky on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "cyan",
+      "label": "BIGSKY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "BigSky Infinite sustain only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 10,
+      "cc": 21,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "INFINITE"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "QC tap tempo, sends CC44 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "BigSky mix via CC19 on channel 10",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 19
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   10
+  ],
+  "ccs": [
+   19,
+   21,
+   35,
+   36,
+   44,
+   102
+  ],
+  "programs": [
+   50,
+   51,
+   52
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Quad Cortex + Strymon BigSky",
+  "controls_mentioned": [
+   "the first three switches",
+   "Switch 4",
+   "switch 5",
+   "Switch 6",
+   "Switch 7",
+   "Switch 8",
+   "expression pedal 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends Program Change 50 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends Program Change 51 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends Program Change 52 on MIDI channel 6 (Quad Cortex preset); lit when active, others off."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggles Quad Cortex overdrive bypass via CC35 on channel 6; lit yellow when on."
+   },
+   {
+    "number": 5,
+    "does": "Press: toggles Quad Cortex delay bypass via CC36 on channel 6; lit blue when on."
+   },
+   {
+    "number": 6,
+    "does": "Press: toggles Strymon BigSky bypass via CC102 on channel 10."
+   },
+   {
+    "number": 7,
+    "does": "Hold: sends CC21 value 127 on channel 10 (BigSky Infinite sustain on); release: sends CC21 value 0 (off)."
+   },
+   {
+    "number": 8,
+    "does": "Press: sends CC44 value 127 on channel 6 (Quad Cortex tap tempo)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression: controls Strymon BigSky mix via CC19 on channel 10."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex + Strymon BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 35
+    },
+    "state": "overdrive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 36
+    },
+    "state": "delay_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "qc_preset",
+    "type": "enum",
+    "values": [
+     "50",
+     "51",
+     "52"
+    ],
+    "default": "50"
+   }
+  ],
+  "groups": [
+   {
+    "id": "qc_preset",
+    "kind": "radio",
+    "state": "qc_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "50"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 50",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "50"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "51"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 51",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "51"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 51
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "52"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 52",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "52"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 52
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "INFINITE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 21,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 19,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,840 @@
+{
+ "case": "G089",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.39,
+   "wall": 6.39,
+   "tok": {
+    "prompt": 270,
+    "output": 299
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.44,
+   "wall": 13.44,
+   "tok": {
+    "prompt": 1511,
+    "output": 558
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 1 (rig 1), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 2 (rig 2), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 3 (rig 3), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles BigSky bypass on channel 2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 21 value 127 on channel 2 (momentary: 127 on press, 0 on release)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 3 value 127 on channel 3 (loop 1), each press, the Ditto runs rec, play, dub, play itself; switch 7 sends CC 5 value 0 on channel 3 to stop the loop."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC 5 value 127 on channel 3 to stop the loop."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 1 (rig 1), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 2 (rig 2), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 3 (rig 3), lit when active, unlit when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles BigSky bypass on channel 2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 21 value 127 on channel 2 (momentary: 127 on press, 0 on release)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 3 value 127 on channel 3 (loop 1), each press, the Ditto runs rec, play, dub, play itself; switch 7 sends CC 5 value 0 on channel 3 to stop the loop."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC 5 value 127 on channel 3 to stop the loop."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rig 1 via PC 0 on channel 1; lit when active, unlit when bypassed",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select rig 2 via PC 1 on channel 2; lit when active, unlit when bypassed",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "2",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "green",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select rig 3 via PC 2 on channel 3; lit when active, unlit when bypassed",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "3",
+      "member": "none",
+      "channel": 3,
+      "program": 2,
+      "colour": "blue",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle BigSky bypass on channel 2 CC102 (127 = on, 0 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "purple",
+      "label": "BIGSKY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary CC 21 value 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 21,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "INF"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Loop 1: CC 3 value 127 each press, rec/play/dub/play; CC 5 value 0 to stop",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "loop1",
+      "channel": 3,
+      "record_cc": 3,
+      "record_value": 127,
+      "play_cc": 3,
+      "play_value": 127,
+      "overdub_cc": 3,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop loop 1 via CC 5 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 3,
+      "cc": 5,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 27,
+    "checks": 33
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3
+  ],
+  "ccs": [
+   3,
+   5,
+   21,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on channel 1 (rig 1), lit when active, unlit when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on channel 2 (rig 2), lit when active, unlit when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on channel 3 (rig 3), lit when active, unlit when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles BigSky bypass on channel 2 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 21 value 127 on channel 2 (momentary: 127 on press, 0 on release)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends CC 3 value 127 on channel 3 (loop 1), each press, the Ditto runs rec, play, dub, play itself; switch 7 sends CC 5 value 0 on channel 3 to stop the loop."
+   },
+   {
+    "number": 7,
+    "does": "Press sends CC 5 value 127 on channel 3 to stop the loop."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 19.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "INF",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "0000FF",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop1",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 3,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop1"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop1",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 3,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop1"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop1",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 3,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop1"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop1",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 3,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "loop1"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "loop1",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 3,
+                  "cc": 3,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 3,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 3,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 3,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop1",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 5,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 19.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 27,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog1\"] got @[\"pc ch2 prog1\"]",
+   "release 6: midi want @[] got @[\"cc ch3 cc3 0\"]",
+   "release 6: midi want @[] got @[\"cc ch3 cc3 0\"]",
+   "release 6: midi want @[] got @[\"cc ch3 cc3 0\"]",
+   "press 3: midi want @[\"pc ch1 prog2\"] got @[\"pc ch3 prog2\"]",
+   "release 6: midi want @[] got @[\"cc ch3 cc3 0\"]"
+  ]
+ },
+ "invented": []
+}

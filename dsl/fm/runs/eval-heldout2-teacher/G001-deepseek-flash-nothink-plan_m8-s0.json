@@ -1,0 +1,283 @@
+{
+ "case": "G001",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 978,
+    "output": 150,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000285,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 8776,
+    "output": 232,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00261,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "dd-200",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles bypass on MIDI ch 3: CC 80, value 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo on MIDI ch 3: CC 81, value 127."
+     },
+     {
+      "number": 3,
+      "does": "Momentary hold on MIDI ch 3: CC 82, value 127 while pressed down, 0 when released."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching bypass toggle for the dd200 on ch 3, CC 80 (127 on / 0 off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd200",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: sends CC 81 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 81,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary hold: CC 82 value 127 while down, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 82,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "dd-200",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles bypass on MIDI ch 3: CC 80, value 127 on / 0 off."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo on MIDI ch 3: CC 81, value 127."
+   },
+   {
+    "number": 3,
+    "does": "Momentary hold on MIDI ch 3: CC 82, value 127 while pressed down, 0 when released."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "dd-200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dd200": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 80
+    },
+    "state": "dd200_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dd200_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dd200_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd200_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd200",
+       "on": {
+        "get": "dd200_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 82,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

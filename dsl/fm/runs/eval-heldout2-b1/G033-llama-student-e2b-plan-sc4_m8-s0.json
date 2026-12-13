@@ -1,0 +1,510 @@
+{
+ "case": "G033",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.13,
+   "wall": 2.13,
+   "tok": {
+    "prompt": 203,
+    "output": 100
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.15,
+   "wall": 3.15,
+   "tok": {
+    "prompt": 1243,
+    "output": 94
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.19,
+   "wall": 3.19,
+   "tok": {
+    "prompt": 1243,
+    "output": 95
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.37,
+   "wall": 2.37,
+   "tok": {
+    "prompt": 203,
+    "output": 81
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.72,
+   "wall": 3.72,
+   "tok": {
+    "prompt": 1224,
+    "output": 110
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.37,
+   "wall": 3.37,
+   "tok": {
+    "prompt": 1224,
+    "output": 96
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the El Capistan bypass on/off: ch2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the Pitch Fork bypass on/off: ch16 CC20 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the El Capistan bypass on/off: ch2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the Pitch Fork bypass on/off: ch16 CC20 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the El Capistan effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "blue",
+      "label": "EL CAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the Pitch Fork effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_fork",
+      "colour": "green",
+      "label": "PITCH"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 2 but the layout leaves it out"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 9
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the El Capistan bypass on/off: ch2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the Pitch Fork bypass on/off: ch16 CC20 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the El Capistan bypass on/off: ch2 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the Pitch Fork bypass on/off: ch16 CC20 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the El Capistan effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "green",
+      "label": "El Capistan"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the Pitch Fork effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_fork",
+      "colour": "blue",
+      "label": "Pitch Fork"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 2 but the layout leaves it out"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 9
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: bypass ch2 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the pitch_fork on/off: bypass ch16 CC20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: bypass ch2 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the pitch_fork on/off: bypass ch16 CC20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the El Capistan effect on/off, bypass ch2 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "blue",
+      "label": "EL Capistan"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the pitch_fork effect on/off, bypass ch16 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_fork",
+      "colour": "green",
+      "label": "Pitch Fork"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 2 but the layout leaves it out"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 9
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: bypass ch2 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the pitch_fork on/off: bypass ch16 CC20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: bypass ch2 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the pitch_fork on/off: bypass ch16 CC20."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the El Capistan effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "blue",
+      "label": "EL_CAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the pitch_fork effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_fork",
+      "colour": "green",
+      "label": "PITCH"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 2 but the layout leaves it out"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 9
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   16
+  ],
+  "ccs": [
+   20,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Expression 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the El Capistan on/off: bypass ch2 CC102."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the pitch_fork on/off: bypass ch16 CC20."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 18.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitch_fork": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "pitch_fork_on"
+   },
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitch_fork_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "EL CAP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_fork_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PITCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_fork_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch_fork",
+       "on": {
+        "get": "pitch_fork_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 17.9,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 6,
+  "fails": [
+   "exp 2 toe switch: midi want @[\"cc ch16 cc20 127\"] got @[] (expression exp2)",
+   "exp 2 toe switch: midi want @[\"cc ch16 cc20 0\"] got @[] (expression exp2)",
+   "exp 2 toe switch: midi want @[\"cc ch16 cc20 127\"] got @[] (expression exp2)"
+  ]
+ },
+ "invented": []
+}

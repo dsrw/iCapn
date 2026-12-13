@@ -1,0 +1,147 @@
+{
+ "name": "G039",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch1 prog1"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc51 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc53 127"
+   ],
+   "led": {
+    "7": "lit"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc69 127"
+   ],
+   "led": {
+    "10": "lit"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch1 prog2"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit",
+    "4": "dark",
+    "5": "lit",
+    "7": "lit",
+    "10": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc51 0"
+   ],
+   "led": {
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc69 0"
+   ],
+   "led": {
+    "10": "dark"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

@@ -1,0 +1,533 @@
+{
+ "case": "R0011",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.81,
+   "wall": 4.81,
+   "tok": {
+    "prompt": 218,
+    "output": 220
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.85,
+   "wall": 9.85,
+   "tok": {
+    "prompt": 1389,
+    "output": 405
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on channel 11 (preset 1); only one of switches 1-3 lit."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on channel 11 (preset 2); only one of switches 1-3 lit."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on channel 11 (preset 3); only one of switches 1-3 lit."
+     },
+     {
+      "number": 4,
+      "does": "Toggles bypass on/off via CC 102 on channel 11."
+     },
+     {
+      "number": 5,
+      "does": "Momentary infinite hold: sends CC 97 value 127 on channel 11 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 100 on channel 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on channel 11 (preset 1); only one of switches 1-3 lit."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on channel 11 (preset 2); only one of switches 1-3 lit."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on channel 11 (preset 3); only one of switches 1-3 lit."
+     },
+     {
+      "number": 4,
+      "does": "Toggles bypass on/off via CC 102 on channel 11."
+     },
+     {
+      "number": 5,
+      "does": "Momentary infinite hold: sends CC 97 value 127 on channel 11 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 100 on channel 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 (PC 10) on channel 11; only one of switches 1-3 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 11,
+      "program": 10,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 (PC 11) on channel 11; only one of switches 1-3 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "2",
+      "member": "none",
+      "channel": 11,
+      "program": 11,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 (PC 12) on channel 11; only one of switches 1-3 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "3",
+      "member": "none",
+      "channel": 11,
+      "program": 12,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle bypass on/off via CC 102 on channel 11",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "amber",
+      "label": "Bypass"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary infinite hold: CC 97 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "Hold"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sending CC 100 on channel 11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   97,
+   100,
+   102
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "BigSky",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 10 on channel 11 (preset 1); only one of switches 1-3 lit."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 11 on channel 11 (preset 2); only one of switches 1-3 lit."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 12 on channel 11 (preset 3); only one of switches 1-3 lit."
+   },
+   {
+    "number": 4,
+    "does": "Toggles bypass on/off via CC 102 on channel 11."
+   },
+   {
+    "number": 5,
+    "does": "Momentary infinite hold: sends CC 97 value 127 on channel 11 while held, CC 97 value 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sending CC 100 on channel 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 14.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Hold",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 14.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

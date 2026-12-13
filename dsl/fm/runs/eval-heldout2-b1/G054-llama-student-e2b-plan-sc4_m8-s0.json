@@ -1,0 +1,521 @@
+{
+ "case": "G054",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 48.7,
+   "wall": 48.7,
+   "tok": {
+    "prompt": 198,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 117 (char 116)')"
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.38,
+   "wall": 6.38,
+   "tok": {
+    "prompt": 198,
+    "output": 195
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.57,
+   "wall": 8.57,
+   "tok": {
+    "prompt": 1322,
+    "output": 275
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 117 (char 116)')"
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "ampero ii stage looper",
+    "controls_mentioned": [
+     "each one as 127 when I step on the switch and then the same CC with 0 when I lift my foot"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec (CC 70, 127), then play (CC 71, 127), then overdub (CC 72, 127), then play (CC 71, 127), then overdub (CC 72, 127)."
+     },
+     {
+      "number": 2,
+      "does": "Release cycles the looper: rec (CC 70, 0), then play (CC 127), then overdub (CC 127), then play (CC 127), then overdub (CC 127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "ampero ii stage looper",
+    "controls_mentioned": [
+     "each one as 127 when I step on the switch and then the same CC with 0 when I lift my foot"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec (CC 70, 127), then play (CC 71, 127), then overdub (CC 72, 127), then play (CC 71, 127), then overdub (CC 72, 127)."
+     },
+     {
+      "number": 2,
+      "does": "Release cycles the looper: rec (CC 70, 0), then play (CC 127), then overdub (CC 127), then play (CC 127), then overdub (CC 127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the looper rec -> play -> overdub -> play -> overdub, each step sending its own CC",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 6,
+      "record_cc": 70,
+      "record_value": 127,
+      "play_cc": 71,
+      "play_value": 127,
+      "overdub_cc": 72,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Release cycles the looper rec -> play -> overdub -> play -> overdub, each step sending its own CC",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "looper",
+      "channel": 6,
+      "cc": 70,
+      "steps": [
+       {
+        "value": "rec",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 127,
+        "cc": -1
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY",
+        "cc_value": 127,
+        "cc": -1
+       },
+       {
+        "value": "overdub",
+        "colour": "blue",
+        "label": "OVERDUB",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "ampero ii stage looper",
+  "controls_mentioned": [
+   "each one as 127 when I step on the switch and then the same CC with 0 when I lift my foot"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the looper: rec (CC 70, 127), then play (CC 71, 127), then overdub (CC 72, 127), then play (CC 71, 127), then overdub (CC 72, 127)."
+   },
+   {
+    "number": 2,
+    "does": "Release cycles the looper: rec (CC 70, 0), then play (CC 127), then overdub (CC 127), then play (CC 127), then overdub (CC 127)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 63.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "ampero ii stage looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped",
+     "rec",
+     "play",
+     "overdub"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "0000FF",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 70,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 6,
+            "cc": 71,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 6,
+              "cc": 72,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 6,
+                "cc": 71,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 6,
+                  "cc": 71,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 70,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 71,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 72,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "rec": "FF0000",
+      "play": "00FF00",
+      "overdub": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "rec": "REC",
+      "play": "PLAY",
+      "overdub": "OVERDUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "looper"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 70,
+        "value": {
+         "match": {
+          "get": "looper"
+         },
+         "cases": {
+          "rec": 127,
+          "play": 127,
+          "overdub": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 63.7,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

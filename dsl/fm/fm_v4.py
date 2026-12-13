@@ -477,15 +477,69 @@ def run_plan(case, target, seed, rec):
     return tree
 
 
+def run_plan_checked(case, target, seed, rec, tries):
+    """One answer, as for a real user, but checked against itself (selfcheck.py) instead of a spec:
+    on any disagreement, sample again (plan only, then layout and plan alternately) and keep the
+    attempt with the fewest disagreements. The behaviour spec is scored per attempt for the record
+    only; it never picks the answer."""
+    import selfcheck
+    given = case["given_bindings"]
+    _groups.clear()
+    _groups.update(case.get("given_groups", {}))
+    facts = midi_facts(case["prompt"], given)
+    rec["facts"] = facts
+    rec["selfcheck"] = []
+    best, layout, raw = None, None, None
+    for att in range(tries):
+        s = seed if att == 0 else (seed or 0) * 1000 + 7 * att + 1   # nonzero: sampled, not greedy
+        if layout is None or att % 2 == 0:
+            layout = get_layout(case, s, target, rec)
+            raw = rec.get("layout_raw")
+            if layout is None:
+                continue
+        heads = C.v2_controls(layout)
+        [r] = fm_device.run_jobs([plan_job(case, layout, heads, facts, s)], target)
+        rec["calls"] += H.model_calls([r])
+        if not r.get("ok"):
+            rec["rounds"].append({"round": att, "stage": "plan", "error": r.get("error")})
+            continue
+        plan = ints_back(json.loads(r["json"]))
+        pats = [normalise({"pattern": plan[h["id"]]["pattern"]}) if h["id"] in plan else None for h in heads]
+        tree = P.assemble(layout, None, pats, given)
+        errs = H.validate(tree)
+        mism = selfcheck.mismatches(case["prompt"], facts, raw or {}, tree, errs, given)
+        beh = H.behaviour(case, tree) if not errs else None
+        rec["rounds"].append({"round": att, "layout": layout, "layout_raw": raw, "plan": plan, "errors": errs,
+                              "selfcheck": mism, "behaviour": beh and {k: beh[k] for k in ("passed", "checks")}})
+        rec["selfcheck"].append(len(mism))
+        if best is None or len(mism) < best[0]:
+            best = (len(mism), tree, errs, att)
+        if not mism:
+            break
+    if best is None:
+        return None
+    rec["picked"] = best[3]
+    if best[2]:   # the pick is invalid: mark the last round so valid_final reports it
+        rec["rounds"].append({"round": "picked", "errors": best[2]})
+    else:
+        rec["rounds"].append({"round": "picked"})
+    return best[1]
+
+
+def c_checked(case, passes):
+    return "plan" in passes and case.get("_self_check", 0) > 1
+
+
 def run_case(case, target, seed, tag, passes, votes):
-    mode = "plan" if "plan" in passes else (
+    mode = ("plan" + (f"+sc{case['_self_check']}" if c_checked(case, passes) else "")) if "plan" in passes else (
         "v4:" + "+".join(p for p in ALL_PASSES if p in passes) + (f"x{votes}" if "choose" in passes else ""))
     if P.MENU_REV > 1:
         mode += f"/m{P.MENU_REV}"
     rec = {"case": case["id"], "target": target, "mode": mode, "seed": seed, "calls": [], "rounds": []}
     t = time.time()
     try:
-        tree = (run_plan if "plan" in passes else
+        tree = ((lambda c, t, s, r: run_plan_checked(c, t, s, r, c["_self_check"])) if c_checked(case, passes) else
+                run_plan if "plan" in passes else
                 lambda c, t, s, r: run_v4(c, t, s, r, passes, votes))(case, target, seed, rec)
     except Exception as ex:
         tree = None
@@ -523,6 +577,8 @@ def main():
     ap.add_argument("--case-file", help="JSONL case file (cases.py format); --cases all runs every case")
     ap.add_argument("--no-corrections", action="store_true",
                     help="plan mode: one answer, no retries from the checks (how a real user's request runs)")
+    ap.add_argument("--self-check", type=int, default=0,
+                    help="plan mode: up to N attempts, re-sampled while selfcheck.py finds disagreements")
     ap.add_argument("--shard", default="1/1", help="i/n: run every n-th case starting at the i-th")
     ap.add_argument("--net-reruns", type=int, default=3, help="re-run cases lost to the network this many times")
     a = ap.parse_args()
@@ -545,6 +601,8 @@ def main():
     if a.no_corrections:
         for c in cases.values():
             c["_corrections"] = False
+    for c in cases.values():
+        c["_self_check"] = a.self_check
     i, n = (int(x) for x in a.shard.split("/"))
     work = [(cid, tgt, int(sd)) for cid in sel[i - 1::n] for tgt in a.target.split(",") for sd in a.seeds.split(",")]
     for attempt in range(a.net_reruns + 1):

@@ -1,0 +1,964 @@
+{
+ "case": "G075",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.44,
+   "wall": 9.44,
+   "tok": {
+    "prompt": 224,
+    "output": 432
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 18.03,
+   "wall": 18.03,
+   "tok": {
+    "prompt": 1584,
+    "output": 763
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles tuner on/off via CC 68 on channel 1: 127 on one press, 0 on the next."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles tuner on/off via CC 68 on channel 1: 127 on one press, 0 on the next."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 1 to 4, one of four, all on channel 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Snapshot 1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "Snapshot 2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Snapshot 3",
+        "cc_value": 2,
+        "cc": 69
+       },
+       {
+        "value": "4",
+        "colour": "blue",
+        "label": "Snapshot 4",
+        "cc_value": 3,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 1 to 4, one of four, all on channel 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Snapshot 1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "Snapshot 2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Snapshot 3",
+        "cc_value": 2,
+        "cc": 69
+       },
+       {
+        "value": "4",
+        "colour": "blue",
+        "label": "Snapshot 4",
+        "cc_value": 3,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 1 to 4, one of four, all on channel 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Snapshot 1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "Snapshot 2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Snapshot 3",
+        "cc_value": 2,
+        "cc": 69
+       },
+       {
+        "value": "4",
+        "colour": "blue",
+        "label": "Snapshot 4",
+        "cc_value": 3,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select snapshot 1 to 4, one of four, all on channel 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Snapshot 1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "Snapshot 2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Snapshot 3",
+        "cc_value": 2,
+        "cc": 69
+       },
+       {
+        "value": "4",
+        "colour": "blue",
+        "label": "Snapshot 4",
+        "cc_value": 3,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, sends CC 64 value 127 on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Tap"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tuner on/off via CC 68, 127 on one press, 0 on the next",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "purple",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 13,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   64,
+   68,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 69 value 0 on channel 1 to call snapshot 1; press again sends CC 69 value 1 to call snapshot 2; press again sends CC 69 value 2 to call snapshot 3; press again sends CC 69 value 3 to call snapshot 4; all on channel 1."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles tuner on/off via CC 68 on channel 1: 127 on one press, 0 on the next."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 27.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 68
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FFA000",
+      "3": "FF8000",
+      "4": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snapshot 1",
+      "2": "Snapshot 2",
+      "3": "Snapshot 3",
+      "4": "Snapshot 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FFA000",
+      "3": "FF8000",
+      "4": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snapshot 1",
+      "2": "Snapshot 2",
+      "3": "Snapshot 3",
+      "4": "Snapshot 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FFA000",
+      "3": "FF8000",
+      "4": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snapshot 1",
+      "2": "Snapshot 2",
+      "3": "Snapshot 3",
+      "4": "Snapshot 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FFA000",
+      "3": "FF8000",
+      "4": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snapshot 1",
+      "2": "Snapshot 2",
+      "3": "Snapshot 3",
+      "4": "Snapshot 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "snapshot"
+         },
+         "4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 69,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "00FF00",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 27.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 13,
+  "fails": [
+   "press 1: midi want @[\"cc ch1 cc69 0\"] got @[\"cc ch1 cc69 1\"]",
+   "press 2: midi want @[\"cc ch1 cc69 1\"] got @[\"cc ch1 cc69 3\"]",
+   "press 4: midi want @[\"cc ch1 cc69 3\"] got @[\"cc ch1 cc69 0\"]"
+  ]
+ },
+ "invented": []
+}

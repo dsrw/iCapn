@@ -1,0 +1,626 @@
+{
+ "case": "S0070",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.33,
+   "wall": 6.33,
+   "tok": {
+    "prompt": 301,
+    "output": 286
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.13,
+   "wall": 11.13,
+   "tok": {
+    "prompt": 1527,
+    "output": 463
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss MS-3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on MIDI channel 3 CC16 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on MIDI channel 3 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI channel 3 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI channel 3 CC19 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Sends tap tempo on MIDI channel 3 CC70 value 127."
+     },
+     {
+      "number": 6,
+      "does": "Cycles delay time between short, medium and long on MIDI channel 3 CC71 with values 20 (short), 64 (medium), 110 (long) and back to 20."
+     },
+     {
+      "number": 7,
+      "does": "Momentary killswitch on MIDI channel 3 CC72 value 127 while held, 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss MS-3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on MIDI channel 3 CC16 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on MIDI channel 3 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI channel 3 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI channel 3 CC19 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Sends tap tempo on MIDI channel 3 CC70 value 127."
+     },
+     {
+      "number": 6,
+      "does": "Cycles delay time between short, medium and long on MIDI channel 3 CC71 with values 20 (short), 64 (medium), 110 (long) and back to 20."
+     },
+     {
+      "number": 7,
+      "does": "Momentary killswitch on MIDI channel 3 CC72 value 127 while held, 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles comp bypass on MIDI channel 3 CC16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles drive bypass on MIDI channel 3 CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles chorus bypass on MIDI channel 3 CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay bypass on MIDI channel 3 CC19",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Sends tap tempo on MIDI channel 3 CC70 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycles delay time between short, medium and long on MIDI channel 3 CC71",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_time",
+      "channel": 3,
+      "cc": 71,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "green",
+        "label": "SHORT",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "MEDIUM",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "red",
+        "label": "LONG",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Momentary killswitch on MIDI channel 3 CC72 value 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 72,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Boss MS-3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on MIDI channel 3 CC16 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive bypass on MIDI channel 3 CC17 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on MIDI channel 3 CC18 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on MIDI channel 3 CC19 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Sends tap tempo on MIDI channel 3 CC70 value 127."
+   },
+   {
+    "number": 6,
+    "does": "Cycles delay time between short, medium and long on MIDI channel 3 CC71 with values 20 (short), 64 (medium), 110 (long) and back to 20."
+   },
+   {
+    "number": 7,
+    "does": "Momentary killswitch on MIDI channel 3 CC72 value 127 while held, 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 17.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss MS-3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 16
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 17
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 18
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_time",
+    "type": "enum",
+    "values": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "default": "short"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "00FF00",
+      "medium": "FFA000",
+      "long": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "SHORT",
+      "medium": "MEDIUM",
+      "long": "LONG"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_time"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 71,
+        "value": {
+         "match": {
+          "get": "delay_time"
+         },
+         "cases": {
+          "short": 20,
+          "medium": 64,
+          "long": 110
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 72,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 72,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 17.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

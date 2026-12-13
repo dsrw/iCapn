@@ -1,0 +1,467 @@
+{
+ "case": "L0071",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.95,
+   "wall": 3.95,
+   "tok": {
+    "prompt": 223,
+    "output": 176
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.51,
+   "wall": 9.51,
+   "tok": {
+    "prompt": 1354,
+    "output": 381
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "quad cortex ch2",
+    "controls_mentioned": [
+     "b1 looper",
+     "b2",
+     "b3",
+     "b4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the b1 looper: rec (CC 53 = 127, red), then play (CC 54 = 127, green), then dub (CC 53 = 127, orange), then stopped (white)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 54 = 127 to stop the b1 looper."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 55 = 127 to one shot / play once."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 56 = 127 to undo."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "quad cortex ch2",
+    "controls_mentioned": [
+     "b1 looper",
+     "b2",
+     "b3",
+     "b4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the b1 looper: rec (CC 53 = 127, red), then play (CC 54 = 127, green), then dub (CC 53 = 127, orange), then stopped (white)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 54 = 127 to stop the b1 looper."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 55 = 127 to one shot / play once."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 56 = 127 to undo."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the b1 looper rec -> play -> dub -> stopped, sending each step's CC",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "b1_looper",
+      "channel": 2,
+      "cc": 53,
+      "steps": [
+       {
+        "value": "rec",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 127,
+        "cc": 53
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY",
+        "cc_value": 127,
+        "cc": 54
+       },
+       {
+        "value": "dub",
+        "colour": "orange",
+        "label": "DUB",
+        "cc_value": 127,
+        "cc": 53
+       },
+       {
+        "value": "stopped",
+        "colour": "white",
+        "label": "STOPPED",
+        "cc_value": 0,
+        "cc": 53
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends CC 54 = 127 to stop the b1 looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "b1_looper",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 54,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends CC 55 = 127 for one shot / play once",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 55,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "ONE SHOT"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends CC 56 = 127 to undo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 56,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "UNDO"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 20
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   4
+  ],
+  "ccs": [
+   53,
+   54,
+   55,
+   56
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "quad cortex ch2",
+  "controls_mentioned": [
+   "b1 looper",
+   "b2",
+   "b3",
+   "b4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the b1 looper: rec (CC 53 = 127, red), then play (CC 54 = 127, green), then dub (CC 53 = 127, orange), then stopped (white)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 54 = 127 to stop the b1 looper."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 55 = 127 to one shot / play once."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 56 = 127 to undo."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "quad cortex ch2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "b1_looper",
+    "type": "enum",
+    "values": [
+     "rec",
+     "play",
+     "dub",
+     "stopped"
+    ],
+    "default": "rec"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "b1_looper"
+     },
+     "cases": {
+      "rec": "FF0000",
+      "play": "00FF00",
+      "dub": "FF8000",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "b1_looper"
+     },
+     "cases": {
+      "rec": "REC",
+      "play": "PLAY",
+      "dub": "DUB",
+      "stopped": "STOPPED"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "b1_looper"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "b1_looper"
+         },
+         "rec"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 53,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "b1_looper"
+         },
+         "play"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 54,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "b1_looper"
+         },
+         "dub"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 53,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "b1_looper"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 53,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "b1_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 54,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "ONE SHOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 55,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "UNDO",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 56,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 11,
+  "fails": [
+   "initial: led 1 want dark got red (FF0000)",
+   "press 1: record: midi want @[\"cc ch2 cc53 127\"] got @[\"cc ch2 cc54 127\"]",
+   "press 1: record: led 1 want red got green (00FF00)",
+   "press 1: play: midi want @[\"cc ch2 cc54 127\"] got @[\"cc ch2 cc53 127\"]",
+   "press 1: play: led 1 want green got orange (FF8000)",
+   "press 1: overdub: midi want @[\"cc ch2 cc53 127\"] got @[\"cc ch2 cc53 0\"]",
+   "press 1: overdub: led 1 want orange got neutral (FFFFFF)",
+   "press 1: play from stopped: midi want @[\"cc ch2 cc54 127\"] got @[\"cc ch2 cc53 127\"]",
+   "press 1: play from stopped: led 1 want green got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

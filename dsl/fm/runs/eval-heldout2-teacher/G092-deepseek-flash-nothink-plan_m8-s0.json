@@ -1,0 +1,446 @@
+{
+ "case": "G092",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 977,
+    "output": 238,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000391,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 9233,
+    "output": 283,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002733,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoom MultiStomp MS-70CDR+",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles chorus on/off: ch13 CC40, value 127 when on, 0 when off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles phaser on/off: ch13 CC41, value 127 when on, 0 when off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off: ch13 CC42, value 127 when on, 0 when off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off: ch13 CC43, value 127 when on, 0 when off."
+     },
+     {
+      "number": 5,
+      "does": "Turns everything off at once: ch13 CC40, CC41, CC42, CC43 all sent value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles phaser on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Turns everything off at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "chorus",
+       "phaser",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Zoom MultiStomp MS-70CDR+",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles chorus on/off: ch13 CC40, value 127 when on, 0 when off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles phaser on/off: ch13 CC41, value 127 when on, 0 when off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay on/off: ch13 CC42, value 127 when on, 0 when off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off: ch13 CC43, value 127 when on, 0 when off."
+   },
+   {
+    "number": 5,
+    "does": "Turns everything off at once: ch13 CC40, CC41, CC42, CC43 all sent value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom MultiStomp MS-70CDR+",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 40
+    },
+    "state": "chorus_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 41
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 43
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

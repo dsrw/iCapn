@@ -1,0 +1,276 @@
+{
+ "case": "A0063",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.4,
+   "tok": {
+    "prompt": 173,
+    "output": 110
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.14,
+   "wall": 3.14,
+   "tok": {
+    "prompt": 1229,
+    "output": 124
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Friedman Dirty Shirley",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch4 CC40 (bypass amp_dirty, enable amp_clean); lit when clean is active, unlit when dirty is active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch4 CC41 (bypass amp_clean, enable amp_dirty); lit when dirty is active, unlit when clean is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Friedman Dirty Shirley",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch4 CC40 (bypass amp_dirty, enable amp_clean); lit when clean is active, unlit when dirty is active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch4 CC41 (bypass amp_clean, enable amp_dirty); lit when dirty is active, unlit when clean is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp channel, enable dirty amp",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select dirty amp channel, enable clean amp",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 4,
+      "program": -1,
+      "colour": "red",
+      "label": "DIRTY"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   40,
+   41
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Friedman Dirty Shirley",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends ch4 CC40 (bypass amp_dirty, enable amp_clean); lit when clean is active, unlit when dirty is active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends ch4 CC41 (bypass amp_clean, enable amp_dirty); lit when dirty is active, unlit when clean is active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 5.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Friedman Dirty Shirley",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 40
+    }
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 41
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIRTY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

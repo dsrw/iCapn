@@ -1,0 +1,379 @@
+{
+ "case": "S0023",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.59,
+   "wall": 3.59,
+   "tok": {
+    "prompt": 224,
+    "output": 156
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.42,
+   "wall": 7.42,
+   "tok": {
+    "prompt": 1302,
+    "output": 289
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mercury7",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass on/off: CC 14 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Momentary swell: CC 28 value 127 while held, 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Steps space decay short \u0019 medium \u0019 long \u0019 infinite and wraps: CC 19 values 20, 60, 100, 127; shows the name."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mercury7",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass on/off: CC 14 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Momentary swell: CC 28 value 127 while held, 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Steps space decay short \u0019 medium \u0019 long \u0019 infinite and wraps: CC 19 values 20, 60, 100, 127; shows the name."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercury7",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary swell, CC 28 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 28,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "green",
+      "label": "Swell"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycles space decay short/medium/long/infinite and wraps, CC 19 values 20, 60, 100, 127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "space_decay",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "red",
+        "label": "Short",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "Medium",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "orange",
+        "label": "Long",
+        "cc_value": 100,
+        "cc": -1
+       },
+       {
+        "value": "infinite",
+        "colour": "purple",
+        "label": "Infinite",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   14,
+   19,
+   28
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Mercury7",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles bypass on/off: CC 14 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Momentary swell: CC 28 value 127 while held, 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Steps space decay short \u0019 medium \u0019 long \u0019 infinite and wraps: CC 19 values 20, 60, 100, 127; shows the name."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mercury7",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mercury7": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "mercury7_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mercury7_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "space_decay",
+    "type": "enum",
+    "values": [
+     "short",
+     "medium",
+     "long",
+     "infinite"
+    ],
+    "default": "short"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercury7_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercury7_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercury7",
+       "on": {
+        "get": "mercury7_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Swell",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 28,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "space_decay"
+     },
+     "cases": {
+      "short": "FF0000",
+      "medium": "FFA000",
+      "long": "FF8000",
+      "infinite": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "space_decay"
+     },
+     "cases": {
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long",
+      "infinite": "Infinite"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "space_decay"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "match": {
+          "get": "space_decay"
+         },
+         "cases": {
+          "short": 20,
+          "medium": 60,
+          "long": 100,
+          "infinite": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

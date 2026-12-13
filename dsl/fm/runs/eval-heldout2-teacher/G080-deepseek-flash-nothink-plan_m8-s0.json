@@ -1,0 +1,509 @@
+{
+ "case": "G080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 964,
+    "output": 305,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000467,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 9178,
+    "output": 470,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002903,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fender Tone Master Pro",
+    "controls_mentioned": [
+     "preset buttons 1 to 5",
+     "button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on channel 2 to recall preset 1; lit as the active preset (exactly one of switches 1-5 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on channel 2 to recall preset 2; lit as the active preset (exactly one of switches 1-5 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on channel 2 to recall preset 3; lit as the active preset (exactly one of switches 1-5 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 13 on channel 2 to recall preset 4; lit as the active preset (exactly one of switches 1-5 lit)."
+     },
+     {
+      "number": 5,
+      "does": "Sends PC 14 on channel 2 to recall preset 5; lit as the active preset (exactly one of switches 1-5 lit)."
+     },
+     {
+      "number": 6,
+      "does": "Latching tuner on/off: press toggles bypass of tuner via CC30 on channel 2; lit when tuner is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 10, one of five exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "1",
+      "member": "none",
+      "channel": 2,
+      "program": 10,
+      "colour": "red",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 11, one of five exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "2",
+      "member": "none",
+      "channel": 2,
+      "program": 11,
+      "colour": "red",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 12, one of five exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "3",
+      "member": "none",
+      "channel": 2,
+      "program": 12,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 13, one of five exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "4",
+      "member": "none",
+      "channel": 2,
+      "program": 13,
+      "colour": "red",
+      "label": "4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Recall preset 5 via PC 14, one of five exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "5",
+      "member": "none",
+      "channel": 2,
+      "program": 14,
+      "colour": "red",
+      "label": "5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching tuner on/off via CC30 on channel 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "blue",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   30
+  ],
+  "programs": [
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fender Tone Master Pro",
+  "controls_mentioned": [
+   "preset buttons 1 to 5",
+   "button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 10 on channel 2 to recall preset 1; lit as the active preset (exactly one of switches 1-5 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 11 on channel 2 to recall preset 2; lit as the active preset (exactly one of switches 1-5 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 12 on channel 2 to recall preset 3; lit as the active preset (exactly one of switches 1-5 lit)."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 13 on channel 2 to recall preset 4; lit as the active preset (exactly one of switches 1-5 lit)."
+   },
+   {
+    "number": 5,
+    "does": "Sends PC 14 on channel 2 to recall preset 5; lit as the active preset (exactly one of switches 1-5 lit)."
+   },
+   {
+    "number": 6,
+    "does": "Latching tuner on/off: press toggles bypass of tuner via CC30 on channel 2; lit when tuner is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fender Tone Master Pro",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 30
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 14
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 36,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}

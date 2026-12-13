@@ -1,0 +1,536 @@
+{
+ "case": "G057",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.11,
+   "wall": 4.11,
+   "tok": {
+    "prompt": 252,
+    "output": 184
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.95,
+   "wall": 8.95,
+   "tok": {
+    "prompt": 1369,
+    "output": 338
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "VE-500",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off on channel 2 CC20 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off on channel 2 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Looper: sends CC30 value 127 on channel 2 each press, advancing the loop state (REC, PLAY, OVERDUB, PLAY...); LED syncs with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "VE-500",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off on channel 2 CC20 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off on channel 2 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Looper: sends CC30 value 127 on channel 2 each press, advancing the loop state (REC, PLAY, OVERDUB, PLAY...); LED syncs with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles harmony on/off, CC20 ch2 127 = on, 0 = off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "blue",
+      "label": "HARM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles vocal reverb on/off, CC21 ch2 127 = on, 0 = off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vocal_reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper: CC30 ch2 127 each press, advancing loop state REC -> PLAY -> OVERDUB -> PLAY...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "loop_state",
+      "channel": 2,
+      "record_cc": 30,
+      "record_value": 127,
+      "play_cc": 30,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clears the loop: CC31 ch2 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop_state",
+      "value": "empty",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "VE-500",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles harmony on/off on channel 2 CC20 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles vocal reverb on/off on channel 2 CC21 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Looper: sends CC30 value 127 on channel 2 each press, advancing the loop state (REC, PLAY, OVERDUB, PLAY...); LED syncs with the loop state."
+   },
+   {
+    "number": 4,
+    "does": "Clears the loop: sends CC31 value 127 on channel 2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "VE-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "harmony_on"
+   },
+   "vocal_reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "vocal_reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vocal_reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_state",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HARM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "vocal_reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "vocal_reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "vocal_reverb",
+       "on": {
+        "get": "vocal_reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "loop_state"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop_state"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop_state"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop_state",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop_state"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop_state",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 30,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop_state"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop_state",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop_state"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop_state",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 30,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "loop_state"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "loop_state",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 30,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop_state",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

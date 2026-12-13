@@ -1,0 +1,350 @@
+{
+ "case": "M0032",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.19,
+   "wall": 3.19,
+   "tok": {
+    "prompt": 227,
+    "output": 139
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.11,
+   "wall": 5.11,
+   "tok": {
+    "prompt": 1308,
+    "output": 186
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hotone Ampero II",
+    "controls_mentioned": [
+     "ONE switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps through amp models in cycle: clean -> crunch -> lead -> clean...; sends CC 50 (clean), then CC 51 (crunch), then CC 52 (lead), then CC 50 (clean)...; value 127 on channel 9; colour blue for clean, orange for crunch, red for lead."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on channel 9 CC60 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Hotone Ampero II",
+    "controls_mentioned": [
+     "ONE switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps through amp models in cycle: clean -> crunch -> lead -> clean...; sends CC 50 (clean), then CC 51 (crunch), then CC 52 (lead), then CC 50 (clean)...; value 127 on channel 9; colour blue for clean, orange for crunch, red for lead."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on channel 9 CC60 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles amp models clean -> crunch -> lead -> clean... with blue/orange/red colours",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_model",
+      "channel": 9,
+      "cc": 50,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "blue",
+        "label": "clean",
+        "cc_value": 0,
+        "cc": 50
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "crunch",
+        "cc_value": 0,
+        "cc": 51
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "lead",
+        "cc_value": 0,
+        "cc": 52
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay bypass on channel 9 CC60 (127 = on, 0 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "delay"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   60
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Hotone Ampero II",
+  "controls_mentioned": [
+   "ONE switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps through amp models in cycle: clean -> crunch -> lead -> clean...; sends CC 50 (clean), then CC 51 (crunch), then CC 52 (lead), then CC 50 (clean)...; value 127 on channel 9; colour blue for clean, orange for crunch, red for lead."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on channel 9 CC60 (127 = on, 0 = off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 8.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hotone Ampero II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 60
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_model",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_model"
+     },
+     "cases": {
+      "clean": "0000FF",
+      "crunch": "FF8000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_model"
+     },
+     "cases": {
+      "clean": "clean",
+      "crunch": "crunch",
+      "lead": "lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_model"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_model"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_model"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 51,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_model"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 52,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 8.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 15,
+  "fails": [
+   "press 1: midi want @[\"cc ch9 cc51 127\"] got @[\"cc ch9 cc51 0\"]",
+   "press 1: midi want @[\"cc ch9 cc52 127\"] got @[\"cc ch9 cc52 0\"]",
+   "press 1: midi want @[\"cc ch9 cc50 127\"] got @[\"cc ch9 cc50 0\"]",
+   "press 1: midi want @[\"cc ch9 cc51 127\"] got @[\"cc ch9 cc51 0\"]"
+  ]
+ },
+ "invented": []
+}

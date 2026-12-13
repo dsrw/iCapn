@@ -1,0 +1,448 @@
+{
+ "case": "A0013",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.36,
+   "wall": 3.36,
+   "tok": {
+    "prompt": 250,
+    "output": 164
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.13,
+   "wall": 6.13,
+   "tok": {
+    "prompt": 1368,
+    "output": 275
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 20 on channel 3 to select the Clean preset and turns chorus on (bypass ch3 CC41)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 21 on channel 3 to select the Lead preset and turns drive on (bypass ch3 CC37)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 22 on channel 3 to select the Crunch preset and turns drive off (bypass ch3 CC37)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay on/off (bypass ch3 CC47)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "FM3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 20 on channel 3 to select the Clean preset and turns chorus on (bypass ch3 CC41)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 21 on channel 3 to select the Lead preset and turns drive on (bypass ch3 CC37)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 22 on channel 3 to select the Crunch preset and turns drive off (bypass ch3 CC37)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay on/off (bypass ch3 CC47)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean preset (PC 20) and turn chorus on (bypass ch3 CC41), one of three exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "clean",
+      "member": "none",
+      "channel": 3,
+      "program": 20,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Lead preset (PC 21) and turn drive on (bypass ch3 CC37), one of three exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "none",
+      "channel": 3,
+      "program": 21,
+      "colour": "orange",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Crunch preset (PC 22) and turn drive off (bypass ch3 CC37), one of three exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "crunch",
+      "member": "none",
+      "channel": 3,
+      "program": 22,
+      "colour": "red",
+      "label": "Crunch"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off (bypass ch3 CC47)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 29
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   37,
+   41,
+   47
+  ],
+  "programs": [
+   20,
+   21,
+   22
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "FM3",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 20 on channel 3 to select the Clean preset and turns chorus on (bypass ch3 CC41)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 21 on channel 3 to select the Lead preset and turns drive on (bypass ch3 CC37)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 22 on channel 3 to select the Crunch preset and turns drive off (bypass ch3 CC37)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay on/off (bypass ch3 CC47)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 41
+    },
+    "state": "chorus_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 47
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead",
+     "crunch"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 25,
+  "fails": [
+   "press 2: midi want @[\"cc ch3 cc37 127\", \"cc ch3 cc41 0\", \"pc ch3 prog21\"] got @[\"pc ch3 prog21\"]",
+   "press 3: midi want @[\"cc ch3 cc37 0\", \"cc ch3 cc41 0\", \"pc ch3 prog22\"] got @[\"pc ch3 prog22\"]",
+   "press 1: midi want @[\"cc ch3 cc37 0\", \"cc ch3 cc41 127\", \"pc ch3 prog20\"] got @[\"pc ch3 prog20\"]",
+   "press 2: midi want @[\"cc ch3 cc37 127\", \"cc ch3 cc41 0\", \"pc ch3 prog21\"] got @[\"pc ch3 prog21\"]"
+  ]
+ },
+ "invented": []
+}

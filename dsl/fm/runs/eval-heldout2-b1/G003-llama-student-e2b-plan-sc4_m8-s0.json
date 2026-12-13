@@ -1,0 +1,538 @@
+{
+ "case": "G003",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.57,
+   "wall": 4.57,
+   "tok": {
+    "prompt": 249,
+    "output": 218
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.05,
+   "wall": 7.05,
+   "tok": {
+    "prompt": 1412,
+    "output": 270
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "g11",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5",
+     "fs6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on ch2 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles od bypass on ch2 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles dist bypass on ch2 CC42 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus bypass on ch2 CC43 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles dly bypass on ch2 CC44 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles verb bypass on ch2 CC45 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "g11",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5",
+     "fs6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on ch2 CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles od bypass on ch2 CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles dist bypass on ch2 CC42 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus bypass on ch2 CC43 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles dly bypass on ch2 CC44 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles verb bypass on ch2 CC45 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles comp bypass on ch2 CC40",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles od bypass on ch2 CC41",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "green",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles dist bypass on ch2 CC42",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "green",
+      "label": "DIST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles chorus bypass on ch2 CC43",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles dly bypass on ch2 CC44",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dly",
+      "colour": "green",
+      "label": "DLY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles verb bypass on ch2 CC45",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "green",
+      "label": "VERB"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "g11",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4",
+   "fs5",
+   "fs6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on ch2 CC40 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles od bypass on ch2 CC41 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles dist bypass on ch2 CC42 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus bypass on ch2 CC43 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles dly bypass on ch2 CC44 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles verb bypass on ch2 CC45 (127 = on, 0 = off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "g11",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "od_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "state": "chorus_on"
+   },
+   "dly": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 44
+    },
+    "state": "dly_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 45
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dly_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dly_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dly_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dly",
+       "on": {
+        "get": "dly_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

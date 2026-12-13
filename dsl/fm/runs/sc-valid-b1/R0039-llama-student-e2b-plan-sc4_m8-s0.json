@@ -1,0 +1,839 @@
+{
+ "case": "R0039",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.14,
+   "wall": 5.14,
+   "tok": {
+    "prompt": 221,
+    "output": 198
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.24,
+   "wall": 9.24,
+   "tok": {
+    "prompt": 1372,
+    "output": 354
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.26,
+   "wall": 12.26,
+   "tok": {
+    "prompt": 1372,
+    "output": 370
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 80.19,
+   "wall": 80.19,
+   "tok": {
+    "prompt": 221,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 84 (char 83)')"
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.21,
+   "wall": 8.21,
+   "tok": {
+    "prompt": 221,
+    "output": 210
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.73,
+   "wall": 12.73,
+   "tok": {
+    "prompt": 1384,
+    "output": 339
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 5 on channel 1 to select snapshot 1; radio button with switch 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 6 on channel 1 to select snapshot 2; radio button with switch 3."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 7 on channel 1 to select snapshot 3; radio button with switch 4."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 to toggle wah bypass on channel 1 CC59."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 5 on channel 1 to select snapshot 1; radio button with switch 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 6 on channel 1 to select snapshot 2; radio button with switch 3."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 7 on channel 1 to select snapshot 3; radio button with switch 4."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 to toggle wah bypass on channel 1 CC59."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 1 via PC 5, radio with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_1",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "SNAP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 2 via PC 6, radio with switch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_2",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "green",
+      "label": "SNAP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 3 via PC 7, radio button with switch 4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_3",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "blue",
+      "label": "SNAP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo, CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal toggles wah bypass on channel 1 CC59",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends tap tempo CC 64 value 127",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 64
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 2 sends nothing when moved",
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 17,
+    "checks": 18
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 5 on channel 1 to select snapshot 1; radio button with switch 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 6 on channel 1 to select snapshot 2; radio button with switch 3."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 7 on channel 1 to select snapshot 3; radio button with switch 4."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 to toggle wah bypass on channel 1 CC59."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 5 on channel 1 to select snapshot 1; radio button with switch 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 6 on channel 1 to select snapshot 2; radio button with switch 3."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 7 on channel 1 to select snapshot 3; radio button with switch 4."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 to toggle wah bypass on channel 1 CC59."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 64 value 127 on channel 1 to tap tempo."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 1 via PC 5 on channel 1; radio button with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_1",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "SNAP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 2 via PC 6 on channel 1; radio button with switch 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_2",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "green",
+      "label": "SNAP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 3 via PC 7 on channel 1; radio button with switch 4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "snapshot_3",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "blue",
+      "label": "SNAP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo via CC 64 value 127 on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Wah bypass on channel 1 CC59",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Tap tempo via CC 64 value 127 on channel 1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 64
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 2 sends nothing when moved",
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 17,
+    "checks": 18
+   }
+  },
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 84 (char 83)')"
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 1; radio button behavior (no)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 2; radio button behavior (no)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 3; radio button behavior (no)."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: sends CC 64 on channel 1 with value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 (0 = off, 127 = on); the sweep on channel 1."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 59 on channel 1 to toggle wah bypass on channel 1 (0 = off, 127 = on)."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 1; radio button behavior (no)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 2; radio button behavior (no)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 3; radio button behavior (no)."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: sends CC 64 on channel 1 with value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression pedal sends CC 2 on channel 1 (0 = off, 127 = on); the sweep on channel 1."
+     },
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 59 on channel 1 to toggle wah bypass on channel 1 (0 = off, 127 = on)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 via PC 5 on channel 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "PRESET 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 via PC 6 on channel 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "blue",
+      "label": "PRESET 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 via PC 7 on channel 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "green",
+      "label": "PRESET 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo, CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sweep on CC 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 2
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal toggle wah bypass on CC 59",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 1 sends nothing when moved"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   2,
+   59,
+   64
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  2,
+  2,
+  1
+ ],
+ "layout_raw": {
+  "device": "HX Stomp",
+  "controls_mentioned": [
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 5 on channel 1 to select preset 1; radio button behavior (no)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 6 on channel 1 to select preset 2; radio button behavior (no)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 7 on channel 1 to select preset 3; radio button behavior (no)."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo: sends CC 64 on channel 1 with value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Expression pedal sends CC 2 on channel 1 (0 = off, 127 = on); the sweep on channel 1."
+   },
+   {
+    "number": 1,
+    "does": "Expression pedal sends CC 59 on channel 1 to toggle wah bypass on channel 1 (0 = off, 127 = on)."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 3,
+ "wall": 127.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 59
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PRESET 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 127.8,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 16,
+  "fails": [
+   "exp 2 toe switch: midi want @[\"cc ch1 cc59 127\"] got @[]",
+   "exp 2 toe switch: midi want @[\"cc ch1 cc59 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

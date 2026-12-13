@@ -1,0 +1,308 @@
+{
+ "case": "S0005",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.66,
+   "tok": {
+    "prompt": 180,
+    "output": 125
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.2,
+   "wall": 5.2,
+   "tok": {
+    "prompt": 1238,
+    "output": 203
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Polymoon",
+    "controls_mentioned": [
+     "one button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the time division on channel 5: quarter -> dotted eighth -> eighth -> triplet -> quarter; sends CC 17 on channel 5 with values 0 (quarter) \u0019 40 (dotted eighth) \u0019 80 (eighth) \u0019 120 (triplet) and back to quarter; shows the current division on the screen."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris Polymoon",
+    "controls_mentioned": [
+     "one button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the time division on channel 5: quarter -> dotted eighth -> eighth -> triplet -> quarter; sends CC 17 on channel 5 with values 0 (quarter) \u0019 40 (dotted eighth) \u0019 80 (eighth) \u0019 120 (triplet) and back to quarter; shows the current division on the screen."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles time division quarter -> dotted eighth -> eighth -> triplet -> quarter, sending CC 17 on channel 5 with values 0, 40, 80, 120 and back to 0; LED shows the current division",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "time_division",
+      "channel": 5,
+      "cc": 17,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": 17
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "amber",
+        "label": "1/8.",
+        "cc_value": 40,
+        "cc": 17
+       },
+       {
+        "value": "eighth",
+        "colour": "blue",
+        "label": "1/8",
+        "cc_value": 80,
+        "cc": 17
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "1/8.",
+        "cc_value": 120,
+        "cc": 17
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 13,
+    "checks": 14
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   17
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Meris Polymoon",
+  "controls_mentioned": [
+   "one button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the time division on channel 5: quarter -> dotted eighth -> eighth -> triplet -> quarter; sends CC 17 on channel 5 with values 0 (quarter) \u0019 40 (dotted eighth) \u0019 80 (eighth) \u0019 120 (triplet) and back to quarter; shows the current division on the screen."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 7.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Polymoon",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "time_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "FFA000",
+      "eighth": "0000FF",
+      "triplet": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "time_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8.",
+      "eighth": "1/8",
+      "triplet": "1/8."
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "time_division"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "quarter"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "dotted_eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 40
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 80
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "time_division"
+         },
+         "triplet"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 17,
+          "value": 120
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 13,
+  "fails": [
+   "press 1: label 1 want one of [\"trip\",\"1/8t\",\"3\"] got '1/8.'"
+  ]
+ },
+ "invented": []
+}

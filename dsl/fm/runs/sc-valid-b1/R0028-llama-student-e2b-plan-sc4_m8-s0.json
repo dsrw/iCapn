@@ -1,0 +1,477 @@
+{
+ "case": "R0028",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.71,
+   "wall": 5.71,
+   "tok": {
+    "prompt": 234,
+    "output": 233
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.15,
+   "wall": 8.15,
+   "tok": {
+    "prompt": 1409,
+    "output": 271
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy SYN-2",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Plexi amp channel on/off: bypass ch3 CC80 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 2,
+      "does": "Selects Recto amp channel on/off: bypass ch3 CC81 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 3,
+      "does": "Selects Clean amp channel on/off: bypass ch3 CC82 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: bypass ch3 CC90 (127 = on, 0 = off); lit when chosen."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Master volume on channel 6 CC 7."
+     },
+     {
+      "number": 1,
+      "does": "Master volume on channel 6 CC 7."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Synergy SYN-2",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Plexi amp channel on/off: bypass ch3 CC80 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 2,
+      "does": "Selects Recto amp channel on/off: bypass ch3 CC81 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 3,
+      "does": "Selects Clean amp channel on/off: bypass ch3 CC82 (127 = on, 0 = off); lit when chosen."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: bypass ch3 CC90 (127 = on, 0 = off); lit when chosen."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Master volume on channel 6 CC 7."
+     },
+     {
+      "number": 1,
+      "does": "Master volume on channel 6 CC 7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Plexi amp channel, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Plexi"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Recto amp channel, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_recto",
+      "member": "amp_recto",
+      "channel": 3,
+      "program": -1,
+      "colour": "orange",
+      "label": "Recto"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Clean amp channel, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Master volume on channel 6 CC 7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   6
+  ],
+  "ccs": [
+   7,
+   80,
+   81,
+   82,
+   90
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Synergy SYN-2",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Plexi amp channel on/off: bypass ch3 CC80 (127 = on, 0 = off); lit when chosen."
+   },
+   {
+    "number": 2,
+    "does": "Selects Recto amp channel on/off: bypass ch3 CC81 (127 = on, 0 = off); lit when chosen."
+   },
+   {
+    "number": 3,
+    "does": "Selects Clean amp channel on/off: bypass ch3 CC82 (127 = on, 0 = off); lit when chosen."
+   },
+   {
+    "number": 4,
+    "does": "Toggles boost on/off: bypass ch3 CC90 (127 = on, 0 = off); lit when chosen."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Master volume on channel 6 CC 7."
+   },
+   {
+    "number": 1,
+    "does": "Master volume on channel 6 CC 7."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy SYN-2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_plexi": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 80
+    }
+   },
+   "amp_recto": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 81
+    }
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 82
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 90
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_plexi",
+     "amp_recto",
+     "amp_clean"
+    ],
+    "default": "amp_plexi"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_plexi": "amp_plexi",
+     "amp_recto": "amp_recto",
+     "amp_clean": "amp_clean"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_plexi"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_plexi"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_recto"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Recto",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_recto"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

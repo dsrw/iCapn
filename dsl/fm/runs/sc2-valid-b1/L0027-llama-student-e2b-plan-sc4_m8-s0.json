@@ -1,0 +1,451 @@
+{
+ "case": "L0027",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.38,
+   "wall": 3.38,
+   "tok": {
+    "prompt": 223,
+    "output": 153
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.29,
+   "wall": 8.29,
+   "tok": {
+    "prompt": 1345,
+    "output": 353
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TimeLine",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the TimeLine: record (CC 87, value 127, red), then overdub (CC 87, value 127, yellow), then play (CC 86, value 127, green), then stopped (purple)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 85, value 127."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 89, value 127."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 90, value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "TimeLine",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the TimeLine: record (CC 87, value 127, red), then overdub (CC 87, value 127, yellow), then play (CC 86, value 127, green), then stopped (purple)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 85, value 127."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 89, value 127."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 90, value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles TimeLine: record -> overdub -> play -> stopped, then back to record",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "timeline",
+      "channel": 9,
+      "cc": 87,
+      "steps": [
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 127,
+        "cc": 87
+       },
+       {
+        "value": "overdub",
+        "colour": "yellow",
+        "label": "DUB",
+        "cc_value": 127,
+        "cc": 87
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY",
+        "cc_value": 127,
+        "cc": 86
+       },
+       {
+        "value": "stopped",
+        "colour": "purple",
+        "label": "STOP",
+        "cc_value": 127,
+        "cc": 85
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends CC 85 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 85,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends CC 89 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 89,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "UNDO"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends CC 90 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 90,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "REDO"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   85,
+   86,
+   87,
+   89,
+   90
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "TimeLine",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the TimeLine: record (CC 87, value 127, red), then overdub (CC 87, value 127, yellow), then play (CC 86, value 127, green), then stopped (purple)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 85, value 127."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 89, value 127."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 90, value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TimeLine",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "timeline",
+    "type": "enum",
+    "values": [
+     "record",
+     "overdub",
+     "play",
+     "stopped"
+    ],
+    "default": "record"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "timeline"
+     },
+     "cases": {
+      "record": "FF0000",
+      "overdub": "FFEE33",
+      "play": "00FF00",
+      "stopped": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "timeline"
+     },
+     "cases": {
+      "record": "REC",
+      "overdub": "DUB",
+      "play": "PLAY",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "timeline"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline"
+         },
+         "record"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 87,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline"
+         },
+         "overdub"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 87,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline"
+         },
+         "play"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 86,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 85,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 85,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF8000",
+    "label": "UNDO",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 89,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "REDO",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 90,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 15,
+  "fails": [
+   "initial: led 1 want dark got red (FF0000)",
+   "press 1: record: led 1 want red got yellow (FFEE33)",
+   "press 1: overdub: midi want @[\"cc ch9 cc87 127\"] got @[\"cc ch9 cc86 127\"]",
+   "press 1: overdub: led 1 want yellow got green (00FF00)",
+   "press 1: play: midi want @[\"cc ch9 cc86 127\"] got @[\"cc ch9 cc85 127\"]",
+   "press 1: play: led 1 want green got purple (800080)",
+   "press 1: play from stopped: midi want @[\"cc ch9 cc86 127\"] got @[\"cc ch9 cc87 127\"]",
+   "press 1: play from stopped: led 1 want green got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

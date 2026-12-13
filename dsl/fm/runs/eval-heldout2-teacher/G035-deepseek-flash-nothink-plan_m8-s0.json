@@ -1,0 +1,384 @@
+{
+ "case": "G035",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 976,
+    "output": 173,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000312,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 8833,
+    "output": 350,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002694,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "blackstar ht club 40 mk2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean Warm voice: sends PC 1 on MIDI ch 1; lit when active (others off)"
+     },
+     {
+      "number": 2,
+      "does": "Selects Clean Bright voice: sends PC 2 on MIDI ch 1; lit when active (others off)"
+     },
+     {
+      "number": 3,
+      "does": "Selects OD Crunch voice: sends PC 3 on MIDI ch 1; lit when active (others off)"
+     },
+     {
+      "number": 4,
+      "does": "Selects OD Super Crunch voice: sends PC 4 on MIDI ch 1; lit when active (others off)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects Clean Warm voice, sends PC 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_voice",
+      "value": "clean_warm",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "Clean Warm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects Clean Bright voice, sends PC 2, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_voice",
+      "value": "clean_bright",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "cyan",
+      "label": "Clean Bright"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects OD Crunch voice, sends PC 3, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_voice",
+      "value": "od_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "orange",
+      "label": "OD Crunch"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects OD Super Crunch voice, sends PC 4, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_voice",
+      "value": "od_super_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 4,
+      "colour": "red",
+      "label": "OD Super Crunch"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "blackstar ht club 40 mk2",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean Warm voice: sends PC 1 on MIDI ch 1; lit when active (others off)"
+   },
+   {
+    "number": 2,
+    "does": "Selects Clean Bright voice: sends PC 2 on MIDI ch 1; lit when active (others off)"
+   },
+   {
+    "number": 3,
+    "does": "Selects OD Crunch voice: sends PC 3 on MIDI ch 1; lit when active (others off)"
+   },
+   {
+    "number": 4,
+    "does": "Selects OD Super Crunch voice: sends PC 4 on MIDI ch 1; lit when active (others off)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "blackstar ht club 40 mk2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "amp_voice",
+    "type": "enum",
+    "values": [
+     "clean_warm",
+     "clean_bright",
+     "od_crunch",
+     "od_super_crunch"
+    ],
+    "default": "clean_warm"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_voice",
+    "kind": "radio",
+    "state": "amp_voice",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_voice",
+          "prop": "active"
+         },
+         "clean_warm"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean Warm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_voice",
+       "value": "clean_warm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_voice",
+          "prop": "active"
+         },
+         "clean_bright"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Clean Bright",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_voice",
+       "value": "clean_bright"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_voice",
+          "prop": "active"
+         },
+         "od_crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_voice",
+       "value": "od_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_voice",
+          "prop": "active"
+         },
+         "od_super_crunch"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD Super Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_voice",
+       "value": "od_super_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,352 @@
+{
+ "case": "L0013",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.81,
+   "wall": 2.81,
+   "tok": {
+    "prompt": 162,
+    "output": 135
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.77,
+   "wall": 3.77,
+   "tok": {
+    "prompt": 1190,
+    "output": 146
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Looper",
+    "controls_mentioned": [
+     "single footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+     },
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Looper",
+    "controls_mentioned": [
+     "single footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+     },
+     {
+      "number": 1,
+      "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: rec -> play -> overdub -> play...; each press sends CC 30 value 127 on channel 10",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 10,
+      "record_cc": 30,
+      "record_value": 127,
+      "play_cc": 30,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Looper",
+  "controls_mentioned": [
+   "single footswitch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+   },
+   {
+    "number": 1,
+    "does": "Press cycles the looper: rec -> play -> overdub -> play...; sends CC 30 value 127 on channel 10 (red when recording, green when playing, yellow when overdubbing)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 6.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 30,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 10,
+                "cc": 30,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 10,
+                  "cc": 30,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 6.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

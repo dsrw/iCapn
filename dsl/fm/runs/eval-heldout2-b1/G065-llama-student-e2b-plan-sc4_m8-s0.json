@@ -1,0 +1,397 @@
+{
+ "case": "G065",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.08,
+   "wall": 4.08,
+   "tok": {
+    "prompt": 226,
+    "output": 195
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.49,
+   "wall": 5.49,
+   "tok": {
+    "prompt": 1324,
+    "output": 216
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC505 MkII",
+    "controls_mentioned": [
+     "its set to REC\u2192DUB so 1st press records, 2nd press overdubs, 3rd plays, then dub/play/dub",
+     "clear is cc 2 val 127 on btn 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 val 127, LED green); press 2: overdub (CC 1 val 127, LED green); press 3: play (CC 1 val 127, LED green); then dub/play/dub cycle (CC 1 val 127, LED purple when dubbing, other colours don't matter)."
+     },
+     {
+      "number": 2,
+      "does": "Press to clear: sends CC 2 val 127 on MIDI ch 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 MkII",
+    "controls_mentioned": [
+     "its set to REC\u2192DUB so 1st press records, 2nd press overdubs, 3rd plays, then dub/play/dub",
+     "clear is cc 2 val 127 on btn 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 val 127, LED green); press 2: overdub (CC 1 val 127, LED green); press 3: play (CC 1 val 127, LED green); then dub/play/dub cycle (CC 1 val 127, LED purple when dubbing, other colours don't matter)."
+     },
+     {
+      "number": 2,
+      "does": "Press to clear: sends CC 2 val 127 on MIDI ch 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record -> overdub -> play -> dub/play/dub cycle, CC 1 value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "green",
+      "play_colour": "green",
+      "overdub_colour": "green",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Clear the looper: sends CC 2 value 127 on MIDI ch 14",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "RC505 MkII",
+  "controls_mentioned": [
+   "its set to REC\u2192DUB so 1st press records, 2nd press overdubs, 3rd plays, then dub/play/dub",
+   "clear is cc 2 val 127 on btn 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press 1: record (CC 1 val 127, LED green); press 2: overdub (CC 1 val 127, LED green); press 3: play (CC 1 val 127, LED green); then dub/play/dub cycle (CC 1 val 127, LED purple when dubbing, other colours don't matter)."
+   },
+   {
+    "number": 2,
+    "does": "Press to clear: sends CC 2 val 127 on MIDI ch 14."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC505 MkII",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "00FF00",
+      "playing": "00FF00",
+      "overdubbing": "00FF00",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 17,
+  "fails": [
+   "press 1: led 1 want purple got green (00FF00)",
+   "press 1: led 1 want purple got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

@@ -1,0 +1,401 @@
+{
+ "case": "G019",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.84,
+   "wall": 3.84,
+   "tok": {
+    "prompt": 223,
+    "output": 172
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.09,
+   "wall": 6.09,
+   "tok": {
+    "prompt": 1336,
+    "output": 247
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "6505+",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm bypass on ch3 CC20 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles lead bypass on ch3 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles boost bypass on ch3 CC22 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press resets: boost bypass on ch3 CC22 (0 = off) and rhythm bypass on ch3 CC20 (127 = on)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "6505+",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm bypass on ch3 CC20 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles lead bypass on ch3 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles boost bypass on ch3 CC22 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press resets: boost bypass on ch3 CC22 (0 = off) and rhythm bypass on ch3 CC20 (127 = on)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles rhythm bypass on ch3 CC20 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "rhythm",
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles lead bypass on ch3 CC21 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lead",
+      "colour": "blue",
+      "label": "LEAD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles boost bypass on ch3 CC22 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "BOOST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Reset: boost off (CC22 = 0) and rhythm back to rhythm (CC20 = 127).",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "lead"
+      ],
+      "effects_on": [
+       "rhythm"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "6505+",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles rhythm bypass on ch3 CC20 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles lead bypass on ch3 CC21 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles boost bypass on ch3 CC22 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press resets: boost bypass on ch3 CC22 (0 = off) and rhythm bypass on ch3 CC20 (127 = on)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "6505+",
+   "default_channel": 1
+  },
+  "bindings": {
+   "rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "rhythm_on"
+   },
+   "lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    },
+    "state": "lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 22
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "rhythm_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "rhythm_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "rhythm_on"
+      },
+      {
+       "op": "effect",
+       "ref": "rhythm",
+       "on": {
+        "get": "rhythm_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lead_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lead_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lead",
+       "on": {
+        "get": "lead_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rhythm_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "rhythm",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 15,
+  "fails": [
+   "press 2: midi want @[\"cc ch3 cc20 0\", \"cc ch3 cc21 127\"] got @[\"cc ch3 cc21 127\"]"
+  ]
+ },
+ "invented": []
+}

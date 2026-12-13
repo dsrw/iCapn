@@ -1,0 +1,388 @@
+{
+ "case": "G027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 981,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000334,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.38,
+   "tok": {
+    "prompt": 8919,
+    "output": 300,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002697,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset 1: sends Program Change 7 on channel 4; lit when active, and only one of switches 1 and 2 is lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset 2: sends Program Change 9 on channel 4; lit when active, and only one of switches 1 and 2 is lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the drive block on/off: sends CC35 on channel 4 (127 on, 0 off), latching."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the tuner: sends CC45 on channel 4 (127 opens, 0 shuts), latching."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1, PC 7 on ch 4, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 7,
+      "colour": "green",
+      "label": "PRESET 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2, PC 9 on ch 4, one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 9,
+      "colour": "green",
+      "label": "PRESET 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching drive block on/off, CC35 ch 4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching tuner on/off, CC45 ch 4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "blue",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   4
+  ],
+  "ccs": [
+   35,
+   45
+  ],
+  "programs": [
+   7,
+   9
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset 1: sends Program Change 7 on channel 4; lit when active, and only one of switches 1 and 2 is lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset 2: sends Program Change 9 on channel 4; lit when active, and only one of switches 1 and 2 is lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the drive block on/off: sends CC35 on channel 4 (127 on, 0 off), latching."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the tuner: sends CC45 on channel 4 (127 opens, 0 shuts), latching."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 35
+    },
+    "state": "drive_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 45
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

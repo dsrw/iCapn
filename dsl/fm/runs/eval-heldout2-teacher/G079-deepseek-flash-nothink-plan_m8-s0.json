@@ -1,0 +1,704 @@
+{
+ "case": "G079",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 1109,
+    "output": 447,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000681,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 1172,
+    "output": 409,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.000541,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.22,
+   "wall": 2.24,
+   "tok": {
+    "prompt": 9981,
+    "output": 708,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.00343,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Two-channel MIDI amp plus multi-fx",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switches 5-7",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean amp channel: sends CC 50 on ch3 (amp_clean bypass); lit when chosen, off when Dirty selected."
+     },
+     {
+      "number": 2,
+      "does": "Selects Dirty amp channel: sends CC 51 on ch3 (amp_dirty bypass); lit when chosen, off when Clean selected."
+     },
+     {
+      "number": 3,
+      "does": "Cycles song section Intro -> Verse -> Chorus on each press; no MIDI sent, indicates current section."
+     },
+     {
+      "number": 4,
+      "does": "Recalls current section: Intro = Clean amp (CC 50) with reverb on (CC 62); Verse = Clean amp (CC 50) with chorus (CC 60) and reverb (CC 62) on; Chorus = Dirty amp (CC 51) with delay (CC 61) and reverb (CC 62) on; turns off unused effects. Pressing again turns the section's effects off (CC 60/61/62 off) while amp stays."
+     },
+     {
+      "number": 5,
+      "does": "Toggles chorus on/off: sends CC 60 on ch3 (chorus bypass); lit when on."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay on/off: sends CC 61 on ch3 (delay bypass); lit when on."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb on/off: sends CC 62 on ch3 (reverb bypass); lit when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Dirty amp channel, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Dirty"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle song section Intro -> Verse -> Chorus",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "section",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "cyan",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "purple",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall current section's amp and effects, toggle off on second press",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "section",
+      "scenes": [
+       {
+        "value": "intro",
+        "amp": "amp_clean",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "verse",
+        "amp": "amp_clean",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "cyan"
+       },
+       {
+        "value": "chorus",
+        "amp": "amp_dirty",
+        "effects_on": [
+         "delay",
+         "reverb"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   50,
+   51,
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 8 controls (Switch 1; Switch 2; Switch 3; Switch 4; Switches 5-7; Switch 5; Switch 6; Switch 7) but only 7 were listed. List every one.",
+ "layout_raw": {
+  "device": "Two-channel MIDI amp plus multi-fx",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switches 5-7",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean amp channel: sends CC 50 on ch3 (amp_clean bypass); lit when chosen, off when Dirty selected."
+   },
+   {
+    "number": 2,
+    "does": "Selects Dirty amp channel: sends CC 51 on ch3 (amp_dirty bypass); lit when chosen, off when Clean selected."
+   },
+   {
+    "number": 3,
+    "does": "Cycles song section Intro -> Verse -> Chorus on each press; no MIDI sent, indicates current section."
+   },
+   {
+    "number": 4,
+    "does": "Recalls current section: Intro = Clean amp (CC 50) with reverb on (CC 62); Verse = Clean amp (CC 50) with chorus (CC 60) and reverb (CC 62) on; Chorus = Dirty amp (CC 51) with delay (CC 61) and reverb (CC 62) on; turns off unused effects. Pressing again turns the section's effects off (CC 60/61/62 off) while amp stays."
+   },
+   {
+    "number": 5,
+    "does": "Toggles chorus on/off: sends CC 60 on ch3 (chorus bypass); lit when on."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay on/off: sends CC 61 on ch3 (delay bypass); lit when on."
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb on/off: sends CC 62 on ch3 (reverb bypass); lit when on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Two-channel MIDI amp plus multi-fx",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 50
+    }
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 51
+    }
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 60
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 61
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 62
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "sw4_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "scenes": {
+   "intro": {
+    "effects_on": [
+     "reverb"
+    ],
+    "amp": "amp_clean"
+   },
+   "verse": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ],
+    "amp": "amp_clean"
+   },
+   "chorus": {
+    "effects_on": [
+     "delay",
+     "reverb"
+    ],
+    "amp": "amp_dirty"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Dirty",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FFFF",
+      "chorus": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "section"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "section"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw4_on"
+       },
+       "then": {
+        "match": {
+         "get": "section"
+        },
+        "cases": {
+         "intro": "0000FF",
+         "verse": "00FFFF",
+         "chorus": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "section"
+      },
+      "cases": {
+       "intro": "00001F",
+       "verse": "001F1F",
+       "chorus": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "section"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw4_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw4_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "section"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "section"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

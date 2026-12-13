@@ -1,0 +1,230 @@
+{
+ "case": "G033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 964,
+    "output": 138,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000267,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 9108,
+    "output": 106,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.002596,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2's toe switch",
+     "Switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles El Capistan bypass on/off: ch2 CC102, value 127 (on) / 0 (off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Expression 2: heel-toe not used; its toe switch toggles Pitch Fork+ bypass on/off via ch16 CC20, value 127 (on) / 0 (off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle El Capistan on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "green",
+      "label": "El Cap"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles Pitch Fork+ on/off, no position",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "pitch_fork"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   16
+  ],
+  "ccs": [
+   20,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Expression 2's toe switch",
+   "Switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles El Capistan bypass on/off: ch2 CC102, value 127 (on) / 0 (off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Expression 2: heel-toe not used; its toe switch toggles Pitch Fork+ bypass on/off via ch16 CC20, value 127 (on) / 0 (off)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitch_fork": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "pitch_fork_on"
+   },
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitch_fork_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "El Cap",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_fork_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch_fork",
+       "on": {
+        "get": "pitch_fork_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

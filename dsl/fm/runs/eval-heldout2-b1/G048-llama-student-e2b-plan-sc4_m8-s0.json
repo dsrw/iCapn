@@ -1,0 +1,282 @@
+{
+ "case": "G048",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.5,
+   "wall": 2.5,
+   "tok": {
+    "prompt": 202,
+    "output": 116
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.81,
+   "wall": 5.81,
+   "tok": {
+    "prompt": 1270,
+    "output": 229
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pod Go",
+    "controls_mentioned": [
+     "One switch for snapshots"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles snapshot 1 -> 2 -> 3 -> 4 -> back to 1, sending CC 69 with values 0, 1, 2, 3; colour shows snapshot 1 white, 2 yellow, 3 orange, 4 red."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 64 with value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Pod Go",
+    "controls_mentioned": [
+     "One switch for snapshots"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles snapshot 1 -> 2 -> 3 -> 4 -> back to 1, sending CC 69 with values 0, 1, 2, 3; colour shows snapshot 1 white, 2 yellow, 3 orange, 4 red."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 64 with value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles snapshots 1->2->3->4->1, sending CC 69 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 15,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "white",
+        "label": "Snapshot 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "Snapshot 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Snapshot 3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "Snapshot 4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sending CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   64,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Pod Go",
+  "controls_mentioned": [
+   "One switch for snapshots"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles snapshot 1 -> 2 -> 3 -> 4 -> back to 1, sending CC 69 with values 0, 1, 2, 3; colour shows snapshot 1 white, 2 yellow, 3 orange, 4 red."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo CC 64 with value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 8.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pod Go",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FFFFFF",
+      "2": "FFEE33",
+      "3": "FF8000",
+      "4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snapshot 1",
+      "2": "Snapshot 2",
+      "3": "Snapshot 3",
+      "4": "Snapshot 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 8.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

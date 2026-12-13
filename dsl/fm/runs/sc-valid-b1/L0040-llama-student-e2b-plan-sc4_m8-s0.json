@@ -1,0 +1,408 @@
+{
+ "case": "L0040",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 43.35,
+   "wall": 43.35,
+   "tok": {
+    "prompt": 212,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2454 (char 2453)')"
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.78,
+   "wall": 4.78,
+   "tok": {
+    "prompt": 212,
+    "output": 158
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.97,
+   "wall": 5.97,
+   "tok": {
+    "prompt": 1317,
+    "output": 207
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2454 (char 2453)')"
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "EHX 95000",
+    "controls_mentioned": [
+     "1",
+     "2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 102, value 127) \u0019 then play (CC 103, value 127) \u0019 then dub (CC 104, value 127) \u0019 then play (CC 103, value 127), repeating back and forth; LED lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends stop (CC 105, value 127). LED lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "EHX 95000",
+    "controls_mentioned": [
+     "1",
+     "2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 102, value 127) \u0019 then play (CC 103, value 127) \u0019 then dub (CC 104, value 127) \u0019 then play (CC 103, value 127), repeating back and forth; LED lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends stop (CC 105, value 127). LED lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record -> play -> dub -> play -> ... cycling back and forth",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 15,
+      "record_cc": 102,
+      "record_value": 127,
+      "play_cc": 103,
+      "play_value": 127,
+      "overdub_cc": 104,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop: sends CC 105 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 15,
+      "cc": 105,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   102,
+   103,
+   104,
+   105
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "EHX 95000",
+  "controls_mentioned": [
+   "1",
+   "2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles record (CC 102, value 127) \u0019 then play (CC 103, value 127) \u0019 then dub (CC 104, value 127) \u0019 then play (CC 103, value 127), repeating back and forth; LED lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends stop (CC 105, value 127). LED lit when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 54.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "EHX 95000",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 102,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 15,
+            "cc": 103,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 15,
+              "cc": 104,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 15,
+                "cc": 103,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 15,
+                  "cc": 103,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 105,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 54.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

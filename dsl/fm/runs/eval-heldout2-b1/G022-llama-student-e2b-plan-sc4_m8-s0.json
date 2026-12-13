@@ -1,0 +1,302 @@
+{
+ "case": "G022",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.13,
+   "wall": 3.13,
+   "tok": {
+    "prompt": 223,
+    "output": 148
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.82,
+   "wall": 4.82,
+   "tok": {
+    "prompt": 1304,
+    "output": 190
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Red Panda Particle 2",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Particle on/off on channel 13: CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC28 value 127 on press and CC28 value 0 on release (ch13)."
+     },
+     {
+      "number": 3,
+      "does": "Freeze: sends CC65 value 127 on press (ch13) and CC65 value 0 on release (ch13)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Red Panda Particle 2",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Particle on/off on channel 13: CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC28 value 127 on press and CC28 value 0 on release (ch13)."
+     },
+     {
+      "number": 3,
+      "does": "Freeze: sends CC65 value 127 on press (ch13) and CC65 value 0 on release (ch13)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Particle on/off on channel 13",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "particle",
+      "colour": "blue",
+      "label": "PARTICLE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: CC28 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Freeze: CC65 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 65,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 13
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   28,
+   65,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Red Panda Particle 2",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Particle on/off on channel 13: CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC28 value 127 on press and CC28 value 0 on release (ch13)."
+   },
+   {
+    "number": 3,
+    "does": "Freeze: sends CC65 value 127 on press (ch13) and CC65 value 0 on release (ch13)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 8.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Red Panda Particle 2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "particle": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 102
+    },
+    "state": "particle_on"
+   },
+   "freeze": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 65
+    },
+    "state": "freeze_on"
+   }
+  },
+  "state": [
+   {
+    "id": "particle_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "freeze_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "particle_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PARTICLE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "particle_on"
+      },
+      {
+       "op": "effect",
+       "ref": "particle",
+       "on": {
+        "get": "particle_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 65,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 8.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 9,
+  "fails": [
+   "release 2: midi want @[\"cc ch13 cc28 0\"] got @[]",
+   "release 2: midi want @[\"cc ch13 cc28 0\"] got @[]",
+   "press 3: midi want @[\"cc ch13 cc65 0\"] got @[\"cc ch13 cc65 127\"]",
+   "press 3: led 3 want dark got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

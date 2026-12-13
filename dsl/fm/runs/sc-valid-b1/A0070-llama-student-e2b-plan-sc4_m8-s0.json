@@ -1,0 +1,895 @@
+{
+ "case": "A0070",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 12.32,
+   "wall": 12.32,
+   "tok": {
+    "prompt": 316,
+    "output": 584
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 14.21,
+   "wall": 14.21,
+   "tok": {
+    "prompt": 1869,
+    "output": 610
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana Gen 3",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean channel: bypass amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel clean."
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch channel: bypass amp_clean (CC70), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel crunch."
+     },
+     {
+      "number": 3,
+      "does": "Selects lead channel: bypass amp_clean (CC70), amp_crunch (CC71), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel lead."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: bypass boost (CC16), amp_crunch (CC71), amp_lead (CC72), delay (CC19), reverb (CC20), and amp_clean (CC70) off; leaves channel with boost state."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off: bypass delay (CC19), amp_crunch (CC71), amp_lead (CC72), boost (CC16), reverb (CC20), and amp_clean (CC70) off; leaves channel with delay state."
+     },
+     {
+      "number": 6,
+      "does": "Toggles reverb on/off: bypass reverb (CC20), amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), amp_clean (CC70) off; leaves channel with reverb state."
+     },
+     {
+      "number": 7,
+      "does": "Cycles part picker Verse > Chorus > Solo > back to verse; green for Verse, blue for Chorus, red for Solo; each press sends its own channel CC on ch7."
+     },
+     {
+      "number": 8,
+      "does": "Toggles the selected part on/off: Verse = clean + reverb, Chorus = crunch + delay + reverb, Solo = lead + boost + delay; turning off turns off the selected part's effects and leaves the channel with its own effects."
+     },
+     {
+      "number": 9,
+      "does": "Reset: turns off boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71), and amp_clean (CC70) off; leaves channel with its own effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Katana Gen 3",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean channel: bypass amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel clean."
+     },
+     {
+      "number": 2,
+      "does": "Selects crunch channel: bypass amp_clean (CC70), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel crunch."
+     },
+     {
+      "number": 3,
+      "does": "Selects lead channel: bypass amp_clean (CC70), amp_crunch (CC71), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel lead."
+     },
+     {
+      "number": 4,
+      "does": "Toggles boost on/off: bypass boost (CC16), amp_crunch (CC71), amp_lead (CC72), delay (CC19), reverb (CC20), and amp_clean (CC70) off; leaves channel with boost state."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off: bypass delay (CC19), amp_crunch (CC71), amp_lead (CC72), boost (CC16), reverb (CC20), and amp_clean (CC70) off; leaves channel with delay state."
+     },
+     {
+      "number": 6,
+      "does": "Toggles reverb on/off: bypass reverb (CC20), amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), amp_clean (CC70) off; leaves channel with reverb state."
+     },
+     {
+      "number": 7,
+      "does": "Cycles part picker Verse > Chorus > Solo > back to verse; green for Verse, blue for Chorus, red for Solo; each press sends its own channel CC on ch7."
+     },
+     {
+      "number": 8,
+      "does": "Toggles the selected part on/off: Verse = clean + reverb, Chorus = crunch + delay + reverb, Solo = lead + boost + delay; turning off turns off the selected part's effects and leaves the channel with its own effects."
+     },
+     {
+      "number": 9,
+      "does": "Reset: turns off boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71), and amp_clean (CC70) off; leaves channel with its own effects."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel, bypass crunch and lead, boost, delay, reverb, and amp_crunch",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select crunch channel, bypass clean and lead, boost, delay, reverb, and amp_crunch",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "crunch",
+      "member": "amp_crunch",
+      "channel": 7,
+      "program": -1,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select lead channel, bypass clean and crunch, boost, delay, reverb, and amp_crunch",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "amp_lead",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle part picker Verse > Chorus > Solo > Verse",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "part",
+      "channel": 7,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "blue",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "Solo",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle the selected part on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "amp_clean",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "chorus",
+        "amp": "amp_crunch",
+        "effects_on": [
+         "delay",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "solo",
+        "amp": "amp_lead",
+        "effects_on": [
+         "boost",
+         "delay"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Reset: boost, delay, reverb and amp_crunch off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "delay",
+       "reverb",
+       "amp_crunch"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 38,
+    "checks": 46
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   16,
+   19,
+   20,
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Katana Gen 3",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects clean channel: bypass amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel clean."
+   },
+   {
+    "number": 2,
+    "does": "Selects crunch channel: bypass amp_clean (CC70), amp_lead (CC72), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel crunch."
+   },
+   {
+    "number": 3,
+    "does": "Selects lead channel: bypass amp_clean (CC70), amp_crunch (CC71), boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71) off; leaves channel lead."
+   },
+   {
+    "number": 4,
+    "does": "Toggles boost on/off: bypass boost (CC16), amp_crunch (CC71), amp_lead (CC72), delay (CC19), reverb (CC20), and amp_clean (CC70) off; leaves channel with boost state."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay on/off: bypass delay (CC19), amp_crunch (CC71), amp_lead (CC72), boost (CC16), reverb (CC20), and amp_clean (CC70) off; leaves channel with delay state."
+   },
+   {
+    "number": 6,
+    "does": "Toggles reverb on/off: bypass reverb (CC20), amp_crunch (CC71), amp_lead (CC72), boost (CC16), delay (CC19), amp_clean (CC70) off; leaves channel with reverb state."
+   },
+   {
+    "number": 7,
+    "does": "Cycles part picker Verse > Chorus > Solo > back to verse; green for Verse, blue for Chorus, red for Solo; each press sends its own channel CC on ch7."
+   },
+   {
+    "number": 8,
+    "does": "Toggles the selected part on/off: Verse = clean + reverb, Chorus = crunch + delay + reverb, Solo = lead + boost + delay; turning off turns off the selected part's effects and leaves the channel with its own effects."
+   },
+   {
+    "number": 9,
+    "does": "Reset: turns off boost (CC16), delay (CC19), reverb (CC20), and amp_crunch (CC71), and amp_clean (CC70) off; leaves channel with its own effects."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 26.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana Gen 3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 70
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 71
+    },
+    "state": "amp_crunch_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 72
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 16
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 19
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "part",
+    "type": "enum",
+    "values": [
+     "verse",
+     "chorus",
+     "solo"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw8_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_crunch_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "crunch": "amp_crunch",
+     "lead": "amp_lead"
+    }
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "reverb"
+    ],
+    "amp": "amp_clean"
+   },
+   "chorus": {
+    "effects_on": [
+     "delay",
+     "reverb"
+    ],
+    "amp": "amp_crunch"
+   },
+   "solo": {
+    "effects_on": [
+     "boost",
+     "delay"
+    ],
+    "amp": "amp_lead"
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "chorus": "0000FF",
+      "solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "part"
+     },
+     "cases": {
+      "verse": "Verse",
+      "chorus": "Chorus",
+      "solo": "Solo"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "part"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw8_on"
+       },
+       "then": {
+        "match": {
+         "get": "part"
+        },
+        "cases": {
+         "verse": "00FF00",
+         "chorus": "0000FF",
+         "solo": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "part"
+      },
+      "cases": {
+       "verse": "001F00",
+       "chorus": "00001F",
+       "solo": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw8_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw8_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_crunch_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_crunch",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 26.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 38,
+  "checks": 46
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 46,
+  "passed": 38,
+  "fails": [
+   "press 8: part on/off: midi want @[\"cc ch7 cc16 0\", \"cc ch7 cc19 0\", \"cc ch7 cc20 127\", \"cc ch7 cc70 127\", \"cc ch7 cc71 0\", \"cc ch7 cc72 0\"] got @[\"cc ch7 cc16 0\", \"cc ch7 cc19 0\", \"cc ch7 cc20 127\"]",
+   "press 8: part on/off: midi want @[\"cc ch7 cc16 0\", \"cc ch7 cc19 127\", \"cc ch7 cc20 127\", \"cc ch7 cc70 0\", \"cc ch7 cc71 127\", \"cc ch7 cc72 0\"] got @[\"cc ch7 cc16 0\", \"cc ch7 cc19 127\", \"cc ch7 cc20 127\"]",
+   "press 8: part on/off: led 1 want dark got green (00FF00)",
+   "press 8: part on/off: led 2 want lit got dark (1F1400)",
+   "press 8: part on/off: midi want @[\"cc ch7 cc16 127\", \"cc ch7 cc19 127\", \"cc ch7 cc20 0\", \"cc ch7 cc70 0\", \"cc ch7 cc71 0\", \"cc ch7 cc72 127\"] got @[\"cc ch7 cc16 127\", \"cc ch7 cc19 127\", \"cc ch7 cc20 0\"]",
+   "press 8: part on/off: led 1 want dark got green (00FF00)",
+   "press 8: part on/off: led 3 want lit got dark (1F0000)",
+   "press 9: reset: midi want @[\"cc ch7 cc16 0\", \"cc ch7 cc19 0\", \"cc ch7 cc20 0\", \"cc ch7 cc70 127\", \"cc ch7 cc71 0\", \"cc ch7 cc72 0\"] got @[\"cc ch7 cc16 0\", \"cc ch7 cc19 0\", \"cc ch7 cc20 0\", \"cc ch7 cc71 0\"]"
+  ]
+ },
+ "invented": []
+}

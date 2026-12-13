@@ -1,0 +1,520 @@
+{
+ "case": "G081",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1019,
+    "output": 338,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000523,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.28,
+   "wall": 2.29,
+   "tok": {
+    "prompt": 10085,
+    "output": 766,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003531,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1 of the current performance: sends CC 50 on MIDI channel 7 with value 1."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2 of the current performance: sends CC 51 on MIDI channel 7 with value 1."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3 of the current performance: sends CC 52 on MIDI channel 7 with value 1."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4 of the current performance: sends CC 53 on MIDI channel 7 with value 1."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5 of the current performance: sends CC 54 on MIDI channel 7 with value 1."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends bypass CC 17 on MIDI channel 7."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends bypass CC 18 on MIDI channel 7."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends bypass CC 19 on MIDI channel 7."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects slot 1 of the current performance: sends CC 50 on MIDI channel 7 with value 1.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 50,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects slot 2 of the current performance: sends CC 51 on MIDI channel 7 with value 1.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 51,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects slot 3 of the current performance: sends CC 52 on MIDI channel 7 with value 1.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 52,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Selects slot 4 of the current performance: sends CC 53 on MIDI channel 7 with value 1.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 53,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Selects slot 5 of the current performance: sends CC 54 on MIDI channel 7 with value 1.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 54,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles stomp A: sends bypass CC 17 on MIDI channel 7.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "red",
+      "label": "STOMP A"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggles stomp B: sends bypass CC 18 on MIDI channel 7.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "STOMP B"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggles stomp C: sends bypass CC 19 on MIDI channel 7.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "blue",
+      "label": "STOMP C"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Player",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects slot 1 of the current performance: sends CC 50 on MIDI channel 7 with value 1."
+   },
+   {
+    "number": 2,
+    "does": "Selects slot 2 of the current performance: sends CC 51 on MIDI channel 7 with value 1."
+   },
+   {
+    "number": 3,
+    "does": "Selects slot 3 of the current performance: sends CC 52 on MIDI channel 7 with value 1."
+   },
+   {
+    "number": 4,
+    "does": "Selects slot 4 of the current performance: sends CC 53 on MIDI channel 7 with value 1."
+   },
+   {
+    "number": 5,
+    "does": "Selects slot 5 of the current performance: sends CC 54 on MIDI channel 7 with value 1."
+   },
+   {
+    "number": 6,
+    "does": "Toggles stomp A: sends bypass CC 17 on MIDI channel 7."
+   },
+   {
+    "number": 7,
+    "does": "Toggles stomp B: sends bypass CC 18 on MIDI channel 7."
+   },
+   {
+    "number": 8,
+    "does": "Toggles stomp C: sends bypass CC 19 on MIDI channel 7."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Player",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 50,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 51,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 52,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "SLOT 4",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 53,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "SLOT 5",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 54,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

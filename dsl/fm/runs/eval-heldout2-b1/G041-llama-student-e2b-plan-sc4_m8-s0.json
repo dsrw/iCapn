@@ -1,0 +1,536 @@
+{
+ "case": "G041",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.34,
+   "wall": 3.34,
+   "tok": {
+    "prompt": 207,
+    "output": 155
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.5,
+   "wall": 3.5,
+   "tok": {
+    "prompt": 1280,
+    "output": 130
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.45,
+   "wall": 3.45,
+   "tok": {
+    "prompt": 1280,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.7,
+   "wall": 4.7,
+   "tok": {
+    "prompt": 207,
+    "output": 154
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.44,
+   "wall": 5.44,
+   "tok": {
+    "prompt": 1290,
+    "output": 173
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.46,
+   "wall": 4.46,
+   "tok": {
+    "prompt": 1290,
+    "output": 137
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2 = the boost"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead on MIDI channel 10: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; bypasses boost on channel 10 CC4 (value 127)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the boost on MIDI channel 10: CC 4 value 0 = bypass, CC 4 value 127 = enable boost."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2 = the boost"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead on MIDI channel 10: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; bypasses boost on channel 10 CC4 (value 127)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the boost on MIDI channel 10: CC 4 value 0 = bypass, CC 4 value 127 = enable boost."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle rhythm/lead on MIDI channel 10, CC 3 value 0 = rhythm (green), 127 = lead (red), bypass boost",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "Rhythm/Lead"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the boost on MIDI channel 10, CC 4 value 0 = bypass, 127 = enable boost",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 3 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 7,
+    "checks": 14
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2 = the boost"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead on MIDI channel 10: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; bypasses boost on channel 10 CC4 (value 127)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the boost on MIDI channel 10: CC 4 value 0 = bypass, CC 4 value 127 = enable boost."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2 = the boost"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead on MIDI channel 10: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; bypasses boost on channel 10 CC4 (value 127)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the boost on MIDI channel 10: CC 4 value 0 = bypass, CC 4 value 127 = enable boost."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle rhythm/lead on CC 3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the boost on CC 4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "BOOST"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 3 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 7,
+    "checks": 14
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Peavey 6505 MH on MIDI channel 10 to select the state: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; LED shows green while on, red while off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the boost on/off via MIDI channel 10 CC 4 (0 = bypass, 127 = enable boost); LED shows green while boost on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Peavey 6505 MH on MIDI channel 10 to select the state: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; LED shows green while on, red while off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the boost on/off via MIDI channel 10 CC 4 (0 = bypass, 127 = enable boost); LED shows green while boost on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects the Peavey 6505 MH state: rhythm (CC3=0) or lead (CC3=127), green while rhythm, red while lead",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "peavey_state",
+      "channel": 10,
+      "cc": 3,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "rhythm",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "lead",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the boost on/off via CC4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "boost"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 2: its description says green but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Peavey 6505 MH on MIDI channel 10 to select the state: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; LED shows green while on, red while off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the boost on/off via MIDI channel 10 CC 4 (0 = bypass, 127 = enable boost); LED shows green while boost on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Peavey 6505 MH on MIDI channel 10 to select the state: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; LED shows green while on, red while off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the boost on/off via MIDI channel 10 CC 4 (0 = bypass, 127 = enable boost); LED shows green while boost on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rhythm or lead state, green/red LED",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "state",
+      "channel": 10,
+      "cc": 3,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "Rhythm",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 2: its description says green but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Peavey 6505 MH",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the Peavey 6505 MH on MIDI channel 10 to select the state: CC 3 value 0 = rhythm (green), CC 3 value 127 = lead (red); LED green when rhythm, red when lead; LED shows green while on, red while off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the boost on/off via MIDI channel 10 CC 4 (0 = bypass, 127 = enable boost); LED shows green while boost on, off when bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 24.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Peavey 6505 MH",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 4
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Rhythm/Lead",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 24.9,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 7,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 7,
+  "fails": [
+   "initial: led 1 want green got dark (001F00)",
+   "press 1: midi want @[\"cc ch10 cc3 127\"] got @[\"cc ch10 cc4 127\"]",
+   "press 1: led 1 want red got green (00FF00)",
+   "press 1: midi want @[\"cc ch10 cc3 0\"] got @[\"cc ch10 cc4 0\"]",
+   "press 1: led 1 want green got dark (001F00)",
+   "press 1: midi want @[\"cc ch10 cc3 127\"] got @[\"cc ch10 cc4 0\"]",
+   "press 1: led 1 want red got dark (001F00)"
+  ]
+ },
+ "invented": []
+}

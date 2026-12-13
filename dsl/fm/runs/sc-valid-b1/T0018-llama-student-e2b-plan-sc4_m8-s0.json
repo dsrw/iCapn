@@ -1,0 +1,416 @@
+{
+ "case": "T0018",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.57,
+   "wall": 3.57,
+   "tok": {
+    "prompt": 199,
+    "output": 165
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.91,
+   "wall": 5.91,
+   "tok": {
+    "prompt": 1284,
+    "output": 239
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "sw1 bypass on/off",
+     "sw2 cycles Hall -> Plate -> Shimmer -> back to Hall",
+     "sw3 momentary infinite hold"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass on/off for channel 4: CC 102 (0 = bypassed, 1 = active, 2 = engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles the device's effects in a loop: Hall -> Plate -> Shimmer -> back to Hall; sends CC 19 on channel 4 with values 0, 1, 2; label shows the current effect state."
+     },
+     {
+      "number": 3,
+      "does": "Momentary infinite hold on channel 4: CC 23."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "BigSky",
+    "controls_mentioned": [
+     "sw1 bypass on/off",
+     "sw2 cycles Hall -> Plate -> Shimmer -> back to Hall",
+     "sw3 momentary infinite hold"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass on/off for channel 4: CC 102 (0 = bypassed, 1 = active, 2 = engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles the device's effects in a loop: Hall -> Plate -> Shimmer -> back to Hall; sends CC 19 on channel 4 with values 0, 1, 2; label shows the current effect state."
+     },
+     {
+      "number": 3,
+      "does": "Momentary infinite hold on channel 4: CC 23."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles bypass on/off for channel 4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles the device's effects in a loop: Hall -> Plate -> Shimmer -> back to Hall",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "effect",
+      "channel": 4,
+      "cc": 19,
+      "steps": [
+       {
+        "value": "hall",
+        "colour": "green",
+        "label": "Hall",
+        "cc_value": 0,
+        "cc": 19
+       },
+       {
+        "value": "plate",
+        "colour": "amber",
+        "label": "Plate",
+        "cc_value": 1,
+        "cc": 19
+       },
+       {
+        "value": "shimmer",
+        "colour": "purple",
+        "label": "Shimmer",
+        "cc_value": 2,
+        "cc": 19
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary infinite hold on channel 4",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 23,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Hold"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   19,
+   23,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "BigSky",
+  "controls_mentioned": [
+   "sw1 bypass on/off",
+   "sw2 cycles Hall -> Plate -> Shimmer -> back to Hall",
+   "sw3 momentary infinite hold"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles bypass on/off for channel 4: CC 102 (0 = bypassed, 1 = active, 2 = engaged)."
+   },
+   {
+    "number": 2,
+    "does": "Cycles the device's effects in a loop: Hall -> Plate -> Shimmer -> back to Hall; sends CC 19 on channel 4 with values 0, 1, 2; label shows the current effect state."
+   },
+   {
+    "number": 3,
+    "does": "Momentary infinite hold on channel 4: CC 23."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BigSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "effect",
+    "type": "enum",
+    "values": [
+     "hall",
+     "plate",
+     "shimmer"
+    ],
+    "default": "hall"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "effect"
+     },
+     "cases": {
+      "hall": "00FF00",
+      "plate": "FFA000",
+      "shimmer": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "effect"
+     },
+     "cases": {
+      "hall": "Hall",
+      "plate": "Plate",
+      "shimmer": "Shimmer"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "effect"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "effect"
+         },
+         "hall"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 19,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "effect"
+         },
+         "plate"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 19,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "effect"
+         },
+         "shimmer"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 19,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Hold",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 23,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

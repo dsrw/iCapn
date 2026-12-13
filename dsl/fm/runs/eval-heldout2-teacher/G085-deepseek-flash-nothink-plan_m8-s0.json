@@ -1,0 +1,415 @@
+{
+ "case": "G085",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1031,
+    "output": 297,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000478,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 9523,
+    "output": 339,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002887,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1 = H9 on/off (cyan)",
+     "2 = Collider on/off (orange)",
+     "3 = MercuryX on/off (blue)",
+     "4 = MercuryX tap (CC 28, 127)",
+     "5 = Collider freeze, momentary: CC 25 on ch 6, 127 down, 0 up"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Eventide H9 bypass on ch 5 CC102; colour cyan."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Source Audio Collider bypass on ch 6 CC104; colour orange."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Meris MercuryX bypass on ch 7 CC14; colour blue."
+     },
+     {
+      "number": 4,
+      "does": "Press sends MercuryX tap on ch 7 CC28 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Momentary: press sends Collider freeze on ch 6 CC25 value 127, release sends value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Eventide H9 bypass on ch 5 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "cyan",
+      "label": "H9"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Source Audio Collider bypass on ch 6 CC104",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "collider",
+      "colour": "orange",
+      "label": "Collider"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Meris MercuryX bypass on ch 7 CC14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercuryx",
+      "colour": "blue",
+      "label": "MercuryX"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send MercuryX tap on ch 7 CC28 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary Collider freeze: 127 down, 0 up on ch 6 CC25",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 25,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Freeze"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   6,
+   7
+  ],
+  "ccs": [
+   14,
+   25,
+   28,
+   102,
+   104
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1 = H9 on/off (cyan)",
+   "2 = Collider on/off (orange)",
+   "3 = MercuryX on/off (blue)",
+   "4 = MercuryX tap (CC 28, 127)",
+   "5 = Collider freeze, momentary: CC 25 on ch 6, 127 down, 0 up"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Eventide H9 bypass on ch 5 CC102; colour cyan."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Source Audio Collider bypass on ch 6 CC104; colour orange."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles Meris MercuryX bypass on ch 7 CC14; colour blue."
+   },
+   {
+    "number": 4,
+    "does": "Press sends MercuryX tap on ch 7 CC28 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Momentary: press sends Collider freeze on ch 6 CC25 value 127, release sends value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "h9_on"
+   },
+   "collider": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 104
+    },
+    "state": "collider_on"
+   },
+   "mercuryx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 14
+    },
+    "state": "mercuryx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "collider_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercuryx_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "H9",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "collider_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Collider",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "collider_on"
+      },
+      {
+       "op": "effect",
+       "ref": "collider",
+       "on": {
+        "get": "collider_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercuryx_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MercuryX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercuryx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercuryx",
+       "on": {
+        "get": "mercuryx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Freeze",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 25,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

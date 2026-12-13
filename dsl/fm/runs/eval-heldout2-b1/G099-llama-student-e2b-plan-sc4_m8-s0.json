@@ -1,0 +1,1734 @@
+{
+ "case": "G099",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.85,
+   "wall": 10.85,
+   "tok": {
+    "prompt": 333,
+    "output": 492
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.21,
+   "wall": 19.21,
+   "tok": {
+    "prompt": 1778,
+    "output": 808
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 23.31,
+   "wall": 23.31,
+   "tok": {
+    "prompt": 1778,
+    "output": 821
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 15.29,
+   "wall": 15.29,
+   "tok": {
+    "prompt": 333,
+    "output": 505
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 21.6,
+   "wall": 21.6,
+   "tok": {
+    "prompt": 1791,
+    "output": 775
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on MIDI ch 4 to select preset 5; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on MIDI ch 4 to select preset 6; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on MIDI ch 4 to select preset 7; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on MIDI ch 4 CC30 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mod bypass on MIDI ch 4 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on MIDI ch 4 CC32 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 70 value 127 on MIDI ch 4."
+     },
+     {
+      "number": 8,
+      "does": "Sends CC 71 value 127 on MIDI ch 4 on every press; the MG-30 rec plays dub (CC 71 value 127) and dub by itself."
+     },
+     {
+      "number": 9,
+      "does": "Sends CC 72 value 127 on MIDI ch 4 to stop the looper."
+     },
+     {
+      "number": 10,
+      "does": "Turns off drive, mod and delay bypass on MIDI ch 4 CC30, CC31 and CC32."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on MIDI ch 4 to select preset 5; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on MIDI ch 4 to select preset 6; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on MIDI ch 4 to select preset 7; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on MIDI ch 4 CC30 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mod bypass on MIDI ch 4 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on MIDI ch 4 CC32 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 70 value 127 on MIDI ch 4."
+     },
+     {
+      "number": 8,
+      "does": "Sends CC 71 value 127 on MIDI ch 4 on every press; the MG-30 rec plays dub (CC 71 value 127) and dub by itself."
+     },
+     {
+      "number": 9,
+      "does": "Sends CC 72 value 127 on MIDI ch 4 to stop the looper."
+     },
+     {
+      "number": 10,
+      "does": "Turns off drive, mod and delay bypass on MIDI ch 4 CC30, CC31 and CC32."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 5 on ch 4; one of switches 1-3 lights up",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 4,
+      "program": 5,
+      "colour": "red",
+      "label": "PRESET 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 6 on ch 4; one of switches 1-3 lights up",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 4,
+      "program": 6,
+      "colour": "green",
+      "label": "PRESET 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 7 on ch 4; one of switches 1-3 lights up",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 4,
+      "program": 7,
+      "colour": "blue",
+      "label": "PRESET 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on CC30",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle mod bypass on CC31",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "orange",
+      "label": "MOD"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass on CC32",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Send tap tempo CC 70 value 127 on ch 4",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "CC 71 value 127 on ch 4 on every press; looper rec/play/dub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 4,
+      "record_cc": 71,
+      "record_value": 127,
+      "play_cc": 71,
+      "play_value": 127,
+      "overdub_cc": 71,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Stop the looper via CC 72 value 127 on ch 4",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 4,
+      "cc": 72,
+      "cc_value": 127,
+      "colour": "purple",
+      "label": "STOP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn off drive, mod and delay bypass on CC30, CC31 and CC32",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "mod",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends wah sweep CC 11; toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 4,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends wah sweep CC 11; toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 7 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 40,
+    "checks": 41
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on MIDI ch 4 to select preset 5; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on MIDI ch 4 to select preset 6; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on MIDI ch 4 to select preset 7; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on MIDI ch 4 CC30 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mod bypass on MIDI ch 4 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on MIDI ch 4 CC32 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 70 value 127 on MIDI ch 4."
+     },
+     {
+      "number": 8,
+      "does": "Sends CC 71 value 127 on MIDI ch 4 on every press; the MG-30 rec plays dub (CC 71 value 127) and dub by itself."
+     },
+     {
+      "number": 9,
+      "does": "Sends CC 72 value 127 on MIDI ch 4 to stop the looper."
+     },
+     {
+      "number": 10,
+      "does": "Turns off drive, mod and delay bypass on MIDI ch 4 CC30, CC31 and CC32."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on MIDI ch 4 to select preset 5; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on MIDI ch 4 to select preset 6; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on MIDI ch 4 to select preset 7; only one of switches 1-3 lights up."
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on MIDI ch 4 CC30 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mod bypass on MIDI ch 4 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on MIDI ch 4 CC32 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 70 value 127 on MIDI ch 4."
+     },
+     {
+      "number": 8,
+      "does": "Sends CC 71 value 127 on MIDI ch 4 on every press; the MG-30 rec plays dub (CC 71 value 127) and dub by itself."
+     },
+     {
+      "number": 9,
+      "does": "Sends CC 72 value 127 on MIDI ch 4 to stop the looper."
+     },
+     {
+      "number": 10,
+      "does": "Turns off drive, mod and delay bypass on MIDI ch 4 CC30, CC31 and CC32."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends wah sweep CC 11 on MIDI ch 4; the toe switch toggles wah bypass on MIDI ch 4 CC33 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 5, one of three switches lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 4,
+      "program": 5,
+      "colour": "red",
+      "label": "PRESET 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 6, one of three switches lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 4,
+      "program": 6,
+      "colour": "green",
+      "label": "PRESET 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 7, one of three switches lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 4,
+      "program": 7,
+      "colour": "blue",
+      "label": "PRESET 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on CC30 (127 = on, 0 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "amber",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle mod bypass on CC31 (127 = on, 0 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "cyan",
+      "label": "MOD"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass on CC32 (127 = on, 0 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, sends CC 70 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper: rec -> play -> dub, each press sends CC 71 value 127 on ch 4",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 4,
+      "record_cc": 71,
+      "record_value": 127,
+      "play_cc": 71,
+      "play_value": 127,
+      "overdub_cc": 71,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Stop the looper via CC 72 value 127 on ch 4",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 4,
+      "cc": 72,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn drive, mod and delay bypass off on ch 4 CC30/CC31/CC32",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "mod",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends wah sweep CC 11; toe switch toggles wah",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 4,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends wah sweep CC 11; toe switch toggles wah",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 7 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 40,
+    "checks": 41
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset button: sends PC 5 on MIDI channel 4 to select preset 5; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 2,
+      "does": "Preset button: sends PC 6 on MIDI channel 4 to select preset 6; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 3,
+      "does": "Preset button: sends PC 7 on MIDI channel 4 to select preset 7; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 4,
+      "does": "Drive bypass: sends CC 30 on MIDI channel 4 to toggle drive bypass; lit when drive is on (colour)."
+     },
+     {
+      "number": 5,
+      "does": "Mod bypass: sends CC 31 on MIDI channel 4 to toggle mod bypass; lit when mod is on (colour)."
+     },
+     {
+      "number": 6,
+      "does": "Delay bypass: sends CC 32 on MIDI channel 4 to toggle delay bypass; lit when delay is on (colour)."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC 70 on MIDI channel 4 with value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper: sends CC 71 on MIDI channel 4 with value 127 on every press, advancing the looper's own rec/dub cycle; lit when looper is active (colour)."
+     },
+     {
+      "number": 9,
+      "does": "Looper stop: sends CC 72 on MIDI channel 4 with value 127 to stop the looper; lit when looper is active (colour)."
+     },
+     {
+      "number": 10,
+      "does": "Drive, Mod and Delay bypass: sends CC 30, CC 31 and CC 32 on MIDI channel 4 to disable drive, mod and delay; lit when all three bypassed (colour)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume expression pedal: sends CC 7 on MIDI channel 4."
+     },
+     {
+      "number": 2,
+      "does": "Wah sweep expression pedal: toe switch toggles wah bypass on MIDI channel 4 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "NUX MG-30",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three",
+     "switch four",
+     "switch five",
+     "switch six",
+     "switch seven",
+     "switch eight",
+     "switch nine",
+     "switch ten",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Preset button: sends PC 5 on MIDI channel 4 to select preset 5; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 2,
+      "does": "Preset button: sends PC 6 on MIDI channel 4 to select preset 6; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 3,
+      "does": "Preset button: sends PC 7 on MIDI channel 4 to select preset 7; only one of switches 1-3 lights when active (radio colour)."
+     },
+     {
+      "number": 4,
+      "does": "Drive bypass: sends CC 30 on MIDI channel 4 to toggle drive bypass; lit when drive is on (colour)."
+     },
+     {
+      "number": 5,
+      "does": "Mod bypass: sends CC 31 on MIDI channel 4 to toggle mod bypass; lit when mod is on (colour)."
+     },
+     {
+      "number": 6,
+      "does": "Delay bypass: sends CC 32 on MIDI channel 4 to toggle delay bypass; lit when delay is on (colour)."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC 70 on MIDI channel 4 with value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper: sends CC 71 on MIDI channel 4 with value 127 on every press, advancing the looper's own rec/dub cycle; lit when looper is active (colour)."
+     },
+     {
+      "number": 9,
+      "does": "Looper stop: sends CC 72 on MIDI channel 4 with value 127 to stop the looper; lit when looper is active (colour)."
+     },
+     {
+      "number": 10,
+      "does": "Drive, Mod and Delay bypass: sends CC 30, CC 31 and CC 32 on MIDI channel 4 to disable drive, mod and delay; lit when all three bypassed (colour)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume expression pedal: sends CC 7 on MIDI channel 4."
+     },
+     {
+      "number": 2,
+      "does": "Wah sweep expression pedal: toe switch toggles wah bypass on MIDI channel 4 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 5 on channel 4; only one of switches 1-3 lights",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 4,
+      "program": 5,
+      "colour": "red",
+      "label": "P5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 6 on channel 4; only one of switches 1-3 lights",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 4,
+      "program": 6,
+      "colour": "red",
+      "label": "P6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 7 on channel 4; only one of switches 1-3 lights",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 4,
+      "program": 7,
+      "colour": "red",
+      "label": "P7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass, lit when drive is on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle mod bypass, lit when mod is on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "Mod"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass, lit when delay is on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, CC 70 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper rec/dub cycle, CC 71 value 127, lit when active",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 4,
+      "record_cc": 71,
+      "record_value": 127,
+      "play_cc": 71,
+      "play_value": 127,
+      "overdub_cc": 71,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Stop the looper, CC 72 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 4,
+      "cc": 72,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Stop"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Disable drive, mod and delay, lit when all three bypassed",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "mod",
+       "delay",
+       "drive",
+       "mod",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "All Off"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume expression pedal, CC 7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Wah sweep expression pedal, toe switch toggles wah bypass, CC 11",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 4,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 40,
+    "checks": 41
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   7,
+   11,
+   30,
+   31,
+   32,
+   33,
+   70,
+   71,
+   72
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "NUX MG-30",
+  "controls_mentioned": [
+   "switch one",
+   "switch two",
+   "switch three",
+   "switch four",
+   "switch five",
+   "switch six",
+   "switch seven",
+   "switch eight",
+   "switch nine",
+   "switch ten",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Preset button: sends PC 5 on MIDI channel 4 to select preset 5; only one of switches 1-3 lights when active (radio colour)."
+   },
+   {
+    "number": 2,
+    "does": "Preset button: sends PC 6 on MIDI channel 4 to select preset 6; only one of switches 1-3 lights when active (radio colour)."
+   },
+   {
+    "number": 3,
+    "does": "Preset button: sends PC 7 on MIDI channel 4 to select preset 7; only one of switches 1-3 lights when active (radio colour)."
+   },
+   {
+    "number": 4,
+    "does": "Drive bypass: sends CC 30 on MIDI channel 4 to toggle drive bypass; lit when drive is on (colour)."
+   },
+   {
+    "number": 5,
+    "does": "Mod bypass: sends CC 31 on MIDI channel 4 to toggle mod bypass; lit when mod is on (colour)."
+   },
+   {
+    "number": 6,
+    "does": "Delay bypass: sends CC 32 on MIDI channel 4 to toggle delay bypass; lit when delay is on (colour)."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends CC 70 on MIDI channel 4 with value 127."
+   },
+   {
+    "number": 8,
+    "does": "Looper: sends CC 71 on MIDI channel 4 with value 127 on every press, advancing the looper's own rec/dub cycle; lit when looper is active (colour)."
+   },
+   {
+    "number": 9,
+    "does": "Looper stop: sends CC 72 on MIDI channel 4 with value 127 to stop the looper; lit when looper is active (colour)."
+   },
+   {
+    "number": 10,
+    "does": "Drive, Mod and Delay bypass: sends CC 30, CC 31 and CC 32 on MIDI channel 4 to disable drive, mod and delay; lit when all three bypassed (colour)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Volume expression pedal: sends CC 7 on MIDI channel 4."
+   },
+   {
+    "number": 2,
+    "does": "Wah sweep expression pedal: toe switch toggles wah bypass on MIDI channel 4 CC 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 90.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "NUX MG-30",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 30
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 31
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 32
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 33
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "5"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 71,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 71,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 71,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 4,
+                "cc": 71,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 4,
+                  "cc": 71,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 72,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 90.3,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 40,
+  "checks": 41
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 40,
+  "fails": [
+   "press 10: midi want @[\"cc ch4 cc30 0\", \"cc ch4 cc31 0\", \"cc ch4 cc32 0\"] got @[\"cc ch4 cc30 0\", \"cc ch4 cc30 0\", \"cc ch4 cc31 0\", \"cc ch4 cc31 0\", \"cc ch4 cc32 0\", \"cc ch4 cc32 0\"]"
+  ]
+ },
+ "invented": []
+}

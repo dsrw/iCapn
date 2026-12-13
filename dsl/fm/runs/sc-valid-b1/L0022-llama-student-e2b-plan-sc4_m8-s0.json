@@ -1,0 +1,928 @@
+{
+ "case": "L0022",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.2,
+   "wall": 4.2,
+   "tok": {
+    "prompt": 264,
+    "output": 191
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.03,
+   "wall": 7.03,
+   "tok": {
+    "prompt": 1395,
+    "output": 299
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.77,
+   "wall": 7.77,
+   "tok": {
+    "prompt": 1395,
+    "output": 276
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.83,
+   "wall": 5.83,
+   "tok": {
+    "prompt": 264,
+    "output": 192
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.44,
+   "wall": 7.44,
+   "tok": {
+    "prompt": 1396,
+    "output": 270
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.12,
+   "wall": 8.12,
+   "tok": {
+    "prompt": 1396,
+    "output": 289
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: press sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off: press toggles delay bypass on ch1 CC51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes a momentary delay feedback runaway on CC 75 (127 on press, 0 on release) and lights red, without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: press sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off: press toggles delay bypass on ch1 CC51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes a momentary delay feedback runaway on CC 75 (127 on press, 0 on release) and lights red, without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then play, then overdub; record goes to play first",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop: sends CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off: toggles delay bypass on ch1 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift button: does nothing alone; while held, FS3 becomes momentary feedback CC 75 127/0",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "purple",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says red but its LED never shows that",
+    "the request mentions CC 75 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 18,
+    "checks": 23
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: press sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off: press toggles delay bypass on ch1 CC51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes a momentary delay feedback runaway on CC 75 (127 on press, 0 on release) and lights red, without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: press sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off: press toggles delay bypass on ch1 CC51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes a momentary delay feedback runaway on CC 75 (127 on press, 0 on release) and lights red, without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then play, then overdub; record goes to play first",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop: CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift button, while held, momentary feedback on CC 75",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "red",
+      "label": "FEEDBACK"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 75 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 18,
+    "checks": 23
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off toggle: toggles delay on bypass via CC 51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes momentary delay feedback runaway on CC 75 value 127 (down) and 0 (up), and the device lights red without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off toggle: toggles delay on bypass via CC 51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes momentary delay feedback runaway on CC 75 value 127 (down) and 0 (up), and the device lights red without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: rec -> play -> overdub, record first",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop: sends CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift: nothing alone, while held it becomes momentary feedback",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says red but its LED never shows that",
+    "the request mentions CC 75 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 18,
+    "checks": 23
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off toggle: toggles delay on bypass via CC 51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes momentary delay feedback runaway on CC 75 value 127 (down) and 0 (up), and the device lights red without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+     },
+     {
+      "number": 2,
+      "does": "Looper stop: sends CC 61 value 0."
+     },
+     {
+      "number": 3,
+      "does": "Delay on/off toggle: toggles delay on bypass via CC 51."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, FS3 becomes momentary delay feedback runaway on CC 75 value 127 (down) and 0 (up), and the device lights red without changing the delay on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: rec -> play -> overdub, record goes to play first",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper stop: sends CC 61 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 1,
+      "cc": 61,
+      "cc_value": 0,
+      "colour": "amber",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Delay on/off toggle",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift button: does nothing; while held, FS3 becomes momentary feedback CC 75 127/0 and red",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "red",
+      "label": "FEEDBACK"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 75 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 18,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   51,
+   60,
+   61,
+   75
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  2,
+  1,
+  2,
+  1
+ ],
+ "layout_raw": {
+  "device": "Helix LT",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper: press sends CC 60 value 127 (record), then CC 61 value 127 (play), then CC 60 value 0 (overdub); record goes to play first."
+   },
+   {
+    "number": 2,
+    "does": "Looper stop: sends CC 61 value 0."
+   },
+   {
+    "number": 3,
+    "does": "Delay on/off toggle: toggles delay on bypass via CC 51."
+   },
+   {
+    "number": 4,
+    "does": "Shift button: does nothing by itself; while held, FS3 becomes momentary delay feedback runaway on CC 75 value 127 (down) and 0 (up), and the device lights red without changing the delay on/off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 40.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "0000FF",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 61,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FEEDBACK"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 40.4,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 18,
+  "fails": [
+   "4 held: led 3 want red got yellow (FFEE33)",
+   "press 3 while shift held: runaway on: midi want @[\"cc ch1 cc75 127\"] got @[\"cc ch1 cc51 0\"]",
+   "release 3: runaway off: midi want @[\"cc ch1 cc75 0\"] got @[]",
+   "press 3: delay off: midi want @[\"cc ch1 cc51 0\"] got @[\"cc ch1 cc51 127\"]",
+   "press 3: delay off: led 3 want dark got yellow (FFEE33)"
+  ]
+ },
+ "invented": []
+}

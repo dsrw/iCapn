@@ -1,0 +1,663 @@
+{
+ "case": "S0039",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.53,
+   "wall": 3.53,
+   "tok": {
+    "prompt": 218,
+    "output": 159
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.3,
+   "wall": 6.3,
+   "tok": {
+    "prompt": 1310,
+    "output": 255
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.12,
+   "wall": 7.12,
+   "tok": {
+    "prompt": 1310,
+    "output": 240
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.99,
+   "wall": 5.99,
+   "tok": {
+    "prompt": 218,
+    "output": 187
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.59,
+   "wall": 7.59,
+   "tok": {
+    "prompt": 1346,
+    "output": 262
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles presets A \u0011 B \u0011 C on channel 1: CC 60 for preset A, CC 61 for preset B, CC 62 for preset C; always value 127, round and round starting on A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 1: CC 63 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles presets A \u0011 B \u0011 C on channel 1: CC 60 for preset A, CC 61 for preset B, CC 62 for preset C; always value 127, round and round starting on A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 1: CC 63 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass on channel 1, CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle presets A, B, C on channel 1 with CC 60/61/62, value 127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 0,
+        "cc": 60
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 0,
+        "cc": 61
+       },
+       {
+        "value": "C",
+        "colour": "red",
+        "label": "C",
+        "cc_value": 0,
+        "cc": 62
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo on channel 1, CC 63 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 63,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 60 but it is only ever sent with value 0",
+    "the request mentions CC 61 but it is only ever sent with value 0",
+    "the request mentions CC 62 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 9,
+    "checks": 13
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles presets A \u0011 B \u0011 C on channel 1: CC 60 for preset A, CC 61 for preset B, CC 62 for preset C; always value 127, round and round starting on A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 1: CC 63 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles presets A \u0011 B \u0011 C on channel 1: CC 60 for preset A, CC 61 for preset B, CC 62 for preset C; always value 127, round and round starting on A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on channel 1: CC 63 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass toggle on channel 1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle presets A, B, C with CC 60/61/62, value 127, starting on A",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 0,
+        "cc": 60
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 0,
+        "cc": 61
+       },
+       {
+        "value": "C",
+        "colour": "red",
+        "label": "C",
+        "cc_value": 0,
+        "cc": 62
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 63,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 60 but it is only ever sent with value 0",
+    "the request mentions CC 61 but it is only ever sent with value 0",
+    "the request mentions CC 62 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 9,
+    "checks": 13
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102, value 127 (ch1 bypass), colour value not specified, but set to 127 to bypass the effects on channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Cycles 3 presets by firing different CC on channel 1: preset A sends CC 60 value 127, preset B sends CC 61 value 127, preset C sends CC 62 value 127; always value 127, round and round starting on preset A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC 63 value 127 on channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "H9 Max",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 1: CC 102, value 127 (ch1 bypass), colour value not specified, but set to 127 to bypass the effects on channel 1."
+     },
+     {
+      "number": 2,
+      "does": "Cycles 3 presets by firing different CC on channel 1: preset A sends CC 60 value 127, preset B sends CC 61 value 127, preset C sends CC 62 value 127; always value 127, round and round starting on preset A."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC 63 value 127 on channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Bypass on channel 1: CC 102, value 127",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles 3 presets by firing CC 60, 61, 62 on channel 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 1,
+      "cc": 60,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 127,
+        "cc": 60
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 127,
+        "cc": 61
+       },
+       {
+        "value": "C",
+        "colour": "red",
+        "label": "C",
+        "cc_value": 127,
+        "cc": 62
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: sends CC 63 value 127 on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 63,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  3,
+  3,
+  0
+ ],
+ "layout_raw": {
+  "device": "H9 Max",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass on channel 1: CC 102, value 127 (ch1 bypass), colour value not specified, but set to 127 to bypass the effects on channel 1."
+   },
+   {
+    "number": 2,
+    "does": "Cycles 3 presets by firing different CC on channel 1: preset A sends CC 60 value 127, preset B sends CC 61 value 127, preset C sends CC 62 value 127; always value 127, round and round starting on preset A."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends CC 63 value 127 on channel 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 30.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H9 Max",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "FFA000",
+      "C": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "preset"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 61,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "preset"
+         },
+         "C"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 62,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 63,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 30.5,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

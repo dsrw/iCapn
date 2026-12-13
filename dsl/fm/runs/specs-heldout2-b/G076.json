@@ -1,0 +1,182 @@
+{
+ "name": "G076",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "neutral"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 1"
+   ],
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "B"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 2"
+   ],
+   "led": {
+    "1": "yellow"
+   },
+   "label_has": {
+    "1": [
+     "C"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 3"
+   ],
+   "led": {
+    "1": "red"
+   },
+   "label_has": {
+    "1": [
+     "D"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 0"
+   ],
+   "led": {
+    "1": "neutral"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 1"
+   ],
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "B"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 2"
+   ],
+   "led": {
+    "1": "yellow"
+   },
+   "label_has": {
+    "1": [
+     "C"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 3"
+   ],
+   "led": {
+    "1": "red"
+   },
+   "label_has": {
+    "1": [
+     "D"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc43 0"
+   ],
+   "led": {
+    "1": "neutral"
+   },
+   "label_has": {
+    "1": [
+     "A"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

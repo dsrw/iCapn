@@ -1,0 +1,341 @@
+{
+ "case": "G032",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.51,
+   "wall": 3.51,
+   "tok": {
+    "prompt": 202,
+    "output": 165
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.86,
+   "wall": 4.86,
+   "tok": {
+    "prompt": 1311,
+    "output": 194
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Generation Loss MKII",
+    "controls_mentioned": [
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles gen_loss bypass on/off: ch 8 CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Failure: sends ch 8 CC 103 value 127 (down) and ch 8 CC 127 value 0 (up); only while the user is standing on it."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends ch 8 CC 14 on ch 8."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 sends ch 8 CC 14 on ch 8."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Generation Loss MKII",
+    "controls_mentioned": [
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles gen_loss bypass on/off: ch 8 CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Failure: sends ch 8 CC 103 value 127 (down) and ch 8 CC 127 value 0 (up); only while the user is standing on it."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends ch 8 CC 14 on ch 8."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 sends ch 8 CC 14 on ch 8."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles gen_loss bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Failure, only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 103,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Fail"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal 1 sends ch 8 CC 14",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 14
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal 2 sends ch 8 CC 14",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 14
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   14,
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Generation Loss MKII",
+  "controls_mentioned": [
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles gen_loss bypass on/off: ch 8 CC 102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Failure: sends ch 8 CC 103 value 127 (down) and ch 8 CC 127 value 0 (up); only while the user is standing on it."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 sends ch 8 CC 14 on ch 8."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal 2 sends ch 8 CC 14 on ch 8."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 8.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Generation Loss MKII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "gen_loss": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "gen_loss_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gen_loss_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gen_loss_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Fail",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 103,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 103,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 14,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 14,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 8.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,242 @@
+{
+ "case": "S0031",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 182,
+    "output": 84
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.22,
+   "wall": 3.22,
+   "tok": {
+    "prompt": 1211,
+    "output": 111
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Julianna",
+    "controls_mentioned": [
+     "one footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles rate: slow (CC 15 value 20) / fast (CC 15 value 100), each press toggles between slow and fast; blue for slow, red for fast; starts slow."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Julianna",
+    "controls_mentioned": [
+     "one footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles rate: slow (CC 15 value 20) / fast (CC 15 value 100), each press toggles between slow and fast; blue for slow, red for fast; starts slow."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles rate slow/fast, each press toggling between them, blue for slow, red for fast; starts slow",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rate",
+      "channel": 4,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "slow",
+        "colour": "blue",
+        "label": "Slow",
+        "cc_value": 20,
+        "cc": 15
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "Fast",
+        "cc_value": 100,
+        "cc": 15
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   15
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Julianna",
+  "controls_mentioned": [
+   "one footswitch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles rate: slow (CC 15 value 20) / fast (CC 15 value 100), each press toggles between slow and fast; blue for slow, red for fast; starts slow."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 5.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Julianna",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rate",
+    "type": "enum",
+    "values": [
+     "slow",
+     "fast"
+    ],
+    "default": "slow"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rate"
+     },
+     "cases": {
+      "slow": "0000FF",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rate"
+     },
+     "cases": {
+      "slow": "Slow",
+      "fast": "Fast"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rate"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rate"
+         },
+         "slow"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 15,
+          "value": 20
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rate"
+         },
+         "fast"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 15,
+          "value": 100
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

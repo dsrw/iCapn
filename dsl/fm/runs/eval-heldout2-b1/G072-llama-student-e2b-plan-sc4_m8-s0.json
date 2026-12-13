@@ -1,0 +1,582 @@
+{
+ "case": "G072",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.37,
+   "wall": 2.37,
+   "tok": {
+    "prompt": 223,
+    "output": 105
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.04,
+   "wall": 4.04,
+   "tok": {
+    "prompt": 1267,
+    "output": 151
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.05,
+   "wall": 4.05,
+   "tok": {
+    "prompt": 1267,
+    "output": 122
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.53,
+   "wall": 3.53,
+   "tok": {
+    "prompt": 223,
+    "output": 110
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.92,
+   "wall": 4.92,
+   "tok": {
+    "prompt": 264,
+    "output": 160
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.14,
+   "wall": 6.14,
+   "tok": {
+    "prompt": 1316,
+    "output": 195
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.93,
+   "wall": 5.93,
+   "tok": {
+    "prompt": 1316,
+    "output": 188
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the Mooer Pitch Box bypass on MIDI channel 14 CC10 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC12 value 127 on MIDI channel 14 (dive while held) and CC12 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the Mooer Pitch Box bypass on MIDI channel 14 CC10 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC12 value 127 on MIDI channel 14 (dive while held) and CC12 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the Mooer Pitch Box bypass on MIDI channel 14 CC10 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "blue",
+      "label": "PITCH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends CC12 value 127 on MIDI channel 14 (dive while held) and CC12 value 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 12,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "green",
+      "label": "DIVE"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 11 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 0,
+    "checks": 6
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the Mooer Pitch Box bypass on MIDI channel 14 CC10 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC12 value 127 on MIDI channel 14 (dive while held) and CC12 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the Mooer Pitch Box bypass on MIDI channel 14 CC10 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC12 value 127 on MIDI channel 14 (dive while held) and CC12 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the Mooer Pitch Box bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "green",
+      "label": "PITCH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Dive while held: CC12 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 12,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "DIVE"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 11 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 0,
+    "checks": 6
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal",
+     "little toe click",
+     "btn 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the dive bomb on/off (bypass ch14 CC10); ch14 CC10 127 (on) / 0 (off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the little toe click (bypass ch14 CC12); ch14 CC12 127 (on) / 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends the dive while held on ch14 CC12 127; release sends ch14 CC12 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal",
+     "little toe click",
+     "btn 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the dive bomb on/off (bypass ch14 CC10); ch14 CC10 127 (on) / 0 (off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the little toe click (bypass ch14 CC12); ch14 CC12 127 (on) / 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends the dive while held on ch14 CC12 127; release sends ch14 CC12 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the dive bomb effect on/off via CC 10 on channel 14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "blue",
+      "label": "DIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the little toe click effect on/off via CC 12 on channel 14",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "green",
+      "label": "CLICK"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "While held sends the dive while held on CC 12 = 127, on release sends CC 12 = 0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 12,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 11 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 0,
+    "checks": 6
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal",
+     "little toe click",
+     "btn 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the dive bomb on/off (bypass ch14 CC10); ch14 CC10 127 (on) / 0 (off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the little toe click (bypass ch14 CC12); ch14 CC12 127 (on) / 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends the dive while held on ch14 CC12 127; release sends ch14 CC12 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mooer Pitch Box",
+    "controls_mentioned": [
+     "exp pedal",
+     "little toe click",
+     "btn 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the dive bomb on/off (bypass ch14 CC10); ch14 CC10 127 (on) / 0 (off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the little toe click (bypass ch14 CC12); ch14 CC12 127 (on) / 0 (off)."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends the dive while held on ch14 CC12 127; release sends ch14 CC12 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the dive bomb effect on/off, CC10 127 / 0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "green",
+      "label": "DIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the little toe click effect on/off, CC12 127 / 0",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch_box",
+      "colour": "blue",
+      "label": "CLICK"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Hold sends the dive while held, CC12 127; release sends 0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 12,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 11 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 0,
+    "checks": 6
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   10,
+   11,
+   12
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Mooer Pitch Box",
+  "controls_mentioned": [
+   "exp pedal",
+   "little toe click",
+   "btn 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the dive bomb on/off (bypass ch14 CC10); ch14 CC10 127 (on) / 0 (off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the little toe click (bypass ch14 CC12); ch14 CC12 127 (on) / 0 (off)."
+   },
+   {
+    "number": 3,
+    "does": "Hold sends the dive while held on ch14 CC12 127; release sends ch14 CC12 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "layout_redone": "The request mentions 3 controls (exp pedal; little toe click; btn 1) but only 2 were listed. List every one.",
+ "picked": 0,
+ "wall": 31.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer Pitch Box",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitch_box": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 10
+    },
+    "state": "pitch_box_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitch_box_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_box_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PITCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_box_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch_box",
+       "on": {
+        "get": "pitch_box_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DIVE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 12,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 12,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 31.0,
+ "n_calls": 7,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 0,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 0,
+  "fails": [
+   "exp 1 toe switch: midi want @[\"cc ch14 cc10 127\"] got @[] (expression exp1)",
+   "exp 1 to 127: midi want @[\"cc ch14 cc11 127\"] got @[] (expression exp1)",
+   "exp 1 to 0: midi want @[\"cc ch14 cc11 0\"] got @[] (expression exp1)",
+   "press 1: midi want @[\"cc ch14 cc12 127\"] got @[\"cc ch14 cc10 127\"]",
+   "release 1: midi want @[\"cc ch14 cc12 0\"] got @[]",
+   "exp 1 toe switch: midi want @[\"cc ch14 cc10 0\"] got @[] (expression exp1)"
+  ]
+ },
+ "invented": []
+}

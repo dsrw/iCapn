@@ -1,0 +1,471 @@
+{
+ "case": "G045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 959,
+    "output": 251,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000401,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 9184,
+    "output": 468,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002903,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 100 on channel 16 to recall program 100; lit only when that program is active (one lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 101 on channel 16 to recall program 101; lit only when that program is active (one lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 102 on channel 16 to recall program 102; lit only when that program is active (one lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 103 on channel 16 to recall program 103; lit only when that program is active (one lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "One-shot: sends CC 15 value 127 on channel 16 (program down)."
+     },
+     {
+      "number": 6,
+      "does": "One-shot: sends CC 16 value 127 on channel 16 (program up)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall program 100, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "100",
+      "member": "none",
+      "channel": 16,
+      "program": 100,
+      "colour": "red",
+      "label": "PC100"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall program 101, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "101",
+      "member": "none",
+      "channel": 16,
+      "program": 101,
+      "colour": "red",
+      "label": "PC101"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall program 102, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "102",
+      "member": "none",
+      "channel": 16,
+      "program": 102,
+      "colour": "red",
+      "label": "PC102"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall program 103, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "103",
+      "member": "none",
+      "channel": 16,
+      "program": 103,
+      "colour": "red",
+      "label": "PC103"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "One-shot program down: CC 15 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "PROG-"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "One-shot program up: CC 16 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 16,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "PROG+"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   15,
+   16
+  ],
+  "programs": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 100 on channel 16 to recall program 100; lit only when that program is active (one lit at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 101 on channel 16 to recall program 101; lit only when that program is active (one lit at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 102 on channel 16 to recall program 102; lit only when that program is active (one lit at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 103 on channel 16 to recall program 103; lit only when that program is active (one lit at a time)."
+   },
+   {
+    "number": 5,
+    "does": "One-shot: sends CC 15 value 127 on channel 16 (program down)."
+   },
+   {
+    "number": 6,
+    "does": "One-shot: sends CC 16 value 127 on channel 16 (program up)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "h90_program",
+    "type": "enum",
+    "values": [
+     "100",
+     "101",
+     "102",
+     "103"
+    ],
+    "default": "100"
+   }
+  ],
+  "groups": [
+   {
+    "id": "h90_program",
+    "kind": "radio",
+    "state": "h90_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "100"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC100",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "100"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "101"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC101",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "101"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 101
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "102"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC102",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "102"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 102
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "103"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC103",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "103"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 103
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "0000FF",
+    "label": "PROG-",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "0000FF",
+    "label": "PROG+",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 16,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

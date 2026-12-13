@@ -1,0 +1,393 @@
+{
+ "case": "L0078",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.04,
+   "wall": 3.04,
+   "tok": {
+    "prompt": 231,
+    "output": 136
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.99,
+   "wall": 5.99,
+   "tok": {
+    "prompt": 1311,
+    "output": 244
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Looper with separate arm states",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper state: off -> armed (CC 20 val 1) -> recording (CC 20 val 2) -> playing (CC 20 val 3) -> stopped (CC 20 val 4) -> playing (CC 20 val 3) -> stopped ...; colour shows the current state: off dark when off, armed orange when armed, recording red when recording, playing green when playing, stopped dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Looper with separate arm states",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper state: off -> armed (CC 20 val 1) -> recording (CC 20 val 2) -> playing (CC 20 val 3) -> stopped (CC 20 val 4) -> playing (CC 20 val 3) -> stopped ...; colour shows the current state: off dark when off, armed orange when armed, recording red when recording, playing green when playing, stopped dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the looper state off -> armed -> recording -> playing -> stopped -> playing ...",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "looper_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "armed",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 1
+       },
+       {
+        "from": "armed",
+        "to": "recording",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 2
+       },
+       {
+        "from": "recording",
+        "to": "playing",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 3
+       },
+       {
+        "from": "playing",
+        "to": "stopped",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 4
+       },
+       {
+        "from": "stopped",
+        "to": "playing",
+        "channel": 12,
+        "cc": 20,
+        "cc_value": 3
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "armed",
+        "colour": "orange",
+        "label": "Armed"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "Recording"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "Playing"
+       },
+       {
+        "value": "stopped",
+        "colour": "dark",
+        "label": "Stopped"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Looper with separate arm states",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the looper state: off -> armed (CC 20 val 1) -> recording (CC 20 val 2) -> playing (CC 20 val 3) -> stopped (CC 20 val 4) -> playing (CC 20 val 3) -> stopped ...; colour shows the current state: off dark when off, armed orange when armed, recording red when recording, playing green when playing, stopped dark when stopped."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Looper with separate arm states",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper_state",
+    "type": "enum",
+    "values": [
+     "off",
+     "armed",
+     "recording",
+     "playing",
+     "stopped"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "off": "000000",
+      "armed": "FF8000",
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper_state"
+     },
+     "cases": {
+      "off": "Off",
+      "armed": "Armed",
+      "recording": "Recording",
+      "playing": "Playing",
+      "stopped": "Stopped"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper_state"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper_state",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 20,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper_state"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper_state",
+           "value": "recording"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 20,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper_state"
+             },
+             "recording"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper_state",
+             "value": "playing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 20,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper_state"
+               },
+               "playing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper_state",
+               "value": "stopped"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 12,
+                "cc": 20,
+                "value": 4
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper_state"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper_state",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 12,
+                  "cc": 20,
+                  "value": 3
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

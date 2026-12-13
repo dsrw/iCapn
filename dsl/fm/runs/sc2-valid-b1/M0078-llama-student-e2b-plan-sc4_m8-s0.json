@@ -1,0 +1,807 @@
+{
+ "case": "M0078",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.27,
+   "wall": 3.27,
+   "tok": {
+    "prompt": 194,
+    "output": 153
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.39,
+   "wall": 6.39,
+   "tok": {
+    "prompt": 1294,
+    "output": 263
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.72,
+   "wall": 7.72,
+   "tok": {
+    "prompt": 1294,
+    "output": 257
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.0,
+   "wall": 4.0,
+   "tok": {
+    "prompt": 194,
+    "output": 136
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.0,
+   "wall": 8.0,
+   "tok": {
+    "prompt": 1282,
+    "output": 268
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.17,
+   "wall": 8.17,
+   "tok": {
+    "prompt": 1282,
+    "output": 275
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 5; lit when active, unlit when released."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 6; lit when active, unlit when released."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 7; lit when active, unlit when released."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on channel 1, CC 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 5; lit when active, unlit when released."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 6; lit when active, unlit when released."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 7; lit when active, unlit when released."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on channel 1, CC 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 5 on channel 1; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "blue",
+      "label": "P5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 6 on channel 1; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "blue",
+      "label": "P6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 7 on channel 1; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "blue",
+      "label": "P7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo on channel 1, CC 14",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 4 but nothing sends it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 15
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 5; lit when active, unlit when released."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 6; lit when active, unlit when released."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 7; lit when active, unlit when released."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on channel 1, CC 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on channel 1 to select preset 5; lit when active, unlit when released."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on channel 1 to select preset 6; lit when active, unlit when released."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on channel 1 to select preset 7; lit when active, unlit when released."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on channel 1, CC 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 5, one of three exclusive switches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "P5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 6, one of three exclusive switches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "green",
+      "label": "P6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 7, one of three exclusive switches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "blue",
+      "label": "P7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo on channel 1, CC 14",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 4 but nothing sends it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 15
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 4 on channel 1 to select preset 5; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 5 on channel 1 to select preset 6; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 6 on channel 1 to select preset 7; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo CC 14 on channel 1; lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 4 on channel 1 to select preset 5; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 5 on channel 1 to select preset 6; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 6 on channel 1 to select preset 7; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo CC 14 on channel 1; lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 4 on ch 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "blue",
+      "label": "PRESET 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 5 on ch 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "green",
+      "label": "PRESET 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 6 on ch 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "purple",
+      "label": "PRESET 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo CC 14 on ch 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says PC 4 but pressing it never sends it",
+    "switch 2: its description says PC 5 but pressing it never sends it",
+    "switch 3: its description says PC 6 but pressing it never sends it",
+    "the request mentions PC 4 but nothing sends it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 15
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 4 on channel 1 to select preset 5; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 5 on channel 1 to select preset 6; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 6 on channel 1 to select preset 7; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo CC 14 on channel 1; lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 4 on channel 1 to select preset 5; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 5 on channel 1 to select preset 6; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 6 on channel 1 to select preset 7; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo CC 14 on channel 1; lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 via PC 4 on channel 1, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_5",
+      "member": "none",
+      "channel": 1,
+      "program": 5,
+      "colour": "red",
+      "label": "PRESET 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 via PC 5 on channel 1, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_6",
+      "member": "none",
+      "channel": 1,
+      "program": 6,
+      "colour": "orange",
+      "label": "PRESET 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 via PC 6 on channel 1, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_7",
+      "member": "none",
+      "channel": 1,
+      "program": 7,
+      "colour": "yellow",
+      "label": "PRESET 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo, CC 14 on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says PC 4 but pressing it never sends it",
+    "switch 2: its description says PC 5 but pressing it never sends it",
+    "switch 3: its description says PC 6 but pressing it never sends it",
+    "the request mentions PC 4 but nothing sends it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 15
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   14
+  ],
+  "programs": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  4,
+  4
+ ],
+ "layout_raw": {
+  "device": "Axe-Fx III",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 4 on channel 1 to select preset 5; lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 5 on channel 1 to select preset 6; lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 6 on channel 1 to select preset 7; lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Sends tap tempo CC 14 on channel 1; lit when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 37.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "5"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 37.5,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 12,
+  "fails": [
+   "press 2: midi want @[\"pc ch1 prog5\"] got @[\"pc ch1 prog6\"]",
+   "press 3: midi want @[\"pc ch1 prog6\"] got @[\"pc ch1 prog7\"]",
+   "press 1: midi want @[\"pc ch1 prog4\"] got @[\"pc ch1 prog5\"]"
+  ]
+ },
+ "invented": []
+}

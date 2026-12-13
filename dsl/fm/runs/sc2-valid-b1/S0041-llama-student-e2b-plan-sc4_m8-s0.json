@@ -1,0 +1,550 @@
+{
+ "case": "S0041",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.78,
+   "wall": 5.78,
+   "tok": {
+    "prompt": 278,
+    "output": 259
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.26,
+   "wall": 10.26,
+   "tok": {
+    "prompt": 1492,
+    "output": 415
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive bypass on ch1 CC49 (127 = on, 0 = off); normal stomp colour yellow."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles mod bypass on ch1 CC50 (127 = on, 0 = off); normal stomp colour purple."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on ch1 CC51 (127 = on, 0 = off); normal stomp colour blue."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles verb bypass on ch1 CC52 (127 = on, 0 = off); normal stomp colour white."
+     },
+     {
+      "number": 5,
+      "does": "Hold to enable FS3 momentary delay trails-freeze: sends ch1 CC70 value 127 on press, 0 on release; lit red."
+     },
+     {
+      "number": 6,
+      "does": "Hold to enable FS4 momentary reverb freeze: sends ch1 CC71 value 127 on press, 0 on release; lit cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles drive bypass on ch1 CC49 (127 = on, 0 = off); normal stomp colour yellow."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles mod bypass on ch1 CC50 (127 = on, 0 = off); normal stomp colour purple."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on ch1 CC51 (127 = on, 0 = off); normal stomp colour blue."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles verb bypass on ch1 CC52 (127 = on, 0 = off); normal stomp colour white."
+     },
+     {
+      "number": 5,
+      "does": "Hold to enable FS3 momentary delay trails-freeze: sends ch1 CC70 value 127 on press, 0 on release; lit red."
+     },
+     {
+      "number": 6,
+      "does": "Hold to enable FS4 momentary reverb freeze: sends ch1 CC71 value 127 on press, 0 on release; lit cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass on ch1 CC49 (127 = on, 0 = off); normal stomp colour yellow",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles mod bypass on ch1 CC50 (127 = on, 0 = off); normal stomp colour purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay bypass on ch1 CC51 (127 = on, 0 = off); normal stomp colour blue",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles verb bypass on ch1 CC52 (127 = on, 0 = off); normal stomp colour white",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "white",
+      "label": "Verb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Hold to enable FS3 momentary delay trails-freeze: sends ch1 CC70 value 127 on press, 0 on release; lit red",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 70,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "FS3 Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Hold to enable FS4 momentary reverb freeze: sends ch1 CC71 value 127 on press, 0 on release; lit cyan",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 71,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FS4 Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   0,
+   49,
+   50,
+   51,
+   52,
+   70,
+   71,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "HX Stomp XL",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles drive bypass on ch1 CC49 (127 = on, 0 = off); normal stomp colour yellow."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles mod bypass on ch1 CC50 (127 = on, 0 = off); normal stomp colour purple."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay bypass on ch1 CC51 (127 = on, 0 = off); normal stomp colour blue."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles verb bypass on ch1 CC52 (127 = on, 0 = off); normal stomp colour white."
+   },
+   {
+    "number": 5,
+    "does": "Hold to enable FS3 momentary delay trails-freeze: sends ch1 CC70 value 127 on press, 0 on release; lit red."
+   },
+   {
+    "number": 6,
+    "does": "Hold to enable FS4 momentary reverb freeze: sends ch1 CC71 value 127 on press, 0 on release; lit cyan."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 16.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Verb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FS3 Delay",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 70,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FS4 Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 71,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 71,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 16.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 11,
+  "fails": [
+   "5 down: midi want @[] got @[\"cc ch1 cc70 127\"]",
+   "5 held 2 s: led 3 want red got blue (0000FF)",
+   "5 held 2 s: led 4 want cyan got dark (1F1F1F)",
+   "4 down: midi want @[\"cc ch1 cc71 127\"] got @[\"cc ch1 cc52 127\"]",
+   "4 up: midi want @[\"cc ch1 cc71 0\"] got @[]",
+   "3 down: midi want @[\"cc ch1 cc70 127\"] got @[\"cc ch1 cc51 0\"]",
+   "3 up: midi want @[\"cc ch1 cc70 0\"] got @[]",
+   "5 up: midi want @[] got @[\"cc ch1 cc70 0\"]",
+   "5 up: led 3 want blue got dark (00001F)",
+   "5 up: led 4 want dark got neutral (FFFFFF)",
+   "press 4: midi want @[\"cc ch1 cc52 127\"] got @[\"cc ch1 cc52 0\"]",
+   "press 4: led 4 want neutral got dark (1F1F1F)"
+  ]
+ },
+ "invented": []
+}

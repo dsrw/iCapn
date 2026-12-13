@@ -1,0 +1,878 @@
+{
+ "case": "L0003",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.47,
+   "wall": 5.47,
+   "tok": {
+    "prompt": 301,
+    "output": 248
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.56,
+   "wall": 6.56,
+   "tok": {
+    "prompt": 1497,
+    "output": 285
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.88,
+   "wall": 8.88,
+   "tok": {
+    "prompt": 1497,
+    "output": 316
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.97,
+   "wall": 7.97,
+   "tok": {
+    "prompt": 301,
+    "output": 260
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.34,
+   "wall": 11.34,
+   "tok": {
+    "prompt": 1509,
+    "output": 406
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 6 to enable Loop 1; release sends CC 24 value 0 on channel 6 to disable Loop 1 (red when active, green when playing, yellow when dubbing); dark when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 25 value 127 on channel 6 to enable Loop 2; release sends CC 25 value 0 on channel 6 to disable Loop 2 (purple when active, cyan when playing, blue when dubbing); dark when stopped."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 28 value 1 on channel 6 to stop Loop 1; nothing is sent on release; dark when stopped."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 29 value 1 on channel 6 to stop Loop 2; nothing is sent on channel 6 on release; dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 6 to enable Loop 1; release sends CC 24 value 0 on channel 6 to disable Loop 1 (red when active, green when playing, yellow when dubbing); dark when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 25 value 127 on channel 6 to enable Loop 2; release sends CC 25 value 0 on channel 6 to disable Loop 2 (purple when active, cyan when playing, blue when dubbing); dark when stopped."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 28 value 1 on channel 6 to stop Loop 1; nothing is sent on release; dark when stopped."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 29 value 1 on channel 6 to stop Loop 2; nothing is sent on channel 6 on release; dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Enable Loop 1, CC 24 = 127, disable on release",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "red",
+      "label": "Loop 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Enable Loop 2, CC 25 = 127, disable on release",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "none",
+      "colour": "purple",
+      "label": "Loop 2",
+      "while_held": "sw1",
+      "override_channel": 6,
+      "override_cc": 25,
+      "override_colour": "blue",
+      "override_label": "Loop 2 while held"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop Loop 1, CC 28 = 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 28,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "Stop Loop 1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop Loop 2, CC 29 = 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 29,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "Stop Loop 2"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/1/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/else/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/0/else/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/else/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop1'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop2'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: {\"get\":\"none_on\"} reads undeclared state 'none_on'.; action 'toggle' targets undeclared state 'none_on'.; action 'effect' references effect 'none' which has no binding."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 6 to enable Loop 1; release sends CC 24 value 0 on channel 6 to disable Loop 1 (red when active, green when playing, yellow when dubbing); dark when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 25 value 127 on channel 6 to enable Loop 2; release sends CC 25 value 0 on channel 6 to disable Loop 2 (purple when active, cyan when playing, blue when dubbing); dark when stopped."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 28 value 1 on channel 6 to stop Loop 1; nothing is sent on release; dark when stopped."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 29 value 1 on channel 6 to stop Loop 2; nothing is sent on channel 6 on release; dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 24 value 127 on channel 6 to enable Loop 1; release sends CC 24 value 0 on channel 6 to disable Loop 1 (red when active, green when playing, yellow when dubbing); dark when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 25 value 127 on channel 6 to enable Loop 2; release sends CC 25 value 0 on channel 6 to disable Loop 2 (purple when active, cyan when playing, blue when dubbing); dark when stopped."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 28 value 1 on channel 6 to stop Loop 1; nothing is sent on release; dark when stopped."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 29 value 1 on channel 6 to stop Loop 2; nothing is sent on channel 6 on release; dark when stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Enable Loop 1, CC 24 = 127, disable on release",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "none",
+      "colour": "red",
+      "label": "Loop 1",
+      "while_held": "sw1",
+      "override_channel": 6,
+      "override_cc": 24,
+      "override_colour": "green",
+      "override_label": "Playing"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Enable Loop 2, CC 25 = 127, disable on release",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "none",
+      "colour": "purple",
+      "label": "Loop 2",
+      "while_held": "sw2",
+      "override_channel": 6,
+      "override_cc": 25,
+      "override_colour": "cyan",
+      "override_label": "Playing"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop Loop 1, CC 28 = 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 28,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "Stop Loop 1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop Loop 2, CC 29 = 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 29,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "Stop Loop 2"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/1/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/else/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/0/else/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/else/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/color/cond/1/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/else/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/1/on/press/0/else/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/else/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop1'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop2'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: {\"get\":\"none_on\"} reads undeclared state 'none_on'.; action 'toggle' targets undeclared state 'none_on'.; action 'effect' references effect 'none' which has no binding."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends CC 24 value 127 (Loop 1 on, red), release: sends CC 24 value 0 (Loop 1 off, dark); LED shows loop 1 colour (red/green/yellow), yellow when playing, red when recording, green when dubbing."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends CC 25 value 127 (Loop 2 on, purple), release: sends CC 25 value 0 (Loop 2 off, dark); LED shows loop 2 colour (purple/cyan/blue), cyan when playing, blue when dubbing."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends CC 28 value 1 (Loop 1 stopped, dark), LED shows loop 1 stopped colour; no MIDI sent on release."
+     },
+     {
+      "number": 4,
+      "does": "Press: sends CC 29 value 1 (Loop 2 stopped, dark), LED shows loop 2 stopped colour; no MIDI sent on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Pigtronix Infinity 3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends CC 24 value 127 (Loop 1 on, red), release: sends CC 24 value 0 (Loop 1 off, dark); LED shows loop 1 colour (red/green/yellow), yellow when playing, red when recording, green when dubbing."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends CC 25 value 127 (Loop 2 on, purple), release: sends CC 25 value 0 (Loop 2 off, dark); LED shows loop 2 colour (purple/cyan/blue), cyan when playing, blue when dubbing."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends CC 28 value 1 (Loop 1 stopped, dark), LED shows loop 1 stopped colour; no MIDI sent on release."
+     },
+     {
+      "number": 4,
+      "does": "Press: sends CC 29 value 1 (Loop 2 stopped, dark), LED shows loop 2 stopped colour; no MIDI sent on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Loop 1: CC 24 = 127 (red), 0 (dark), LED rec/play/dub",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "loop1",
+      "channel": 6,
+      "cc": 24,
+      "steps": [
+       {
+        "value": "empty",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "playing",
+        "colour": "yellow",
+        "label": "PLAY",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dubbing",
+        "colour": "green",
+        "label": "DUB",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Loop 2: CC 25 = 127 (purple), 0 (dark), LED rec/play/dub",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "loop2",
+      "channel": 6,
+      "cc": 25,
+      "steps": [
+       {
+        "value": "empty",
+        "colour": "purple",
+        "label": "REC",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "playing",
+        "colour": "cyan",
+        "label": "PLAY",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dubbing",
+        "colour": "blue",
+        "label": "DUB",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop Loop 1: CC 28 value 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 28,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "STOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop Loop 2: CC 29 value 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 29,
+      "cc_value": 1,
+      "colour": "dark",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 8,
+    "checks": 29
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   24,
+   25,
+   28,
+   29
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "Pigtronix Infinity 3",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends CC 24 value 127 (Loop 1 on, red), release: sends CC 24 value 0 (Loop 1 off, dark); LED shows loop 1 colour (red/green/yellow), yellow when playing, red when recording, green when dubbing."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends CC 25 value 127 (Loop 2 on, purple), release: sends CC 25 value 0 (Loop 2 off, dark); LED shows loop 2 colour (purple/cyan/blue), cyan when playing, blue when dubbing."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends CC 28 value 1 (Loop 1 stopped, dark), LED shows loop 1 stopped colour; no MIDI sent on release."
+   },
+   {
+    "number": 4,
+    "does": "Press: sends CC 29 value 1 (Loop 2 stopped, dark), LED shows loop 2 stopped colour; no MIDI sent on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 40.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pigtronix Infinity 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "loop1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "playing",
+     "dubbing"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "loop2",
+    "type": "enum",
+    "values": [
+     "empty",
+     "playing",
+     "dubbing"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "empty": "FF0000",
+      "playing": "FFEE33",
+      "dubbing": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "empty": "REC",
+      "playing": "PLAY",
+      "dubbing": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "loop1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 24,
+        "value": {
+         "match": {
+          "get": "loop1"
+         },
+         "cases": {
+          "empty": 0,
+          "playing": 0,
+          "dubbing": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "loop2"
+     },
+     "cases": {
+      "empty": "800080",
+      "playing": "00FFFF",
+      "dubbing": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop2"
+     },
+     "cases": {
+      "empty": "REC",
+      "playing": "PLAY",
+      "dubbing": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "loop2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 25,
+        "value": {
+         "match": {
+          "get": "loop2"
+         },
+         "cases": {
+          "empty": 0,
+          "playing": 0,
+          "dubbing": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop1",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 28,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop2",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 29,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 40.2,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 8,
+  "fails": [
+   "press 1: loop 1 record: midi want @[\"cc ch6 cc24 127\"] got @[\"cc ch6 cc24 0\"]",
+   "press 1: loop 1 record: led 1 want red got yellow (FFEE33)",
+   "release 1: midi want @[\"cc ch6 cc24 0\"] got @[]",
+   "press 2: loop 2 record: midi want @[\"cc ch6 cc25 127\"] got @[\"cc ch6 cc25 0\"]",
+   "press 2: loop 2 record: led 1 want red got yellow (FFEE33)",
+   "press 2: loop 2 record: led 2 want purple got cyan (00FFFF)",
+   "release 2: midi want @[\"cc ch6 cc25 0\"] got @[]",
+   "press 1: loop 1 play: midi want @[\"cc ch6 cc24 127\"] got @[\"cc ch6 cc24 0\"]",
+   "release 1: midi want @[\"cc ch6 cc24 0\"] got @[]",
+   "press 2: loop 2 play: midi want @[\"cc ch6 cc25 127\"] got @[\"cc ch6 cc25 0\"]",
+   "press 2: loop 2 play: led 2 want cyan got blue (0000FF)",
+   "release 2: midi want @[\"cc ch6 cc25 0\"] got @[]",
+   "press 2: loop 2 overdub: midi want @[\"cc ch6 cc25 127\"] got @[\"cc ch6 cc25 0\"]",
+   "press 2: loop 2 overdub: led 2 want blue got purple (800080)",
+   "release 2: midi want @[\"cc ch6 cc25 0\"] got @[]",
+   "press 3: stop loop 1: led 2 want blue got purple (800080)",
+   "press 2: loop 2 play from stopped: midi want @[\"cc ch6 cc25 127\"] got @[\"cc ch6 cc25 0\"]",
+   "release 2: midi want @[\"cc ch6 cc25 0\"] got @[]",
+   "press 1: loop 1 play from stopped: midi want @[\"cc ch6 cc24 127\"] got @[\"cc ch6 cc24 0\"]",
+   "press 1: loop 1 play from stopped: led 1 want green got yellow (FFEE33)",
+   "release 1: midi want @[\"cc ch6 cc24 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

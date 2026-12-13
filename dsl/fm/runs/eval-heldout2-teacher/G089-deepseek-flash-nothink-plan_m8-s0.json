@@ -1,0 +1,543 @@
+{
+ "case": "G089",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.57,
+   "tok": {
+    "prompt": 1031,
+    "output": 340,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000492,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 9807,
+    "output": 689,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003355,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Kemper ch 1: selects rig 1, sends PC 0; lit when active (one of switches 1-3 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Kemper ch 1: selects rig 2, sends PC 1; lit when active (one of switches 1-3 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Kemper ch 1: selects rig 3, sends PC 2; lit when active (one of switches 1-3 lit)."
+     },
+     {
+      "number": 4,
+      "does": "BigSky ch 2: toggles BigSky on/off, sends CC 102 (bypass) on ch 2."
+     },
+     {
+      "number": 5,
+      "does": "BigSky ch 2: Infinite, momentary on CC 21 \u2014 sends 127 on press, 0 on release."
+     },
+     {
+      "number": 6,
+      "does": "Ditto X4 ch 3: loop 1, sends CC 3 value 127 each press; the Ditto cycles rec, play, dub, play itself."
+     },
+     {
+      "number": 7,
+      "does": "Ditto X4 ch 3: loop 1 stop, sends CC 5 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Kemper rig 1, send PC 0, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig1",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Kemper rig 2, send PC 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig2",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Kemper rig 3, send PC 2, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig3",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle BigSky on/off via bypass CC 102 on ch 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "cyan",
+      "label": "BIGSKY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "BigSky Infinite, momentary CC 21: 127 press, 0 release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 21,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "INFINITE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Ditto loop 1: send CC 3 value 127 each press; Ditto cycles rec/play/dub itself",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 3,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "LOOP 1"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Ditto loop 1 stop: send CC 5 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 5,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3
+  ],
+  "ccs": [
+   3,
+   5,
+   21,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Kemper ch 1: selects rig 1, sends PC 0; lit when active (one of switches 1-3 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Kemper ch 1: selects rig 2, sends PC 1; lit when active (one of switches 1-3 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Kemper ch 1: selects rig 3, sends PC 2; lit when active (one of switches 1-3 lit)."
+   },
+   {
+    "number": 4,
+    "does": "BigSky ch 2: toggles BigSky on/off, sends CC 102 (bypass) on ch 2."
+   },
+   {
+    "number": 5,
+    "does": "BigSky ch 2: Infinite, momentary on CC 21 \u2014 sends 127 on press, 0 on release."
+   },
+   {
+    "number": 6,
+    "does": "Ditto X4 ch 3: loop 1, sends CC 3 value 127 each press; the Ditto cycles rec, play, dub, play itself."
+   },
+   {
+    "number": 7,
+    "does": "Ditto X4 ch 3: loop 1 stop, sends CC 5 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "rig1",
+     "rig2",
+     "rig3"
+    ],
+    "default": "rig1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "INFINITE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF8000",
+    "label": "LOOP 1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 5,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 31,
+  "fails": [
+   "initial: led 6 want dark got orange (FF8000)",
+   "press 7: led 6 want dark got orange (FF8000)"
+  ]
+ },
+ "invented": []
+}

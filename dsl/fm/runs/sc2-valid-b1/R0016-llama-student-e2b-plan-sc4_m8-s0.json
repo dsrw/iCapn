@@ -1,0 +1,437 @@
+{
+ "case": "R0016",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.94,
+   "wall": 3.94,
+   "tok": {
+    "prompt": 231,
+    "output": 186
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.08,
+   "wall": 6.08,
+   "tok": {
+    "prompt": 1352,
+    "output": 244
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 1",
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off on ch 8 CC61 (bypass ch8 CC61)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles crystals on/off on ch 8 CC62 (bypass ch8 CC62)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on ch 8 CC95 value 127 (bypass ch8 CC95)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+     },
+     {
+      "number": 2,
+      "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 1",
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off on ch 8 CC61 (bypass ch8 CC61)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles crystals on/off on ch 8 CC62 (bypass ch8 CC62)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo on ch 8 CC95 value 127 (bypass ch8 CC95)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+     },
+     {
+      "number": 2,
+      "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles harmony on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "blue",
+      "label": "HARM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles crystals on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "crystals",
+      "colour": "green",
+      "label": "CRYS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, CC 95 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 95,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression 1 sends CC 22",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "pitch",
+      "channel": 8,
+      "cc": 22
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression 1 sends CC 22",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "pitch",
+      "channel": 8,
+      "cc": 22
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   22,
+   60,
+   61,
+   62,
+   95
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Expression 1",
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles harmony on/off on ch 8 CC61 (bypass ch8 CC61)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles crystals on/off on ch 8 CC62 (bypass ch8 CC62)."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo on ch 8 CC95 value 127 (bypass ch8 CC95)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+   },
+   {
+    "number": 2,
+    "does": "Expression 1 sends CC 22 on ch 8 (bypass ch8 CC60)."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 10.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 60
+    },
+    "state": "pitch_on"
+   },
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 61
+    },
+    "state": "harmony_on"
+   },
+   "crystals": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 62
+    },
+    "state": "crystals_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "crystals_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HARM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "crystals_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CRYS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "crystals_on"
+      },
+      {
+       "op": "effect",
+       "ref": "crystals",
+       "on": {
+        "get": "crystals_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 95,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

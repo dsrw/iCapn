@@ -1,0 +1,613 @@
+{
+ "case": "G056",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.07,
+   "wall": 4.07,
+   "tok": {
+    "prompt": 217,
+    "output": 174
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.83,
+   "wall": 8.83,
+   "tok": {
+    "prompt": 1337,
+    "output": 353
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.05,
+   "wall": 11.05,
+   "tok": {
+    "prompt": 1337,
+    "output": 363
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "one button for rec/dub/play",
+     "another button for stop"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: record -> overdub -> play -> dub -> play...; LED shows the current state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 0 (overdub)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC61 value 127 on channel 7 (play) and CC60 value 0 (stop)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 127 (play)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "one button for rec/dub/play",
+     "another button for stop"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: record -> overdub -> play -> dub -> play...; LED shows the current state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 0 (overdub)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC61 value 127 on channel 7 (play) and CC60 value 0 (stop)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 127 (play)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the looper state: record -> overdub -> play -> dub -> play...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends CC60 127 (record) and CC61 0 (overdub) on channel 7",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 60,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "REC"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends CC61 127 (play) and CC60 0 (stop) on channel 7",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 60,
+      "value": 0,
+      "release_value": -1,
+      "colour": "green",
+      "label": "PLAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends CC60 127 (record) and CC61 127 (play) on channel 7",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "none"
+      ],
+      "effects_on": [],
+      "colour": "purple",
+      "label": "ALL"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says it sends MIDI but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 11,
+    "checks": 12
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "one button for rec/dub/play",
+     "another button for stop"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: record -> overdub -> play -> dub -> play...; LED shows the current state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 0 (overdub)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC61 value 127 on channel 7 (play) and CC60 value 0 (stop)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 127 (play)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "one button for rec/dub/play",
+     "another button for stop"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles the looper: record -> overdub -> play -> dub -> play...; LED shows the current state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 0 (overdub)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC61 value 127 on channel 7 (play) and CC60 value 0 (stop)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 127 (play)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles the looper: record -> overdub -> play -> dub -> play...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends CC60 = 127 (record) and CC61 = 0 (overdub)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 60,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "REC"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends CC61 = 127 (play) and CC60 = 0 (stop)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 61,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "PLAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends CC60 = 127 (record) and CC61 = 127 (play)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 60,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "REC/PLAY"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   60,
+   61
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "HX Effects",
+  "controls_mentioned": [
+   "one button for rec/dub/play",
+   "another button for stop"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles the looper: record -> overdub -> play -> dub -> play...; LED shows the current state."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 0 (overdub)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC61 value 127 on channel 7 (play) and CC60 value 0 (stop)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC60 value 127 on channel 7 (record) and CC61 value 127 (play)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 24.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 60,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "REC",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 61,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "REC/PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 24.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 11,
+  "fails": [
+   "press 2: midi want @[\"cc ch7 cc61 0\"] got @[\"cc ch7 cc60 127\"]"
+  ]
+ },
+ "invented": []
+}

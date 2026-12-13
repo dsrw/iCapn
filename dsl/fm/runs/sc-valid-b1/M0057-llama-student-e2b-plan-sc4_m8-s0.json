@@ -1,0 +1,372 @@
+{
+ "case": "M0057",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.82,
+   "wall": 2.82,
+   "tok": {
+    "prompt": 239,
+    "output": 127
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.05,
+   "wall": 5.05,
+   "tok": {
+    "prompt": 1312,
+    "output": 185
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Wah pedal",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on ch 11 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on ch 11 CC32 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Wah sweep, bypass ch 11 CC30."
+     },
+     {
+      "number": 1,
+      "does": "Volume, ch 11 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "Wah pedal",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on ch 11 CC31 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on ch 11 CC32 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Wah sweep, bypass ch 11 CC30."
+     },
+     {
+      "number": 1,
+      "does": "Volume, ch 11 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive bypass on ch 11 CC31",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay bypass on ch 11 CC32",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Wah sweep, bypass ch 11 CC30",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 11,
+      "cc": 30
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume, ch 11 CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   7,
+   30,
+   31,
+   32
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "Wah pedal",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on ch 11 CC31 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on ch 11 CC32 (127 = on, 0 = off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Wah sweep, bypass ch 11 CC30."
+   },
+   {
+    "number": 1,
+    "does": "Volume, ch 11 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 7.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 30
+    },
+    "state": "wah_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 31
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 32
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 30,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

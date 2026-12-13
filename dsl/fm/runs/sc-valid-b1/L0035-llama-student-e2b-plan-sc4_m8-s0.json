@@ -1,0 +1,596 @@
+{
+ "case": "L0035",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.08,
+   "wall": 5.08,
+   "tok": {
+    "prompt": 260,
+    "output": 239
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.87,
+   "wall": 9.87,
+   "tok": {
+    "prompt": 1438,
+    "output": 421
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz bypass on ch14 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles overdrive bypass on ch14 CC22 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Blooper loop: CC1 = record (value 0-127, not 127), CC2 = play (value 0-127, not 127), CC3 = overdub (value 0-127, not 127); usual rec > play > dub > play."
+     },
+     {
+      "number": 4,
+      "does": "Blooper stop: sends CC4 value 127 on ch14."
+     },
+     {
+      "number": 5,
+      "does": "Kills both drives at once: sends CC21 value 0 and CC22 value 0 on ch14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz bypass on ch14 CC21 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles overdrive bypass on ch14 CC22 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Blooper loop: CC1 = record (value 0-127, not 127), CC2 = play (value 0-127, not 127), CC3 = overdub (value 0-127, not 127); usual rec > play > dub > play."
+     },
+     {
+      "number": 4,
+      "does": "Blooper stop: sends CC4 value 127 on ch14."
+     },
+     {
+      "number": 5,
+      "does": "Kills both drives at once: sends CC21 value 0 and CC22 value 0 on ch14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz bypass on ch14 CC21 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "blue",
+      "label": "FUZZ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles overdrive bypass on ch14 CC22 (127 = on, 0 = off).",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Blooper loop: CC1 = record (value 0-127), CC2 = play (value 0-127), CC3 = overdub (value 0-127); usual rec > play > dub > play.",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "blooper_loop",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 0,
+      "play_cc": 2,
+      "play_value": 0,
+      "overdub_cc": 3,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Blooper stop: sends CC4 value 127 on ch14.",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 4,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Kills both drives at once: sends CC21 value 0 and CC22 value 0 on ch14.",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "fuzz",
+       "overdrive"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 23,
+    "checks": 27
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Blooper",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles fuzz bypass on ch14 CC21 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles overdrive bypass on ch14 CC22 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Blooper loop: CC1 = record (value 0-127, not 127), CC2 = play (value 0-127, not 127), CC3 = overdub (value 0-127, not 127); usual rec > play > dub > play."
+   },
+   {
+    "number": 4,
+    "does": "Blooper stop: sends CC4 value 127 on ch14."
+   },
+   {
+    "number": 5,
+    "does": "Kills both drives at once: sends CC21 value 0 and CC22 value 0 on ch14."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 15.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 21
+    },
+    "state": "fuzz_on"
+   },
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 22
+    },
+    "state": "overdrive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "blooper_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "blooper_loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "blooper_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "blooper_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "blooper_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "blooper_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "blooper_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 2,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "blooper_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "blooper_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 3,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "blooper_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "blooper_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 2,
+                "value": 0
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "blooper_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "blooper_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 2,
+                  "value": 0
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 4,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 14.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 23,
+  "fails": [
+   "press 3: record: midi want @[\"cc ch14 cc1 127\"] got @[\"cc ch14 cc1 0\"]",
+   "press 3: play: midi want @[\"cc ch14 cc2 127\"] got @[\"cc ch14 cc2 0\"]",
+   "press 3: overdub: midi want @[\"cc ch14 cc3 127\"] got @[\"cc ch14 cc3 0\"]",
+   "press 3: play from stopped: midi want @[\"cc ch14 cc2 127\"] got @[\"cc ch14 cc2 0\"]"
+  ]
+ },
+ "invented": []
+}

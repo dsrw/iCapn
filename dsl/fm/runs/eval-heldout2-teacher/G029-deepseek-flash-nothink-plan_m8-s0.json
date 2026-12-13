@@ -1,0 +1,319 @@
+{
+ "case": "G029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 969,
+    "output": 138,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000268,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 8608,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002535,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE250",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 40 on channel 14 (opener patch); lit red when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 41 on channel 14 (ballad patch); lit green when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 42 on channel 14 (closer patch); lit blue when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select opener patch PC 40, lit red when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_patch",
+      "value": "opener",
+      "member": "none",
+      "channel": 14,
+      "program": 40,
+      "colour": "red",
+      "label": "Opener"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select ballad patch PC 41, lit green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_patch",
+      "value": "ballad",
+      "member": "none",
+      "channel": 14,
+      "program": 41,
+      "colour": "green",
+      "label": "Ballad"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select closer patch PC 42, lit blue when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_patch",
+      "value": "closer",
+      "member": "none",
+      "channel": 14,
+      "program": 42,
+      "colour": "blue",
+      "label": "Closer"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [],
+  "programs": [
+   40,
+   41,
+   42
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mooer GE250",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 40 on channel 14 (opener patch); lit red when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 41 on channel 14 (ballad patch); lit green when active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 42 on channel 14 (closer patch); lit blue when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE250",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "song_patch",
+    "type": "enum",
+    "values": [
+     "opener",
+     "ballad",
+     "closer"
+    ],
+    "default": "opener"
+   }
+  ],
+  "groups": [
+   {
+    "id": "song_patch",
+    "kind": "radio",
+    "state": "song_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_patch",
+          "prop": "active"
+         },
+         "opener"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Opener",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_patch",
+       "value": "opener"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_patch",
+          "prop": "active"
+         },
+         "ballad"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Ballad",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_patch",
+       "value": "ballad"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_patch",
+          "prop": "active"
+         },
+         "closer"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Closer",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_patch",
+       "value": "closer"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 42
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

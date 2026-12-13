@@ -1,0 +1,687 @@
+{
+ "case": "L0058",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.29,
+   "wall": 4.29,
+   "tok": {
+    "prompt": 275,
+    "output": 186
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.56,
+   "wall": 10.56,
+   "tok": {
+    "prompt": 1424,
+    "output": 434
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Blooper loop: record CC 1 (ch 6), then play CC 2 (ch 6), then overdub CC 3 (127)."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles TimeLine loop: record CC 87 (ch 9), then play CC 86 (ch 9), then overdub CC 87 (127)."
+     },
+     {
+      "number": 3,
+      "does": "Press stops the Blooper loop: sends CC 4 (ch 6, 127)."
+     },
+     {
+      "number": 4,
+      "does": "Press stops the TimeLine loop: sends CC 85 (ch 9, 127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Blooper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Blooper loop: record CC 1 (ch 6), then play CC 2 (ch 6), then overdub CC 3 (127)."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles TimeLine loop: record CC 87 (ch 9), then play CC 86 (ch 9), then overdub CC 87 (127)."
+     },
+     {
+      "number": 3,
+      "does": "Press stops the Blooper loop: sends CC 4 (ch 6, 127)."
+     },
+     {
+      "number": 4,
+      "does": "Press stops the TimeLine loop: sends CC 85 (ch 9, 127)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Blooper loop: record CC 1, then play CC 2, then overdub CC 3 (127)",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "blooper_loop",
+      "channel": 6,
+      "record_cc": 1,
+      "record_value": 0,
+      "play_cc": 2,
+      "play_value": 0,
+      "overdub_cc": 3,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "TimeLine loop: record CC 87, then play CC 86, then overdub CC 87 (127)",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "timeline_loop",
+      "channel": 9,
+      "record_cc": 87,
+      "record_value": 0,
+      "play_cc": 86,
+      "play_value": 0,
+      "overdub_cc": 87,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "blue",
+      "play_colour": "cyan",
+      "overdub_colour": "purple",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop the Blooper loop: sends CC 4 (ch 6, 127)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "blooper_loop",
+      "value": "stopped",
+      "channel": 6,
+      "cc": 4,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop the TimeLine loop: sends CC 85 (ch 9, 127)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "timeline_loop",
+      "value": "stopped",
+      "channel": 9,
+      "cc": 85,
+      "cc_value": 127,
+      "colour": "purple",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 29
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   9
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   85,
+   86,
+   87
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Blooper",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles Blooper loop: record CC 1 (ch 6), then play CC 2 (ch 6), then overdub CC 3 (127)."
+   },
+   {
+    "number": 2,
+    "does": "Press cycles TimeLine loop: record CC 87 (ch 9), then play CC 86 (ch 9), then overdub CC 87 (127)."
+   },
+   {
+    "number": 3,
+    "does": "Press stops the Blooper loop: sends CC 4 (ch 6, 127)."
+   },
+   {
+    "number": 4,
+    "does": "Press stops the TimeLine loop: sends CC 85 (ch 9, 127)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 14.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blooper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "blooper_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "timeline_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "blooper_loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "blooper_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "blooper_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "blooper_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 1,
+          "value": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "blooper_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "blooper_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 6,
+            "cc": 2,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "blooper_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "blooper_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 6,
+              "cc": 3,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "blooper_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "blooper_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 6,
+                "cc": 2,
+                "value": 0
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "blooper_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "blooper_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 6,
+                  "cc": 2,
+                  "value": 0
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "timeline_loop"
+     },
+     "cases": {
+      "recording": "0000FF",
+      "playing": "00FFFF",
+      "overdubbing": "800080",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "timeline_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "timeline_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "timeline_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 87,
+          "value": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "timeline_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "timeline_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 86,
+            "value": 0
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "timeline_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "timeline_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 87,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "timeline_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "timeline_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 9,
+                "cc": 86,
+                "value": 0
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "timeline_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "timeline_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 9,
+                  "cc": 86,
+                  "value": 0
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "blooper_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 4,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "800080",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "timeline_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 85,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 14.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 19,
+  "fails": [
+   "press 1: blooper record: midi want @[\"cc ch6 cc1 127\"] got @[\"cc ch6 cc1 0\"]",
+   "press 2: timeline record: midi want @[\"cc ch9 cc87 127\"] got @[\"cc ch9 cc87 0\"]",
+   "press 2: timeline record: led 2 want purple got blue (0000FF)",
+   "press 1: blooper play: midi want @[\"cc ch6 cc2 127\"] got @[\"cc ch6 cc2 0\"]",
+   "press 1: blooper play: led 2 want purple got blue (0000FF)",
+   "press 2: timeline play: midi want @[\"cc ch9 cc86 127\"] got @[\"cc ch9 cc86 0\"]",
+   "press 2: timeline play: led 2 want blue got cyan (00FFFF)",
+   "press 2: timeline overdub: led 2 want cyan got purple (800080)",
+   "press 3: stop blooper: led 2 want cyan got purple (800080)",
+   "press 1: blooper play from stopped: midi want @[\"cc ch6 cc2 127\"] got @[\"cc ch6 cc2 0\"]"
+  ]
+ },
+ "invented": []
+}

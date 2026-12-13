@@ -1,0 +1,1717 @@
+{
+ "case": "R0045",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.53,
+   "wall": 7.53,
+   "tok": {
+    "prompt": 316,
+    "output": 340
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.45,
+   "wall": 13.45,
+   "tok": {
+    "prompt": 1602,
+    "output": 558
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 25.86,
+   "wall": 25.86,
+   "tok": {
+    "prompt": 1602,
+    "output": 928
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.89,
+   "wall": 10.89,
+   "tok": {
+    "prompt": 316,
+    "output": 363
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 15.52,
+   "wall": 15.52,
+   "tok": {
+    "prompt": 1625,
+    "output": 543
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 31.8,
+   "wall": 31.8,
+   "tok": {
+    "prompt": 1625,
+    "output": 1136
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit."
+     },
+     {
+      "number": 2,
+      "does": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit."
+     },
+     {
+      "number": 3,
+      "does": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit."
+     },
+     {
+      "number": 4,
+      "does": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine bypass on channel 1; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius bypass on channel 2; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky bypass on channel 3; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo on channel 1; CC 93 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3; CC 97 value 127 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit."
+     },
+     {
+      "number": 2,
+      "does": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit."
+     },
+     {
+      "number": 3,
+      "does": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit."
+     },
+     {
+      "number": 4,
+      "does": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine bypass on channel 1; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius bypass on channel 2; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky bypass on channel 3; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo on channel 1; CC 93 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3; CC 97 value 127 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_es8_memory",
+      "value": "0",
+      "member": "none",
+      "channel": 16,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_es8_memory",
+      "value": "1",
+      "member": "none",
+      "channel": 16,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_es8_memory",
+      "value": "2",
+      "member": "none",
+      "channel": 16,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_es8_memory",
+      "value": "3",
+      "member": "none",
+      "channel": 16,
+      "program": 3,
+      "colour": "purple",
+      "label": "PC3"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle TimeLine bypass on channel 1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "cyan",
+      "label": "TimeLine"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Mobius bypass on channel 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "orange",
+      "label": "Mobius"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle BigSky bypass on channel 3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "purple",
+      "label": "BigSky"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Infinite hold for BigSky on channel 3",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "Hold"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 1 but the layout leaves it out",
+    "the request mentions CC 100 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 29,
+    "checks": 30
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit."
+     },
+     {
+      "number": 2,
+      "does": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit."
+     },
+     {
+      "number": 3,
+      "does": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit."
+     },
+     {
+      "number": 4,
+      "does": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine bypass on channel 1; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius bypass on channel 2; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky bypass on channel 3; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo on channel 1; CC 93 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3; CC 97 value 127 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit."
+     },
+     {
+      "number": 2,
+      "does": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit."
+     },
+     {
+      "number": 3,
+      "does": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit."
+     },
+     {
+      "number": 4,
+      "does": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine bypass on channel 1; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius bypass on channel 2; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky bypass on channel 3; CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo on channel 1; CC 93 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3; CC 97 value 127 while held, CC 97 value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es8_memory",
+      "channel": 16,
+      "cc": 102,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "red",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "blue",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "purple",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es8_memory",
+      "channel": 16,
+      "cc": 102,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "red",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "blue",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "purple",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es8_memory",
+      "channel": 16,
+      "cc": 102,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "red",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "blue",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "purple",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es8_memory",
+      "channel": 16,
+      "cc": 102,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "red",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "blue",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "purple",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle TimeLine bypass on channel 1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "cyan",
+      "label": "TL"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Mobius bypass on channel 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "orange",
+      "label": "MOBIUS"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle BigSky bypass on channel 3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "yellow",
+      "label": "BIGSKY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Infinite hold for BigSky on channel 3, CC 97 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "INF HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says PC 0 but pressing it never sends it",
+    "switch 2: its description says PC 1 but pressing it never sends it",
+    "switch 3: its description says PC 2 but pressing it never sends it",
+    "switch 4: its description says PC 3 but pressing it never sends it",
+    "the request mentions expression pedal 1 but the layout leaves it out",
+    "the request mentions PC 0 but nothing sends it",
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 100 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 23,
+    "checks": 30
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recalls Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 2,
+      "does": "Recalls Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Recalls Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Recalls Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine on channel 1 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius on channel 2 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky on channel 3 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap Tempo on channel 1 (CC 93 value 127)."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3 (CC 97 value 127 while held, CC 93 value 0 on release)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recalls Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 2,
+      "does": "Recalls Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Recalls Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Recalls Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine on channel 1 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius on channel 2 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky on channel 3 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap Tempo on channel 1 (CC 93 value 127)."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3 (CC 97 value 127 while held, CC 93 value 0 on release)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 0, one of switches 1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_memory",
+      "value": "0",
+      "member": "none",
+      "channel": 16,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 1, one of switches 1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_memory",
+      "value": "1",
+      "member": "none",
+      "channel": 16,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 2, one of switches 1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_memory",
+      "value": "2",
+      "member": "none",
+      "channel": 16,
+      "program": 2,
+      "colour": "red",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 3, one of switches 1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "boss_memory",
+      "value": "3",
+      "member": "none",
+      "channel": 16,
+      "program": 3,
+      "colour": "red",
+      "label": "PC3"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle TimeLine on channel 1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "green",
+      "label": "TimeLine"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Mobius on channel 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "green",
+      "label": "Mobius"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle BigSky on channel 3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "green",
+      "label": "BigSky"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo on channel 1",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "BigSky infinite hold, CC 97 = 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "Hold"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions expression pedal 1 but the layout leaves it out",
+    "the request mentions CC 100 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 29,
+    "checks": 30
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recalls Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 2,
+      "does": "Recalls Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Recalls Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Recalls Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine on channel 1 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius on channel 2 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky on channel 3 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap Tempo on channel 1 (CC 93 value 127)."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3 (CC 97 value 127 while held, CC 93 value 0 on release)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Recalls Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 2,
+      "does": "Recalls Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Recalls Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Recalls Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles TimeLine on channel 1 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Mobius on channel 2 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles BigSky on channel 3 (CC 93 value 127 on / 0 off)."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap Tempo on channel 1 (CC 93 value 127)."
+     },
+     {
+      "number": 9,
+      "does": "Infinite hold for BigSky on channel 3 (CC 97 value 127 while held, CC 93 value 0 on release)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es_8_pc",
+      "channel": 16,
+      "cc": 93,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "green",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "3",
+        "colour": "green",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": 102
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es_8_pc",
+      "channel": 16,
+      "cc": 93,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "green",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "3",
+        "colour": "green",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "4",
+        "colour": "green",
+        "label": "PC 4",
+        "cc_value": 0,
+        "cc": 102
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es_8_pc",
+      "channel": 16,
+      "cc": 93,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "green",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "3",
+        "colour": "green",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "4",
+        "colour": "green",
+        "label": "PC 4",
+        "cc_value": 0,
+        "cc": 102
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "boss_es_8_pc",
+      "channel": 16,
+      "cc": 93,
+      "steps": [
+       {
+        "value": "0",
+        "colour": "green",
+        "label": "PC 0",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "PC 1",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "2",
+        "colour": "green",
+        "label": "PC 2",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "3",
+        "colour": "green",
+        "label": "PC 3",
+        "cc_value": 0,
+        "cc": 102
+       },
+       {
+        "value": "4",
+        "colour": "green",
+        "label": "PC 4",
+        "cc_value": 0,
+        "cc": 102
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle TimeLine on channel 1 (CC 93 value 127 on / 0 off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timeline",
+      "colour": "blue",
+      "label": "TimeLine"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Mobius on channel 2 (CC 93 value 127 on / 0 off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "purple",
+      "label": "Mobius"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle BigSky on channel 3 (CC 93 value 127 on / 0 off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "orange",
+      "label": "BigSky"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap Tempo on channel 1 (CC 93 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Infinite hold for BigSky on channel 3: CC 97 value 127 while held, CC 93 value 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Hold"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says PC 0 but pressing it never sends it",
+    "switch 2: its description says PC 1 but pressing it never sends it",
+    "switch 3: its description says PC 2 but pressing it never sends it",
+    "switch 4: its description says PC 3 but pressing it never sends it",
+    "the request mentions expression pedal 1 but the layout leaves it out",
+    "the request mentions PC 0 but nothing sends it",
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 100 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 23,
+    "checks": 30
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   16
+  ],
+  "ccs": [
+   93,
+   97,
+   100,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": true
+ },
+ "selfcheck": [
+  2,
+  10,
+  2,
+  10
+ ],
+ "layout_raw": {
+  "device": "Boss ES-8",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8",
+   "switch 9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Recalls Boss ES-8 memory PC 0 on channel 16; only the current one of switches 1-4 is lit."
+   },
+   {
+    "number": 2,
+    "does": "Recalls Boss ES-8 memory PC 1 on channel 16; only the current one of switches 1-4 is lit."
+   },
+   {
+    "number": 3,
+    "does": "Recalls Boss ES-8 memory PC 2 on channel 16; only the current one of switches 1-4 is lit."
+   },
+   {
+    "number": 4,
+    "does": "Recalls Boss ES-8 memory PC 3 on channel 16; only the current one of switches 1-4 is lit."
+   },
+   {
+    "number": 5,
+    "does": "Toggles TimeLine on channel 1 (CC 93 value 127 on / 0 off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles Mobius on channel 2 (CC 93 value 127 on / 0 off)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles BigSky on channel 3 (CC 93 value 127 on / 0 off)."
+   },
+   {
+    "number": 8,
+    "does": "Sends tap Tempo on channel 1 (CC 93 value 127)."
+   },
+   {
+    "number": 9,
+    "does": "Infinite hold for BigSky on channel 3 (CC 97 value 127 while held, CC 93 value 0 on release)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 105.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss ES-8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "timeline": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    },
+    "state": "timeline_on"
+   },
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timeline_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boss_es8_memory",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "boss_es8_memory",
+    "kind": "radio",
+    "state": "boss_es8_memory",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "boss_es8_memory",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "boss_es8_memory",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "boss_es8_memory",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "boss_es8_memory",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "boss_es8_memory",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "boss_es8_memory",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "boss_es8_memory",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PC3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "boss_es8_memory",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timeline_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TimeLine",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timeline_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timeline",
+       "on": {
+        "get": "timeline_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Mobius",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "BigSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Hold",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 105.0,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 29,
+  "fails": [
+   "exp 1 to 50: midi want @[\"cc ch2 cc100 50\"] got @[] (expression exp1)"
+  ]
+ },
+ "invented": []
+}

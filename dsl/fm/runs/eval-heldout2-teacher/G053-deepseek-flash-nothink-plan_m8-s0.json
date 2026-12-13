@@ -1,0 +1,426 @@
+{
+ "case": "G053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 994,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000295,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 8689,
+    "output": 507,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002839,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Singular Sound Aeros",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "On each press sends CC 40 value 127 on MIDI ch 9 (Aeros steps itself: record -> overdub -> play -> overdub -> play...); tracks state and shows LED red while recording, purple while overdubbing, blue while playing."
+     },
+     {
+      "number": 2,
+      "does": "On press sends CC 41 value 127 on MIDI ch 9 (stop)."
+     },
+     {
+      "number": 3,
+      "does": "On press sends CC 42 value 127 on MIDI ch 9 (clear)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Aeros main button: sends CC40=127 each press, tracks record->overdub->play->overdub->play with red/purple/blue LEDs",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "aeros_state",
+      "transitions": [
+       {
+        "from": "empty",
+        "to": "recording",
+        "channel": 9,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "recording",
+        "to": "overdubbing",
+        "channel": 9,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "overdubbing",
+        "to": "playing",
+        "channel": 9,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "overdubbing",
+        "channel": 9,
+        "cc": 40,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "empty",
+        "colour": "dark",
+        "label": "EMPTY"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "overdubbing",
+        "colour": "purple",
+        "label": "DUB"
+       },
+       {
+        "value": "playing",
+        "colour": "blue",
+        "label": "PLAY"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Aeros stop: sends CC41=127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 41,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Aeros clear: sends CC42=127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 42,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   40,
+   41,
+   42
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Singular Sound Aeros",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "On each press sends CC 40 value 127 on MIDI ch 9 (Aeros steps itself: record -> overdub -> play -> overdub -> play...); tracks state and shows LED red while recording, purple while overdubbing, blue while playing."
+   },
+   {
+    "number": 2,
+    "does": "On press sends CC 41 value 127 on MIDI ch 9 (stop)."
+   },
+   {
+    "number": 3,
+    "does": "On press sends CC 42 value 127 on MIDI ch 9 (clear)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Singular Sound Aeros",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "aeros_state",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "overdubbing",
+     "playing"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "aeros_state"
+     },
+     "cases": {
+      "empty": "000000",
+      "recording": "FF0000",
+      "overdubbing": "800080",
+      "playing": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "aeros_state"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "overdubbing": "DUB",
+      "playing": "PLAY"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "aeros_state"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "aeros_state",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "aeros_state"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "aeros_state",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 40,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "aeros_state"
+             },
+             "overdubbing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "aeros_state",
+             "value": "playing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 40,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "aeros_state"
+               },
+               "playing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "aeros_state",
+               "value": "overdubbing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 9,
+                "cc": 40,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF8000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 41,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 42,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 22,
+  "fails": [
+   "press 2: led 1 want dark got purple (800080)",
+   "press 3: led 1 want dark got blue (0000FF)",
+   "press 1: led 1 want red got purple (800080)"
+  ]
+ },
+ "invented": []
+}

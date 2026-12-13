@@ -1,0 +1,367 @@
+{
+ "case": "G088",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1016,
+    "output": 223,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000384,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 9725,
+    "output": 388,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003007,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World bypass on MIDI ch 3, CC 102: 127 on, 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII bypass on MIDI ch 4, CC 102: 127 on, 0 off."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap on MIDI ch 3, CC 93, value 127."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap on MIDI ch 4, CC 93, value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Drives Generation Loss MKII expression on MIDI ch 4, CC 100."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dark World bypass on ch 3 CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "blue",
+      "label": "DW"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Gen Loss bypass on ch 4 CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "purple",
+      "label": "GL"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Dark World tap on ch 3 CC 93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "DW Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Gen Loss tap on ch 4 CC 93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "pink",
+      "label": "GL Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Gen Loss expression on ch 4 CC 100",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Dark World bypass on MIDI ch 3, CC 102: 127 on, 0 off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Generation Loss MKII bypass on MIDI ch 4, CC 102: 127 on, 0 off."
+   },
+   {
+    "number": 3,
+    "does": "Sends Dark World tap on MIDI ch 3, CC 93, value 127."
+   },
+   {
+    "number": 4,
+    "does": "Sends Generation Loss MKII tap on MIDI ch 4, CC 93, value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Drives Generation Loss MKII expression on MIDI ch 4, CC 100."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   },
+   "gen_loss": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "gen_loss_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gen_loss_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DW",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gen_loss_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "GL",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FFFF",
+    "label": "DW Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF66CC",
+    "label": "GL Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,305 @@
+{
+ "case": "G022",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 980,
+    "output": 155,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 8712,
+    "output": 182,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002531,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Red Panda Particle 2",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Particle bypass on channel 13 via CC102 (127 = engaged, 0 = bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on channel 13: sends CC28 value 127 on press and CC28 value 0 on release (momentary)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Freeze latching on channel 13 via CC65 (127 = freeze on, 0 = freeze off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching Particle on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "particle",
+      "colour": "blue",
+      "label": "PARTICLE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary tap tempo CC28 127/0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 28,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching Freeze on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "freeze",
+      "colour": "cyan",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   28,
+   65,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Red Panda Particle 2",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Particle bypass on channel 13 via CC102 (127 = engaged, 0 = bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo on channel 13: sends CC28 value 127 on press and CC28 value 0 on release (momentary)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Freeze latching on channel 13 via CC65 (127 = freeze on, 0 = freeze off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Red Panda Particle 2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "particle": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 102
+    },
+    "state": "particle_on"
+   },
+   "freeze": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 65
+    },
+    "state": "freeze_on"
+   }
+  },
+  "state": [
+   {
+    "id": "particle_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "freeze_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "particle_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PARTICLE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "particle_on"
+      },
+      {
+       "op": "effect",
+       "ref": "particle",
+       "on": {
+        "get": "particle_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 28,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "freeze_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "freeze_on"
+      },
+      {
+       "op": "effect",
+       "ref": "freeze",
+       "on": {
+        "get": "freeze_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

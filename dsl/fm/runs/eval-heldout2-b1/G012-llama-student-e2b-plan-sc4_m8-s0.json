@@ -1,0 +1,550 @@
+{
+ "case": "G012",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.85,
+   "wall": 4.85,
+   "tok": {
+    "prompt": 243,
+    "output": 220
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.8,
+   "wall": 8.8,
+   "tok": {
+    "prompt": 1434,
+    "output": 351
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Diezel VH4",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects channel 1 via radio style (bypass ch9 CC1, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects channel 2 via radio style (bypass ch9 CC2, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects channel 3 via radio style (bypass ch9 CC3, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Selects channel 4 via radio style (bypass ch9 CC4, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mid boost on/off via bypass ch9 CC5, value 0 = on, 127 = off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Diezel VH4",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects channel 1 via radio style (bypass ch9 CC1, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects channel 2 via radio style (bypass ch9 CC2, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects channel 3 via radio style (bypass ch9 CC3, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Selects channel 4 via radio style (bypass ch9 CC4, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mid boost on/off via bypass ch9 CC5, value 0 = on, 127 = off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 via radio style (bypass ch9 CC1, 0 = on, 127 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ch1_clean",
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 via radio style (bypass ch9 CC2, 0 = on, 127 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ch2_crunch",
+      "colour": "amber",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 via radio style (bypass ch9 CC3, 0 = on, 127 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ch3_mega",
+      "colour": "orange",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select channel 4 via radio style (bypass ch9 CC4, 0 = on, 127 = off)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ch4_lead",
+      "colour": "red",
+      "label": "CH4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle mid boost on/off via bypass ch9 CC5, 0 = on, 127 = off)",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "mid_boost",
+      "colour": "blue",
+      "label": "MB",
+      "while_held": "sw5",
+      "override_channel": 9,
+      "override_cc": 5,
+      "override_colour": "cyan",
+      "override_label": "MB"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 32
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   4,
+   9
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Diezel VH4",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects channel 1 via radio style (bypass ch9 CC1, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Selects channel 2 via radio style (bypass ch9 CC2, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Selects channel 3 via radio style (bypass ch9 CC3, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Selects channel 4 via radio style (bypass ch9 CC4, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles mid boost on/off via bypass ch9 CC5, value 0 = on, 127 = off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Diezel VH4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ch1_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 1
+    },
+    "state": "ch1_clean_on"
+   },
+   "ch2_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 2
+    },
+    "state": "ch2_crunch_on"
+   },
+   "ch3_mega": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 3
+    },
+    "state": "ch3_mega_on"
+   },
+   "ch4_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 4
+    },
+    "state": "ch4_lead_on"
+   },
+   "mid_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 5
+    },
+    "state": "mid_boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ch1_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ch2_crunch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ch3_mega_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ch4_lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mid_boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ch1_clean_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ch1_clean_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ch1_clean",
+       "on": {
+        "get": "ch1_clean_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ch2_crunch_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ch2_crunch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ch2_crunch",
+       "on": {
+        "get": "ch2_crunch_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ch3_mega_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ch3_mega_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ch3_mega",
+       "on": {
+        "get": "ch3_mega_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ch4_lead_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ch4_lead_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ch4_lead",
+       "on": {
+        "get": "ch4_lead_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "mid_boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "MB"
+      }
+     ],
+     "else": "MB"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 5,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "mid_boost_on"
+        },
+        {
+         "op": "effect",
+         "ref": "mid_boost",
+         "on": {
+          "get": "mid_boost_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 5,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 18,
+  "fails": [
+   "press 3: midi want @[\"cc ch9 cc1 0\", \"cc ch9 cc2 0\", \"cc ch9 cc3 127\", \"cc ch9 cc4 0\"] got @[\"cc ch9 cc3 127\"]",
+   "press 2: midi want @[\"cc ch9 cc1 0\", \"cc ch9 cc2 127\", \"cc ch9 cc3 0\", \"cc ch9 cc4 0\"] got @[\"cc ch9 cc2 127\"]",
+   "press 2: led 3 want dark got orange (FF8000)",
+   "press 2: led 5 want lit got dark (00001F)",
+   "press 4: midi want @[\"cc ch9 cc1 0\", \"cc ch9 cc2 0\", \"cc ch9 cc3 0\", \"cc ch9 cc4 127\"] got @[\"cc ch9 cc4 127\"]",
+   "press 4: led 2 want dark got orange (FFA000)",
+   "press 4: led 3 want dark got orange (FF8000)",
+   "press 4: led 5 want lit got dark (00001F)",
+   "press 5: midi want @[\"cc ch9 cc5 0\"] got @[\"cc ch9 cc5 127\"]",
+   "press 5: led 5 want dark got cyan (00FFFF)",
+   "press 1: midi want @[\"cc ch9 cc1 127\", \"cc ch9 cc2 0\", \"cc ch9 cc3 0\", \"cc ch9 cc4 0\"] got @[\"cc ch9 cc1 127\"]",
+   "press 1: led 2 want dark got orange (FFA000)",
+   "press 1: led 3 want dark got orange (FF8000)",
+   "press 1: led 4 want dark got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

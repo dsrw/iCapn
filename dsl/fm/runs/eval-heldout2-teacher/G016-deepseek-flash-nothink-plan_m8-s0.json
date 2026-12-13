@@ -1,0 +1,376 @@
+{
+ "case": "G016",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 1000,
+    "output": 172,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000318,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 8421,
+    "output": 325,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002578,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Splawn Quickrod",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles channel on MIDI channel 5, CC 15: starts on Clean (value 0, green LED); first press -> Crunch (value 1, orange LED); second press -> Lead (value 2, red LED); from Lead next press drops to Crunch (value 1, orange), then each press flips Crunch (value 1, orange) / Lead (value 2, red)."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps straight to Clean: MIDI channel 5, CC 15 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps Clean -> Crunch -> Lead, then flips Crunch/Lead forever",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "channel",
+      "transitions": [
+       {
+        "from": "clean",
+        "to": "crunch",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 1
+       },
+       {
+        "from": "crunch",
+        "to": "lead",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 2
+       },
+       {
+        "from": "lead",
+        "to": "crunch",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 1
+       },
+       {
+        "from": "crunch",
+        "to": "lead",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "Clean"
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "Crunch"
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jumps straight back to Clean",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "channel",
+      "value": "clean",
+      "channel": 5,
+      "cc": 15,
+      "cc_value": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   15
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Splawn Quickrod",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles channel on MIDI channel 5, CC 15: starts on Clean (value 0, green LED); first press -> Crunch (value 1, orange LED); second press -> Lead (value 2, red LED); from Lead next press drops to Crunch (value 1, orange), then each press flips Crunch (value 1, orange) / Lead (value 2, red)."
+   },
+   {
+    "number": 2,
+    "does": "Press jumps straight to Clean: MIDI channel 5, CC 15 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Splawn Quickrod",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "crunch": "FF8000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "channel",
+         "value": "crunch"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 15,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "channel"
+           },
+           "crunch"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "channel",
+           "value": "lead"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 15,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "channel"
+             },
+             "lead"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "channel",
+             "value": "crunch"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 15,
+              "value": 1
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "channel"
+               },
+               "crunch"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "channel",
+               "value": "lead"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 5,
+                "cc": 15,
+                "value": 2
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 15,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,883 @@
+{
+ "case": "A0029",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.73,
+   "wall": 3.73,
+   "tok": {
+    "prompt": 246,
+    "output": 187
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.9,
+   "wall": 6.9,
+   "tok": {
+    "prompt": 1380,
+    "output": 306
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.86,
+   "wall": 9.86,
+   "tok": {
+    "prompt": 1380,
+    "output": 320
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.51,
+   "wall": 4.51,
+   "tok": {
+    "prompt": 246,
+    "output": 148
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.21,
+   "wall": 7.21,
+   "tok": {
+    "prompt": 1341,
+    "output": 255
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.75,
+   "wall": 6.75,
+   "tok": {
+    "prompt": 1341,
+    "output": 240
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup: Ambient or Grit; each press flips the setup's state (e.g., Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb (CC40 value 0 = on, 127 = off), Grit = drive + gate (CC42 value 0 = on, 127 = off); turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to tap."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup: Ambient or Grit; each press flips the setup's state (e.g., Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb (CC40 value 0 = on, 127 = off), Grit = drive + gate (CC42 value 0 = on, 127 = off); turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to tap."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects the setup (Ambient or Grit), each press flips the setup's state",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": 45,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "green",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the picked setup on/off; Ambient = chorus + reverb (CC40 0 = on, 127 = off), Grit = drive + gate (CC42 0 = on, 127 = off), turning off turns off the other setup's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "gate"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC 45 value 127 on channel 11",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says CC 45 value 127 but it sends CC 45 value 0"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup: Ambient or Grit; each press flips the setup's state (e.g., Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb (CC40 value 0 = on, 127 = off), Grit = drive + gate (CC42 value 0 = on, 127 = off); turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to tap."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup: Ambient or Grit; each press flips the setup's state (e.g., Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb (CC40 value 0 = on, 127 = off), Grit = drive + gate (CC42 value 0 = on, 127 = off); turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to tap."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects the setup (Ambient or Grit) via CC 45 value 127, each press flipping the setup's state; no program change",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": 45,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "green",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the picked setup on/off; Ambient = chorus + reverb (CC40 0 = on, 127 = off), Grit = drive + gate (CC42 0 = on, 127 = off), turning off turns off the other setup's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "chorus",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "drive",
+        "effects_on": [
+         "gate"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends CC 45 value 127 on channel 11 on press for tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says CC 45 value 127 but it sends CC 45 value 0"
+   ],
+   "behaviour": {
+    "passed": 9,
+    "checks": 16
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup; each press flips the setup (Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb, Grit = drive + gate; turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to turn the Grit setup off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup; each press flips the setup (Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb, Grit = drive + gate; turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to turn the Grit setup off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select setup Ambient or Grit, one of four, lit when active",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": 45,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "green",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the picked setup on/off; Ambient = chorus + reverb, Grit = drive + gate, turning off turns off the other setup's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "chorus",
+        "effects_on": [
+         "reverb"
+        ],
+        "colour": "green"
+       },
+       {
+        "value": "grit",
+        "amp": "drive",
+        "effects_on": [
+         "gate"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Turn the Grit setup off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "setup",
+      "value": "grit",
+      "channel": 11,
+      "cc": 45,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "Grit"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says CC 45 value 127 but it sends CC 45 value 0",
+    "switch 3: its description says CC 45 value 127 but it sends CC 45 value 0",
+    "the request mentions CC 45 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 8,
+    "checks": 16
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup; each press flips the setup (Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb, Grit = drive + gate; turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to turn the Grit setup off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "QC",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 45 value 127 on channel 11 to select the setup; each press flips the setup (Ambient = chorus + reverb, Grit = drive + gate)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb, Grit = drive + gate; turning off turns off the other setup's effects."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 45 value 127 on channel 11 to turn the Grit setup off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select the setup: Ambient or Grit",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "setup",
+      "channel": 11,
+      "cc": 45,
+      "steps": [
+       {
+        "value": "ambient",
+        "colour": "blue",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "red",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the picked setup on/off, turning off the other setup's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "setup",
+      "scenes": [
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "gate"
+        ],
+        "colour": "red"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Turn the Grit setup off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "setup",
+      "value": "grit",
+      "channel": 11,
+      "cc": 45,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "Grit"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says CC 45 value 127 but it sends CC 45 value 0",
+    "switch 3: its description says CC 45 value 127 but it sends CC 45 value 0",
+    "the request mentions CC 45 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 13,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43,
+   45
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  3,
+  3
+ ],
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 45 value 127 on channel 11 to select the setup; each press flips the setup (Ambient = chorus + reverb, Grit = drive + gate)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the picked setup on/off: Ambient = chorus + reverb, Grit = drive + gate; turning off turns off the other setup's effects."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 45 value 127 on channel 11 to turn the Grit setup off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 39.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 40
+    },
+    "state": "chorus_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 42
+    },
+    "state": "drive_on"
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 43
+    },
+    "state": "gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "setup",
+    "type": "enum",
+    "values": [
+     "ambient",
+     "grit"
+    ],
+    "default": "ambient"
+   },
+   {
+    "id": "sw2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "ambient": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ]
+   },
+   "grit": {
+    "effects_on": [
+     "drive",
+     "gate"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "ambient": "00FF00",
+      "grit": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "setup"
+     },
+     "cases": {
+      "ambient": "Ambient",
+      "grit": "Grit"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "setup"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 45,
+        "value": {
+         "match": {
+          "get": "setup"
+         },
+         "cases": {
+          "ambient": 0,
+          "grit": 0
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw2_on"
+       },
+       "then": {
+        "match": {
+         "get": "setup"
+        },
+        "cases": {
+         "ambient": "00FF00",
+         "grit": "FF0000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "setup"
+      },
+      "cases": {
+       "ambient": "001F00",
+       "grit": "1F0000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "setup"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw2_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "setup"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "setup"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 39.0,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 14,
+  "fails": [
+   "press 1: midi want @[] got @[\"cc ch11 cc45 0\"]",
+   "press 1: midi want @[] got @[\"cc ch11 cc45 0\"]"
+  ]
+ },
+ "invented": []
+}

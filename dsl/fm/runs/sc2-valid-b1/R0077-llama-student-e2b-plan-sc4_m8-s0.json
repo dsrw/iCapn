@@ -1,0 +1,713 @@
+{
+ "case": "R0077",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.16,
+   "wall": 7.16,
+   "tok": {
+    "prompt": 293,
+    "output": 332
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.69,
+   "wall": 11.69,
+   "tok": {
+    "prompt": 1584,
+    "output": 479
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy rack",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press to select Friedman module (bypass ch10 CC40, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 2,
+      "does": "Press to select Soldano module (bypass ch10 CC41, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 3,
+      "does": "Press to select Riverside module (bypass ch7 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 4,
+      "does": "Press to select Mobius module (bypass ch8 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 5,
+      "does": "Press to select BigSky module (bypass ch9 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 6,
+      "does": "Tap to enable Mobius bypass ch8 CC102, value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press to reset: all three Strymon effects off (bypass ch7, ch8, ch9 CC102 value 0), and back to Friedman (bypass ch10 CC40, value 127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1, volume, Synergy channel 10 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Synergy rack",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press to select Friedman module (bypass ch10 CC40, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 2,
+      "does": "Press to select Soldano module (bypass ch10 CC41, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 3,
+      "does": "Press to select Riverside module (bypass ch7 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 4,
+      "does": "Press to select Mobius module (bypass ch8 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 5,
+      "does": "Press to select BigSky module (bypass ch9 CC102, value 0 = off, 127 = on)."
+     },
+     {
+      "number": 6,
+      "does": "Tap to enable Mobius bypass ch8 CC102, value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press to reset: all three Strymon effects off (bypass ch7, ch8, ch9 CC102 value 0), and back to Friedman (bypass ch10 CC40, value 127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1, volume, Synergy channel 10 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Friedman module, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_friedman",
+      "member": "amp_friedman",
+      "channel": 10,
+      "program": -1,
+      "colour": "green",
+      "label": "FRIED"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Soldano module, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_soldano",
+      "member": "amp_soldano",
+      "channel": 10,
+      "program": -1,
+      "colour": "blue",
+      "label": "SOLDANO"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Riverside module, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "riverside",
+      "member": "riverside",
+      "channel": 7,
+      "program": -1,
+      "colour": "cyan",
+      "label": "RIVER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Mobius module, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "mobius",
+      "member": "mobius",
+      "channel": 8,
+      "program": -1,
+      "colour": "purple",
+      "label": "MOBIUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select BigSky module, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "bigsky",
+      "member": "bigsky",
+      "channel": 9,
+      "program": -1,
+      "colour": "orange",
+      "label": "BIGSKY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo for the Mobius",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Reset: all Strymon effects off and back to Friedman",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "riverside",
+       "mobius",
+       "bigsky",
+       "amp_soldano"
+      ],
+      "effects_on": [
+       "amp_friedman"
+      ],
+      "colour": "red",
+      "label": "RESET"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal, volume, Synergy channel 10",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 21,
+    "checks": 27
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "ccs": [
+   7,
+   40,
+   41,
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Synergy rack",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press to select Friedman module (bypass ch10 CC40, value 0 = off, 127 = on)."
+   },
+   {
+    "number": 2,
+    "does": "Press to select Soldano module (bypass ch10 CC41, value 0 = off, 127 = on)."
+   },
+   {
+    "number": 3,
+    "does": "Press to select Riverside module (bypass ch7 CC102, value 0 = off, 127 = on)."
+   },
+   {
+    "number": 4,
+    "does": "Press to select Mobius module (bypass ch8 CC102, value 0 = off, 127 = on)."
+   },
+   {
+    "number": 5,
+    "does": "Press to select BigSky module (bypass ch9 CC102, value 0 = off, 127 = on)."
+   },
+   {
+    "number": 6,
+    "does": "Tap to enable Mobius bypass ch8 CC102, value 127."
+   },
+   {
+    "number": 7,
+    "does": "Press to reset: all three Strymon effects off (bypass ch7, ch8, ch9 CC102 value 0), and back to Friedman (bypass ch10 CC40, value 127)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1, volume, Synergy channel 10 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 18.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy rack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_friedman": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 40
+    },
+    "state": "amp_friedman_on"
+   },
+   "amp_soldano": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 41
+    },
+    "state": "amp_soldano_on"
+   },
+   "riverside": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 102
+    },
+    "state": "riverside_on"
+   },
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_friedman",
+     "amp_soldano",
+     "riverside",
+     "mobius",
+     "bigsky"
+    ],
+    "default": "amp_friedman"
+   },
+   {
+    "id": "amp_friedman_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_soldano_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "riverside_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_friedman": "amp_friedman",
+     "amp_soldano": "amp_soldano",
+     "riverside": "riverside",
+     "mobius": "mobius",
+     "bigsky": "bigsky"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_friedman"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FRIED",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_friedman"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_soldano"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SOLDANO",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_soldano"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "riverside"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RIVER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "riverside"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "mobius"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOBIUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "mobius"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "bigsky"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "bigsky"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "riverside_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "riverside",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mobius_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "bigsky_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_soldano_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_soldano",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_friedman_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_friedman",
+       "on": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 18.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 21,
+  "fails": [
+   "press 2: midi want @[\"cc ch10 cc40 0\", \"cc ch10 cc41 127\"] got @[\"cc ch10 cc40 0\", \"cc ch10 cc41 127\", \"cc ch7 cc102 0\", \"cc ch8 cc102 0\", \"cc ch9 cc102 0\"]",
+   "press 3: midi want @[\"cc ch7 cc102 127\"] got @[\"cc ch10 cc40 0\", \"cc ch10 cc41 0\", \"cc ch7 cc102 127\", \"cc ch8 cc102 0\", \"cc ch9 cc102 0\"]",
+   "press 5: midi want @[\"cc ch9 cc102 127\"] got @[\"cc ch10 cc40 0\", \"cc ch10 cc41 0\", \"cc ch7 cc102 0\", \"cc ch8 cc102 0\", \"cc ch9 cc102 127\"]",
+   "press 7: led 5 want dark got orange (FF8000)",
+   "press 4: midi want @[\"cc ch8 cc102 127\"] got @[\"cc ch10 cc40 0\", \"cc ch10 cc41 0\", \"cc ch7 cc102 0\", \"cc ch8 cc102 127\", \"cc ch9 cc102 0\"]",
+   "press 2: midi want @[\"cc ch10 cc40 0\", \"cc ch10 cc41 127\"] got @[\"cc ch10 cc40 0\", \"cc ch10 cc41 127\", \"cc ch7 cc102 0\", \"cc ch8 cc102 0\", \"cc ch9 cc102 0\"]"
+  ]
+ },
+ "invented": []
+}

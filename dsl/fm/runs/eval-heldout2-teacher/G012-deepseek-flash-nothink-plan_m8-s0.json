@@ -1,0 +1,451 @@
+{
+ "case": "G012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 1014,
+    "output": 301,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000477,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 9828,
+    "output": 414,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003069,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Diezel VH4",
+    "controls_mentioned": [
+     "switches 1-4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects channel 1 (clean) radio-style: sends CC1 value 127 on MIDI channel 9 to engage ch1_clean and bypass the other channels; LED on when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects channel 2 (crunch) radio-style: sends CC2 value 127 on MIDI channel 9 to engage ch2_crunch and bypass the other channels; LED on when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects channel 3 (mega) radio-style: sends CC3 value 127 on MIDI channel 9 to engage ch3_mega and bypass the other channels; LED on when active."
+     },
+     {
+      "number": 4,
+      "does": "Selects channel 4 (lead) radio-style: sends CC4 value 127 on MIDI channel 9 to engage ch4_lead and bypass the other channels; LED on when active."
+     },
+     {
+      "number": 5,
+      "does": "Toggles mid boost on/off: sends CC5 on MIDI channel 9, value 127 to engage mid_boost and 0 to bypass; LED on when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-style channel 1 (clean) select, CC1 on ch9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch1_clean",
+      "member": "ch1_clean",
+      "channel": 9,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-style channel 2 (crunch) select, CC2 on ch9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch2_crunch",
+      "member": "ch2_crunch",
+      "channel": 9,
+      "program": -1,
+      "colour": "yellow",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-style channel 3 (mega) select, CC3 on ch9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch3_mega",
+      "member": "ch3_mega",
+      "channel": 9,
+      "program": -1,
+      "colour": "orange",
+      "label": "Mega"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Radio-style channel 4 (lead) select, CC4 on ch9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "ch4_lead",
+      "member": "ch4_lead",
+      "channel": 9,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching mid boost on/off, CC5 on ch9",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mid_boost",
+      "colour": "blue",
+      "label": "Mid Boost"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   4,
+   9
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Diezel VH4",
+  "controls_mentioned": [
+   "switches 1-4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects channel 1 (clean) radio-style: sends CC1 value 127 on MIDI channel 9 to engage ch1_clean and bypass the other channels; LED on when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects channel 2 (crunch) radio-style: sends CC2 value 127 on MIDI channel 9 to engage ch2_crunch and bypass the other channels; LED on when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects channel 3 (mega) radio-style: sends CC3 value 127 on MIDI channel 9 to engage ch3_mega and bypass the other channels; LED on when active."
+   },
+   {
+    "number": 4,
+    "does": "Selects channel 4 (lead) radio-style: sends CC4 value 127 on MIDI channel 9 to engage ch4_lead and bypass the other channels; LED on when active."
+   },
+   {
+    "number": 5,
+    "does": "Toggles mid boost on/off: sends CC5 on MIDI channel 9, value 127 to engage mid_boost and 0 to bypass; LED on when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Diezel VH4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ch1_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 1
+    }
+   },
+   "ch2_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 2
+    }
+   },
+   "ch3_mega": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 3
+    }
+   },
+   "ch4_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 4
+    }
+   },
+   "mid_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 5
+    },
+    "state": "mid_boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mid_boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "ch1_clean",
+     "ch2_crunch",
+     "ch3_mega",
+     "ch4_lead"
+    ],
+    "default": "ch1_clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ch1_clean": "ch1_clean",
+     "ch2_crunch": "ch2_crunch",
+     "ch3_mega": "ch3_mega",
+     "ch4_lead": "ch4_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch1_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch1_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch2_crunch"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch2_crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch3_mega"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Mega",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch3_mega"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "ch4_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "ch4_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mid_boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Mid Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mid_boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mid_boost",
+       "on": {
+        "get": "mid_boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

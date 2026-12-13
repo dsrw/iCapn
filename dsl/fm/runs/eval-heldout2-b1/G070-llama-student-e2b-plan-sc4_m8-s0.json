@@ -1,0 +1,435 @@
+{
+ "case": "G070",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.9,
+   "wall": 3.9,
+   "tok": {
+    "prompt": 231,
+    "output": 183
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.1,
+   "wall": 9.1,
+   "tok": {
+    "prompt": 1354,
+    "output": 368
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mobius",
+    "controls_mentioned": [
+     "exp 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Mobius bypass on channel 3 CC102 (127 = on, 0 = off); purple when on."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on channel 3 CC93 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Steps vibe speed on channel 3 CC20: slow (value 20), medium (64), fast (value 110), then back to slow."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends CC100 on channel 3."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 sends CC100 on channel 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mobius",
+    "controls_mentioned": [
+     "exp 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Mobius bypass on channel 3 CC102 (127 = on, 0 = off); purple when on."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo on channel 3 CC93 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Steps vibe speed on channel 3 CC20: slow (value 20), medium (64), fast (value 110), then back to slow."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends CC100 on channel 3."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 sends CC100 on channel 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Mobius bypass on channel 3 CC102 (127 = on, 0 = off), purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "purple",
+      "label": "MOBIUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo on channel 3 CC93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Steps vibe speed on channel 3 CC20: slow (20), medium (64), fast (110), then back to slow",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "vibe_speed",
+      "channel": 3,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "SLOW",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "MED",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "FAST",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal 1 sends CC100 on channel 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 100
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal 2 sends CC100 on channel 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Mobius",
+  "controls_mentioned": [
+   "exp 1",
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Mobius bypass on channel 3 CC102 (127 = on, 0 = off); purple when on."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo on channel 3 CC93 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Steps vibe speed on channel 3 CC20: slow (value 20), medium (64), fast (value 110), then back to slow."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 sends CC100 on channel 3."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal 2 sends CC100 on channel 3."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mobius",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vibe_speed",
+    "type": "enum",
+    "values": [
+     "slow",
+     "medium",
+     "fast"
+    ],
+    "default": "slow"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOBIUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "vibe_speed"
+     },
+     "cases": {
+      "slow": "00FF00",
+      "medium": "FFA000",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "vibe_speed"
+     },
+     "cases": {
+      "slow": "SLOW",
+      "medium": "MED",
+      "fast": "FAST"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "vibe_speed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "vibe_speed"
+         },
+         "cases": {
+          "slow": 20,
+          "medium": 64,
+          "fast": 110
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

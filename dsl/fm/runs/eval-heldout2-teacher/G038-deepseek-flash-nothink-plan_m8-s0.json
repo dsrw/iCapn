@@ -1,0 +1,406 @@
+{
+ "case": "G038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 980,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000412,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 9073,
+    "output": 380,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002839,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MS-3",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Turns on blues driver (ch5 CC1 value 127) and turns off metal zone (ch5 CC2 value 0) and fuzz (ch5 CC3 value 0); LED on when active."
+     },
+     {
+      "number": 2,
+      "does": "Turns on metal zone (ch5 CC2 value 127) and turns off blues driver (ch5 CC1 value 0) and fuzz (ch5 CC3 value 0); LED on when active."
+     },
+     {
+      "number": 3,
+      "does": "Turns on fuzz (ch5 CC3 value 127) and turns off blues driver (ch5 CC1 value 0) and metal zone (ch5 CC2 value 0); LED on when active."
+     },
+     {
+      "number": 4,
+      "does": "Kills all dirt: sends ch5 CC1 value 0, ch5 CC2 value 0, ch5 CC3 value 0; LED off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select blues driver, turning off metal zone and fuzz",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "blues_driver",
+      "member": "blues_driver",
+      "channel": 5,
+      "program": -1,
+      "colour": "blue",
+      "label": "BD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select metal zone, turning off blues driver and fuzz",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "metal_zone",
+      "member": "metal_zone",
+      "channel": 5,
+      "program": -1,
+      "colour": "red",
+      "label": "MZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select fuzz, turning off blues driver and metal zone",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "fuzz",
+      "member": "fuzz",
+      "channel": 5,
+      "program": -1,
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all dirt effects",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "blues_driver",
+       "metal_zone",
+       "fuzz"
+      ],
+      "effects_on": [],
+      "colour": "dark",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MS-3",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Turns on blues driver (ch5 CC1 value 127) and turns off metal zone (ch5 CC2 value 0) and fuzz (ch5 CC3 value 0); LED on when active."
+   },
+   {
+    "number": 2,
+    "does": "Turns on metal zone (ch5 CC2 value 127) and turns off blues driver (ch5 CC1 value 0) and fuzz (ch5 CC3 value 0); LED on when active."
+   },
+   {
+    "number": 3,
+    "does": "Turns on fuzz (ch5 CC3 value 127) and turns off blues driver (ch5 CC1 value 0) and metal zone (ch5 CC2 value 0); LED on when active."
+   },
+   {
+    "number": 4,
+    "does": "Kills all dirt: sends ch5 CC1 value 0, ch5 CC2 value 0, ch5 CC3 value 0; LED off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MS-3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "blues_driver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 1
+    },
+    "state": "blues_driver_on"
+   },
+   "metal_zone": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 2
+    },
+    "state": "metal_zone_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 3
+    },
+    "state": "fuzz_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dirt",
+    "type": "enum",
+    "values": [
+     "blues_driver",
+     "metal_zone",
+     "fuzz"
+    ],
+    "default": "blues_driver"
+   },
+   {
+    "id": "blues_driver_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "metal_zone_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "dirt",
+    "kind": "radio",
+    "state": "dirt",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "blues_driver": "blues_driver",
+     "metal_zone": "metal_zone",
+     "fuzz": "fuzz"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "blues_driver"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "blues_driver"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "metal_zone"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "metal_zone"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "fuzz"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "fuzz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "000000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "blues_driver_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "blues_driver",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "metal_zone_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "metal_zone",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

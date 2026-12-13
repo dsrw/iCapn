@@ -1,0 +1,401 @@
+{
+ "case": "G019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 985,
+    "output": 226,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000379,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 8972,
+    "output": 269,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002676,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "6505+ MIDI footswitch interface",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects rhythm channel: sends bypass-off on ch3 CC20 (rhythm on) and bypass-on on ch3 CC21 (lead off), mutually exclusive with switch 2."
+     },
+     {
+      "number": 2,
+      "does": "Selects lead channel: sends bypass-off on ch3 CC21 (lead on) and bypass-on on ch3 CC20 (rhythm off), mutually exclusive with switch 1."
+     },
+     {
+      "number": 3,
+      "does": "Toggles boost pedal on/off: toggles bypass on ch3 CC22."
+     },
+     {
+      "number": 4,
+      "does": "Reset: turns boost off (bypass-on ch3 CC22) and returns to rhythm (bypass-off ch3 CC20, bypass-on ch3 CC21)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rhythm channel, exclusive with lead",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "rhythm",
+      "member": "rhythm",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "RHYTHM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select lead channel, exclusive with rhythm",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "lead",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "LEAD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle boost pedal on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Reset: boost off and back to rhythm",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "lead"
+      ],
+      "effects_on": [
+       "rhythm"
+      ],
+      "colour": "blue",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "6505+ MIDI footswitch interface",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects rhythm channel: sends bypass-off on ch3 CC20 (rhythm on) and bypass-on on ch3 CC21 (lead off), mutually exclusive with switch 2."
+   },
+   {
+    "number": 2,
+    "does": "Selects lead channel: sends bypass-off on ch3 CC21 (lead on) and bypass-on on ch3 CC20 (rhythm off), mutually exclusive with switch 1."
+   },
+   {
+    "number": 3,
+    "does": "Toggles boost pedal on/off: toggles bypass on ch3 CC22."
+   },
+   {
+    "number": 4,
+    "does": "Reset: turns boost off (bypass-on ch3 CC22) and returns to rhythm (bypass-off ch3 CC20, bypass-on ch3 CC21)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "6505+ MIDI footswitch interface",
+   "default_channel": 1
+  },
+  "bindings": {
+   "rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "rhythm_on"
+   },
+   "lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    },
+    "state": "lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 22
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rhythm_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "rhythm": "rhythm",
+     "lead": "lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "rhythm"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RHYTHM",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LEAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rhythm_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "rhythm",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

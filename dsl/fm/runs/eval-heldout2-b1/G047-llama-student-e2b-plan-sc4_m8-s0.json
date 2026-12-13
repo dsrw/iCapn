@@ -1,0 +1,476 @@
+{
+ "case": "G047",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.52,
+   "wall": 5.52,
+   "tok": {
+    "prompt": 257,
+    "output": 245
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.75,
+   "wall": 7.75,
+   "tok": {
+    "prompt": 1438,
+    "output": 301
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hughes & Kettner Black Spirit 200",
+    "controls_mentioned": [
+     "first four buttons",
+     "fifth button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel on MIDI channel 7: PC 1 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch channel on MIDI channel 7: PC 2 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead channel on MIDI channel 7: PC 3 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Selects Ultra channel on MIDI channel 7: PC 4 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off via MIDI channel 7 CC62 bypass ch7 CC62 (value 0 = on, 127 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Hughes & Kettner Black Spirit 200",
+    "controls_mentioned": [
+     "first four buttons",
+     "fifth button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel on MIDI channel 7: PC 1 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Crunch channel on MIDI channel 7: PC 2 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Lead channel on MIDI channel 7: PC 3 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Selects Ultra channel on MIDI channel 7: PC 4 (bypass ch7 CC62, value 0 = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off via MIDI channel 7 CC62 bypass ch7 CC62 (value 0 = on, 127 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean channel, PC 1, bypass ch7 CC62",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 7,
+      "program": 1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch channel, PC 2, bypass ch7 CC62",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "crunch",
+      "member": "none",
+      "channel": 7,
+      "program": 2,
+      "colour": "amber",
+      "label": "Crunch"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead channel, PC 3, bypass ch7 CC62",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "lead",
+      "member": "none",
+      "channel": 7,
+      "program": 3,
+      "colour": "blue",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Ultra channel, PC 4, bypass ch7 CC62",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "ultra",
+      "member": "none",
+      "channel": 7,
+      "program": 4,
+      "colour": "purple",
+      "label": "Ultra"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   62
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Hughes & Kettner Black Spirit 200",
+  "controls_mentioned": [
+   "first four buttons",
+   "fifth button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean channel on MIDI channel 7: PC 1 (bypass ch7 CC62, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Selects Crunch channel on MIDI channel 7: PC 2 (bypass ch7 CC62, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Selects Lead channel on MIDI channel 7: PC 3 (bypass ch7 CC62, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Selects Ultra channel on MIDI channel 7: PC 4 (bypass ch7 CC62, value 0 = on, 127 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb on/off via MIDI channel 7 CC62 bypass ch7 CC62 (value 0 = on, 127 = off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hughes & Kettner Black Spirit 200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 62
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead",
+     "ultra"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "ultra"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Ultra",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "ultra"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

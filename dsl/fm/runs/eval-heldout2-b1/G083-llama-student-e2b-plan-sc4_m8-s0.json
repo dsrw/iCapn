@@ -1,0 +1,533 @@
+{
+ "case": "G083",
+ "target": "llama-student-e2b",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.26,
+   "wall": 5.26,
+   "tok": {
+    "prompt": 201,
+    "output": 238
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.32,
+   "wall": 11.32,
+   "tok": {
+    "prompt": 1387,
+    "output": 462
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 30 on MIDI ch 2 to select preset 30; radio style."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 31 on MIDI ch 2 to select preset 31; radio style."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 32 on MIDI ch 2 to select preset 32; radio style."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene A; radio style."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene B; radio style."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene C; radio style."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC 44 on MIDI ch 2 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 30 on MIDI ch 2 to select preset 30; radio style."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 31 on MIDI ch 2 to select preset 31; radio style."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 32 on MIDI ch 2 to select preset 32; radio style."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene A; radio style."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene B; radio style."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 43 on MIDI ch 2 to select scene C; radio style."
+     },
+     {
+      "number": 7,
+      "does": "Press sends CC 44 on MIDI ch 2 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 30 via PC 30 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "30",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "red",
+      "label": "P30"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 31 via PC 31 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "31",
+      "member": "none",
+      "channel": 2,
+      "program": 31,
+      "colour": "green",
+      "label": "P31"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 32 via PC 32 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "32",
+      "member": "none",
+      "channel": 2,
+      "program": 32,
+      "colour": "blue",
+      "label": "P32"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select scene A via CC 43 on ch 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 43,
+      "value": 0,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Scene A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select scene B via CC 43 on ch 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 43,
+      "value": 1,
+      "release_value": -1,
+      "colour": "green",
+      "label": "Scene B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select scene C via CC 43 on ch 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 43,
+      "value": 2,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Scene C"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo via CC 44 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   43,
+   44
+  ],
+  "programs": [
+   30,
+   31,
+   32
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 30 on MIDI ch 2 to select preset 30; radio style."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 31 on MIDI ch 2 to select preset 31; radio style."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 32 on MIDI ch 2 to select preset 32; radio style."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 43 on MIDI ch 2 to select scene A; radio style."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 43 on MIDI ch 2 to select scene B; radio style."
+   },
+   {
+    "number": 6,
+    "does": "Press sends CC 43 on MIDI ch 2 to select scene C; radio style."
+   },
+   {
+    "number": 7,
+    "does": "Press sends CC 44 on MIDI ch 2 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 16.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "30",
+     "31",
+     "32"
+    ],
+    "default": "30"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "30"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "30"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "31"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P31",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "31"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "32"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P32",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "Scene A",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 43,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "00FF00",
+    "label": "Scene B",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 43,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "0000FF",
+    "label": "Scene C",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 43,
+        "value": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 16.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}
