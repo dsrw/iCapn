@@ -610,3 +610,19 @@ suite "memories":
     let c = d.find_switch(7)
     check d.step_items(c, c["on"]["release"])[0].kind == "mem_set"
     compiles d
+
+suite "every example reads in the panel":
+  test "items, lights, labels, conditions and memories, without errors":
+    for (name, d) in examples():
+      for c in d{"controls"}.get_elems:
+        if c{"kind"}.get_str("switch") != "switch": continue
+        discard d.light_of(c)
+        discard d.label_of(c)
+        discard d.switch_memories(c)
+        discard c.advanced_reasons
+        for ev, h in c{"on"}.obj:
+          let lists = if ev in ["cc", "pc", "note", "switch"]: h.get_elems.map_it(it{"do"}) else: @[h]
+          for xs in lists:
+            for it in d.step_items(c, xs):
+              check it.text != ""
+              if it.kind == "if": discard d.cond_of(c, xs[it.start]{"cond"})
