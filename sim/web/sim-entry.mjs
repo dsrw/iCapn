@@ -65,6 +65,18 @@ const simClass = (Engine) => class extends Engine {
     this._emuAdvNs += this.clock.nanos - n0;
   }
 
+  // Boot at full speed instead of in real time: run until the home screen has
+  // been drawn (past `minMs` of emulated time, then `quietMs` with no display
+  // traffic), at most `maxMs` emulated or `maxWallMs` of wall time. Then
+  // start() paces from there. The editor's Play uses it, so a restart is quick.
+  bootFast({ minMs = 1500, quietMs = 200, maxMs = 4000, maxWallMs = 2000 } = {}) {
+    const t = performance.now();
+    while (this.clock.nanos < maxMs * 1e6 && performance.now() - t < maxWallMs && !this.faulted) {
+      this.runFor({ untilNs: this.clock.nanos + 50e6, maxWallMs: 500 });
+      if (this.clock.nanos >= minMs * 1e6 && this.clock.nanos - this.lastSpiNs >= quietMs * 1e6) break;
+    }
+  }
+
   start() {
     if (this._raf) return;
     this._debtMs = 0;

@@ -56,6 +56,7 @@ proc have_sim(): bool {.importjs: "(typeof IcapSim !== 'undefined')".}
 proc new_sim(image: JsImage, on_leds: proc (cols: seq[cstring]), program: seq[int], config: cstring): JsSim {.
   importjs: "new IcapSim({imageData: #, onLeds: (c) => #(c), store: {program: new Uint8Array(#), config: new TextEncoder().encode(#)}})".}
 proc start(s: JsSim) {.importjs: "#.start()".}
+proc boot_fast(s: JsSim) {.importjs: "#.bootFast()".}
 proc halt(s: JsSim) {.importjs: "#.stop()".}
 proc switch_down(s: JsSim, i: int) {.importjs: "#.switchDown(#)".}
 proc switch_up(s: JsSim, i: int) {.importjs: "#.switchUp(#)".}
@@ -190,6 +191,7 @@ proc restart_sim() =
       if pd.leds[i] != $cols[i]:
         pd.leds[i] = $cols[i]; any = true
     if any: redraw(), bytes, cstring(config))
+  sim.boot_fast()          # to the home screen at full speed, then in real time
   sim.start()
 
 proc follow_effects(bytes: seq[int]) =
