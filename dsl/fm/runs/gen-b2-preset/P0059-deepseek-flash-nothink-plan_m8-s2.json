@@ -1,0 +1,422 @@
+{
+ "case": "P0059",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 995,
+    "output": 263,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000388,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 9006,
+    "output": 335,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000582,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Volante",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects favourite preset 1: sends PC 14 on channel 2; lit when active, with only one of switches 1/2 lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Selects favourite preset 2: sends PC 15 on channel 2; lit when active, with only one of switches 1/2 lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Volante on/off: sends bypass CC 102 on channel 2 (127/0); while switch 4 is held it becomes momentary spin-to-stop instead, sending CC 98, 127 on press and 0 on release, glowing red, without changing the bypass state."
+     },
+     {
+      "number": 4,
+      "does": "Does nothing by itself; holding it turns switch 3 into a momentary spin-to-stop (CC 98, 127 down and 0 up, glowing red) without changing the bypass."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select favourite preset 1, PC 14, only one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "favourite",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 14,
+      "colour": "white",
+      "label": "FAV 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select favourite preset 2, PC 15, only one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "favourite",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 15,
+      "colour": "white",
+      "label": "FAV 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Volante bypass; while sw4 held, momentary spin-to-stop CC 98",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "volante",
+      "colour": "green",
+      "label": "VOLANTE",
+      "while_held": "sw4",
+      "override_channel": 2,
+      "override_cc": 98,
+      "override_colour": "red",
+      "override_label": "SPIN"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Modifier: held, turns sw3 into spin-to-stop",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "blue",
+      "label": "SPIN HOLD"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   98,
+   102
+  ],
+  "programs": [
+   14,
+   15
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Strymon Volante",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects favourite preset 1: sends PC 14 on channel 2; lit when active, with only one of switches 1/2 lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Selects favourite preset 2: sends PC 15 on channel 2; lit when active, with only one of switches 1/2 lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Volante on/off: sends bypass CC 102 on channel 2 (127/0); while switch 4 is held it becomes momentary spin-to-stop instead, sending CC 98, 127 on press and 0 on release, glowing red, without changing the bypass state."
+   },
+   {
+    "number": 4,
+    "does": "Does nothing by itself; holding it turns switch 3 into a momentary spin-to-stop (CC 98, 127 down and 0 up, glowing red) without changing the bypass."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Volante",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "favourite",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "favourite",
+    "kind": "radio",
+    "state": "favourite",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "favourite",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FAV 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "favourite",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 14
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "favourite",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FAV 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "favourite",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 15
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "SPIN"
+      }
+     ],
+     "else": "VOLANTE"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 98,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "volante_on"
+        },
+        {
+         "op": "effect",
+         "ref": "volante",
+         "on": {
+          "get": "volante_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 98,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SPIN HOLD"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

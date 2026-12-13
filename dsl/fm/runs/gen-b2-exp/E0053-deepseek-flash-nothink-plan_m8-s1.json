@@ -1,0 +1,327 @@
+{
+ "case": "E0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 972,
+    "output": 187,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000328,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 9124,
+    "output": 276,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.00273,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synergy SYN-1",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects module 1, sending PC 1 on channel 12; lit when module 1 is active, unlit when module 2 is active (only one lit)."
+     },
+     {
+      "number": 2,
+      "does": "Selects module 2, sending PC 2 on channel 12; lit when module 2 is active, unlit when module 1 is active (only one lit)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal position sends CC 35 on channel 12 as the master; its toe switch turns on the Synergy's boost (bypass ch12 CC36)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select module 1, send PC 1, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "synergy_module",
+      "value": "module_1",
+      "member": "none",
+      "channel": 12,
+      "program": 1,
+      "colour": "blue",
+      "label": "MOD 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select module 2, send PC 2, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "synergy_module",
+      "value": "module_2",
+      "member": "none",
+      "channel": 12,
+      "program": 2,
+      "colour": "green",
+      "label": "MOD 2"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Position sends CC 35 as master; toe switch turns boost on",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "boost",
+      "channel": 12,
+      "cc": 35
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   35,
+   36
+  ],
+  "programs": [
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Synergy SYN-1",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects module 1, sending PC 1 on channel 12; lit when module 1 is active, unlit when module 2 is active (only one lit)."
+   },
+   {
+    "number": 2,
+    "does": "Selects module 2, sending PC 2 on channel 12; lit when module 2 is active, unlit when module 1 is active (only one lit)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal position sends CC 35 on channel 12 as the master; its toe switch turns on the Synergy's boost (bypass ch12 CC36)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synergy SYN-1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 36
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "synergy_module",
+    "type": "enum",
+    "values": [
+     "module_1",
+     "module_2"
+    ],
+    "default": "module_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "synergy_module",
+    "kind": "radio",
+    "state": "synergy_module",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "synergy_module",
+          "prop": "active"
+         },
+         "module_1"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOD 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "synergy_module",
+       "value": "module_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "synergy_module",
+          "prop": "active"
+         },
+         "module_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MOD 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "synergy_module",
+       "value": "module_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 35,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

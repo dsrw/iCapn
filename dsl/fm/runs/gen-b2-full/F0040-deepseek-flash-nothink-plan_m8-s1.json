@@ -1,0 +1,757 @@
+{
+ "case": "F0040",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1058,
+    "output": 374,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000578,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.38,
+   "wall": 2.42,
+   "tok": {
+    "prompt": 9929,
+    "output": 876,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003616,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper + Helix foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Kemper rig via PC 10 on ch1 (one at a time, mutually exclusive with switches 2-3)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Kemper rig via PC 11 on ch1 (one at a time, mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Kemper rig via PC 12 on ch1 (one at a time, mutually exclusive with switches 1-2)."
+     },
+     {
+      "number": 4,
+      "does": "Steps Helix snapshot 1>2>3>4 and back via CC 69 on ch2, values 0,1,2,3; colour blue (snap 1), green (snap 2), yellow (snap 3), red (snap 4)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Helix delay bypass via CC 40 on ch2."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Helix reverb bypass via CC 41 on ch2."
+     },
+     {
+      "number": 7,
+      "does": "Toggles Kemper tuner via CC 31 on ch1."
+     },
+     {
+      "number": 8,
+      "does": "Turns all Helix effects off: sends delay bypass CC 40 and reverb bypass CC 41 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Kemper rig PC 10 on ch1, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_10",
+      "member": "none",
+      "channel": 1,
+      "program": 10,
+      "colour": "white",
+      "label": "RIG 10"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Kemper rig PC 11 on ch1, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_11",
+      "member": "none",
+      "channel": 1,
+      "program": 11,
+      "colour": "white",
+      "label": "RIG 11"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Kemper rig PC 12 on ch1, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_12",
+      "member": "none",
+      "channel": 1,
+      "program": 12,
+      "colour": "white",
+      "label": "RIG 12"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Step Helix snapshots 1-4 and wrap, CC 69 ch2 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "helix_snapshot",
+      "channel": 2,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "snap_1",
+        "colour": "blue",
+        "label": "SNAP 1",
+        "cc_value": 0,
+        "cc": 69
+       },
+       {
+        "value": "snap_2",
+        "colour": "green",
+        "label": "SNAP 2",
+        "cc_value": 1,
+        "cc": 69
+       },
+       {
+        "value": "snap_3",
+        "colour": "yellow",
+        "label": "SNAP 3",
+        "cc_value": 2,
+        "cc": 69
+       },
+       {
+        "value": "snap_4",
+        "colour": "red",
+        "label": "SNAP 4",
+        "cc_value": 3,
+        "cc": 69
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Helix delay bypass CC 40 ch2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Helix reverb bypass CC 41 ch2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle Kemper tuner bypass CC 31 ch1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "orange",
+      "label": "TUNER"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Turn all Helix effects off (delay + reverb)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 43,
+    "checks": 43
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2
+  ],
+  "ccs": [
+   31,
+   40,
+   41,
+   69
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper + Helix foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Kemper rig via PC 10 on ch1 (one at a time, mutually exclusive with switches 2-3)."
+   },
+   {
+    "number": 2,
+    "does": "Selects Kemper rig via PC 11 on ch1 (one at a time, mutually exclusive with switches 1 and 3)."
+   },
+   {
+    "number": 3,
+    "does": "Selects Kemper rig via PC 12 on ch1 (one at a time, mutually exclusive with switches 1-2)."
+   },
+   {
+    "number": 4,
+    "does": "Steps Helix snapshot 1>2>3>4 and back via CC 69 on ch2, values 0,1,2,3; colour blue (snap 1), green (snap 2), yellow (snap 3), red (snap 4)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles Helix delay bypass via CC 40 on ch2."
+   },
+   {
+    "number": 6,
+    "does": "Toggles Helix reverb bypass via CC 41 on ch2."
+   },
+   {
+    "number": 7,
+    "does": "Toggles Kemper tuner via CC 31 on ch1."
+   },
+   {
+    "number": 8,
+    "does": "Turns all Helix effects off: sends delay bypass CC 40 and reverb bypass CC 41 on ch2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper + Helix foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "helix_snapshot",
+    "type": "enum",
+    "values": [
+     "snap_1",
+     "snap_2",
+     "snap_3",
+     "snap_4"
+    ],
+    "default": "snap_1"
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "rig_10",
+     "rig_11",
+     "rig_12"
+    ],
+    "default": "rig_10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_10"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "RIG 10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_11"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "RIG 11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_12"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "RIG 12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "helix_snapshot"
+     },
+     "cases": {
+      "snap_1": "0000FF",
+      "snap_2": "00FF00",
+      "snap_3": "FFEE33",
+      "snap_4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "helix_snapshot"
+     },
+     "cases": {
+      "snap_1": "SNAP 1",
+      "snap_2": "SNAP 2",
+      "snap_3": "SNAP 3",
+      "snap_4": "SNAP 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "helix_snapshot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "helix_snapshot"
+         },
+         "snap_1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 69,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "helix_snapshot"
+         },
+         "snap_2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "helix_snapshot"
+         },
+         "snap_3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 69,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "helix_snapshot"
+         },
+         "snap_4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 69,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 43,
+  "checks": 43
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 43,
+  "passed": 43,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,154 @@
+{
+ "name": "C0001",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "3": "dark"
+   },
+   "label_has": {
+    "1": [
+     "Standard"
+    ]
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc21 3"
+   ],
+   "label_has": {
+    "1": [
+     "Analog"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc21 5"
+   ],
+   "label_has": {
+    "1": [
+     "Tape"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc21 9"
+   ],
+   "label_has": {
+    "1": [
+     "Dual"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc21 0"
+   ],
+   "label_has": {
+    "1": [
+     "Standard"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc22 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc80 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc22 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc80 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

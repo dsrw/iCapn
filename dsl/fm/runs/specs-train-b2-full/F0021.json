@@ -1,0 +1,220 @@
+{
+ "name": "F0021",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "3": "dark",
+    "4": "dark",
+    "7": "dark"
+   }
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch15 prog31"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc20 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc112 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc113 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc114 127"
+   ],
+   "led": {
+    "4": "yellow"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc115 127"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc113 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc116 127"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc112 127"
+   ],
+   "led": {
+    "4": "red"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc30 127"
+   ],
+   "led": {
+    "7": "lit"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc7 0"
+   ]
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": [
+    "cc ch16 cc7 127"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "pc ch15 prog30"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "lit",
+    "7": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

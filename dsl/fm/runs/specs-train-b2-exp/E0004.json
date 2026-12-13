@@ -1,0 +1,91 @@
+{
+ "name": "E0004",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc14 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 10",
+   "expression": 1,
+   "action": "change",
+   "position": 10,
+   "expect_midi": [
+    "cc ch13 cc4 10"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc28 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 117",
+   "expression": 1,
+   "action": "change",
+   "position": 117,
+   "expect_midi": [
+    "cc ch13 cc4 117"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc28 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch13 cc14 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

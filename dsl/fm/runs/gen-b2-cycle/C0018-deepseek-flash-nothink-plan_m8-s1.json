@@ -1,0 +1,339 @@
+{
+ "case": "C0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 985,
+    "output": 134,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000268,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 8622,
+    "output": 266,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002567,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "iCap'n",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press advances scene in cycle Intro \u2192 Verse \u2192 Chorus \u2192 Outro \u2192 Intro, sending on channel 16 value 127: Intro = CC 102, Verse = CC 103, Chorus = CC 104, Outro = CC 105; starts on Intro."
+     },
+     {
+      "number": 2,
+      "does": "Press stops everything: CC 106 value 127 on channel 16."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through Intro/Verse/Chorus/Outro scenes, wrapping back to Intro",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 16,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 127,
+        "cc": 102
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 127,
+        "cc": 103
+       },
+       {
+        "value": "chorus",
+        "colour": "purple",
+        "label": "Chorus",
+        "cc_value": 127,
+        "cc": 104
+       },
+       {
+        "value": "outro",
+        "colour": "orange",
+        "label": "Outro",
+        "cc_value": 127,
+        "cc": 105
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop everything with CC 106 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 106,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "Stop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   102,
+   103,
+   104,
+   105,
+   106
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "iCap'n",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press advances scene in cycle Intro \u2192 Verse \u2192 Chorus \u2192 Outro \u2192 Intro, sending on channel 16 value 127: Intro = CC 102, Verse = CC 103, Chorus = CC 104, Outro = CC 105; starts on Intro."
+   },
+   {
+    "number": 2,
+    "does": "Press stops everything: CC 106 value 127 on channel 16."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "iCap'n",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus",
+     "outro"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FF00",
+      "chorus": "800080",
+      "outro": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus",
+      "outro": "Outro"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 102,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "verse"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 103,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "chorus"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 104,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "outro"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 105,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 106,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

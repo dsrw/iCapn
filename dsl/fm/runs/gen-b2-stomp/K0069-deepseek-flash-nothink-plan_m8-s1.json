@@ -1,0 +1,370 @@
+{
+ "case": "K0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 989,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000296,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 9106,
+    "output": 264,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.00271,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Mark VII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Mark VII EQ on/off, ch2 CC20, green"
+     },
+     {
+      "number": 2,
+      "does": "Toggles reverb on/off, ch2 CC21"
+     },
+     {
+      "number": 3,
+      "does": "Toggles FX loop on/off, ch2 CC22, orange"
+     },
+     {
+      "number": 4,
+      "does": "Mutes while held, ch2 CC30 value 127 on press / 0 on release"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Mark VII EQ on/off (ch2 CC20), green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "eq",
+      "colour": "green",
+      "label": "EQ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles reverb on/off (ch2 CC21)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles FX loop on/off (ch2 CC22), orange LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "orange",
+      "label": "FX LOOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Mute while held: CC30 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 30,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "MUTE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   30
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Mesa Mark VII",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Mark VII EQ on/off, ch2 CC20, green"
+   },
+   {
+    "number": 2,
+    "does": "Toggles reverb on/off, ch2 CC21"
+   },
+   {
+    "number": 3,
+    "does": "Toggles FX loop on/off, ch2 CC22, orange"
+   },
+   {
+    "number": 4,
+    "does": "Mutes while held, ch2 CC30 value 127 on press / 0 on release"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Mark VII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "eq_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "reverb_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 22
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "eq_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "eq_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "EQ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "eq_on"
+      },
+      {
+       "op": "effect",
+       "ref": "eq",
+       "on": {
+        "get": "eq_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MUTE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,269 @@
+{
+ "case": "C0035",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 957,
+    "output": 107,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 8386,
+    "output": 186,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002438,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Lossy (ch 2)",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass the Lossy via ch2 CC102 (toggle)."
+     },
+     {
+      "number": 2,
+      "does": "Flip the filter between Pre and Post via ch2 CC18: value 1 = Pre, value 2 = Post; shows Pre/Post; starts on Pre."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Lossy bypass on ch2 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lossy",
+      "colour": "blue",
+      "label": "Lossy"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle filter Pre (1) / Post (2) on ch2 CC18, starting on Pre",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "filter_position",
+      "channel": 2,
+      "cc": 18,
+      "steps": [
+       {
+        "value": "pre",
+        "colour": "cyan",
+        "label": "Pre",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "post",
+        "colour": "purple",
+        "label": "Post",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   18,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Chase Bliss Lossy (ch 2)",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass the Lossy via ch2 CC102 (toggle)."
+   },
+   {
+    "number": 2,
+    "does": "Flip the filter between Pre and Post via ch2 CC18: value 1 = Pre, value 2 = Post; shows Pre/Post; starts on Pre."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Lossy (ch 2)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "lossy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "lossy_on"
+   }
+  },
+  "state": [
+   {
+    "id": "lossy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "filter_position",
+    "type": "enum",
+    "values": [
+     "pre",
+     "post"
+    ],
+    "default": "pre"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lossy_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Lossy",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lossy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lossy",
+       "on": {
+        "get": "lossy_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "filter_position"
+     },
+     "cases": {
+      "pre": "00FFFF",
+      "post": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "filter_position"
+     },
+     "cases": {
+      "pre": "Pre",
+      "post": "Post"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "filter_position"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 18,
+        "value": {
+         "match": {
+          "get": "filter_position"
+         },
+         "cases": {
+          "pre": 1,
+          "post": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

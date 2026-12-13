@@ -1,0 +1,296 @@
+{
+ "case": "C0043",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.91,
+   "tok": {
+    "prompt": 973,
+    "output": 128,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000257,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8379,
+    "output": 194,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002445,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 Catalyst 100",
+    "controls_mentioned": [
+     "One button for the channels A, B, C, D"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles channel A\u2192B\u2192C\u2192D\u2192A on MIDI ch 3: sends CC 20 (A, white), CC 21 (B, green), CC 22 (C, orange), CC 23 (D, red), each with value 64; starts on A and wraps from D back to A."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Catalyst channels A\u2192B\u2192C\u2192D\u2192A, each on its own CC with value 64",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "channel",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "white",
+        "label": "A",
+        "cc_value": 64,
+        "cc": 20
+       },
+       {
+        "value": "B",
+        "colour": "green",
+        "label": "B",
+        "cc_value": 64,
+        "cc": 21
+       },
+       {
+        "value": "C",
+        "colour": "orange",
+        "label": "C",
+        "cc_value": 64,
+        "cc": 22
+       },
+       {
+        "value": "D",
+        "colour": "red",
+        "label": "D",
+        "cc_value": 64,
+        "cc": 23
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 Catalyst 100",
+  "controls_mentioned": [
+   "One button for the channels A, B, C, D"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles channel A\u2192B\u2192C\u2192D\u2192A on MIDI ch 3: sends CC 20 (A, white), CC 21 (B, green), CC 22 (C, orange), CC 23 (D, red), each with value 64; starts on A and wraps from D back to A."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 Catalyst 100",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "A": "FFFFFF",
+      "B": "00FF00",
+      "C": "FF8000",
+      "D": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 20,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 21,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "C"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 22,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "D"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 23,
+          "value": 64
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

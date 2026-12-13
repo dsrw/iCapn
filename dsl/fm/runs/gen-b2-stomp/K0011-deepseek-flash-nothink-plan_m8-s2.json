@@ -1,0 +1,370 @@
+{
+ "case": "K0011",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 1016,
+    "output": 204,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000324,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 9164,
+    "output": 261,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000466,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Headrush MX5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the fuzz effect on/off via bypass ch8 CC60; lit orange when the fuzz is engaged."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles the phaser effect on/off via bypass ch8 CC61; lit purple when the phaser is engaged."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles the delay effect on/off via bypass ch8 CC62; lit cyan when the delay is engaged."
+     },
+     {
+      "number": 4,
+      "does": "Momentary boost: sends ch8 CC40 value 127 while pressed and value 0 on release; lit orange only while held down."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz on/off, lit orange when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles phaser on/off, lit purple when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off, lit cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary boost: CC40 127 while held, 0 on release, lit orange while down",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 40,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "BOOST"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   40,
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Headrush MX5",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the fuzz effect on/off via bypass ch8 CC60; lit orange when the fuzz is engaged."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles the phaser effect on/off via bypass ch8 CC61; lit purple when the phaser is engaged."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles the delay effect on/off via bypass ch8 CC62; lit cyan when the delay is engaged."
+   },
+   {
+    "number": 4,
+    "does": "Momentary boost: sends ch8 CC40 value 127 while pressed and value 0 on release; lit orange only while held down."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Headrush MX5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 60
+    },
+    "state": "fuzz_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 61
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 62
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 40,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

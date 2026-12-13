@@ -1,0 +1,479 @@
+{
+ "case": "F0007",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1024,
+    "output": 326,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00051,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 9761,
+    "output": 487,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003136,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles OD bypass on GT-1000 ch 11 CC 16 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles chorus bypass on GT-1000 ch 11 CC 17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on GT-1000 ch 11 CC 18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles NightSky bypass on ch 15 CC 102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Momentary: sends CC 23 value 127 on ch 15 while held, value 0 on release (NightSky freeze)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends GT-1000 tap tempo: ch 11 CC 80 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle OD bypass on GT-1000 ch 11 CC 16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus bypass on GT-1000 ch 11 CC 17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on GT-1000 ch 11 CC 18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle NightSky bypass on ch 15 CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nightsky",
+      "colour": "purple",
+      "label": "NIGHTSKY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary NightSky freeze: CC 23 ch 15, 127 down, 0 release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 15,
+      "cc": 23,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "GT-1000 tap tempo: ch 11 CC 80 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11,
+   15
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   23,
+   80,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "GT-1000",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles OD bypass on GT-1000 ch 11 CC 16 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles chorus bypass on GT-1000 ch 11 CC 17 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay bypass on GT-1000 ch 11 CC 18 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles NightSky bypass on ch 15 CC 102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Momentary: sends CC 23 value 127 on ch 15 while held, value 0 on release (NightSky freeze)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends GT-1000 tap tempo: ch 11 CC 80 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 16
+    },
+    "state": "od_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 17
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 18
+    },
+    "state": "delay_on"
+   },
+   "nightsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 102
+    },
+    "state": "nightsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "nightsky_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "nightsky_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "NIGHTSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "nightsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "nightsky",
+       "on": {
+        "get": "nightsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 23,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

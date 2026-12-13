@@ -1,0 +1,140 @@
+{
+ "name": "P0068",
+ "steps": [
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "pc ch5 prog6"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc16 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc20 127"
+   ],
+   "led": {
+    "9": "lit"
+   }
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch5 prog2"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark",
+    "4": "dark",
+    "5": "lit",
+    "9": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 10",
+   "switch": 10,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc16 0",
+    "cc ch5 cc17 0",
+    "cc ch5 cc18 0",
+    "cc ch5 cc19 0",
+    "cc ch5 cc20 0"
+   ],
+   "led": {
+    "5": "dark",
+    "9": "dark"
+   }
+  },
+  {
+   "comment": "release 10",
+   "switch": 10,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "pc ch5 prog1"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 127"
+   ],
+   "led": {
+    "6": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

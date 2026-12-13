@@ -1,0 +1,551 @@
+{
+ "case": "F0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 1026,
+    "output": 323,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000507,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 9639,
+    "output": 519,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003101,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Walrus rig MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects ACS1 amp preset via PC 3 on ch 5; lit only when active (others in 1-3 unlit)"
+     },
+     {
+      "number": 2,
+      "does": "Selects ACS1 amp preset via PC 4 on ch 5; lit only when active (others in 1-3 unlit)"
+     },
+     {
+      "number": 3,
+      "does": "Selects ACS1 amp preset via PC 5 on ch 5; lit only when active (others in 1-3 unlit)"
+     },
+     {
+      "number": 4,
+      "does": "Toggles D1 bypass via CC29 on ch 6; blue when on, off when bypassed"
+     },
+     {
+      "number": 5,
+      "does": "Toggles R1 bypass via CC29 on ch 9; purple when on, off when bypassed"
+     },
+     {
+      "number": 6,
+      "does": "Sends D1 tap via CC22 value 127 on ch 6"
+     },
+     {
+      "number": 7,
+      "does": "Turns everything off: sends D1 bypass off (CC29) on ch 6 and R1 bypass off (CC29) on ch 9"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select ACS1 amp preset PC 3, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 5,
+      "program": 3,
+      "colour": "white",
+      "label": "AMP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select ACS1 amp preset PC 4, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 5,
+      "program": 4,
+      "colour": "white",
+      "label": "AMP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select ACS1 amp preset PC 5, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "preset_5",
+      "member": "none",
+      "channel": 5,
+      "program": 5,
+      "colour": "white",
+      "label": "AMP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle D1 bypass, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "d1",
+      "colour": "blue",
+      "label": "D1"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle R1 bypass, purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "r1",
+      "colour": "purple",
+      "label": "R1"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send D1 tap CC22 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "D1 TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Turn D1 and R1 off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "d1",
+       "r1"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   6,
+   7,
+   9
+  ],
+  "ccs": [
+   22,
+   29
+  ],
+  "programs": [
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Walrus rig MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects ACS1 amp preset via PC 3 on ch 5; lit only when active (others in 1-3 unlit)"
+   },
+   {
+    "number": 2,
+    "does": "Selects ACS1 amp preset via PC 4 on ch 5; lit only when active (others in 1-3 unlit)"
+   },
+   {
+    "number": 3,
+    "does": "Selects ACS1 amp preset via PC 5 on ch 5; lit only when active (others in 1-3 unlit)"
+   },
+   {
+    "number": 4,
+    "does": "Toggles D1 bypass via CC29 on ch 6; blue when on, off when bypassed"
+   },
+   {
+    "number": 5,
+    "does": "Toggles R1 bypass via CC29 on ch 9; purple when on, off when bypassed"
+   },
+   {
+    "number": 6,
+    "does": "Sends D1 tap via CC22 value 127 on ch 6"
+   },
+   {
+    "number": 7,
+    "does": "Turns everything off: sends D1 bypass off (CC29) on ch 6 and R1 bypass off (CC29) on ch 9"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Walrus rig MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "d1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 29
+    },
+    "state": "d1_on"
+   },
+   "r1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 29
+    },
+    "state": "r1_on"
+   }
+  },
+  "state": [
+   {
+    "id": "d1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "r1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "acs1_amp",
+    "type": "enum",
+    "values": [
+     "preset_3",
+     "preset_4",
+     "preset_5"
+    ],
+    "default": "preset_3"
+   }
+  ],
+  "groups": [
+   {
+    "id": "acs1_amp",
+    "kind": "radio",
+    "state": "acs1_amp",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "preset_5"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "preset_5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "d1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "D1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "d1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "d1",
+       "on": {
+        "get": "d1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "r1_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "R1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "r1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "r1",
+       "on": {
+        "get": "r1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FFFF",
+    "label": "D1 TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "d1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "d1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "r1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "r1",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

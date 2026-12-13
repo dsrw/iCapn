@@ -1,0 +1,323 @@
+{
+ "case": "C0008",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 990,
+    "output": 153,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000255,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.73,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 8673,
+    "output": 396,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000593,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Ventris",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Ventris bypass on/off via channel 11 CC17."
+     },
+     {
+      "number": 2,
+      "does": "Steps routing Single -> Stacked -> Split -> Single..., sending channel 11 CC18 = 0 (Single, white), 64 (Stacked, yellow), 127 (Split, purple)."
+     },
+     {
+      "number": 3,
+      "does": "Sends channel 11 CC19 value 127 on every press (freeze trigger)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Ventris bypass on/off via channel 11 CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "blue",
+      "label": "Ventris"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Steps routing Single -> Stacked -> Split -> Single..., sending channel 11 CC18 = 0 (Single, white), 64 (Stacked, yellow), 127 (Split, purple)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "routing",
+      "channel": 11,
+      "cc": 18,
+      "steps": [
+       {
+        "value": "Single",
+        "colour": "white",
+        "label": "Single",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "Stacked",
+        "colour": "yellow",
+        "label": "Stacked",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "Split",
+        "colour": "purple",
+        "label": "Split",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends channel 11 CC19 value 127 on every press (freeze trigger)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 19,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Freeze"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   17,
+   18,
+   19
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Source Audio Ventris",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Ventris bypass on/off via channel 11 CC17."
+   },
+   {
+    "number": 2,
+    "does": "Steps routing Single -> Stacked -> Split -> Single..., sending channel 11 CC18 = 0 (Single, white), 64 (Stacked, yellow), 127 (Split, purple)."
+   },
+   {
+    "number": 3,
+    "does": "Sends channel 11 CC19 value 127 on every press (freeze trigger)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Ventris",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ventris": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 17
+    },
+    "state": "ventris_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ventris_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "routing",
+    "type": "enum",
+    "values": [
+     "Single",
+     "Stacked",
+     "Split"
+    ],
+    "default": "Single"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ventris_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Ventris",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ventris_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": {
+        "get": "ventris_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "routing"
+     },
+     "cases": {
+      "Single": "FFFFFF",
+      "Stacked": "FFEE33",
+      "Split": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "routing"
+     },
+     "cases": {
+      "Single": "Single",
+      "Stacked": "Stacked",
+      "Split": "Split"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "routing"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 18,
+        "value": {
+         "match": {
+          "get": "routing"
+         },
+         "cases": {
+          "Single": 0,
+          "Stacked": 64,
+          "Split": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FFFF",
+    "label": "Freeze",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 19,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

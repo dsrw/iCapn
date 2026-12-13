@@ -1,0 +1,876 @@
+{
+ "case": "E0058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.36,
+   "wall": 2.36,
+   "tok": {
+    "prompt": 1071,
+    "output": 622,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00088,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.76,
+   "wall": 2.82,
+   "tok": {
+    "prompt": 11690,
+    "output": 1007,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.004189,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on MIDI channel 6 to select rig 1; switch is radio-style, and the active rig's switch is lit cyan."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on MIDI channel 6 to select rig 2; switch is radio-style, and the active rig's switch is lit cyan."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on MIDI channel 6 to select rig 3; switch is radio-style, and the active rig's switch is lit cyan."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 3 on MIDI channel 6 to select rig 4; switch is radio-style, and the active rig's switch is lit cyan."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles stomp A on/off via MIDI channel 6 CC17 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles stomp B on/off via MIDI channel 6 CC18 (bypass)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles stomp C on/off via MIDI channel 6 CC19 (bypass)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles the delay stomp on/off via MIDI channel 6 CC22 (bypass)."
+     },
+     {
+      "number": 9,
+      "does": "Press sends tap tempo: MIDI channel 6 CC30 value 127."
+     },
+     {
+      "number": 10,
+      "does": "Press kills stomps A, B, C and the delay (sends bypass-off for stomp A CC17, stomp B CC18, stomp C CC19, and delay CC22 on MIDI channel 6)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah expression pedal: toe switch toggles wah on/off (MIDI channel 6 CC20 bypass); pedal sweep sends MIDI channel 6 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume expression pedal: sweep sends MIDI channel 6 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rig 1 via PC 0, radio-style, lit cyan when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rigs",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "cyan",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select rig 2 via PC 1, radio-style, lit cyan when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rigs",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "cyan",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select rig 3 via PC 2, radio-style, lit cyan when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rigs",
+      "value": "rig_3",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "cyan",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select rig 4 via PC 3, radio-style, lit cyan when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rigs",
+      "value": "rig_4",
+      "member": "none",
+      "channel": 6,
+      "program": 3,
+      "colour": "cyan",
+      "label": "RIG 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle stomp A on/off via CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "STOMP A"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle stomp B on/off via CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "STOMP B"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle stomp C on/off via CC19",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "green",
+      "label": "STOMP C"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle delay stomp on/off via CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Send tap tempo CC30 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Kill stomps A, B, C and delay",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "stomp_a",
+       "stomp_b",
+       "stomp_c",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah: toe switch toggles wah, sweep sends CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 6,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal sweep sends CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   1,
+   7,
+   17,
+   18,
+   19,
+   20,
+   22,
+   30
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Stage",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on MIDI channel 6 to select rig 1; switch is radio-style, and the active rig's switch is lit cyan."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on MIDI channel 6 to select rig 2; switch is radio-style, and the active rig's switch is lit cyan."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on MIDI channel 6 to select rig 3; switch is radio-style, and the active rig's switch is lit cyan."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 3 on MIDI channel 6 to select rig 4; switch is radio-style, and the active rig's switch is lit cyan."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles stomp A on/off via MIDI channel 6 CC17 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles stomp B on/off via MIDI channel 6 CC18 (bypass)."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles stomp C on/off via MIDI channel 6 CC19 (bypass)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles the delay stomp on/off via MIDI channel 6 CC22 (bypass)."
+   },
+   {
+    "number": 9,
+    "does": "Press sends tap tempo: MIDI channel 6 CC30 value 127."
+   },
+   {
+    "number": 10,
+    "does": "Press kills stomps A, B, C and the delay (sends bypass-off for stomp A CC17, stomp B CC18, stomp C CC19, and delay CC22 on MIDI channel 6)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah expression pedal: toe switch toggles wah on/off (MIDI channel 6 CC20 bypass); pedal sweep sends MIDI channel 6 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Volume expression pedal: sweep sends MIDI channel 6 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 5.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 22
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rigs",
+    "type": "enum",
+    "values": [
+     "rig_1",
+     "rig_2",
+     "rig_3",
+     "rig_4"
+    ],
+    "default": "rig_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rigs",
+    "kind": "radio",
+    "state": "rigs",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rigs",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rigs",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rigs",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rigs",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rigs",
+          "prop": "active"
+         },
+         "rig_3"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rigs",
+       "value": "rig_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rigs",
+          "prop": "active"
+         },
+         "rig_4"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RIG 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rigs",
+       "value": "rig_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "stomp_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_b_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_c_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 5.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

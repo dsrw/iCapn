@@ -1,0 +1,350 @@
+{
+ "case": "K0046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 989,
+    "output": 197,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000345,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 9243,
+    "output": 314,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002811,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Synth Pedal board",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Microcosm bypass on/off, ch 11 CC102 (127 = on, 0 = off); switch LED purple."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Mercury X bypass on/off, ch 11 CC14 (127 = on, 0 = off); switch LED blue."
+     },
+     {
+      "number": 3,
+      "does": "Momentary Microcosm hold: sends ch 11 CC7 value 127 while held, 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo for both effects: sends ch 11 CC93 value 127 on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Microcosm bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "microcosm",
+      "colour": "purple",
+      "label": "Microcosm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Mercury X bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercury_x",
+      "colour": "blue",
+      "label": "Mercury X"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary Microcosm hold, 127 while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 7,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "Hold"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo for both effects",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   0,
+   7,
+   14,
+   93,
+   102,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Synth Pedal board",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Microcosm bypass on/off, ch 11 CC102 (127 = on, 0 = off); switch LED purple."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Mercury X bypass on/off, ch 11 CC14 (127 = on, 0 = off); switch LED blue."
+   },
+   {
+    "number": 3,
+    "does": "Momentary Microcosm hold: sends ch 11 CC7 value 127 while held, 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo for both effects: sends ch 11 CC93 value 127 on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Synth Pedal board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "microcosm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "microcosm_on"
+   },
+   "mercury_x": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 14
+    },
+    "state": "mercury_x_on"
+   }
+  },
+  "state": [
+   {
+    "id": "microcosm_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercury_x_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "microcosm_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Microcosm",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "microcosm_on"
+      },
+      {
+       "op": "effect",
+       "ref": "microcosm",
+       "on": {
+        "get": "microcosm_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercury_x_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Mercury X",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercury_x_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercury_x",
+       "on": {
+        "get": "mercury_x_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Hold",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 7,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 7,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,372 @@
+{
+ "case": "C0003",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 997,
+    "output": 187,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000298,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.82,
+   "wall": 1.85,
+   "tok": {
+    "prompt": 8742,
+    "output": 316,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000518,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Profiler (MIDI channel 9)",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles through the five performance slots in order with wrap-around (starts on slot 1, each press advances to the next): slot 1 = CC 50 value 1, slot 2 = CC 51 value 1, slot 3 = CC 52 value 1, slot 4 = CC 53 value 1, slot 5 = CC 54 value 1, all on MIDI channel 9; the current slot number is shown on the display."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC 30 value 1 on MIDI channel 9."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through the five performance slots in order with wrap-around, each slot its own CC value 1, showing the slot number",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "performance_slot",
+      "channel": 9,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "slot_1",
+        "colour": "green",
+        "label": "1",
+        "cc_value": 1,
+        "cc": 50
+       },
+       {
+        "value": "slot_2",
+        "colour": "green",
+        "label": "2",
+        "cc_value": 1,
+        "cc": 51
+       },
+       {
+        "value": "slot_3",
+        "colour": "green",
+        "label": "3",
+        "cc_value": 1,
+        "cc": 52
+       },
+       {
+        "value": "slot_4",
+        "colour": "green",
+        "label": "4",
+        "cc_value": 1,
+        "cc": 53
+       },
+       {
+        "value": "slot_5",
+        "colour": "green",
+        "label": "5",
+        "cc_value": 1,
+        "cc": 54
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: send CC 30 value 1 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 30,
+      "value": 1,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   30,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Profiler (MIDI channel 9)",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles through the five performance slots in order with wrap-around (starts on slot 1, each press advances to the next): slot 1 = CC 50 value 1, slot 2 = CC 51 value 1, slot 3 = CC 52 value 1, slot 4 = CC 53 value 1, slot 5 = CC 54 value 1, all on MIDI channel 9; the current slot number is shown on the display."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC 30 value 1 on MIDI channel 9."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Profiler (MIDI channel 9)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "performance_slot",
+    "type": "enum",
+    "values": [
+     "slot_1",
+     "slot_2",
+     "slot_3",
+     "slot_4",
+     "slot_5"
+    ],
+    "default": "slot_1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "performance_slot"
+     },
+     "cases": {
+      "slot_1": "00FF00",
+      "slot_2": "00FF00",
+      "slot_3": "00FF00",
+      "slot_4": "00FF00",
+      "slot_5": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "performance_slot"
+     },
+     "cases": {
+      "slot_1": "1",
+      "slot_2": "2",
+      "slot_3": "3",
+      "slot_4": "4",
+      "slot_5": "5"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "performance_slot"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "performance_slot"
+         },
+         "slot_1"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 50,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "performance_slot"
+         },
+         "slot_2"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 51,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "performance_slot"
+         },
+         "slot_3"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 52,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "performance_slot"
+         },
+         "slot_4"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 53,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "performance_slot"
+         },
+         "slot_5"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 54,
+          "value": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

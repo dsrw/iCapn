@@ -1,0 +1,829 @@
+{
+ "case": "F0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1054,
+    "output": 459,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000604,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.55,
+   "tok": {
+    "prompt": 10108,
+    "output": 770,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.001134,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Top row: 1-4 Helix presets",
+     "Bottom row: 5 = drive",
+     "6 = delay",
+     "7 = RC-600 track 1",
+     "8 = stop",
+     "9 = clear"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 16 on channel 7; radio-style (one of 1-4 active)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 17 on channel 7; radio-style (one of 1-4 active)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 18 on channel 7; radio-style (one of 1-4 active)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Helix preset PC 19 on channel 7; radio-style (one of 1-4 active)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Helix drive bypass on channel 7 CC33."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles Helix delay bypass on channel 7 CC34."
+     },
+     {
+      "number": 7,
+      "does": "Press sends RC-600 track 1 CC 1 value 127 on channel 10 every press; with REC>DUB it cycles record, overdub, play, overdub, play...; colour red for record, orange for overdub, green for play."
+     },
+     {
+      "number": 8,
+      "does": "Press sends RC-600 stop CC 5 value 127 on channel 10."
+     },
+     {
+      "number": 9,
+      "does": "Press sends RC-600 clear CC 6 value 127 on channel 10."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 16, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_presets",
+      "value": "16",
+      "member": "none",
+      "channel": 7,
+      "program": 16,
+      "colour": "white",
+      "label": "PRESET 16"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 17, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_presets",
+      "value": "17",
+      "member": "none",
+      "channel": 7,
+      "program": 17,
+      "colour": "white",
+      "label": "PRESET 17"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 18, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_presets",
+      "value": "18",
+      "member": "none",
+      "channel": 7,
+      "program": 18,
+      "colour": "white",
+      "label": "PRESET 18"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Helix preset PC 19, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_presets",
+      "value": "19",
+      "member": "none",
+      "channel": 7,
+      "program": 19,
+      "colour": "white",
+      "label": "PRESET 19"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Helix drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Helix delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-600 track 1 rec/overdub/play cycling, CC1 value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc600_track1",
+      "channel": 10,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "RC-600 stop, CC5 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc600_track1",
+      "value": "stopped",
+      "channel": 10,
+      "cc": 5,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "RC-600 clear, CC6 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc600_track1",
+      "value": "empty",
+      "channel": 10,
+      "cc": 6,
+      "cc_value": 127,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 43,
+    "checks": 43
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7,
+   10
+  ],
+  "ccs": [
+   1,
+   5,
+   6,
+   33,
+   34
+  ],
+  "programs": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Top row: 1-4 Helix presets",
+   "Bottom row: 5 = drive",
+   "6 = delay",
+   "7 = RC-600 track 1",
+   "8 = stop",
+   "9 = clear"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Helix preset PC 16 on channel 7; radio-style (one of 1-4 active)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Helix preset PC 17 on channel 7; radio-style (one of 1-4 active)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Helix preset PC 18 on channel 7; radio-style (one of 1-4 active)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Helix preset PC 19 on channel 7; radio-style (one of 1-4 active)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Helix drive bypass on channel 7 CC33."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles Helix delay bypass on channel 7 CC34."
+   },
+   {
+    "number": 7,
+    "does": "Press sends RC-600 track 1 CC 1 value 127 on channel 10 every press; with REC>DUB it cycles record, overdub, play, overdub, play...; colour red for record, orange for overdub, green for play."
+   },
+   {
+    "number": 8,
+    "does": "Press sends RC-600 stop CC 5 value 127 on channel 10."
+   },
+   {
+    "number": 9,
+    "does": "Press sends RC-600 clear CC 6 value 127 on channel 10."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 33
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 34
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc600_track1",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "helix_presets",
+    "type": "enum",
+    "values": [
+     "16",
+     "17",
+     "18",
+     "19"
+    ],
+    "default": "16"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_presets",
+    "kind": "radio",
+    "state": "helix_presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_presets",
+          "prop": "active"
+         },
+         "16"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 16",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_presets",
+       "value": "16"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 16
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_presets",
+          "prop": "active"
+         },
+         "17"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 17",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_presets",
+       "value": "17"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 17
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_presets",
+          "prop": "active"
+         },
+         "18"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 18",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_presets",
+       "value": "18"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 18
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_presets",
+          "prop": "active"
+         },
+         "19"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PRESET 19",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_presets",
+       "value": "19"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 19
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "rc600_track1"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc600_track1"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc600_track1"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc600_track1",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc600_track1"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc600_track1",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 10,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc600_track1"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc600_track1",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 10,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc600_track1"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc600_track1",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 10,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc600_track1"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc600_track1",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 10,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc600_track1",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 5,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "808080",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc600_track1",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 6,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 43,
+  "checks": 43
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 43,
+  "passed": 43,
+  "fails": []
+ },
+ "invented": []
+}

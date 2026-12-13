@@ -1,0 +1,98 @@
+{
+ "name": "E0078",
+ "steps": [
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc43 2"
+   ]
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc36 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 100",
+   "expression": 1,
+   "action": "change",
+   "position": 100,
+   "expect_midi": [
+    "cc ch8 cc1 100"
+   ]
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc35 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc43 0"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 20",
+   "expression": 1,
+   "action": "change",
+   "position": 20,
+   "expect_midi": [
+    "cc ch8 cc1 20"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc36 0"
+   ]
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc43 3"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

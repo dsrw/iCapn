@@ -1,0 +1,495 @@
+{
+ "case": "P0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 977,
+    "output": 176,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000316,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 8554,
+    "output": 277,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002598,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 9068,
+    "output": 252,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000539,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 8955,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.00048,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Two-Notes C.A.B. M+",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on MIDI channel 4 to load cab preset 1; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on MIDI channel 4 to load cab preset 2; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles cab bypass on MIDI channel 4 via CC20 (127 = bypassed, 0 = active); lit when bypassed, dark when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load cab preset 1 via PC 60, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_1",
+      "member": "cab",
+      "channel": 4,
+      "program": 60,
+      "colour": "white",
+      "label": "CAB 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load cab preset 2 via PC 61, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_2",
+      "member": "cab",
+      "channel": 4,
+      "program": 61,
+      "colour": "white",
+      "label": "CAB 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle cab bypass via CC20, lit when bypassed",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cab",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Two-Notes C.A.B. M+",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on MIDI channel 4 to load cab preset 1; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on MIDI channel 4 to load cab preset 2; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles cab bypass on MIDI channel 4 via CC20 (127 = bypassed, 0 = active); lit when bypassed, dark when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load cab preset 1 via PC 60, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 60,
+      "colour": "white",
+      "label": "CAB 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load cab preset 2 via PC 61, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 61,
+      "colour": "white",
+      "label": "CAB 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle cab bypass via CC20, lit when bypassed",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 20,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Load cab preset 1 via PC 60, lit when active\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"cab_preset\", \"value\": \"preset_1\", \"member\": \"cab\", \"channel\": 4, \"program\": 60, \"colour\": \"white\", \"label\": \"CAB 1\"}}, \"sw2\": {\"what_it_must_do\": \"Load cab preset 2 via PC 61, lit when active\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"cab_preset\", \"value\": \"preset_2\", \"member\": \"cab\", \"channel\": 4, \"program\": 61, \"colour\": \"white\", \"label\": \"CAB 2\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle cab bypass via CC20, lit when bypassed\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"cab\", \"colour\": \"red\", \"label\": \"BYPASS\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: midi want @[\"pc ch4 prog61\"] got @[\"cc ch4 cc20 0\", \"cc ch4 cc20 127\", \"pc ch4 prog61\"]\n- press 3: midi want @[\"cc ch4 cc20 127\"] got @[\"cc ch4 cc20 0\"]\n- press 3: led 3 want lit got dark (1F0000)\n- press 1: midi want @[\"pc ch4 prog60\"] got @[\"cc ch4 cc20 0\", \"cc ch4 cc20 127\", \"pc ch4 prog60\"]\n- press 1: led 3 want lit got dark (1F0000)\n- press 3: midi want @[\"cc ch4 cc20 0\"] got @[\"cc ch4 cc20 127\"]\n- press 3: led 3 want dark got red (FF0000)\n- press 2: midi want @[\"pc ch4 prog61\"] got @[\"cc ch4 cc20 0\", \"cc ch4 cc20 127\", \"pc ch4 prog61\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 14,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Two-Notes C.A.B. M+",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on MIDI channel 4 to load cab preset 1; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on MIDI channel 4 to load cab preset 2; lit when that preset is active, dark otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles cab bypass on MIDI channel 4 via CC20 (127 = bypassed, 0 = active); lit when bypassed, dark when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load cab preset 1 via PC 60, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 60,
+      "colour": "white",
+      "label": "CAB 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load cab preset 2 via PC 61, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "cab_preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 61,
+      "colour": "white",
+      "label": "CAB 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle cab bypass via CC20, lit when bypassed",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cab",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Load cab preset 1 via PC 60, lit when active\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"cab_preset\", \"value\": \"preset_1\", \"member\": \"none\", \"channel\": 4, \"program\": 60, \"colour\": \"white\", \"label\": \"CAB 1\"}}, \"sw2\": {\"what_it_must_do\": \"Load cab preset 2 via PC 61, lit when active\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"cab_preset\", \"value\": \"preset_2\", \"member\": \"none\", \"channel\": 4, \"program\": 61, \"colour\": \"white\", \"label\": \"CAB 2\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle cab bypass via CC20, lit when bypassed\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 4, \"cc\": 20, \"on_value\": 127, \"off_value\": 0, \"colour\": \"red\", \"label\": \"BYPASS\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- release 3: midi want @[] got @[\"cc ch4 cc20 0\"]\n- press 1: led 3 want lit got dark (1F0000)\n- press 3: midi want @[\"cc ch4 cc20 0\"] got @[\"cc ch4 cc20 127\"]\n- press 3: led 3 want dark got red (FF0000)\n- release 3: midi want @[] got @[\"cc ch4 cc20 0\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [
+   60,
+   61
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Two-Notes C.A.B. M+",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 60 on MIDI channel 4 to load cab preset 1; lit when that preset is active, dark otherwise."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 61 on MIDI channel 4 to load cab preset 2; lit when that preset is active, dark otherwise."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles cab bypass on MIDI channel 4 via CC20 (127 = bypassed, 0 = active); lit when bypassed, dark when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Two-Notes C.A.B. M+",
+   "default_channel": 1
+  },
+  "bindings": {
+   "cab": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 20
+    },
+    "state": "cab_on"
+   }
+  },
+  "state": [
+   {
+    "id": "cab_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "cab_preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "cab_preset",
+    "kind": "radio",
+    "state": "cab_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "cab_preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CAB 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "cab_preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 60
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "cab_preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CAB 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "cab_preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 61
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "cab_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "cab_on"
+      },
+      {
+       "op": "effect",
+       "ref": "cab",
+       "on": {
+        "get": "cab_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 4.7,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

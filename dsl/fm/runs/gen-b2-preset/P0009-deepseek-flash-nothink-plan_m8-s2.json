@@ -1,0 +1,450 @@
+{
+ "case": "P0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 961,
+    "output": 230,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000339,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 9074,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000625,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Valeton GP-200",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 90 on channel 13 to select preset PC 90; lit when active (exactly one of 1-4 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 91 on channel 13 to select preset PC 91; lit when active (exactly one of 1-4 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 92 on channel 13 to select preset PC 92; lit when active (exactly one of 1-4 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change 93 on channel 13 to select preset PC 93; lit when active (exactly one of 1-4 lit)."
+     },
+     {
+      "number": 5,
+      "does": "Hold sends CC 60 value 127 on press and value 0 on release on channel 13 (tuner while held)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 90, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "90",
+      "member": "none",
+      "channel": 13,
+      "program": 90,
+      "colour": "red",
+      "label": "PC90"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 91, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "91",
+      "member": "none",
+      "channel": 13,
+      "program": 91,
+      "colour": "green",
+      "label": "PC91"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 92, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "92",
+      "member": "none",
+      "channel": 13,
+      "program": 92,
+      "colour": "blue",
+      "label": "PC92"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset PC 93, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "93",
+      "member": "none",
+      "channel": 13,
+      "program": 93,
+      "colour": "yellow",
+      "label": "PC93"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tuner active only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   60
+  ],
+  "programs": [
+   90,
+   91,
+   92,
+   93
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Valeton GP-200",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 90 on channel 13 to select preset PC 90; lit when active (exactly one of 1-4 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 91 on channel 13 to select preset PC 91; lit when active (exactly one of 1-4 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 92 on channel 13 to select preset PC 92; lit when active (exactly one of 1-4 lit)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Program Change 93 on channel 13 to select preset PC 93; lit when active (exactly one of 1-4 lit)."
+   },
+   {
+    "number": 5,
+    "does": "Hold sends CC 60 value 127 on press and value 0 on release on channel 13 (tuner while held)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Valeton GP-200",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "90",
+     "91",
+     "92",
+     "93"
+    ],
+    "default": "90"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "90"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC90",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "90"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 90
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "91"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC91",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "91"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 91
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "92"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC92",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "92"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 92
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "93"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "PC93",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "93"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 93
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 60,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

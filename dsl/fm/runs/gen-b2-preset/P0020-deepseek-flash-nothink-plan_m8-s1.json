@@ -1,0 +1,398 @@
+{
+ "case": "P0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 987,
+    "output": 234,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000389,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 8929,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002687,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MS-3",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 7 on ch13 (loads patch 7); exactly one of switches 1-3 is active at a time; also sends CC81 value 0 on ch13 (loop_od off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 8 on ch13 (loads patch 8); exactly one of switches 1-3 is active at a time; also sends CC81 value 0 on ch13 (loop_od off)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 9 on ch13 (loads patch 9); exactly one of switches 1-3 is active at a time; also sends CC81 value 127 on ch13 (loop_od on)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass on ch13 CC84 (127 = delay on, 0 = delay off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch 7, one of three exclusive patches, OD off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "7",
+      "member": "none",
+      "channel": 13,
+      "program": 7,
+      "colour": "blue",
+      "label": "PC7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch 8, one of three exclusive patches, OD off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "8",
+      "member": "none",
+      "channel": 13,
+      "program": 8,
+      "colour": "green",
+      "label": "PC8"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch 9, one of three exclusive patches, OD on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "9",
+      "member": "loop_od",
+      "channel": 13,
+      "program": 9,
+      "colour": "red",
+      "label": "PC9"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   81,
+   84
+  ],
+  "programs": [
+   7,
+   8,
+   9
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MS-3",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 7 on ch13 (loads patch 7); exactly one of switches 1-3 is active at a time; also sends CC81 value 0 on ch13 (loop_od off)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 8 on ch13 (loads patch 8); exactly one of switches 1-3 is active at a time; also sends CC81 value 0 on ch13 (loop_od off)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 9 on ch13 (loads patch 9); exactly one of switches 1-3 is active at a time; also sends CC81 value 127 on ch13 (loop_od on)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay bypass on ch13 CC84 (127 = delay on, 0 = delay off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MS-3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "loop_od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 81
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 84
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "7",
+     "8",
+     "9"
+    ],
+    "default": "7"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "9": "loop_od"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "9"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "9"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

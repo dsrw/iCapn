@@ -1,0 +1,895 @@
+{
+ "case": "F0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.58,
+   "tok": {
+    "prompt": 1021,
+    "output": 334,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000519,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.66,
+   "wall": 2.71,
+   "tok": {
+    "prompt": 10370,
+    "output": 946,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.003719,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "helix stadium",
+    "controls_mentioned": [
+     "buttons 1 thru 4",
+     "5 drive",
+     "6 chorus",
+     "7 delay",
+     "8 looper",
+     "9 looper stop",
+     "10 clear"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends preset PC 4 on channel 8 (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends preset PC 5 on channel 8 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends preset PC 6 on channel 8 (one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends preset PC 7 on channel 8 (one at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive bypass via ch8 CC20; red."
+     },
+     {
+      "number": 6,
+      "does": "Toggles chorus bypass via ch8 CC21; cyan."
+     },
+     {
+      "number": 7,
+      "does": "Toggles delay bypass via ch8 CC22; green."
+     },
+     {
+      "number": 8,
+      "does": "Looper record: CC60 value 127 on ch8, which goes straight to dub (CC62 value 127); play CC61 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Looper stop: CC63 value 127 on ch8."
+     },
+     {
+      "number": 10,
+      "does": "Looper clear: CC65 value 127 on ch8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 4, one of four exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "4",
+      "member": "none",
+      "channel": 8,
+      "program": 4,
+      "colour": "red",
+      "label": "PC4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 5, one of four exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "5",
+      "member": "none",
+      "channel": 8,
+      "program": 5,
+      "colour": "red",
+      "label": "PC5"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 6, one of four exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "6",
+      "member": "none",
+      "channel": 8,
+      "program": 6,
+      "colour": "red",
+      "label": "PC6"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset PC 7, one of four exclusive presets",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "7",
+      "member": "none",
+      "channel": 8,
+      "program": 7,
+      "colour": "red",
+      "label": "PC7"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latch drive on/off via CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latch chorus on/off via CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Latch delay on/off via CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper: record, then straight to overdub, then play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 8,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 62,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper stop: CC63 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 63,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "Stop"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Looper clear: CC65 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 8,
+      "cc": 65,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "Clear"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 48,
+    "checks": 48
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   60,
+   61,
+   62,
+   63,
+   65
+  ],
+  "programs": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "helix stadium",
+  "controls_mentioned": [
+   "buttons 1 thru 4",
+   "5 drive",
+   "6 chorus",
+   "7 delay",
+   "8 looper",
+   "9 looper stop",
+   "10 clear"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends preset PC 4 on channel 8 (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends preset PC 5 on channel 8 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends preset PC 6 on channel 8 (one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Sends preset PC 7 on channel 8 (one at a time)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles drive bypass via ch8 CC20; red."
+   },
+   {
+    "number": 6,
+    "does": "Toggles chorus bypass via ch8 CC21; cyan."
+   },
+   {
+    "number": 7,
+    "does": "Toggles delay bypass via ch8 CC22; green."
+   },
+   {
+    "number": 8,
+    "does": "Looper record: CC60 value 127 on ch8, which goes straight to dub (CC62 value 127); play CC61 value 127."
+   },
+   {
+    "number": 9,
+    "does": "Looper stop: CC63 value 127 on ch8."
+   },
+   {
+    "number": 10,
+    "does": "Looper clear: CC65 value 127 on ch8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "helix stadium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 21
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 22
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 62,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 62,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "0000FF",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 63,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 65,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 48,
+  "checks": 48
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 48,
+  "passed": 48,
+  "fails": []
+ },
+ "invented": []
+}

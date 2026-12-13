@@ -1,0 +1,388 @@
+{
+ "case": "P0046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 1005,
+    "output": 237,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00036,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 9189,
+    "output": 302,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000522,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Soldano SLO-100 via RJM Amp Gizmo",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Normal channel: sends CC40 on channel 2 (amp_normal on); mutually exclusive with switches 2 and 3, lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Crunch channel: sends CC41 on channel 2 (amp_crunch on); mutually exclusive with switches 1 and 3, lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects the Overdrive channel: sends CC42 on channel 2 (amp_overdrive on); mutually exclusive with switches 1 and 2, lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the SLO's FX loop: sends CC43 on channel 2 (fx_loop on/off), lit when the loop is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Normal channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_normal",
+      "member": "amp_normal",
+      "channel": 2,
+      "program": -1,
+      "colour": "green",
+      "label": "NORMAL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Crunch channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_crunch",
+      "member": "amp_crunch",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "CRUNCH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Overdrive channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_overdrive",
+      "member": "amp_overdrive",
+      "channel": 2,
+      "program": -1,
+      "colour": "red",
+      "label": "OVERDRIVE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the SLO's FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "blue",
+      "label": "FX LOOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Soldano SLO-100 via RJM Amp Gizmo",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the Normal channel: sends CC40 on channel 2 (amp_normal on); mutually exclusive with switches 2 and 3, lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects the Crunch channel: sends CC41 on channel 2 (amp_crunch on); mutually exclusive with switches 1 and 3, lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects the Overdrive channel: sends CC42 on channel 2 (amp_overdrive on); mutually exclusive with switches 1 and 2, lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the SLO's FX loop: sends CC43 on channel 2 (fx_loop on/off), lit when the loop is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Soldano SLO-100 via RJM Amp Gizmo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_normal": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    }
+   },
+   "amp_crunch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    }
+   },
+   "amp_overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    }
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_normal",
+     "amp_crunch",
+     "amp_overdrive"
+    ],
+    "default": "amp_normal"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_normal": "amp_normal",
+     "amp_crunch": "amp_crunch",
+     "amp_overdrive": "amp_overdrive"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_normal"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "NORMAL",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_normal"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_crunch"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "CRUNCH",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_crunch"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_overdrive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OVERDRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_overdrive"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

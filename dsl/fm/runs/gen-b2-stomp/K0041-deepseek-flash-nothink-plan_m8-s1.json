@@ -1,0 +1,370 @@
+{
+ "case": "K0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.88,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 944,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000277,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 8841,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002591,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero One",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle dist bypass on ch14 CC64 (latching); colour not specified."
+     },
+     {
+      "number": 2,
+      "does": "Toggle delay bypass on ch14 CC66 (latching); colour not specified."
+     },
+     {
+      "number": 3,
+      "does": "Latch verb bypass on ch14 CC67; colour not specified."
+     },
+     {
+      "number": 4,
+      "does": "Kill all (mute all effects); MIDI not specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching toggle of dist bypass on ch14 CC64",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching toggle of delay bypass on ch14 CC66",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching toggle of verb bypass on ch14 CC67",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "green",
+      "label": "VERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all effects off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "dist",
+       "delay",
+       "verb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   64,
+   66,
+   67
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Ampero One",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle dist bypass on ch14 CC64 (latching); colour not specified."
+   },
+   {
+    "number": 2,
+    "does": "Toggle delay bypass on ch14 CC66 (latching); colour not specified."
+   },
+   {
+    "number": 3,
+    "does": "Latch verb bypass on ch14 CC67; colour not specified."
+   },
+   {
+    "number": 4,
+    "does": "Kill all (mute all effects); MIDI not specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero One",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 64
+    },
+    "state": "dist_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 66
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 67
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "dist_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "verb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

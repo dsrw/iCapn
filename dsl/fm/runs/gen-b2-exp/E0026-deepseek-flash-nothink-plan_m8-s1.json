@@ -1,0 +1,52 @@
+{
+ "case": "E0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 1.16,
+   "wall": 3.83,
+   "tok": {
+    "prompt": 932,
+    "output": 92,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": "invalid or off-schema JSON from model: '{\"device\": \"ch 8 fx box\", \"controls_mentioned\": [\"exp 1\"], \"switches\": [], \"pedals\": [{\"number\": 1, \"does\": \"Toe press toggles filter on/off via ch8 CC85 (0=off, 127=on); heel-to-toe sweep sets filter'",
+   "usd": 0.000645,
+   "net_wait": 0.0,
+   "retried": 4
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "invalid or off-schema JSON from model: '{\"device\": \"ch 8 fx box\", \"controls_mentioned\": [\"exp 1\"], \"switches\": [], \"pedals\": [{\"number\": 1, \"does\": \"Toe press toggles filter on/off via ch8 CC85 (0=off, 127=on); heel-to-toe sweep sets filter'"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   16,
+   85
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 3.8,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 1.2,
+ "n_calls": 1,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false
+}

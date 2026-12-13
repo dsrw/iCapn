@@ -1,0 +1,164 @@
+{
+ "name": "C0067",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "2": "dark"
+   },
+   "label_has": {
+    "1": [
+     "piano"
+    ]
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 1"
+   ],
+   "label_has": {
+    "1": [
+     "string"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 2"
+   ],
+   "label_has": {
+    "1": [
+     "organ"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 3"
+   ],
+   "label_has": {
+    "1": [
+     "brass"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 4"
+   ],
+   "label_has": {
+    "1": [
+     "pad"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 5"
+   ],
+   "label_has": {
+    "1": [
+     "bass"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc20 0"
+   ],
+   "label_has": {
+    "1": [
+     "piano"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc21 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch6 cc21 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

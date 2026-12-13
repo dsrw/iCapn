@@ -1,0 +1,451 @@
+{
+ "case": "E0035",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 1006,
+    "output": 228,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00035,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 9910,
+    "output": 287,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000495,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal VP4",
+    "controls_mentioned": [
+     "the pedal (exp 1)",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles chorus on/off via ch9 CC61 (bypass); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay on/off via ch9 CC62 (bypass); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb on/off via ch9 CC63 (bypass); no colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press kills all four blocks (filter, chorus, delay, reverb) \u2014 bypasses filter via ch9 CC60 plus chorus CC61, delay CC62, reverb CC63; no colour specified."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal: toe click toggles filter block on/off via ch9 CC60 (bypass); pedal position sends CC18 to sweep the filter."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all four blocks",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "filter",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe toggles filter, position sweeps filter",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "filter",
+      "channel": 9,
+      "cc": 18
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   18,
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal VP4",
+  "controls_mentioned": [
+   "the pedal (exp 1)",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles chorus on/off via ch9 CC61 (bypass); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles delay on/off via ch9 CC62 (bypass); no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles reverb on/off via ch9 CC63 (bypass); no colour specified."
+   },
+   {
+    "number": 4,
+    "does": "Press kills all four blocks (filter, chorus, delay, reverb) \u2014 bypasses filter via ch9 CC60 plus chorus CC61, delay CC62, reverb CC63; no colour specified."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal: toe click toggles filter block on/off via ch9 CC60 (bypass); pedal position sends CC18 to sweep the filter."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal VP4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "filter": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 60
+    },
+    "state": "filter_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 61
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 62
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 63
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "filter_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "filter_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "filter",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "filter_on"
+      },
+      {
+       "op": "effect",
+       "ref": "filter",
+       "on": {
+        "get": "filter_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 18,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

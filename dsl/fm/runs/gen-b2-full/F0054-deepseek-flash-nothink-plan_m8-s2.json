@@ -1,0 +1,1123 @@
+{
+ "case": "F0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1027,
+    "output": 368,
+    "reasoning": null,
+    "cache_hit": 893
+   },
+   "error": null,
+   "usd": 0.000487,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.53,
+   "tok": {
+    "prompt": 9873,
+    "output": 835,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.001217,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.14,
+   "wall": 2.19,
+   "tok": {
+    "prompt": 10678,
+    "output": 685,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001128,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.12,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 10674,
+    "output": 743,
+    "reasoning": null,
+    "cache_hit": 10112
+   },
+   "error": null,
+   "usd": 0.001121,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Tone Master Pro",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on ch 3 to recall preset 1 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on ch 3 to recall preset 2 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 62 on ch 3 to recall preset 3 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 63 on ch 3 to recall preset 4 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles comp bypass on ch 3 CC 20 (127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles drive bypass on ch 3 CC 21 (127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "First press turns trem on (CC 40 value 127); each subsequent press flips speed: fast = CC 41 value 100, slow = CC 41 value 30. LED dark while off, green on slow, purple on fast."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo CC 64 value 127 on ch 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 60, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 3,
+      "program": 60,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 61, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 3,
+      "program": 61,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 62, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 3,
+      "program": 62,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 63, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 3,
+      "program": 63,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp bypass on CC 20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle drive bypass on CC 21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "First press turns trem on (CC40=127), then flips fast (CC41=100) / slow (CC41=30), wrapping",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "trem",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Trem Off",
+        "cc_value": 127,
+        "cc": 40
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "Slow",
+        "cc_value": 30,
+        "cc": 41
+       },
+       {
+        "value": "fast",
+        "colour": "purple",
+        "label": "Fast",
+        "cc_value": 100,
+        "cc": 41
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 33
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Tone Master Pro",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on ch 3 to recall preset 1 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on ch 3 to recall preset 2 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 62 on ch 3 to recall preset 3 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 63 on ch 3 to recall preset 4 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles comp bypass on ch 3 CC 20 (127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles drive bypass on ch 3 CC 21 (127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "First press turns trem on (CC 40 value 127); each subsequent press flips speed: fast = CC 41 value 100, slow = CC 41 value 30. LED dark while off, green on slow, purple on fast."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo CC 64 value 127 on ch 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 60, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 3,
+      "program": 60,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 61, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 3,
+      "program": 61,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 62, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 3,
+      "program": 62,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 63, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 3,
+      "program": 63,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp bypass on CC 20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle drive bypass on CC 21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "First press turns trem on (CC40=127), then flips slow (CC41=30) / fast (CC41=100)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "trem",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off",
+        "cc_value": 127,
+        "cc": 40
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "Slow",
+        "cc_value": 30,
+        "cc": 41
+       },
+       {
+        "value": "fast",
+        "colour": "purple",
+        "label": "Fast",
+        "cc_value": 100,
+        "cc": 41
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Recall preset 1 via PC 60, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset1\", \"member\": \"none\", \"channel\": 3, \"program\": 60, \"colour\": \"red\", \"label\": \"P1\"}}, \"sw2\": {\"what_it_must_do\": \"Recall preset 2 via PC 61, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset2\", \"member\": \"none\", \"channel\": 3, \"program\": 61, \"colour\": \"red\", \"label\": \"P2\"}}, \"sw3\": {\"what_it_must_do\": \"Recall preset 3 via PC 62, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset3\", \"member\": \"none\", \"channel\": 3, \"program\": 62, \"colour\": \"red\", \"label\": \"P3\"}}, \"sw4\": {\"what_it_must_do\": \"Recall preset 4 via PC 63, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset4\", \"member\": \"none\", \"channel\": 3, \"program\": 63, \"colour\": \"red\", \"label\": \"P4\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle comp bypass on CC 20\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"comp\", \"colour\": \"green\", \"label\": \"Comp\"}}, \"sw6\": {\"what_it_must_do\": \"Toggle drive bypass on CC 21\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"orange\", \"label\": \"Drive\"}}, \"sw7\": {\"what_it_must_do\": \"First press turns trem on (CC40=127), then flips fast (CC41=100) / slow (CC41=30), wrapping\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"trem\", \"channel\": 3, \"cc\": -1, \"steps\": [{\"value\": \"off\", \"colour\": \"dark\", \"label\": \"Trem Off\", \"cc_value\": 127, \"cc\": 40}, {\"value\": \"slow\", \"colour\": \"green\", \"label\": \"Slow\", \"cc_value\": 30, \"cc\": 41}, {\"value\": \"fast\", \"colour\": \"purple\", \"label\": \"Fast\", \"cc_value\": 100, \"cc\": 41}]}}, \"sw8\": {\"what_it_must_do\": \"Send tap tempo CC 64 value 127\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 3, \"cc\": 64, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 7: midi want @[\"cc ch3 cc40 127\"] got @[\"cc ch3 cc41 30\"]\n- press 7: midi want @[\"cc ch3 cc41 30\"] got @[\"cc ch3 cc40 127\"]\n- press 7: led 7 want green got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 30,
+    "checks": 33
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Tone Master Pro",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on ch 3 to recall preset 1 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on ch 3 to recall preset 2 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 62 on ch 3 to recall preset 3 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 63 on ch 3 to recall preset 4 (one preset active at a time; LED shows which preset is active)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles comp bypass on ch 3 CC 20 (127 on / 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles drive bypass on ch 3 CC 21 (127 on / 0 off)."
+     },
+     {
+      "number": 7,
+      "does": "First press turns trem on (CC 40 value 127); each subsequent press flips speed: fast = CC 41 value 100, slow = CC 41 value 30. LED dark while off, green on slow, purple on fast."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo CC 64 value 127 on ch 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 60, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset1",
+      "member": "none",
+      "channel": 3,
+      "program": 60,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 61, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset2",
+      "member": "none",
+      "channel": 3,
+      "program": 61,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 62, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset3",
+      "member": "none",
+      "channel": 3,
+      "program": 62,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 63, one preset active at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset4",
+      "member": "none",
+      "channel": 3,
+      "program": 63,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp bypass on CC 20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle drive bypass on CC 21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "First press turns trem on (CC40=127), then flips slow (CC41=30) / fast (CC41=100)",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "trem",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "slow",
+        "channel": 3,
+        "cc": 40,
+        "cc_value": 127
+       },
+       {
+        "from": "slow",
+        "to": "fast",
+        "channel": 3,
+        "cc": 41,
+        "cc_value": 100
+       },
+       {
+        "from": "fast",
+        "to": "slow",
+        "channel": 3,
+        "cc": 41,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "Slow"
+       },
+       {
+        "value": "fast",
+        "colour": "purple",
+        "label": "Fast"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Recall preset 1 via PC 60, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset1\", \"member\": \"none\", \"channel\": 3, \"program\": 60, \"colour\": \"red\", \"label\": \"P1\"}}, \"sw2\": {\"what_it_must_do\": \"Recall preset 2 via PC 61, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset2\", \"member\": \"none\", \"channel\": 3, \"program\": 61, \"colour\": \"red\", \"label\": \"P2\"}}, \"sw3\": {\"what_it_must_do\": \"Recall preset 3 via PC 62, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset3\", \"member\": \"none\", \"channel\": 3, \"program\": 62, \"colour\": \"red\", \"label\": \"P3\"}}, \"sw4\": {\"what_it_must_do\": \"Recall preset 4 via PC 63, one preset active at a time\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"preset\", \"value\": \"preset4\", \"member\": \"none\", \"channel\": 3, \"program\": 63, \"colour\": \"red\", \"label\": \"P4\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle comp bypass on CC 20\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"comp\", \"colour\": \"green\", \"label\": \"Comp\"}}, \"sw6\": {\"what_it_must_do\": \"Toggle drive bypass on CC 21\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"orange\", \"label\": \"Drive\"}}, \"sw7\": {\"what_it_must_do\": \"First press turns trem on (CC40=127), then flips slow (CC41=30) / fast (CC41=100)\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"trem\", \"channel\": 3, \"cc\": -1, \"steps\": [{\"value\": \"off\", \"colour\": \"dark\", \"label\": \"Off\", \"cc_value\": 127, \"cc\": 40}, {\"value\": \"slow\", \"colour\": \"green\", \"label\": \"Slow\", \"cc_value\": 30, \"cc\": 41}, {\"value\": \"fast\", \"colour\": \"purple\", \"label\": \"Fast\", \"cc_value\": 100, \"cc\": 41}]}}, \"sw8\": {\"what_it_must_do\": \"Send tap tempo CC 64 value 127\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 3, \"cc\": 64, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 7: midi want @[\"cc ch3 cc40 127\"] got @[\"cc ch3 cc41 30\"]\n- press 7: midi want @[\"cc ch3 cc41 30\"] got @[\"cc ch3 cc40 127\"]\n- press 7: led 7 want green got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   40,
+   41,
+   64
+  ],
+  "programs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Tone Master Pro",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 60 on ch 3 to recall preset 1 (one preset active at a time; LED shows which preset is active)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 61 on ch 3 to recall preset 2 (one preset active at a time; LED shows which preset is active)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 62 on ch 3 to recall preset 3 (one preset active at a time; LED shows which preset is active)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 63 on ch 3 to recall preset 4 (one preset active at a time; LED shows which preset is active)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles comp bypass on ch 3 CC 20 (127 on / 0 off)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles drive bypass on ch 3 CC 21 (127 on / 0 off)."
+   },
+   {
+    "number": 7,
+    "does": "First press turns trem on (CC 40 value 127); each subsequent press flips speed: fast = CC 41 value 100, slow = CC 41 value 30. LED dark while off, green on slow, purple on fast."
+   },
+   {
+    "number": 8,
+    "does": "Press sends tap tempo CC 64 value 127 on ch 3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 8.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Tone Master Pro",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "trem",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset1",
+     "preset2",
+     "preset3",
+     "preset4"
+    ],
+    "default": "preset1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 60
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 61
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 62
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 63
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "trem"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "trem"
+     },
+     "cases": {
+      "off": "Off",
+      "slow": "Slow",
+      "fast": "Fast"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "trem"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "trem",
+         "value": "slow"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "trem"
+           },
+           "slow"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "trem",
+           "value": "fast"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 41,
+            "value": 100
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "trem"
+             },
+             "fast"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "trem",
+             "value": "slow"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 41,
+              "value": 30
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 8.3,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

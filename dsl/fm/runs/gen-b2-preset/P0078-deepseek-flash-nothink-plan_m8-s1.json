@@ -1,0 +1,452 @@
+{
+ "case": "P0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 989,
+    "output": 244,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000401,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.59,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 9079,
+    "output": 356,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002775,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss SY-1000",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 100 on MIDI ch 1 to select patch PC 100; lit green, and it is the only lit switch when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 101 on MIDI ch 1 to select patch PC 101; lit blue, and it is the only lit switch when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 102 on MIDI ch 1 to select patch PC 102; lit purple, and it is the only lit switch when active."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles the S1 synth on/off via bypass CC80 on MIDI ch 1."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles the S2 synth on/off via bypass CC81 on MIDI ch 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch PC 100, one of three exclusive patches, lit green",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc100",
+      "member": "none",
+      "channel": 1,
+      "program": 100,
+      "colour": "green",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch PC 101, one of three exclusive patches, lit blue",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc101",
+      "member": "none",
+      "channel": 1,
+      "program": 101,
+      "colour": "blue",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch PC 102, one of three exclusive patches, lit purple",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc102",
+      "member": "none",
+      "channel": 1,
+      "program": 102,
+      "colour": "purple",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle S1 synth on/off via CC80",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "s1",
+      "colour": "white",
+      "label": "S1"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle S2 synth on/off via CC81",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "s2",
+      "colour": "white",
+      "label": "S2"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   80,
+   81
+  ],
+  "programs": [
+   100,
+   101,
+   102
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss SY-1000",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 100 on MIDI ch 1 to select patch PC 100; lit green, and it is the only lit switch when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 101 on MIDI ch 1 to select patch PC 101; lit blue, and it is the only lit switch when active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 102 on MIDI ch 1 to select patch PC 102; lit purple, and it is the only lit switch when active."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles the S1 synth on/off via bypass CC80 on MIDI ch 1."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles the S2 synth on/off via bypass CC81 on MIDI ch 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss SY-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "s1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 80
+    },
+    "state": "s1_on"
+   },
+   "s2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 81
+    },
+    "state": "s2_on"
+   }
+  },
+  "state": [
+   {
+    "id": "s1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "s2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "pc100",
+     "pc101",
+     "pc102"
+    ],
+    "default": "pc100"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc100"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc100"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc101"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc101"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 101
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc102"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc102"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 102
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "s1_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "S1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "s1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "s1",
+       "on": {
+        "get": "s1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "s2_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "S2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "s2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "s2",
+       "on": {
+        "get": "s2_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,294 @@
+{
+ "case": "K0042",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 998,
+    "output": 160,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000303,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 8853,
+    "output": 195,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002589,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss DD-500",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay A on/off: ch7 CC80, value 127 when on, 0 when off; LED green."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay B on/off: ch7 CC81, value 127 when on, 0 when off; LED yellow."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: on press sends ch7 CC64 value 127, on release sends ch7 CC64 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for delay A, green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay_a",
+      "colour": "green",
+      "label": "DELAY A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off for delay B, yellow LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay_b",
+      "colour": "yellow",
+      "label": "DELAY B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: CC64 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 64,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   64,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Boss DD-500",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles delay A on/off: ch7 CC80, value 127 when on, 0 when off; LED green."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay B on/off: ch7 CC81, value 127 when on, 0 when off; LED yellow."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: on press sends ch7 CC64 value 127, on release sends ch7 CC64 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss DD-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 80
+    },
+    "state": "delay_a_on"
+   },
+   "delay_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 81
+    },
+    "state": "delay_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_b_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay_a",
+       "on": {
+        "get": "delay_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_b_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay_b",
+       "on": {
+        "get": "delay_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

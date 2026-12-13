@@ -1,0 +1,556 @@
+{
+ "case": "F0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1031,
+    "output": 258,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000355,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.91,
+   "tok": {
+    "prompt": 9922,
+    "output": 556,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000821,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on ch4 CC50; lit green."
+     },
+     {
+      "number": 2,
+      "does": "Toggles octaver bypass on ch4 CC51; lit purple."
+     },
+     {
+      "number": 3,
+      "does": "Toggles fuzz bypass on ch4 CC52; lit red."
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus bypass on ch4 CC53; lit cyan."
+     },
+     {
+      "number": 5,
+      "does": "FN switch: nothing on its own; held, makes switch 3 a momentary synth hit sending ch4 CC70 value 127 on press and 0 on release; lit yellow."
+     },
+     {
+      "number": 6,
+      "does": "Tap tempo: sends ch4 CC64 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Tuner: sends ch4 CC68 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass, lit green",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle octaver bypass, lit purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octaver",
+      "colour": "purple",
+      "label": "OCT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle fuzz; while FN held, momentary synth hit CC70",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ",
+      "while_held": "sw5",
+      "override_channel": 4,
+      "override_cc": 70,
+      "override_colour": "yellow",
+      "override_label": "SYNTH"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus bypass, lit cyan",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "FN: held it changes switch 3 to synth hit",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "yellow",
+      "label": "FN"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo: send CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tuner: send CC68 value 0",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 68,
+      "value": 0,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   53,
+   64,
+   68,
+   70
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on ch4 CC50; lit green."
+   },
+   {
+    "number": 2,
+    "does": "Toggles octaver bypass on ch4 CC51; lit purple."
+   },
+   {
+    "number": 3,
+    "does": "Toggles fuzz bypass on ch4 CC52; lit red."
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus bypass on ch4 CC53; lit cyan."
+   },
+   {
+    "number": 5,
+    "does": "FN switch: nothing on its own; held, makes switch 3 a momentary synth hit sending ch4 CC70 value 127 on press and 0 on release; lit yellow."
+   },
+   {
+    "number": 6,
+    "does": "Tap tempo: sends ch4 CC64 value 127."
+   },
+   {
+    "number": 7,
+    "does": "Tuner: sends ch4 CC68 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 50
+    },
+    "state": "comp_on"
+   },
+   "octaver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 51
+    },
+    "state": "octaver_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 52
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 53
+    },
+    "state": "chorus_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octaver_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octaver_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octaver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": {
+        "get": "octaver_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      },
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "SYNTH"
+      }
+     ],
+     "else": "FUZZ"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 70,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "fuzz_on"
+        },
+        {
+         "op": "effect",
+         "ref": "fuzz",
+         "on": {
+          "get": "fuzz_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 70,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

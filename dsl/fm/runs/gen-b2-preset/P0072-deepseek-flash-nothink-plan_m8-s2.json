@@ -1,0 +1,458 @@
+{
+ "case": "P0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1028,
+    "output": 325,
+    "reasoning": null,
+    "cache_hit": 894
+   },
+   "error": null,
+   "usd": 0.000436,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.63,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 10101,
+    "output": 423,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000678,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hotone Ampero Mini",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 3 on ch 1 and turns noise gate on (bypass ch1 CC30, value 0 = on); all other effects in the preset off (univibe CC31, phaser CC32, delay CC33 bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 4 on ch 1 and turns uni-vibe on (bypass ch1 CC31, value 0 = on); all other effects in the preset off (noise gate CC30, phaser CC32, delay CC33 bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 5 on ch 1 and turns phaser on (bypass ch1 CC32, value 0 = on); all other effects in the preset off (noise gate CC30, univibe CC31, delay CC33 bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay on/off via bypass ch1 CC33 (0 = on, 127 = off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sends CC 4 on ch 1 for wah position."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 3 with noise gate on, others off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc3",
+      "member": "noise_gate",
+      "channel": 1,
+      "program": 3,
+      "colour": "green",
+      "label": "PC3"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 4 with uni-vibe on, others off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc4",
+      "member": "univibe",
+      "channel": 1,
+      "program": 4,
+      "colour": "blue",
+      "label": "PC4"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 5 with phaser on, others off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc5",
+      "member": "phaser",
+      "channel": 1,
+      "program": 5,
+      "colour": "purple",
+      "label": "PC5"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "DLY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Send wah position as CC 4 on ch 1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   4,
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Hotone Ampero Mini",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 3 on ch 1 and turns noise gate on (bypass ch1 CC30, value 0 = on); all other effects in the preset off (univibe CC31, phaser CC32, delay CC33 bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 4 on ch 1 and turns uni-vibe on (bypass ch1 CC31, value 0 = on); all other effects in the preset off (noise gate CC30, phaser CC32, delay CC33 bypassed)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 5 on ch 1 and turns phaser on (bypass ch1 CC32, value 0 = on); all other effects in the preset off (noise gate CC30, univibe CC31, delay CC33 bypassed)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay on/off via bypass ch1 CC33 (0 = on, 127 = off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sends CC 4 on ch 1 for wah position."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hotone Ampero Mini",
+   "default_channel": 1
+  },
+  "bindings": {
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    }
+   },
+   "univibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 32
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 33
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "pc3",
+     "pc4",
+     "pc5"
+    ],
+    "default": "pc3"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "pc3": "noise_gate",
+     "pc4": "univibe",
+     "pc5": "phaser"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc4"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc5"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

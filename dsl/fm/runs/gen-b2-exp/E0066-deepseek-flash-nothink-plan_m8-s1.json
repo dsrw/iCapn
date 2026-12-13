@@ -1,0 +1,295 @@
+{
+ "case": "E0066",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 992,
+    "output": 205,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000355,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 1046,
+    "output": 177,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000263,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.62,
+   "wall": 1.66,
+   "tok": {
+    "prompt": 9357,
+    "output": 196,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002741,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp MIDI foot controller",
+    "controls_mentioned": [
+     "toe switch on exp 1",
+     "exp 1",
+     "exp 2 toe switch",
+     "exp 2",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: press sends CC 64 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sweep sends CC 9 controlling the whammy pitch; its toe switch toggles the whammy block bypass on channel 2 (CC 30)."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 has no sweep; its toe switch toggles the FX loop on/off on channel 2 (CC 31)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo, sends CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Sweep sends CC 9 for whammy pitch; toe switch toggles whammy bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "whammy",
+      "channel": 2,
+      "cc": 9
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "No sweep; toe switch toggles FX loop on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "fx_loop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 8,
+    "checks": 8
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   9,
+   30,
+   31,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 5 controls (toe switch on exp 1; exp 1; exp 2 toe switch; exp 2; switch 1) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "HX Stomp MIDI foot controller",
+  "controls_mentioned": [
+   "toe switch on exp 1",
+   "exp 1",
+   "exp 2 toe switch",
+   "exp 2",
+   "switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: press sends CC 64 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sweep sends CC 9 controlling the whammy pitch; its toe switch toggles the whammy block bypass on channel 2 (CC 30)."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2 has no sweep; its toe switch toggles the FX loop on/off on channel 2 (CC 31)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "whammy": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 30
+    },
+    "state": "whammy_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 31
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "whammy_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "whammy_on"
+      },
+      {
+       "op": "effect",
+       "ref": "whammy",
+       "on": {
+        "get": "whammy_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 8
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 8,
+  "passed": 8,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,56 @@
+{
+ "name": "K0058",
+ "steps": [
+  {
+   "comment": "press 2: reverb on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc26 127"
+   ],
+   "led": {
+    "2": "blue"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: boost on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc25 127"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: boost off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc25 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

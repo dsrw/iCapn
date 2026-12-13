@@ -1,0 +1,799 @@
+{
+ "case": "P0068",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1042,
+    "output": 375,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000499,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.37,
+   "wall": 2.39,
+   "tok": {
+    "prompt": 10352,
+    "output": 864,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001245,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "boss katana artist mkII",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4",
+     "sw 5",
+     "sw 6",
+     "sw 7",
+     "sw 8",
+     "sw 9",
+     "sw 10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on ch 5 (preset A1); only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on ch 5 (preset A2); only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 5 on ch 5 (preset B1); only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 6 on ch 5 (preset B2); only one of switches 1-4 lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles booster on/off via ch 5 CC16 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles mod on/off via ch 5 CC17 (bypass)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles fx on/off via ch 5 CC18 (bypass)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles delay on/off via ch 5 CC19 (bypass)."
+     },
+     {
+      "number": 9,
+      "does": "Press toggles reverb on/off via ch 5 CC20 (bypass)."
+     },
+     {
+      "number": 10,
+      "does": "Press turns everything 5-9 off (sends ch 5 CC16-CC20 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset A1 (PC 1) on ch 5; one of sw1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "A1",
+      "member": "none",
+      "channel": 5,
+      "program": 1,
+      "colour": "red",
+      "label": "A1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset A2 (PC 2) on ch 5; one of sw1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "A2",
+      "member": "none",
+      "channel": 5,
+      "program": 2,
+      "colour": "amber",
+      "label": "A2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset B1 (PC 5) on ch 5; one of sw1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "B1",
+      "member": "none",
+      "channel": 5,
+      "program": 5,
+      "colour": "green",
+      "label": "B1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset B2 (PC 6) on ch 5; one of sw1-4 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "B2",
+      "member": "none",
+      "channel": 5,
+      "program": 6,
+      "colour": "blue",
+      "label": "B2"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle booster on/off via ch 5 CC16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle mod on/off via ch 5 CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "cyan",
+      "label": "MOD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle fx on/off via ch 5 CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx",
+      "colour": "purple",
+      "label": "FX"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle delay on/off via ch 5 CC19",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "DELAY"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Toggle reverb on/off via ch 5 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "pink",
+      "label": "REVERB"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn all effects 5-9 off (CC16-CC20 off)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "booster",
+       "mod",
+       "fx",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "programs": [
+   1,
+   2,
+   5,
+   6
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "boss katana artist mkII",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4",
+   "sw 5",
+   "sw 6",
+   "sw 7",
+   "sw 8",
+   "sw 9",
+   "sw 10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on ch 5 (preset A1); only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on ch 5 (preset A2); only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 5 on ch 5 (preset B1); only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 6 on ch 5 (preset B2); only one of switches 1-4 lit at a time."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles booster on/off via ch 5 CC16 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles mod on/off via ch 5 CC17 (bypass)."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles fx on/off via ch 5 CC18 (bypass)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles delay on/off via ch 5 CC19 (bypass)."
+   },
+   {
+    "number": 9,
+    "does": "Press toggles reverb on/off via ch 5 CC20 (bypass)."
+   },
+   {
+    "number": 10,
+    "does": "Press turns everything 5-9 off (sends ch 5 CC16-CC20 off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "boss katana artist mkII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 18
+    },
+    "state": "fx_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 19
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "A1",
+     "A2",
+     "B1",
+     "B2"
+    ],
+    "default": "A1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "A1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "A1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "A2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "A2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "A2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "B1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "B1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "B2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "B2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "B2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": {
+        "get": "fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "booster_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

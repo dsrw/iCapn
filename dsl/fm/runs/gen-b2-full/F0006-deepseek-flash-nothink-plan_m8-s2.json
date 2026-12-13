@@ -1,0 +1,684 @@
+{
+ "case": "F0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1039,
+    "output": 360,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.00048,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.15,
+   "tok": {
+    "prompt": 10888,
+    "output": 640,
+    "reasoning": null,
+    "cache_hit": 10368
+   },
+   "error": null,
+   "usd": 0.000986,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fender Tone Master Pro + Eventide H90",
+    "controls_mentioned": [
+     "switches 1-4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "TMP preset PC 20 on channel 10; one of switches 1-4 lit at a time"
+     },
+     {
+      "number": 2,
+      "does": "TMP preset PC 21 on channel 10; one of switches 1-4 lit at a time"
+     },
+     {
+      "number": 3,
+      "does": "TMP preset PC 22 on channel 10; one of switches 1-4 lit at a time"
+     },
+     {
+      "number": 4,
+      "does": "TMP preset PC 23 on channel 10; one of switches 1-4 lit at a time"
+     },
+     {
+      "number": 5,
+      "does": "H90 preset A on/off: toggles h90_a bypass on channel 13 CC30, lit when engaged"
+     },
+     {
+      "number": 6,
+      "does": "H90 preset B on/off: toggles h90_b bypass on channel 13 CC31, lit when engaged"
+     },
+     {
+      "number": 7,
+      "does": "H90 HotSwitch, momentary: CC 40 on channel 13, 127 on press and 0 on release"
+     },
+     {
+      "number": 8,
+      "does": "TMP tuner on/off: toggles tuner bypass on channel 10 CC68, lit when engaged"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "TMP volume, CC 7 on channel 10"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select TMP preset PC 20 on ch10, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "tmp_preset",
+      "value": "20",
+      "member": "none",
+      "channel": 10,
+      "program": 20,
+      "colour": "red",
+      "label": "PC20"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select TMP preset PC 21 on ch10, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "tmp_preset",
+      "value": "21",
+      "member": "none",
+      "channel": 10,
+      "program": 21,
+      "colour": "orange",
+      "label": "PC21"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select TMP preset PC 22 on ch10, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "tmp_preset",
+      "value": "22",
+      "member": "none",
+      "channel": 10,
+      "program": 22,
+      "colour": "green",
+      "label": "PC22"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select TMP preset PC 23 on ch10, one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "tmp_preset",
+      "value": "23",
+      "member": "none",
+      "channel": 10,
+      "program": 23,
+      "colour": "blue",
+      "label": "PC23"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle H90 preset A bypass, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90_a",
+      "colour": "cyan",
+      "label": "H90 A"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle H90 preset B bypass, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90_b",
+      "colour": "purple",
+      "label": "H90 B"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Momentary H90 HotSwitch CC40, 127 press / 0 release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 13,
+      "cc": 40,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "HotSw"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle TMP tuner bypass, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "white",
+      "label": "Tuner"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Send TMP volume as CC7 on ch10",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 46,
+    "checks": 46
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10,
+   13
+  ],
+  "ccs": [
+   7,
+   30,
+   31,
+   40,
+   68
+  ],
+  "programs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Fender Tone Master Pro + Eventide H90",
+  "controls_mentioned": [
+   "switches 1-4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "TMP preset PC 20 on channel 10; one of switches 1-4 lit at a time"
+   },
+   {
+    "number": 2,
+    "does": "TMP preset PC 21 on channel 10; one of switches 1-4 lit at a time"
+   },
+   {
+    "number": 3,
+    "does": "TMP preset PC 22 on channel 10; one of switches 1-4 lit at a time"
+   },
+   {
+    "number": 4,
+    "does": "TMP preset PC 23 on channel 10; one of switches 1-4 lit at a time"
+   },
+   {
+    "number": 5,
+    "does": "H90 preset A on/off: toggles h90_a bypass on channel 13 CC30, lit when engaged"
+   },
+   {
+    "number": 6,
+    "does": "H90 preset B on/off: toggles h90_b bypass on channel 13 CC31, lit when engaged"
+   },
+   {
+    "number": 7,
+    "does": "H90 HotSwitch, momentary: CC 40 on channel 13, 127 on press and 0 on release"
+   },
+   {
+    "number": 8,
+    "does": "TMP tuner on/off: toggles tuner bypass on channel 10 CC68, lit when engaged"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "TMP volume, CC 7 on channel 10"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fender Tone Master Pro + Eventide H90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h90_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 30
+    },
+    "state": "h90_a_on"
+   },
+   "h90_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 31
+    },
+    "state": "h90_b_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 68
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h90_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "h90_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tmp_preset",
+    "type": "enum",
+    "values": [
+     "20",
+     "21",
+     "22",
+     "23"
+    ],
+    "default": "20"
+   }
+  ],
+  "groups": [
+   {
+    "id": "tmp_preset",
+    "kind": "radio",
+    "state": "tmp_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "tmp_preset",
+          "prop": "active"
+         },
+         "20"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC20",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "tmp_preset",
+       "value": "20"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "tmp_preset",
+          "prop": "active"
+         },
+         "21"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PC21",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "tmp_preset",
+       "value": "21"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "tmp_preset",
+          "prop": "active"
+         },
+         "22"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC22",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "tmp_preset",
+       "value": "22"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "tmp_preset",
+          "prop": "active"
+         },
+         "23"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC23",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "tmp_preset",
+       "value": "23"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 23
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_a_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "H90 A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90_a",
+       "on": {
+        "get": "h90_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_b_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "H90 B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90_b",
+       "on": {
+        "get": "h90_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "HotSw",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 40,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 46,
+  "checks": 46
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 46,
+  "passed": 46,
+  "fails": []
+ },
+ "invented": []
+}

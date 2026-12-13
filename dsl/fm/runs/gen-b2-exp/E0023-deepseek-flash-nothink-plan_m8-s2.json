@@ -1,0 +1,207 @@
+{
+ "case": "E0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 950,
+    "output": 113,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000195,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 8889,
+    "output": 121,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000253,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "toe switch on my expression pedal (exp 1)",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Mobius tap: MIDI CC 93 value 100 on channel 15."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles Mobius on/off: bypass CC 102 on channel 15."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Sends Mobius tap tempo CC on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 93,
+      "value": 100,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles Mobius on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "mobius"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 7,
+    "checks": 7
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "toe switch on my expression pedal (exp 1)",
+   "switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Mobius tap: MIDI CC 93 value 100 on channel 15."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe switch toggles Mobius on/off: bypass CC 102 on channel 15."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 93,
+        "value": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 7,
+  "checks": 7
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 7,
+  "passed": 7,
+  "fails": []
+ },
+ "invented": []
+}

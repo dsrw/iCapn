@@ -1,0 +1,497 @@
+{
+ "case": "E0045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 1006,
+    "output": 256,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000383,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 9611,
+    "output": 490,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000762,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx II",
+    "controls_mentioned": [
+     "fs 1",
+     "fs 2",
+     "fs 3",
+     "fs 4",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 30 on channel 9 to recall preset (radio button, lit when active)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 31 on channel 9 to recall preset (radio button, lit when active)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 32 on channel 9 to recall preset (radio button, lit when active)."
+     },
+     {
+      "number": 4,
+      "does": "Press steps scenes: CC 34 value 0 (scene 1) -> value 1 (scene 2) -> value 2 (scene 3) -> back to value 0, cycling; label displays the current scene."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression sweep sends CC 16 on channel 9; toe switch toggles wah bypass via CC 101 on channel 9 (on/off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset via PC 30, one of three radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 9,
+      "program": 30,
+      "colour": "red",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset via PC 31, one of three radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 9,
+      "program": 31,
+      "colour": "green",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset via PC 32, one of three radio options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 9,
+      "program": 32,
+      "colour": "blue",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle scenes 1->2->3->1 on CC 34 values 0,1,2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 9,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "scene_1",
+        "colour": "white",
+        "label": "Scene 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "scene_2",
+        "colour": "yellow",
+        "label": "Scene 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "scene_3",
+        "colour": "cyan",
+        "label": "Scene 3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep on CC 16, toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 9,
+      "cc": 16
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   16,
+   34,
+   101
+  ],
+  "programs": [
+   30,
+   31,
+   32
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Axe-Fx II",
+  "controls_mentioned": [
+   "fs 1",
+   "fs 2",
+   "fs 3",
+   "fs 4",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 30 on channel 9 to recall preset (radio button, lit when active)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 31 on channel 9 to recall preset (radio button, lit when active)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 32 on channel 9 to recall preset (radio button, lit when active)."
+   },
+   {
+    "number": 4,
+    "does": "Press steps scenes: CC 34 value 0 (scene 1) -> value 1 (scene 2) -> value 2 (scene 3) -> back to value 0, cycling; label displays the current scene."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression sweep sends CC 16 on channel 9; toe switch toggles wah bypass via CC 101 on channel 9 (on/off)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx II",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 101
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "scene_1",
+     "scene_2",
+     "scene_3"
+    ],
+    "default": "scene_1"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "scene_1": "FFFFFF",
+      "scene_2": "FFEE33",
+      "scene_3": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "scene_1": "Scene 1",
+      "scene_2": "Scene 2",
+      "scene_3": "Scene 3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 34,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "scene_1": 0,
+          "scene_2": 1,
+          "scene_3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 16,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,96 @@
+{
+ "name": "E0034",
+ "steps": [
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog1"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc51 127"
+   ]
+  },
+  {
+   "comment": "exp 2 to 33",
+   "expression": 2,
+   "action": "change",
+   "position": 33,
+   "expect_midi": [
+    "cc ch12 cc50 33"
+   ]
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog2"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 101",
+   "expression": 2,
+   "action": "change",
+   "position": 101,
+   "expect_midi": [
+    "cc ch12 cc50 101"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch12 cc51 0"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "pc ch12 prog0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

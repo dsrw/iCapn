@@ -1,0 +1,342 @@
+{
+ "case": "P0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 986,
+    "output": 210,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00036,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 8865,
+    "output": 223,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002626,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Sonicake Matribox",
+    "controls_mentioned": [
+     "btn 1",
+     "btn 2",
+     "btn 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 12 on MIDI ch 3 (selects patch 12) and CC20 value 0 on ch 3 (compressor on); also sends CC21 value 127 on ch 3 (fuzz off) to turn the other effect off."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 13 on MIDI ch 3 (selects patch 13) and CC21 value 0 on ch 3 (fuzz on); also sends CC20 value 127 on ch 3 (compressor off) to turn the other effect off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb bypass on MIDI ch 3: CC22 value 0 (reverb on) / value 127 (reverb off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch 12 (PC 12) with compressor on, fuzz off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "compressor",
+      "member": "compressor",
+      "channel": 3,
+      "program": 12,
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch 13 (PC 13) with fuzz on, compressor off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "fuzz",
+      "member": "fuzz",
+      "channel": 3,
+      "program": 13,
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [
+   12,
+   13
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Sonicake Matribox",
+  "controls_mentioned": [
+   "btn 1",
+   "btn 2",
+   "btn 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 12 on MIDI ch 3 (selects patch 12) and CC20 value 0 on ch 3 (compressor on); also sends CC21 value 127 on ch 3 (fuzz off) to turn the other effect off."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 13 on MIDI ch 3 (selects patch 13) and CC21 value 0 on ch 3 (fuzz on); also sends CC20 value 127 on ch 3 (compressor off) to turn the other effect off."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles reverb bypass on MIDI ch 3: CC22 value 0 (reverb on) / value 127 (reverb off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Sonicake Matribox",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    }
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    }
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 22
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "compressor",
+     "fuzz"
+    ],
+    "default": "compressor"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "compressor": "compressor",
+     "fuzz": "fuzz"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "compressor"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "compressor"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "fuzz"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "fuzz"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

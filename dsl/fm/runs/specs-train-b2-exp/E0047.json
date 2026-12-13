@@ -1,0 +1,129 @@
+{
+ "name": "E0047",
+ "steps": [
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc69 1"
+   ],
+   "label_has": {
+    "1": [
+     "Snap 2"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 90",
+   "expression": 2,
+   "action": "change",
+   "position": 90,
+   "expect_midi": [
+    "cc ch7 cc2 90"
+   ]
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc52 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 30",
+   "expression": 1,
+   "action": "change",
+   "position": 30,
+   "expect_midi": [
+    "cc ch7 cc1 30"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc69 2"
+   ],
+   "label_has": {
+    "1": [
+     "Snap 3"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc69 3"
+   ],
+   "label_has": {
+    "1": [
+     "Snap 4"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc69 0"
+   ],
+   "label_has": {
+    "1": [
+     "Snap 1"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch7 cc52 0"
+   ]
+  }
+ ]
+}

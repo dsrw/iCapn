@@ -1,0 +1,506 @@
+{
+ "case": "P0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 990,
+    "output": 284,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00045,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 9257,
+    "output": 508,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00301,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss MD-500 + RV-500",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 0 on MIDI channel 7 to select MD-500 patch PC 0; radio-style colour."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 1 on MIDI channel 7 to select MD-500 patch PC 1; radio-style colour."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 2 on MIDI channel 7 to select MD-500 patch PC 2; radio-style colour."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles RV-500 bypass on MIDI channel 7 via CC80 (on/off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles MD-500 bypass on MIDI channel 7 via CC81 (on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Press turns both pedals off: bypasses RV-500 via CC80 and MD-500 via CC81 on MIDI channel 7."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select MD-500 patch PC 0, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "md500_patch",
+      "value": "pc0",
+      "member": "none",
+      "channel": 7,
+      "program": 0,
+      "colour": "red",
+      "label": "MD 0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select MD-500 patch PC 1, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "md500_patch",
+      "value": "pc1",
+      "member": "none",
+      "channel": 7,
+      "program": 1,
+      "colour": "green",
+      "label": "MD 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select MD-500 patch PC 2, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "md500_patch",
+      "value": "pc2",
+      "member": "none",
+      "channel": 7,
+      "program": 2,
+      "colour": "blue",
+      "label": "MD 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle RV-500 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "rv500",
+      "colour": "cyan",
+      "label": "RV500"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle MD-500 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "md500",
+      "colour": "purple",
+      "label": "MD500"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turn both pedals off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "rv500",
+       "md500"
+      ],
+      "effects_on": [],
+      "colour": "dark",
+      "label": "BOTH OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   80,
+   81
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss MD-500 + RV-500",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 0 on MIDI channel 7 to select MD-500 patch PC 0; radio-style colour."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 1 on MIDI channel 7 to select MD-500 patch PC 1; radio-style colour."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 2 on MIDI channel 7 to select MD-500 patch PC 2; radio-style colour."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles RV-500 bypass on MIDI channel 7 via CC80 (on/off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles MD-500 bypass on MIDI channel 7 via CC81 (on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Press turns both pedals off: bypasses RV-500 via CC80 and MD-500 via CC81 on MIDI channel 7."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss MD-500 + RV-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "rv500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 80
+    },
+    "state": "rv500_on"
+   },
+   "md500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 81
+    },
+    "state": "md500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "rv500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "md500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "md500_patch",
+    "type": "enum",
+    "values": [
+     "pc0",
+     "pc1",
+     "pc2"
+    ],
+    "default": "pc0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "md500_patch",
+    "kind": "radio",
+    "state": "md500_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "md500_patch",
+          "prop": "active"
+         },
+         "pc0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MD 0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "md500_patch",
+       "value": "pc0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "md500_patch",
+          "prop": "active"
+         },
+         "pc1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MD 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "md500_patch",
+       "value": "pc1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "md500_patch",
+          "prop": "active"
+         },
+         "pc2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MD 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "md500_patch",
+       "value": "pc2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "rv500_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "RV500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "rv500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "rv500",
+       "on": {
+        "get": "rv500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "md500_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MD500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "md500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "md500",
+       "on": {
+        "get": "md500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "000000",
+    "label": "BOTH OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rv500_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "rv500",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "md500_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "md500",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

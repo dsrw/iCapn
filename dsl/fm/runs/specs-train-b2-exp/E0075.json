@@ -1,0 +1,82 @@
+{
+ "name": "E0075",
+ "steps": [
+  {
+   "comment": "exp 1 to 127",
+   "expression": 1,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch5 cc11 127"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc1 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch5 cc1 0"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc80 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 45",
+   "expression": 1,
+   "action": "change",
+   "position": 45,
+   "expect_midi": [
+    "cc ch5 cc11 45"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc80 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 90",
+   "expression": 1,
+   "action": "change",
+   "position": 90,
+   "expect_midi": [
+    "cc ch5 cc11 90"
+   ]
+  }
+ ]
+}

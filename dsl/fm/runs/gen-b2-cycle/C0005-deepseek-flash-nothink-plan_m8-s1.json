@@ -1,0 +1,444 @@
+{
+ "case": "C0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 981,
+    "output": 159,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000297,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.66,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 8674,
+    "output": 391,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00277,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 9084,
+    "output": 341,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000613,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "h90",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass: on channel 15 sends CC 46 (toggle)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: on channel 15 sends CC 45 with value 127."
+     },
+     {
+      "number": 3,
+      "does": "Cycles tempo division on channel 15 via CC 44: 1/4 = value 0, dotted 8th = value 32, 8th = value 64, 16th = value 96; label shows the current division."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle h90 bypass on/off, CC46",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, CC45 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle tempo division 1/4 > dotted 8th > 8th > 16th, CC44",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tempo_division",
+      "channel": 15,
+      "cc": 44,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "cyan",
+        "label": "D8",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "yellow",
+        "label": "1/8",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "sixteenth",
+        "colour": "purple",
+        "label": "1/16",
+        "cc_value": 96,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 22
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "h90",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles bypass: on channel 15 sends CC 46 (toggle)."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: on channel 15 sends CC 45 with value 127."
+     },
+     {
+      "number": 3,
+      "does": "Cycles tempo division on channel 15 via CC 44: 1/4 = value 0, dotted 8th = value 32, 8th = value 64, 16th = value 96; label shows the current division."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle h90 bypass on/off, CC46",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90",
+      "colour": "red",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, CC45 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 45,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle tempo division 1/4 > dotted 8th > 8th > 16th, CC44",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tempo_division",
+      "channel": 15,
+      "cc": 44,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "cyan",
+        "label": "1/8.",
+        "cc_value": 32,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "yellow",
+        "label": "1/8",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "sixteenth",
+        "colour": "purple",
+        "label": "1/16",
+        "cc_value": 96,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle h90 bypass on/off, CC46\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"h90\", \"colour\": \"red\", \"label\": \"BYPASS\"}}, \"sw2\": {\"what_it_must_do\": \"Tap tempo, CC45 value 127\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 15, \"cc\": 45, \"value\": 127, \"release_value\": -1, \"colour\": \"blue\", \"label\": \"TAP\"}}, \"sw3\": {\"what_it_must_do\": \"Cycle tempo division 1/4 > dotted 8th > 8th > 16th, CC44\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"tempo_division\", \"channel\": 15, \"cc\": 44, \"steps\": [{\"value\": \"quarter\", \"colour\": \"green\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"dotted_eighth\", \"colour\": \"cyan\", \"label\": \"D8\", \"cc_value\": 32, \"cc\": -1}, {\"value\": \"eighth\", \"colour\": \"yellow\", \"label\": \"1/8\", \"cc_value\": 64, \"cc\": -1}, {\"value\": \"sixteenth\", \"colour\": \"purple\", \"label\": \"1/16\", \"cc_value\": 96, \"cc\": -1}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 3: label 3 want one of [\"dot\",\"1/8.\",\"3/16\"] got 'D8'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   44,
+   45,
+   46
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "h90",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles bypass: on channel 15 sends CC 46 (toggle)."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: on channel 15 sends CC 45 with value 127."
+   },
+   {
+    "number": 3,
+    "does": "Cycles tempo division on channel 15 via CC 44: 1/4 = value 0, dotted 8th = value 32, 8th = value 64, 16th = value 96; label shows the current division."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "h90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h90": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 46
+    },
+    "state": "h90_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h90_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tempo_division",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted_eighth",
+     "eighth",
+     "sixteenth"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90",
+       "on": {
+        "get": "h90_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "tempo_division"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "dotted_eighth": "00FFFF",
+      "eighth": "FFEE33",
+      "sixteenth": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tempo_division"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "dotted_eighth": "1/8.",
+      "eighth": "1/8",
+      "sixteenth": "1/16"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "tempo_division"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 44,
+        "value": {
+         "match": {
+          "get": "tempo_division"
+         },
+         "cases": {
+          "quarter": 0,
+          "dotted_eighth": 32,
+          "eighth": 64,
+          "sixteenth": 96
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

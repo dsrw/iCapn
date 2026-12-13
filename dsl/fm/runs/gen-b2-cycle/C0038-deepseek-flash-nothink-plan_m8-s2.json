@@ -1,0 +1,399 @@
+{
+ "case": "C0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 1002,
+    "output": 179,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 9076,
+    "output": 326,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000555,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TC Plethora X5",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles slot 1 on/off via ch10 CC1; normal stomp, no colour change specified."
+     },
+     {
+      "number": 2,
+      "does": "Toggles slot 2 on/off via ch10 CC2; normal stomp, no colour change specified."
+     },
+     {
+      "number": 3,
+      "does": "Toggles slot 3 on/off via ch10 CC3; normal stomp, no colour change specified."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay between Short and Long: ch10 CC10 value 20 for Short, value 100 for Long; starts on Short; label 'Short / Long'."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off stomp for slot 1 via ch10 CC1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "slot_1",
+      "colour": "white",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off stomp for slot 2 via ch10 CC2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "slot_2",
+      "colour": "white",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off stomp for slot 3 via ch10 CC3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "slot_3",
+      "colour": "white",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Alternates delay Short (CC10=20) and Long (CC10=100), starting on Short",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_length",
+      "channel": 10,
+      "cc": 10,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "cyan",
+        "label": "Short",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "blue",
+        "label": "Long",
+        "cc_value": 100,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   10
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "TC Plethora X5",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles slot 1 on/off via ch10 CC1; normal stomp, no colour change specified."
+   },
+   {
+    "number": 2,
+    "does": "Toggles slot 2 on/off via ch10 CC2; normal stomp, no colour change specified."
+   },
+   {
+    "number": 3,
+    "does": "Toggles slot 3 on/off via ch10 CC3; normal stomp, no colour change specified."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay between Short and Long: ch10 CC10 value 20 for Short, value 100 for Long; starts on Short; label 'Short / Long'."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TC Plethora X5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "slot_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 1
+    },
+    "state": "slot_1_on"
+   },
+   "slot_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 2
+    },
+    "state": "slot_2_on"
+   },
+   "slot_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 3
+    },
+    "state": "slot_3_on"
+   }
+  },
+  "state": [
+   {
+    "id": "slot_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "slot_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "slot_3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_length",
+    "type": "enum",
+    "values": [
+     "short",
+     "long"
+    ],
+    "default": "short"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "slot_1_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "slot_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "slot_1",
+       "on": {
+        "get": "slot_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "slot_2_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "slot_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "slot_2",
+       "on": {
+        "get": "slot_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "slot_3_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "slot_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "slot_3",
+       "on": {
+        "get": "slot_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "delay_length"
+     },
+     "cases": {
+      "short": "00FFFF",
+      "long": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_length"
+     },
+     "cases": {
+      "short": "Short",
+      "long": "Long"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_length"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 10,
+        "value": {
+         "match": {
+          "get": "delay_length"
+         },
+         "cases": {
+          "short": 20,
+          "long": 100
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

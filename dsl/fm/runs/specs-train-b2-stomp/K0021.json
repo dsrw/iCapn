@@ -1,0 +1,144 @@
+{
+ "name": "K0021",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "press 1: compressor on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc16 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc18 127"
+   ],
+   "led": {
+    "3": "green"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc80 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: reverb on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc19 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: overdrive on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc17 127"
+   ],
+   "led": {
+    "2": "green"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: overdrive off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc17 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: reverb off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc19 0"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc80 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

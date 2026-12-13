@@ -1,0 +1,561 @@
+{
+ "case": "F0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1022,
+    "output": 258,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000428,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 9774,
+    "output": 635,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.00328,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Blackstar HT Club 40 ch 2: clean, sends PC 1"
+     },
+     {
+      "number": 2,
+      "does": "Blackstar HT Club 40 ch 2: OD, sends PC 2; radio"
+     },
+     {
+      "number": 3,
+      "does": "DD-500 ch 3: on/off, sends CC 102 toggle"
+     },
+     {
+      "number": 4,
+      "does": "DD-500 ch 3: tap, sends CC 70 value 127"
+     },
+     {
+      "number": 5,
+      "does": "DD-500 ch 3: hold, momentary CC 71 (127 on down, 0 on up)"
+     },
+     {
+      "number": 6,
+      "does": "RV-500 ch 4: on/off, sends CC 102 toggle"
+     },
+     {
+      "number": 7,
+      "does": "RV-500 ch 4: freeze, momentary CC 72 (127 on down, 0 on up)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp channel on Blackstar (PC 1), one-of radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select OD amp channel on Blackstar (PC 2), one-of radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "od",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle DD-500 on/off via bypass CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "blue",
+      "label": "DD-500"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo on DD-500, sends CC 70 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 70,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "DD-500 hold, momentary CC 71 (127 down, 0 up)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 71,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "HOLD"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle RV-500 on/off via bypass CC 102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "rv500",
+      "colour": "purple",
+      "label": "RV-500"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RV-500 freeze, momentary CC 72 (127 down, 0 up)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 72,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3,
+   4
+  ],
+  "ccs": [
+   70,
+   71,
+   72,
+   102
+  ],
+  "programs": [
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Blackstar HT Club 40 ch 2: clean, sends PC 1"
+   },
+   {
+    "number": 2,
+    "does": "Blackstar HT Club 40 ch 2: OD, sends PC 2; radio"
+   },
+   {
+    "number": 3,
+    "does": "DD-500 ch 3: on/off, sends CC 102 toggle"
+   },
+   {
+    "number": 4,
+    "does": "DD-500 ch 3: tap, sends CC 70 value 127"
+   },
+   {
+    "number": 5,
+    "does": "DD-500 ch 3: hold, momentary CC 71 (127 on down, 0 on up)"
+   },
+   {
+    "number": 6,
+    "does": "RV-500 ch 4: on/off, sends CC 102 toggle"
+   },
+   {
+    "number": 7,
+    "does": "RV-500 ch 4: freeze, momentary CC 72 (127 on down, 0 on up)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dd500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "dd500_on"
+   },
+   "rv500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "rv500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dd500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rv500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "od"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "od"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "od"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dd500_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd500",
+       "on": {
+        "get": "dd500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 70,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 71,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 71,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "rv500_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "RV-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "rv500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "rv500",
+       "on": {
+        "get": "rv500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 72,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 72,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

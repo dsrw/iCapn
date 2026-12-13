@@ -1,0 +1,65 @@
+{
+ "name": "E0030",
+ "steps": [
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc49 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 0",
+   "expression": 1,
+   "action": "change",
+   "position": 0,
+   "expect_midi": [
+    "cc ch1 cc11 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 92",
+   "expression": 1,
+   "action": "change",
+   "position": 92,
+   "expect_midi": [
+    "cc ch1 cc11 92"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc50 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc49 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 45",
+   "expression": 1,
+   "action": "change",
+   "position": 45,
+   "expect_midi": [
+    "cc ch1 cc11 45"
+   ]
+  }
+ ]
+}

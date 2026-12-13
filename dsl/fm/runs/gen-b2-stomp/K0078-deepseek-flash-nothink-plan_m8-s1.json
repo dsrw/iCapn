@@ -1,0 +1,478 @@
+{
+ "case": "K0078",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 996,
+    "output": 262,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000425,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 9569,
+    "output": 411,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002988,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5",
+     "fs6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle of fuzz bypass on ch8 CC40; amber when engaged, off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of octave bypass on ch8 CC41; violet when engaged, off when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of trem bypass on ch8 CC42; cyan when engaged, off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Momentary: sends ch8 CC43 value 127 on press, 0 on release."
+     },
+     {
+      "number": 5,
+      "does": "Tap: sends ch8 CC44 value 127 on each press."
+     },
+     {
+      "number": 6,
+      "does": "All off: sends ch8 CC40, CC41 and CC42 value 0 to bypass fuzz, octave and trem."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching fuzz bypass toggle on ch8 CC40, amber when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "amber",
+      "label": "FUZZ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching octave bypass toggle on ch8 CC41, violet when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octave",
+      "colour": "purple",
+      "label": "OCT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching trem bypass toggle on ch8 CC42, cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "trem",
+      "colour": "cyan",
+      "label": "TREM"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary CC43 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 43,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "MOM"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap: sends CC44 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "All off: bypass fuzz, octave and trem",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "fuzz",
+       "octave",
+       "trem"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43,
+   44
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4",
+   "fs5",
+   "fs6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching toggle of fuzz bypass on ch8 CC40; amber when engaged, off when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Latching toggle of octave bypass on ch8 CC41; violet when engaged, off when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle of trem bypass on ch8 CC42; cyan when engaged, off when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Momentary: sends ch8 CC43 value 127 on press, 0 on release."
+   },
+   {
+    "number": 5,
+    "does": "Tap: sends ch8 CC44 value 127 on each press."
+   },
+   {
+    "number": 6,
+    "does": "All off: sends ch8 CC40, CC41 and CC42 value 0 to bypass fuzz, octave and trem."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 40
+    },
+    "state": "fuzz_on"
+   },
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 41
+    },
+    "state": "octave_on"
+   },
+   "trem": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 42
+    },
+    "state": "trem_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "trem_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octave_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "trem_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TREM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "trem_on"
+      },
+      {
+       "op": "effect",
+       "ref": "trem",
+       "on": {
+        "get": "trem_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "MOM",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 43,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 43,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "octave_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "trem_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "trem",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

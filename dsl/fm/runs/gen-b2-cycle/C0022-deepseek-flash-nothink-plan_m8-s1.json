@@ -1,0 +1,422 @@
+{
+ "case": "C0022",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 987,
+    "output": 185,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00033,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 8531,
+    "output": 404,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002705,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Sequencer",
+    "controls_mentioned": [
+     "one footswitch",
+     "Second footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles sequencer state on MIDI chan 13: off -> armed (CC 50 = 64) -> running (CC 50 = 127) -> paused (CC 51 = 127) -> running (CC 51 = 0) -> paused, never returning to armed or off by itself. LED: dark when off, yellow when armed, green when running, red when paused."
+     },
+     {
+      "number": 2,
+      "does": "Resets the sequencer to off and sends CC 52 = 127 on MIDI chan 13."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps sequencer off -> armed -> running -> paused -> running -> paused, never back to armed/off; LED dark/yellow/green/red",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "sequencer",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "armed",
+        "channel": 13,
+        "cc": 50,
+        "cc_value": 64
+       },
+       {
+        "from": "armed",
+        "to": "running",
+        "channel": 13,
+        "cc": 50,
+        "cc_value": 127
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 13,
+        "cc": 51,
+        "cc_value": 127
+       },
+       {
+        "from": "paused",
+        "to": "running",
+        "channel": 13,
+        "cc": 51,
+        "cc_value": 0
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 13,
+        "cc": 51,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "armed",
+        "colour": "yellow",
+        "label": "ARMED"
+       },
+       {
+        "value": "running",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "paused",
+        "colour": "red",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Resets sequencer to off and sends CC 52 = 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "sequencer",
+      "value": "off",
+      "channel": 13,
+      "cc": 52,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   50,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Sequencer",
+  "controls_mentioned": [
+   "one footswitch",
+   "Second footswitch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles sequencer state on MIDI chan 13: off -> armed (CC 50 = 64) -> running (CC 50 = 127) -> paused (CC 51 = 127) -> running (CC 51 = 0) -> paused, never returning to armed or off by itself. LED: dark when off, yellow when armed, green when running, red when paused."
+   },
+   {
+    "number": 2,
+    "does": "Resets the sequencer to off and sends CC 52 = 127 on MIDI chan 13."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Sequencer",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "sequencer",
+    "type": "enum",
+    "values": [
+     "off",
+     "armed",
+     "running",
+     "paused"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "sequencer"
+     },
+     "cases": {
+      "off": "000000",
+      "armed": "FFEE33",
+      "running": "00FF00",
+      "paused": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "sequencer"
+     },
+     "cases": {
+      "off": "OFF",
+      "armed": "ARMED",
+      "running": "RUN",
+      "paused": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "sequencer"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "sequencer",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 50,
+          "value": 64
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "sequencer"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "sequencer",
+           "value": "running"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 13,
+            "cc": 50,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "sequencer"
+             },
+             "running"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "sequencer",
+             "value": "paused"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 13,
+              "cc": 51,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "sequencer"
+               },
+               "paused"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "sequencer",
+               "value": "running"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 13,
+                "cc": 51,
+                "value": 0
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "sequencer"
+                 },
+                 "running"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "sequencer",
+                 "value": "paused"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 13,
+                  "cc": 51,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "sequencer",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 52,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

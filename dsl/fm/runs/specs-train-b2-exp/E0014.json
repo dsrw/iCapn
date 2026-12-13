@@ -1,0 +1,57 @@
+{
+ "name": "E0014",
+ "steps": [
+  {
+   "comment": "exp 1 to 20",
+   "expression": 1,
+   "action": "change",
+   "position": 20,
+   "expect_midi": [
+    "cc ch2 cc74 20"
+   ]
+  },
+  {
+   "comment": "exp 2 to 95",
+   "expression": 2,
+   "action": "change",
+   "position": 95,
+   "expect_midi": [
+    "cc ch2 cc71 95"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc64 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 126",
+   "expression": 1,
+   "action": "change",
+   "position": 126,
+   "expect_midi": [
+    "cc ch2 cc74 126"
+   ]
+  },
+  {
+   "comment": "exp 2 to 8",
+   "expression": 2,
+   "action": "change",
+   "position": 8,
+   "expect_midi": [
+    "cc ch2 cc71 8"
+   ]
+  }
+ ]
+}

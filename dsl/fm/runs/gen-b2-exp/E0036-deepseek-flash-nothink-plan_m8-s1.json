@@ -1,0 +1,323 @@
+{
+ "case": "E0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 975,
+    "output": 173,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000312,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 9521,
+    "output": 239,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002804,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 1",
+     "Expression 2",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles H90 bypass on/off via MIDI channel 10 CC51."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Enzo bypass on/off via MIDI channel 3 CC14."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending MIDI CC22 (mix) to the Eventide H90 on channel 10."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sending MIDI CC4 (filter) to the Meris Enzo on channel 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles H90 bypass on/off via MIDI channel 10 CC51.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90",
+      "colour": "blue",
+      "label": "H90"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Enzo bypass on/off via MIDI channel 3 CC14.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "green",
+      "label": "Enzo"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sending MIDI CC22 (mix) to the Eventide H90 on channel 10.",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 22
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sending MIDI CC4 (filter) to the Meris Enzo on channel 3.",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   10
+  ],
+  "ccs": [
+   4,
+   14,
+   22,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Expression 1",
+   "Expression 2",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles H90 bypass on/off via MIDI channel 10 CC51."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Enzo bypass on/off via MIDI channel 3 CC14."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sending MIDI CC22 (mix) to the Eventide H90 on channel 10."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sending MIDI CC4 (filter) to the Meris Enzo on channel 3."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h90": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 51
+    },
+    "state": "h90_on"
+   },
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h90_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "H90",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90",
+       "on": {
+        "get": "h90_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Enzo",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

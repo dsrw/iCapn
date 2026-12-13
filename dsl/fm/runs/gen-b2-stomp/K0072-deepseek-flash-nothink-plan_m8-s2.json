@@ -1,0 +1,630 @@
+{
+ "case": "K0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 1027,
+    "output": 369,
+    "reasoning": null,
+    "cache_hit": 893
+   },
+   "error": null,
+   "usd": 0.000488,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 10176,
+    "output": 604,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000918,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero II Stomp",
+    "controls_mentioned": [
+     "1) OD green",
+     "2) DS red",
+     "3) MOD purple",
+     "4) DLY blue",
+     "5) REV white",
+     "6) TAP",
+     "7) TUNER",
+     "8) PANIC"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching OD bypass toggle on ch 11 CC20 (0=off, 127=on); green LED."
+     },
+     {
+      "number": 2,
+      "does": "Latching DS bypass toggle on ch 11 CC21 (0=off, 127=on); red LED."
+     },
+     {
+      "number": 3,
+      "does": "Latching MOD bypass toggle on ch 11 CC22 (0=off, 127=on); purple LED."
+     },
+     {
+      "number": 4,
+      "does": "Latching DLY bypass toggle on ch 11 CC23 (0=off, 127=on); blue LED."
+     },
+     {
+      "number": 5,
+      "does": "Latching REV bypass toggle on ch 11 CC24 (0=off, 127=on); white LED."
+     },
+     {
+      "number": 6,
+      "does": "TAP: sends ch 11 CC80 value 127 on press."
+     },
+     {
+      "number": 7,
+      "does": "Momentary TUNER: ch 11 CC81 value 127 on press down, value 0 on release."
+     },
+     {
+      "number": 8,
+      "does": "PANIC: sends ch 11 CC20, CC21, CC22, CC23, CC24 all value 0 to turn effects 1-5 off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching OD bypass toggle, green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "green",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching DS bypass toggle, red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ds",
+      "colour": "red",
+      "label": "DS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching MOD bypass toggle, purple LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "MOD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching DLY bypass toggle, blue LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dly",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching REV bypass toggle, white LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "rev",
+      "colour": "white",
+      "label": "REV"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo, sends CC80 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Momentary tuner, CC81 127 down / 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 81,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "TUNER"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Panic: turn effects 1-5 off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "od",
+       "ds",
+       "mod",
+       "dly",
+       "rev"
+      ],
+      "effects_on": [],
+      "colour": "orange",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 39,
+    "checks": 39
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Ampero II Stomp",
+  "controls_mentioned": [
+   "1) OD green",
+   "2) DS red",
+   "3) MOD purple",
+   "4) DLY blue",
+   "5) REV white",
+   "6) TAP",
+   "7) TUNER",
+   "8) PANIC"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching OD bypass toggle on ch 11 CC20 (0=off, 127=on); green LED."
+   },
+   {
+    "number": 2,
+    "does": "Latching DS bypass toggle on ch 11 CC21 (0=off, 127=on); red LED."
+   },
+   {
+    "number": 3,
+    "does": "Latching MOD bypass toggle on ch 11 CC22 (0=off, 127=on); purple LED."
+   },
+   {
+    "number": 4,
+    "does": "Latching DLY bypass toggle on ch 11 CC23 (0=off, 127=on); blue LED."
+   },
+   {
+    "number": 5,
+    "does": "Latching REV bypass toggle on ch 11 CC24 (0=off, 127=on); white LED."
+   },
+   {
+    "number": 6,
+    "does": "TAP: sends ch 11 CC80 value 127 on press."
+   },
+   {
+    "number": 7,
+    "does": "Momentary TUNER: ch 11 CC81 value 127 on press down, value 0 on release."
+   },
+   {
+    "number": 8,
+    "does": "PANIC: sends ch 11 CC20, CC21, CC22, CC23, CC24 all value 0 to turn effects 1-5 off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero II Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 20
+    },
+    "state": "od_on"
+   },
+   "ds": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 21
+    },
+    "state": "ds_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 22
+    },
+    "state": "mod_on"
+   },
+   "dly": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 23
+    },
+    "state": "dly_on"
+   },
+   "rev": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 24
+    },
+    "state": "rev_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ds_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dly_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rev_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ds_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ds_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ds",
+       "on": {
+        "get": "ds_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dly_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dly_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dly",
+       "on": {
+        "get": "dly_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "rev_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "rev_on"
+      },
+      {
+       "op": "effect",
+       "ref": "rev",
+       "on": {
+        "get": "rev_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 81,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF8000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "od_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ds_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ds",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "dly_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "dly",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rev_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "rev",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 39,
+  "checks": 39
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 39,
+  "passed": 39,
+  "fails": []
+ },
+ "invented": []
+}

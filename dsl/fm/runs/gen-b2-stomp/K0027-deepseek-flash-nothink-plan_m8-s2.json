@@ -1,0 +1,240 @@
+{
+ "case": "K0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 959,
+    "output": 114,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000199,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 8425,
+    "output": 111,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000252,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney IRT Studio",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles boost on/off via MIDI ch 3 CC10 (bypass), red when engaged."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles reverb on/off via MIDI ch 3 CC12 (bypass), blue when engaged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle boost on/off, red when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "red",
+      "label": "BOOST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle reverb on/off, blue when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   10,
+   12
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney IRT Studio",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles boost on/off via MIDI ch 3 CC10 (bypass), red when engaged."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles reverb on/off via MIDI ch 3 CC12 (bypass), blue when engaged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney IRT Studio",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 10
+    },
+    "state": "boost_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 12
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

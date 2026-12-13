@@ -1,0 +1,107 @@
+{
+ "name": "P0021",
+ "steps": [
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc40 0",
+    "cc ch4 cc41 0",
+    "cc ch4 cc42 127",
+    "pc ch4 prog14"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc64 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc40 127",
+    "cc ch4 cc41 0",
+    "cc ch4 cc42 0",
+    "pc ch4 prog12"
+   ],
+   "led": {
+    "1": "green",
+    "2": "dark",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc40 0",
+    "cc ch4 cc41 127",
+    "cc ch4 cc42 0",
+    "pc ch4 prog13"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "red",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc40 0",
+    "cc ch4 cc41 0",
+    "cc ch4 cc42 127",
+    "pc ch4 prog14"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

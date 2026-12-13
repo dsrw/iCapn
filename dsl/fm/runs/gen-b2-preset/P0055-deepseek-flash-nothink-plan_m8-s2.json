@@ -1,0 +1,533 @@
+{
+ "case": "P0055",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.52,
+   "tok": {
+    "prompt": 989,
+    "output": 364,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000508,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.84,
+   "tok": {
+    "prompt": 9496,
+    "output": 489,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000801,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "top row 1",
+     "top row 2",
+     "top row 3",
+     "bottom row 4",
+     "bottom row 5",
+     "bottom row 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 60 on ch 4 to select preset 1; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 61 on ch 4 to select preset 2; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 62 on ch 4 to select preset 3; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+     },
+     {
+      "number": 4,
+      "does": "Press turns chorus on (bypass ch4 CC30 value 127) and turns vibe (CC31) and phaser (CC32) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+     },
+     {
+      "number": 5,
+      "does": "Press turns vibe on (bypass ch4 CC31 value 127) and turns chorus (CC30) and phaser (CC32) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+     },
+     {
+      "number": 6,
+      "does": "Press turns phaser on (bypass ch4 CC32 value 127) and turns chorus (CC30) and vibe (CC31) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 via PC 60, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "1",
+      "member": "none",
+      "channel": 4,
+      "program": 60,
+      "colour": "red",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 via PC 61, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "2",
+      "member": "none",
+      "channel": 4,
+      "program": 61,
+      "colour": "amber",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3 via PC 62, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "3",
+      "member": "none",
+      "channel": 4,
+      "program": 62,
+      "colour": "green",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Chorus on, others off, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "chorus",
+      "member": "chorus",
+      "channel": 4,
+      "program": -1,
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Vibe on, others off, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "vibe",
+      "member": "vibe",
+      "channel": 4,
+      "program": -1,
+      "colour": "purple",
+      "label": "VIBE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Phaser on, others off, exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 4,
+      "program": -1,
+      "colour": "blue",
+      "label": "PHASER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   30,
+   31,
+   32
+  ],
+  "programs": [
+   60,
+   61,
+   62
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "top row 1",
+   "top row 2",
+   "top row 3",
+   "bottom row 4",
+   "bottom row 5",
+   "bottom row 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 60 on ch 4 to select preset 1; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 61 on ch 4 to select preset 2; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 62 on ch 4 to select preset 3; radio button (one of 1-3 lit at a time). Does not affect the mod picker."
+   },
+   {
+    "number": 4,
+    "does": "Press turns chorus on (bypass ch4 CC30 value 127) and turns vibe (CC31) and phaser (CC32) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+   },
+   {
+    "number": 5,
+    "does": "Press turns vibe on (bypass ch4 CC31 value 127) and turns chorus (CC30) and phaser (CC32) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+   },
+   {
+    "number": 6,
+    "does": "Press turns phaser on (bypass ch4 CC32 value 127) and turns chorus (CC30) and vibe (CC31) off (0); radio button, exactly one of 4-6 on. Does not affect presets."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 30
+    }
+   },
+   "vibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 31
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 32
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "mod",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "vibe",
+     "phaser"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "mod",
+    "kind": "radio",
+    "state": "mod",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "chorus": "chorus",
+     "vibe": "vibe",
+     "phaser": "phaser"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 60
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 61
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 62
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "chorus"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "vibe"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VIBE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "vibe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "phaser"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

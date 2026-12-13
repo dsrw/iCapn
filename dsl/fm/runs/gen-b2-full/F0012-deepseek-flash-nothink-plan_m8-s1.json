@@ -1,0 +1,561 @@
+{
+ "case": "F0012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.85,
+   "tok": {
+    "prompt": 1030,
+    "output": 433,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00064,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.83,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 9666,
+    "output": 589,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003193,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss VE-500 / Helix LT foot controller",
+    "controls_mentioned": [
+     "sw1 harmony on/off",
+     "sw2 doubling on/off",
+     "sw3 mutes my mic, only while I stand on it",
+     "sw4 VE-500 tap",
+     "sw5 Helix preset PC 8",
+     "sw6 Helix preset PC 9",
+     "sw7 Helix preset PC 10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles VE-500 harmony on/off via bypass CC20 on ch 6 (127 on, 0 off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles VE-500 doubling on/off via bypass CC21 on ch 6 (127 on, 0 off)."
+     },
+     {
+      "number": 3,
+      "does": "Momentary mic mute on ch 6: sends CC81 value 127 while held down, value 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Press sends VE-500 tap tempo CC80 value 127 on ch 6."
+     },
+     {
+      "number": 5,
+      "does": "Press sends Helix LT program change PC 8 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends Helix LT program change PC 9 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+     },
+     {
+      "number": 7,
+      "does": "Press sends Helix LT program change PC 10 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle VE-500 harmony on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "HARMONY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle VE-500 doubling on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "double",
+      "colour": "blue",
+      "label": "DOUBLE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary mic mute while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 81,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "MUTE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "VE-500 tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select Helix preset PC 8",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "8",
+      "member": "none",
+      "channel": 2,
+      "program": 8,
+      "colour": "white",
+      "label": "PC 8"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select Helix preset PC 9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "9",
+      "member": "none",
+      "channel": 2,
+      "program": 9,
+      "colour": "white",
+      "label": "PC 9"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Select Helix preset PC 10",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "10",
+      "member": "none",
+      "channel": 2,
+      "program": 10,
+      "colour": "white",
+      "label": "PC 10"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   6
+  ],
+  "ccs": [
+   20,
+   21,
+   80,
+   81
+  ],
+  "programs": [
+   8,
+   9,
+   10
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss VE-500 / Helix LT foot controller",
+  "controls_mentioned": [
+   "sw1 harmony on/off",
+   "sw2 doubling on/off",
+   "sw3 mutes my mic, only while I stand on it",
+   "sw4 VE-500 tap",
+   "sw5 Helix preset PC 8",
+   "sw6 Helix preset PC 9",
+   "sw7 Helix preset PC 10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles VE-500 harmony on/off via bypass CC20 on ch 6 (127 on, 0 off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles VE-500 doubling on/off via bypass CC21 on ch 6 (127 on, 0 off)."
+   },
+   {
+    "number": 3,
+    "does": "Momentary mic mute on ch 6: sends CC81 value 127 while held down, value 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Press sends VE-500 tap tempo CC80 value 127 on ch 6."
+   },
+   {
+    "number": 5,
+    "does": "Press sends Helix LT program change PC 8 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends Helix LT program change PC 9 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+   },
+   {
+    "number": 7,
+    "does": "Press sends Helix LT program change PC 10 on ch 2; lit when that preset is active (one of sw5\u2013sw7 lit)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss VE-500 / Helix LT foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "harmony_on"
+   },
+   "double": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    },
+    "state": "double_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "double_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "8",
+     "9",
+     "10"
+    ],
+    "default": "8"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HARMONY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "double_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DOUBLE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "double_on"
+      },
+      {
+       "op": "effect",
+       "ref": "double",
+       "on": {
+        "get": "double_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MUTE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 81,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC 8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "9"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC 9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "9"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC 10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 10
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

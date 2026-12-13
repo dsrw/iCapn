@@ -1,0 +1,511 @@
+{
+ "case": "K0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1022,
+    "output": 296,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000436,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9654,
+    "output": 328,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.00058,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 HX Stomp XL",
+    "controls_mentioned": [
+     "drive",
+     "fuzz",
+     "chorus",
+     "delay",
+     "fifth switch for the tuner",
+     "sixth one that kills all four effects"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on MIDI ch 6 CC49 (127 = on, 0 = off), normal on/off colour."
+     },
+     {
+      "number": 2,
+      "does": "Toggles fuzz bypass on MIDI ch 6 CC50 (127 = on, 0 = off), shown in orange."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI ch 6 CC51 (127 = on, 0 = off), shown in cyan."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI ch 6 CC52 (127 = on, 0 = off), normal on/off colour."
+     },
+     {
+      "number": 5,
+      "does": "Momentary tuner: sends MIDI ch 6 CC68 value 127 on press, 0 on release."
+     },
+     {
+      "number": 6,
+      "does": "Kills all four effects: sends MIDI ch 6 CC49, CC50, CC51 and CC52 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass on ch 6 CC49, normal on/off colour",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "white",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle fuzz bypass on ch 6 CC50, shown in orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass on ch 6 CC51, shown in cyan",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass on ch 6 CC52, normal on/off colour",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary tuner: CC68 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 68,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "TUNER"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Kills all four effects (CC49-52 value 0)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "fuzz",
+       "chorus",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   49,
+   50,
+   51,
+   52,
+   68
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Line 6 HX Stomp XL",
+  "controls_mentioned": [
+   "drive",
+   "fuzz",
+   "chorus",
+   "delay",
+   "fifth switch for the tuner",
+   "sixth one that kills all four effects"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on MIDI ch 6 CC49 (127 = on, 0 = off), normal on/off colour."
+   },
+   {
+    "number": 2,
+    "does": "Toggles fuzz bypass on MIDI ch 6 CC50 (127 = on, 0 = off), shown in orange."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on MIDI ch 6 CC51 (127 = on, 0 = off), shown in cyan."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on MIDI ch 6 CC52 (127 = on, 0 = off), normal on/off colour."
+   },
+   {
+    "number": 5,
+    "does": "Momentary tuner: sends MIDI ch 6 CC68 value 127 on press, 0 on release."
+   },
+   {
+    "number": 6,
+    "does": "Kills all four effects: sends MIDI ch 6 CC49, CC50, CC51 and CC52 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 50
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 51
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 52
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 68,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

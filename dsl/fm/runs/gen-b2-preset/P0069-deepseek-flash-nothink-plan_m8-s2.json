@@ -1,0 +1,446 @@
+{
+ "case": "P0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 960,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000339,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.72,
+   "tok": {
+    "prompt": 8951,
+    "output": 490,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000752,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide PitchFactor",
+    "controls_mentioned": [
+     "switches 1-4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 32 on ch 10 to recall preset 1; lit when active, only one preset switch lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 33 on ch 10 to recall preset 2; lit when active, only one preset switch lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 34 on ch 10 to recall preset 3; lit when active, only one preset switch lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 35 on ch 10 to recall preset 4; lit when active, only one preset switch lit at a time."
+     },
+     {
+      "number": 5,
+      "does": "Toggles PitchFactor on/off via ch 10 CC15 (bypass); purple."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 32, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitchfactor_preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 10,
+      "program": 32,
+      "colour": "red",
+      "label": "Preset 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 33, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitchfactor_preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 10,
+      "program": 33,
+      "colour": "green",
+      "label": "Preset 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 34, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitchfactor_preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 10,
+      "program": 34,
+      "colour": "blue",
+      "label": "Preset 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 35, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitchfactor_preset",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 10,
+      "program": 35,
+      "colour": "yellow",
+      "label": "Preset 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle PitchFactor on/off via CC15, purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitchfactor",
+      "colour": "purple",
+      "label": "PitchFactor"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   15
+  ],
+  "programs": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Eventide PitchFactor",
+  "controls_mentioned": [
+   "switches 1-4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 32 on ch 10 to recall preset 1; lit when active, only one preset switch lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 33 on ch 10 to recall preset 2; lit when active, only one preset switch lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 34 on ch 10 to recall preset 3; lit when active, only one preset switch lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 35 on ch 10 to recall preset 4; lit when active, only one preset switch lit at a time."
+   },
+   {
+    "number": 5,
+    "does": "Toggles PitchFactor on/off via ch 10 CC15 (bypass); purple."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide PitchFactor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitchfactor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 15
+    },
+    "state": "pitchfactor_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitchfactor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitchfactor_preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "pitchfactor_preset",
+    "kind": "radio",
+    "state": "pitchfactor_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitchfactor_preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Preset 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitchfactor_preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitchfactor_preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Preset 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitchfactor_preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 33
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitchfactor_preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Preset 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitchfactor_preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 34
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitchfactor_preset",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Preset 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitchfactor_preset",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 35
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitchfactor_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PitchFactor",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitchfactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitchfactor",
+       "on": {
+        "get": "pitchfactor_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

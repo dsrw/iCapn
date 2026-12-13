@@ -1,0 +1,522 @@
+{
+ "case": "K0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 1009,
+    "output": 250,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000415,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.8,
+   "tok": {
+    "prompt": 9498,
+    "output": 350,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002855,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoom MS-50G+",
+    "controls_mentioned": [
+     "swich 1",
+     "swich 2",
+     "swich 3",
+     "swich 4",
+     "swich 5",
+     "swich 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on ch 1 (CC20); blue when on."
+     },
+     {
+      "number": 2,
+      "does": "Toggles dist bypass on ch 1 (CC21); blue when on."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on ch 1 (CC22); blue when on."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on ch 1 (CC23); blue when on."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on ch 1 (CC24); blue when on."
+     },
+     {
+      "number": 6,
+      "does": "Turns all effects off: sends ch 1 CC20-CC24 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles comp on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "blue",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles dist on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "blue",
+      "label": "DIST"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles chorus on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb on/off, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Turns all effects off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "dist",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Zoom MS-50G+",
+  "controls_mentioned": [
+   "swich 1",
+   "swich 2",
+   "swich 3",
+   "swich 4",
+   "swich 5",
+   "swich 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on ch 1 (CC20); blue when on."
+   },
+   {
+    "number": 2,
+    "does": "Toggles dist bypass on ch 1 (CC21); blue when on."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on ch 1 (CC22); blue when on."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on ch 1 (CC23); blue when on."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb bypass on ch 1 (CC24); blue when on."
+   },
+   {
+    "number": 6,
+    "does": "Turns all effects off: sends ch 1 CC20-CC24 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom MS-50G+",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 21
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 22
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 23
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 24
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "dist_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

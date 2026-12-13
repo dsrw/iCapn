@@ -1,0 +1,523 @@
+{
+ "case": "E0061",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.42,
+   "wall": 2.43,
+   "tok": {
+    "prompt": 1057,
+    "output": 353,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000553,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 10557,
+    "output": 506,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.00336,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp XL",
+    "controls_mentioned": [
+     "a Mission SP-1 wah pedal (toe switch) in exp 1",
+     "a plain volume pedal in exp 2",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on MIDI ch3 CC50; colour yellow."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles fuzz bypass on MIDI ch3 CC51; colour red."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles chorus bypass on MIDI ch3 CC52; colour cyan."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass on MIDI ch3 CC53; colour blue."
+     },
+     {
+      "number": 5,
+      "does": "Press sends tap tempo on MIDI ch3 CC64 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 (Mission SP-1): toe switch toggles wah bypass on MIDI ch3 CC54; sweep sends on MIDI ch3 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 (volume pedal): sweep sends on MIDI ch3 CC2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass on ch3 CC50, yellow LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "yellow",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle fuzz bypass on ch3 CC51, red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass on ch3 CC52, cyan LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass on ch3 CC53, blue LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send tap tempo on ch3 CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah bypass on ch3 CC54; sweep sends on ch3 CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 3,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal sweep sends on ch3 CC2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1,
+   2,
+   50,
+   51,
+   52,
+   53,
+   54,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Stomp XL",
+  "controls_mentioned": [
+   "a Mission SP-1 wah pedal (toe switch) in exp 1",
+   "a plain volume pedal in exp 2",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles comp bypass on MIDI ch3 CC50; colour yellow."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles fuzz bypass on MIDI ch3 CC51; colour red."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles chorus bypass on MIDI ch3 CC52; colour cyan."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay bypass on MIDI ch3 CC53; colour blue."
+   },
+   {
+    "number": 5,
+    "does": "Press sends tap tempo on MIDI ch3 CC64 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 (Mission SP-1): toe switch toggles wah bypass on MIDI ch3 CC54; sweep sends on MIDI ch3 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2 (volume pedal): sweep sends on MIDI ch3 CC2."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 50
+    },
+    "state": "comp_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 51
+    },
+    "state": "fuzz_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 52
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 53
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 54
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

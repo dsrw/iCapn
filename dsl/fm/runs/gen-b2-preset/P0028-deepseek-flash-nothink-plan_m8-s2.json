@@ -1,0 +1,464 @@
+{
+ "case": "P0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 980,
+    "output": 207,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000317,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 4.85,
+   "tok": {
+    "prompt": 9207,
+    "output": 367,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.00175,
+   "net_wait": 0.0,
+   "retried": 2
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 90 on ch13 and turns the harmony block off (ch13 CC40 value 0); radio colour."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 91 on ch13 and turns the harmony block on (ch13 CC40 value 127); radio colour."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the drive block bypass on ch13 CC41 (stomp mode)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the mod block bypass on ch13 CC42 (stomp mode)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles the verb block bypass on ch13 CC43 (stomp mode)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 90, harmony off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc90",
+      "member": "none",
+      "channel": 13,
+      "program": 90,
+      "colour": "red",
+      "label": "FS1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 91, harmony on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc91",
+      "member": "harmony",
+      "channel": 13,
+      "program": 91,
+      "colour": "red",
+      "label": "FS2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle drive block",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle mod block",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "MOD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle verb block",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "purple",
+      "label": "VERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [
+   90,
+   91
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Rack",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 90 on ch13 and turns the harmony block off (ch13 CC40 value 0); radio colour."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 91 on ch13 and turns the harmony block on (ch13 CC40 value 127); radio colour."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the drive block bypass on ch13 CC41 (stomp mode)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the mod block bypass on ch13 CC42 (stomp mode)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles the verb block bypass on ch13 CC43 (stomp mode)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Rack",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 40
+    }
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 42
+    },
+    "state": "mod_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 43
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "pc90",
+     "pc91"
+    ],
+    "default": "pc90"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "pc91": "harmony"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc90"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FS1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc90"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 90
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc91"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FS2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc91"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 91
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

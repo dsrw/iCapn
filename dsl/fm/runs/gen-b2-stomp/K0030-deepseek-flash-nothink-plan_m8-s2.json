@@ -1,0 +1,414 @@
+{
+ "case": "K0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 988,
+    "output": 192,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000301,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 9329,
+    "output": 290,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000475,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Sonicake Pocket Master",
+    "controls_mentioned": [
+     "sw1 noise gate",
+     "sw2 drive",
+     "sw3 chorus",
+     "sw4 delay",
+     "sw5 tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle of noise gate bypass on ch1 CC48; white LED."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of drive bypass on ch1 CC49; white LED."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of chorus bypass on ch1 CC50; white LED."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle of delay bypass on ch1 CC51; white LED."
+     },
+     {
+      "number": 5,
+      "does": "Tap tempo: sends ch1 CC22 value 127 on press; white LED."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off of noise gate",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "noise_gate",
+      "colour": "white",
+      "label": "GATE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off of drive",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "white",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off of chorus",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "white",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching on/off of delay",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, sends CC22 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   5
+  ],
+  "ccs": [
+   22,
+   48,
+   49,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Sonicake Pocket Master",
+  "controls_mentioned": [
+   "sw1 noise gate",
+   "sw2 drive",
+   "sw3 chorus",
+   "sw4 delay",
+   "sw5 tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching toggle of noise gate bypass on ch1 CC48; white LED."
+   },
+   {
+    "number": 2,
+    "does": "Latching toggle of drive bypass on ch1 CC49; white LED."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle of chorus bypass on ch1 CC50; white LED."
+   },
+   {
+    "number": 4,
+    "does": "Latching toggle of delay bypass on ch1 CC51; white LED."
+   },
+   {
+    "number": 5,
+    "does": "Tap tempo: sends ch1 CC22 value 127 on press; white LED."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Sonicake Pocket Master",
+   "default_channel": 1
+  },
+  "bindings": {
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 48
+    },
+    "state": "noise_gate_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "noise_gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "noise_gate_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "GATE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "noise_gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": {
+        "get": "noise_gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

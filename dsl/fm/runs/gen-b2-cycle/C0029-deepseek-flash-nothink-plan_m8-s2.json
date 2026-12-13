@@ -1,0 +1,283 @@
+{
+ "case": "C0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 973,
+    "output": 115,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000204,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 8183,
+    "output": 239,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000409,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Free The Tone Future Factory",
+    "controls_mentioned": [
+     "one switch that follows the song"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Starts on Intro; first press moves to Verse and sends no MIDI (verse sound already set). Thereafter alternates Chorus and Verse forever: going to Chorus sends CC 33 value 127, going back to Verse sends CC 33 value 0. Label shows Intro / Verse / Chorus."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Song-follow state: Intro -> Verse (no MIDI), then Verse <-> Chorus alternating, Chorus sends CC33=127, Verse sends CC33=0",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "song_section",
+      "transitions": [
+       {
+        "from": "intro",
+        "to": "verse",
+        "channel": 7,
+        "cc": -1,
+        "cc_value": 0
+       },
+       {
+        "from": "verse",
+        "to": "chorus",
+        "channel": 7,
+        "cc": 33,
+        "cc_value": 127
+       },
+       {
+        "from": "chorus",
+        "to": "verse",
+        "channel": 7,
+        "cc": 33,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro"
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse"
+       },
+       {
+        "value": "chorus",
+        "colour": "red",
+        "label": "Chorus"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Free The Tone Future Factory",
+  "controls_mentioned": [
+   "one switch that follows the song"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Starts on Intro; first press moves to Verse and sends no MIDI (verse sound already set). Thereafter alternates Chorus and Verse forever: going to Chorus sends CC 33 value 127, going back to Verse sends CC 33 value 0. Label shows Intro / Verse / Chorus."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Free The Tone Future Factory",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "song_section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FF00",
+      "chorus": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "song_section"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "song_section",
+         "value": "verse"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "song_section"
+           },
+           "verse"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "song_section",
+           "value": "chorus"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 33,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "song_section"
+             },
+             "chorus"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "song_section",
+             "value": "verse"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 33,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

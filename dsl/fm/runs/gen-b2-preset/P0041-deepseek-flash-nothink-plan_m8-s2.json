@@ -1,0 +1,516 @@
+{
+ "case": "P0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1024,
+    "output": 290,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000429,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 10038,
+    "output": 464,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000746,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Diezel VH4",
+    "controls_mentioned": [
+     "switches 1 to 4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects channel 1: sends bypass ch11 CC1; only one channel switch lit at a time, lit when channel 1 is active."
+     },
+     {
+      "number": 2,
+      "does": "Press selects channel 2: sends bypass ch11 CC2; only one channel switch lit at a time, lit when channel 2 is active."
+     },
+     {
+      "number": 3,
+      "does": "Press selects channel 3: sends bypass ch11 CC3; only one channel switch lit at a time, lit when channel 3 is active."
+     },
+     {
+      "number": 4,
+      "does": "Press selects channel 4: sends bypass ch11 CC4; only one channel switch lit at a time, lit when channel 4 is active."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles the FX loop on/off: sends bypass ch11 CC5; lit when the FX loop is on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles Master 2 (mid boost) on/off: sends bypass ch11 CC6; lit when Master 2 is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1, one of four exclusive channels, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_ch1",
+      "member": "amp_ch1",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2, one of four exclusive channels, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_ch2",
+      "member": "amp_ch2",
+      "channel": 11,
+      "program": -1,
+      "colour": "orange",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3, one of four exclusive channels, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_ch3",
+      "member": "amp_ch3",
+      "channel": 11,
+      "program": -1,
+      "colour": "yellow",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select channel 4, one of four exclusive channels, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_ch4",
+      "member": "amp_ch4",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "CH4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle the FX loop on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "blue",
+      "label": "FX LOOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Master 2 (mid boost) on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "master_2",
+      "colour": "purple",
+      "label": "MASTER 2"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   4,
+   11
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Diezel VH4",
+  "controls_mentioned": [
+   "switches 1 to 4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects channel 1: sends bypass ch11 CC1; only one channel switch lit at a time, lit when channel 1 is active."
+   },
+   {
+    "number": 2,
+    "does": "Press selects channel 2: sends bypass ch11 CC2; only one channel switch lit at a time, lit when channel 2 is active."
+   },
+   {
+    "number": 3,
+    "does": "Press selects channel 3: sends bypass ch11 CC3; only one channel switch lit at a time, lit when channel 3 is active."
+   },
+   {
+    "number": 4,
+    "does": "Press selects channel 4: sends bypass ch11 CC4; only one channel switch lit at a time, lit when channel 4 is active."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles the FX loop on/off: sends bypass ch11 CC5; lit when the FX loop is on."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles Master 2 (mid boost) on/off: sends bypass ch11 CC6; lit when Master 2 is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Diezel VH4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_ch1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 1
+    }
+   },
+   "amp_ch2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 2
+    }
+   },
+   "amp_ch3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 3
+    }
+   },
+   "amp_ch4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 4
+    }
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 5
+    },
+    "state": "fx_loop_on"
+   },
+   "master_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 6
+    },
+    "state": "master_2_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "master_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_ch1",
+     "amp_ch2",
+     "amp_ch3",
+     "amp_ch4"
+    ],
+    "default": "amp_ch1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_ch1": "amp_ch1",
+     "amp_ch2": "amp_ch2",
+     "amp_ch3": "amp_ch3",
+     "amp_ch4": "amp_ch4"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_ch1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_ch1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_ch2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_ch2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_ch3"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_ch3"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_ch4"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_ch4"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "master_2_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MASTER 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "master_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "master_2",
+       "on": {
+        "get": "master_2_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

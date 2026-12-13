@@ -1,0 +1,434 @@
+{
+ "case": "K0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 1009,
+    "output": 247,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000373,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 9474,
+    "output": 376,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000584,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pedal switcher",
+    "controls_mentioned": [
+     "switches 1-5",
+     "loops 1 and 2",
+     "3",
+     "4 and 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching loop 1 bypass on MIDI channel 13 CC 100 (orange)"
+     },
+     {
+      "number": 2,
+      "does": "Latching loop 2 bypass on MIDI channel 13 CC 101 (orange)"
+     },
+     {
+      "number": 3,
+      "does": "Latching loop 3 bypass on MIDI channel 13 CC 102 (green)"
+     },
+     {
+      "number": 4,
+      "does": "Latching loop 4 bypass on MIDI channel 13 CC 103 (no colour preference)"
+     },
+     {
+      "number": 5,
+      "does": "Latching loop 5 bypass on MIDI channel 13 CC 104 (no colour preference)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching loop 1 bypass on ch13 CC100, orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_1",
+      "colour": "orange",
+      "label": "LOOP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching loop 2 bypass on ch13 CC101, orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_2",
+      "colour": "orange",
+      "label": "LOOP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching loop 3 bypass on ch13 CC102, green",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_3",
+      "colour": "green",
+      "label": "LOOP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching loop 4 bypass on ch13 CC103, no colour preference",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_4",
+      "colour": "white",
+      "label": "LOOP 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching loop 5 bypass on ch13 CC104, no colour preference",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_5",
+      "colour": "white",
+      "label": "LOOP 5"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   13
+  ],
+  "ccs": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Pedal switcher",
+  "controls_mentioned": [
+   "switches 1-5",
+   "loops 1 and 2",
+   "3",
+   "4 and 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching loop 1 bypass on MIDI channel 13 CC 100 (orange)"
+   },
+   {
+    "number": 2,
+    "does": "Latching loop 2 bypass on MIDI channel 13 CC 101 (orange)"
+   },
+   {
+    "number": 3,
+    "does": "Latching loop 3 bypass on MIDI channel 13 CC 102 (green)"
+   },
+   {
+    "number": 4,
+    "does": "Latching loop 4 bypass on MIDI channel 13 CC 103 (no colour preference)"
+   },
+   {
+    "number": 5,
+    "does": "Latching loop 5 bypass on MIDI channel 13 CC 104 (no colour preference)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pedal switcher",
+   "default_channel": 1
+  },
+  "bindings": {
+   "loop_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 100
+    },
+    "state": "loop_1_on"
+   },
+   "loop_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 101
+    },
+    "state": "loop_2_on"
+   },
+   "loop_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 102
+    },
+    "state": "loop_3_on"
+   },
+   "loop_4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 103
+    },
+    "state": "loop_4_on"
+   },
+   "loop_5": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 104
+    },
+    "state": "loop_5_on"
+   }
+  },
+  "state": [
+   {
+    "id": "loop_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_5_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_1_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "LOOP 1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_1",
+       "on": {
+        "get": "loop_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_2_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "LOOP 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_2",
+       "on": {
+        "get": "loop_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_3_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "LOOP 3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_3",
+       "on": {
+        "get": "loop_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_4_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "LOOP 4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_4_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_4",
+       "on": {
+        "get": "loop_4_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_5_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "LOOP 5",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_5_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_5",
+       "on": {
+        "get": "loop_5_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

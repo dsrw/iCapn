@@ -1,0 +1,430 @@
+{
+ "case": "E0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 988,
+    "output": 242,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000361,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 10106,
+    "output": 318,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000553,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Profiler Stage",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "exp1",
+     "exp2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles stomp A on/off via ch7 CC17 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles stomp B on/off via ch7 CC18 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles stomp C on/off via ch7 CC19 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on ch7 CC30 value 1."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Morph control on ch7 CC11."
+     },
+     {
+      "number": 2,
+      "does": "Pitch pedal on ch7 CC4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "STOMP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle stomp B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "STOMP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle stomp C on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "blue",
+      "label": "STOMP C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 30,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Morph control",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Pitch pedal",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   4,
+   11,
+   17,
+   18,
+   19,
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Profiler Stage",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4",
+   "exp1",
+   "exp2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles stomp A on/off via ch7 CC17 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles stomp B on/off via ch7 CC18 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles stomp C on/off via ch7 CC19 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Sends tap tempo on ch7 CC30 value 1."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Morph control on ch7 CC11."
+   },
+   {
+    "number": 2,
+    "does": "Pitch pedal on ch7 CC4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Profiler Stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

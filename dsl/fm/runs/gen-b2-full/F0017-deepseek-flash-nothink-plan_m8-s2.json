@@ -1,0 +1,561 @@
+{
+ "case": "F0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 1020,
+    "output": 344,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000493,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.04,
+   "tok": {
+    "prompt": 9729,
+    "output": 630,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000928,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE300 MIDI foot controller",
+    "controls_mentioned": [
+     "swich 1",
+     "swich 2",
+     "swich 3",
+     "swich 4",
+     "swich 5",
+     "swich 6",
+     "swich 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: GE300 patch PC 60 on ch 7 (exclusive, one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press: GE300 patch PC 61 on ch 7 (exclusive, one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press: GE300 patch PC 62 on ch 7 (exclusive, one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press: GE300 drive bypass toggle, ch 7 CC20."
+     },
+     {
+      "number": 5,
+      "does": "Press: Mercury X bypass toggle, ch 2 CC14."
+     },
+     {
+      "number": 6,
+      "does": "Press: Mercury X tap, ch 2 CC21 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Hold: Mercury X swell only while held, ch 2 CC22 value 127 on press down, value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select GE300 patch PC 60 (exclusive)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ge300_patch",
+      "value": "60",
+      "member": "none",
+      "channel": 7,
+      "program": 60,
+      "colour": "red",
+      "label": "PATCH 60"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select GE300 patch PC 61 (exclusive)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ge300_patch",
+      "value": "61",
+      "member": "none",
+      "channel": 7,
+      "program": 61,
+      "colour": "green",
+      "label": "PATCH 61"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select GE300 patch PC 62 (exclusive)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "ge300_patch",
+      "value": "62",
+      "member": "none",
+      "channel": 7,
+      "program": 62,
+      "colour": "blue",
+      "label": "PATCH 62"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle GE300 drive bypass (ch 7 CC20)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "amber",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Mercury X bypass (ch 2 CC14)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mercuryx",
+      "colour": "purple",
+      "label": "MERCURY X"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send Mercury X tap (ch 2 CC21 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Mercury X swell only while held (ch 2 CC22 127 down, 0 up)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 22,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "SWELL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   7
+  ],
+  "ccs": [
+   14,
+   20,
+   21,
+   22
+  ],
+  "programs": [
+   60,
+   61,
+   62
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Mooer GE300 MIDI foot controller",
+  "controls_mentioned": [
+   "swich 1",
+   "swich 2",
+   "swich 3",
+   "swich 4",
+   "swich 5",
+   "swich 6",
+   "swich 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: GE300 patch PC 60 on ch 7 (exclusive, one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press: GE300 patch PC 61 on ch 7 (exclusive, one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press: GE300 patch PC 62 on ch 7 (exclusive, one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Press: GE300 drive bypass toggle, ch 7 CC20."
+   },
+   {
+    "number": 5,
+    "does": "Press: Mercury X bypass toggle, ch 2 CC14."
+   },
+   {
+    "number": 6,
+    "does": "Press: Mercury X tap, ch 2 CC21 value 127."
+   },
+   {
+    "number": 7,
+    "does": "Hold: Mercury X swell only while held, ch 2 CC22 value 127 on press down, value 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE300 MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "mercuryx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "mercuryx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mercuryx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ge300_patch",
+    "type": "enum",
+    "values": [
+     "60",
+     "61",
+     "62"
+    ],
+    "default": "60"
+   }
+  ],
+  "groups": [
+   {
+    "id": "ge300_patch",
+    "kind": "radio",
+    "state": "ge300_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ge300_patch",
+          "prop": "active"
+         },
+         "60"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PATCH 60",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ge300_patch",
+       "value": "60"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 60
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ge300_patch",
+          "prop": "active"
+         },
+         "61"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PATCH 61",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ge300_patch",
+       "value": "61"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 61
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "ge300_patch",
+          "prop": "active"
+         },
+         "62"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PATCH 62",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "ge300_patch",
+       "value": "62"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 62
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mercuryx_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MERCURY X",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mercuryx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mercuryx",
+       "on": {
+        "get": "mercuryx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SWELL",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 22,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

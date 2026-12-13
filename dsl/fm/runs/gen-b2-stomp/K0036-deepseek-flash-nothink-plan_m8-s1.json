@@ -1,0 +1,348 @@
+{
+ "case": "K0036",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 984,
+    "output": 169,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00031,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 8968,
+    "output": 235,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002634,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "button 1",
+     "buttons 2",
+     "buttons 3",
+     "button 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles tuner on/off (latching) via ch 12 CC59; switch shows green while tuning."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles OD bypass on the multi via ch 12 CC40."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on the multi via ch 12 CC42."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo via ch 12 CC60 with value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching tuner on/off, green LED while tuning",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "green",
+      "label": "TUNER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching OD bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "amber",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo CC on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 60,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   40,
+   42,
+   59,
+   60
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "button 1",
+   "buttons 2",
+   "buttons 3",
+   "button 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles tuner on/off (latching) via ch 12 CC59; switch shows green while tuning."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles OD bypass on the multi via ch 12 CC40."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay bypass on the multi via ch 12 CC42."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo via ch 12 CC60 with value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 59
+    },
+    "state": "tuner_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 40
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 42
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

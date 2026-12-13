@@ -1,0 +1,296 @@
+{
+ "case": "E0068",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 973,
+    "output": 149,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000283,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 9196,
+    "output": 192,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002688,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal FM3",
+    "controls_mentioned": [
+     "exp 1",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles wah block bypass on ch 2 via CC 50 (same as exp 1 toe switch)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles drive block bypass on ch 2 via CC 51."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression sweep sends CC 13 on ch 2; toe switch engages the wah block (bypass ch 2 CC 50)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles wah block bypass on ch 2 via CC 50, same as the toe switch",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "amber",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles drive block bypass on ch 2 via CC 51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Sweep sends CC 13 on ch 2; toe switch toggles wah bypass via CC 50",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 2,
+      "cc": 13
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   13,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal FM3",
+  "controls_mentioned": [
+   "exp 1",
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles wah block bypass on ch 2 via CC 50 (same as exp 1 toe switch)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles drive block bypass on ch 2 via CC 51."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression sweep sends CC 13 on ch 2; toe switch engages the wah block (bypass ch 2 CC 50)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal FM3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 50
+    },
+    "state": "wah_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 13,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

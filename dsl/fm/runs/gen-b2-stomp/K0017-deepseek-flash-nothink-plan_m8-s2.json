@@ -1,0 +1,240 @@
+{
+ "case": "K0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 938,
+    "output": 88,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000161,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 8367,
+    "output": 119,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000244,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "boss gt-1",
+    "controls_mentioned": [
+     "button 1",
+     "button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles od bypass on ch13 CC70; red."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on ch13 CC71; blue."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off of OD (ch13 CC70), red LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "red",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off of delay (ch13 CC71), blue LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   70,
+   71
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "boss gt-1",
+  "controls_mentioned": [
+   "button 1",
+   "button 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles od bypass on ch13 CC70; red."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on ch13 CC71; blue."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "boss gt-1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 70
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 71
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,240 @@
+{
+ "case": "K0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 955,
+    "output": 130,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000254,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 8470,
+    "output": 123,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002388,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon El Capistan + Flint",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles El Capistan bypass on/off: sends CC102 on channel 5 (127 = on, 0 = off); lit orange when engaged."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Flint bypass on/off: sends CC103 on channel 5 (127 = on, 0 = off); lit red when engaged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching bypass on/off for El Capistan, lit orange when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "orange",
+      "label": "El Capistan"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching bypass on/off for Flint, lit red when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flint",
+      "colour": "red",
+      "label": "Flint"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon El Capistan + Flint",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles El Capistan bypass on/off: sends CC102 on channel 5 (127 = on, 0 = off); lit orange when engaged."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Flint bypass on/off: sends CC103 on channel 5 (127 = on, 0 = off); lit red when engaged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon El Capistan + Flint",
+   "default_channel": 1
+  },
+  "bindings": {
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   },
+   "flint": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 103
+    },
+    "state": "flint_on"
+   }
+  },
+  "state": [
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flint_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "El Capistan",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "flint_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Flint",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "flint_on"
+      },
+      {
+       "op": "effect",
+       "ref": "flint",
+       "on": {
+        "get": "flint_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,457 @@
+{
+ "case": "E0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 965,
+    "output": 258,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000411,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.57,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 9506,
+    "output": 396,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002913,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1",
+    "controls_mentioned": [
+     "Exp 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change PC 10 on channel 6 to recall patch 1; radio mode: lit only when active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change PC 11 on channel 6 to recall patch 2; radio mode: lit only when active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change PC 12 on channel 6 to recall patch 3; radio mode: lit only when active, others off."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Program Change PC 13 on channel 6 to recall patch 4; radio mode: lit only when active, others off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 on channel 6: toe switch toggles wah FX on/off (bypass ch6 CC16); sweep sends CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall patch 1 via PC 10, radio-lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "patch_1",
+      "member": "none",
+      "channel": 6,
+      "program": 10,
+      "colour": "red",
+      "label": "PATCH 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall patch 2 via PC 11, radio-lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "patch_2",
+      "member": "none",
+      "channel": 6,
+      "program": 11,
+      "colour": "green",
+      "label": "PATCH 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall patch 3 via PC 12, radio-lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "patch_3",
+      "member": "none",
+      "channel": 6,
+      "program": 12,
+      "colour": "blue",
+      "label": "PATCH 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall patch 4 via PC 13, radio-lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "patch_4",
+      "member": "none",
+      "channel": 6,
+      "program": 13,
+      "colour": "yellow",
+      "label": "PATCH 4"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah; sweep sends CC 11",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 6,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   11,
+   16
+  ],
+  "programs": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1",
+  "controls_mentioned": [
+   "Exp 1",
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change PC 10 on channel 6 to recall patch 1; radio mode: lit only when active, others off."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change PC 11 on channel 6 to recall patch 2; radio mode: lit only when active, others off."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change PC 12 on channel 6 to recall patch 3; radio mode: lit only when active, others off."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Program Change PC 13 on channel 6 to recall patch 4; radio mode: lit only when active, others off."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 on channel 6: toe switch toggles wah FX on/off (bypass ch6 CC16); sweep sends CC 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 16
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "patch_1",
+     "patch_2",
+     "patch_3",
+     "patch_4"
+    ],
+    "default": "patch_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "patch_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PATCH 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "patch_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "patch_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PATCH 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "patch_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "patch_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PATCH 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "patch_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "patch_4"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "PATCH 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "patch_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

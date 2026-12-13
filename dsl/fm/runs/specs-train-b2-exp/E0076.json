@@ -1,0 +1,96 @@
+{
+ "name": "E0076",
+ "steps": [
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc88 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 30",
+   "expression": 1,
+   "action": "change",
+   "position": 30,
+   "expect_midi": [
+    "cc ch15 cc85 30"
+   ]
+  },
+  {
+   "comment": "exp 2 to 127",
+   "expression": 2,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch15 cc86 127"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc90 127"
+   ],
+   "led": {
+    "2": "lit"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc87 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc88 0"
+   ]
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch15 cc91 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 55",
+   "expression": 2,
+   "action": "change",
+   "position": 55,
+   "expect_midi": [
+    "cc ch15 cc86 55"
+   ]
+  }
+ ]
+}

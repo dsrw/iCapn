@@ -1,0 +1,444 @@
+{
+ "case": "C0040",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 974,
+    "output": 162,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000298,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.58,
+   "tok": {
+    "prompt": 8677,
+    "output": 429,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002817,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 9127,
+    "output": 345,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000631,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Brigadier",
+    "controls_mentioned": [
+     "1 = bypass",
+     "2 = tap",
+     "3 = subdivision"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass: toggles bypass on channel 2, CC102."
+     },
+     {
+      "number": 2,
+      "does": "Tap: sends CC93 value 127 on channel 2."
+     },
+     {
+      "number": 3,
+      "does": "Subdivision: each press advances quarter, eighth, dotted eighth, triplet, then wraps back to quarter, sending CC9 on channel 2 with values 0, 1, 2, 3 in that order, and shows which subdivision is selected."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Brigadier bypass on channel 2, CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brigadier",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC93 value 127 on channel 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle subdivisions quarter/eighth/dotted eighth/triplet on CC9 values 0-3, wrapping, with LED showing the selection",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 2,
+      "cc": 9,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "cyan",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "amber",
+        "label": "1/8D",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "1/4T",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Strymon Brigadier",
+    "controls_mentioned": [
+     "1 = bypass",
+     "2 = tap",
+     "3 = subdivision"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass: toggles bypass on channel 2, CC102."
+     },
+     {
+      "number": 2,
+      "does": "Tap: sends CC93 value 127 on channel 2."
+     },
+     {
+      "number": 3,
+      "does": "Subdivision: each press advances quarter, eighth, dotted eighth, triplet, then wraps back to quarter, sending CC9 on channel 2 with values 0, 1, 2, 3 in that order, and shows which subdivision is selected."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Brigadier bypass on channel 2, CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brigadier",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC93 value 127 on channel 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle subdivisions quarter/eighth/dotted eighth/triplet on CC9 values 0-3, wrapping, with LED showing the selection",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 2,
+      "cc": 9,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "green",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "eighth",
+        "colour": "cyan",
+        "label": "1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "dotted_eighth",
+        "colour": "amber",
+        "label": "dot",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "triplet",
+        "colour": "purple",
+        "label": "trip",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle Brigadier bypass on channel 2, CC102\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"brigadier\", \"colour\": \"blue\", \"label\": \"Bypass\"}}, \"sw2\": {\"what_it_must_do\": \"Send tap tempo CC93 value 127 on channel 2\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 2, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"Tap\"}}, \"sw3\": {\"what_it_must_do\": \"Cycle subdivisions quarter/eighth/dotted eighth/triplet on CC9 values 0-3, wrapping, with LED showing the selection\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"subdivision\", \"channel\": 2, \"cc\": 9, \"steps\": [{\"value\": \"quarter\", \"colour\": \"green\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"eighth\", \"colour\": \"cyan\", \"label\": \"1/8\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"dotted_eighth\", \"colour\": \"amber\", \"label\": \"1/8D\", \"cc_value\": 2, \"cc\": -1}, {\"value\": \"triplet\", \"colour\": \"purple\", \"label\": \"1/4T\", \"cc_value\": 3, \"cc\": -1}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 3: label 3 want one of [\"dot\",\"1/8.\"] got '1/8D'\n- press 3: label 3 want one of [\"trip\",\"1/8t\",\"1/8 t\"] got '1/4T'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   9,
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Brigadier",
+  "controls_mentioned": [
+   "1 = bypass",
+   "2 = tap",
+   "3 = subdivision"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass: toggles bypass on channel 2, CC102."
+   },
+   {
+    "number": 2,
+    "does": "Tap: sends CC93 value 127 on channel 2."
+   },
+   {
+    "number": 3,
+    "does": "Subdivision: each press advances quarter, eighth, dotted eighth, triplet, then wraps back to quarter, sending CC9 on channel 2 with values 0, 1, 2, 3 in that order, and shows which subdivision is selected."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Brigadier",
+   "default_channel": 1
+  },
+  "bindings": {
+   "brigadier": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "brigadier_on"
+   }
+  },
+  "state": [
+   {
+    "id": "brigadier_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "eighth",
+     "dotted_eighth",
+     "triplet"
+    ],
+    "default": "quarter"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "brigadier_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "brigadier_on"
+      },
+      {
+       "op": "effect",
+       "ref": "brigadier",
+       "on": {
+        "get": "brigadier_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "00FF00",
+      "eighth": "00FFFF",
+      "dotted_eighth": "FFA000",
+      "triplet": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "1/4",
+      "eighth": "1/8",
+      "dotted_eighth": "dot",
+      "triplet": "trip"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": {
+         "match": {
+          "get": "subdivision"
+         },
+         "cases": {
+          "quarter": 0,
+          "eighth": 1,
+          "dotted_eighth": 2,
+          "triplet": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.9,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

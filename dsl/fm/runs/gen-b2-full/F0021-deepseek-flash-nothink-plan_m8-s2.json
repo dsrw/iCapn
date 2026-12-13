@@ -1,0 +1,772 @@
+{
+ "case": "F0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1073,
+    "output": 415,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000556,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.44,
+   "tok": {
+    "prompt": 10247,
+    "output": 822,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001163,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TC-Helicon VoiceLive 3 / MIDI acoustic preamp controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI channel 15 to select a VoiceLive preset."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI channel 15 to select a VoiceLive preset."
+     },
+     {
+      "number": 3,
+      "does": "Toggles harmony on/off on the VoiceLive via bypass CC20 on MIDI channel 15."
+     },
+     {
+      "number": 4,
+      "does": "VoiceLive looper control: press cycles rec (CC 112 value 127, red) then play (CC 113 value 127, green); overdub is CC 114 value 127 (yellow)."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 115 value 127 on MIDI channel 15 to stop the VoiceLive looper."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 116 value 127 on MIDI channel 15 to clear the VoiceLive looper."
+     },
+     {
+      "number": 7,
+      "does": "Toggles the acoustic preamp boost on/off via bypass CC30 on MIDI channel 16."
+     },
+     {
+      "number": 8,
+      "does": "While held, sends CC 7 value 0 on MIDI channel 16 to mute the preamp; on release sends CC 7 value 127 to unmute."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Send PC 30 on ch 15 to pick VoiceLive preset",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voicelive_preset",
+      "value": "30",
+      "member": "none",
+      "channel": 15,
+      "program": 30,
+      "colour": "white",
+      "label": "PC30"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send PC 31 on ch 15 to pick VoiceLive preset",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voicelive_preset",
+      "value": "31",
+      "member": "none",
+      "channel": 15,
+      "program": 31,
+      "colour": "white",
+      "label": "PC31"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle harmony on/off via bypass CC20 ch 15",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "cyan",
+      "label": "Harmony"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "VoiceLive looper rec then play then overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "voicelive_looper",
+      "channel": 15,
+      "record_cc": 112,
+      "record_value": 127,
+      "play_cc": 113,
+      "play_value": 127,
+      "overdub_cc": 114,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop the VoiceLive looper via CC115 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "voicelive_looper",
+      "value": "stopped",
+      "channel": 15,
+      "cc": 115,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "Stop"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Clear the VoiceLive looper via CC116 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "voicelive_looper",
+      "value": "empty",
+      "channel": 15,
+      "cc": 116,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle preamp boost on/off via bypass CC30 ch 16",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "Boost"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Momentary preamp mute: CC7 0 on press, 127 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 16,
+      "cc": 7,
+      "on_value": 0,
+      "off_value": 127,
+      "colour": "red",
+      "label": "Mute"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 42,
+    "checks": 42
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15,
+   16
+  ],
+  "ccs": [
+   7,
+   20,
+   30,
+   112,
+   113,
+   114,
+   115,
+   116
+  ],
+  "programs": [
+   30,
+   31
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "TC-Helicon VoiceLive 3 / MIDI acoustic preamp controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 30 on MIDI channel 15 to select a VoiceLive preset."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 31 on MIDI channel 15 to select a VoiceLive preset."
+   },
+   {
+    "number": 3,
+    "does": "Toggles harmony on/off on the VoiceLive via bypass CC20 on MIDI channel 15."
+   },
+   {
+    "number": 4,
+    "does": "VoiceLive looper control: press cycles rec (CC 112 value 127, red) then play (CC 113 value 127, green); overdub is CC 114 value 127 (yellow)."
+   },
+   {
+    "number": 5,
+    "does": "Sends CC 115 value 127 on MIDI channel 15 to stop the VoiceLive looper."
+   },
+   {
+    "number": 6,
+    "does": "Sends CC 116 value 127 on MIDI channel 15 to clear the VoiceLive looper."
+   },
+   {
+    "number": 7,
+    "does": "Toggles the acoustic preamp boost on/off via bypass CC30 on MIDI channel 16."
+   },
+   {
+    "number": 8,
+    "does": "While held, sends CC 7 value 0 on MIDI channel 16 to mute the preamp; on release sends CC 7 value 127 to unmute."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TC-Helicon VoiceLive 3 / MIDI acoustic preamp controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 20
+    },
+    "state": "harmony_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 30
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "voicelive_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "voicelive_preset",
+    "type": "enum",
+    "values": [
+     "30",
+     "31"
+    ],
+    "default": "30"
+   }
+  ],
+  "groups": [
+   {
+    "id": "voicelive_preset",
+    "kind": "radio",
+    "state": "voicelive_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voicelive_preset",
+          "prop": "active"
+         },
+         "30"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC30",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voicelive_preset",
+       "value": "30"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voicelive_preset",
+          "prop": "active"
+         },
+         "31"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC31",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voicelive_preset",
+       "value": "31"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Harmony",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "voicelive_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "voicelive_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "voicelive_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "voicelive_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 112,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "voicelive_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "voicelive_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 15,
+            "cc": 113,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "voicelive_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "voicelive_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 15,
+              "cc": 114,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "voicelive_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "voicelive_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 15,
+                "cc": 113,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "voicelive_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "voicelive_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 15,
+                  "cc": 113,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF8000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "voicelive_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 115,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "voicelive_looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 116,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Mute",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 7,
+        "value": 0
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 7,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 42,
+  "checks": 42
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 42,
+  "passed": 42,
+  "fails": []
+ },
+ "invented": []
+}

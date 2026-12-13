@@ -1,0 +1,407 @@
+{
+ "case": "P0080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1020,
+    "output": 342,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000491,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 9160,
+    "output": 374,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000638,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fender Tone Master Pro",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 7 on ch 4 to recall 'Twin' preset and sends CC21 value 0 on ch 4 to switch spring reverb on; simultaneously sends CC22 value 127 and CC23 value 127 on ch 4 to switch tremolo and drive off. Colour: none specified."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 8 on ch 4 to recall 'Bassman' preset and sends CC22 value 0 on ch 4 to switch tremolo on; simultaneously sends CC21 value 127 and CC23 value 127 on ch 4 to switch spring reverb and drive off. Colour: none specified."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends PC 9 on ch 4 to recall 'Deluxe' preset; sends CC21 value 127, CC22 value 127 and CC23 value 127 on ch 4 to switch spring reverb, tremolo and drive off. Colour: none specified."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggles drive bypass on ch 4 with CC23 (0 = on, 127 = off). Colour: none specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Choose 'Twin' preset (PC7), spring reverb on, tremolo off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "twin",
+      "member": "spring_reverb",
+      "channel": 4,
+      "program": 7,
+      "colour": "red",
+      "label": "Twin"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Choose 'Bassman' preset (PC8), tremolo on, spring reverb off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "bassman",
+      "member": "tremolo",
+      "channel": 4,
+      "program": 8,
+      "colour": "blue",
+      "label": "Bassman"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Choose 'Deluxe' preset (PC9), no extra effect",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "deluxe",
+      "member": "none",
+      "channel": 4,
+      "program": 9,
+      "colour": "green",
+      "label": "Deluxe"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   21,
+   22,
+   23
+  ],
+  "programs": [
+   7,
+   8,
+   9
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fender Tone Master Pro",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 7 on ch 4 to recall 'Twin' preset and sends CC21 value 0 on ch 4 to switch spring reverb on; simultaneously sends CC22 value 127 and CC23 value 127 on ch 4 to switch tremolo and drive off. Colour: none specified."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 8 on ch 4 to recall 'Bassman' preset and sends CC22 value 0 on ch 4 to switch tremolo on; simultaneously sends CC21 value 127 and CC23 value 127 on ch 4 to switch spring reverb and drive off. Colour: none specified."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends PC 9 on ch 4 to recall 'Deluxe' preset; sends CC21 value 127, CC22 value 127 and CC23 value 127 on ch 4 to switch spring reverb, tremolo and drive off. Colour: none specified."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggles drive bypass on ch 4 with CC23 (0 = on, 127 = off). Colour: none specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fender Tone Master Pro",
+   "default_channel": 1
+  },
+  "bindings": {
+   "spring_reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    }
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 22
+    }
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 23
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "twin",
+     "bassman",
+     "deluxe"
+    ],
+    "default": "twin"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "twin": "spring_reverb",
+     "bassman": "tremolo"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "twin"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Twin",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "twin"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "bassman"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bassman",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "bassman"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "deluxe"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Deluxe",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "deluxe"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

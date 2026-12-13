@@ -1,0 +1,388 @@
+{
+ "case": "P0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 970,
+    "output": 237,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00035,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 9138,
+    "output": 265,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000463,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kraken",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects A/B channel pair mode A: sends ch15 CC60 value 127 (amp_a on) and ch15 CC61 value 0 (amp_b off); LED red when amp_a active, off otherwise."
+     },
+     {
+      "number": 2,
+      "does": "Selects A/B channel pair mode B: sends ch15 CC61 value 127 (amp_b on) and ch15 CC60 value 0 (amp_a off); LED red when amp_b active, off otherwise."
+     },
+     {
+      "number": 3,
+      "does": "Toggles gain boost: ch15 CC62 alternating 127/0 on each press; LED red when boost on, off when off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles FX loop: ch15 CC63 alternating 127/0 on each press; LED red when loop on, off when off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select amp channel A (exactly one of A/B)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_a",
+      "member": "amp_a",
+      "channel": 15,
+      "program": -1,
+      "colour": "red",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select amp channel B (exactly one of A/B)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_b",
+      "member": "amp_b",
+      "channel": 15,
+      "program": -1,
+      "colour": "red",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle gain boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gain_boost",
+      "colour": "red",
+      "label": "BOOST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "red",
+      "label": "FX LOOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kraken",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects A/B channel pair mode A: sends ch15 CC60 value 127 (amp_a on) and ch15 CC61 value 0 (amp_b off); LED red when amp_a active, off otherwise."
+   },
+   {
+    "number": 2,
+    "does": "Selects A/B channel pair mode B: sends ch15 CC61 value 127 (amp_b on) and ch15 CC60 value 0 (amp_a off); LED red when amp_b active, off otherwise."
+   },
+   {
+    "number": 3,
+    "does": "Toggles gain boost: ch15 CC62 alternating 127/0 on each press; LED red when boost on, off when off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles FX loop: ch15 CC63 alternating 127/0 on each press; LED red when loop on, off when off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kraken",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 60
+    }
+   },
+   "amp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 61
+    }
+   },
+   "gain_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 62
+    },
+    "state": "gain_boost_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 63
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gain_boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_a",
+     "amp_b"
+    ],
+    "default": "amp_a"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_a": "amp_a",
+     "amp_b": "amp_b"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_a"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_a"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_b"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_b"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gain_boost_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gain_boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gain_boost",
+       "on": {
+        "get": "gain_boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,387 @@
+{
+ "case": "P0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 975,
+    "output": 192,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000297,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 8754,
+    "output": 310,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000514,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 HX One",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 12 on MIDI ch 3 to load the chorus preset; lit only while that preset is loaded."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 13 on MIDI ch 3 to load the phaser preset; lit only while that preset is loaded."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 14 on MIDI ch 3 to load the rotary preset; lit only while that preset is loaded."
+     },
+     {
+      "number": 4,
+      "does": "Toggles HX One bypass via CC1 on MIDI ch 3; green."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load chorus preset PC 12, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "hx_one_preset",
+      "value": "12",
+      "member": "none",
+      "channel": 3,
+      "program": 12,
+      "colour": "white",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load phaser preset PC 13, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "hx_one_preset",
+      "value": "13",
+      "member": "none",
+      "channel": 3,
+      "program": 13,
+      "colour": "white",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load rotary preset PC 14, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "hx_one_preset",
+      "value": "14",
+      "member": "none",
+      "channel": 3,
+      "program": 14,
+      "colour": "white",
+      "label": "ROTARY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle HX One bypass via CC1 ch3, green",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hx_one",
+      "colour": "green",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1
+  ],
+  "programs": [
+   12,
+   13,
+   14
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 HX One",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 12 on MIDI ch 3 to load the chorus preset; lit only while that preset is loaded."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 13 on MIDI ch 3 to load the phaser preset; lit only while that preset is loaded."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 14 on MIDI ch 3 to load the rotary preset; lit only while that preset is loaded."
+   },
+   {
+    "number": 4,
+    "does": "Toggles HX One bypass via CC1 on MIDI ch 3; green."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 HX One",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hx_one": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 1
+    },
+    "state": "hx_one_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hx_one_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "hx_one_preset",
+    "type": "enum",
+    "values": [
+     "12",
+     "13",
+     "14"
+    ],
+    "default": "12"
+   }
+  ],
+  "groups": [
+   {
+    "id": "hx_one_preset",
+    "kind": "radio",
+    "state": "hx_one_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "hx_one_preset",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "hx_one_preset",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "hx_one_preset",
+          "prop": "active"
+         },
+         "13"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "hx_one_preset",
+       "value": "13"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 13
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "hx_one_preset",
+          "prop": "active"
+         },
+         "14"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "ROTARY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "hx_one_preset",
+       "value": "14"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 14
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hx_one_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hx_one_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hx_one",
+       "on": {
+        "get": "hx_one_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

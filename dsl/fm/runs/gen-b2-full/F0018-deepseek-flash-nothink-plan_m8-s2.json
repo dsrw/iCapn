@@ -1,0 +1,551 @@
+{
+ "case": "F0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1026,
+    "output": 299,
+    "reasoning": null,
+    "cache_hit": 892
+   },
+   "error": null,
+   "usd": 0.000404,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 9621,
+    "output": 540,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000825,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Walrus rig",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "ACS1 amp preset 1: sends PC 3 on ch 5; lit only when active"
+     },
+     {
+      "number": 2,
+      "does": "ACS1 amp preset 2: sends PC 4 on ch 5; lit only when active"
+     },
+     {
+      "number": 3,
+      "does": "ACS1 amp preset 3: sends PC 5 on ch 5; lit only when active"
+     },
+     {
+      "number": 4,
+      "does": "D1 on/off: toggles D1 bypass via CC29 on ch 6; lit blue when on"
+     },
+     {
+      "number": 5,
+      "does": "R1 on/off: toggles R1 bypass via CC29 on ch 9; lit purple when on"
+     },
+     {
+      "number": 6,
+      "does": "D1 tap: sends CC22 value 127 on ch 6 (D1's channel)"
+     },
+     {
+      "number": 7,
+      "does": "Everything off: turns D1 off (CC29 on ch 6) and R1 off (CC29 on ch 9)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "ACS1 amp preset 1, PC 3 on ch 5, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "1",
+      "member": "none",
+      "channel": 5,
+      "program": 3,
+      "colour": "white",
+      "label": "AMP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "ACS1 amp preset 2, PC 4 on ch 5, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "2",
+      "member": "none",
+      "channel": 5,
+      "program": 4,
+      "colour": "white",
+      "label": "AMP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "ACS1 amp preset 3, PC 5 on ch 5, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "acs1_amp",
+      "value": "3",
+      "member": "none",
+      "channel": 5,
+      "program": 5,
+      "colour": "white",
+      "label": "AMP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "D1 on/off via CC29 ch 6, lit blue",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "d1",
+      "colour": "blue",
+      "label": "D1"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "R1 on/off via CC29 ch 9, lit purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "r1",
+      "colour": "purple",
+      "label": "R1"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "D1 tap: CC22 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Everything off: D1 and R1 off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "d1",
+       "r1"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   6,
+   7,
+   9
+  ],
+  "ccs": [
+   22,
+   29
+  ],
+  "programs": [
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Walrus rig",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "ACS1 amp preset 1: sends PC 3 on ch 5; lit only when active"
+   },
+   {
+    "number": 2,
+    "does": "ACS1 amp preset 2: sends PC 4 on ch 5; lit only when active"
+   },
+   {
+    "number": 3,
+    "does": "ACS1 amp preset 3: sends PC 5 on ch 5; lit only when active"
+   },
+   {
+    "number": 4,
+    "does": "D1 on/off: toggles D1 bypass via CC29 on ch 6; lit blue when on"
+   },
+   {
+    "number": 5,
+    "does": "R1 on/off: toggles R1 bypass via CC29 on ch 9; lit purple when on"
+   },
+   {
+    "number": 6,
+    "does": "D1 tap: sends CC22 value 127 on ch 6 (D1's channel)"
+   },
+   {
+    "number": 7,
+    "does": "Everything off: turns D1 off (CC29 on ch 6) and R1 off (CC29 on ch 9)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Walrus rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "d1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 29
+    },
+    "state": "d1_on"
+   },
+   "r1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 29
+    },
+    "state": "r1_on"
+   }
+  },
+  "state": [
+   {
+    "id": "d1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "r1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "acs1_amp",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "acs1_amp",
+    "kind": "radio",
+    "state": "acs1_amp",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "acs1_amp",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "AMP 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "acs1_amp",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "d1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "D1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "d1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "d1",
+       "on": {
+        "get": "d1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "r1_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "R1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "r1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "r1",
+       "on": {
+        "get": "r1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "d1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "d1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "r1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "r1",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

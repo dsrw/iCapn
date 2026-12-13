@@ -1,0 +1,646 @@
+{
+ "case": "F0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1054,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000416,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.35,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 9828,
+    "output": 694,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000996,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1000 Core",
+    "controls_mentioned": [
+     "1 comp",
+     "2 drive",
+     "3 mod",
+     "4 reverb",
+     "5 = delay with a hold",
+     "6 = delay reset",
+     "7 = tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on ch15 CC16; normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive bypass on ch15 CC17; normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles mod bypass on ch15 CC18; normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass on ch15 CC19; normal on/off."
+     },
+     {
+      "number": 5,
+      "does": "Delay with hold: off -> on (CC 20 val 127) -> hold (CC 21 val 127) -> on (CC 21 val 0) -> hold -> on ...; LED yellow when on, red on hold, dark when off."
+     },
+     {
+      "number": 6,
+      "does": "Delay reset: back to off, sending CC 20 value 0."
+     },
+     {
+      "number": 7,
+      "does": "Tap: sends CC 22 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle mod on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "MOD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Delay off/on/hold stepping",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "delay_state",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "on",
+        "channel": 15,
+        "cc": 20,
+        "cc_value": 127
+       },
+       {
+        "from": "on",
+        "to": "hold",
+        "channel": 15,
+        "cc": 21,
+        "cc_value": 127
+       },
+       {
+        "from": "hold",
+        "to": "on",
+        "channel": 15,
+        "cc": 21,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "on",
+        "colour": "yellow",
+        "label": "ON"
+       },
+       {
+        "value": "hold",
+        "colour": "red",
+        "label": "HOLD"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset delay to off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "delay_state",
+      "value": "off",
+      "channel": 15,
+      "cc": 20,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "RESET"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1000 Core",
+  "controls_mentioned": [
+   "1 comp",
+   "2 drive",
+   "3 mod",
+   "4 reverb",
+   "5 = delay with a hold",
+   "6 = delay reset",
+   "7 = tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on ch15 CC16; normal on/off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive bypass on ch15 CC17; normal on/off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles mod bypass on ch15 CC18; normal on/off."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb bypass on ch15 CC19; normal on/off."
+   },
+   {
+    "number": 5,
+    "does": "Delay with hold: off -> on (CC 20 val 127) -> hold (CC 21 val 127) -> on (CC 21 val 0) -> hold -> on ...; LED yellow when on, red on hold, dark when off."
+   },
+   {
+    "number": 6,
+    "does": "Delay reset: back to off, sending CC 20 value 0."
+   },
+   {
+    "number": 7,
+    "does": "Tap: sends CC 22 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1000 Core",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 16
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 17
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 18
+    },
+    "state": "mod_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 19
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_state",
+    "type": "enum",
+    "values": [
+     "off",
+     "on",
+     "hold"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "delay_state"
+     },
+     "cases": {
+      "off": "000000",
+      "on": "FFEE33",
+      "hold": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_state"
+     },
+     "cases": {
+      "off": "OFF",
+      "on": "ON",
+      "hold": "HOLD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "delay_state"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "delay_state",
+         "value": "on"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "delay_state"
+           },
+           "on"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "delay_state",
+           "value": "hold"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 15,
+            "cc": 21,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "delay_state"
+             },
+             "hold"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "delay_state",
+             "value": "on"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 15,
+              "cc": 21,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_state",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 20,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

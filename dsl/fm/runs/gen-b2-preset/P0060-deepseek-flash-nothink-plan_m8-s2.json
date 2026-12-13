@@ -1,0 +1,461 @@
+{
+ "case": "P0060",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1021,
+    "output": 259,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000391,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.84,
+   "tok": {
+    "prompt": 9312,
+    "output": 404,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000644,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Neural DSP Quad Cortex",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 6 (preset 'Crunch') and CC43 value 0 on ch9 (comp block on)."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 7 (preset 'Lead') and CC44 value 0 on ch9 (delay block on), with comp off (CC43 value 127) so only one is on."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggles drive bypass, CC45 on ch9 (0 = on, 127 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggles reverb bypass, CC46 on ch9 (0 = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press: kill switch, sends CC45 value 127 (drive off) and CC46 value 127 (reverb off) on ch9, leaving the preset unchanged."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Crunch preset (PC6) with comp on, delay off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "crunch",
+      "member": "comp",
+      "channel": 9,
+      "program": 6,
+      "colour": "green",
+      "label": "Crunch"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Lead preset (PC7) with delay on, comp off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "lead",
+      "member": "delay",
+      "channel": 9,
+      "program": 7,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Kill switch: drive and reverb off, preset unchanged",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Kill"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   43,
+   44,
+   45,
+   46
+  ],
+  "programs": [
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Neural DSP Quad Cortex",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 6 (preset 'Crunch') and CC43 value 0 on ch9 (comp block on)."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 7 (preset 'Lead') and CC44 value 0 on ch9 (delay block on), with comp off (CC43 value 127) so only one is on."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggles drive bypass, CC45 on ch9 (0 = on, 127 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggles reverb bypass, CC46 on ch9 (0 = on, 127 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Press: kill switch, sends CC45 value 127 (drive off) and CC46 value 127 (reverb off) on ch9, leaving the preset unchanged."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Neural DSP Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 43
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 44
+    }
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 45
+    },
+    "state": "drive_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 46
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "crunch",
+     "lead"
+    ],
+    "default": "crunch"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "crunch": "comp",
+     "lead": "delay"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "crunch"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

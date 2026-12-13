@@ -1,0 +1,334 @@
+{
+ "case": "P0076",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 973,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000332,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 8651,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002603,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1",
+    "controls_mentioned": [
+     "switches 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 0 on ch 10 (patch U01); sends CC50 = 0 on ch 12 to bypass ext_delay; radio mode, lit."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 1 on ch 10 (patch U02); sends CC50 = 0 on ch 12 to bypass ext_delay; radio mode, lit."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends PC 2 on ch 10 (patch U03); sends CC50 = 127 on ch 12 to enable ext_delay; radio mode, lit."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch U01 (PC 0), ext_delay off, radio/lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "U01",
+      "member": "none",
+      "channel": 10,
+      "program": 0,
+      "colour": "white",
+      "label": "U01"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch U02 (PC 1), ext_delay off, radio/lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "U02",
+      "member": "none",
+      "channel": 10,
+      "program": 1,
+      "colour": "white",
+      "label": "U02"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch U03 (PC 2), ext_delay on, radio/lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "U03",
+      "member": "ext_delay",
+      "channel": 10,
+      "program": 2,
+      "colour": "white",
+      "label": "U03"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10,
+   12
+  ],
+  "ccs": [
+   50
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1",
+  "controls_mentioned": [
+   "switches 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 0 on ch 10 (patch U01); sends CC50 = 0 on ch 12 to bypass ext_delay; radio mode, lit."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 1 on ch 10 (patch U02); sends CC50 = 0 on ch 12 to bypass ext_delay; radio mode, lit."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends PC 2 on ch 10 (patch U03); sends CC50 = 127 on ch 12 to enable ext_delay; radio mode, lit."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ext_delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 50
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "U01",
+     "U02",
+     "U03"
+    ],
+    "default": "U01"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "U03": "ext_delay"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "U01"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "U01",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "U01"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "U02"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "U02",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "U02"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "U03"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "U03",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "U03"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 2
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

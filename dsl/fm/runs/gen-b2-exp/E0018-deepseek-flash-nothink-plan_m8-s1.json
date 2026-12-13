@@ -1,0 +1,387 @@
+{
+ "case": "E0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 975,
+    "output": 107,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000233,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.83,
+   "wall": 0.84,
+   "tok": {
+    "prompt": 1019,
+    "output": 107,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000208,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8500,
+    "output": 137,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002413,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 8736,
+    "output": 137,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000301,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 8736,
+    "output": 137,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000264,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE300",
+    "controls_mentioned": [
+     "exp 1 toe switch",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles chorus bypass on MIDI ch9 CC34 (cyan when engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo on MIDI ch9 CC75 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching chorus on/off via ch9 CC34, cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC75 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 75,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 11
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Mooer GE300",
+    "controls_mentioned": [
+     "exp 1 toe switch",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles chorus bypass on MIDI ch9 CC34 (cyan when engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo on MIDI ch9 CC75 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching chorus on/off via ch9 CC34, cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC75 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 75,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Latching chorus on/off via ch9 CC34, cyan when engaged\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"cyan\", \"label\": \"Chorus\"}}, \"sw2\": {\"what_it_must_do\": \"Sends tap tempo CC75 value 127 on each press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 9, \"cc\": 75, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch9 cc33 127\"] got @[] (expression exp1)\n- exp 1 toe switch: midi want @[\"cc ch9 cc33 0\"] got @[] (expression exp1)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 9,
+    "checks": 11
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Mooer GE300",
+    "controls_mentioned": [
+     "exp 1 toe switch",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles chorus bypass on MIDI ch9 CC34 (cyan when engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo on MIDI ch9 CC75 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching chorus on/off via ch9 CC34, cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC75 value 127 on each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 75,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Latching chorus on/off via ch9 CC34, cyan when engaged\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"cyan\", \"label\": \"Chorus\"}}, \"sw2\": {\"what_it_must_do\": \"Sends tap tempo CC75 value 127 on each press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 9, \"cc\": 75, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"Tap\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch9 cc33 127\"] got @[] (expression exp1)\n- exp 1 toe switch: midi want @[\"cc ch9 cc33 0\"] got @[] (expression exp1)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 9,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   33,
+   34,
+   75
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (exp 1 toe switch; footswitch 1; footswitch 2) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Mooer GE300",
+  "controls_mentioned": [
+   "exp 1 toe switch",
+   "footswitch 1",
+   "footswitch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles chorus bypass on MIDI ch9 CC34 (cyan when engaged)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo on MIDI ch9 CC75 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE300",
+   "default_channel": 1
+  },
+  "bindings": {
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 33
+    },
+    "state": "octave_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 34
+    },
+    "state": "chorus_on"
+   }
+  },
+  "state": [
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 75,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 5.2,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 9,
+  "fails": [
+   "exp 1 toe switch: midi want @[\"cc ch9 cc33 127\"] got @[] (expression exp1)",
+   "exp 1 toe switch: midi want @[\"cc ch9 cc33 0\"] got @[] (expression exp1)"
+  ]
+ },
+ "invented": []
+}

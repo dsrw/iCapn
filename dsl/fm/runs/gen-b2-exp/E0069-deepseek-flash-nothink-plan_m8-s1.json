@@ -1,0 +1,364 @@
+{
+ "case": "E0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1011,
+    "output": 214,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000372,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 9684,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002946,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss RV-500 and Boss DD-500 foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "Exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "RV-500 on/off: toggles bypass on channel 12, CC80 (127 = on, 0 = off)"
+     },
+     {
+      "number": 2,
+      "does": "DD-500 on/off: toggles bypass on channel 11, CC80 (127 = on, 0 = off)"
+     },
+     {
+      "number": 3,
+      "does": "DD-500 tap: sends CC17 value 127 on channel 11"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "RV-500 expression: CC16 on channel 12"
+     },
+     {
+      "number": 2,
+      "does": "DD-500 expression: CC16 on channel 11"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles RV-500 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "rv500",
+      "colour": "green",
+      "label": "RV-500"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles DD-500 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "blue",
+      "label": "DD-500"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends DD-500 tap tempo CC17 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 17,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "RV-500 expression pedal on CC16 ch12",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 12,
+      "cc": 16
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "DD-500 expression pedal on CC16 ch11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 16
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11,
+   12
+  ],
+  "ccs": [
+   16,
+   17,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss RV-500 and Boss DD-500 foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "Exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "RV-500 on/off: toggles bypass on channel 12, CC80 (127 = on, 0 = off)"
+   },
+   {
+    "number": 2,
+    "does": "DD-500 on/off: toggles bypass on channel 11, CC80 (127 = on, 0 = off)"
+   },
+   {
+    "number": 3,
+    "does": "DD-500 tap: sends CC17 value 127 on channel 11"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "RV-500 expression: CC16 on channel 12"
+   },
+   {
+    "number": 2,
+    "does": "DD-500 expression: CC16 on channel 11"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss RV-500 and Boss DD-500 foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "rv500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 80
+    },
+    "state": "rv500_on"
+   },
+   "dd500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 80
+    },
+    "state": "dd500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "rv500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dd500_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "rv500_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RV-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "rv500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "rv500",
+       "on": {
+        "get": "rv500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dd500_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd500",
+       "on": {
+        "get": "dd500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 17,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 16,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 16,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

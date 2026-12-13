@@ -1,0 +1,406 @@
+{
+ "case": "P0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 986,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000434,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 9095,
+    "output": 296,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000525,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Musicom Lab EFX",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press turns Klon on and the other two drives off: sends ch3 CC1 value 127 (Klon on), ch3 CC2 value 0 (Tube Screamer off), ch3 CC3 value 0 (Rat off); lit when Klon is on."
+     },
+     {
+      "number": 2,
+      "does": "Press turns Tube Screamer on and the other two drives off: sends ch3 CC2 value 127 (Tube Screamer on), ch3 CC1 value 0 (Klon off), ch3 CC3 value 0 (Rat off); lit when Tube Screamer is on."
+     },
+     {
+      "number": 3,
+      "does": "Press turns Rat on and the other two drives off: sends ch3 CC3 value 127 (Rat on), ch3 CC1 value 0 (Klon off), ch3 CC2 value 0 (Tube Screamer off); lit when Rat is on."
+     },
+     {
+      "number": 4,
+      "does": "Press turns all drives off: sends ch3 CC1 value 0, ch3 CC2 value 0, ch3 CC3 value 0; lit when no drive is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Klon as the only drive on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "klon",
+      "member": "klon",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Klon"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Tube Screamer as the only drive on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "tube_screamer",
+      "member": "tube_screamer",
+      "channel": 3,
+      "program": -1,
+      "colour": "yellow",
+      "label": "TS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Rat as the only drive on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "rat",
+      "member": "rat",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Rat"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Turn all drives off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "klon",
+       "tube_screamer",
+       "rat"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "Clean"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Musicom Lab EFX",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press turns Klon on and the other two drives off: sends ch3 CC1 value 127 (Klon on), ch3 CC2 value 0 (Tube Screamer off), ch3 CC3 value 0 (Rat off); lit when Klon is on."
+   },
+   {
+    "number": 2,
+    "does": "Press turns Tube Screamer on and the other two drives off: sends ch3 CC2 value 127 (Tube Screamer on), ch3 CC1 value 0 (Klon off), ch3 CC3 value 0 (Rat off); lit when Tube Screamer is on."
+   },
+   {
+    "number": 3,
+    "does": "Press turns Rat on and the other two drives off: sends ch3 CC3 value 127 (Rat on), ch3 CC1 value 0 (Klon off), ch3 CC2 value 0 (Tube Screamer off); lit when Rat is on."
+   },
+   {
+    "number": 4,
+    "does": "Press turns all drives off: sends ch3 CC1 value 0, ch3 CC2 value 0, ch3 CC3 value 0; lit when no drive is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Musicom Lab EFX",
+   "default_channel": 1
+  },
+  "bindings": {
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 1
+    },
+    "state": "klon_on"
+   },
+   "tube_screamer": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 2
+    },
+    "state": "tube_screamer_on"
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 3
+    },
+    "state": "rat_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive",
+    "type": "enum",
+    "values": [
+     "klon",
+     "tube_screamer",
+     "rat"
+    ],
+    "default": "klon"
+   },
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rat_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tube_screamer_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "drive",
+    "kind": "radio",
+    "state": "drive",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "klon": "klon",
+     "tube_screamer": "tube_screamer",
+     "rat": "rat"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "klon"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "klon"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "tube_screamer"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "tube_screamer"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rat",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "klon_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "tube_screamer_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "tube_screamer",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rat_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "rat",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,464 @@
+{
+ "case": "P0058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 971,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.94,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 9112,
+    "output": 501,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002921,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on MIDI ch 3 to the ENGL Fireball 100 (clean channel); does not affect the Eventide H9."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 1 on MIDI ch 3 to the ENGL Fireball 100 (lead channel); does not affect the Eventide H9."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 20 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 21 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+     },
+     {
+      "number": 5,
+      "does": "Sends PC 22 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Sends PC 0 on ch 3 for ENGL clean channel",
+     "pattern": {
+      "pattern": "choose",
+      "group": "engl_fireball",
+      "value": "clean",
+      "member": "none",
+      "channel": 3,
+      "program": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends PC 1 on ch 3 for ENGL lead channel",
+     "pattern": {
+      "pattern": "choose",
+      "group": "engl_fireball",
+      "value": "lead",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends PC 20 on ch 9 to H9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h9_preset",
+      "value": "preset_20",
+      "member": "none",
+      "channel": 9,
+      "program": 20,
+      "colour": "blue",
+      "label": "PC20"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends PC 21 on ch 9 to H9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h9_preset",
+      "value": "preset_21",
+      "member": "none",
+      "channel": 9,
+      "program": 21,
+      "colour": "blue",
+      "label": "PC21"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Sends PC 22 on ch 9 to H9",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h9_preset",
+      "value": "preset_22",
+      "member": "none",
+      "channel": 9,
+      "program": 22,
+      "colour": "blue",
+      "label": "PC22"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   9
+  ],
+  "ccs": [],
+  "programs": [
+   0,
+   1,
+   20,
+   21,
+   22
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 0 on MIDI ch 3 to the ENGL Fireball 100 (clean channel); does not affect the Eventide H9."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 1 on MIDI ch 3 to the ENGL Fireball 100 (lead channel); does not affect the Eventide H9."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 20 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 21 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+   },
+   {
+    "number": 5,
+    "does": "Sends PC 22 on MIDI ch 9 to the Eventide H9 (loads preset); does not affect the ENGL Fireball 100."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "engl_fireball",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "h9_preset",
+    "type": "enum",
+    "values": [
+     "preset_20",
+     "preset_21",
+     "preset_22"
+    ],
+    "default": "preset_20"
+   }
+  ],
+  "groups": [
+   {
+    "id": "engl_fireball",
+    "kind": "radio",
+    "state": "engl_fireball",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "h9_preset",
+    "kind": "radio",
+    "state": "h9_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "engl_fireball",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "engl_fireball",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "engl_fireball",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "engl_fireball",
+       "value": "lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h9_preset",
+          "prop": "active"
+         },
+         "preset_20"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC20",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h9_preset",
+       "value": "preset_20"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h9_preset",
+          "prop": "active"
+         },
+         "preset_21"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC21",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h9_preset",
+       "value": "preset_21"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h9_preset",
+          "prop": "active"
+         },
+         "preset_22"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC22",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h9_preset",
+       "value": "preset_22"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 22
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

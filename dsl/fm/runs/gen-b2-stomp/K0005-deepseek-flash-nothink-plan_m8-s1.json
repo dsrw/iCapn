@@ -1,0 +1,240 @@
+{
+ "case": "K0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 952,
+    "output": 130,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000253,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 8422,
+    "output": 105,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002352,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Valeton GP-200",
+    "controls_mentioned": [
+     "the first one",
+     "the second one"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles boost on/off: sends CC48 on channel 5 (bypass), value 127 on press, 0 on release; LED green."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay on/off: sends CC52 on channel 5 (bypass), value 127 on press, 0 on release; LED colour unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching boost on/off, green LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "BOOST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   48,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Valeton GP-200",
+  "controls_mentioned": [
+   "the first one",
+   "the second one"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles boost on/off: sends CC48 on channel 5 (bypass), value 127 on press, 0 on release; LED green."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay on/off: sends CC52 on channel 5 (bypass), value 127 on press, 0 on release; LED colour unspecified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Valeton GP-200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 48
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 52
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,407 @@
+{
+ "case": "P0017",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1018,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000426,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.7,
+   "wall": 1.75,
+   "tok": {
+    "prompt": 9109,
+    "output": 383,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000633,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Effects",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 3 on ch 9 ('Verse' preset) and sends ch 9 CC30 value 0 (chorus on); radio mode: selecting it sends ch 9 CC31 value 127 (delay off) so only the selected preset's block stays on."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 4 on ch 9 ('Chorus' preset) and sends ch 9 CC31 value 0 (delay on); radio mode: selecting it sends ch 9 CC30 value 127 (chorus off) so only the selected preset's block stays on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 5 on ch 9 ('Bridge' preset), nothing extra; radio mode: selecting it sends ch 9 CC30 value 127 (chorus off) and ch 9 CC31 value 127 (delay off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles reverb bypass on ch 9 CC32 (value 0 = reverb on, value 127 = reverb off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select 'Verse' preset (PC 3), turn chorus on, delay off; one of a group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "verse",
+      "member": "chorus",
+      "channel": 9,
+      "program": 3,
+      "colour": "green",
+      "label": "Verse"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select 'Chorus' preset (PC 4), turn delay on, chorus off; one of a group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "chorus_part",
+      "member": "delay",
+      "channel": 9,
+      "program": 4,
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select 'Bridge' preset (PC 5), no block on; one of a group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "bridge",
+      "member": "none",
+      "channel": 9,
+      "program": 5,
+      "colour": "purple",
+      "label": "Bridge"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb bypass on CC32",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   30,
+   31,
+   32
+  ],
+  "programs": [
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX Effects",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 3 on ch 9 ('Verse' preset) and sends ch 9 CC30 value 0 (chorus on); radio mode: selecting it sends ch 9 CC31 value 127 (delay off) so only the selected preset's block stays on."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 4 on ch 9 ('Chorus' preset) and sends ch 9 CC31 value 0 (delay on); radio mode: selecting it sends ch 9 CC30 value 127 (chorus off) so only the selected preset's block stays on."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 5 on ch 9 ('Bridge' preset), nothing extra; radio mode: selecting it sends ch 9 CC30 value 127 (chorus off) and ch 9 CC31 value 127 (delay off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles reverb bypass on ch 9 CC32 (value 0 = reverb on, value 127 = reverb off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Effects",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 30
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 31
+    }
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 32
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_part",
+    "type": "enum",
+    "values": [
+     "verse",
+     "chorus_part",
+     "bridge"
+    ],
+    "default": "verse"
+   }
+  ],
+  "groups": [
+   {
+    "id": "song_part",
+    "kind": "radio",
+    "state": "song_part",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "verse": "chorus",
+     "chorus_part": "delay"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_part",
+          "prop": "active"
+         },
+         "verse"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Verse",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_part",
+       "value": "verse"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_part",
+          "prop": "active"
+         },
+         "chorus_part"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_part",
+       "value": "chorus_part"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_part",
+          "prop": "active"
+         },
+         "bridge"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Bridge",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_part",
+       "value": "bridge"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,54 @@
+{
+ "case": "E0039",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 1.2,
+   "wall": 4.06,
+   "tok": {
+    "prompt": 993,
+    "output": 129,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": "invalid or off-schema JSON from model: '{\\n  \"device\": \"MIDI foot controller\",\\n  \"controls_mentioned\": [\"Exp 1\", \"Exp 2\"],\\n  \"switches\": [],\\n  \"pedals\": [\\n    {\"number\": 1, \"does\": \"Toe switch toggles Kemper wah (stomp A) bypass on ch 5 CC17'",
+   "usd": 0.000951,
+   "net_wait": 0.0,
+   "retried": 4
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "invalid or off-schema JSON from model: '{\\n  \"device\": \"MIDI foot controller\",\\n  \"controls_mentioned\": [\"Exp 1\", \"Exp 2\"],\\n  \"switches\": [],\\n  \"pedals\": [\\n    {\"number\": 1, \"does\": \"Toe switch toggles Kemper wah (stomp A) bypass on ch 5 CC17'"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   9
+  ],
+  "ccs": [
+   1,
+   17,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 4.1,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 1.2,
+ "n_calls": 1,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false
+}

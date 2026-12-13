@@ -1,0 +1,361 @@
+{
+ "case": "E0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.6,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 1003,
+    "output": 234,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000394,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 9601,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002866,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Headrush Prime",
+    "controls_mentioned": [
+     "expression 1",
+     "the toe switch",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle distortion on/off: press sends ch3 CC61 value 127 (on, light on) / value 0 (off, light off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggle delay on/off: press sends ch3 CC62 value 127 (on, light on) / value 0 (off, light off)."
+     },
+     {
+      "number": 3,
+      "does": "Toe switch of expression 1: press toggles wah bypass on ch3 CC60, value 127 (engaged, light on) / value 0 (bypassed, light off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah sweep: rocking sends ch3 CC74 with the pedal position as value 0-127; engaged/bypassed by its toe switch on ch3 CC60."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle distortion on/off with LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "distortion",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay on/off with LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toe switch toggles wah on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "green",
+      "label": "WAH"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep via pedal position, toe switch toggles wah",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 3,
+      "cc": 74
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   74
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Headrush Prime",
+  "controls_mentioned": [
+   "expression 1",
+   "the toe switch",
+   "footswitch 1",
+   "footswitch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle distortion on/off: press sends ch3 CC61 value 127 (on, light on) / value 0 (off, light off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggle delay on/off: press sends ch3 CC62 value 127 (on, light on) / value 0 (off, light off)."
+   },
+   {
+    "number": 3,
+    "does": "Toe switch of expression 1: press toggles wah bypass on ch3 CC60, value 127 (engaged, light on) / value 0 (bypassed, light off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah sweep: rocking sends ch3 CC74 with the pedal position as value 0-127; engaged/bypassed by its toe switch on ch3 CC60."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Headrush Prime",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 60
+    },
+    "state": "wah_on"
+   },
+   "distortion": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 61
+    },
+    "state": "distortion_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 62
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "distortion_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "distortion_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "distortion_on"
+      },
+      {
+       "op": "effect",
+       "ref": "distortion",
+       "on": {
+        "get": "distortion_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 74,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

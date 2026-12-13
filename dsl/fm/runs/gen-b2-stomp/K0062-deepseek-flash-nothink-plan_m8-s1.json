@@ -1,0 +1,175 @@
+{
+ "case": "K0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 938,
+    "output": 87,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000198,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 8128,
+    "output": 61,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.002248,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Musicom EFX switcher",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles preamp bypass on/off via ch 9 CC 88 (127 = engaged, 0 = bypassed); LED green when engaged, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the preamp loop on/off via ch 9 CC 88",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "preamp",
+      "colour": "green",
+      "label": "PREAMP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   88
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Musicom EFX switcher",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles preamp bypass on/off via ch 9 CC 88 (127 = engaged, 0 = bypassed); LED green when engaged, off when bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Musicom EFX switcher",
+   "default_channel": 1
+  },
+  "bindings": {
+   "preamp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 88
+    },
+    "state": "preamp_on"
+   }
+  },
+  "state": [
+   {
+    "id": "preamp_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "preamp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PREAMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "preamp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "preamp",
+       "on": {
+        "get": "preamp_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

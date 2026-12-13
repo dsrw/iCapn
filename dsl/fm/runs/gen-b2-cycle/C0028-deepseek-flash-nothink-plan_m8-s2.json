@@ -1,0 +1,342 @@
+{
+ "case": "C0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 967,
+    "output": 135,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000226,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 8490,
+    "output": 324,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000527,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX One",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles pitch: off -> octave up (CC 11 val 127) -> octave down (CC 12 val 127) -> octave up -> octave down ... never returns to off; LED blue for octave up, red for octave down (MIDI ch 8)."
+     },
+     {
+      "number": 2,
+      "does": "Press kills pitch and returns to off (CC 13 val 127, MIDI ch 8)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps pitch off -> octave up -> octave down -> up -> down ... never back to off; blue for up, red for down",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "pitch",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "octave_up",
+        "channel": 8,
+        "cc": 11,
+        "cc_value": 127
+       },
+       {
+        "from": "octave_up",
+        "to": "octave_down",
+        "channel": 8,
+        "cc": 12,
+        "cc_value": 127
+       },
+       {
+        "from": "octave_down",
+        "to": "octave_up",
+        "channel": 8,
+        "cc": 11,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "octave_up",
+        "colour": "blue",
+        "label": "OCT UP"
+       },
+       {
+        "value": "octave_down",
+        "colour": "red",
+        "label": "OCT DN"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Kills pitch and returns the selector to off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "pitch",
+      "value": "off",
+      "channel": 8,
+      "cc": 13,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   11,
+   12,
+   13
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HX One",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles pitch: off -> octave up (CC 11 val 127) -> octave down (CC 12 val 127) -> octave up -> octave down ... never returns to off; LED blue for octave up, red for octave down (MIDI ch 8)."
+   },
+   {
+    "number": 2,
+    "does": "Press kills pitch and returns to off (CC 13 val 127, MIDI ch 8)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX One",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "pitch",
+    "type": "enum",
+    "values": [
+     "off",
+     "octave_up",
+     "octave_down"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "pitch"
+     },
+     "cases": {
+      "off": "000000",
+      "octave_up": "0000FF",
+      "octave_down": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "pitch"
+     },
+     "cases": {
+      "off": "OFF",
+      "octave_up": "OCT UP",
+      "octave_down": "OCT DN"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "pitch"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "pitch",
+         "value": "octave_up"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 11,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "pitch"
+           },
+           "octave_up"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "pitch",
+           "value": "octave_down"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 12,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "pitch"
+             },
+             "octave_down"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "pitch",
+             "value": "octave_up"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 11,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "pitch",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 13,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

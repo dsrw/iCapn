@@ -1,0 +1,101 @@
+{
+ "name": "K0076",
+ "steps": [
+  {
+   "comment": "press 1: drive on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc30 127"
+   ],
+   "led": {
+    "1": "red"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc32 127"
+   ],
+   "led": {
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: modulation on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc31 127"
+   ],
+   "led": {
+    "2": "purple"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc50 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: modulation off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc31 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch16 cc50 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

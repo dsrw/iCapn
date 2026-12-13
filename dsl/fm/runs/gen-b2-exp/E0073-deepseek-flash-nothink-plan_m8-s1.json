@@ -1,0 +1,282 @@
+{
+ "case": "E0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 966,
+    "output": 146,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000277,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 9282,
+    "output": 184,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002704,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Small board",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "one expression pedal for the gain (exp 1)"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Riverside bypass on channel 4: CC102 value 127 to engage, value 0 to bypass; lit red."
+     },
+     {
+      "number": 2,
+      "does": "Momentary boost: sends CC60 value 127 while pressed, value 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal for gain on Exp 1, sending CC15."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Riverside bypass on ch4 CC102, lit red",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "riverside",
+      "colour": "red",
+      "label": "Riverside"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary boost CC60 127 pressed, 0 released",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "Boost"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends gain position on CC15",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   15,
+   60,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Small board",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "one expression pedal for the gain (exp 1)"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Riverside bypass on channel 4: CC102 value 127 to engage, value 0 to bypass; lit red."
+   },
+   {
+    "number": 2,
+    "does": "Momentary boost: sends CC60 value 127 while pressed, value 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal for gain on Exp 1, sending CC15."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Small board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "riverside": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "riverside_on"
+   }
+  },
+  "state": [
+   {
+    "id": "riverside_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "riverside_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Riverside",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "riverside_on"
+      },
+      {
+       "op": "effect",
+       "ref": "riverside",
+       "on": {
+        "get": "riverside_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 60,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

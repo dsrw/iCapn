@@ -1,0 +1,673 @@
+{
+ "case": "P0052",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1010,
+    "output": 265,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000433,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 9300,
+    "output": 285,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002756,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 9666,
+    "output": 292,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000541,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 9666,
+    "output": 285,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000495,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ventris",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the 'hall' reverb engine bypass on ch8 CC60; colour radio (red when hall engaged, off when bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the 'shimmer' reverb engine bypass on ch8 CC61; colour radio (red when shimmer engaged, off when bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the 'delay' bypass on ch8 CC62; colour radio (red when delay on, off when bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the 'drive' bypass on ch8 CC63; colour radio (red when drive on, off when bypassed)."
+     },
+     {
+      "number": 5,
+      "does": "Restores the default: sends hall on (ch8 CC60 value 127), shimmer on (ch8 CC61 value 127), delay off (ch8 CC62 value 0), drive off (ch8 CC63 value 0); colour radio."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle hall reverb bypass on CC60",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hall",
+      "colour": "red",
+      "label": "HALL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle shimmer reverb bypass on CC61",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "shimmer",
+      "colour": "red",
+      "label": "SHIMMER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on CC62",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on CC63",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Restore default: hall and shimmer on, delay and drive off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "delay",
+       "drive",
+       "shimmer"
+      ],
+      "effects_on": [
+       "hall"
+      ],
+      "colour": "red",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 20
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Ventris",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the 'hall' reverb engine bypass on ch8 CC60; colour radio (red when hall engaged, off when bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the 'shimmer' reverb engine bypass on ch8 CC61; colour radio (red when shimmer engaged, off when bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the 'delay' bypass on ch8 CC62; colour radio (red when delay on, off when bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the 'drive' bypass on ch8 CC63; colour radio (red when drive on, off when bypassed)."
+     },
+     {
+      "number": 5,
+      "does": "Restores the default: sends hall on (ch8 CC60 value 127), shimmer on (ch8 CC61 value 127), delay off (ch8 CC62 value 0), drive off (ch8 CC63 value 0); colour radio."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle hall reverb bypass on CC60",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hall",
+      "colour": "red",
+      "label": "HALL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle shimmer reverb bypass on CC61",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "shimmer",
+      "colour": "red",
+      "label": "SHIMMER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on CC62",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on CC63",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Restore default: hall and shimmer on, delay and drive off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "shimmer",
+       "delay",
+       "drive"
+      ],
+      "effects_on": [
+       "hall"
+      ],
+      "colour": "red",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle hall reverb bypass on CC60\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"hall\", \"colour\": \"red\", \"label\": \"HALL\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle shimmer reverb bypass on CC61\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"shimmer\", \"colour\": \"red\", \"label\": \"SHIMMER\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle delay bypass on CC62\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"red\", \"label\": \"DELAY\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle drive bypass on CC63\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"red\", \"label\": \"DRIVE\"}}, \"sw5\": {\"what_it_must_do\": \"Restore default: hall and shimmer on, delay and drive off\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"delay\", \"drive\", \"shimmer\"], \"effects_on\": [\"hall\"], \"colour\": \"red\", \"label\": \"RESET\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: midi want @[\"cc ch8 cc60 0\", \"cc ch8 cc61 127\"] got @[\"cc ch8 cc61 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 19,
+    "checks": 20
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Ventris",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the 'hall' reverb engine bypass on ch8 CC60; colour radio (red when hall engaged, off when bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the 'shimmer' reverb engine bypass on ch8 CC61; colour radio (red when shimmer engaged, off when bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the 'delay' bypass on ch8 CC62; colour radio (red when delay on, off when bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the 'drive' bypass on ch8 CC63; colour radio (red when drive on, off when bypassed)."
+     },
+     {
+      "number": 5,
+      "does": "Restores the default: sends hall on (ch8 CC60 value 127), shimmer on (ch8 CC61 value 127), delay off (ch8 CC62 value 0), drive off (ch8 CC63 value 0); colour radio."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle hall reverb bypass on CC60",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hall",
+      "colour": "red",
+      "label": "HALL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle shimmer reverb bypass on CC61",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "shimmer",
+      "colour": "red",
+      "label": "SHIMMER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on CC62",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "red",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on CC63",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Restore default: hall and shimmer on, delay and drive off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "shimmer",
+       "delay",
+       "drive"
+      ],
+      "effects_on": [
+       "hall"
+      ],
+      "colour": "red",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle hall reverb bypass on CC60\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"hall\", \"colour\": \"red\", \"label\": \"HALL\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle shimmer reverb bypass on CC61\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"shimmer\", \"colour\": \"red\", \"label\": \"SHIMMER\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle delay bypass on CC62\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"red\", \"label\": \"DELAY\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle drive bypass on CC63\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"red\", \"label\": \"DRIVE\"}}, \"sw5\": {\"what_it_must_do\": \"Restore default: hall and shimmer on, delay and drive off\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"shimmer\", \"delay\", \"drive\"], \"effects_on\": [\"hall\"], \"colour\": \"red\", \"label\": \"RESET\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: midi want @[\"cc ch8 cc60 0\", \"cc ch8 cc61 127\"] got @[\"cc ch8 cc61 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 19,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Ventris",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the 'hall' reverb engine bypass on ch8 CC60; colour radio (red when hall engaged, off when bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the 'shimmer' reverb engine bypass on ch8 CC61; colour radio (red when shimmer engaged, off when bypassed)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the 'delay' bypass on ch8 CC62; colour radio (red when delay on, off when bypassed)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the 'drive' bypass on ch8 CC63; colour radio (red when drive on, off when bypassed)."
+   },
+   {
+    "number": 5,
+    "does": "Restores the default: sends hall on (ch8 CC60 value 127), shimmer on (ch8 CC61 value 127), delay off (ch8 CC62 value 0), drive off (ch8 CC63 value 0); colour radio."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ventris",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hall": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 60
+    },
+    "state": "hall_on"
+   },
+   "shimmer": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 61
+    },
+    "state": "shimmer_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 62
+    },
+    "state": "delay_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 63
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hall_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "shimmer_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hall_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "HALL",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hall_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hall",
+       "on": {
+        "get": "hall_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "shimmer_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SHIMMER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "shimmer_on"
+      },
+      {
+       "op": "effect",
+       "ref": "shimmer",
+       "on": {
+        "get": "shimmer_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "shimmer_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "shimmer",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "hall_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "hall",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 5.3,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 19,
+  "fails": [
+   "press 2: midi want @[\"cc ch8 cc60 0\", \"cc ch8 cc61 127\"] got @[\"cc ch8 cc61 127\"]"
+  ]
+ },
+ "invented": []
+}

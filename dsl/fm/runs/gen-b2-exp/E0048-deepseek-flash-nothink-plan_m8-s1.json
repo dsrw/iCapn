@@ -1,0 +1,432 @@
+{
+ "case": "E0048",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.47,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 985,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00037,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 9668,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002904,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Mark VII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on ch14 (channel 1); lit green only when channel 1 is active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on ch14 (channel 2); lit orange only when channel 2 is active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on ch14 (channel 3); lit red only when channel 3 is active."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles the amp's boost on/off via ch14 CC20 (bypass), no colour specified."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls master volume, sending ch14 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 (PC 1), lit green only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 14,
+      "program": 1,
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 (PC 2), lit orange only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 14,
+      "program": 2,
+      "colour": "orange",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 (PC 3), lit red only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 14,
+      "program": 3,
+      "colour": "red",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the amp's boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "BOOST"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Master volume via CC7 on ch14",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 14,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   14
+  ],
+  "ccs": [
+   7,
+   20
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mesa Mark VII",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on ch14 (channel 1); lit green only when channel 1 is active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on ch14 (channel 2); lit orange only when channel 2 is active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 3 on ch14 (channel 3); lit red only when channel 3 is active."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles the amp's boost on/off via ch14 CC20 (bypass), no colour specified."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls master volume, sending ch14 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Mark VII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 20
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

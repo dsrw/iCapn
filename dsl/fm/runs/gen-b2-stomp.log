@@ -1,0 +1,7 @@
+
+gen-b2-stomp
+| teacher | mode | scored | lost to network | first answer fully correct | after corrections | checks passed | median s/case | mean s/case (outliers dropped) | $/case |
+|---|---|---|---|---|---|---|---|---|---|
+| deepseek-flash-nothink | plan/m8 | 160 | 0 | 158/160 (99%) | 160/160 (100%) | 100% | 2 | 3 (2 dropped) | 0.0020 |
+balance: 29.26 USD | estimated spend so far: $5.9687
+gen done: gen-b2-stomp at Sun 13 Dec 2026 12:23:25 AST

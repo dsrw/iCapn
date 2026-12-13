@@ -1,0 +1,320 @@
+{
+ "case": "P0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 980,
+    "output": 191,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000297,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 8770,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000456,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal VP4",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 70 on channel 12 to select preset and sends CC37 value 0 on channel 12 to turn drive on; mutually exclusive radio with switch 2 \u2014 selecting it turns phaser off (CC45 value 127)."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 71 on channel 12 to select preset and sends CC45 value 0 on channel 12 to turn phaser on; mutually exclusive radio with switch 1 \u2014 selecting it turns drive off (CC37 value 127)."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends CC14 value 127 on channel 12 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 70 and turn drive on; radio with switch 2, turning phaser off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "drive",
+      "member": "drive",
+      "channel": 12,
+      "program": 70,
+      "colour": "green",
+      "label": "1 DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 71 and turn phaser on; radio with switch 1, turning drive off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 12,
+      "program": 71,
+      "colour": "blue",
+      "label": "2 PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC14 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   14,
+   37,
+   45
+  ],
+  "programs": [
+   70,
+   71
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal VP4",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 70 on channel 12 to select preset and sends CC37 value 0 on channel 12 to turn drive on; mutually exclusive radio with switch 2 \u2014 selecting it turns phaser off (CC45 value 127)."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 71 on channel 12 to select preset and sends CC45 value 0 on channel 12 to turn phaser on; mutually exclusive radio with switch 1 \u2014 selecting it turns drive off (CC37 value 127)."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends CC14 value 127 on channel 12 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal VP4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 37
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 45
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "drive",
+     "phaser"
+    ],
+    "default": "drive"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "drive": "drive",
+     "phaser": "phaser"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "drive"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "1 DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "drive"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 70
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "2 PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "phaser"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 71
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

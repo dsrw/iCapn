@@ -1,0 +1,468 @@
+{
+ "case": "C0063",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 960,
+    "output": 205,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000346,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 8955,
+    "output": 545,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002927,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE1000 (ch 8)",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 20 on channel 8 to recall preset 1; radio button."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 21 on channel 8 to recall preset 2; radio button."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 22 on channel 8 to recall preset 3; radio button."
+     },
+     {
+      "number": 4,
+      "does": "Steps scene A/B/C on CC 25 with values 0/1/2 on channel 8; red/green/blue."
+     },
+     {
+      "number": 5,
+      "does": "Sends tap tempo CC 26 value 127 on channel 8."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 20, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 8,
+      "program": 20,
+      "colour": "red",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 21, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "2",
+      "member": "none",
+      "channel": 8,
+      "program": 21,
+      "colour": "green",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 22, radio-style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "3",
+      "member": "none",
+      "channel": 8,
+      "program": 22,
+      "colour": "blue",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Step scene A/B/C on CC 25 values 0/1/2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 8,
+      "cc": 25,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "red",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "green",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "blue",
+        "label": "C",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo CC 26 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 26,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   25,
+   26
+  ],
+  "programs": [
+   20,
+   21,
+   22
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mooer GE1000 (ch 8)",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 20 on channel 8 to recall preset 1; radio button."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 21 on channel 8 to recall preset 2; radio button."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 22 on channel 8 to recall preset 3; radio button."
+   },
+   {
+    "number": 4,
+    "does": "Steps scene A/B/C on CC 25 with values 0/1/2 on channel 8; red/green/blue."
+   },
+   {
+    "number": 5,
+    "does": "Sends tap tempo CC 26 value 127 on channel 8."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE1000 (ch 8)",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C"
+    ],
+    "default": "A"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "FF0000",
+      "B": "00FF00",
+      "C": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 25,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1,
+          "C": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 26,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

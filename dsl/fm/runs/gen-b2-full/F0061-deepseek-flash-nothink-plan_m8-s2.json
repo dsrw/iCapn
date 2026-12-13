@@ -1,0 +1,564 @@
+{
+ "case": "F0061",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1014,
+    "output": 265,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000396,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.83,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 10336,
+    "output": 380,
+    "reasoning": null,
+    "cache_hit": 9984
+   },
+   "error": null,
+   "usd": 0.000622,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero One",
+    "controls_mentioned": [
+     "1 noise gate",
+     "2 drive",
+     "3 phaser",
+     "4 delay",
+     "5 reverb",
+     "6 = panic",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the noise gate bypass: ch9 CC70, white."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the drive bypass: ch9 CC71, orange."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the phaser bypass: ch9 CC72, purple."
+     },
+     {
+      "number": 4,
+      "does": "Toggles the delay bypass: ch9 CC73, blue."
+     },
+     {
+      "number": 5,
+      "does": "Toggles the reverb bypass: ch9 CC74, cyan."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turns everything on switches 1-5 off \u2014 sends ch9 CC70-CC74 bypass-on values."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah sweep on ch9 CC11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the noise gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gate",
+      "colour": "white",
+      "label": "GATE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle the phaser on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle the reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: turn all effects off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "gate",
+       "drive",
+       "phaser",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep as CC11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   11,
+   70,
+   71,
+   72,
+   73,
+   74
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Ampero One",
+  "controls_mentioned": [
+   "1 noise gate",
+   "2 drive",
+   "3 phaser",
+   "4 delay",
+   "5 reverb",
+   "6 = panic",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the noise gate bypass: ch9 CC70, white."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the drive bypass: ch9 CC71, orange."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the phaser bypass: ch9 CC72, purple."
+   },
+   {
+    "number": 4,
+    "does": "Toggles the delay bypass: ch9 CC73, blue."
+   },
+   {
+    "number": 5,
+    "does": "Toggles the reverb bypass: ch9 CC74, cyan."
+   },
+   {
+    "number": 6,
+    "does": "Panic: turns everything on switches 1-5 off \u2014 sends ch9 CC70-CC74 bypass-on values."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah sweep on ch9 CC11."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero One",
+   "default_channel": 1
+  },
+  "bindings": {
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 70
+    },
+    "state": "gate_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 71
+    },
+    "state": "drive_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 72
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 73
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 74
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gate_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "GATE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": {
+        "get": "gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "gate_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

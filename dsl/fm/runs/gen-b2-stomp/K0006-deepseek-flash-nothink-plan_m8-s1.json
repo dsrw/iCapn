@@ -1,0 +1,981 @@
+{
+ "case": "K0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 1101,
+    "output": 497,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000739,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.09,
+   "tok": {
+    "prompt": 10901,
+    "output": 659,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.00361,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.27,
+   "wall": 2.31,
+   "tok": {
+    "prompt": 11687,
+    "output": 660,
+    "reasoning": null,
+    "cache_hit": 10880
+   },
+   "error": null,
+   "usd": 0.001099,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "1 loop 1",
+     "2 loop 2",
+     "3 loop 3",
+     "4 loop 4",
+     "5 loop 5",
+     "6 loop 6",
+     "7 loop 7",
+     "8 loop 8",
+     "9 tap tempo out",
+     "10 all eight loops off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles loop 1 latching on/off via ch14 CC1 (0/127); red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles loop 2 latching on/off via ch14 CC2 (0/127); orange."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles loop 3 latching on/off via ch14 CC3 (0/127); yellow."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles loop 4 latching on/off via ch14 CC4 (0/127)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles loop 5 latching on/off via ch14 CC5 (0/127)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles loop 6 latching on/off via ch14 CC6 (0/127); blue."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles loop 7 latching on/off via ch14 CC7 (0/127)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles loop 8 latching on/off via ch14 CC8 (0/127); white."
+     },
+     {
+      "number": 9,
+      "does": "Press sends ch14 CC9 value 127 (tap tempo out)."
+     },
+     {
+      "number": 10,
+      "does": "Press turns all eight loops off via ch14 CC1\u2013CC8 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for loop 1 via CC1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_1",
+      "colour": "red",
+      "label": "LOOP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off for loop 2 via CC2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_2",
+      "colour": "orange",
+      "label": "LOOP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off for loop 3 via CC3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_3",
+      "colour": "yellow",
+      "label": "LOOP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching on/off for loop 4 via CC4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_4",
+      "colour": "off",
+      "label": "LOOP 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching on/off for loop 5 via CC5",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_5",
+      "colour": "off",
+      "label": "LOOP 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching on/off for loop 6 via CC6",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_6",
+      "colour": "blue",
+      "label": "LOOP 6"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Latching on/off for loop 7 via CC7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_7",
+      "colour": "off",
+      "label": "LOOP 7"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Latching on/off for loop 8 via CC8",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_8",
+      "colour": "white",
+      "label": "LOOP 8"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Sends tap tempo CC9 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 9,
+      "value": 127,
+      "release_value": -1,
+      "colour": "off",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turns all eight loops off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "loop_1",
+       "loop_2",
+       "loop_3",
+       "loop_4",
+       "loop_5",
+       "loop_6",
+       "loop_7",
+       "loop_8"
+      ],
+      "effects_on": [],
+      "colour": "off",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 51,
+    "checks": 55
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "1 loop 1",
+     "2 loop 2",
+     "3 loop 3",
+     "4 loop 4",
+     "5 loop 5",
+     "6 loop 6",
+     "7 loop 7",
+     "8 loop 8",
+     "9 tap tempo out",
+     "10 all eight loops off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles loop 1 latching on/off via ch14 CC1 (0/127); red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles loop 2 latching on/off via ch14 CC2 (0/127); orange."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles loop 3 latching on/off via ch14 CC3 (0/127); yellow."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles loop 4 latching on/off via ch14 CC4 (0/127)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles loop 5 latching on/off via ch14 CC5 (0/127)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles loop 6 latching on/off via ch14 CC6 (0/127); blue."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles loop 7 latching on/off via ch14 CC7 (0/127)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles loop 8 latching on/off via ch14 CC8 (0/127); white."
+     },
+     {
+      "number": 9,
+      "does": "Press sends ch14 CC9 value 127 (tap tempo out)."
+     },
+     {
+      "number": 10,
+      "does": "Press turns all eight loops off via ch14 CC1\u2013CC8 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for loop 1 via CC1",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_1",
+      "colour": "red",
+      "label": "LOOP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off for loop 2 via CC2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_2",
+      "colour": "orange",
+      "label": "LOOP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off for loop 3 via CC3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_3",
+      "colour": "yellow",
+      "label": "LOOP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching on/off for loop 4 via CC4",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_4",
+      "colour": "green",
+      "label": "LOOP 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching on/off for loop 5 via CC5",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_5",
+      "colour": "cyan",
+      "label": "LOOP 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching on/off for loop 6 via CC6",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_6",
+      "colour": "blue",
+      "label": "LOOP 6"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Latching on/off for loop 7 via CC7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_7",
+      "colour": "purple",
+      "label": "LOOP 7"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Latching on/off for loop 8 via CC8",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop_8",
+      "colour": "white",
+      "label": "LOOP 8"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Sends tap tempo CC9 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 9,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turns all eight loops off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "loop_1",
+       "loop_2",
+       "loop_3",
+       "loop_4",
+       "loop_5",
+       "loop_6",
+       "loop_7",
+       "loop_8"
+      ],
+      "effects_on": [],
+      "colour": "grey",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Latching on/off for loop 1 via CC1\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_1\", \"colour\": \"red\", \"label\": \"LOOP 1\"}}, \"sw2\": {\"what_it_must_do\": \"Latching on/off for loop 2 via CC2\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_2\", \"colour\": \"orange\", \"label\": \"LOOP 2\"}}, \"sw3\": {\"what_it_must_do\": \"Latching on/off for loop 3 via CC3\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_3\", \"colour\": \"yellow\", \"label\": \"LOOP 3\"}}, \"sw4\": {\"what_it_must_do\": \"Latching on/off for loop 4 via CC4\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_4\", \"colour\": \"off\", \"label\": \"LOOP 4\"}}, \"sw5\": {\"what_it_must_do\": \"Latching on/off for loop 5 via CC5\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_5\", \"colour\": \"off\", \"label\": \"LOOP 5\"}}, \"sw6\": {\"what_it_must_do\": \"Latching on/off for loop 6 via CC6\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_6\", \"colour\": \"blue\", \"label\": \"LOOP 6\"}}, \"sw7\": {\"what_it_must_do\": \"Latching on/off for loop 7 via CC7\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_7\", \"colour\": \"off\", \"label\": \"LOOP 7\"}}, \"sw8\": {\"what_it_must_do\": \"Latching on/off for loop 8 via CC8\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"loop_8\", \"colour\": \"white\", \"label\": \"LOOP 8\"}}, \"sw9\": {\"what_it_must_do\": \"Sends tap tempo CC9 value 127 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 14, \"cc\": 9, \"value\": 127, \"release_value\": -1, \"colour\": \"off\", \"label\": \"TAP\"}}, \"sw10\": {\"what_it_must_do\": \"Turns all eight loops off\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"loop_1\", \"loop_2\", \"loop_3\", \"loop_4\", \"loop_5\", \"loop_6\", \"loop_7\", \"loop_8\"], \"effects_on\": [], \"colour\": \"off\", \"label\": \"ALL OFF\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 7: loop_7 on: led 7 want lit got dark (000000)\n- press 5: loop_5 on: led 5 want lit got dark (000000)\n- press 4: loop_4 on: led 4 want lit got dark (000000)\n- press 4: loop_4 on: led 4 want lit got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 55,
+    "checks": 55
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss ES-8",
+  "controls_mentioned": [
+   "1 loop 1",
+   "2 loop 2",
+   "3 loop 3",
+   "4 loop 4",
+   "5 loop 5",
+   "6 loop 6",
+   "7 loop 7",
+   "8 loop 8",
+   "9 tap tempo out",
+   "10 all eight loops off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles loop 1 latching on/off via ch14 CC1 (0/127); red."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles loop 2 latching on/off via ch14 CC2 (0/127); orange."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles loop 3 latching on/off via ch14 CC3 (0/127); yellow."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles loop 4 latching on/off via ch14 CC4 (0/127)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles loop 5 latching on/off via ch14 CC5 (0/127)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles loop 6 latching on/off via ch14 CC6 (0/127); blue."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles loop 7 latching on/off via ch14 CC7 (0/127)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles loop 8 latching on/off via ch14 CC8 (0/127); white."
+   },
+   {
+    "number": 9,
+    "does": "Press sends ch14 CC9 value 127 (tap tempo out)."
+   },
+   {
+    "number": 10,
+    "does": "Press turns all eight loops off via ch14 CC1\u2013CC8 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 6.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss ES-8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "loop_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 1
+    },
+    "state": "loop_1_on"
+   },
+   "loop_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 2
+    },
+    "state": "loop_2_on"
+   },
+   "loop_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 3
+    },
+    "state": "loop_3_on"
+   },
+   "loop_4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 4
+    },
+    "state": "loop_4_on"
+   },
+   "loop_5": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 5
+    },
+    "state": "loop_5_on"
+   },
+   "loop_6": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 6
+    },
+    "state": "loop_6_on"
+   },
+   "loop_7": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 7
+    },
+    "state": "loop_7_on"
+   },
+   "loop_8": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 8
+    },
+    "state": "loop_8_on"
+   }
+  },
+  "state": [
+   {
+    "id": "loop_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_5_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_6_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_7_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_8_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_1_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "LOOP 1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_1",
+       "on": {
+        "get": "loop_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_2_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "LOOP 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_2",
+       "on": {
+        "get": "loop_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_3_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "LOOP 3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_3",
+       "on": {
+        "get": "loop_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_4_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "LOOP 4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_4_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_4",
+       "on": {
+        "get": "loop_4_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_5_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "LOOP 5",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_5_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_5",
+       "on": {
+        "get": "loop_5_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_6_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LOOP 6",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_6_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_6",
+       "on": {
+        "get": "loop_6_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_7_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "LOOP 7",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_7_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_7",
+       "on": {
+        "get": "loop_7_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_8_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "LOOP 8",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_8_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop_8",
+       "on": {
+        "get": "loop_8_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFA000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 9,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "808080",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop_1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_2_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_2",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_3_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_3",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_4_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_4",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_5_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_5",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_6_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_6",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_7_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_7",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "loop_8_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "loop_8",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 6.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 51,
+  "checks": 55
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 55,
+  "passed": 55,
+  "fails": []
+ },
+ "invented": []
+}

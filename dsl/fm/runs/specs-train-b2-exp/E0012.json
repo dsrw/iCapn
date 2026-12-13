@@ -1,0 +1,50 @@
+{
+ "name": "E0012",
+ "steps": [
+  {
+   "comment": "exp 1 to 0",
+   "expression": 1,
+   "action": "change",
+   "position": 0,
+   "expect_midi": [
+    "cc ch4 cc13 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 100",
+   "expression": 1,
+   "action": "change",
+   "position": 100,
+   "expect_midi": [
+    "cc ch4 cc13 100"
+   ]
+  },
+  {
+   "comment": "exp 2 to 70",
+   "expression": 2,
+   "action": "change",
+   "position": 70,
+   "expect_midi": [
+    "cc ch4 cc25 70"
+   ]
+  },
+  {
+   "comment": "exp 2 to 10",
+   "expression": 2,
+   "action": "change",
+   "position": 10,
+   "expect_midi": [
+    "cc ch4 cc25 10"
+   ]
+  },
+  {
+   "comment": "exp 1 to 55",
+   "expression": 1,
+   "action": "change",
+   "position": 55,
+   "expect_midi": [
+    "cc ch4 cc13 55"
+   ]
+  }
+ ]
+}

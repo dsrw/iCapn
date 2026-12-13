@@ -1,0 +1,311 @@
+{
+ "case": "C0075",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 977,
+    "output": 133,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 9172,
+    "output": 222,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000384,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Deco v2",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Deco bypass on channel 5 via CC102 (bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Flips the doubletracker mode: sends CC23 value 0 for Lag or value 127 for Wow on channel 5, starting in Lag; switch lights cyan for Lag and purple for Wow."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal controlling the Saturation knob on channel 5 via CC15."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Deco bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "deco",
+      "colour": "blue",
+      "label": "Deco"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Flip doubletracker Lag/Wow, starting on Lag",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "doubletracker_mode",
+      "channel": 5,
+      "cc": 23,
+      "steps": [
+       {
+        "value": "lag",
+        "colour": "cyan",
+        "label": "Lag",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "wow",
+        "colour": "purple",
+        "label": "Wow",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends Saturation knob position",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   15,
+   23,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Deco v2",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Deco bypass on channel 5 via CC102 (bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Flips the doubletracker mode: sends CC23 value 0 for Lag or value 127 for Wow on channel 5, starting in Lag; switch lights cyan for Lag and purple for Wow."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal controlling the Saturation knob on channel 5 via CC15."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Deco v2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "deco": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "deco_on"
+   }
+  },
+  "state": [
+   {
+    "id": "deco_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "doubletracker_mode",
+    "type": "enum",
+    "values": [
+     "lag",
+     "wow"
+    ],
+    "default": "lag"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "deco_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Deco",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "deco_on"
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": {
+        "get": "deco_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "doubletracker_mode"
+     },
+     "cases": {
+      "lag": "00FFFF",
+      "wow": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "doubletracker_mode"
+     },
+     "cases": {
+      "lag": "Lag",
+      "wow": "Wow"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "doubletracker_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 23,
+        "value": {
+         "match": {
+          "get": "doubletracker_mode"
+         },
+         "cases": {
+          "lag": 0,
+          "wow": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

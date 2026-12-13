@@ -1,0 +1,72 @@
+{
+ "name": "E0006",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc58 127"
+   ],
+   "led": {
+    "1": "purple"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 5",
+   "expression": 1,
+   "action": "change",
+   "position": 5,
+   "expect_midi": [
+    "cc ch4 cc18 5"
+   ]
+  },
+  {
+   "comment": "exp 1 to 70",
+   "expression": 1,
+   "action": "change",
+   "position": 70,
+   "expect_midi": [
+    "cc ch4 cc18 70"
+   ]
+  },
+  {
+   "comment": "exp 1 to 126",
+   "expression": 1,
+   "action": "change",
+   "position": 126,
+   "expect_midi": [
+    "cc ch4 cc18 126"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc58 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

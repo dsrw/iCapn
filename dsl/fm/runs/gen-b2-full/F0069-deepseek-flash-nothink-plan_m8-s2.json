@@ -1,0 +1,614 @@
+{
+ "case": "F0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 1011,
+    "output": 315,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000456,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.16,
+   "wall": 2.21,
+   "tok": {
+    "prompt": 9899,
+    "output": 695,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.001019,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects H90 program PC 0 on ch 1; lit as the active program (one of 1-3 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Selects H90 program PC 1 on ch 1; lit as the active program (one of 1-3 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Selects H90 program PC 2 on ch 1; lit as the active program (one of 1-3 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles preset A on/off via bypass CC30 on ch 1."
+     },
+     {
+      "number": 5,
+      "does": "Toggles preset B on/off via bypass CC31 on ch 1."
+     },
+     {
+      "number": 6,
+      "does": "HotSwitch: momentary CC 45 on ch 1, sends 127 while held and 0 on release."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC 46 value 127 on ch 1."
+     },
+     {
+      "number": 8,
+      "does": "Turns both preset A and preset B off (bypass CC30 and CC31 on ch 1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select H90 program PC 0, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "program_0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select H90 program PC 1, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "program_1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select H90 program PC 2, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "h90_program",
+      "value": "program_2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "red",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle preset A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "preset_a",
+      "colour": "green",
+      "label": "A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle preset B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "preset_b",
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "HotSwitch momentary CC 45, 127 held / 0 release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 1,
+      "cc": 45,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "HOT"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo: send CC 46 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 46,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Turn preset A and B both off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "preset_a",
+       "preset_b"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "A+B OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   30,
+   31,
+   45,
+   46
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects H90 program PC 0 on ch 1; lit as the active program (one of 1-3 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Selects H90 program PC 1 on ch 1; lit as the active program (one of 1-3 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Selects H90 program PC 2 on ch 1; lit as the active program (one of 1-3 lit)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles preset A on/off via bypass CC30 on ch 1."
+   },
+   {
+    "number": 5,
+    "does": "Toggles preset B on/off via bypass CC31 on ch 1."
+   },
+   {
+    "number": 6,
+    "does": "HotSwitch: momentary CC 45 on ch 1, sends 127 while held and 0 on release."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends CC 46 value 127 on ch 1."
+   },
+   {
+    "number": 8,
+    "does": "Turns both preset A and preset B off (bypass CC30 and CC31 on ch 1)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "bindings": {
+   "preset_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 30
+    },
+    "state": "preset_a_on"
+   },
+   "preset_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 31
+    },
+    "state": "preset_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "preset_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "h90_program",
+    "type": "enum",
+    "values": [
+     "program_0",
+     "program_1",
+     "program_2"
+    ],
+    "default": "program_0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "h90_program",
+    "kind": "radio",
+    "state": "h90_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "program_0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "program_0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "program_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "program_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "h90_program",
+          "prop": "active"
+         },
+         "program_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "h90_program",
+       "value": "program_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "preset_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "preset_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "preset_a",
+       "on": {
+        "get": "preset_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "preset_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "preset_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "preset_b",
+       "on": {
+        "get": "preset_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 45,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 46,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "A+B OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "preset_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "preset_a",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "preset_b_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "preset_b",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

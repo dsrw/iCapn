@@ -1,0 +1,809 @@
+{
+ "case": "C0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1069,
+    "output": 401,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000538,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 10240,
+    "output": 618,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000954,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.94,
+   "tok": {
+    "prompt": 10962,
+    "output": 616,
+    "reasoning": null,
+    "cache_hit": 10112
+   },
+   "error": null,
+   "usd": 0.001055,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GX-100",
+    "controls_mentioned": [
+     "1 comp",
+     "2 blues driver",
+     "3 chorus",
+     "4 delay",
+     "5 reverb",
+     "6 tap tempo",
+     "7 delay time stepper",
+     "8 reset to 1/4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on MIDI ch10 CC20 (127 = comp on, 0 = comp off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles blues driver bypass on MIDI ch10 CC21 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles chorus bypass on MIDI ch10 CC22 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass on MIDI ch10 CC23 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb bypass on MIDI ch10 CC24 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo on MIDI ch10 CC80 value 127; no colour specified."
+     },
+     {
+      "number": 7,
+      "does": "Press steps delay time division 1/4 -> dotted 1/8 -> 1/8 -> 1/4 on MIDI ch10 CC81 values 0 / 1 / 2, displaying the current division; no colour specified."
+     },
+     {
+      "number": 8,
+      "does": "Press resets switch 7 to 1/4 and sends MIDI ch10 CC81 value 0; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass on ch10 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "grey",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle blues driver bypass on ch10 CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "blues_driver",
+      "colour": "grey",
+      "label": "BD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass on ch10 CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "grey",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass on ch10 CC23",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "grey",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb bypass on ch10 CC24",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "grey",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "grey",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Step delay division 1/4 -> dotted 1/8 -> 1/8 -> back to 1/4 on CC81",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_div",
+      "channel": 10,
+      "cc": 81,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "grey",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_1/8",
+        "colour": "grey",
+        "label": "D.1/8",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "1/8",
+        "colour": "grey",
+        "label": "1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Reset delay division to 1/4 and send CC81 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "delay_div",
+      "value": "1/4",
+      "channel": 10,
+      "cc": 81,
+      "cc_value": 0,
+      "colour": "grey",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 23
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Boss GX-100",
+    "controls_mentioned": [
+     "1 comp",
+     "2 blues driver",
+     "3 chorus",
+     "4 delay",
+     "5 reverb",
+     "6 tap tempo",
+     "7 delay time stepper",
+     "8 reset to 1/4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on MIDI ch10 CC20 (127 = comp on, 0 = comp off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles blues driver bypass on MIDI ch10 CC21 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles chorus bypass on MIDI ch10 CC22 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass on MIDI ch10 CC23 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb bypass on MIDI ch10 CC24 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo on MIDI ch10 CC80 value 127; no colour specified."
+     },
+     {
+      "number": 7,
+      "does": "Press steps delay time division 1/4 -> dotted 1/8 -> 1/8 -> 1/4 on MIDI ch10 CC81 values 0 / 1 / 2, displaying the current division; no colour specified."
+     },
+     {
+      "number": 8,
+      "does": "Press resets switch 7 to 1/4 and sends MIDI ch10 CC81 value 0; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass on ch10 CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "grey",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle blues driver bypass on ch10 CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "blues_driver",
+      "colour": "grey",
+      "label": "BD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass on ch10 CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "grey",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass on ch10 CC23",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "grey",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb bypass on ch10 CC24",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "grey",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "grey",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Step delay division 1/4 -> dotted 1/8 -> 1/8 -> back to 1/4 on CC81",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_div",
+      "channel": 10,
+      "cc": 81,
+      "steps": [
+       {
+        "value": "1/4",
+        "colour": "grey",
+        "label": "1/4",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "dotted_1/8",
+        "colour": "grey",
+        "label": "1/8.",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "1/8",
+        "colour": "grey",
+        "label": "1/8",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Reset delay division to 1/4 and send CC81 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "delay_div",
+      "value": "1/4",
+      "channel": 10,
+      "cc": 81,
+      "cc_value": 0,
+      "colour": "grey",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle comp bypass on ch10 CC20\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"comp\", \"colour\": \"grey\", \"label\": \"COMP\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle blues driver bypass on ch10 CC21\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"blues_driver\", \"colour\": \"grey\", \"label\": \"BD\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle chorus bypass on ch10 CC22\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"grey\", \"label\": \"CHORUS\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle delay bypass on ch10 CC23\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"grey\", \"label\": \"DELAY\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle reverb bypass on ch10 CC24\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"reverb\", \"colour\": \"grey\", \"label\": \"REVERB\"}}, \"sw6\": {\"what_it_must_do\": \"Send tap tempo CC80 value 127\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 10, \"cc\": 80, \"value\": 127, \"release_value\": -1, \"colour\": \"grey\", \"label\": \"TAP\"}}, \"sw7\": {\"what_it_must_do\": \"Step delay division 1/4 -> dotted 1/8 -> 1/8 -> back to 1/4 on CC81\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"delay_div\", \"channel\": 10, \"cc\": 81, \"steps\": [{\"value\": \"1/4\", \"colour\": \"grey\", \"label\": \"1/4\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"dotted_1/8\", \"colour\": \"grey\", \"label\": \"D.1/8\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"1/8\", \"colour\": \"grey\", \"label\": \"1/8\", \"cc_value\": 2, \"cc\": -1}]}}, \"sw8\": {\"what_it_must_do\": \"Reset delay division to 1/4 and send CC81 value 0\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"delay_div\", \"value\": \"1/4\", \"channel\": 10, \"cc\": 81, \"cc_value\": 0, \"colour\": \"grey\", \"label\": \"RESET\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 7: label 7 want one of [\"dot\",\"1/8.\",\"3/16\"] got 'D.1/8'\n- press 7: label 7 want one of [\"dot\",\"1/8.\",\"3/16\"] got 'D.1/8'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8,
+   10
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GX-100",
+  "controls_mentioned": [
+   "1 comp",
+   "2 blues driver",
+   "3 chorus",
+   "4 delay",
+   "5 reverb",
+   "6 tap tempo",
+   "7 delay time stepper",
+   "8 reset to 1/4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles comp bypass on MIDI ch10 CC20 (127 = comp on, 0 = comp off); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles blues driver bypass on MIDI ch10 CC21 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles chorus bypass on MIDI ch10 CC22 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay bypass on MIDI ch10 CC23 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles reverb bypass on MIDI ch10 CC24 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 6,
+    "does": "Press sends tap tempo on MIDI ch10 CC80 value 127; no colour specified."
+   },
+   {
+    "number": 7,
+    "does": "Press steps delay time division 1/4 -> dotted 1/8 -> 1/8 -> 1/4 on MIDI ch10 CC81 values 0 / 1 / 2, displaying the current division; no colour specified."
+   },
+   {
+    "number": 8,
+    "does": "Press resets switch 7 to 1/4 and sends MIDI ch10 CC81 value 0; no colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GX-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "blues_driver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 21
+    },
+    "state": "blues_driver_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 22
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 23
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 24
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "blues_driver_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_div",
+    "type": "enum",
+    "values": [
+     "1/4",
+     "dotted_1/8",
+     "1/8"
+    ],
+    "default": "1/4"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "blues_driver_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "BD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "blues_driver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "blues_driver",
+       "on": {
+        "get": "blues_driver_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "808080",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "delay_div"
+     },
+     "cases": {
+      "1/4": "808080",
+      "dotted_1/8": "808080",
+      "1/8": "808080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_div"
+     },
+     "cases": {
+      "1/4": "1/4",
+      "dotted_1/8": "1/8.",
+      "1/8": "1/8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_div"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 81,
+        "value": {
+         "match": {
+          "get": "delay_div"
+         },
+         "cases": {
+          "1/4": 0,
+          "dotted_1/8": 1,
+          "1/8": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "808080",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_div",
+       "value": "1/4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 81,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

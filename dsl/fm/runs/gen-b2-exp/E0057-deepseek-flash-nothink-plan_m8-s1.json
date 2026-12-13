@@ -1,0 +1,586 @@
+{
+ "case": "E0057",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1032,
+    "output": 364,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000558,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.07,
+   "tok": {
+    "prompt": 10445,
+    "output": 616,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003421,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Gig Rig MIDI Foot Controller",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loads Quad Cortex preset via PC 5 on ch 10; switch 1 lit indicates active preset."
+     },
+     {
+      "number": 2,
+      "does": "Loads Quad Cortex preset via PC 6 on ch 10; switch 2 lit indicates active preset."
+     },
+     {
+      "number": 3,
+      "does": "Loads Quad Cortex preset via PC 7 on ch 10; switch 3 lit indicates active preset."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Quad Cortex drive bypass via CC 35 on ch 10."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Quad Cortex delay bypass via CC 36 on ch 10."
+     },
+     {
+      "number": 6,
+      "does": "Taps TimeLine tempo via CC 93 value 127 on ch 2."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal controlling TimeLine expression via CC 100 on ch 2."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal whose toe switch toggles Quad Cortex wah bypass via CC 37 on ch 10."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load QC preset PC 5, one of three lit choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "5",
+      "member": "none",
+      "channel": 10,
+      "program": 5,
+      "colour": "red",
+      "label": "PC 5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load QC preset PC 6, one of three lit choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "6",
+      "member": "none",
+      "channel": 10,
+      "program": 6,
+      "colour": "green",
+      "label": "PC 6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load QC preset PC 7, one of three lit choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "qc_preset",
+      "value": "7",
+      "member": "none",
+      "channel": 10,
+      "program": 7,
+      "colour": "blue",
+      "label": "PC 7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle QC drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle QC delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap TimeLine tempo CC 93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "TimeLine expression via CC 100 ch 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 100
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles QC wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "wah"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   10
+  ],
+  "ccs": [
+   35,
+   36,
+   37,
+   93,
+   100
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Gig Rig MIDI Foot Controller",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loads Quad Cortex preset via PC 5 on ch 10; switch 1 lit indicates active preset."
+   },
+   {
+    "number": 2,
+    "does": "Loads Quad Cortex preset via PC 6 on ch 10; switch 2 lit indicates active preset."
+   },
+   {
+    "number": 3,
+    "does": "Loads Quad Cortex preset via PC 7 on ch 10; switch 3 lit indicates active preset."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Quad Cortex drive bypass via CC 35 on ch 10."
+   },
+   {
+    "number": 5,
+    "does": "Toggles Quad Cortex delay bypass via CC 36 on ch 10."
+   },
+   {
+    "number": 6,
+    "does": "Taps TimeLine tempo via CC 93 value 127 on ch 2."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal controlling TimeLine expression via CC 100 on ch 2."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal whose toe switch toggles Quad Cortex wah bypass via CC 37 on ch 10."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Gig Rig MIDI Foot Controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 35
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 36
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 37
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "qc_preset",
+    "type": "enum",
+    "values": [
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "5"
+   }
+  ],
+  "groups": [
+   {
+    "id": "qc_preset",
+    "kind": "radio",
+    "state": "qc_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "qc_preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "qc_preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

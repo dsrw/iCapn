@@ -1,0 +1,512 @@
+{
+ "case": "P0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 1020,
+    "output": 421,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000585,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.71,
+   "wall": 1.77,
+   "tok": {
+    "prompt": 9884,
+    "output": 514,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000835,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "switches 1-4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects chorus only (radio with 2-4): sends ch11 CC31 value 127 to engage chorus and CC32/CC33/CC34 value 0 to bypass phaser/flanger/uni-vibe; LED cyan when active, off when another mod is selected."
+     },
+     {
+      "number": 2,
+      "does": "Press selects phaser only (radio with 1,3,4): sends ch11 CC32 value 127 to engage phaser and CC31/CC33/CC34 value 0 to bypass chorus/flanger/uni-vibe; LED purple when active, off when another mod is selected."
+     },
+     {
+      "number": 3,
+      "does": "Press selects flanger only (radio with 1,2,4): sends ch11 CC33 value 127 to engage flanger and CC31/CC32/CC34 value 0 to bypass chorus/phaser/uni-vibe; LED orange when active, off when another mod is selected."
+     },
+     {
+      "number": 4,
+      "does": "Press selects uni-vibe only (radio with 1-3): sends ch11 CC34 value 127 to engage uni-vibe and CC31/CC32/CC33 value 0 to bypass chorus/phaser/flanger; LED green when active, off when another mod is selected."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay on/off: ch11 CC35 value 127 on, 0 off; LED lit when on, off when bypassed."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles reverb on/off: ch11 CC36 value 127 on, 0 off; LED lit when on, off when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select chorus only among the four mods",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "chorus",
+      "member": "chorus",
+      "channel": 11,
+      "program": -1,
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select phaser only among the four mods",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 11,
+      "program": -1,
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select flanger only among the four mods",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "flanger",
+      "member": "flanger",
+      "channel": 11,
+      "program": -1,
+      "colour": "orange",
+      "label": "FLANGER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select uni-vibe only among the four mods",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "univibe",
+      "member": "univibe",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "UNI-VIBE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "white",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   31,
+   32,
+   33,
+   34,
+   35,
+   36
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "switches 1-4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects chorus only (radio with 2-4): sends ch11 CC31 value 127 to engage chorus and CC32/CC33/CC34 value 0 to bypass phaser/flanger/uni-vibe; LED cyan when active, off when another mod is selected."
+   },
+   {
+    "number": 2,
+    "does": "Press selects phaser only (radio with 1,3,4): sends ch11 CC32 value 127 to engage phaser and CC31/CC33/CC34 value 0 to bypass chorus/flanger/uni-vibe; LED purple when active, off when another mod is selected."
+   },
+   {
+    "number": 3,
+    "does": "Press selects flanger only (radio with 1,2,4): sends ch11 CC33 value 127 to engage flanger and CC31/CC32/CC34 value 0 to bypass chorus/phaser/uni-vibe; LED orange when active, off when another mod is selected."
+   },
+   {
+    "number": 4,
+    "does": "Press selects uni-vibe only (radio with 1-3): sends ch11 CC34 value 127 to engage uni-vibe and CC31/CC32/CC33 value 0 to bypass chorus/phaser/flanger; LED green when active, off when another mod is selected."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay on/off: ch11 CC35 value 127 on, 0 off; LED lit when on, off when bypassed."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles reverb on/off: ch11 CC36 value 127 on, 0 off; LED lit when on, off when bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 31
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 32
+    }
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 33
+    }
+   },
+   "univibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 34
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 35
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 36
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "phaser",
+     "flanger",
+     "univibe"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mod",
+    "kind": "radio",
+    "state": "mod",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "chorus": "chorus",
+     "phaser": "phaser",
+     "flanger": "flanger",
+     "univibe": "univibe"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "chorus"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "phaser"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "flanger"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FLANGER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "flanger"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "univibe"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "UNI-VIBE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "univibe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,536 @@
+{
+ "case": "P0035",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.97,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 1024,
+    "output": 430,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000597,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 9753,
+    "output": 432,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000735,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Octa-Switch MkIII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Turns Phase 90 on exclusively (radio mode with switches 2 and 3): sends bypass-off on ch4 CC61 (value 0) and bypass-on on ch4 CC62 and CC63 (value 127); LED lit when Phase 90 is active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Turns CE-2 on exclusively (radio mode with switches 1 and 3): sends bypass-off on ch4 CC62 (value 0) and bypass-on on ch4 CC61 and CC63 (value 127); LED lit when CE-2 is active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Turns Uni-Vibe on exclusively (radio mode with switches 1 and 2): sends bypass-off on ch4 CC63 (value 0) and bypass-on on ch4 CC61 and CC62 (value 127); LED lit when Uni-Vibe is active, others off."
+     },
+     {
+      "number": 4,
+      "does": "Kills all three mods: sends bypass-on on ch4 CC61, CC62 and CC63 (value 127); LED lit when all three are bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Toggles comp loop on/off: sends bypass-off (value 0) / bypass-on (value 127) on ch4 CC65; LED lit when comp is on."
+     },
+     {
+      "number": 6,
+      "does": "Toggles boost loop on/off: sends bypass-off (value 0) / bypass-on (value 127) on ch4 CC66; LED lit when boost is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-select Phase 90 (exclusive with CE-2 and Uni-Vibe)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "phase_90",
+      "member": "phase_90",
+      "channel": 4,
+      "program": -1,
+      "colour": "yellow",
+      "label": "PHASE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-select CE-2 (exclusive with Phase 90 and Uni-Vibe)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "ce2",
+      "member": "ce2",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "CE-2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-select Uni-Vibe (exclusive with Phase 90 and CE-2)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "univibe",
+      "member": "univibe",
+      "channel": 4,
+      "program": -1,
+      "colour": "purple",
+      "label": "VIBE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all three mods",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "phase_90",
+       "ce2",
+       "univibe"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "MOD OFF"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "blue",
+      "label": "COMP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle boost loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "orange",
+      "label": "BOOST"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   61,
+   62,
+   63,
+   65,
+   66
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Octa-Switch MkIII",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Turns Phase 90 on exclusively (radio mode with switches 2 and 3): sends bypass-off on ch4 CC61 (value 0) and bypass-on on ch4 CC62 and CC63 (value 127); LED lit when Phase 90 is active, others off."
+   },
+   {
+    "number": 2,
+    "does": "Turns CE-2 on exclusively (radio mode with switches 1 and 3): sends bypass-off on ch4 CC62 (value 0) and bypass-on on ch4 CC61 and CC63 (value 127); LED lit when CE-2 is active, others off."
+   },
+   {
+    "number": 3,
+    "does": "Turns Uni-Vibe on exclusively (radio mode with switches 1 and 2): sends bypass-off on ch4 CC63 (value 0) and bypass-on on ch4 CC61 and CC62 (value 127); LED lit when Uni-Vibe is active, others off."
+   },
+   {
+    "number": 4,
+    "does": "Kills all three mods: sends bypass-on on ch4 CC61, CC62 and CC63 (value 127); LED lit when all three are bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Toggles comp loop on/off: sends bypass-off (value 0) / bypass-on (value 127) on ch4 CC65; LED lit when comp is on."
+   },
+   {
+    "number": 6,
+    "does": "Toggles boost loop on/off: sends bypass-off (value 0) / bypass-on (value 127) on ch4 CC66; LED lit when boost is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Octa-Switch MkIII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "phase_90": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 61
+    },
+    "state": "phase_90_on"
+   },
+   "ce2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 62
+    },
+    "state": "ce2_on"
+   },
+   "univibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 63
+    },
+    "state": "univibe_on"
+   },
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 65
+    },
+    "state": "comp_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 66
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod",
+    "type": "enum",
+    "values": [
+     "phase_90",
+     "ce2",
+     "univibe"
+    ],
+    "default": "phase_90"
+   },
+   {
+    "id": "ce2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phase_90_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "univibe_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "mod",
+    "kind": "radio",
+    "state": "mod",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "phase_90": "phase_90",
+     "ce2": "ce2",
+     "univibe": "univibe"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "phase_90"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "PHASE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "phase_90"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "ce2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CE-2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "ce2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "univibe"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VIBE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "univibe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "MOD OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "phase_90_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phase_90",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ce2_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ce2",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "univibe_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "univibe",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

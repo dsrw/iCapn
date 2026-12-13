@@ -1,0 +1,272 @@
+{
+ "case": "C0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 955,
+    "output": 122,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000207,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8340,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000478,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MainStage",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps patches Verse -> Chorus -> Bridge -> Outro -> Verse via CC 80 values 10/20/30/40 on channel 1; shows the patch name and colours it green (Verse), blue (Chorus), purple (Bridge), red (Outro)."
+     },
+     {
+      "number": 2,
+      "does": "Returns to Verse via CC 80 value 10 on channel 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps patches Verse -> Chorus -> Bridge -> Outro -> Verse via CC 80 values 10/20/30/40, showing each name and colour",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "patch",
+      "channel": 1,
+      "cc": 80,
+      "steps": [
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse",
+        "cc_value": 10,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "blue",
+        "label": "Chorus",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "bridge",
+        "colour": "purple",
+        "label": "Bridge",
+        "cc_value": 30,
+        "cc": -1
+       },
+       {
+        "value": "outro",
+        "colour": "red",
+        "label": "Outro",
+        "cc_value": 40,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Returns the patch selector to Verse via CC 80 value 10",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "patch",
+      "value": "verse",
+      "channel": 1,
+      "cc": 80,
+      "cc_value": 10,
+      "colour": "green",
+      "label": "Verse"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 30,
+    "checks": 30
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MainStage",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps patches Verse -> Chorus -> Bridge -> Outro -> Verse via CC 80 values 10/20/30/40 on channel 1; shows the patch name and colours it green (Verse), blue (Chorus), purple (Bridge), red (Outro)."
+   },
+   {
+    "number": 2,
+    "does": "Returns to Verse via CC 80 value 10 on channel 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MainStage",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "verse",
+     "chorus",
+     "bridge",
+     "outro"
+    ],
+    "default": "verse"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "patch"
+     },
+     "cases": {
+      "verse": "00FF00",
+      "chorus": "0000FF",
+      "bridge": "800080",
+      "outro": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "patch"
+     },
+     "cases": {
+      "verse": "Verse",
+      "chorus": "Chorus",
+      "bridge": "Bridge",
+      "outro": "Outro"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "patch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 80,
+        "value": {
+         "match": {
+          "get": "patch"
+         },
+         "cases": {
+          "verse": 10,
+          "chorus": 20,
+          "bridge": 30,
+          "outro": 40
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "Verse",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "patch",
+       "value": "verse"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 80,
+        "value": 10
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 30,
+  "fails": []
+ },
+ "invented": []
+}

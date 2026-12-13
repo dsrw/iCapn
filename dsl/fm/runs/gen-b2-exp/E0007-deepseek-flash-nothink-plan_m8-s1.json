@@ -1,0 +1,260 @@
+{
+ "case": "E0007",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 969,
+    "output": 127,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000255,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 9135,
+    "output": 177,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002652,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Volante",
+    "controls_mentioned": [
+     "exp 1",
+     "1 volante on/off",
+     "2 = tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Volante bypass on channel 5; sends CC 102."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo; sends CC 93 with value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal running the mechanics; sends CC 100 on channel 5."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Volante bypass on channel 5",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "Volante"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC 93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal running the mechanics, sends CC 100",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Volante",
+  "controls_mentioned": [
+   "exp 1",
+   "1 volante on/off",
+   "2 = tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Volante bypass on channel 5; sends CC 102."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo; sends CC 93 with value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal running the mechanics; sends CC 100 on channel 5."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Volante",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Volante",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "volante_on"
+      },
+      {
+       "op": "effect",
+       "ref": "volante",
+       "on": {
+        "get": "volante_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

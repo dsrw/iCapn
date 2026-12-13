@@ -1,0 +1,306 @@
+{
+ "case": "E0077",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 982,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000251,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.06,
+   "tok": {
+    "prompt": 1030,
+    "output": 180,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000262,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 9357,
+    "output": 230,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000411,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Eventide H9",
+    "controls_mentioned": [
+     "expression pedal plugged into exp 2",
+     "its toe switch",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: sends CC 99 value 127 on channel 2."
+     },
+     {
+      "number": 2,
+      "does": "Hotswitch: sends CC 25 value 127 while held and CC 25 value 0 on release, on channel 2."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Sweeps the H9's EXP via CC 15 on channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo, sends CC 99 value 127 on channel 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 99,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Hotswitch, 127 while held, 0 on release, CC 25 ch 2",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 25,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "HOT"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sweep H9 EXP via CC 15 and toe switch toggles H9",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "h9",
+      "channel": 2,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 8,
+    "checks": 8
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   15,
+   25,
+   99,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 4 controls (expression pedal plugged into exp 2; its toe switch; switch 1; switch 2) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "Eventide H9",
+  "controls_mentioned": [
+   "expression pedal plugged into exp 2",
+   "its toe switch",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: sends CC 99 value 127 on channel 2."
+   },
+   {
+    "number": 2,
+    "does": "Hotswitch: sends CC 25 value 127 while held and CC 25 value 0 on release, on channel 2."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Sweeps the H9's EXP via CC 15 on channel 2."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Eventide H9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 99,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 25,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 8
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 8,
+  "passed": 8,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,407 @@
+{
+ "case": "P0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 1042,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000396,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 9218,
+    "output": 282,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000507,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex mini",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3",
+     "button 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 64 on ch16 (loads Plexi preset) and CC35 value 0 on ch16 (fuzz block on); also sends CC36 value 127 on ch16 (tremolo block off) so only one preset's block is active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 65 on ch16 (loads Bassman preset) and CC36 value 0 on ch16 (tremolo block on); also sends CC35 value 127 on ch16 (fuzz block off) so only one preset's block is active."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay block bypass via CC37 on ch16 (alternating value 0 on, 127 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles reverb block bypass via CC38 on ch16 (alternating value 0 on, 127 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load Plexi preset (PC 64) and turn fuzz on, tremolo off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "plexi",
+      "member": "fuzz",
+      "channel": 16,
+      "program": 64,
+      "colour": "green",
+      "label": "Plexi"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load Bassman preset (PC 65) and turn tremolo on, fuzz off",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "bassman",
+      "member": "tremolo",
+      "channel": 16,
+      "program": 65,
+      "colour": "blue",
+      "label": "Bassman"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay block bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "amber",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb block bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   35,
+   36,
+   37,
+   38
+  ],
+  "programs": [
+   64,
+   65
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Quad Cortex mini",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3",
+   "button 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 64 on ch16 (loads Plexi preset) and CC35 value 0 on ch16 (fuzz block on); also sends CC36 value 127 on ch16 (tremolo block off) so only one preset's block is active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 65 on ch16 (loads Bassman preset) and CC36 value 0 on ch16 (tremolo block on); also sends CC35 value 127 on ch16 (fuzz block off) so only one preset's block is active."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay block bypass via CC37 on ch16 (alternating value 0 on, 127 off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles reverb block bypass via CC38 on ch16 (alternating value 0 on, 127 off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex mini",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 35
+    }
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 36
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 37
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 38
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "plexi",
+     "bassman"
+    ],
+    "default": "plexi"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "plexi": "fuzz",
+     "bassman": "tremolo"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "plexi"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "plexi"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 64
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "bassman"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bassman",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "bassman"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 65
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

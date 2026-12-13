@@ -1,0 +1,843 @@
+{
+ "case": "F0058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.28,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 998,
+    "output": 318,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000455,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.4,
+   "wall": 2.45,
+   "tok": {
+    "prompt": 9723,
+    "output": 771,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.001095,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.95,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 10411,
+    "output": 626,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.001052,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoom G11",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Patch select: sends Program Change 70 on MIDI ch 5; radio; colour white."
+     },
+     {
+      "number": 2,
+      "does": "Patch select: sends Program Change 71 on MIDI ch 5; radio; colour blue."
+     },
+     {
+      "number": 3,
+      "does": "Patch select: sends Program Change 72 on MIDI ch 5; radio; colour red."
+     },
+     {
+      "number": 4,
+      "does": "Toggles OD: sends CC30 on MIDI ch 5 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay: sends CC31 on MIDI ch 5 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Delay time short/medium/long: sends CC20 on MIDI ch 5 with values 20 (short) / 60 (medium) / 110 (long); round; shows the name."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC21 on MIDI ch 5 with value 127."
+     },
+     {
+      "number": 8,
+      "does": "Kills OD and delay: sends CC30 and CC31 on MIDI ch 5 to bypass both."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch 70 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "70",
+      "member": "none",
+      "channel": 5,
+      "program": 70,
+      "colour": "white",
+      "label": "P70"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch 71 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "71",
+      "member": "none",
+      "channel": 5,
+      "program": 71,
+      "colour": "blue",
+      "label": "P71"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch 72 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "72",
+      "member": "none",
+      "channel": 5,
+      "program": 72,
+      "colour": "red",
+      "label": "P72"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle OD effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "green",
+      "label": "OD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DLY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycle delay time short / medium / long, wrapping back to short",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_time",
+      "channel": 5,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "green",
+        "label": "SHORT",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "MED",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "red",
+        "label": "LONG",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Send tap tempo CC21 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill both OD and delay (bypass both)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "od",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 36
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Zoom G11",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Patch select: sends Program Change 70 on MIDI ch 5; radio; colour white."
+     },
+     {
+      "number": 2,
+      "does": "Patch select: sends Program Change 71 on MIDI ch 5; radio; colour blue."
+     },
+     {
+      "number": 3,
+      "does": "Patch select: sends Program Change 72 on MIDI ch 5; radio; colour red."
+     },
+     {
+      "number": 4,
+      "does": "Toggles OD: sends CC30 on MIDI ch 5 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay: sends CC31 on MIDI ch 5 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Delay time short/medium/long: sends CC20 on MIDI ch 5 with values 20 (short) / 60 (medium) / 110 (long); round; shows the name."
+     },
+     {
+      "number": 7,
+      "does": "Tap tempo: sends CC21 on MIDI ch 5 with value 127."
+     },
+     {
+      "number": 8,
+      "does": "Kills OD and delay: sends CC30 and CC31 on MIDI ch 5 to bypass both."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch 70 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "70",
+      "member": "none",
+      "channel": 5,
+      "program": 70,
+      "colour": "white",
+      "label": "P70"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch 71 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "71",
+      "member": "none",
+      "channel": 5,
+      "program": 71,
+      "colour": "blue",
+      "label": "P71"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch 72 as one of three radio patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "72",
+      "member": "none",
+      "channel": 5,
+      "program": 72,
+      "colour": "red",
+      "label": "P72"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle OD effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "green",
+      "label": "OD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DLY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Cycle delay time short / medium / long, wrapping back to short",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_time",
+      "channel": 5,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "green",
+        "label": "short",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "amber",
+        "label": "medium",
+        "cc_value": 60,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "red",
+        "label": "long",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Send tap tempo CC21 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kill both OD and delay (bypass both)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "od",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select patch 70 as one of three radio patches\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"patch\", \"value\": \"70\", \"member\": \"none\", \"channel\": 5, \"program\": 70, \"colour\": \"white\", \"label\": \"P70\"}}, \"sw2\": {\"what_it_must_do\": \"Select patch 71 as one of three radio patches\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"patch\", \"value\": \"71\", \"member\": \"none\", \"channel\": 5, \"program\": 71, \"colour\": \"blue\", \"label\": \"P71\"}}, \"sw3\": {\"what_it_must_do\": \"Select patch 72 as one of three radio patches\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"patch\", \"value\": \"72\", \"member\": \"none\", \"channel\": 5, \"program\": 72, \"colour\": \"red\", \"label\": \"P72\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle OD effect on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"od\", \"colour\": \"green\", \"label\": \"OD\"}}, \"sw5\": {\"what_it_must_do\": \"Toggle delay effect on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"green\", \"label\": \"DLY\"}}, \"sw6\": {\"what_it_must_do\": \"Cycle delay time short / medium / long, wrapping back to short\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"delay_time\", \"channel\": 5, \"cc\": 20, \"steps\": [{\"value\": \"short\", \"colour\": \"green\", \"label\": \"SHORT\", \"cc_value\": 20, \"cc\": -1}, {\"value\": \"medium\", \"colour\": \"amber\", \"label\": \"MED\", \"cc_value\": 60, \"cc\": -1}, {\"value\": \"long\", \"colour\": \"red\", \"label\": \"LONG\", \"cc_value\": 110, \"cc\": -1}]}}, \"sw7\": {\"what_it_must_do\": \"Send tap tempo CC21 value 127 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 5, \"cc\": 21, \"value\": 127, \"release_value\": -1, \"colour\": \"yellow\", \"label\": \"TAP\"}}, \"sw8\": {\"what_it_must_do\": \"Kill both OD and delay (bypass both)\", \"pattern\": {\"pattern\": \"all_off\", \"effects_off\": [\"od\", \"delay\"], \"effects_on\": [], \"colour\": \"red\", \"label\": \"KILL\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 6: label 6 want one of [\"medium\"] got 'MED'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   20,
+   21,
+   30,
+   31
+  ],
+  "programs": [
+   70,
+   71,
+   72
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Zoom G11",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Patch select: sends Program Change 70 on MIDI ch 5; radio; colour white."
+   },
+   {
+    "number": 2,
+    "does": "Patch select: sends Program Change 71 on MIDI ch 5; radio; colour blue."
+   },
+   {
+    "number": 3,
+    "does": "Patch select: sends Program Change 72 on MIDI ch 5; radio; colour red."
+   },
+   {
+    "number": 4,
+    "does": "Toggles OD: sends CC30 on MIDI ch 5 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay: sends CC31 on MIDI ch 5 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Delay time short/medium/long: sends CC20 on MIDI ch 5 with values 20 (short) / 60 (medium) / 110 (long); round; shows the name."
+   },
+   {
+    "number": 7,
+    "does": "Tap tempo: sends CC21 on MIDI ch 5 with value 127."
+   },
+   {
+    "number": 8,
+    "does": "Kills OD and delay: sends CC30 and CC31 on MIDI ch 5 to bypass both."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom G11",
+   "default_channel": 1
+  },
+  "bindings": {
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 30
+    },
+    "state": "od_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 31
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_time",
+    "type": "enum",
+    "values": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "default": "short"
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "70",
+     "71",
+     "72"
+    ],
+    "default": "70"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "70"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P70",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "70"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 70
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "71"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P71",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "71"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 71
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "72"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P72",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "72"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 72
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "00FF00",
+      "medium": "FFA000",
+      "long": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "short",
+      "medium": "medium",
+      "long": "long"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_time"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "delay_time"
+         },
+         "cases": {
+          "short": 20,
+          "medium": 60,
+          "long": 110
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "od_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.6,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}

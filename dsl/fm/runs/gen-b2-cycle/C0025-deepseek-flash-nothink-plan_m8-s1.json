@@ -1,0 +1,341 @@
+{
+ "case": "C0025",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 1000,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000299,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 8467,
+    "output": 348,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002619,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss VE-500",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "First press turns harmony on (CC 15 value 127) at a 3rd; each subsequent press toggles between 3rd (CC 16 value 0) and 5th (CC 16 value 64). LED dark until first press, then green for 3rd, purple for 5th."
+     },
+     {
+      "number": 2,
+      "does": "Turns harmony off (CC 15 value 0) and resets switch 1 to its starting state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "First press turns harmony on at a 3rd, then toggles 3rd/5th",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "harmony",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "third",
+        "channel": 3,
+        "cc": 15,
+        "cc_value": 127
+       },
+       {
+        "from": "third",
+        "to": "fifth",
+        "channel": 3,
+        "cc": 16,
+        "cc_value": 64
+       },
+       {
+        "from": "fifth",
+        "to": "third",
+        "channel": 3,
+        "cc": 16,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "third",
+        "colour": "green",
+        "label": "3RD"
+       },
+       {
+        "value": "fifth",
+        "colour": "purple",
+        "label": "5TH"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Turns harmony off and resets switch 1 to start",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "harmony",
+      "value": "off",
+      "channel": 3,
+      "cc": 15,
+      "cc_value": 0,
+      "colour": "red",
+      "label": "HARM OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   15,
+   16
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss VE-500",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "First press turns harmony on (CC 15 value 127) at a 3rd; each subsequent press toggles between 3rd (CC 16 value 0) and 5th (CC 16 value 64). LED dark until first press, then green for 3rd, purple for 5th."
+   },
+   {
+    "number": 2,
+    "does": "Turns harmony off (CC 15 value 0) and resets switch 1 to its starting state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss VE-500",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "harmony",
+    "type": "enum",
+    "values": [
+     "off",
+     "third",
+     "fifth"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "harmony"
+     },
+     "cases": {
+      "off": "000000",
+      "third": "00FF00",
+      "fifth": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "harmony"
+     },
+     "cases": {
+      "off": "OFF",
+      "third": "3RD",
+      "fifth": "5TH"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "harmony"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "harmony",
+         "value": "third"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 15,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "harmony"
+           },
+           "third"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "harmony",
+           "value": "fifth"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 16,
+            "value": 64
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "harmony"
+             },
+             "fifth"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "harmony",
+             "value": "third"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 16,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "HARM OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "harmony",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 15,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

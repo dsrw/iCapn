@@ -1,0 +1,328 @@
+{
+ "case": "E0040",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 995,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000338,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 9574,
+    "output": 244,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002826,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "Switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles MD-500 on/off (channel 4, bypass CC80)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends DD-500 tap (channel 3, CC19 value 127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 to Boss DD-500 (channel 3): toe switch toggles DD-500 on/off (bypass CC80); rocking sends delay level on CC17."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 to Boss MD-500 (channel 4): sends rate on CC18."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle MD-500 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "md500",
+      "colour": "green",
+      "label": "MD-500"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send DD-500 tap on press (CC19 value 127)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 19,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "DD Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles DD-500, rocking sends delay level CC17",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "dd500",
+      "channel": 3,
+      "cc": 17
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Rocking sends MD-500 rate on CC18",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 18
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1",
+   "Exp 2",
+   "Switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles MD-500 on/off (channel 4, bypass CC80)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends DD-500 tap (channel 3, CC19 value 127)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 to Boss DD-500 (channel 3): toe switch toggles DD-500 on/off (bypass CC80); rocking sends delay level on CC17."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2 to Boss MD-500 (channel 4): sends rate on CC18."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dd500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 80
+    },
+    "state": "dd500_on"
+   },
+   "md500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 80
+    },
+    "state": "md500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dd500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "md500_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "md500_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "md500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "md500",
+       "on": {
+        "get": "md500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "DD Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 19,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd500",
+       "on": {
+        "get": "dd500_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 17,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 18,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

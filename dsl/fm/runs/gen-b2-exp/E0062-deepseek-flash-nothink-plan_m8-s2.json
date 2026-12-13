@@ -1,0 +1,572 @@
+{
+ "case": "E0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1051,
+    "output": 304,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000417,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.98,
+   "tok": {
+    "prompt": 10738,
+    "output": 560,
+    "reasoning": null,
+    "cache_hit": 10368
+   },
+   "error": null,
+   "usd": 0.000845,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pedalboard (Boss MS-3 + Strymon Deco)",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "Exp 1",
+     "Exp 2",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle MS-3 block 1 on/off (bypass ch1 CC21)."
+     },
+     {
+      "number": 2,
+      "does": "Toggle MS-3 block 2 on/off (bypass ch1 CC22)."
+     },
+     {
+      "number": 3,
+      "does": "Toggle MS-3 block 3 on/off (bypass ch1 CC23)."
+     },
+     {
+      "number": 4,
+      "does": "Toggle Strymon Deco on/off (bypass ch14 CC102)."
+     },
+     {
+      "number": 5,
+      "does": "Send Deco tap tempo: CC93 value 127 on ch14."
+     },
+     {
+      "number": 6,
+      "does": "Panic: turn off all MS-3 blocks (ch1 CC21/22/23) and Deco (ch14 CC102)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "MS-3 volume, CC7 on ch1."
+     },
+     {
+      "number": 2,
+      "does": "Deco expression, CC100 on ch14."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle MS-3 block 1 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "block_1",
+      "colour": "red",
+      "label": "BLK1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle MS-3 block 2 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "block_2",
+      "colour": "orange",
+      "label": "BLK2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle MS-3 block 3 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "block_3",
+      "colour": "yellow",
+      "label": "BLK3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Strymon Deco on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "deco",
+      "colour": "blue",
+      "label": "DECO"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send Deco tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: turn off all MS-3 blocks and Deco",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "block_1",
+       "block_2",
+       "block_3",
+       "deco"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "MS-3 volume",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Deco expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 14,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   14
+  ],
+  "ccs": [
+   7,
+   21,
+   22,
+   23,
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Pedalboard (Boss MS-3 + Strymon Deco)",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "Exp 1",
+   "Exp 2",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle MS-3 block 1 on/off (bypass ch1 CC21)."
+   },
+   {
+    "number": 2,
+    "does": "Toggle MS-3 block 2 on/off (bypass ch1 CC22)."
+   },
+   {
+    "number": 3,
+    "does": "Toggle MS-3 block 3 on/off (bypass ch1 CC23)."
+   },
+   {
+    "number": 4,
+    "does": "Toggle Strymon Deco on/off (bypass ch14 CC102)."
+   },
+   {
+    "number": 5,
+    "does": "Send Deco tap tempo: CC93 value 127 on ch14."
+   },
+   {
+    "number": 6,
+    "does": "Panic: turn off all MS-3 blocks (ch1 CC21/22/23) and Deco (ch14 CC102)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "MS-3 volume, CC7 on ch1."
+   },
+   {
+    "number": 2,
+    "does": "Deco expression, CC100 on ch14."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pedalboard (Boss MS-3 + Strymon Deco)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "block_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 21
+    },
+    "state": "block_1_on"
+   },
+   "block_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 22
+    },
+    "state": "block_2_on"
+   },
+   "block_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 23
+    },
+    "state": "block_3_on"
+   },
+   "deco": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 102
+    },
+    "state": "deco_on"
+   }
+  },
+  "state": [
+   {
+    "id": "block_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "block_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "block_3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "deco_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "block_1_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BLK1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "block_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "block_1",
+       "on": {
+        "get": "block_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "block_2_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BLK2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "block_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "block_2",
+       "on": {
+        "get": "block_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "block_3_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BLK3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "block_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "block_3",
+       "on": {
+        "get": "block_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "deco_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DECO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "deco_on"
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": {
+        "get": "deco_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "block_1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "block_1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "block_2_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "block_2",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "block_3_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "block_3",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "deco_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

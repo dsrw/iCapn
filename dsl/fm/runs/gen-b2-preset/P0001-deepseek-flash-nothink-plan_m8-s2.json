@@ -1,0 +1,446 @@
+{
+ "case": "P0001",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 972,
+    "output": 191,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000295,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8889,
+    "output": 368,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000587,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hughes & Kettner GrandMeister Deluxe 40",
+    "controls_mentioned": [
+     "Switches 1-4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects preset PC 4 (radio style, only the active switch lit)"
+     },
+     {
+      "number": 2,
+      "does": "Press selects preset PC 5 (radio style, only the active switch lit)"
+     },
+     {
+      "number": 3,
+      "does": "Press selects preset PC 6 (radio style, only the active switch lit)"
+     },
+     {
+      "number": 4,
+      "does": "Press selects preset PC 7 (radio style, only the active switch lit)"
+     },
+     {
+      "number": 5,
+      "does": "Press toggles boost on/off via ch9 CC36 (bypass)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 4, radio-style one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "4",
+      "member": "none",
+      "channel": 9,
+      "program": 4,
+      "colour": "red",
+      "label": "PC4"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 5, radio-style one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "5",
+      "member": "none",
+      "channel": 9,
+      "program": 5,
+      "colour": "orange",
+      "label": "PC5"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 6, radio-style one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "6",
+      "member": "none",
+      "channel": 9,
+      "program": 6,
+      "colour": "green",
+      "label": "PC6"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset PC 7, radio-style one of four",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "7",
+      "member": "none",
+      "channel": 9,
+      "program": 7,
+      "colour": "blue",
+      "label": "PC7"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle boost on/off via CC36",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   36
+  ],
+  "programs": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Hughes & Kettner GrandMeister Deluxe 40",
+  "controls_mentioned": [
+   "Switches 1-4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects preset PC 4 (radio style, only the active switch lit)"
+   },
+   {
+    "number": 2,
+    "does": "Press selects preset PC 5 (radio style, only the active switch lit)"
+   },
+   {
+    "number": 3,
+    "does": "Press selects preset PC 6 (radio style, only the active switch lit)"
+   },
+   {
+    "number": 4,
+    "does": "Press selects preset PC 7 (radio style, only the active switch lit)"
+   },
+   {
+    "number": 5,
+    "does": "Press toggles boost on/off via ch9 CC36 (bypass)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hughes & Kettner GrandMeister Deluxe 40",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 36
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "default": "4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

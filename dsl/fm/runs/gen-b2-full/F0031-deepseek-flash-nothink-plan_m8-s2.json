@@ -1,0 +1,527 @@
+{
+ "case": "F0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1008,
+    "output": 292,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 1061,
+    "output": 251,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000356,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 9935,
+    "output": 551,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000819,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper + PitchFactor",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "Exp 1",
+     "Exp 1 toe switch",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Kemper rig: press sends PC 5 on ch 2"
+     },
+     {
+      "number": 2,
+      "does": "Kemper rig: press sends PC 6 on ch 2"
+     },
+     {
+      "number": 3,
+      "does": "Kemper rig: press sends PC 7 on ch 2"
+     },
+     {
+      "number": 4,
+      "does": "PitchFactor on/off: press toggles bypass via CC 102 on ch 12; switch lit cyan"
+     },
+     {
+      "number": 5,
+      "does": "Kemper stomp B on/off: press toggles bypass via CC 18 on ch 2"
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "PitchFactor treadle: sweep sends CC 27 on ch 12; toe switch toggles PitchFactor on/off via CC 102 on ch 12"
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Kemper rig 1: sends program change 5 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 2,
+      "program": 5,
+      "colour": "red",
+      "label": "Rig 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Kemper rig 2: sends program change 6 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 2,
+      "program": 6,
+      "colour": "red",
+      "label": "Rig 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Kemper rig 3: sends program change 7 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_3",
+      "member": "none",
+      "channel": 2,
+      "program": 7,
+      "colour": "red",
+      "label": "Rig 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "PitchFactor on/off via CC 102 ch 12, lit cyan",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitchfactor",
+      "colour": "cyan",
+      "label": "PitchFactor"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Kemper stomp B on/off via CC 18 ch 2",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "Stomp B"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "PitchFactor treadle: sweep on CC 27 ch 12, toe switch toggles PitchFactor",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "pitchfactor",
+      "channel": 12,
+      "cc": 27
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   12
+  ],
+  "ccs": [
+   18,
+   27,
+   102
+  ],
+  "programs": [
+   5,
+   6,
+   7
+  ],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 7 controls (FS1; FS2; FS3; FS4; Exp 1; Exp 1 toe switch; FS5) but only 6 were listed. List every one.",
+ "layout_raw": {
+  "device": "Kemper + PitchFactor",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "Exp 1",
+   "Exp 1 toe switch",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Kemper rig: press sends PC 5 on ch 2"
+   },
+   {
+    "number": 2,
+    "does": "Kemper rig: press sends PC 6 on ch 2"
+   },
+   {
+    "number": 3,
+    "does": "Kemper rig: press sends PC 7 on ch 2"
+   },
+   {
+    "number": 4,
+    "does": "PitchFactor on/off: press toggles bypass via CC 102 on ch 12; switch lit cyan"
+   },
+   {
+    "number": 5,
+    "does": "Kemper stomp B on/off: press toggles bypass via CC 18 on ch 2"
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "PitchFactor treadle: sweep sends CC 27 on ch 12; toe switch toggles PitchFactor on/off via CC 102 on ch 12"
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper + PitchFactor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitchfactor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "pitchfactor_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitchfactor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "rig_1",
+     "rig_2",
+     "rig_3"
+    ],
+    "default": "rig_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Rig 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitchfactor_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "PitchFactor",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitchfactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitchfactor",
+       "on": {
+        "get": "pitchfactor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Stomp B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitchfactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitchfactor",
+       "on": {
+        "get": "pitchfactor_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 27,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

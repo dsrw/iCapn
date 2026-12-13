@@ -1,0 +1,521 @@
+{
+ "case": "F0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 1041,
+    "output": 260,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000436,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.74,
+   "tok": {
+    "prompt": 9600,
+    "output": 503,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003107,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1 = clean",
+     "2 = dirty",
+     "3 = Polymoon on/off",
+     "4 = Enzo on/off",
+     "5 = Enzo tap",
+     "6 = panic"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects amp clean: bypass ch11 CC1; green when active"
+     },
+     {
+      "number": 2,
+      "does": "Selects amp dirty: bypass ch11 CC2; red when active; mutually exclusive with switch 1"
+     },
+     {
+      "number": 3,
+      "does": "Toggles Polymoon on/off: bypass ch4 CC14"
+     },
+     {
+      "number": 4,
+      "does": "Toggles Enzo on/off: bypass ch5 CC14"
+     },
+     {
+      "number": 5,
+      "does": "Enzo tap: sends CC28 value 127 on ch5"
+     },
+     {
+      "number": 6,
+      "does": "Panic: turns both Meris off (bypass ch4 CC14 and ch5 CC14) and amp back to clean (bypass ch11 CC1)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp, one of two mutually exclusive amp choices",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select dirty amp, mutually exclusive with clean",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "DIRTY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Polymoon on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "polymoon",
+      "colour": "blue",
+      "label": "POLY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Enzo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "purple",
+      "label": "ENZO"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Enzo tap tempo, sends CC28 value 127 on ch5",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: both Meris off and amp back to clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "polymoon",
+       "enzo",
+       "amp_dirty"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   5,
+   11
+  ],
+  "ccs": [
+   1,
+   2,
+   14,
+   28
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1 = clean",
+   "2 = dirty",
+   "3 = Polymoon on/off",
+   "4 = Enzo on/off",
+   "5 = Enzo tap",
+   "6 = panic"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects amp clean: bypass ch11 CC1; green when active"
+   },
+   {
+    "number": 2,
+    "does": "Selects amp dirty: bypass ch11 CC2; red when active; mutually exclusive with switch 1"
+   },
+   {
+    "number": 3,
+    "does": "Toggles Polymoon on/off: bypass ch4 CC14"
+   },
+   {
+    "number": 4,
+    "does": "Toggles Enzo on/off: bypass ch5 CC14"
+   },
+   {
+    "number": 5,
+    "does": "Enzo tap: sends CC28 value 127 on ch5"
+   },
+   {
+    "number": 6,
+    "does": "Panic: turns both Meris off (bypass ch4 CC14 and ch5 CC14) and amp back to clean (bypass ch11 CC1)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 1
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 2
+    },
+    "state": "amp_dirty_on"
+   },
+   "polymoon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "polymoon_on"
+   },
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "polymoon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_dirty_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIRTY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "polymoon_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "POLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "polymoon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "polymoon",
+       "on": {
+        "get": "polymoon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "ENZO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFA000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "polymoon_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "polymoon",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "enzo_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_dirty_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_dirty",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

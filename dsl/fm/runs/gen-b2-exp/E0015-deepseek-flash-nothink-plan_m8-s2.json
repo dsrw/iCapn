@@ -1,0 +1,322 @@
+{
+ "case": "E0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 980,
+    "output": 132,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 9431,
+    "output": 191,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000387,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Pod Go Wireless",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "fs A",
+     "fs B"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp on/off: MIDI ch3 CC50 (bypass), green when on."
+     },
+     {
+      "number": 2,
+      "does": "Toggles dist on/off: MIDI ch3 CC51 (bypass), red when on."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah on MIDI ch3 CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume on MIDI ch3 CC2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Comp on/off, green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Dist on/off, red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "red",
+      "label": "Dist"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah position on CC1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume position on CC2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   1,
+   2,
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Pod Go Wireless",
+  "controls_mentioned": [
+   "exp 1",
+   "exp 2",
+   "fs A",
+   "fs B"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp on/off: MIDI ch3 CC50 (bypass), green when on."
+   },
+   {
+    "number": 2,
+    "does": "Toggles dist on/off: MIDI ch3 CC51 (bypass), red when on."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah on MIDI ch3 CC1."
+   },
+   {
+    "number": 2,
+    "does": "Volume on MIDI ch3 CC2."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Pod Go Wireless",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 50
+    },
+    "state": "comp_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 51
+    },
+    "state": "dist_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Dist",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

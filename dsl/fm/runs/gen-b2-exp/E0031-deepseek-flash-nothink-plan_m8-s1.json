@@ -1,0 +1,310 @@
+{
+ "case": "E0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 993,
+    "output": 183,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000329,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 9438,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002758,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Blooper",
+    "controls_mentioned": [
+     "Expression 1",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Blooper on/off via bypass on ch14 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Toggles modifier B on/off via bypass on ch14 CC105."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Morph knob on the Chase Bliss Blooper (ch 14): toe switch toggles modifier A on/off (bypass ch14 CC104); sweep sends CC 106 on ch14."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Blooper on/off via bypass ch14 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "blooper",
+      "colour": "blue",
+      "label": "BLOOPER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles modifier B on/off via bypass ch14 CC105",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "modifier_b",
+      "colour": "purple",
+      "label": "MOD B"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles modifier A on/off, sweep sends CC106 on ch14",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "modifier_a",
+      "channel": 14,
+      "cc": 106
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   102,
+   104,
+   105,
+   106
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Chase Bliss Blooper",
+  "controls_mentioned": [
+   "Expression 1",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Blooper on/off via bypass on ch14 CC102."
+   },
+   {
+    "number": 2,
+    "does": "Toggles modifier B on/off via bypass on ch14 CC105."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Morph knob on the Chase Bliss Blooper (ch 14): toe switch toggles modifier A on/off (bypass ch14 CC104); sweep sends CC 106 on ch14."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Blooper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "modifier_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 104
+    },
+    "state": "modifier_a_on"
+   },
+   "blooper": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 102
+    },
+    "state": "blooper_on"
+   },
+   "modifier_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 105
+    },
+    "state": "modifier_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "modifier_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "blooper_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "modifier_b_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "blooper_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BLOOPER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "blooper_on"
+      },
+      {
+       "op": "effect",
+       "ref": "blooper",
+       "on": {
+        "get": "blooper_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "modifier_b_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOD B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "modifier_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "modifier_b",
+       "on": {
+        "get": "modifier_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "modifier_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "modifier_a",
+       "on": {
+        "get": "modifier_a_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 106,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

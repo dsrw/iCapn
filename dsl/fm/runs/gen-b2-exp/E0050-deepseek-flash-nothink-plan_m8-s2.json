@@ -1,0 +1,565 @@
+{
+ "case": "E0050",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 1002,
+    "output": 298,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000432,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.04,
+   "wall": 2.08,
+   "tok": {
+    "prompt": 10081,
+    "output": 492,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000755,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BOSS GT-1000",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 40 on channel 8 (radio button, white); no hold function."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 41 on channel 8 (radio button, white); no hold function."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 42 on channel 8 (radio button, white); no hold function."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 43 on channel 8 (radio button, white); no hold function."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay on/off via bypass ch8 CC83 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap CC 80 value 127 on channel 8."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sweep sends CC 81 on channel 8; toe switch toggles wah on/off via bypass ch8 CC82 (127 = on, 0 = off)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch PC 40 (radio button, white)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "40",
+      "member": "none",
+      "channel": 8,
+      "program": 40,
+      "colour": "white",
+      "label": "PC40"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch PC 41 (radio button, white)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "41",
+      "member": "none",
+      "channel": 8,
+      "program": 41,
+      "colour": "white",
+      "label": "PC41"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch PC 42 (radio button, white)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "42",
+      "member": "none",
+      "channel": 8,
+      "program": 42,
+      "colour": "white",
+      "label": "PC42"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select patch PC 43 (radio button, white)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "43",
+      "member": "none",
+      "channel": 8,
+      "program": 43,
+      "colour": "white",
+      "label": "PC43"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC 80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah; sweep sends CC 81",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 8,
+      "cc": 81
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "BOSS GT-1000",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 40 on channel 8 (radio button, white); no hold function."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 41 on channel 8 (radio button, white); no hold function."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 42 on channel 8 (radio button, white); no hold function."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 43 on channel 8 (radio button, white); no hold function."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay on/off via bypass ch8 CC83 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends tap CC 80 value 127 on channel 8."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sweep sends CC 81 on channel 8; toe switch toggles wah on/off via bypass ch8 CC82 (127 = on, 0 = off)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BOSS GT-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 82
+    },
+    "state": "wah_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 83
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "40",
+     "41",
+     "42",
+     "43"
+    ],
+    "default": "40"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "40"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC40",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "40"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "41"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC41",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "41"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "42"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC42",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "42"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 42
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "43"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "PC43",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "43"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 43
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 81,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

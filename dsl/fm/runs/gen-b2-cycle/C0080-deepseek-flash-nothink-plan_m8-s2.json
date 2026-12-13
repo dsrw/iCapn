@@ -1,0 +1,363 @@
+{
+ "case": "C0080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1015,
+    "output": 212,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000333,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 8770,
+    "output": 314,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000524,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon El Capistan",
+    "controls_mentioned": [
+     "first one",
+     "second one",
+     "third one"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles El Cap bypass on MIDI ch14 CC102 (0=bypassed, 127=engaged); LED red when bypassed, green when engaged."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles tape speed on MIDI ch14 CC24: from 15 ips sends value 0, from 7.5 ips sends value 127 (starts at 15 ips); LED green for 15 ips, amber for 7.5 ips."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles head mode on MIDI ch14 CC25: from single sends value 1, from multi sends value 2 (starts on single); LED green for single, amber for multi."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles El Cap bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_cap",
+      "colour": "red",
+      "label": "EL CAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles tape speed 15 ips / 7.5 ips",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tape_speed",
+      "channel": 14,
+      "cc": 24,
+      "steps": [
+       {
+        "value": "15ips",
+        "colour": "green",
+        "label": "15 IPS",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "7.5ips",
+        "colour": "amber",
+        "label": "7.5 IPS",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles head mode single / multi",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "head_mode",
+      "channel": 14,
+      "cc": 25,
+      "steps": [
+       {
+        "value": "single",
+        "colour": "green",
+        "label": "SINGLE",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "multi",
+        "colour": "amber",
+        "label": "MULTI",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   24,
+   25,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon El Capistan",
+  "controls_mentioned": [
+   "first one",
+   "second one",
+   "third one"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles El Cap bypass on MIDI ch14 CC102 (0=bypassed, 127=engaged); LED red when bypassed, green when engaged."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles tape speed on MIDI ch14 CC24: from 15 ips sends value 0, from 7.5 ips sends value 127 (starts at 15 ips); LED green for 15 ips, amber for 7.5 ips."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles head mode on MIDI ch14 CC25: from single sends value 1, from multi sends value 2 (starts on single); LED green for single, amber for multi."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon El Capistan",
+   "default_channel": 1
+  },
+  "bindings": {
+   "el_cap": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 102
+    },
+    "state": "el_cap_on"
+   }
+  },
+  "state": [
+   {
+    "id": "el_cap_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tape_speed",
+    "type": "enum",
+    "values": [
+     "15ips",
+     "7.5ips"
+    ],
+    "default": "15ips"
+   },
+   {
+    "id": "head_mode",
+    "type": "enum",
+    "values": [
+     "single",
+     "multi"
+    ],
+    "default": "single"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_cap_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "EL CAP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_cap_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_cap",
+       "on": {
+        "get": "el_cap_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "tape_speed"
+     },
+     "cases": {
+      "15ips": "00FF00",
+      "7.5ips": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tape_speed"
+     },
+     "cases": {
+      "15ips": "15 IPS",
+      "7.5ips": "7.5 IPS"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "tape_speed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 24,
+        "value": {
+         "match": {
+          "get": "tape_speed"
+         },
+         "cases": {
+          "15ips": 0,
+          "7.5ips": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "head_mode"
+     },
+     "cases": {
+      "single": "00FF00",
+      "multi": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "head_mode"
+     },
+     "cases": {
+      "single": "SINGLE",
+      "multi": "MULTI"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "head_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 25,
+        "value": {
+         "match": {
+          "get": "head_mode"
+         },
+         "cases": {
+          "single": 1,
+          "multi": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

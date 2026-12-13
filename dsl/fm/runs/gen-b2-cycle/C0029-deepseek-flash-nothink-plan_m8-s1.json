@@ -1,0 +1,283 @@
+{
+ "case": "C0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.81,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 973,
+    "output": 117,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000244,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 8186,
+    "output": 239,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002442,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Free The Tone Future Factory",
+    "controls_mentioned": [
+     "one switch that follows the song"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Song-step switch on MIDI channel 7: starts on Intro; first press moves to Verse and sends no MIDI; thereafter alternates Chorus and Verse forever \u2014 to Chorus sends CC 33 value 127, back to Verse sends CC 33 value 0; label shows Intro / Verse / Chorus."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Song-step: Intro -> Verse (no MIDI), then alternate Verse -> Chorus (CC33=127) and Chorus -> Verse (CC33=0) forever",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "song_step",
+      "transitions": [
+       {
+        "from": "intro",
+        "to": "verse",
+        "channel": 7,
+        "cc": -1,
+        "cc_value": 0
+       },
+       {
+        "from": "verse",
+        "to": "chorus",
+        "channel": 7,
+        "cc": 33,
+        "cc_value": 127
+       },
+       {
+        "from": "chorus",
+        "to": "verse",
+        "channel": 7,
+        "cc": 33,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro"
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse"
+       },
+       {
+        "value": "chorus",
+        "colour": "purple",
+        "label": "Chorus"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Free The Tone Future Factory",
+  "controls_mentioned": [
+   "one switch that follows the song"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Song-step switch on MIDI channel 7: starts on Intro; first press moves to Verse and sends no MIDI; thereafter alternates Chorus and Verse forever \u2014 to Chorus sends CC 33 value 127, back to Verse sends CC 33 value 0; label shows Intro / Verse / Chorus."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Free The Tone Future Factory",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "song_step",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "song_step"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FF00",
+      "chorus": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_step"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "song_step"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "song_step",
+         "value": "verse"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "song_step"
+           },
+           "verse"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "song_step",
+           "value": "chorus"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 33,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "song_step"
+             },
+             "chorus"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "song_step",
+             "value": "verse"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 33,
+              "value": 0
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

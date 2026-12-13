@@ -1,0 +1,261 @@
+{
+ "case": "C0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 937,
+    "output": 82,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000154,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 8127,
+    "output": 168,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000307,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Powercab Plus",
+    "controls_mentioned": [
+     "Switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles speaker mode FRFR (white) -> Speaker (orange) -> IR (blue) -> FRFR via CC 20 values 0, 1, 2 on MIDI channel 6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle speaker mode FRFR -> Speaker -> IR -> FRFR via CC 20 values 0,1,2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "speaker_mode",
+      "channel": 6,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "frfr",
+        "colour": "white",
+        "label": "FRFR",
+        "cc_value": 0,
+        "cc": 20
+       },
+       {
+        "value": "speaker",
+        "colour": "orange",
+        "label": "Speaker",
+        "cc_value": 1,
+        "cc": 20
+       },
+       {
+        "value": "ir",
+        "colour": "blue",
+        "label": "IR",
+        "cc_value": 2,
+        "cc": 20
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Powercab Plus",
+  "controls_mentioned": [
+   "Switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles speaker mode FRFR (white) -> Speaker (orange) -> IR (blue) -> FRFR via CC 20 values 0, 1, 2 on MIDI channel 6."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Powercab Plus",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "speaker_mode",
+    "type": "enum",
+    "values": [
+     "frfr",
+     "speaker",
+     "ir"
+    ],
+    "default": "frfr"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "speaker_mode"
+     },
+     "cases": {
+      "frfr": "FFFFFF",
+      "speaker": "FF8000",
+      "ir": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "speaker_mode"
+     },
+     "cases": {
+      "frfr": "FRFR",
+      "speaker": "Speaker",
+      "ir": "IR"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "speaker_mode"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "speaker_mode"
+         },
+         "frfr"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 20,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "speaker_mode"
+         },
+         "speaker"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 20,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "speaker_mode"
+         },
+         "ir"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 20,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

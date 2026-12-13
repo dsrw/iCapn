@@ -1,0 +1,356 @@
+{
+ "case": "C0048",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 994,
+    "output": 169,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000313,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.54,
+   "wall": 1.59,
+   "tok": {
+    "prompt": 8694,
+    "output": 397,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002784,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GFI Specular Tempus",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps through algorithms Hall, Plate, Echo, Shimmer, Swell, Lo-Fi then back to Hall; sends CC 20 on ch 5 with values 0, 1, 2, 3, 4, 5; displays the algorithm name on screen"
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo; sends CC 21 value 127 on ch 5"
+     },
+     {
+      "number": 3,
+      "does": "Bypass toggle; sends CC 102 on ch 5 to tempus bypass"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through six algorithms wrapping back to Hall, CC 20 values 0-5, show name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "tempus_algorithm",
+      "channel": 5,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "hall",
+        "colour": "blue",
+        "label": "Hall",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "plate",
+        "colour": "cyan",
+        "label": "Plate",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "echo",
+        "colour": "green",
+        "label": "Echo",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "shimmer",
+        "colour": "purple",
+        "label": "Shimmer",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "swell",
+        "colour": "pink",
+        "label": "Swell",
+        "cc_value": 4,
+        "cc": -1
+       },
+       {
+        "value": "lofi",
+        "colour": "amber",
+        "label": "Lo-Fi",
+        "cc_value": 5,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC 21 value 127 on ch 5",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Tempus bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tempus",
+      "colour": "red",
+      "label": "Bypass"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   20,
+   21,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GFI Specular Tempus",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps through algorithms Hall, Plate, Echo, Shimmer, Swell, Lo-Fi then back to Hall; sends CC 20 on ch 5 with values 0, 1, 2, 3, 4, 5; displays the algorithm name on screen"
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo; sends CC 21 value 127 on ch 5"
+   },
+   {
+    "number": 3,
+    "does": "Bypass toggle; sends CC 102 on ch 5 to tempus bypass"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GFI Specular Tempus",
+   "default_channel": 1
+  },
+  "bindings": {
+   "tempus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "tempus_on"
+   }
+  },
+  "state": [
+   {
+    "id": "tempus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tempus_algorithm",
+    "type": "enum",
+    "values": [
+     "hall",
+     "plate",
+     "echo",
+     "shimmer",
+     "swell",
+     "lofi"
+    ],
+    "default": "hall"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "tempus_algorithm"
+     },
+     "cases": {
+      "hall": "0000FF",
+      "plate": "00FFFF",
+      "echo": "00FF00",
+      "shimmer": "800080",
+      "swell": "FF66CC",
+      "lofi": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tempus_algorithm"
+     },
+     "cases": {
+      "hall": "Hall",
+      "plate": "Plate",
+      "echo": "Echo",
+      "shimmer": "Shimmer",
+      "swell": "Swell",
+      "lofi": "Lo-Fi"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "tempus_algorithm"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "tempus_algorithm"
+         },
+         "cases": {
+          "hall": 0,
+          "plate": 1,
+          "echo": 2,
+          "shimmer": 3,
+          "swell": 4,
+          "lofi": 5
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tempus_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tempus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tempus",
+       "on": {
+        "get": "tempus_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

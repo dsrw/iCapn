@@ -1,0 +1,280 @@
+{
+ "case": "C0055",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 970,
+    "output": 139,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000232,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 8412,
+    "output": 206,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000362,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "eventide riptide ch 12",
+    "controls_mentioned": [
+     "one switch for the leslie",
+     "second switch is the drive side on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles Leslie speed: press sends CC 20 value 0 (Off, LED off), then CC 20 value 64 (Slow, green), then CC 20 value 127 (Fast, red), then back to Off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the drive side on/off: press sends CC 21 on ch 12 to bypass/unbypass the drive."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Leslie speed Off -> Slow -> Fast -> Off",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "leslie_speed",
+      "channel": 12,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "off",
+        "label": "Off",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "slow",
+        "colour": "green",
+        "label": "Slow",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "Fast",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the drive side on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "amber",
+      "label": "Drive"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   20,
+   21
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "eventide riptide ch 12",
+  "controls_mentioned": [
+   "one switch for the leslie",
+   "second switch is the drive side on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles Leslie speed: press sends CC 20 value 0 (Off, LED off), then CC 20 value 64 (Slow, green), then CC 20 value 127 (Fast, red), then back to Off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the drive side on/off: press sends CC 21 on ch 12 to bypass/unbypass the drive."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "eventide riptide ch 12",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 21
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "leslie_speed",
+    "type": "enum",
+    "values": [
+     "off",
+     "slow",
+     "fast"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "leslie_speed"
+     },
+     "cases": {
+      "off": "000000",
+      "slow": "00FF00",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "leslie_speed"
+     },
+     "cases": {
+      "off": "Off",
+      "slow": "Slow",
+      "fast": "Fast"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "leslie_speed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "leslie_speed"
+         },
+         "cases": {
+          "off": 0,
+          "slow": 64,
+          "fast": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

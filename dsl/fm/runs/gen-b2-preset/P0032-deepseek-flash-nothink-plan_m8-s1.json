@@ -1,0 +1,531 @@
+{
+ "case": "P0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.84,
+   "wall": 1.85,
+   "tok": {
+    "prompt": 993,
+    "output": 344,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000523,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.63,
+   "tok": {
+    "prompt": 9584,
+    "output": 434,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00302,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush Pedalboard",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the TS808 drive block: sends ch6 CC20 value 127 (bypass off); its LED lights and the LEDs of switches 2, 3 and 4 turn off."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Klon drive block: sends ch6 CC21 value 127 (bypass off); its LED lights and the LEDs of switches 1, 3 and 4 turn off."
+     },
+     {
+      "number": 3,
+      "does": "Selects the Rat drive block: sends ch6 CC22 value 127 (bypass off); its LED lights and the LEDs of switches 1, 2 and 4 turn off."
+     },
+     {
+      "number": 4,
+      "does": "Selects the OCD drive block: sends ch6 CC23 value 127 (bypass off); its LED lights and the LEDs of switches 1, 2 and 3 turn off."
+     },
+     {
+      "number": 5,
+      "does": "Turns all drives off: sends ch6 CC20, CC21, CC22 and CC23 value 0 (bypass on), and all four drive LEDs turn off."
+     },
+     {
+      "number": 6,
+      "does": "Tap tempo: sends ch6 CC43 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select TS808 drive, exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "ts808",
+      "member": "ts808",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "TS808"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Klon drive, exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "klon",
+      "member": "klon",
+      "channel": 6,
+      "program": -1,
+      "colour": "yellow",
+      "label": "Klon"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Rat drive, exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "rat",
+      "member": "rat",
+      "channel": 6,
+      "program": -1,
+      "colour": "orange",
+      "label": "Rat"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select OCD drive, exclusive",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "ocd",
+      "member": "ocd",
+      "channel": 6,
+      "program": -1,
+      "colour": "red",
+      "label": "OCD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "All drives off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "ts808",
+       "klon",
+       "rat",
+       "ocd"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "Drives Off"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 43,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HeadRush Pedalboard",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the TS808 drive block: sends ch6 CC20 value 127 (bypass off); its LED lights and the LEDs of switches 2, 3 and 4 turn off."
+   },
+   {
+    "number": 2,
+    "does": "Selects the Klon drive block: sends ch6 CC21 value 127 (bypass off); its LED lights and the LEDs of switches 1, 3 and 4 turn off."
+   },
+   {
+    "number": 3,
+    "does": "Selects the Rat drive block: sends ch6 CC22 value 127 (bypass off); its LED lights and the LEDs of switches 1, 2 and 4 turn off."
+   },
+   {
+    "number": 4,
+    "does": "Selects the OCD drive block: sends ch6 CC23 value 127 (bypass off); its LED lights and the LEDs of switches 1, 2 and 3 turn off."
+   },
+   {
+    "number": 5,
+    "does": "Turns all drives off: sends ch6 CC20, CC21, CC22 and CC23 value 0 (bypass on), and all four drive LEDs turn off."
+   },
+   {
+    "number": 6,
+    "does": "Tap tempo: sends ch6 CC43 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush Pedalboard",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts808": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "ts808_on"
+   },
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    },
+    "state": "klon_on"
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 22
+    },
+    "state": "rat_on"
+   },
+   "ocd": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 23
+    },
+    "state": "ocd_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive",
+    "type": "enum",
+    "values": [
+     "ts808",
+     "klon",
+     "rat",
+     "ocd"
+    ],
+    "default": "ts808"
+   },
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ocd_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rat_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ts808_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "drive",
+    "kind": "radio",
+    "state": "drive",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ts808": "ts808",
+     "klon": "klon",
+     "rat": "rat",
+     "ocd": "ocd"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "ts808"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "TS808",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "ts808"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "klon"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "klon"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Rat",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "ocd"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OCD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "ocd"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Drives Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "ts808_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ts808",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "klon_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rat_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "rat",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ocd_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ocd",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "0000FF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 43,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

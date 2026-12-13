@@ -1,0 +1,320 @@
+{
+ "case": "P0018",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 980,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000334,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 8787,
+    "output": 292,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002685,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal VP4",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends preset PC 70 on ch12 and turns drive on (ch12 CC37 bypass off); radio with switch 2 \u2014 selecting it turns phaser off (ch12 CC45 bypass on); colour: lit when active, unlit when switch 2 is selected"
+     },
+     {
+      "number": 2,
+      "does": "Press sends preset PC 71 on ch12 and turns phaser on (ch12 CC45 bypass off); radio with switch 1 \u2014 selecting it turns drive off (ch12 CC37 bypass on); colour: lit when active, unlit when switch 1 is selected"
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo CC 14 value 127 on ch12; colour: momentary flash on press"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 70 with drive on, radio with switch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "drive",
+      "member": "drive",
+      "channel": 12,
+      "program": 70,
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 71 with phaser on, radio with switch 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 12,
+      "program": 71,
+      "colour": "blue",
+      "label": "PHASER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC 14 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   14,
+   37,
+   45
+  ],
+  "programs": [
+   70,
+   71
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal VP4",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends preset PC 70 on ch12 and turns drive on (ch12 CC37 bypass off); radio with switch 2 \u2014 selecting it turns phaser off (ch12 CC45 bypass on); colour: lit when active, unlit when switch 2 is selected"
+   },
+   {
+    "number": 2,
+    "does": "Press sends preset PC 71 on ch12 and turns phaser on (ch12 CC45 bypass off); radio with switch 1 \u2014 selecting it turns drive off (ch12 CC37 bypass on); colour: lit when active, unlit when switch 1 is selected"
+   },
+   {
+    "number": 3,
+    "does": "Press sends tap tempo CC 14 value 127 on ch12; colour: momentary flash on press"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal VP4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 37
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 45
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "drive",
+     "phaser"
+    ],
+    "default": "drive"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "drive": "drive",
+     "phaser": "phaser"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "drive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "drive"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 70
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "phaser"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 71
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

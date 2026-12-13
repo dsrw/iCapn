@@ -1,0 +1,1050 @@
+{
+ "case": "F0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 1047,
+    "output": 379,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000505,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.16,
+   "wall": 2.21,
+   "tok": {
+    "prompt": 9701,
+    "output": 678,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.001014,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.04,
+   "wall": 2.08,
+   "tok": {
+    "prompt": 10453,
+    "output": 673,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.001121,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.93,
+   "wall": 1.95,
+   "tok": {
+    "prompt": 10453,
+    "output": 673,
+    "reasoning": null,
+    "cache_hit": 10240
+   },
+   "error": null,
+   "usd": 0.000933,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Mark VII channel 1: sends PC 0 on channel 6; LED green; acts as radio (mutually exclusive with switches 2 and 3)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Mark VII channel 2: sends PC 1 on channel 6; LED orange; acts as radio (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Mark VII channel 3: sends PC 2 on channel 6; LED red; acts as radio (mutually exclusive with switches 1 and 2)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Strymon Volante on/off: sends CC 102 on channel 12 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Sends Volante tap: CC 93 value 127 on channel 12."
+     },
+     {
+      "number": 6,
+      "does": "Advances RC-5 loop: sends CC 1 value 127 on channel 14 every press, cycling rec > play > dub > play."
+     },
+     {
+      "number": 7,
+      "does": "Stops RC-5: sends CC 2 value 127 on channel 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Mark VII channel 1, radio with 2/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "green",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Mark VII channel 2, radio with 1/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "orange",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Mark VII channel 3, radio with 1/2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Volante on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOL"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Volante tap, CC93=127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "RC-5 loop rec > play > dub > play",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "rc5_loop",
+      "transitions": [
+       {
+        "from": "rec",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "dub",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "dub",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "rec",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "dub",
+        "colour": "amber",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop RC-5, CC2=127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 37
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Mark VII channel 1: sends PC 0 on channel 6; LED green; acts as radio (mutually exclusive with switches 2 and 3)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Mark VII channel 2: sends PC 1 on channel 6; LED orange; acts as radio (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Mark VII channel 3: sends PC 2 on channel 6; LED red; acts as radio (mutually exclusive with switches 1 and 2)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Strymon Volante on/off: sends CC 102 on channel 12 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Sends Volante tap: CC 93 value 127 on channel 12."
+     },
+     {
+      "number": 6,
+      "does": "Advances RC-5 loop: sends CC 1 value 127 on channel 14 every press, cycling rec > play > dub > play."
+     },
+     {
+      "number": 7,
+      "does": "Stops RC-5: sends CC 2 value 127 on channel 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Mark VII channel 1, radio with 2/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "green",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Mark VII channel 2, radio with 1/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "orange",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Mark VII channel 3, radio with 1/2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Volante on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOL"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Volante tap, CC93=127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "RC-5 loop rec > play > dub > play",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "rc5_loop",
+      "transitions": [
+       {
+        "from": "rec",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "dub",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "dub",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "rec",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "dub",
+        "colour": "amber",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop RC-5, CC2=127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select Mark VII channel 1, radio with 2/3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"1\", \"member\": \"none\", \"channel\": 6, \"program\": 0, \"colour\": \"green\", \"label\": \"1\"}}, \"sw2\": {\"what_it_must_do\": \"Select Mark VII channel 2, radio with 1/3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"2\", \"member\": \"none\", \"channel\": 6, \"program\": 1, \"colour\": \"orange\", \"label\": \"2\"}}, \"sw3\": {\"what_it_must_do\": \"Select Mark VII channel 3, radio with 1/2\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"3\", \"member\": \"none\", \"channel\": 6, \"program\": 2, \"colour\": \"red\", \"label\": \"3\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle Volante on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"volante\", \"colour\": \"blue\", \"label\": \"VOL\"}}, \"sw5\": {\"what_it_must_do\": \"Volante tap, CC93=127 each press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 12, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}, \"sw6\": {\"what_it_must_do\": \"RC-5 loop rec > play > dub > play\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"rc5_loop\", \"transitions\": [{\"from\": \"rec\", \"to\": \"play\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"play\", \"to\": \"dub\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"dub\", \"to\": \"play\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}], \"looks\": [{\"value\": \"rec\", \"colour\": \"red\", \"label\": \"REC\"}, {\"value\": \"play\", \"colour\": \"green\", \"label\": \"PLAY\"}, {\"value\": \"dub\", \"colour\": \"amber\", \"label\": \"DUB\"}], \"release_value\": -1}}, \"sw7\": {\"what_it_must_do\": \"Stop RC-5, CC2=127\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc5_loop\", \"value\": \"stopped\", \"channel\": 14, \"cc\": 2, \"cc_value\": 127, \"colour\": \"red\", \"label\": \"STOP\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 6: midi want @[\"cc ch14 cc1 127\"] got @[]\n- press 6: led 6 want lit got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 35,
+    "checks": 37
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Mark VII channel 1: sends PC 0 on channel 6; LED green; acts as radio (mutually exclusive with switches 2 and 3)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Mark VII channel 2: sends PC 1 on channel 6; LED orange; acts as radio (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Selects Mark VII channel 3: sends PC 2 on channel 6; LED red; acts as radio (mutually exclusive with switches 1 and 2)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Strymon Volante on/off: sends CC 102 on channel 12 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Sends Volante tap: CC 93 value 127 on channel 12."
+     },
+     {
+      "number": 6,
+      "does": "Advances RC-5 loop: sends CC 1 value 127 on channel 14 every press, cycling rec > play > dub > play."
+     },
+     {
+      "number": 7,
+      "does": "Stops RC-5: sends CC 2 value 127 on channel 14."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Mark VII channel 1, radio with 2/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "green",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Mark VII channel 2, radio with 1/3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "orange",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Mark VII channel 3, radio with 1/2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Volante on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOL"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Volante tap, CC93=127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "RC-5 loop rec > play > dub > play",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "rc5_loop",
+      "transitions": [
+       {
+        "from": "rec",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "play",
+        "to": "dub",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "dub",
+        "to": "play",
+        "channel": 14,
+        "cc": 1,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "rec",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "dub",
+        "colour": "amber",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop RC-5, CC2=127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Select Mark VII channel 1, radio with 2/3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"1\", \"member\": \"none\", \"channel\": 6, \"program\": 0, \"colour\": \"green\", \"label\": \"1\"}}, \"sw2\": {\"what_it_must_do\": \"Select Mark VII channel 2, radio with 1/3\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"2\", \"member\": \"none\", \"channel\": 6, \"program\": 1, \"colour\": \"orange\", \"label\": \"2\"}}, \"sw3\": {\"what_it_must_do\": \"Select Mark VII channel 3, radio with 1/2\", \"pattern\": {\"pattern\": \"choose\", \"group\": \"mark_vii_channel\", \"value\": \"3\", \"member\": \"none\", \"channel\": 6, \"program\": 2, \"colour\": \"red\", \"label\": \"3\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle Volante on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"volante\", \"colour\": \"blue\", \"label\": \"VOL\"}}, \"sw5\": {\"what_it_must_do\": \"Volante tap, CC93=127 each press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 12, \"cc\": 93, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}, \"sw6\": {\"what_it_must_do\": \"RC-5 loop rec > play > dub > play\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"rc5_loop\", \"transitions\": [{\"from\": \"rec\", \"to\": \"play\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"play\", \"to\": \"dub\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"dub\", \"to\": \"play\", \"channel\": 14, \"cc\": 1, \"cc_value\": 127}], \"looks\": [{\"value\": \"rec\", \"colour\": \"red\", \"label\": \"REC\"}, {\"value\": \"play\", \"colour\": \"green\", \"label\": \"PLAY\"}, {\"value\": \"dub\", \"colour\": \"amber\", \"label\": \"DUB\"}], \"release_value\": -1}}, \"sw7\": {\"what_it_must_do\": \"Stop RC-5, CC2=127\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"rc5_loop\", \"value\": \"stopped\", \"channel\": 14, \"cc\": 2, \"cc_value\": 127, \"colour\": \"red\", \"label\": \"STOP\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 6: midi want @[\"cc ch14 cc1 127\"] got @[]\n- press 6: led 6 want lit got dark (000000)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 35,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   12,
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   93,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Mark VII channel 1: sends PC 0 on channel 6; LED green; acts as radio (mutually exclusive with switches 2 and 3)."
+   },
+   {
+    "number": 2,
+    "does": "Selects Mark VII channel 2: sends PC 1 on channel 6; LED orange; acts as radio (mutually exclusive with switches 1 and 3)."
+   },
+   {
+    "number": 3,
+    "does": "Selects Mark VII channel 3: sends PC 2 on channel 6; LED red; acts as radio (mutually exclusive with switches 1 and 2)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Strymon Volante on/off: sends CC 102 on channel 12 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Sends Volante tap: CC 93 value 127 on channel 12."
+   },
+   {
+    "number": 6,
+    "does": "Advances RC-5 loop: sends CC 1 value 127 on channel 14 every press, cycling rec > play > dub > play."
+   },
+   {
+    "number": 7,
+    "does": "Stops RC-5: sends CC 2 value 127 on channel 14."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 7.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc5_loop",
+    "type": "enum",
+    "values": [
+     "rec",
+     "play",
+     "dub"
+    ],
+    "default": "rec"
+   },
+   {
+    "id": "mark_vii_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mark_vii_channel",
+    "kind": "radio",
+    "state": "mark_vii_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VOL",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "volante_on"
+      },
+      {
+       "op": "effect",
+       "ref": "volante",
+       "on": {
+        "get": "volante_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "rec": "FF0000",
+      "play": "00FF00",
+      "dub": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "rec": "REC",
+      "play": "PLAY",
+      "dub": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc5_loop"
+         },
+         "rec"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc5_loop",
+         "value": "play"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc5_loop"
+           },
+           "play"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc5_loop",
+           "value": "dub"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc5_loop"
+             },
+             "dub"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc5_loop",
+             "value": "play"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 7.5,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 35,
+  "fails": [
+   "press 6: midi want @[\"cc ch14 cc1 127\"] got @[]",
+   "press 6: led 6 want lit got dark (000000)"
+  ]
+ },
+ "invented": []
+}

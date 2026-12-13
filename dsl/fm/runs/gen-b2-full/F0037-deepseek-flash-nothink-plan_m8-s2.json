@@ -1,0 +1,604 @@
+{
+ "case": "F0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1043,
+    "output": 364,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000486,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 9995,
+    "output": 684,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000997,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends BeatBuddy fill: CC 112 value 127 on channel 9."
+     },
+     {
+      "number": 2,
+      "does": "Press sends BeatBuddy transition to next part: CC 113 value 127 on channel 9."
+     },
+     {
+      "number": 3,
+      "does": "Hold mutes drums only while held: CC 111 on channel 9, value 127 on press down, value 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Press sends GX-100 patch PC 4 on channel 12 (radio)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends GX-100 patch PC 5 on channel 12 (radio)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends GX-100 patch PC 6 on channel 12 (radio)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles GX-100 delay bypass: CC 25 on channel 12."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles GX-100 reverb bypass: CC 26 on channel 12."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "BeatBuddy fill on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 112,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "FILL"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "BeatBuddy transition to next part on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 113,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TRANS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Mute drums only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 111,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "MUTE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "GX-100 patch PC 4 (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gx_patch",
+      "value": "4",
+      "member": "none",
+      "channel": 12,
+      "program": 4,
+      "colour": "green",
+      "label": "PC4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "GX-100 patch PC 5 (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gx_patch",
+      "value": "5",
+      "member": "none",
+      "channel": 12,
+      "program": 5,
+      "colour": "green",
+      "label": "PC5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "GX-100 patch PC 6 (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "gx_patch",
+      "value": "6",
+      "member": "none",
+      "channel": 12,
+      "program": 6,
+      "colour": "green",
+      "label": "PC6"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle GX-100 delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle GX-100 reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9,
+   12
+  ],
+  "ccs": [
+   25,
+   26,
+   111,
+   112,
+   113
+  ],
+  "programs": [
+   4,
+   5,
+   6
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends BeatBuddy fill: CC 112 value 127 on channel 9."
+   },
+   {
+    "number": 2,
+    "does": "Press sends BeatBuddy transition to next part: CC 113 value 127 on channel 9."
+   },
+   {
+    "number": 3,
+    "does": "Hold mutes drums only while held: CC 111 on channel 9, value 127 on press down, value 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Press sends GX-100 patch PC 4 on channel 12 (radio)."
+   },
+   {
+    "number": 5,
+    "does": "Press sends GX-100 patch PC 5 on channel 12 (radio)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends GX-100 patch PC 6 on channel 12 (radio)."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles GX-100 delay bypass: CC 25 on channel 12."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles GX-100 reverb bypass: CC 26 on channel 12."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 25
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 26
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gx_patch",
+    "type": "enum",
+    "values": [
+     "4",
+     "5",
+     "6"
+    ],
+    "default": "4"
+   }
+  ],
+  "groups": [
+   {
+    "id": "gx_patch",
+    "kind": "radio",
+    "state": "gx_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "0000FF",
+    "label": "FILL",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 112,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "TRANS",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 113,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MUTE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 111,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 111,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gx_patch",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gx_patch",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gx_patch",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gx_patch",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "gx_patch",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "gx_patch",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

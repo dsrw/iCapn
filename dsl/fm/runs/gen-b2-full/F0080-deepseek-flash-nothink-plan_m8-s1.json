@@ -1,0 +1,823 @@
+{
+ "case": "F0080",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.1,
+   "tok": {
+    "prompt": 1040,
+    "output": 499,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000723,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.44,
+   "wall": 2.49,
+   "tok": {
+    "prompt": 10410,
+    "output": 839,
+    "reasoning": null,
+    "cache_hit": 1536
+   },
+   "error": null,
+   "usd": 0.003678,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 110 on channel 16 to recall preset 1; lit when active (one of 1-3 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 111 on channel 16 to recall preset 2; lit when active (one of 1-3 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Program Change 112 on channel 16 to recall preset 3; lit when active (one of 1-3 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles comp bypass on channel 16 CC20."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive bypass on channel 16 CC21."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on channel 16 CC22; lit purple when active. While switch 8 is held, becomes momentary: sends CC85 value 127 on press and 0 on release (channel 16), lit orange."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass on channel 16 CC23; lit white when active. While switch 8 is held, becomes momentary: sends CC86 value 127 on press and 0 on release (channel 16), lit blue."
+     },
+     {
+      "number": 8,
+      "does": "Shift switch: does nothing alone; while held, switch 6 becomes momentary CC85 (127/0) lit orange and switch 7 becomes momentary CC86 (127/0) lit blue."
+     },
+     {
+      "number": 9,
+      "does": "Everything off: turns off switches 4-7 (comp, drive, delay, reverb) via their bypass CCs 20-23 on channel 16."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 110, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 16,
+      "program": 110,
+      "colour": "red",
+      "label": "PC 110"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 111, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 16,
+      "program": 111,
+      "colour": "green",
+      "label": "PC 111"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 112, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 16,
+      "program": 112,
+      "colour": "blue",
+      "label": "PC 112"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle comp bypass on CC20",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "yellow",
+      "label": "COMP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass on CC22; while switch 8 held, momentary CC85 127/0 lit orange",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY",
+      "while_held": "sw8",
+      "override_channel": 16,
+      "override_cc": 85,
+      "override_colour": "orange",
+      "override_label": "SHIFT"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb bypass on CC23; while switch 8 held, momentary CC86 127/0 lit blue",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB",
+      "while_held": "sw8",
+      "override_channel": 16,
+      "override_cc": 86,
+      "override_colour": "blue",
+      "override_label": "SHIFT"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Shift switch: does nothing alone, modifies switches 6 and 7 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "SHIFT"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Everything off: turn off comp, drive, delay, reverb",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 37,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9,
+   16
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   85,
+   86
+  ],
+  "programs": [
+   110,
+   111,
+   112
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 110 on channel 16 to recall preset 1; lit when active (one of 1-3 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 111 on channel 16 to recall preset 2; lit when active (one of 1-3 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Sends Program Change 112 on channel 16 to recall preset 3; lit when active (one of 1-3 lit)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles comp bypass on channel 16 CC20."
+   },
+   {
+    "number": 5,
+    "does": "Toggles drive bypass on channel 16 CC21."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay bypass on channel 16 CC22; lit purple when active. While switch 8 is held, becomes momentary: sends CC85 value 127 on press and 0 on release (channel 16), lit orange."
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb bypass on channel 16 CC23; lit white when active. While switch 8 is held, becomes momentary: sends CC86 value 127 on press and 0 on release (channel 16), lit blue."
+   },
+   {
+    "number": 8,
+    "does": "Shift switch: does nothing alone; while held, switch 6 becomes momentary CC85 (127/0) lit orange and switch 7 becomes momentary CC86 (127/0) lit blue."
+   },
+   {
+    "number": 9,
+    "does": "Everything off: turns off switches 4-7 (comp, drive, delay, reverb) via their bypass CCs 20-23 on channel 16."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 21
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 22
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 23
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 110",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 110
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 111",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 111
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 112",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 112
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "SHIFT"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 85,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 85,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      },
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "SHIFT"
+      }
+     ],
+     "else": "REVERB"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 86,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "effect",
+         "ref": "reverb",
+         "on": {
+          "get": "reverb_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 86,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "SHIFT"
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 37,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 37,
+  "fails": []
+ },
+ "invented": []
+}

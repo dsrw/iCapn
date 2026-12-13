@@ -1,0 +1,7 @@
+
+gen-b2-exp
+| teacher | mode | scored | lost to network | first answer fully correct | after corrections | checks passed | median s/case | mean s/case (outliers dropped) | $/case |
+|---|---|---|---|---|---|---|---|---|---|
+| deepseek-flash-nothink | plan/m8 | 160 | 0 | 148/160 (92%) | 151/160 (94%) | 99% | 3 | 3 (2 dropped) | 0.0022 |
+balance: 29.26 USD | estimated spend so far: $6.0428
+gen done: gen-b2-exp at Sun 13 Dec 2026 12:23:52 AST

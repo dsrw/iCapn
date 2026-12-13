@@ -1,0 +1,550 @@
+{
+ "case": "F0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.29,
+   "tok": {
+    "prompt": 1010,
+    "output": 303,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000441,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.99,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 9558,
+    "output": 647,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000972,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana MK2 + Source Audio Collider MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on ch 8 to Katana MK2 to select A1."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on ch 8 to Katana MK2 to select A2."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 5 on ch 8 to Katana MK2 to select B1; radio (mutually exclusive) with switches 1 and 2."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Collider delay bypass on ch 11 via CC40 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Collider reverb bypass on ch 11 via CC41 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC9 value 127 on ch 11 to Collider as tap tempo."
+     },
+     {
+      "number": 7,
+      "does": "Press kills both Collider engines at once via ch 11 CC40 value 0 and CC41 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Katana A1 (PC 1 ch 8), radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "katana_preset",
+      "value": "A1",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "red",
+      "label": "A1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Katana A2 (PC 2 ch 8), radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "katana_preset",
+      "value": "A2",
+      "member": "none",
+      "channel": 8,
+      "program": 2,
+      "colour": "green",
+      "label": "A2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Katana B1 (PC 5 ch 8), radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "katana_preset",
+      "value": "B1",
+      "member": "none",
+      "channel": 8,
+      "program": 5,
+      "colour": "blue",
+      "label": "B1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Collider delay bypass (ch 11 CC40)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "DLY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Collider reverb bypass (ch 11 CC41)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REV"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Collider tap tempo, CC9 value 127 on ch 11",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 9,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Kill both Collider engines at once (CC40=0, CC41=0 ch 11)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8,
+   11
+  ],
+  "ccs": [
+   9,
+   40,
+   41
+  ],
+  "programs": [
+   1,
+   2,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana MK2 + Source Audio Collider MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on ch 8 to Katana MK2 to select A1."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on ch 8 to Katana MK2 to select A2."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 5 on ch 8 to Katana MK2 to select B1; radio (mutually exclusive) with switches 1 and 2."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Collider delay bypass on ch 11 via CC40 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Collider reverb bypass on ch 11 via CC41 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends CC9 value 127 on ch 11 to Collider as tap tempo."
+   },
+   {
+    "number": 7,
+    "does": "Press kills both Collider engines at once via ch 11 CC40 value 0 and CC41 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana MK2 + Source Audio Collider MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 40
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 41
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "katana_preset",
+    "type": "enum",
+    "values": [
+     "A1",
+     "A2",
+     "B1"
+    ],
+    "default": "A1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "katana_preset",
+    "kind": "radio",
+    "state": "katana_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "katana_preset",
+          "prop": "active"
+         },
+         "A1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "katana_preset",
+       "value": "A1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "katana_preset",
+          "prop": "active"
+         },
+         "A2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "A2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "katana_preset",
+       "value": "A2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "katana_preset",
+          "prop": "active"
+         },
+         "B1"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "B1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "katana_preset",
+       "value": "B1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REV",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 9,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

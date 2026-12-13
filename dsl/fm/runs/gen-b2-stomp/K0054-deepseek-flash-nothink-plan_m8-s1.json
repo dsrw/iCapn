@@ -1,0 +1,446 @@
+{
+ "case": "K0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.05,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 1009,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000392,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.37,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 9251,
+    "output": 321,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002784,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-100",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle of compressor bypass on MIDI ch7 CC1; green when on."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of OD/DS bypass on MIDI ch7 CC2; red when on."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of FX1 bypass on MIDI ch7 CC3; purple when on."
+     },
+     {
+      "number": 4,
+      "does": "Latching toggle of delay bypass on MIDI ch7 CC4; blue when on."
+     },
+     {
+      "number": 5,
+      "does": "Reset: sends ch7 CC1, CC2, CC3 and CC4 to turn off comp, OD/DS, FX1 and delay."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching compressor bypass toggle on ch7 CC1, green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching OD/DS bypass toggle on ch7 CC2, red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od_ds",
+      "colour": "red",
+      "label": "OD/DS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching FX1 bypass toggle on ch7 CC3, purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx1",
+      "colour": "purple",
+      "label": "FX1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latching delay bypass toggle on ch7 CC4, blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reset: turns off comp, OD/DS, FX1 and delay",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "od_ds",
+       "fx1",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-100",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching toggle of compressor bypass on MIDI ch7 CC1; green when on."
+   },
+   {
+    "number": 2,
+    "does": "Latching toggle of OD/DS bypass on MIDI ch7 CC2; red when on."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle of FX1 bypass on MIDI ch7 CC3; purple when on."
+   },
+   {
+    "number": 4,
+    "does": "Latching toggle of delay bypass on MIDI ch7 CC4; blue when on."
+   },
+   {
+    "number": 5,
+    "does": "Reset: sends ch7 CC1, CC2, CC3 and CC4 to turn off comp, OD/DS, FX1 and delay."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "od_ds": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 2
+    },
+    "state": "od_ds_on"
+   },
+   "fx1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 3
+    },
+    "state": "fx1_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 4
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_ds_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_ds_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OD/DS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_ds_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od_ds",
+       "on": {
+        "get": "od_ds_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx1_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx1",
+       "on": {
+        "get": "fx1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "od_ds_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od_ds",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx1_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx1",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

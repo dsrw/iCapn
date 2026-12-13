@@ -1,0 +1,283 @@
+{
+ "case": "K0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.14,
+   "tok": {
+    "prompt": 960,
+    "output": 116,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000201,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 8746,
+    "output": 225,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.00041,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Volante",
+    "controls_mentioned": [
+     "Left switch",
+     "Middle switch",
+     "Right switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Volante bypass on channel 3 via CC102; amber."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC93 value 127 on channel 3."
+     },
+     {
+      "number": 3,
+      "does": "Hold for infinite feedback: CC99 value 127 on press, value 0 on release, channel 3; cyan while held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Volante bypass on channel 3 via CC102; amber",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "amber",
+      "label": "VOLANTE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends tap tempo CC93 value 127 on channel 3",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Hold for infinite feedback: CC99 127 on press, 0 on release; cyan while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 99,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "INF FB"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   93,
+   99,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Volante",
+  "controls_mentioned": [
+   "Left switch",
+   "Middle switch",
+   "Right switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Volante bypass on channel 3 via CC102; amber."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo CC93 value 127 on channel 3."
+   },
+   {
+    "number": 3,
+    "does": "Hold for infinite feedback: CC99 value 127 on press, value 0 on release, channel 3; cyan while held."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Volante",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "VOLANTE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "volante_on"
+      },
+      {
+       "op": "effect",
+       "ref": "volante",
+       "on": {
+        "get": "volante_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "INF FB",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 99,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 99,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,345 @@
+{
+ "case": "C0010",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 990,
+    "output": 167,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000309,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 8709,
+    "output": 357,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00274,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Walrus MAKO M1",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles M1 bypass on ch5 CC29 (127 = engaged, 0 = bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles program type on ch5 CC15: Chorus (0), Phaser (1), Flanger (2), Tremolo (3), Vibe (4), then back to Chorus (0); program name shown on screen."
+     },
+     {
+      "number": 3,
+      "does": "Press sends tap tempo on ch5 CC21 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle M1 bypass on ch5 CC29",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mako_m1",
+      "colour": "blue",
+      "label": "M1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle program type on CC15 with names on screen",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "program_type",
+      "channel": 5,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "chorus",
+        "colour": "cyan",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "phaser",
+        "colour": "purple",
+        "label": "Phaser",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "flanger",
+        "colour": "blue",
+        "label": "Flanger",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "tremolo",
+        "colour": "orange",
+        "label": "Tremolo",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "vibe",
+        "colour": "green",
+        "label": "Vibe",
+        "cc_value": 4,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo on ch5 CC21 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   15,
+   21,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Walrus MAKO M1",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles M1 bypass on ch5 CC29 (127 = engaged, 0 = bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Press cycles program type on ch5 CC15: Chorus (0), Phaser (1), Flanger (2), Tremolo (3), Vibe (4), then back to Chorus (0); program name shown on screen."
+   },
+   {
+    "number": 3,
+    "does": "Press sends tap tempo on ch5 CC21 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Walrus MAKO M1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mako_m1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 29
+    },
+    "state": "mako_m1_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mako_m1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "program_type",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "phaser",
+     "flanger",
+     "tremolo",
+     "vibe"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mako_m1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "M1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mako_m1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mako_m1",
+       "on": {
+        "get": "mako_m1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "program_type"
+     },
+     "cases": {
+      "chorus": "00FFFF",
+      "phaser": "800080",
+      "flanger": "0000FF",
+      "tremolo": "FF8000",
+      "vibe": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "program_type"
+     },
+     "cases": {
+      "chorus": "Chorus",
+      "phaser": "Phaser",
+      "flanger": "Flanger",
+      "tremolo": "Tremolo",
+      "vibe": "Vibe"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "program_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 15,
+        "value": {
+         "match": {
+          "get": "program_type"
+         },
+         "cases": {
+          "chorus": 0,
+          "phaser": 1,
+          "flanger": 2,
+          "tremolo": 3,
+          "vibe": 4
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

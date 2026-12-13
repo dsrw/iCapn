@@ -1,0 +1,313 @@
+{
+ "case": "E0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 987,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.16,
+   "tok": {
+    "prompt": 9418,
+    "output": 207,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002773,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1000 ch 6",
+    "controls_mentioned": [
+     "exp 1",
+     "exp 2",
+     "fs1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles delay on/off on ch 6 CC82 (no colour specified)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe press toggles wah on/off on ch 6 CC80; sweep sends CC 1."
+     },
+     {
+      "number": 2,
+      "does": "Toe press toggles pitch shifter on/off on ch 6 CC81; sweep sends CC 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe toggles wah, sweep sends CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 6,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe toggles pitch shifter, sweep sends CC2",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "pitch",
+      "channel": 6,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   1,
+   2,
+   80,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1000 ch 6",
+  "controls_mentioned": [
+   "exp 1",
+   "exp 2",
+   "fs1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles delay on/off on ch 6 CC82 (no colour specified)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe press toggles wah on/off on ch 6 CC80; sweep sends CC 1."
+   },
+   {
+    "number": 2,
+    "does": "Toe press toggles pitch shifter on/off on ch 6 CC81; sweep sends CC 2."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1000 ch 6",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 80
+    },
+    "state": "wah_on"
+   },
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 81
+    },
+    "state": "pitch_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 82
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

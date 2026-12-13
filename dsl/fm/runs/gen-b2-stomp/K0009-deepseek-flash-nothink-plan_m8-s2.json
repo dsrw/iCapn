@@ -1,0 +1,413 @@
+{
+ "case": "K0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 967,
+    "output": 207,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000313,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 9243,
+    "output": 307,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000507,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "vp4 ch10",
+    "controls_mentioned": [
+     "1 drive",
+     "2 chorus",
+     "3 delay",
+     "4 verb",
+     "5 tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive on/off via ch10 CC37 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus on/off via ch10 CC41 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off via ch10 CC47 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles verb on/off via ch10 CC50 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Tap tempo: sends ch10 CC14 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles drive on/off via ch10 CC37 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles chorus on/off via ch10 CC41 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off via ch10 CC47 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles verb on/off via ch10 CC50 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "purple",
+      "label": "VERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo: sends ch10 CC14 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   14,
+   37,
+   41,
+   47,
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "vp4 ch10",
+  "controls_mentioned": [
+   "1 drive",
+   "2 chorus",
+   "3 delay",
+   "4 verb",
+   "5 tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive on/off via ch10 CC37 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles chorus on/off via ch10 CC41 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay on/off via ch10 CC47 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles verb on/off via ch10 CC50 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Tap tempo: sends ch10 CC14 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "vp4 ch10",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 41
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 47
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 50
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

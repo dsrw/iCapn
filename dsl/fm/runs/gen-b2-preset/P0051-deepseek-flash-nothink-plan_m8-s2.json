@@ -1,0 +1,477 @@
+{
+ "case": "P0051",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 1020,
+    "output": 244,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000373,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.36,
+   "tok": {
+    "prompt": 9352,
+    "output": 349,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.00059,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Voodoo Lab Control Server",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Clean channel: sends ch14 CC80 (amp_clean); lights white, and switch 2 goes dark (only one lit)."
+     },
+     {
+      "number": 2,
+      "does": "Selects Dirty channel: sends ch14 CC81 (amp_dirty); lights orange, and switch 1 goes dark (only one lit)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles attenuator on/off: sends ch14 CC82 (attenuator)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off: sends ch14 CC83 (reverb)."
+     },
+     {
+      "number": 5,
+      "does": "Song reset: turns attenuator off (ch14 CC82) and reverb off (ch14 CC83), and selects Dirty channel (ch14 CC81, amp_dirty)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects Clean channel, only one of sw1/sw2 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 14,
+      "program": -1,
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects Dirty channel, only one of sw1/sw2 lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 14,
+      "program": -1,
+      "colour": "orange",
+      "label": "Dirty"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles attenuator on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "attenuator",
+      "colour": "amber",
+      "label": "Atten"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Song reset: attenuator and reverb off, Dirty channel on",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "attenuator",
+       "reverb",
+       "amp_clean"
+      ],
+      "effects_on": [
+       "amp_dirty"
+      ],
+      "colour": "red",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Voodoo Lab Control Server",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Clean channel: sends ch14 CC80 (amp_clean); lights white, and switch 2 goes dark (only one lit)."
+   },
+   {
+    "number": 2,
+    "does": "Selects Dirty channel: sends ch14 CC81 (amp_dirty); lights orange, and switch 1 goes dark (only one lit)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles attenuator on/off: sends ch14 CC82 (attenuator)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off: sends ch14 CC83 (reverb)."
+   },
+   {
+    "number": 5,
+    "does": "Song reset: turns attenuator off (ch14 CC82) and reverb off (ch14 CC83), and selects Dirty channel (ch14 CC81, amp_dirty)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Voodoo Lab Control Server",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 80
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 81
+    },
+    "state": "amp_dirty_on"
+   },
+   "attenuator": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 82
+    },
+    "state": "attenuator_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 83
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "attenuator_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_dirty_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Dirty",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "attenuator_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Atten",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "attenuator_on"
+      },
+      {
+       "op": "effect",
+       "ref": "attenuator",
+       "on": {
+        "get": "attenuator_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "attenuator_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "attenuator",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_dirty_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_dirty",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

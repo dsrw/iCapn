@@ -1,0 +1,263 @@
+{
+ "case": "E0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 975,
+    "output": 143,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000276,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 1015,
+    "output": 176,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.52,
+   "tok": {
+    "prompt": 9121,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002618,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Ventris",
+    "controls_mentioned": [
+     "pedal on exp 1",
+     "toe switch",
+     "footswitch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary freeze while held: sends CC 30 value 127 on press down, CC 30 value 0 on release (channel 11)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal on Exp 1 controlling the reverb's mix via CC 25 (channel 11); its toe switch toggles reverb on/off (bypass ch11 CC103)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary freeze while held: CC30 = 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 30,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "FREEZE"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal: position sends reverb mix CC25; toe switch toggles reverb bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "reverb",
+      "channel": 11,
+      "cc": 25
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   25,
+   30,
+   103
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_redone": "The request mentions 3 controls (exp 1; toe switch; footswitch 1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Source Audio Ventris",
+  "controls_mentioned": [
+   "pedal on exp 1",
+   "toe switch",
+   "footswitch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Momentary freeze while held: sends CC 30 value 127 on press down, CC 30 value 0 on release (channel 11)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal on Exp 1 controlling the reverb's mix via CC 25 (channel 11); its toe switch toggles reverb on/off (bypass ch11 CC103)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Ventris",
+   "default_channel": 1
+  },
+  "bindings": {
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 103
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 30,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 25,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

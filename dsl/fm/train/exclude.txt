@@ -2,3 +2,5 @@
 R0003  close to held-out H10 (Whammy mode radio + treadle CC 11); probably coincidence, excluded to keep held-out fair
 R0049  close to held-out H04 (Infinity, press-then-release, white when stopped); the writer may have seen H04's check config
 R0072  close to held-out-2 G096 (same Helix full-board layout); excluded from exports after 2026-12-13
+E0056  close to held-out-2 G095 (Helix LT ch 9, same colours, all-off)
+C0020  close to held-out H09 (amp channels CC 20/21/22 value 127, green/yellow/red)

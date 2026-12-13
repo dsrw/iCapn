@@ -1,0 +1,387 @@
+{
+ "case": "P0008",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 971,
+    "output": 188,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000291,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 8759,
+    "output": 359,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000575,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "IK ToneX Pedal",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 15 on MIDI channel 5 to recall preset 1; lit cyan only when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 16 on MIDI channel 5 to recall preset 2; lit purple only when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 17 on MIDI channel 5 to recall preset 3; lit white only when active."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles noise gate on/off via CC22 on MIDI channel 5 (bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "select preset 1, lit cyan only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 5,
+      "program": 15,
+      "colour": "cyan",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "select preset 2, lit purple only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 5,
+      "program": 16,
+      "colour": "purple",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "select preset 3, lit white only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 5,
+      "program": 17,
+      "colour": "white",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "toggle noise gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "noise_gate",
+      "colour": "green",
+      "label": "NG"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   22
+  ],
+  "programs": [
+   15,
+   16,
+   17
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "IK ToneX Pedal",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 15 on MIDI channel 5 to recall preset 1; lit cyan only when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 16 on MIDI channel 5 to recall preset 2; lit purple only when active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 17 on MIDI channel 5 to recall preset 3; lit white only when active."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles noise gate on/off via CC22 on MIDI channel 5 (bypass)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "IK ToneX Pedal",
+   "default_channel": 1
+  },
+  "bindings": {
+   "noise_gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 22
+    },
+    "state": "noise_gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "noise_gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 15
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 16
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 17
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "noise_gate_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "NG",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "noise_gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "noise_gate",
+       "on": {
+        "get": "noise_gate_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

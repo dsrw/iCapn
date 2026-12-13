@@ -1,0 +1,424 @@
+{
+ "case": "E0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1005,
+    "output": 258,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000423,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.76,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 9822,
+    "output": 264,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002887,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GX-100",
+    "controls_mentioned": [
+     "Exp pedal toe switch (exp 1)",
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles OD bypass on ch2 CC80 (127 = on, 0 = off), normal on/off."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles DS bypass on ch2 CC81 (127 = on, 0 = off), normal on/off."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay bypass on ch2 CC82 (127 = on, 0 = off), normal on/off."
+     },
+     {
+      "number": 4,
+      "does": "Press sends bypass off (0) on ch2 CC80, CC81 and CC82 to turn OD, DS and delay all off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles octave bypass on ch2 CC90 (127 = on, 0 = off); pedal sweep sends no MIDI, handled inside the unit."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles OD on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles DS on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ds",
+      "colour": "orange",
+      "label": "DS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Turns OD, DS and delay all off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "od",
+       "ds",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles octave; sweep sends nothing",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "octave"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   90
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GX-100",
+  "controls_mentioned": [
+   "Exp pedal toe switch (exp 1)",
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles OD bypass on ch2 CC80 (127 = on, 0 = off), normal on/off."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles DS bypass on ch2 CC81 (127 = on, 0 = off), normal on/off."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay bypass on ch2 CC82 (127 = on, 0 = off), normal on/off."
+   },
+   {
+    "number": 4,
+    "does": "Press sends bypass off (0) on ch2 CC80, CC81 and CC82 to turn OD, DS and delay all off."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe switch toggles octave bypass on ch2 CC90 (127 = on, 0 = off); pedal sweep sends no MIDI, handled inside the unit."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GX-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "octave": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 90
+    },
+    "state": "octave_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 80
+    },
+    "state": "od_on"
+   },
+   "ds": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 81
+    },
+    "state": "ds_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 82
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "octave_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ds_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ds_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ds_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ds",
+       "on": {
+        "get": "ds_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "od_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ds_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ds",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octave_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octave",
+       "on": {
+        "get": "octave_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

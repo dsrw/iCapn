@@ -1,0 +1,263 @@
+{
+ "case": "E0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 1001,
+    "output": 145,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000286,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 1045,
+    "output": 151,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000231,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.86,
+   "wall": 0.89,
+   "tok": {
+    "prompt": 9096,
+    "output": 125,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002578,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "the toe switch on exp 1",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Ventris on/off: bypass ch8 CC102; lit white when on."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 26 on ch8 for Ventris reverb trails; its toe switch toggles Ventris kill-dry on/off (bypass ch8 CC33)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Ventris on/off, lit white when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ventris",
+      "colour": "white",
+      "label": "Ventris"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 26; toe switch toggles Ventris kill-dry",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "kill_dry",
+      "channel": 8,
+      "cc": 26
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   26,
+   33,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (Exp 1; the toe switch on exp 1; switch 1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1",
+   "the toe switch on exp 1",
+   "switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Ventris on/off: bypass ch8 CC102; lit white when on."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sending CC 26 on ch8 for Ventris reverb trails; its toe switch toggles Ventris kill-dry on/off (bypass ch8 CC33)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "kill_dry": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 33
+    },
+    "state": "kill_dry_on"
+   },
+   "ventris": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "ventris_on"
+   }
+  },
+  "state": [
+   {
+    "id": "kill_dry_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ventris_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ventris_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Ventris",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ventris_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ventris",
+       "on": {
+        "get": "ventris_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "kill_dry_on"
+      },
+      {
+       "op": "effect",
+       "ref": "kill_dry",
+       "on": {
+        "get": "kill_dry_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 26,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,126 @@
+{
+ "name": "E0055",
+ "steps": [
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc62 127",
+    "cc ch4 cc63 127",
+    "cc ch4 cc60 0",
+    "cc ch4 cc61 127"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "lit",
+    "3": "lit",
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc64 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 70",
+   "expression": 1,
+   "action": "change",
+   "position": 70,
+   "expect_midi": [
+    "cc ch4 cc12 70"
+   ]
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc62 0",
+    "cc ch4 cc63 0"
+   ],
+   "led": {
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": []
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc62 0",
+    "cc ch4 cc63 0",
+    "cc ch4 cc60 127",
+    "cc ch4 cc61 0"
+   ],
+   "led": {
+    "1": "lit",
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc62 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

@@ -1,0 +1,230 @@
+{
+ "case": "C0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 941,
+    "output": 89,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000201,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8200,
+    "output": 134,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00232,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI ABY box",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Alternates between amp A and amp B on MIDI ch 6: amp A sends CC 40 value 127, amp B sends CC 41 value 127; starts on A; LED green for A, blue for B."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Alternate amp A (CC40=127) and amp B (CC41=127), starting on A",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_select",
+      "channel": 6,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "amp_a",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 127,
+        "cc": 40
+       },
+       {
+        "value": "amp_b",
+        "colour": "blue",
+        "label": "B",
+        "cc_value": 127,
+        "cc": 41
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   40,
+   41
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI ABY box",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Alternates between amp A and amp B on MIDI ch 6: amp A sends CC 40 value 127, amp B sends CC 41 value 127; starts on A; LED green for A, blue for B."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI ABY box",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "amp_select",
+    "type": "enum",
+    "values": [
+     "amp_a",
+     "amp_b"
+    ],
+    "default": "amp_a"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_select"
+     },
+     "cases": {
+      "amp_a": "00FF00",
+      "amp_b": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_select"
+     },
+     "cases": {
+      "amp_a": "A",
+      "amp_b": "B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_select"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_select"
+         },
+         "amp_a"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_select"
+         },
+         "amp_b"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 41,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

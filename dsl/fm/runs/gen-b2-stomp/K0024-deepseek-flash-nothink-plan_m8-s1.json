@@ -1,0 +1,305 @@
+{
+ "case": "K0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 996,
+    "output": 134,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000271,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8747,
+    "output": 165,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002521,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "pedal switcher",
+    "controls_mentioned": [
+     "switch one",
+     "switch two",
+     "switch three"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles wah on/off via bypass ch6 CC1; LED purple."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles fuzz on/off via bypass ch6 CC2; LED orange."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles octaver on/off via bypass ch6 CC3; LED colour unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle wah on/off, LED purple",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "purple",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle fuzz on/off, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle octaver on/off, LED colour unspecified",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "octaver",
+      "colour": "green",
+      "label": "OCT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "pedal switcher",
+  "controls_mentioned": [
+   "switch one",
+   "switch two",
+   "switch three"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles wah on/off via bypass ch6 CC1; LED purple."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles fuzz on/off via bypass ch6 CC2; LED orange."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles octaver on/off via bypass ch6 CC3; LED colour unspecified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "pedal switcher",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 1
+    },
+    "state": "wah_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 2
+    },
+    "state": "fuzz_on"
+   },
+   "octaver": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 3
+    },
+    "state": "octaver_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "octaver_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "octaver_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OCT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "octaver_on"
+      },
+      {
+       "op": "effect",
+       "ref": "octaver",
+       "on": {
+        "get": "octaver_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,269 @@
+{
+ "case": "C0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 952,
+    "output": 117,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.0002,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 8396,
+    "output": 170,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000314,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon blueSky v2",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles bypass on channel 7, CC102 (bypass state shown by the switch colour)"
+     },
+     {
+      "number": 2,
+      "does": "Press toggles reverb mode on channel 7, CC20 value 0 for Normal and value 64 for Mod; starts Normal"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle blueSky bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bluesky",
+      "colour": "blue",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Flip reverb Normal/Mod",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "reverb_mode",
+      "channel": 7,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "normal",
+        "colour": "white",
+        "label": "Normal",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "mod",
+        "colour": "purple",
+        "label": "Mod",
+        "cc_value": 64,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   20,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon blueSky v2",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles bypass on channel 7, CC102 (bypass state shown by the switch colour)"
+   },
+   {
+    "number": 2,
+    "does": "Press toggles reverb mode on channel 7, CC20 value 0 for Normal and value 64 for Mod; starts Normal"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon blueSky v2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bluesky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 102
+    },
+    "state": "bluesky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bluesky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_mode",
+    "type": "enum",
+    "values": [
+     "normal",
+     "mod"
+    ],
+    "default": "normal"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bluesky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bluesky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bluesky",
+       "on": {
+        "get": "bluesky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "reverb_mode"
+     },
+     "cases": {
+      "normal": "FFFFFF",
+      "mod": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "reverb_mode"
+     },
+     "cases": {
+      "normal": "Normal",
+      "mod": "Mod"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "reverb_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "reverb_mode"
+         },
+         "cases": {
+          "normal": 0,
+          "mod": 64
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

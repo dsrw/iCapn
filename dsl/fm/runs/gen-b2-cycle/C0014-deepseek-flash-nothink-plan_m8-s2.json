@@ -1,0 +1,268 @@
+{
+ "case": "C0014",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 972,
+    "output": 169,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000269,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 8243,
+    "output": 340,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000548,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "One switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through snapshots 1-8 cyclically on MIDI ch 14 via CC 69 (value 0 = snapshot 1, 1 = snapshot 2, 2 = snapshot 3, 3 = snapshot 4, 4 = snapshot 5, 5 = snapshot 6, 6 = snapshot 7, 7 = snapshot 8, then back to value 0); colour follows current snapshot: 1 red, 2 orange, 3 yellow, 4 green, 5 cyan, 6 blue, 7 purple, 8 white."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cyclically step through snapshots 1-8 via CC 69 values 0-7, wrapping back to snapshot 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 14,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "snap1",
+        "colour": "red",
+        "label": "1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "snap2",
+        "colour": "orange",
+        "label": "2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "snap3",
+        "colour": "yellow",
+        "label": "3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "snap4",
+        "colour": "green",
+        "label": "4",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "snap5",
+        "colour": "cyan",
+        "label": "5",
+        "cc_value": 4,
+        "cc": -1
+       },
+       {
+        "value": "snap6",
+        "colour": "blue",
+        "label": "6",
+        "cc_value": 5,
+        "cc": -1
+       },
+       {
+        "value": "snap7",
+        "colour": "purple",
+        "label": "7",
+        "cc_value": 6,
+        "cc": -1
+       },
+       {
+        "value": "snap8",
+        "colour": "white",
+        "label": "8",
+        "cc_value": 7,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix LT",
+  "controls_mentioned": [
+   "One switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through snapshots 1-8 cyclically on MIDI ch 14 via CC 69 (value 0 = snapshot 1, 1 = snapshot 2, 2 = snapshot 3, 3 = snapshot 4, 4 = snapshot 5, 5 = snapshot 6, 6 = snapshot 7, 7 = snapshot 8, then back to value 0); colour follows current snapshot: 1 red, 2 orange, 3 yellow, 4 green, 5 cyan, 6 blue, 7 purple, 8 white."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "snap1",
+     "snap2",
+     "snap3",
+     "snap4",
+     "snap5",
+     "snap6",
+     "snap7",
+     "snap8"
+    ],
+    "default": "snap1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snap1": "FF0000",
+      "snap2": "FF8000",
+      "snap3": "FFEE33",
+      "snap4": "00FF00",
+      "snap5": "00FFFF",
+      "snap6": "0000FF",
+      "snap7": "800080",
+      "snap8": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snap1": "1",
+      "snap2": "2",
+      "snap3": "3",
+      "snap4": "4",
+      "snap5": "5",
+      "snap6": "6",
+      "snap7": "7",
+      "snap8": "8"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "snap1": 0,
+          "snap2": 1,
+          "snap3": 2,
+          "snap4": 3,
+          "snap5": 4,
+          "snap6": 5,
+          "snap7": 6,
+          "snap8": 7
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

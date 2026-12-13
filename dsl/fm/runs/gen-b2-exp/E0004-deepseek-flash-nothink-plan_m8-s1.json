@@ -1,0 +1,260 @@
+{
+ "case": "E0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.84,
+   "wall": 0.85,
+   "tok": {
+    "prompt": 959,
+    "output": 123,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000247,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 9123,
+    "output": 180,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002652,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Hedra",
+    "controls_mentioned": [
+     "Expression pedal 1",
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Hedra on/off: bypass ch13 CC14; green when on."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: CC 28 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Morphs between the two knob settings: CC 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Hedra on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hedra",
+      "colour": "green",
+      "label": "Hedra"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo, sends CC 28 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 13,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Morphs between the two knob settings, sent as CC 4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 13,
+      "cc": 4
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   4,
+   14,
+   28
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Meris Hedra",
+  "controls_mentioned": [
+   "Expression pedal 1",
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Hedra on/off: bypass ch13 CC14; green when on."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: CC 28 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Morphs between the two knob settings: CC 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Hedra",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hedra": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 14
+    },
+    "state": "hedra_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hedra_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hedra_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Hedra",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hedra_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hedra",
+       "on": {
+        "get": "hedra_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 4,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

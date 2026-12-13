@@ -1,0 +1,57 @@
+{
+ "name": "E0064",
+ "steps": [
+  {
+   "comment": "exp 1 to 0",
+   "expression": 1,
+   "action": "change",
+   "position": 0,
+   "expect_midi": [
+    "cc ch10 cc100 0"
+   ]
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc102 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 127",
+   "expression": 1,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch10 cc100 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 64",
+   "expression": 1,
+   "action": "change",
+   "position": 64,
+   "expect_midi": [
+    "cc ch10 cc100 64"
+   ]
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc102 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 20",
+   "expression": 1,
+   "action": "change",
+   "position": 20,
+   "expect_midi": [
+    "cc ch10 cc100 20"
+   ]
+  }
+ ]
+}

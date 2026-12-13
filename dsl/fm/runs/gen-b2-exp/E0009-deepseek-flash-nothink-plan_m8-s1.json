@@ -1,0 +1,217 @@
+{
+ "case": "E0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 952,
+    "output": 108,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 8878,
+    "output": 118,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002504,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 2",
+     "Switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles the Iridium on and off: sends bypass on MIDI channel 6, CC 102."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Sends its position as CC 11 on MIDI channel 6 for the Iridium's volume."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles the Iridium on and off via bypass CC 102 on channel 6",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "blue",
+      "label": "IRIDIUM"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sends pedal position as CC 11 on channel 6 for Iridium volume",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   11,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 2",
+   "Switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles the Iridium on and off: sends bypass on MIDI channel 6, CC 102."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Sends its position as CC 11 on MIDI channel 6 for the Iridium's volume."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "IRIDIUM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

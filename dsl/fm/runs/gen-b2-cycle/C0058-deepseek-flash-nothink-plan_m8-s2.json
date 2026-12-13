@@ -1,0 +1,316 @@
+{
+ "case": "C0058",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 975,
+    "output": 141,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000236,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 8501,
+    "output": 238,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "ENGL Savage 120 (MIDI ch 9)",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Clean <-> Lead: from Clean, press sends CC 10 value 1 (Clean) / CC 11 value 1 (Lead) on ch 9; starts on Clean; LED cyan on Clean, red on Lead."
+     },
+     {
+      "number": 2,
+      "does": "Toggles mid boost on/off via ch 9 CC 12 (bound mid_boost bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Clean <-> Lead, CC10=1 for Clean, CC11=1 for Lead, start Clean, cyan/red LEDs",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "amp_channel",
+      "transitions": [
+       {
+        "from": "clean",
+        "to": "lead",
+        "channel": 9,
+        "cc": 11,
+        "cc_value": 1
+       },
+       {
+        "from": "lead",
+        "to": "clean",
+        "channel": 9,
+        "cc": 10,
+        "cc_value": 1
+       }
+      ],
+      "looks": [
+       {
+        "value": "clean",
+        "colour": "cyan",
+        "label": "Clean"
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle mid boost on/off via ch 9 CC 12",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mid_boost",
+      "colour": "green",
+      "label": "Mid Boost"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   10,
+   11,
+   12
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "ENGL Savage 120 (MIDI ch 9)",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Clean <-> Lead: from Clean, press sends CC 10 value 1 (Clean) / CC 11 value 1 (Lead) on ch 9; starts on Clean; LED cyan on Clean, red on Lead."
+   },
+   {
+    "number": 2,
+    "does": "Toggles mid boost on/off via ch 9 CC 12 (bound mid_boost bypass)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "ENGL Savage 120 (MIDI ch 9)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mid_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 12
+    },
+    "state": "mid_boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mid_boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "00FFFF",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "Clean",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "amp_channel",
+         "value": "lead"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 11,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "amp_channel"
+           },
+           "lead"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "amp_channel",
+           "value": "clean"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 10,
+            "value": 1
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mid_boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Mid Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mid_boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mid_boost",
+       "on": {
+        "get": "mid_boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

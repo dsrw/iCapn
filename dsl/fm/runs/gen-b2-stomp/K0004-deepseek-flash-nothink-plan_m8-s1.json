@@ -1,0 +1,608 @@
+{
+ "case": "K0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1076,
+    "output": 439,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000661,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.79,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 10285,
+    "output": 458,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003221,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoom G11",
+    "controls_mentioned": [
+     "1. Comp",
+     "2. OD",
+     "3. Dist",
+     "4. Chorus",
+     "5. Delay",
+     "6. Reverb",
+     "7. Tuner on/off",
+     "8. Tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Comp bypass on MIDI ch 2 CC 20; latches like a pedal, lit yellow when on."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles OD bypass on MIDI ch 2 CC 21; latches like a pedal, lit orange when on."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles Dist bypass on MIDI ch 2 CC 22; latches like a pedal, lit red when on."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Chorus bypass on MIDI ch 2 CC 23; latches like a pedal, lit cyan when on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Delay bypass on MIDI ch 2 CC 24; latches like a pedal, lit blue when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles Reverb bypass on MIDI ch 2 CC 25; latches like a pedal, lit white when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles Tuner on/off on MIDI ch 2 CC 26; latches like a pedal, lit purple when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends MIDI ch 2 CC 27 value 127 on every press (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Comp bypass, lit yellow when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "yellow",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle OD bypass, lit orange when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Dist bypass, lit red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Chorus bypass, lit cyan when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Delay bypass, lit blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Reverb bypass, lit white when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle Tuner on/off, lit purple when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "purple",
+      "label": "TUNER"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send CC 27 value 127 every press (tap tempo)",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 27,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Zoom G11",
+  "controls_mentioned": [
+   "1. Comp",
+   "2. OD",
+   "3. Dist",
+   "4. Chorus",
+   "5. Delay",
+   "6. Reverb",
+   "7. Tuner on/off",
+   "8. Tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Comp bypass on MIDI ch 2 CC 20; latches like a pedal, lit yellow when on."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles OD bypass on MIDI ch 2 CC 21; latches like a pedal, lit orange when on."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles Dist bypass on MIDI ch 2 CC 22; latches like a pedal, lit red when on."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Chorus bypass on MIDI ch 2 CC 23; latches like a pedal, lit cyan when on."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Delay bypass on MIDI ch 2 CC 24; latches like a pedal, lit blue when on."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles Reverb bypass on MIDI ch 2 CC 25; latches like a pedal, lit white when on."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles Tuner on/off on MIDI ch 2 CC 26; latches like a pedal, lit purple when on."
+   },
+   {
+    "number": 8,
+    "does": "Press sends MIDI ch 2 CC 27 value 127 on every press (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom G11",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "od_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 22
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 23
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 24
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 25
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 26
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

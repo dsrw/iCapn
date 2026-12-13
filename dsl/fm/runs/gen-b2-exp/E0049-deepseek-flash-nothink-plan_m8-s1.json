@@ -1,0 +1,402 @@
+{
+ "case": "E0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 949,
+    "output": 173,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000304,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 9408,
+    "output": 407,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.002897,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Tonex pedal",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset PC 0 on MIDI channel 11; only this switch lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset PC 1 on MIDI channel 11; only this switch lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects preset PC 2 on MIDI channel 11; only this switch lit when active."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 controls gain via CC 102 on MIDI channel 11."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 controls volume via CC 103 on MIDI channel 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 0, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc0",
+      "member": "none",
+      "channel": 11,
+      "program": 0,
+      "colour": "red",
+      "label": "PC 0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc1",
+      "member": "none",
+      "channel": 11,
+      "program": 1,
+      "colour": "green",
+      "label": "PC 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 2, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "pc2",
+      "member": "none",
+      "channel": 11,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC 2"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends gain as CC 102",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 102
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends volume as CC 103",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 11,
+      "cc": 103
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   102,
+   103
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Tonex pedal",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset PC 0 on MIDI channel 11; only this switch lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset PC 1 on MIDI channel 11; only this switch lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects preset PC 2 on MIDI channel 11; only this switch lit when active."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 controls gain via CC 102 on MIDI channel 11."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal 2 controls volume via CC 103 on MIDI channel 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Tonex pedal",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "pc0",
+     "pc1",
+     "pc2"
+    ],
+    "default": "pc0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "pc2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "pc2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 102,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 103,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,401 @@
+{
+ "case": "P0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 990,
+    "output": 182,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8986,
+    "output": 295,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000491,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Darkglass Microtubes X Ultra",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: selects clean channel \u2014 amp_clean bypass on ch9 CC70 (radio/lit)."
+     },
+     {
+      "number": 2,
+      "does": "Press: selects drive channel \u2014 amp_drive bypass on ch9 CC71 (radio/lit)."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggles the compressor \u2014 compressor bypass on ch9 CC72."
+     },
+     {
+      "number": 4,
+      "does": "Press: back to clean (amp_clean on ch9 CC70) and compressor off (compressor on ch9 CC72)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects clean channel as one of an exactly-one choice (radio, lit)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 9,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects drive channel as one of an exactly-one choice (radio, lit)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "amp_drive",
+      "member": "amp_drive",
+      "channel": 9,
+      "program": -1,
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles the compressor on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "blue",
+      "label": "Comp"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Resets to clean channel with compressor off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "compressor",
+       "amp_drive"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Darkglass Microtubes X Ultra",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: selects clean channel \u2014 amp_clean bypass on ch9 CC70 (radio/lit)."
+   },
+   {
+    "number": 2,
+    "does": "Press: selects drive channel \u2014 amp_drive bypass on ch9 CC71 (radio/lit)."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggles the compressor \u2014 compressor bypass on ch9 CC72."
+   },
+   {
+    "number": 4,
+    "does": "Press: back to clean (amp_clean on ch9 CC70) and compressor off (compressor on ch9 CC72)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Darkglass Microtubes X Ultra",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 70
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 71
+    },
+    "state": "amp_drive_on"
+   },
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 72
+    },
+    "state": "compressor_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_drive"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_drive_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_drive": "amp_drive"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "amp_drive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "amp_drive"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "compressor_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

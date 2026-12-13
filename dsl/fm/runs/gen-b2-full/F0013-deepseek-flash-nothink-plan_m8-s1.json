@@ -1,0 +1,395 @@
+{
+ "case": "F0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1028,
+    "output": 278,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000454,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 9804,
+    "output": 398,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003042,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Nord Electro 6 + Boss RE-202 Space Echo",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Each press toggles rotary speed between Slow and Fast: sends CC 82 value 0 (slow) or 127 (fast) on channel 4; starts on Slow and shows Slow/Fast on the screen."
+     },
+     {
+      "number": 2,
+      "does": "Toggles the RE-202 on/off: sends CC 102 on channel 9 (bypass)."
+     },
+     {
+      "number": 3,
+      "does": "RE-202 tap tempo: sends CC 21 value 127 on channel 9."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Organ swell: sends CC 11 on channel 4."
+     },
+     {
+      "number": 2,
+      "does": "Echo intensity: sends CC 17 on channel 9 (RE-202)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles rotary speed Slow/Fast, starting on Slow, showing Slow/Fast",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rotary_speed",
+      "channel": 4,
+      "cc": 82,
+      "steps": [
+       {
+        "value": "slow",
+        "colour": "blue",
+        "label": "Slow",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "fast",
+        "colour": "red",
+        "label": "Fast",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "RE-202 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "re202",
+      "colour": "green",
+      "label": "RE-202"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "RE-202 tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 21,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Organ swell",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 11
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Echo intensity",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 17
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   9
+  ],
+  "ccs": [
+   11,
+   17,
+   21,
+   82,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Nord Electro 6 + Boss RE-202 Space Echo",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Each press toggles rotary speed between Slow and Fast: sends CC 82 value 0 (slow) or 127 (fast) on channel 4; starts on Slow and shows Slow/Fast on the screen."
+   },
+   {
+    "number": 2,
+    "does": "Toggles the RE-202 on/off: sends CC 102 on channel 9 (bypass)."
+   },
+   {
+    "number": 3,
+    "does": "RE-202 tap tempo: sends CC 21 value 127 on channel 9."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Organ swell: sends CC 11 on channel 4."
+   },
+   {
+    "number": 2,
+    "does": "Echo intensity: sends CC 17 on channel 9 (RE-202)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Nord Electro 6 + Boss RE-202 Space Echo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "re202": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "re202_on"
+   }
+  },
+  "state": [
+   {
+    "id": "re202_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rotary_speed",
+    "type": "enum",
+    "values": [
+     "slow",
+     "fast"
+    ],
+    "default": "slow"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rotary_speed"
+     },
+     "cases": {
+      "slow": "0000FF",
+      "fast": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rotary_speed"
+     },
+     "cases": {
+      "slow": "Slow",
+      "fast": "Fast"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rotary_speed"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 82,
+        "value": {
+         "match": {
+          "get": "rotary_speed"
+         },
+         "cases": {
+          "slow": 0,
+          "fast": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "re202_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RE-202",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "re202_on"
+      },
+      {
+       "op": "effect",
+       "ref": "re202",
+       "on": {
+        "get": "re202_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFA000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 17,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

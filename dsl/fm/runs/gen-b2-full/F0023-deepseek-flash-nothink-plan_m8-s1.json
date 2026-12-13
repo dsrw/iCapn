@@ -1,0 +1,561 @@
+{
+ "case": "F0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1087,
+    "output": 410,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00063,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.89,
+   "tok": {
+    "prompt": 10625,
+    "output": 595,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003488,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 7 on channel 2 to select a Prophet-6 program; lit when active, and only one of switches 1/2 is lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 8 on channel 2 to select a Prophet-6 program; lit when active, and only one of switches 1/2 is lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Hold sends CC 64 value 127 on channel 2 (Prophet sustain); release sends CC 64 value 0."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles HX Effects phaser bypass: sends CC 61 on channel 14, alternating 127 (on) and 0 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles HX Effects delay bypass: sends CC 62 on channel 14, alternating 127 (on) and 0 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles HX Effects reverb bypass: sends CC 63 on channel 14, alternating 127 (on) and 0 (bypass)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends CC 1 (mod wheel) on channel 2, 0\u2013127."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Prophet program 7 (PC 7, ch 2), one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "prophet_program",
+      "value": "7",
+      "member": "none",
+      "channel": 2,
+      "program": 7,
+      "colour": "green",
+      "label": "PRG 7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Prophet program 8 (PC 8, ch 2), one of two lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "prophet_program",
+      "value": "8",
+      "member": "none",
+      "channel": 2,
+      "program": 8,
+      "colour": "green",
+      "label": "PRG 8"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary sustain: CC 64 on ch 2, 127 held / 0 released",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 64,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "SUSTAIN"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle HX phaser bypass (ch 14 CC 61)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "orange",
+      "label": "PHASER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle HX delay bypass (ch 14 CC 62)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle HX reverb bypass (ch 14 CC 63)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends mod wheel CC 1 on ch 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   14
+  ],
+  "ccs": [
+   1,
+   61,
+   62,
+   63,
+   64,
+   74
+  ],
+  "programs": [
+   7,
+   8
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 7 on channel 2 to select a Prophet-6 program; lit when active, and only one of switches 1/2 is lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 8 on channel 2 to select a Prophet-6 program; lit when active, and only one of switches 1/2 is lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Hold sends CC 64 value 127 on channel 2 (Prophet sustain); release sends CC 64 value 0."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles HX Effects phaser bypass: sends CC 61 on channel 14, alternating 127 (on) and 0 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles HX Effects delay bypass: sends CC 62 on channel 14, alternating 127 (on) and 0 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles HX Effects reverb bypass: sends CC 63 on channel 14, alternating 127 (on) and 0 (bypass)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sends CC 1 (mod wheel) on channel 2, 0\u2013127."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 61
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 62
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 63
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "prophet_program",
+    "type": "enum",
+    "values": [
+     "7",
+     "8"
+    ],
+    "default": "7"
+   }
+  ],
+  "groups": [
+   {
+    "id": "prophet_program",
+    "kind": "radio",
+    "state": "prophet_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "prophet_program",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRG 7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "prophet_program",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "prophet_program",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRG 8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "prophet_program",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SUSTAIN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

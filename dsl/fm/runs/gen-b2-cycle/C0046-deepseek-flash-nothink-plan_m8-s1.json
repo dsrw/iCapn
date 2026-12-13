@@ -1,0 +1,280 @@
+{
+ "case": "C0046",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.87,
+   "wall": 0.88,
+   "tok": {
+    "prompt": 966,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000253,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 8395,
+    "output": 229,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002492,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Ola",
+    "controls_mentioned": [
+     "Switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Ola on/off via ch1 CC102 (bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles the effect type with ch1 CC26: Chorus (value 0, blue), Vibrato (value 64, purple), Doubler (value 127, green), then back to Chorus."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Strymon Ola on/off via ch1 CC102 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ola",
+      "colour": "cyan",
+      "label": "Ola"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle Ola type Chorus/Vibrato/Doubler via ch1 CC26",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "ola_type",
+      "channel": 1,
+      "cc": 26,
+      "steps": [
+       {
+        "value": "chorus",
+        "colour": "blue",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "vibrato",
+        "colour": "purple",
+        "label": "Vibrato",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "doubler",
+        "colour": "green",
+        "label": "Doubler",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   26,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Ola",
+  "controls_mentioned": [
+   "Switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Ola on/off via ch1 CC102 (bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Cycles the effect type with ch1 CC26: Chorus (value 0, blue), Vibrato (value 64, purple), Doubler (value 127, green), then back to Chorus."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Ola",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ola": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 102
+    },
+    "state": "ola_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ola_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ola_type",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "vibrato",
+     "doubler"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ola_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Ola",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ola_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ola",
+       "on": {
+        "get": "ola_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "ola_type"
+     },
+     "cases": {
+      "chorus": "0000FF",
+      "vibrato": "800080",
+      "doubler": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "ola_type"
+     },
+     "cases": {
+      "chorus": "Chorus",
+      "vibrato": "Vibrato",
+      "doubler": "Doubler"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "ola_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 26,
+        "value": {
+         "match": {
+          "get": "ola_type"
+         },
+         "cases": {
+          "chorus": 0,
+          "vibrato": 64,
+          "doubler": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

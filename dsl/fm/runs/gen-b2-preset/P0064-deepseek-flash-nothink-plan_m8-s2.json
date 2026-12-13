@@ -1,0 +1,587 @@
+{
+ "case": "P0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.85,
+   "wall": 1.86,
+   "tok": {
+    "prompt": 1017,
+    "output": 457,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000628,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.76,
+   "tok": {
+    "prompt": 9794,
+    "output": 470,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000793,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Plexi amp exclusively: on press sends ch7 CC60 value 0 (Plexi on) and ch7 CC61 value 127 (Deluxe off); LED lit when Plexi is active."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Deluxe amp exclusively: on press sends ch7 CC61 value 0 (Deluxe on) and ch7 CC60 value 127 (Plexi off); LED lit when Deluxe is active."
+     },
+     {
+      "number": 3,
+      "does": "Selects the TS drive exclusively: on press sends ch7 CC62 value 0 (TS on) and ch7 CC63 value 127 (Klon off) and ch7 CC64 value 127 (Fuzz off); LED lit when TS is active."
+     },
+     {
+      "number": 4,
+      "does": "Selects the Klon drive exclusively: on press sends ch7 CC63 value 0 (Klon on) and ch7 CC62 value 127 (TS off) and ch7 CC64 value 127 (Fuzz off); LED lit when Klon is active."
+     },
+     {
+      "number": 5,
+      "does": "Selects the Fuzz drive exclusively: on press sends ch7 CC64 value 0 (Fuzz on) and ch7 CC62 value 127 (TS off) and ch7 CC63 value 127 (Klon off); LED lit when Fuzz is active."
+     },
+     {
+      "number": 6,
+      "does": "Resets to Deluxe amp and TS drive: on press sends ch7 CC61 value 0 (Deluxe on), ch7 CC60 value 127 (Plexi off), ch7 CC62 value 0 (TS on), ch7 CC63 value 127 (Klon off), ch7 CC64 value 127 (Fuzz off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Plexi amp exclusively, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "plexi",
+      "member": "plexi",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "PLEXI"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Deluxe amp exclusively, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "deluxe",
+      "member": "deluxe",
+      "channel": 7,
+      "program": -1,
+      "colour": "blue",
+      "label": "DELUXE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select TS drive exclusively, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "ts",
+      "member": "ts",
+      "channel": 7,
+      "program": -1,
+      "colour": "yellow",
+      "label": "TS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Klon drive exclusively, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "klon",
+      "member": "klon",
+      "channel": 7,
+      "program": -1,
+      "colour": "orange",
+      "label": "KLON"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select Fuzz drive exclusively, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "drive",
+      "value": "fuzz",
+      "member": "fuzz",
+      "channel": 7,
+      "program": -1,
+      "colour": "purple",
+      "label": "FUZZ"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset to Deluxe amp and TS drive",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "plexi",
+       "klon",
+       "fuzz"
+      ],
+      "effects_on": [
+       "deluxe",
+       "ts"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   63,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the Plexi amp exclusively: on press sends ch7 CC60 value 0 (Plexi on) and ch7 CC61 value 127 (Deluxe off); LED lit when Plexi is active."
+   },
+   {
+    "number": 2,
+    "does": "Selects the Deluxe amp exclusively: on press sends ch7 CC61 value 0 (Deluxe on) and ch7 CC60 value 127 (Plexi off); LED lit when Deluxe is active."
+   },
+   {
+    "number": 3,
+    "does": "Selects the TS drive exclusively: on press sends ch7 CC62 value 0 (TS on) and ch7 CC63 value 127 (Klon off) and ch7 CC64 value 127 (Fuzz off); LED lit when TS is active."
+   },
+   {
+    "number": 4,
+    "does": "Selects the Klon drive exclusively: on press sends ch7 CC63 value 0 (Klon on) and ch7 CC62 value 127 (TS off) and ch7 CC64 value 127 (Fuzz off); LED lit when Klon is active."
+   },
+   {
+    "number": 5,
+    "does": "Selects the Fuzz drive exclusively: on press sends ch7 CC64 value 0 (Fuzz on) and ch7 CC62 value 127 (TS off) and ch7 CC63 value 127 (Klon off); LED lit when Fuzz is active."
+   },
+   {
+    "number": 6,
+    "does": "Resets to Deluxe amp and TS drive: on press sends ch7 CC61 value 0 (Deluxe on), ch7 CC60 value 127 (Plexi off), ch7 CC62 value 0 (TS on), ch7 CC63 value 127 (Klon off), ch7 CC64 value 127 (Fuzz off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "plexi": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 60
+    },
+    "state": "plexi_on"
+   },
+   "deluxe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 61
+    },
+    "state": "deluxe_on"
+   },
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 62
+    },
+    "state": "ts_on"
+   },
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 63
+    },
+    "state": "klon_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 64
+    },
+    "state": "fuzz_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "plexi",
+     "deluxe"
+    ],
+    "default": "plexi"
+   },
+   {
+    "id": "drive",
+    "type": "enum",
+    "values": [
+     "ts",
+     "klon",
+     "fuzz"
+    ],
+    "default": "ts"
+   },
+   {
+    "id": "deluxe_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "plexi_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ts_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "plexi": "plexi",
+     "deluxe": "deluxe"
+    }
+   },
+   {
+    "id": "drive",
+    "kind": "radio",
+    "state": "drive",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ts": "ts",
+     "klon": "klon",
+     "fuzz": "fuzz"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "plexi"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PLEXI",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "plexi"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "deluxe"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELUXE",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "deluxe"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "ts"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "ts"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "klon"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "KLON",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "klon"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "drive",
+          "prop": "active"
+         },
+         "fuzz"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "drive",
+       "value": "fuzz"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "plexi_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "plexi",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "klon_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "deluxe_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "deluxe",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "ts_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "ts",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

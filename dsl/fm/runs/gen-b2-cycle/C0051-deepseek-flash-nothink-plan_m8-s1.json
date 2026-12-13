@@ -1,0 +1,581 @@
+{
+ "case": "C0051",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.23,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1045,
+    "output": 281,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000463,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.0,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 9238,
+    "output": 661,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003151,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Stadium",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp (stomp); bypass on MIDI ch6 CC50."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive (stomp); bypass on MIDI ch6 CC51."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay (stomp); bypass on MIDI ch6 CC52."
+     },
+     {
+      "number": 4,
+      "does": "Walks the song: Intro (CC69 val 0, white), Verse (CC69 val 1, green), Chorus (CC69 val 2, blue), Solo (CC69 val 3, red), then cycles Chorus (val 2, blue) \u2194 Solo (val 3, red)."
+     },
+     {
+      "number": 5,
+      "does": "Returns to Intro: sends CC69 val 0 on ch6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp stomp (bypass CC50 ch6)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "red",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive stomp (bypass CC51 ch6)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay stomp (bypass CC52 ch6)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Walk song Intro -> Verse -> Chorus -> Solo, then Chorus/Solo alternating",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "song_section",
+      "transitions": [
+       {
+        "from": "intro",
+        "to": "verse",
+        "channel": 6,
+        "cc": 69,
+        "cc_value": 1
+       },
+       {
+        "from": "verse",
+        "to": "chorus",
+        "channel": 6,
+        "cc": 69,
+        "cc_value": 2
+       },
+       {
+        "from": "chorus",
+        "to": "solo",
+        "channel": 6,
+        "cc": 69,
+        "cc_value": 3
+       },
+       {
+        "from": "solo",
+        "to": "chorus",
+        "channel": 6,
+        "cc": 69,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "intro",
+        "colour": "white",
+        "label": "INTRO"
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "VERSE"
+       },
+       {
+        "value": "chorus",
+        "colour": "blue",
+        "label": "CHORUS"
+       },
+       {
+        "value": "solo",
+        "colour": "red",
+        "label": "SOLO"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Jump back to Intro (CC69 val 0 ch6)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "song_section",
+      "value": "intro",
+      "channel": 6,
+      "cc": 69,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "INTRO"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Stadium",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp (stomp); bypass on MIDI ch6 CC50."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive (stomp); bypass on MIDI ch6 CC51."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay (stomp); bypass on MIDI ch6 CC52."
+   },
+   {
+    "number": 4,
+    "does": "Walks the song: Intro (CC69 val 0, white), Verse (CC69 val 1, green), Chorus (CC69 val 2, blue), Solo (CC69 val 3, red), then cycles Chorus (val 2, blue) \u2194 Solo (val 3, red)."
+   },
+   {
+    "number": 5,
+    "does": "Returns to Intro: sends CC69 val 0 on ch6."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Stadium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 50
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 51
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 52
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus",
+     "solo"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "FFFFFF",
+      "verse": "00FF00",
+      "chorus": "0000FF",
+      "solo": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "INTRO",
+      "verse": "VERSE",
+      "chorus": "CHORUS",
+      "solo": "SOLO"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "song_section"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "song_section",
+         "value": "verse"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 69,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "song_section"
+           },
+           "verse"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "song_section",
+           "value": "chorus"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 6,
+            "cc": 69,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "song_section"
+             },
+             "chorus"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "song_section",
+             "value": "solo"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 6,
+              "cc": 69,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "song_section"
+               },
+               "solo"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "song_section",
+               "value": "chorus"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 6,
+                "cc": 69,
+                "value": 2
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "INTRO",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "song_section",
+       "value": "intro"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

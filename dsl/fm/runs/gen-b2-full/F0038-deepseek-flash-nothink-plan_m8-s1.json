@@ -1,0 +1,524 @@
+{
+ "case": "F0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1029,
+    "output": 270,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000445,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.86,
+   "wall": 1.91,
+   "tok": {
+    "prompt": 9930,
+    "output": 574,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003291,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Arturia MicroFreak + Fractal AX8 foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects MicroFreak preset via Program Change 40 on ch 3 (mutually exclusive with switch 2)."
+     },
+     {
+      "number": 2,
+      "does": "Selects MicroFreak preset via Program Change 41 on ch 3 (mutually exclusive with switch 1)."
+     },
+     {
+      "number": 3,
+      "does": "Steps AX8 scene 1 > 2 > 3 > 4 and wraps around, sending CC 34 on ch 6 with values 0, 1, 2, 3."
+     },
+     {
+      "number": 4,
+      "does": "Toggles AX8 drive on/off, sending CC 37 on ch 6 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Sends AX8 tap tempo CC 14 value 127 on ch 6."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal controlling MicroFreak cutoff via CC 23 on ch 3."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select MicroFreak preset PC 40 on ch 3, exclusive with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "microfreak_preset",
+      "value": "40",
+      "member": "none",
+      "channel": 3,
+      "program": 40,
+      "colour": "blue",
+      "label": "MF 40"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select MicroFreak preset PC 41 on ch 3, exclusive with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "microfreak_preset",
+      "value": "41",
+      "member": "none",
+      "channel": 3,
+      "program": 41,
+      "colour": "cyan",
+      "label": "MF 41"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle AX8 scenes 1-4 with CC 34 values 0-3 on ch 6, wrapping",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "ax8_scene",
+      "channel": 6,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "Scene 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "Scene 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "Scene 3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "Scene 4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle AX8 drive on/off (bypass CC 37 ch 6)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send AX8 tap tempo CC 14 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends MicroFreak cutoff CC 23 on ch 3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 23
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   6
+  ],
+  "ccs": [
+   14,
+   23,
+   34,
+   37
+  ],
+  "programs": [
+   40,
+   41
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Arturia MicroFreak + Fractal AX8 foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects MicroFreak preset via Program Change 40 on ch 3 (mutually exclusive with switch 2)."
+   },
+   {
+    "number": 2,
+    "does": "Selects MicroFreak preset via Program Change 41 on ch 3 (mutually exclusive with switch 1)."
+   },
+   {
+    "number": 3,
+    "does": "Steps AX8 scene 1 > 2 > 3 > 4 and wraps around, sending CC 34 on ch 6 with values 0, 1, 2, 3."
+   },
+   {
+    "number": 4,
+    "does": "Toggles AX8 drive on/off, sending CC 37 on ch 6 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Sends AX8 tap tempo CC 14 value 127 on ch 6."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal controlling MicroFreak cutoff via CC 23 on ch 3."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Arturia MicroFreak + Fractal AX8 foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 37
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ax8_scene",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "microfreak_preset",
+    "type": "enum",
+    "values": [
+     "40",
+     "41"
+    ],
+    "default": "40"
+   }
+  ],
+  "groups": [
+   {
+    "id": "microfreak_preset",
+    "kind": "radio",
+    "state": "microfreak_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "microfreak_preset",
+          "prop": "active"
+         },
+         "40"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MF 40",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "microfreak_preset",
+       "value": "40"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "microfreak_preset",
+          "prop": "active"
+         },
+         "41"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "MF 41",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "microfreak_preset",
+       "value": "41"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "ax8_scene"
+     },
+     "cases": {
+      "1": "00FF00",
+      "2": "FFEE33",
+      "3": "FF8000",
+      "4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "ax8_scene"
+     },
+     "cases": {
+      "1": "Scene 1",
+      "2": "Scene 2",
+      "3": "Scene 3",
+      "4": "Scene 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "ax8_scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 34,
+        "value": {
+         "match": {
+          "get": "ax8_scene"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 23,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

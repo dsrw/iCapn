@@ -1,0 +1,170 @@
+{
+ "name": "C0019",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "Verse"
+    ]
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 20"
+   ],
+   "led": {
+    "1": "blue"
+   },
+   "label_has": {
+    "1": [
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 30"
+   ],
+   "led": {
+    "1": "purple"
+   },
+   "label_has": {
+    "1": [
+     "Bridge"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 10"
+   ],
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "Verse"
+    ]
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 20"
+   ],
+   "led": {
+    "1": "blue"
+   },
+   "label_has": {
+    "1": [
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 30"
+   ],
+   "led": {
+    "1": "purple"
+   },
+   "label_has": {
+    "1": [
+     "Bridge"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 40"
+   ],
+   "led": {
+    "1": "red"
+   },
+   "label_has": {
+    "1": [
+     "Outro"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc80 10"
+   ],
+   "led": {
+    "1": "green"
+   },
+   "label_has": {
+    "1": [
+     "Verse"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

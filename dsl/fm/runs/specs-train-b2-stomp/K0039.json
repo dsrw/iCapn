@@ -1,0 +1,25 @@
+{
+ "name": "K0039",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {}
+  },
+  {
+   "comment": "press 1: held",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc9 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc9 0"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,855 @@
+{
+ "case": "F0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.02,
+   "tok": {
+    "prompt": 1098,
+    "output": 625,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000891,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.85,
+   "wall": 2.91,
+   "tok": {
+    "prompt": 11637,
+    "output": 1060,
+    "reasoning": null,
+    "cache_hit": 1792
+   },
+   "error": null,
+   "usd": 0.004236,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8",
+     "Switch 9",
+     "Switch 10",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 24 on MIDI ch 9 to select preset 24; LED lit only when that preset is active (mutually exclusive with switches 2 and 3)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 25 on MIDI ch 9 to select preset 25; LED lit only when that preset is active (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 26 on MIDI ch 9 to select preset 26; LED lit only when that preset is active (mutually exclusive with switches 1 and 2)."
+     },
+     {
+      "number": 4,
+      "does": "Press steps snapshots 1 > 2 > 3 > 1, sending CC 69 on MIDI ch 9 with value 0, 1, 2 respectively."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles compressor bypass, sending CC 80 on MIDI ch 9 (normal on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles drive bypass, sending CC 81 on MIDI ch 9 (normal on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles chorus bypass, sending CC 82 on MIDI ch 9 (normal on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles delay bypass, sending CC 83 on MIDI ch 9 (normal on/off)."
+     },
+     {
+      "number": 9,
+      "does": "Press sends tap tempo, CC 64 value 127 on MIDI ch 9."
+     },
+     {
+      "number": 10,
+      "does": "Press sends tuner, CC 68 value 0 on MIDI ch 9 every press."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends volume on CC 1, MIDI ch 9."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends wah sweep on CC 2, MIDI ch 9."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 24 (PC 24), lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_24",
+      "member": "none",
+      "channel": 9,
+      "program": 24,
+      "colour": "red",
+      "label": "PRESET 24"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 25 (PC 25), lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_25",
+      "member": "none",
+      "channel": 9,
+      "program": 25,
+      "colour": "green",
+      "label": "PRESET 25"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 26 (PC 26), lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_26",
+      "member": "none",
+      "channel": 9,
+      "program": 26,
+      "colour": "blue",
+      "label": "PRESET 26"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle snapshots 1 > 2 > 3 > 1 on CC 69 (0,1,2)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 9,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "snapshot_1",
+        "colour": "white",
+        "label": "SNAP 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_2",
+        "colour": "white",
+        "label": "SNAP 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "snapshot_3",
+        "colour": "white",
+        "label": "SNAP 3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle compressor bypass (CC 80)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "yellow",
+      "label": "COMP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle drive bypass (CC 81)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle chorus bypass (CC 82)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle delay bypass (CC 83)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tap tempo, CC 64 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Tuner, CC 68 value 0 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 9,
+      "cc": 68,
+      "value": 0,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TUNER"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume pedal on CC 1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Wah sweep on CC 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 45,
+    "checks": 45
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   1,
+   2,
+   64,
+   68,
+   69,
+   80,
+   81,
+   82,
+   83
+  ],
+  "programs": [
+   24,
+   25,
+   26
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7",
+   "Switch 8",
+   "Switch 9",
+   "Switch 10",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 24 on MIDI ch 9 to select preset 24; LED lit only when that preset is active (mutually exclusive with switches 2 and 3)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 25 on MIDI ch 9 to select preset 25; LED lit only when that preset is active (mutually exclusive with switches 1 and 3)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 26 on MIDI ch 9 to select preset 26; LED lit only when that preset is active (mutually exclusive with switches 1 and 2)."
+   },
+   {
+    "number": 4,
+    "does": "Press steps snapshots 1 > 2 > 3 > 1, sending CC 69 on MIDI ch 9 with value 0, 1, 2 respectively."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles compressor bypass, sending CC 80 on MIDI ch 9 (normal on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles drive bypass, sending CC 81 on MIDI ch 9 (normal on/off)."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles chorus bypass, sending CC 82 on MIDI ch 9 (normal on/off)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles delay bypass, sending CC 83 on MIDI ch 9 (normal on/off)."
+   },
+   {
+    "number": 9,
+    "does": "Press sends tap tempo, CC 64 value 127 on MIDI ch 9."
+   },
+   {
+    "number": 10,
+    "does": "Press sends tuner, CC 68 value 0 on MIDI ch 9 every press."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sends volume on CC 1, MIDI ch 9."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sends wah sweep on CC 2, MIDI ch 9."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 80
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 81
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 82
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 83
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "snapshot_1",
+     "snapshot_2",
+     "snapshot_3"
+    ],
+    "default": "snapshot_1"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_24",
+     "preset_25",
+     "preset_26"
+    ],
+    "default": "preset_24"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_24"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PRESET 24",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_24"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 24
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_25"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PRESET 25",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_25"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 25
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_26"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PRESET 26",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_26"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 26
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "FFFFFF",
+      "snapshot_2": "FFFFFF",
+      "snapshot_3": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "snapshot_1": "SNAP 1",
+      "snapshot_2": "SNAP 2",
+      "snapshot_3": "SNAP 3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "snapshot_1": 0,
+          "snapshot_2": 1,
+          "snapshot_3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 45,
+  "checks": 45
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 45,
+  "passed": 45,
+  "fails": []
+ },
+ "invented": []
+}

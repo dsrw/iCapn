@@ -1,0 +1,685 @@
+{
+ "case": "F0051",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 1059,
+    "output": 426,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000641,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.92,
+   "wall": 1.97,
+   "tok": {
+    "prompt": 10412,
+    "output": 664,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003506,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "1 comp",
+     "2 drive",
+     "3 mod",
+     "4 delay",
+     "5 reverb",
+     "6 shift",
+     "7 tap",
+     "8 tuner"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles comp bypass on MIDI ch 15 CC1 (127 on press, 0 on release); plain stomp."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles drive bypass on MIDI ch 15 CC2 (127 on press, 0 on release); plain stomp."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles mod bypass on MIDI ch 15 CC3 (127 on press, 0 on release); plain stomp."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass on MIDI ch 15 CC4 (127 on press, 0 on release); plain stomp. While holding switch 6, sends MIDI ch 15 CC90 (127 on press, 0 on release) for delay hold, lit purple."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb bypass on MIDI ch 15 CC5 (127 on press, 0 on release); plain stomp. While holding switch 6, sends MIDI ch 15 CC91 (127 on press, 0 on release) for reverb freeze, lit cyan."
+     },
+     {
+      "number": 6,
+      "does": "Shift switch: does nothing by itself; while held, switch 4 sends CC90 delay hold (lit purple) and switch 5 sends CC91 reverb freeze (lit cyan)."
+     },
+     {
+      "number": 7,
+      "does": "Press sends MIDI ch 15 CC64 value 127 (tap tempo)."
+     },
+     {
+      "number": 8,
+      "does": "Press sends MIDI ch 15 CC68 value 0 (tuner)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass (plain stomp)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive bypass (plain stomp)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle mod bypass (plain stomp)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "MOD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay; while 6 held, momentary CC90 delay hold",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY",
+      "while_held": "sw6",
+      "override_channel": 15,
+      "override_cc": 90,
+      "override_colour": "purple",
+      "override_label": "HOLD"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb; while 6 held, momentary CC91 freeze",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "REVERB",
+      "while_held": "sw6",
+      "override_channel": 15,
+      "override_cc": 91,
+      "override_colour": "cyan",
+      "override_label": "FREEZE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Shift switch, does nothing by itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "SHIFT"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo: send CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tuner: send CC68 value 0",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 68,
+      "value": 0,
+      "release_value": -1,
+      "colour": "grey",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   64,
+   68,
+   90,
+   91
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Helix LT",
+  "controls_mentioned": [
+   "1 comp",
+   "2 drive",
+   "3 mod",
+   "4 delay",
+   "5 reverb",
+   "6 shift",
+   "7 tap",
+   "8 tuner"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles comp bypass on MIDI ch 15 CC1 (127 on press, 0 on release); plain stomp."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles drive bypass on MIDI ch 15 CC2 (127 on press, 0 on release); plain stomp."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles mod bypass on MIDI ch 15 CC3 (127 on press, 0 on release); plain stomp."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay bypass on MIDI ch 15 CC4 (127 on press, 0 on release); plain stomp. While holding switch 6, sends MIDI ch 15 CC90 (127 on press, 0 on release) for delay hold, lit purple."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles reverb bypass on MIDI ch 15 CC5 (127 on press, 0 on release); plain stomp. While holding switch 6, sends MIDI ch 15 CC91 (127 on press, 0 on release) for reverb freeze, lit cyan."
+   },
+   {
+    "number": 6,
+    "does": "Shift switch: does nothing by itself; while held, switch 4 sends CC90 delay hold (lit purple) and switch 5 sends CC91 reverb freeze (lit cyan)."
+   },
+   {
+    "number": 7,
+    "does": "Press sends MIDI ch 15 CC64 value 127 (tap tempo)."
+   },
+   {
+    "number": 8,
+    "does": "Press sends MIDI ch 15 CC68 value 0 (tuner)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 2
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 3
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 4
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 5
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "800080"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "HOLD"
+      }
+     ],
+     "else": "DELAY"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 90,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 90,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FREEZE"
+      }
+     ],
+     "else": "REVERB"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 91,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "reverb_on"
+        },
+        {
+         "op": "effect",
+         "ref": "reverb",
+         "on": {
+          "get": "reverb_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 91,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "SHIFT"
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "808080",
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

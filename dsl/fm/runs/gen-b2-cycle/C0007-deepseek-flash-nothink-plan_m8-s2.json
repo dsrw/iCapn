@@ -1,0 +1,334 @@
+{
+ "case": "C0007",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 988,
+    "output": 155,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000257,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8767,
+    "output": 307,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000515,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "chase bliss habit, ch 2",
+    "controls_mentioned": [
+     "button 1",
+     "button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggle on/off: CC102 value 127 on, 0 off"
+     },
+     {
+      "number": 2,
+      "does": "Flip scan between In and Out: CC21 value 1 for In (green), value 2 for Out (blue); starts on In"
+     },
+     {
+      "number": 3,
+      "does": "Momentary collect: CC103 value 127 while held, 0 on release"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle the Habit effect on/off, LED follows it",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "habit",
+      "colour": "green",
+      "label": "HABIT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Flip scan between In and Out, starts on In",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scan",
+      "channel": 2,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "in",
+        "colour": "green",
+        "label": "IN",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "out",
+        "colour": "blue",
+        "label": "OUT",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary collect: 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 103,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "COLLECT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   21,
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "chase bliss habit, ch 2",
+  "controls_mentioned": [
+   "button 1",
+   "button 2",
+   "button 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggle on/off: CC102 value 127 on, 0 off"
+   },
+   {
+    "number": 2,
+    "does": "Flip scan between In and Out: CC21 value 1 for In (green), value 2 for Out (blue); starts on In"
+   },
+   {
+    "number": 3,
+    "does": "Momentary collect: CC103 value 127 while held, 0 on release"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "chase bliss habit, ch 2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "habit": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "habit_on"
+   }
+  },
+  "state": [
+   {
+    "id": "habit_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scan",
+    "type": "enum",
+    "values": [
+     "in",
+     "out"
+    ],
+    "default": "in"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "habit_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HABIT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "habit_on"
+      },
+      {
+       "op": "effect",
+       "ref": "habit",
+       "on": {
+        "get": "habit_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "scan"
+     },
+     "cases": {
+      "in": "00FF00",
+      "out": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scan"
+     },
+     "cases": {
+      "in": "IN",
+      "out": "OUT"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scan"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "scan"
+         },
+         "cases": {
+          "in": 1,
+          "out": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "COLLECT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 103,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 103,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,280 @@
+{
+ "case": "C0060",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 952,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000211,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8386,
+    "output": 225,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000415,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "chase bliss clean",
+    "controls_mentioned": [
+     "1",
+     "2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Bypass on channel 5: sends CC102 to toggle bypass on the chase bliss clean."
+     },
+     {
+      "number": 2,
+      "does": "Dynamics mode cycle Manual > Swell > Shifty > Manual on channel 5: sends CC21 with values 0 (Manual, purple), 42 (Swell, yellow), 85 (Shifty, green)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle bypass of the Chase Bliss Clean (ch 5, CC102)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "clean",
+      "colour": "white",
+      "label": "Bypass"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle dynamics mode Manual > Swell > Shifty > Manual (ch 5, CC21)",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "dynamics_mode",
+      "channel": 5,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "manual",
+        "colour": "purple",
+        "label": "Manual",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "swell",
+        "colour": "yellow",
+        "label": "Swell",
+        "cc_value": 42,
+        "cc": -1
+       },
+       {
+        "value": "shifty",
+        "colour": "green",
+        "label": "Shifty",
+        "cc_value": 85,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   21,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "chase bliss clean",
+  "controls_mentioned": [
+   "1",
+   "2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Bypass on channel 5: sends CC102 to toggle bypass on the chase bliss clean."
+   },
+   {
+    "number": 2,
+    "does": "Dynamics mode cycle Manual > Swell > Shifty > Manual on channel 5: sends CC21 with values 0 (Manual, purple), 42 (Swell, yellow), 85 (Shifty, green)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "chase bliss clean",
+   "default_channel": 1
+  },
+  "bindings": {
+   "clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "clean_on"
+   }
+  },
+  "state": [
+   {
+    "id": "clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dynamics_mode",
+    "type": "enum",
+    "values": [
+     "manual",
+     "swell",
+     "shifty"
+    ],
+    "default": "manual"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "clean_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "clean_on"
+      },
+      {
+       "op": "effect",
+       "ref": "clean",
+       "on": {
+        "get": "clean_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "dynamics_mode"
+     },
+     "cases": {
+      "manual": "800080",
+      "swell": "FFEE33",
+      "shifty": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "dynamics_mode"
+     },
+     "cases": {
+      "manual": "Manual",
+      "swell": "Swell",
+      "shifty": "Shifty"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "dynamics_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "dynamics_mode"
+         },
+         "cases": {
+          "manual": 0,
+          "swell": 42,
+          "shifty": 85
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

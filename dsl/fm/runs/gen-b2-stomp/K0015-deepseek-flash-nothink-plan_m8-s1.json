@@ -1,0 +1,240 @@
+{
+ "case": "K0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.85,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 949,
+    "output": 109,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000227,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 8494,
+    "output": 147,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002424,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoia",
+    "controls_mentioned": [
+     "Button 1",
+     "Button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Zoia bypass on MIDI ch11 CC60 (0/127); switch lights purple when active."
+     },
+     {
+      "number": 2,
+      "does": "Momentary: sends MIDI ch11 CC40 value 127 while held, 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Zoia bypass on ch11 CC60, lit purple when active",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "zoia",
+      "colour": "purple",
+      "label": "ZOIA"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary CC40 on ch11: 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 40,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "MOMENT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   40,
+   60
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Zoia",
+  "controls_mentioned": [
+   "Button 1",
+   "Button 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Zoia bypass on MIDI ch11 CC60 (0/127); switch lights purple when active."
+   },
+   {
+    "number": 2,
+    "does": "Momentary: sends MIDI ch11 CC40 value 127 while held, 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoia",
+   "default_channel": 1
+  },
+  "bindings": {
+   "zoia": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 60
+    },
+    "state": "zoia_on"
+   }
+  },
+  "state": [
+   {
+    "id": "zoia_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "zoia_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "ZOIA",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "zoia_on"
+      },
+      {
+       "op": "effect",
+       "ref": "zoia",
+       "on": {
+        "get": "zoia_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "MOMENT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 40,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

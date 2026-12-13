@@ -1,0 +1,324 @@
+{
+ "case": "C0061",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 987,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000293,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.51,
+   "wall": 1.55,
+   "tok": {
+    "prompt": 8455,
+    "output": 358,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002665,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TC Helicon VoiceLive 3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the harmony key through C, D, E, F, G, A, B and back to C, sending ch10 CC80 with values 0, 2, 4, 5, 7, 9, 11, 0; label shows the current key name."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles harmony on/off via ch10 CC110 (bypass), with label showing on/off state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps harmony key C,D,E,F,G,A,B and wraps back to C, sending CC80 with 0,2,4,5,7,9,11,0",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "harmony_key",
+      "channel": 10,
+      "cc": 80,
+      "steps": [
+       {
+        "value": "C",
+        "colour": "white",
+        "label": "C",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "D",
+        "colour": "white",
+        "label": "D",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "E",
+        "colour": "white",
+        "label": "E",
+        "cc_value": 4,
+        "cc": -1
+       },
+       {
+        "value": "F",
+        "colour": "white",
+        "label": "F",
+        "cc_value": 5,
+        "cc": -1
+       },
+       {
+        "value": "G",
+        "colour": "white",
+        "label": "G",
+        "cc_value": 7,
+        "cc": -1
+       },
+       {
+        "value": "A",
+        "colour": "white",
+        "label": "A",
+        "cc_value": 9,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "white",
+        "label": "B",
+        "cc_value": 11,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles harmony on/off via CC110 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "Harmony"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   80,
+   110
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "TC Helicon VoiceLive 3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps the harmony key through C, D, E, F, G, A, B and back to C, sending ch10 CC80 with values 0, 2, 4, 5, 7, 9, 11, 0; label shows the current key name."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles harmony on/off via ch10 CC110 (bypass), with label showing on/off state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TC Helicon VoiceLive 3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 110
+    },
+    "state": "harmony_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "harmony_key",
+    "type": "enum",
+    "values": [
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "A",
+     "B"
+    ],
+    "default": "C"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "harmony_key"
+     },
+     "cases": {
+      "C": "FFFFFF",
+      "D": "FFFFFF",
+      "E": "FFFFFF",
+      "F": "FFFFFF",
+      "G": "FFFFFF",
+      "A": "FFFFFF",
+      "B": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "harmony_key"
+     },
+     "cases": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "harmony_key"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 80,
+        "value": {
+         "match": {
+          "get": "harmony_key"
+         },
+         "cases": {
+          "C": 0,
+          "D": 2,
+          "E": 4,
+          "F": 5,
+          "G": 7,
+          "A": 9,
+          "B": 11
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Harmony",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

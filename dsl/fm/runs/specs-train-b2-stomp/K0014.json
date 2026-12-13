@@ -1,0 +1,55 @@
+{
+ "name": "K0014",
+ "steps": [
+  {
+   "comment": "press 2: held",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc26 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc26 0"
+   ]
+  },
+  {
+   "comment": "press 1: cloudburst on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc102 127"
+   ],
+   "led": {
+    "1": "blue"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: cloudburst off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc102 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

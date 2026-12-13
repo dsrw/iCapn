@@ -1,0 +1,735 @@
+{
+ "case": "F0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.49,
+   "tok": {
+    "prompt": 1033,
+    "output": 396,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000522,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.33,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 10976,
+    "output": 793,
+    "reasoning": null,
+    "cache_hit": 10496
+   },
+   "error": null,
+   "usd": 0.001159,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset via PC 32 on channel 10; radio (mutually exclusive) with switches 2-4."
+     },
+     {
+      "number": 2,
+      "does": "Selects preset via PC 33 on channel 10; radio (mutually exclusive) with switches 1, 3, 4."
+     },
+     {
+      "number": 3,
+      "does": "Selects preset via PC 34 on channel 10; radio (mutually exclusive) with switches 1, 2, 4."
+     },
+     {
+      "number": 4,
+      "does": "Selects preset via PC 35 on channel 10; radio (mutually exclusive) with switches 1-3."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive on/off via bypass ch10 CC41."
+     },
+     {
+      "number": 6,
+      "does": "Toggles mod on/off via bypass ch10 CC42."
+     },
+     {
+      "number": 7,
+      "does": "Toggles delay on/off via bypass ch10 CC43."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo CC 64 value 127 on channel 10."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch toggles wah on/off (bypass ch10 CC40); sweep sends CC 1 on channel 10."
+     },
+     {
+      "number": 2,
+      "does": "Volume: sweep sends CC 2 on channel 10."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 32, radio with sw2-4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "32",
+      "member": "none",
+      "channel": 10,
+      "program": 32,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 33, radio with sw1,3,4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "33",
+      "member": "none",
+      "channel": 10,
+      "program": 33,
+      "colour": "red",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 34, radio with sw1,2,4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "34",
+      "member": "none",
+      "channel": 10,
+      "program": 34,
+      "colour": "red",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset PC 35, radio with sw1-3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "35",
+      "member": "none",
+      "channel": 10,
+      "program": 35,
+      "colour": "red",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle mod on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "green",
+      "label": "MOD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC 64 = 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah: toe switch toggles wah, sweep on CC 1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 10,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume sweep on CC 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   1,
+   2,
+   40,
+   41,
+   42,
+   43,
+   64
+  ],
+  "programs": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "POD Go",
+  "controls_mentioned": [
+   "Exp 1",
+   "Exp 2",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset via PC 32 on channel 10; radio (mutually exclusive) with switches 2-4."
+   },
+   {
+    "number": 2,
+    "does": "Selects preset via PC 33 on channel 10; radio (mutually exclusive) with switches 1, 3, 4."
+   },
+   {
+    "number": 3,
+    "does": "Selects preset via PC 34 on channel 10; radio (mutually exclusive) with switches 1, 2, 4."
+   },
+   {
+    "number": 4,
+    "does": "Selects preset via PC 35 on channel 10; radio (mutually exclusive) with switches 1-3."
+   },
+   {
+    "number": 5,
+    "does": "Toggles drive on/off via bypass ch10 CC41."
+   },
+   {
+    "number": 6,
+    "does": "Toggles mod on/off via bypass ch10 CC42."
+   },
+   {
+    "number": 7,
+    "does": "Toggles delay on/off via bypass ch10 CC43."
+   },
+   {
+    "number": 8,
+    "does": "Sends tap tempo CC 64 value 127 on channel 10."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah: toe switch toggles wah on/off (bypass ch10 CC40); sweep sends CC 1 on channel 10."
+   },
+   {
+    "number": 2,
+    "does": "Volume: sweep sends CC 2 on channel 10."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 40
+    },
+    "state": "wah_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 41
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 42
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 43
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "32",
+     "33",
+     "34",
+     "35"
+    ],
+    "default": "32"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "32"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "32"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "33"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "33"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 33
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "34"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "34"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 34
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "35"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "35"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 35
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

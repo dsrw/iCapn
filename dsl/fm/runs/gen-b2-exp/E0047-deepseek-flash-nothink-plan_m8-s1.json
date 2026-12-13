@@ -1,0 +1,503 @@
+{
+ "case": "E0047",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 998,
+    "output": 197,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000348,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.57,
+   "tok": {
+    "prompt": 9519,
+    "output": 430,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002995,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.65,
+   "wall": 1.69,
+   "tok": {
+    "prompt": 10015,
+    "output": 384,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000681,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles snapshots 1\u21922\u21923\u21924\u21921, sending CC 69 on ch7 with values 0, 1, 2, 3; label shows the active snapshot number."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo, CC 64 on ch7 with value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 controls wah sweep, CC 1 on ch7; toe switch toggles wah bypass via CC 52 on ch7."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 controls volume, CC 2 on ch7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle snapshots 1-4 and wrap, sending CC 69 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 7,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "red",
+        "label": "2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "red",
+        "label": "3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep CC 1, toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 7,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal position CC 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 18
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "POD Go",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "exp 1",
+     "exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles snapshots 1\u21922\u21923\u21924\u21921, sending CC 69 on ch7 with values 0, 1, 2, 3; label shows the active snapshot number."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo, CC 64 on ch7 with value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 controls wah sweep, CC 1 on ch7; toe switch toggles wah bypass via CC 52 on ch7."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal 2 controls volume, CC 2 on ch7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle snapshots 1-4 and wrap, sending CC 69 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 7,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "red",
+        "label": "Snap 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "red",
+        "label": "Snap 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "red",
+        "label": "Snap 3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "Snap 4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep CC 1, toe switch toggles wah bypass",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 7,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal position CC 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Cycle snapshots 1-4 and wrap, sending CC 69 values 0-3\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"snapshot\", \"channel\": 7, \"cc\": 69, \"steps\": [{\"value\": \"1\", \"colour\": \"red\", \"label\": \"1\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"2\", \"colour\": \"red\", \"label\": \"2\", \"cc_value\": 1, \"cc\": -1}, {\"value\": \"3\", \"colour\": \"red\", \"label\": \"3\", \"cc_value\": 2, \"cc\": -1}, {\"value\": \"4\", \"colour\": \"red\", \"label\": \"4\", \"cc_value\": 3, \"cc\": -1}]}}, \"sw2\": {\"what_it_must_do\": \"Send tap tempo CC 64 value 127 on press\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 7, \"cc\": 64, \"value\": 127, \"release_value\": -1, \"colour\": \"white\", \"label\": \"TAP\"}}, \"exp1\": {\"what_it_must_do\": \"Wah sweep CC 1, toe switch toggles wah bypass\", \"pattern\": {\"pattern\": \"pedal_toggle_and_position\", \"effect\": \"wah\", \"channel\": 7, \"cc\": 1}}, \"exp2\": {\"what_it_must_do\": \"Volume pedal position CC 2\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 7, \"cc\": 2}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: label 1 want one of [\"Snap 2\"] got '2'\n- press 1: label 1 want one of [\"Snap 3\"] got '3'\n- press 1: label 1 want one of [\"Snap 4\"] got '4'\n- press 1: label 1 want one of [\"Snap 1\"] got '1'\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   1,
+   2,
+   52,
+   64,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "POD Go",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "exp 1",
+   "exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles snapshots 1\u21922\u21923\u21924\u21921, sending CC 69 on ch7 with values 0, 1, 2, 3; label shows the active snapshot number."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo, CC 64 on ch7 with value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 controls wah sweep, CC 1 on ch7; toe switch toggles wah bypass via CC 52 on ch7."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal 2 controls volume, CC 2 on ch7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD Go",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 52
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FF0000",
+      "2": "FF0000",
+      "3": "FF0000",
+      "4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snap 1",
+      "2": "Snap 2",
+      "3": "Snap 3",
+      "4": "Snap 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

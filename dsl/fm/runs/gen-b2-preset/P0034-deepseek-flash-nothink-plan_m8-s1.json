@@ -1,0 +1,453 @@
+{
+ "case": "P0034",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 1014,
+    "output": 337,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00052,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 9608,
+    "output": 483,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003086,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HX Stomp",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Radio-style pitch select: turns octave down on (bypass ch7 CC50 = 0/off) and sends octave up off (bypass ch7 CC51 = 127) and harmony off (bypass ch7 CC52 = 127); lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Radio-style pitch select: turns octave up on (bypass ch7 CC51 = 0/off) and sends octave down off (bypass ch7 CC50 = 127) and harmony off (bypass ch7 CC52 = 127); lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Radio-style pitch select: turns harmony on (bypass ch7 CC52 = 0/off) and sends octave down off (bypass ch7 CC50 = 127) and octave up off (bypass ch7 CC51 = 127); lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off via bypass ch7 CC53 (0/off = on, 127 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Momentary freeze: sends CC55 value 127 on ch7 while held, value 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Radio-style pitch select: turns octave down on, others off; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitch",
+      "value": "octave_down",
+      "member": "octave_down",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "OCT DN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-style pitch select: turns octave up on, others off; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitch",
+      "value": "octave_up",
+      "member": "octave_up",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "OCT UP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-style pitch select: turns harmony on, others off; lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "pitch",
+      "value": "harmony",
+      "member": "harmony",
+      "channel": 7,
+      "program": -1,
+      "colour": "blue",
+      "label": "HARM"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles reverb on/off via bypass CC53",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary freeze: CC55 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 7,
+      "cc": 55,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   50,
+   51,
+   52,
+   53,
+   55
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "HX Stomp",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Radio-style pitch select: turns octave down on (bypass ch7 CC50 = 0/off) and sends octave up off (bypass ch7 CC51 = 127) and harmony off (bypass ch7 CC52 = 127); lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Radio-style pitch select: turns octave up on (bypass ch7 CC51 = 0/off) and sends octave down off (bypass ch7 CC50 = 127) and harmony off (bypass ch7 CC52 = 127); lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Radio-style pitch select: turns harmony on (bypass ch7 CC52 = 0/off) and sends octave down off (bypass ch7 CC50 = 127) and octave up off (bypass ch7 CC51 = 127); lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off via bypass ch7 CC53 (0/off = on, 127 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Momentary freeze: sends CC55 value 127 on ch7 while held, value 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HX Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "octave_down": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 50
+    }
+   },
+   "octave_up": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 51
+    }
+   },
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 52
+    }
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 53
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch",
+    "type": "enum",
+    "values": [
+     "octave_down",
+     "octave_up",
+     "harmony"
+    ],
+    "default": "octave_down"
+   }
+  ],
+  "groups": [
+   {
+    "id": "pitch",
+    "kind": "radio",
+    "state": "pitch",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "octave_down": "octave_down",
+     "octave_up": "octave_up",
+     "harmony": "harmony"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitch",
+          "prop": "active"
+         },
+         "octave_down"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OCT DN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitch",
+       "value": "octave_down"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitch",
+          "prop": "active"
+         },
+         "octave_up"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "OCT UP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitch",
+       "value": "octave_up"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "pitch",
+          "prop": "active"
+         },
+         "harmony"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HARM",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "pitch",
+       "value": "harmony"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 55,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 55,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

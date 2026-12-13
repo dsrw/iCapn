@@ -1,0 +1,269 @@
+{
+ "case": "C0009",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.93,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 971,
+    "output": 130,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000222,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 8409,
+    "output": 186,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000337,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss EQ-200",
+    "controls_mentioned": [
+     "1",
+     "2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "On/off for the EQ: toggles bypass on MIDI ch 13 CC80 (0 = bypassed, 127 = engaged)."
+     },
+     {
+      "number": 2,
+      "does": "Flips between memory A and memory B: sends MIDI ch 13 CC25 value 0 for A or value 127 for B; starts on A; screen shows A or B."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off for the EQ (bypass CC80)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "eq",
+      "colour": "green",
+      "label": "EQ"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Flips between memory A and B on CC25, starts on A, shows A/B",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "eq_memory",
+      "channel": 13,
+      "cc": 25,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "blue",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "amber",
+        "label": "B",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   25,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss EQ-200",
+  "controls_mentioned": [
+   "1",
+   "2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "On/off for the EQ: toggles bypass on MIDI ch 13 CC80 (0 = bypassed, 127 = engaged)."
+   },
+   {
+    "number": 2,
+    "does": "Flips between memory A and memory B: sends MIDI ch 13 CC25 value 0 for A or value 127 for B; starts on A; screen shows A or B."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss EQ-200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "eq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 80
+    },
+    "state": "eq_on"
+   }
+  },
+  "state": [
+   {
+    "id": "eq_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "eq_memory",
+    "type": "enum",
+    "values": [
+     "A",
+     "B"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "eq_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "EQ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "eq_on"
+      },
+      {
+       "op": "effect",
+       "ref": "eq",
+       "on": {
+        "get": "eq_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "eq_memory"
+     },
+     "cases": {
+      "A": "0000FF",
+      "B": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "eq_memory"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "eq_memory"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 25,
+        "value": {
+         "match": {
+          "get": "eq_memory"
+         },
+         "cases": {
+          "A": 0,
+          "B": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

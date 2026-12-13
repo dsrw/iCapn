@@ -1,0 +1,334 @@
+{
+ "case": "C0001",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 1004,
+    "output": 167,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000276,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 8700,
+    "output": 395,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.0006,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss DD-500",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through delay modes Standard, Analog, Tape, Dual, then back to Standard, sending CC 21 on channel 4 with values 0, 3, 5, 9; the current mode name is shown on the screen."
+     },
+     {
+      "number": 2,
+      "does": "Press sends tap tempo CC 22 on channel 4 with value 127 every time."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles the DD-500 bypass on channel 4 via CC 80."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles delay modes Standard, Analog, Tape, Dual, then back to Standard, sending CC 21 values 0, 3, 5, 9 and showing the mode name",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_mode",
+      "channel": 4,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "standard",
+        "colour": "blue",
+        "label": "Standard",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "analog",
+        "colour": "green",
+        "label": "Analog",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "tape",
+        "colour": "orange",
+        "label": "Tape",
+        "cc_value": 5,
+        "cc": -1
+       },
+       {
+        "value": "dual",
+        "colour": "purple",
+        "label": "Dual",
+        "cc_value": 9,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: sends CC 22 value 127 every press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 22,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles the DD-500 effect on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "red",
+      "label": "DD-500"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   21,
+   22,
+   80
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss DD-500",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through delay modes Standard, Analog, Tape, Dual, then back to Standard, sending CC 21 on channel 4 with values 0, 3, 5, 9; the current mode name is shown on the screen."
+   },
+   {
+    "number": 2,
+    "does": "Press sends tap tempo CC 22 on channel 4 with value 127 every time."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles the DD-500 bypass on channel 4 via CC 80."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss DD-500",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dd500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 80
+    },
+    "state": "dd500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dd500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_mode",
+    "type": "enum",
+    "values": [
+     "standard",
+     "analog",
+     "tape",
+     "dual"
+    ],
+    "default": "standard"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "delay_mode"
+     },
+     "cases": {
+      "standard": "0000FF",
+      "analog": "00FF00",
+      "tape": "FF8000",
+      "dual": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_mode"
+     },
+     "cases": {
+      "standard": "Standard",
+      "analog": "Analog",
+      "tape": "Tape",
+      "dual": "Dual"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "delay_mode"
+         },
+         "cases": {
+          "standard": 0,
+          "analog": 3,
+          "tape": 5,
+          "dual": 9
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 22,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dd500_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd500",
+       "on": {
+        "get": "dd500_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

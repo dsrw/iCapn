@@ -1,0 +1,426 @@
+{
+ "case": "P0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 965,
+    "output": 218,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000325,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8949,
+    "output": 354,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000588,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Enzo",
+    "controls_mentioned": [
+     "three synth sounds as radio buttons: Mono (PC 1), Poly (PC 2), Arp (PC 3)",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on channel 8 to load Mono synth; lit when Mono is loaded."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on channel 8 to load Poly synth; lit when Poly is loaded."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on channel 8 to load Arp synth; lit when Arp is loaded."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Enzo bypass via CC 14 on channel 8."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 15 value 127 on channel 8 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load Mono synth, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "synth_mode",
+      "value": "mono",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "green",
+      "label": "Mono"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load Poly synth, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "synth_mode",
+      "value": "poly",
+      "member": "none",
+      "channel": 8,
+      "program": 2,
+      "colour": "blue",
+      "label": "Poly"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load Arp synth, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "synth_mode",
+      "value": "arp",
+      "member": "none",
+      "channel": 8,
+      "program": 3,
+      "colour": "purple",
+      "label": "Arp"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Enzo bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "enzo",
+      "colour": "red",
+      "label": "Bypass"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Tap tempo, send CC 15 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 8,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   14,
+   15
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Meris Enzo",
+  "controls_mentioned": [
+   "three synth sounds as radio buttons: Mono (PC 1), Poly (PC 2), Arp (PC 3)",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on channel 8 to load Mono synth; lit when Mono is loaded."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on channel 8 to load Poly synth; lit when Poly is loaded."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 3 on channel 8 to load Arp synth; lit when Arp is loaded."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Enzo bypass via CC 14 on channel 8."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 15 value 127 on channel 8 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Enzo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "enzo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 14
+    },
+    "state": "enzo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "enzo_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "synth_mode",
+    "type": "enum",
+    "values": [
+     "mono",
+     "poly",
+     "arp"
+    ],
+    "default": "mono"
+   }
+  ],
+  "groups": [
+   {
+    "id": "synth_mode",
+    "kind": "radio",
+    "state": "synth_mode",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "synth_mode",
+          "prop": "active"
+         },
+         "mono"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Mono",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "synth_mode",
+       "value": "mono"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "synth_mode",
+          "prop": "active"
+         },
+         "poly"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Poly",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "synth_mode",
+       "value": "poly"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "synth_mode",
+          "prop": "active"
+         },
+         "arp"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Arp",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "synth_mode",
+       "value": "arp"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "enzo_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Bypass",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "enzo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "enzo",
+       "on": {
+        "get": "enzo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFA000",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

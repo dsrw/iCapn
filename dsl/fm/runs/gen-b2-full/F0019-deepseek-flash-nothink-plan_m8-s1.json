@@ -1,0 +1,413 @@
+{
+ "case": "F0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1029,
+    "output": 211,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000374,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 10087,
+    "output": 283,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002989,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss corner of the board",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles MOOD wet side on/off via bypass CC103 on channel 3."
+     },
+     {
+      "number": 2,
+      "does": "Toggles MOOD loop side on/off via bypass CC104 on channel 3."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Habit on/off via bypass CC102 on channel 4."
+     },
+     {
+      "number": 4,
+      "does": "While held, engages Habit 'scan': CC60 on channel 4, value 127 on press down, value 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Rides the Habit modifier via CC100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle MOOD wet side on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mood_wet",
+      "colour": "blue",
+      "label": "MOOD WET"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle MOOD loop side on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mood_loop",
+      "colour": "cyan",
+      "label": "MOOD LOOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Habit on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "habit",
+      "colour": "purple",
+      "label": "HABIT"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Habit scan while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "SCAN"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Ride Habit modifier",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   60,
+   100,
+   102,
+   103,
+   104
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Chase Bliss corner of the board",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles MOOD wet side on/off via bypass CC103 on channel 3."
+   },
+   {
+    "number": 2,
+    "does": "Toggles MOOD loop side on/off via bypass CC104 on channel 3."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Habit on/off via bypass CC102 on channel 4."
+   },
+   {
+    "number": 4,
+    "does": "While held, engages Habit 'scan': CC60 on channel 4, value 127 on press down, value 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Rides the Habit modifier via CC100 on channel 4."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss corner of the board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "mood_wet": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 103
+    },
+    "state": "mood_wet_on"
+   },
+   "mood_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 104
+    },
+    "state": "mood_loop_on"
+   },
+   "habit": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "habit_on"
+   }
+  },
+  "state": [
+   {
+    "id": "mood_wet_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mood_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "habit_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mood_wet_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MOOD WET",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mood_wet_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mood_wet",
+       "on": {
+        "get": "mood_wet_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mood_loop_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "MOOD LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mood_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mood_loop",
+       "on": {
+        "get": "mood_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "habit_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HABIT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "habit_on"
+      },
+      {
+       "op": "effect",
+       "ref": "habit",
+       "on": {
+        "get": "habit_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "SCAN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 60,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

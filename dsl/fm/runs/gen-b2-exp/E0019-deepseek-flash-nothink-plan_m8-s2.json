@@ -1,0 +1,379 @@
+{
+ "case": "E0019",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.12,
+   "wall": 2.03,
+   "tok": {
+    "prompt": 961,
+    "output": 124,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000425,
+   "net_wait": 0.0,
+   "retried": 1
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 8436,
+    "output": 119,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000265,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 8738,
+    "output": 158,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000365,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 8777,
+    "output": 121,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000332,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1 toe",
+     "exp 2 toe"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Exp 1 toe switch: toggles the Helix wah block bypass on ch14 CC21 (0-127), no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 toe switch: toggles the Helix pitch block bypass on ch14 CC22 (0-127), no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Exp 1 toe switch toggles the wah block on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "amber",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Exp 2 toe switch toggles the pitch block on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "blue",
+      "label": "PITCH"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 0,
+    "checks": 5
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1 toe",
+     "exp 2 toe"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Exp 1 toe switch: toggles the Helix wah block bypass on ch14 CC21 (0-127), no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 toe switch: toggles the Helix pitch block bypass on ch14 CC22 (0-127), no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Exp 1 toe switch sends wah bypass CC21 on ch14",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 21,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Exp 2 toe switch sends pitch bypass CC22 on ch14",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 22,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "PITCH"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Exp 1 toe switch toggles the wah block on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"wah\", \"colour\": \"amber\", \"label\": \"WAH\"}}, \"sw2\": {\"what_it_must_do\": \"Exp 2 toe switch toggles the pitch block on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"pitch\", \"colour\": \"blue\", \"label\": \"PITCH\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch14 cc21 127\"] got @[] (expression exp1)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)\n- exp 1 toe switch: midi want @[\"cc ch14 cc21 0\"] got @[] (expression exp1)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 0\"] got @[] (expression exp2)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 0,
+    "checks": 5
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1 toe",
+     "exp 2 toe"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Exp 1 toe switch: toggles the Helix wah block bypass on ch14 CC21 (0-127), no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Exp 2 toe switch: toggles the Helix pitch block bypass on ch14 CC22 (0-127), no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Exp 1 toe switch toggles wah bypass on ch14 CC21",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "wah",
+      "colour": "amber",
+      "label": "WAH"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Exp 2 toe switch toggles pitch bypass on ch14 CC22",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "pitch",
+      "colour": "blue",
+      "label": "PITCH"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Exp 1 toe switch sends wah bypass CC21 on ch14\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 14, \"cc\": 21, \"on_value\": 127, \"off_value\": 0, \"colour\": \"amber\", \"label\": \"WAH\"}}, \"sw2\": {\"what_it_must_do\": \"Exp 2 toe switch sends pitch bypass CC22 on ch14\", \"pattern\": {\"pattern\": \"momentary_cc\", \"channel\": 14, \"cc\": 22, \"on_value\": 127, \"off_value\": 0, \"colour\": \"blue\", \"label\": \"PITCH\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch14 cc21 127\"] got @[] (expression exp1)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)\n- exp 1 toe switch: midi want @[\"cc ch14 cc21 0\"] got @[] (expression exp1)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 0\"] got @[] (expression exp2)\n- exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 0,
+    "checks": 5
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "exp 1 toe",
+   "exp 2 toe"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Exp 1 toe switch: toggles the Helix wah block bypass on ch14 CC21 (0-127), no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Exp 2 toe switch: toggles the Helix pitch block bypass on ch14 CC22 (0-127), no colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 21
+    },
+    "state": "wah_on"
+   },
+   "pitch": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 22
+    },
+    "state": "pitch_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "pitch_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "wah_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "WAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "pitch_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PITCH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch",
+       "on": {
+        "get": "pitch_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 4.6,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 0,
+  "checks": 5
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 5,
+  "passed": 0,
+  "fails": [
+   "exp 1 toe switch: midi want @[\"cc ch14 cc21 127\"] got @[] (expression exp1)",
+   "exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)",
+   "exp 1 toe switch: midi want @[\"cc ch14 cc21 0\"] got @[] (expression exp1)",
+   "exp 2 toe switch: midi want @[\"cc ch14 cc22 0\"] got @[] (expression exp2)",
+   "exp 2 toe switch: midi want @[\"cc ch14 cc22 127\"] got @[] (expression exp2)"
+  ]
+ },
+ "invented": []
+}

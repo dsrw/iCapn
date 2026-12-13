@@ -1,0 +1,269 @@
+{
+ "case": "C0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.0,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 950,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000248,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 8394,
+    "output": 186,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002403,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "cloudburst ch 9",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles cloudburst bypass on/off via ch9 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles ensemble flip: sends ch9 CC22 value 0 (Off) or 127 (On); LED dark when ensemble is off, cyan when on; starts off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle cloudburst bypass on/off (ch9 CC102)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cloudburst",
+      "colour": "cyan",
+      "label": "CLOUD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle ensemble flip Off/On via CC22 0/127, LED dark/cyan",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "ensemble",
+      "channel": 9,
+      "cc": 22,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "on",
+        "colour": "cyan",
+        "label": "On",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "cloudburst ch 9",
+  "controls_mentioned": [
+   "sw1",
+   "sw2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles cloudburst bypass on/off via ch9 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles ensemble flip: sends ch9 CC22 value 0 (Off) or 127 (On); LED dark when ensemble is off, cyan when on; starts off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "cloudburst ch 9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "cloudburst": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "cloudburst_on"
+   }
+  },
+  "state": [
+   {
+    "id": "cloudburst_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ensemble",
+    "type": "enum",
+    "values": [
+     "off",
+     "on"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "cloudburst_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CLOUD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "cloudburst_on"
+      },
+      {
+       "op": "effect",
+       "ref": "cloudburst",
+       "on": {
+        "get": "cloudburst_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "ensemble"
+     },
+     "cases": {
+      "off": "000000",
+      "on": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "ensemble"
+     },
+     "cases": {
+      "off": "Off",
+      "on": "On"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "ensemble"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 22,
+        "value": {
+         "match": {
+          "get": "ensemble"
+         },
+         "cases": {
+          "off": 0,
+          "on": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,283 @@
+{
+ "case": "K0063",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 964,
+    "output": 132,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000222,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 8752,
+    "output": 266,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000461,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss SY-200",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "SY-200 on/off: toggles sy200 bypass on ch14 CC1; cyan when engaged"
+     },
+     {
+      "number": 2,
+      "does": "Hold, momentary: CC2 ch14, sends 127 on press and 0 on release; purple while held"
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: CC3 ch14, sends value 127"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle SY-200 bypass on/off, cyan when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "sy200",
+      "colour": "cyan",
+      "label": "SY-200"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary hold: CC2 127 on press, 0 on release, purple while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 2,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "HOLD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo: send CC3 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 3,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Boss SY-200",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "SY-200 on/off: toggles sy200 bypass on ch14 CC1; cyan when engaged"
+   },
+   {
+    "number": 2,
+    "does": "Hold, momentary: CC2 ch14, sends 127 on press and 0 on release; purple while held"
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: CC3 ch14, sends value 127"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss SY-200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "sy200": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 1
+    },
+    "state": "sy200_on"
+   }
+  },
+  "state": [
+   {
+    "id": "sy200_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sy200_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "SY-200",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sy200_on"
+      },
+      {
+       "op": "effect",
+       "ref": "sy200",
+       "on": {
+        "get": "sy200_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 3,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

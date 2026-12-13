@@ -1,0 +1,800 @@
+{
+ "case": "F0067",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 1053,
+    "output": 323,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000515,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.23,
+   "wall": 2.28,
+   "tok": {
+    "prompt": 9531,
+    "output": 633,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003205,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.96,
+   "tok": {
+    "prompt": 10414,
+    "output": 501,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000941,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal VP4",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass: press sends ch11 CC37 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus bypass: press sends ch11 CC38 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass: press sends ch11 CC39 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass: press sends ch11 CC40 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 5,
+      "does": "Cycles the selected look Clean -> Ambient -> Grit -> Clean on each press (no MIDI); displays the look's name."
+     },
+     {
+      "number": 6,
+      "does": "Toggles the selected look on/off (no MIDI). On: switches that look's effects on (Clean = chorus + reverb, Ambient = delay + reverb, Grit = drive + delay) and the other looks' effects off. Off: switches that look's effects off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle selected look Clean -> Ambient -> Grit -> Clean",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "look",
+      "channel": 11,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "white",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "ambient",
+        "colour": "blue",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "orange",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle selected look on/off applying its effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "look_active",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "white"
+       },
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "delay",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/5/color/cond/0/then/match",
+     "message": "{\"get\":\"look_active\"} reads undeclared state 'look_active'.",
+     "hint": "declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/5/color/else/match",
+     "message": "{\"get\":\"look_active\"} reads undeclared state 'look_active'.",
+     "hint": "declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/5/label/concat/1",
+     "message": "{\"get\":\"look_active\"} reads undeclared state 'look_active'.",
+     "hint": "declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/5/on/press/1/then/0/scene",
+     "message": "{\"get\":\"look_active\"} reads undeclared state 'look_active'.",
+     "hint": "declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on']."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/5/on/press/1/else/0/scene",
+     "message": "{\"get\":\"look_active\"} reads undeclared state 'look_active'.",
+     "hint": "declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on']."
+    }
+   ],
+   "feedback_in": null,
+   "behaviour": null
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Fractal VP4",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass: press sends ch11 CC37 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus bypass: press sends ch11 CC38 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay bypass: press sends ch11 CC39 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb bypass: press sends ch11 CC40 alternating between 0 (on) and 127 (bypassed)."
+     },
+     {
+      "number": 5,
+      "does": "Cycles the selected look Clean -> Ambient -> Grit -> Clean on each press (no MIDI); displays the look's name."
+     },
+     {
+      "number": 6,
+      "does": "Toggles the selected look on/off (no MIDI). On: switches that look's effects on (Clean = chorus + reverb, Ambient = delay + reverb, Grit = drive + delay) and the other looks' effects off. Off: switches that look's effects off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle selected look Clean -> Ambient -> Grit -> Clean",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "look",
+      "channel": 11,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "white",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "ambient",
+        "colour": "blue",
+        "label": "Ambient",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "grit",
+        "colour": "orange",
+        "label": "Grit",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle selected look on/off applying its effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "look",
+      "scenes": [
+       {
+        "value": "clean",
+        "amp": "none",
+        "effects_on": [
+         "chorus",
+         "reverb"
+        ],
+        "colour": "white"
+       },
+       {
+        "value": "ambient",
+        "amp": "none",
+        "effects_on": [
+         "delay",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "grit",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay"
+        ],
+        "colour": "orange"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toggle drive bypass on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"drive\", \"colour\": \"green\", \"label\": \"DRIVE\"}}, \"sw2\": {\"what_it_must_do\": \"Toggle chorus bypass on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"chorus\", \"colour\": \"blue\", \"label\": \"CHORUS\"}}, \"sw3\": {\"what_it_must_do\": \"Toggle delay bypass on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"delay\", \"colour\": \"cyan\", \"label\": \"DELAY\"}}, \"sw4\": {\"what_it_must_do\": \"Toggle reverb bypass on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"reverb\", \"colour\": \"purple\", \"label\": \"REVERB\"}}, \"sw5\": {\"what_it_must_do\": \"Cycle selected look Clean -> Ambient -> Grit -> Clean\", \"pattern\": {\"pattern\": \"cycle\", \"selector\": \"look\", \"channel\": 11, \"cc\": -1, \"steps\": [{\"value\": \"clean\", \"colour\": \"white\", \"label\": \"Clean\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"ambient\", \"colour\": \"blue\", \"label\": \"Ambient\", \"cc_value\": 0, \"cc\": -1}, {\"value\": \"grit\", \"colour\": \"orange\", \"label\": \"Grit\", \"cc_value\": 0, \"cc\": -1}]}}, \"sw6\": {\"what_it_must_do\": \"Toggle selected look on/off applying its effects\", \"pattern\": {\"pattern\": \"scene_switch\", \"selector\": \"look_active\", \"scenes\": [{\"value\": \"clean\", \"amp\": \"none\", \"effects_on\": [\"chorus\", \"reverb\"], \"colour\": \"white\"}, {\"value\": \"ambient\", \"amp\": \"none\", \"effects_on\": [\"delay\", \"reverb\"], \"colour\": \"blue\"}, {\"value\": \"grit\", \"amp\": \"none\", \"effects_on\": [\"drive\", \"delay\"], \"colour\": \"orange\"}]}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- /controls/5/color/cond/0/then/match: {\"get\":\"look_active\"} reads undeclared state 'look_active'. (declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on'].)\n- /controls/5/color/else/match: {\"get\":\"look_active\"} reads undeclared state 'look_active'. (declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on'].)\n- /controls/5/label/concat/1: {\"get\":\"look_active\"} reads undeclared state 'look_active'. (declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on'].)\n- /controls/5/on/press/1/then/0/scene: {\"get\":\"look_active\"} reads undeclared state 'look_active'. (declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on'].)\n- /controls/5/on/press/1/else/0/scene: {\"get\":\"look_active\"} reads undeclared state 'look_active'. (declare it in `state` or use one of ['chorus_on', 'delay_on', 'drive_on', 'look', 'reverb_on', 'sw6_on'].)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal VP4",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass: press sends ch11 CC37 alternating between 0 (on) and 127 (bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles chorus bypass: press sends ch11 CC38 alternating between 0 (on) and 127 (bypassed)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay bypass: press sends ch11 CC39 alternating between 0 (on) and 127 (bypassed)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb bypass: press sends ch11 CC40 alternating between 0 (on) and 127 (bypassed)."
+   },
+   {
+    "number": 5,
+    "does": "Cycles the selected look Clean -> Ambient -> Grit -> Clean on each press (no MIDI); displays the look's name."
+   },
+   {
+    "number": 6,
+    "does": "Toggles the selected look on/off (no MIDI). On: switches that look's effects on (Clean = chorus + reverb, Ambient = delay + reverb, Grit = drive + delay) and the other looks' effects off. Off: switches that look's effects off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal VP4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 38
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 39
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "look",
+    "type": "enum",
+    "values": [
+     "clean",
+     "ambient",
+     "grit"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "sw6_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "scenes": {
+   "clean": {
+    "effects_on": [
+     "chorus",
+     "reverb"
+    ]
+   },
+   "ambient": {
+    "effects_on": [
+     "delay",
+     "reverb"
+    ]
+   },
+   "grit": {
+    "effects_on": [
+     "drive",
+     "delay"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "clean": "FFFFFF",
+      "ambient": "0000FF",
+      "grit": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "look"
+     },
+     "cases": {
+      "clean": "Clean",
+      "ambient": "Ambient",
+      "grit": "Grit"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "look"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw6_on"
+       },
+       "then": {
+        "match": {
+         "get": "look"
+        },
+        "cases": {
+         "clean": "FFFFFF",
+         "ambient": "0000FF",
+         "grit": "FF8000"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "look"
+      },
+      "cases": {
+       "clean": "1F1F1F",
+       "ambient": "00001F",
+       "grit": "1F1000"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "look"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw6_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw6_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "look"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "look"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 5.5,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

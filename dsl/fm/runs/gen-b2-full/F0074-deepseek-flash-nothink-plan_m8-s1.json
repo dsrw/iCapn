@@ -1,0 +1,648 @@
+{
+ "case": "F0074",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.53,
+   "tok": {
+    "prompt": 1039,
+    "output": 384,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000584,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.04,
+   "wall": 2.07,
+   "tok": {
+    "prompt": 9872,
+    "output": 656,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003335,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer Preamp Live",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preamp slot 1: sends PC 0 on ch 8 (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Selects preamp slot 2: sends PC 1 on ch 8 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Selects preamp slot 3: sends PC 2 on ch 8 (one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles noise gate: sends CC20 on ch 8 (gate bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles boost: sends CC21 on ch 8 (boost bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles FX loop on/off: sends CC22 on ch 8 (fx_loop bypass)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles tuner on/off: sends CC23 on ch 8 (tuner bypass)."
+     },
+     {
+      "number": 8,
+      "does": "Turns gate, boost and FX loop all off: sends CC20, CC21 and CC22 on ch 8 (bypass values)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preamp slot 1 via PC 0, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp_slot",
+      "value": "slot_1",
+      "member": "none",
+      "channel": 8,
+      "program": 0,
+      "colour": "red",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preamp slot 2 via PC 1, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp_slot",
+      "value": "slot_2",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "green",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preamp slot 3 via PC 2, one at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preamp_slot",
+      "value": "slot_3",
+      "member": "none",
+      "channel": 8,
+      "program": 2,
+      "colour": "blue",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle noise gate on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gate",
+      "colour": "yellow",
+      "label": "GATE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "orange",
+      "label": "BOOST"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "FX LOOP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle tuner on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "cyan",
+      "label": "TUNER"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Turn gate, boost and FX loop all off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "gate",
+       "boost",
+       "fx_loop"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mooer Preamp Live",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preamp slot 1: sends PC 0 on ch 8 (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Selects preamp slot 2: sends PC 1 on ch 8 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Selects preamp slot 3: sends PC 2 on ch 8 (one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles noise gate: sends CC20 on ch 8 (gate bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles boost: sends CC21 on ch 8 (boost bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles FX loop on/off: sends CC22 on ch 8 (fx_loop bypass)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles tuner on/off: sends CC23 on ch 8 (tuner bypass)."
+   },
+   {
+    "number": 8,
+    "does": "Turns gate, boost and FX loop all off: sends CC20, CC21 and CC22 on ch 8 (bypass values)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer Preamp Live",
+   "default_channel": 1
+  },
+  "bindings": {
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 20
+    },
+    "state": "gate_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 21
+    },
+    "state": "boost_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 22
+    },
+    "state": "fx_loop_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 23
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preamp_slot",
+    "type": "enum",
+    "values": [
+     "slot_1",
+     "slot_2",
+     "slot_3"
+    ],
+    "default": "slot_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preamp_slot",
+    "kind": "radio",
+    "state": "preamp_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp_slot",
+          "prop": "active"
+         },
+         "slot_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp_slot",
+       "value": "slot_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp_slot",
+          "prop": "active"
+         },
+         "slot_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp_slot",
+       "value": "slot_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preamp_slot",
+          "prop": "active"
+         },
+         "slot_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preamp_slot",
+       "value": "slot_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gate_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "GATE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": {
+        "get": "gate_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "gate_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_loop_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

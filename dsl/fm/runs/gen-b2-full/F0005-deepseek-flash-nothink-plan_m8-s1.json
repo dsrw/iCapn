@@ -1,0 +1,700 @@
+{
+ "case": "F0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 1047,
+    "output": 297,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000482,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.33,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 9657,
+    "output": 773,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003411,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Mark VII channel with PC 0 on MIDI channel 6 (radio); LED green."
+     },
+     {
+      "number": 2,
+      "does": "Selects Mark VII channel with PC 1 on MIDI channel 6 (radio); LED orange."
+     },
+     {
+      "number": 3,
+      "does": "Selects Mark VII channel with PC 2 on MIDI channel 6 (radio); LED red."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Volante bypass on MIDI channel 12 via CC 102."
+     },
+     {
+      "number": 5,
+      "does": "Sends Volante tap on MIDI channel 12: CC 93 value 127."
+     },
+     {
+      "number": 6,
+      "does": "Advances RC-5 loop on MIDI channel 14: CC 1 value 127 every press, cycling rec > play > dub > play."
+     },
+     {
+      "number": 7,
+      "does": "Stops RC-5 loop on MIDI channel 14: CC 2 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Mark VII channel 1 (PC 0, ch 6), radio, green LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "0",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "green",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Mark VII channel 2 (PC 1, ch 6), radio, orange LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "orange",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Mark VII channel 3 (PC 2, ch 6), radio, red LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mark_vii_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Volante bypass (ch 12, CC 102)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOLANTE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Volante tap: CC 93 value 127 on ch 12",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "RC-5 loop: CC 1 value 127 each press, rec > play > dub > play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc5_loop",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop RC-5 loop: CC 2 value 127 on ch 14",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc5_loop",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "yellow",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 37,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6,
+   12,
+   14
+  ],
+  "ccs": [
+   1,
+   2,
+   93,
+   102
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Mark VII channel with PC 0 on MIDI channel 6 (radio); LED green."
+   },
+   {
+    "number": 2,
+    "does": "Selects Mark VII channel with PC 1 on MIDI channel 6 (radio); LED orange."
+   },
+   {
+    "number": 3,
+    "does": "Selects Mark VII channel with PC 2 on MIDI channel 6 (radio); LED red."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Volante bypass on MIDI channel 12 via CC 102."
+   },
+   {
+    "number": 5,
+    "does": "Sends Volante tap on MIDI channel 12: CC 93 value 127."
+   },
+   {
+    "number": 6,
+    "does": "Advances RC-5 loop on MIDI channel 14: CC 1 value 127 every press, cycling rec > play > dub > play."
+   },
+   {
+    "number": 7,
+    "does": "Stops RC-5 loop on MIDI channel 14: CC 2 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rc5_loop",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "mark_vii_channel",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "mark_vii_channel",
+    "kind": "radio",
+    "state": "mark_vii_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mark_vii_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mark_vii_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VOLANTE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "volante_on"
+      },
+      {
+       "op": "effect",
+       "ref": "volante",
+       "on": {
+        "get": "volante_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc5_loop"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc5_loop"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc5_loop",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc5_loop"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc5_loop",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc5_loop"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc5_loop",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc5_loop"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc5_loop",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc5_loop"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc5_loop",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc5_loop",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 37,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 37,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,685 @@
+{
+ "case": "F0077",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1030,
+    "output": 344,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000458,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.27,
+   "wall": 2.31,
+   "tok": {
+    "prompt": 10024,
+    "output": 799,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.001144,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Diezel VH4",
+    "controls_mentioned": [
+     "switches 1-4",
+     "5 = boost",
+     "6 = delay",
+     "7 = reverb",
+     "8 = delay tap",
+     "9 = everything on 5-7 off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects VH4 channel 1 via PC 0 on MIDI ch 5; radio mode, white colour."
+     },
+     {
+      "number": 2,
+      "does": "Selects VH4 channel 2 via PC 1 on MIDI ch 5; radio mode, yellow colour."
+     },
+     {
+      "number": 3,
+      "does": "Selects VH4 channel 3 via PC 2 on MIDI ch 5; radio mode, orange colour."
+     },
+     {
+      "number": 4,
+      "does": "Selects VH4 channel 4 via PC 3 on MIDI ch 5; radio mode, red colour."
+     },
+     {
+      "number": 5,
+      "does": "Toggles boost loop: bypass ch6 CC1."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay loop: bypass ch6 CC2."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb loop: bypass ch6 CC3."
+     },
+     {
+      "number": 8,
+      "does": "Delay tap: sends CC 93 value 127 on MIDI ch 6."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything on switches 5-7 off (boost, delay, reverb bypassed)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select VH4 channel 1 via PC 0 on ch 5, radio, white",
+     "pattern": {
+      "pattern": "choose",
+      "group": "vh4_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 5,
+      "program": 0,
+      "colour": "white",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select VH4 channel 2 via PC 1 on ch 5, radio, yellow",
+     "pattern": {
+      "pattern": "choose",
+      "group": "vh4_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 5,
+      "program": 1,
+      "colour": "yellow",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select VH4 channel 3 via PC 2 on ch 5, radio, orange",
+     "pattern": {
+      "pattern": "choose",
+      "group": "vh4_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 5,
+      "program": 2,
+      "colour": "orange",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select VH4 channel 4 via PC 3 on ch 5, radio, red",
+     "pattern": {
+      "pattern": "choose",
+      "group": "vh4_channel",
+      "value": "4",
+      "member": "none",
+      "channel": 5,
+      "program": 3,
+      "colour": "red",
+      "label": "CH4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle boost loop (ch6 CC1 bypass)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "BOOST"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay loop (ch6 CC2 bypass)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb loop (ch6 CC3 bypass)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Delay tap: send CC 93 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Turn boost, delay and reverb loops off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 41,
+    "checks": 41
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   6
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   93
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Diezel VH4",
+  "controls_mentioned": [
+   "switches 1-4",
+   "5 = boost",
+   "6 = delay",
+   "7 = reverb",
+   "8 = delay tap",
+   "9 = everything on 5-7 off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects VH4 channel 1 via PC 0 on MIDI ch 5; radio mode, white colour."
+   },
+   {
+    "number": 2,
+    "does": "Selects VH4 channel 2 via PC 1 on MIDI ch 5; radio mode, yellow colour."
+   },
+   {
+    "number": 3,
+    "does": "Selects VH4 channel 3 via PC 2 on MIDI ch 5; radio mode, orange colour."
+   },
+   {
+    "number": 4,
+    "does": "Selects VH4 channel 4 via PC 3 on MIDI ch 5; radio mode, red colour."
+   },
+   {
+    "number": 5,
+    "does": "Toggles boost loop: bypass ch6 CC1."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay loop: bypass ch6 CC2."
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb loop: bypass ch6 CC3."
+   },
+   {
+    "number": 8,
+    "does": "Delay tap: sends CC 93 value 127 on MIDI ch 6."
+   },
+   {
+    "number": 9,
+    "does": "Turns everything on switches 5-7 off (boost, delay, reverb bypassed)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Diezel VH4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 1
+    },
+    "state": "boost_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 2
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 3
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vh4_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "vh4_channel",
+    "kind": "radio",
+    "state": "vh4_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "vh4_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "vh4_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "vh4_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "vh4_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "vh4_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "vh4_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "vh4_channel",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "vh4_channel",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 41,
+  "checks": 41
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 41,
+  "fails": []
+ },
+ "invented": []
+}

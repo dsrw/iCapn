@@ -1,0 +1,306 @@
+{
+ "case": "C0044",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.95,
+   "tok": {
+    "prompt": 992,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 8581,
+    "output": 240,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002524,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "OBS MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press rotates scenes Camera -> Screen -> BRB -> Camera, starting on Camera; sends on MIDI channel 15 at value 127: CC 1 for Camera, CC 2 for Screen, CC 3 for BRB; LED green for Camera, blue for Screen, red for BRB, displaying the scene name."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 4 value 127 on MIDI channel 15 (mutes the mic)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle OBS scenes Camera -> Screen -> BRB -> Camera, CC per scene at 127",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "obs_scene",
+      "channel": 15,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "camera",
+        "colour": "green",
+        "label": "Camera",
+        "cc_value": 127,
+        "cc": 1
+       },
+       {
+        "value": "screen",
+        "colour": "blue",
+        "label": "Screen",
+        "cc_value": 127,
+        "cc": 2
+       },
+       {
+        "value": "brb",
+        "colour": "red",
+        "label": "BRB",
+        "cc_value": 127,
+        "cc": 3
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send CC 4 value 127 to mute the mic",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 4,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Mute"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "OBS MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press rotates scenes Camera -> Screen -> BRB -> Camera, starting on Camera; sends on MIDI channel 15 at value 127: CC 1 for Camera, CC 2 for Screen, CC 3 for BRB; LED green for Camera, blue for Screen, red for BRB, displaying the scene name."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 4 value 127 on MIDI channel 15 (mutes the mic)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "OBS MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "obs_scene",
+    "type": "enum",
+    "values": [
+     "camera",
+     "screen",
+     "brb"
+    ],
+    "default": "camera"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "obs_scene"
+     },
+     "cases": {
+      "camera": "00FF00",
+      "screen": "0000FF",
+      "brb": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "obs_scene"
+     },
+     "cases": {
+      "camera": "Camera",
+      "screen": "Screen",
+      "brb": "BRB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "obs_scene"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "obs_scene"
+         },
+         "camera"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "obs_scene"
+         },
+         "screen"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 2,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "obs_scene"
+         },
+         "brb"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 3,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Mute",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 4,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

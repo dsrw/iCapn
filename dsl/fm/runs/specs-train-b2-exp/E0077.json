@@ -1,0 +1,69 @@
+{
+ "name": "E0077",
+ "steps": [
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc102 127"
+   ]
+  },
+  {
+   "comment": "exp 2 to 127",
+   "expression": 2,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch2 cc15 127"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc99 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc25 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc25 0"
+   ]
+  },
+  {
+   "comment": "exp 2 to 0",
+   "expression": 2,
+   "action": "change",
+   "position": 0,
+   "expect_midi": [
+    "cc ch2 cc15 0"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc102 0"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,816 @@
+{
+ "case": "F0014",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 1081,
+    "output": 371,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000581,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.62,
+   "wall": 2.68,
+   "tok": {
+    "prompt": 9969,
+    "output": 933,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003696,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Big rig",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Axe-Fx III preset PC 60 on channel 5 (one at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends Axe-Fx III preset PC 61 on channel 5 (one at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Axe-Fx III preset PC 62 on channel 5 (one at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Steps Axe-Fx III scenes 1 > 2 > 3 > 4 > 1 via CC 34 value 0, 1, 2, 3 on channel 5; shows the scene number."
+     },
+     {
+      "number": 5,
+      "does": "Toggles H9 bypass on channel 7 via CC 102 (on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Sends H9 tap on channel 7 via CC 95 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Sends RC-10R rec/play/dub on channel 12 via CC 85 value 127 every press (rec > play > dub > play)."
+     },
+     {
+      "number": 8,
+      "does": "Sends RC-10R stop on channel 12 via CC 86 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Axe-Fx preset 60 (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "axe_preset",
+      "value": "pc60",
+      "member": "none",
+      "channel": 5,
+      "program": 60,
+      "colour": "red",
+      "label": "PC60"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Axe-Fx preset 61 (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "axe_preset",
+      "value": "pc61",
+      "member": "none",
+      "channel": 5,
+      "program": 61,
+      "colour": "green",
+      "label": "PC61"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Axe-Fx preset 62 (one of three)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "axe_preset",
+      "value": "pc62",
+      "member": "none",
+      "channel": 5,
+      "program": 62,
+      "colour": "blue",
+      "label": "PC62"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle Axe scenes 1-4 then back to 1",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "axe_scene",
+      "channel": 5,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "scene1",
+        "colour": "white",
+        "label": "S1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "scene2",
+        "colour": "yellow",
+        "label": "S2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "scene3",
+        "colour": "orange",
+        "label": "S3",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "scene4",
+        "colour": "amber",
+        "label": "S4",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle H9 bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h9",
+      "colour": "cyan",
+      "label": "H9"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send H9 tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 95,
+      "value": 127,
+      "release_value": -1,
+      "colour": "purple",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "RC-10R rec/play/dub on one switch",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "rc_looper",
+      "channel": 12,
+      "record_cc": 85,
+      "record_value": 127,
+      "play_cc": 85,
+      "play_value": 127,
+      "overdub_cc": 85,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "orange",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop the RC-10R looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc_looper",
+      "value": "stopped",
+      "channel": 12,
+      "cc": 86,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 37,
+    "checks": 37
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   7,
+   12
+  ],
+  "ccs": [
+   34,
+   85,
+   86,
+   95,
+   102
+  ],
+  "programs": [
+   60,
+   61,
+   62
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Big rig",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Axe-Fx III preset PC 60 on channel 5 (one at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends Axe-Fx III preset PC 61 on channel 5 (one at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends Axe-Fx III preset PC 62 on channel 5 (one at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Steps Axe-Fx III scenes 1 > 2 > 3 > 4 > 1 via CC 34 value 0, 1, 2, 3 on channel 5; shows the scene number."
+   },
+   {
+    "number": 5,
+    "does": "Toggles H9 bypass on channel 7 via CC 102 (on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Sends H9 tap on channel 7 via CC 95 value 127."
+   },
+   {
+    "number": 7,
+    "does": "Sends RC-10R rec/play/dub on channel 12 via CC 85 value 127 every press (rec > play > dub > play)."
+   },
+   {
+    "number": 8,
+    "does": "Sends RC-10R stop on channel 12 via CC 86 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Big rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "h9": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 102
+    },
+    "state": "h9_on"
+   }
+  },
+  "state": [
+   {
+    "id": "h9_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "axe_scene",
+    "type": "enum",
+    "values": [
+     "scene1",
+     "scene2",
+     "scene3",
+     "scene4"
+    ],
+    "default": "scene1"
+   },
+   {
+    "id": "rc_looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "axe_preset",
+    "type": "enum",
+    "values": [
+     "pc60",
+     "pc61",
+     "pc62"
+    ],
+    "default": "pc60"
+   }
+  ],
+  "groups": [
+   {
+    "id": "axe_preset",
+    "kind": "radio",
+    "state": "axe_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "axe_preset",
+          "prop": "active"
+         },
+         "pc60"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC60",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "axe_preset",
+       "value": "pc60"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 60
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "axe_preset",
+          "prop": "active"
+         },
+         "pc61"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC61",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "axe_preset",
+       "value": "pc61"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 61
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "axe_preset",
+          "prop": "active"
+         },
+         "pc62"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC62",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "axe_preset",
+       "value": "pc62"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 62
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "axe_scene"
+     },
+     "cases": {
+      "scene1": "FFFFFF",
+      "scene2": "FFEE33",
+      "scene3": "FF8000",
+      "scene4": "FFA000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "axe_scene"
+     },
+     "cases": {
+      "scene1": "S1",
+      "scene2": "S2",
+      "scene3": "S3",
+      "scene4": "S4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "axe_scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 34,
+        "value": {
+         "match": {
+          "get": "axe_scene"
+         },
+         "cases": {
+          "scene1": 0,
+          "scene2": 1,
+          "scene3": 2,
+          "scene4": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h9_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "H9",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h9_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h9",
+       "on": {
+        "get": "h9_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "800080",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 95,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "rc_looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FF8000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rc_looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rc_looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "rc_looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 85,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "rc_looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "rc_looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 12,
+            "cc": 85,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "rc_looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "rc_looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 12,
+              "cc": 85,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "rc_looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "rc_looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 12,
+                "cc": 85,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "rc_looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "rc_looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 12,
+                  "cc": 85,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rc_looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 86,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 37,
+  "checks": 37
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 37,
+  "passed": 37,
+  "fails": []
+ },
+ "invented": []
+}

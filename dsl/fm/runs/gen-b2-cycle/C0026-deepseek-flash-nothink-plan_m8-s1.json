@@ -1,0 +1,493 @@
+{
+ "case": "C0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 976,
+    "output": 154,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000289,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.56,
+   "wall": 1.61,
+   "tok": {
+    "prompt": 8379,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002637,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 8830,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000665,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana Gen 3",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the build-up level: first press sends CC 7 value 85 (Level 1), then 100 (Level 2), then 115 (Level 3), then stays at Level 4 with more presses doing nothing; display shows the current level number. MIDI ch 1."
+     },
+     {
+      "number": 2,
+      "does": "Press returns to Level 1, sending CC 7 value 70 on MIDI ch 1; display shows Level 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps build-up Level 1\u21922\u21923\u21924 (CC7 85/100/115), then stays at Level 4",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "build_up_level",
+      "transitions": [
+       {
+        "from": "level_1",
+        "to": "level_2",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 85
+       },
+       {
+        "from": "level_2",
+        "to": "level_3",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 100
+       },
+       {
+        "from": "level_3",
+        "to": "level_4",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 115
+       },
+       {
+        "from": "level_4",
+        "to": "level_4",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 115
+       }
+      ],
+      "looks": [
+       {
+        "value": "level_1",
+        "colour": "green",
+        "label": "1"
+       },
+       {
+        "value": "level_2",
+        "colour": "yellow",
+        "label": "2"
+       },
+       {
+        "value": "level_3",
+        "colour": "orange",
+        "label": "3"
+       },
+       {
+        "value": "level_4",
+        "colour": "red",
+        "label": "4"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Return to Level 1, sending CC7 value 70",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "build_up_level",
+      "value": "level_1",
+      "channel": 1,
+      "cc": 7,
+      "cc_value": 70,
+      "colour": "green",
+      "label": "1"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Katana Gen 3",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps the build-up level: first press sends CC 7 value 85 (Level 1), then 100 (Level 2), then 115 (Level 3), then stays at Level 4 with more presses doing nothing; display shows the current level number. MIDI ch 1."
+     },
+     {
+      "number": 2,
+      "does": "Press returns to Level 1, sending CC 7 value 70 on MIDI ch 1; display shows Level 1."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps build-up Level 1\u21922\u21923\u21924 (CC7 85/100/115), then stays at Level 4",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "build_up_level",
+      "transitions": [
+       {
+        "from": "level_1",
+        "to": "level_2",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 85
+       },
+       {
+        "from": "level_2",
+        "to": "level_3",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 100
+       },
+       {
+        "from": "level_3",
+        "to": "level_4",
+        "channel": 1,
+        "cc": 7,
+        "cc_value": 115
+       },
+       {
+        "from": "level_4",
+        "to": "level_4",
+        "channel": 1,
+        "cc": -1,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "level_1",
+        "colour": "green",
+        "label": "1"
+       },
+       {
+        "value": "level_2",
+        "colour": "yellow",
+        "label": "2"
+       },
+       {
+        "value": "level_3",
+        "colour": "orange",
+        "label": "3"
+       },
+       {
+        "value": "level_4",
+        "colour": "red",
+        "label": "4"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Return to Level 1, sending CC7 value 70",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "build_up_level",
+      "value": "level_1",
+      "channel": 1,
+      "cc": 7,
+      "cc_value": 70,
+      "colour": "green",
+      "label": "1"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Steps build-up Level 1\\u21922\\u21923\\u21924 (CC7 85/100/115), then stays at Level 4\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"build_up_level\", \"transitions\": [{\"from\": \"level_1\", \"to\": \"level_2\", \"channel\": 1, \"cc\": 7, \"cc_value\": 85}, {\"from\": \"level_2\", \"to\": \"level_3\", \"channel\": 1, \"cc\": 7, \"cc_value\": 100}, {\"from\": \"level_3\", \"to\": \"level_4\", \"channel\": 1, \"cc\": 7, \"cc_value\": 115}, {\"from\": \"level_4\", \"to\": \"level_4\", \"channel\": 1, \"cc\": 7, \"cc_value\": 115}], \"looks\": [{\"value\": \"level_1\", \"colour\": \"green\", \"label\": \"1\"}, {\"value\": \"level_2\", \"colour\": \"yellow\", \"label\": \"2\"}, {\"value\": \"level_3\", \"colour\": \"orange\", \"label\": \"3\"}, {\"value\": \"level_4\", \"colour\": \"red\", \"label\": \"4\"}], \"release_value\": -1}}, \"sw2\": {\"what_it_must_do\": \"Return to Level 1, sending CC7 value 70\", \"pattern\": {\"pattern\": \"set_value\", \"selector\": \"build_up_level\", \"value\": \"level_1\", \"channel\": 1, \"cc\": 7, \"cc_value\": 70, \"colour\": \"green\", \"label\": \"1\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[] got @[\"cc ch1 cc7 115\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   7
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana Gen 3",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps the build-up level: first press sends CC 7 value 85 (Level 1), then 100 (Level 2), then 115 (Level 3), then stays at Level 4 with more presses doing nothing; display shows the current level number. MIDI ch 1."
+   },
+   {
+    "number": 2,
+    "does": "Press returns to Level 1, sending CC 7 value 70 on MIDI ch 1; display shows Level 1."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana Gen 3",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "build_up_level",
+    "type": "enum",
+    "values": [
+     "level_1",
+     "level_2",
+     "level_3",
+     "level_4"
+    ],
+    "default": "level_1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "build_up_level"
+     },
+     "cases": {
+      "level_1": "00FF00",
+      "level_2": "FFEE33",
+      "level_3": "FF8000",
+      "level_4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "build_up_level"
+     },
+     "cases": {
+      "level_1": "1",
+      "level_2": "2",
+      "level_3": "3",
+      "level_4": "4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "build_up_level"
+         },
+         "level_1"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "build_up_level",
+         "value": "level_2"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 7,
+          "value": 85
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "build_up_level"
+           },
+           "level_2"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "build_up_level",
+           "value": "level_3"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 7,
+            "value": 100
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "build_up_level"
+             },
+             "level_3"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "build_up_level",
+             "value": "level_4"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 7,
+              "value": 115
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "build_up_level"
+               },
+               "level_4"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "build_up_level",
+               "value": "level_4"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "1",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "build_up_level",
+       "value": "level_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 7,
+        "value": 70
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 4.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

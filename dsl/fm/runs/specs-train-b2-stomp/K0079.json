@@ -1,0 +1,107 @@
+{
+ "name": "K0079",
+ "steps": [
+  {
+   "comment": "press 3: fx on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc18 127"
+   ],
+   "led": {
+    "3": "lit"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: booster on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc16 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: reverb on",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc20 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: delay on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc19 127"
+   ],
+   "led": {
+    "4": "blue"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: mod on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc17 127"
+   ],
+   "led": {
+    "2": "purple"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: mod off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc17 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

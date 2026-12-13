@@ -1,0 +1,479 @@
+{
+ "case": "P0050",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 992,
+    "output": 292,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00046,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 9331,
+    "output": 449,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002962,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 M13",
+    "controls_mentioned": [
+     "switches 1-3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects chorus as the one active mod effect: chorus bypass on ch9 CC11, rotary bypass ch9 CC12, phaser bypass ch9 CC13; switch lit when chorus is active."
+     },
+     {
+      "number": 2,
+      "does": "Selects rotary as the one active mod effect: rotary bypass on ch9 CC12, chorus bypass ch9 CC11, phaser bypass ch9 CC13; switch lit when rotary is active."
+     },
+     {
+      "number": 3,
+      "does": "Selects phaser as the one active mod effect: phaser bypass on ch9 CC13, chorus bypass ch9 CC11, rotary bypass ch9 CC12; switch lit when phaser is active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off via delay bypass on ch9 CC14; lit when delay is on."
+     },
+     {
+      "number": 5,
+      "does": "Default: turns delay off (delay bypass ch9 CC14) and returns the mod to chorus (chorus bypass ch9 CC11, rotary bypass ch9 CC12, phaser bypass ch9 CC13)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select chorus as the one active mod effect, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "chorus",
+      "member": "chorus",
+      "channel": 9,
+      "program": -1,
+      "colour": "green",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select rotary as the one active mod effect, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "rotary",
+      "member": "rotary",
+      "channel": 9,
+      "program": -1,
+      "colour": "amber",
+      "label": "ROTARY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select phaser as the one active mod effect, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "mod",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 9,
+      "program": -1,
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Default: delay off and mod back to chorus",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "delay",
+       "rotary",
+       "phaser"
+      ],
+      "effects_on": [
+       "chorus"
+      ],
+      "colour": "white",
+      "label": "DEFAULT"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   11,
+   12,
+   13,
+   14
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 M13",
+  "controls_mentioned": [
+   "switches 1-3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects chorus as the one active mod effect: chorus bypass on ch9 CC11, rotary bypass ch9 CC12, phaser bypass ch9 CC13; switch lit when chorus is active."
+   },
+   {
+    "number": 2,
+    "does": "Selects rotary as the one active mod effect: rotary bypass on ch9 CC12, chorus bypass ch9 CC11, phaser bypass ch9 CC13; switch lit when rotary is active."
+   },
+   {
+    "number": 3,
+    "does": "Selects phaser as the one active mod effect: phaser bypass on ch9 CC13, chorus bypass ch9 CC11, rotary bypass ch9 CC12; switch lit when phaser is active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off via delay bypass on ch9 CC14; lit when delay is on."
+   },
+   {
+    "number": 5,
+    "does": "Default: turns delay off (delay bypass ch9 CC14) and returns the mod to chorus (chorus bypass ch9 CC11, rotary bypass ch9 CC12, phaser bypass ch9 CC13)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 M13",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 11
+    },
+    "state": "chorus_on"
+   },
+   "rotary": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 12
+    },
+    "state": "rotary_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 13
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 14
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "rotary",
+     "phaser"
+    ],
+    "default": "chorus"
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rotary_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "mod",
+    "kind": "radio",
+    "state": "mod",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "chorus": "chorus",
+     "rotary": "rotary",
+     "phaser": "phaser"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "chorus"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "rotary"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "ROTARY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "rotary"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "mod",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "mod",
+       "value": "phaser"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "DEFAULT",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rotary_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "rotary",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,425 @@
+{
+ "case": "C0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.1,
+   "wall": 1.11,
+   "tok": {
+    "prompt": 1039,
+    "output": 203,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 8882,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000605,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Runs song parts and shows the part number; starts on Part 1. Part 1 -> Part 2 sends ch 3 CC 20 value 127 (Iridium boost); Part 2 -> Part 3 sends ch 8 CC 44 value 100 (Mobius speed up); Part 3 -> Part 2 sends ch 8 CC 44 value 40; never returns to Part 1."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Iridium on/off via ch 3 CC 102 (bypass)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Mobius on/off via ch 8 CC 102 (bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps song parts 1->2->3->2->3, never back to Part 1",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "song_part",
+      "transitions": [
+       {
+        "from": "part1",
+        "to": "part2",
+        "channel": 3,
+        "cc": 20,
+        "cc_value": 127
+       },
+       {
+        "from": "part2",
+        "to": "part3",
+        "channel": 8,
+        "cc": 44,
+        "cc_value": 100
+       },
+       {
+        "from": "part3",
+        "to": "part2",
+        "channel": 8,
+        "cc": 44,
+        "cc_value": 40
+       }
+      ],
+      "looks": [
+       {
+        "value": "part1",
+        "colour": "blue",
+        "label": "1"
+       },
+       {
+        "value": "part2",
+        "colour": "green",
+        "label": "2"
+       },
+       {
+        "value": "part3",
+        "colour": "red",
+        "label": "3"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Iridium on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "iridium",
+      "colour": "cyan",
+      "label": "IRIDIUM"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles Mobius on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mobius",
+      "colour": "purple",
+      "label": "MOBIUS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   8
+  ],
+  "ccs": [
+   20,
+   44,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Runs song parts and shows the part number; starts on Part 1. Part 1 -> Part 2 sends ch 3 CC 20 value 127 (Iridium boost); Part 2 -> Part 3 sends ch 8 CC 44 value 100 (Mobius speed up); Part 3 -> Part 2 sends ch 8 CC 44 value 40; never returns to Part 1."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Iridium on/off via ch 3 CC 102 (bypass)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Mobius on/off via ch 8 CC 102 (bypass)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "iridium": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "iridium_on"
+   },
+   "mobius": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "mobius_on"
+   }
+  },
+  "state": [
+   {
+    "id": "iridium_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mobius_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_part",
+    "type": "enum",
+    "values": [
+     "part1",
+     "part2",
+     "part3"
+    ],
+    "default": "part1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "part1": "0000FF",
+      "part2": "00FF00",
+      "part3": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_part"
+     },
+     "cases": {
+      "part1": "1",
+      "part2": "2",
+      "part3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "song_part"
+         },
+         "part1"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "song_part",
+         "value": "part2"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "song_part"
+           },
+           "part2"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "song_part",
+           "value": "part3"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 44,
+            "value": 100
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "song_part"
+             },
+             "part3"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "song_part",
+             "value": "part2"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 44,
+              "value": 40
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "iridium_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "IRIDIUM",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "iridium_on"
+      },
+      {
+       "op": "effect",
+       "ref": "iridium",
+       "on": {
+        "get": "iridium_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mobius_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "MOBIUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mobius_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mobius",
+       "on": {
+        "get": "mobius_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

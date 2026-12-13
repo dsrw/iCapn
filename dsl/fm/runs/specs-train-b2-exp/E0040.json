@@ -1,0 +1,79 @@
+{
+ "name": "E0040",
+ "steps": [
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc80 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 100",
+   "expression": 1,
+   "action": "change",
+   "position": 100,
+   "expect_midi": [
+    "cc ch3 cc17 100"
+   ]
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc80 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 2 to 30",
+   "expression": 2,
+   "action": "change",
+   "position": 30,
+   "expect_midi": [
+    "cc ch4 cc18 30"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc19 127"
+   ]
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch3 cc80 0"
+   ]
+  },
+  {
+   "comment": "exp 2 to 126",
+   "expression": 2,
+   "action": "change",
+   "position": 126,
+   "expect_midi": [
+    "cc ch4 cc18 126"
+   ]
+  }
+ ]
+}

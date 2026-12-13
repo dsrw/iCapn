@@ -1,0 +1,52 @@
+{
+ "case": "E0012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 0.87,
+   "wall": 3.58,
+   "tok": {
+    "prompt": 943,
+    "output": 92,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": "invalid or off-schema JSON from model: '{\"device\": \"Fractal FM3\", \"controls_mentioned\": [\"expression 1\", \"expression 2\"], \"switches\": [], \"pedals\": [{\"number\": 1, \"does\": \"Wah sweep on MIDI CC 13 (channel 4)\"}, {\"number\": 2, \"does\": \"Delay '",
+   "usd": 0.000706,
+   "net_wait": 0.0,
+   "retried": 4
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "invalid or off-schema JSON from model: '{\"device\": \"Fractal FM3\", \"controls_mentioned\": [\"expression 1\", \"expression 2\"], \"switches\": [], \"pedals\": [{\"number\": 1, \"does\": \"Wah sweep on MIDI CC 13 (channel 4)\"}, {\"number\": 2, \"does\": \"Delay '"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   13,
+   25
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "wall": 3.6,
+ "tree": null,
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 0,
+ "model_secs": 0.9,
+ "n_calls": 1,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false
+}

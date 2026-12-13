@@ -1,0 +1,70 @@
+{
+ "name": "C0053",
+ "steps": [
+  {
+   "comment": "initial",
+   "label_has": {
+    "1": [
+     "norm"
+    ]
+   }
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc22 1"
+   ],
+   "label_has": {
+    "1": [
+     "vib"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc21 1"
+   ],
+   "label_has": {
+    "1": [
+     "norm"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc22 1"
+   ],
+   "label_has": {
+    "1": [
+     "vib"
+    ]
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

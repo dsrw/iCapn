@@ -1,0 +1,521 @@
+{
+ "case": "C0023",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 966,
+    "output": 110,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000196,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 8177,
+    "output": 191,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000349,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 8520,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000494,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.26,
+   "wall": 1.3,
+   "tok": {
+    "prompt": 8520,
+    "output": 257,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000418,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "UAFX Golden Reverberator",
+    "controls_mentioned": [
+     "One switch for the mix level"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps mix level bouncing back and forth (Light -> Medium -> Heavy -> Medium -> Light ...), sending CC 22 on ch 6 with value 30 (Light), 70 (Medium), 110 (Heavy); starts at Light; LED blue for Light, cyan for Medium, white for Heavy."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Step mix level bouncing Light->Medium->Heavy->Medium->Light, sending CC 22 values 30/70/110",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "mix_level",
+      "transitions": [
+       {
+        "from": "light",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "heavy",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 110
+       },
+       {
+        "from": "heavy",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "light",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "light",
+        "colour": "blue",
+        "label": "Light"
+       },
+       {
+        "value": "medium",
+        "colour": "cyan",
+        "label": "Medium"
+       },
+       {
+        "value": "heavy",
+        "colour": "white",
+        "label": "Heavy"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "UAFX Golden Reverberator",
+    "controls_mentioned": [
+     "One switch for the mix level"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps mix level bouncing back and forth (Light -> Medium -> Heavy -> Medium -> Light ...), sending CC 22 on ch 6 with value 30 (Light), 70 (Medium), 110 (Heavy); starts at Light; LED blue for Light, cyan for Medium, white for Heavy."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Step mix level bouncing Light->Medium->Heavy->Medium->Light, sending CC 22 values 30/70/110",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "mix_level",
+      "transitions": [
+       {
+        "from": "light",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "heavy",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 110
+       },
+       {
+        "from": "heavy",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "light",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "light",
+        "colour": "blue",
+        "label": "Light"
+       },
+       {
+        "value": "medium",
+        "colour": "cyan",
+        "label": "Medium"
+       },
+       {
+        "value": "heavy",
+        "colour": "white",
+        "label": "Heavy"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Step mix level bouncing Light->Medium->Heavy->Medium->Light, sending CC 22 values 30/70/110\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"mix_level\", \"transitions\": [{\"from\": \"light\", \"to\": \"medium\", \"channel\": 6, \"cc\": 22, \"cc_value\": 70}, {\"from\": \"medium\", \"to\": \"heavy\", \"channel\": 6, \"cc\": 22, \"cc_value\": 110}, {\"from\": \"heavy\", \"to\": \"medium\", \"channel\": 6, \"cc\": 22, \"cc_value\": 70}, {\"from\": \"medium\", \"to\": \"light\", \"channel\": 6, \"cc\": 22, \"cc_value\": 30}], \"looks\": [{\"value\": \"light\", \"colour\": \"blue\", \"label\": \"Light\"}, {\"value\": \"medium\", \"colour\": \"cyan\", \"label\": \"Medium\"}, {\"value\": \"heavy\", \"colour\": \"white\", \"label\": \"Heavy\"}], \"release_value\": -1}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[\"cc ch6 cc22 30\"] got @[\"cc ch6 cc22 110\"]\n- press 1: led 1 want blue got neutral (FFFFFF)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 17,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "UAFX Golden Reverberator",
+    "controls_mentioned": [
+     "One switch for the mix level"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps mix level bouncing back and forth (Light -> Medium -> Heavy -> Medium -> Light ...), sending CC 22 on ch 6 with value 30 (Light), 70 (Medium), 110 (Heavy); starts at Light; LED blue for Light, cyan for Medium, white for Heavy."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Step mix level bouncing Light->Medium->Heavy->Medium->Light, sending CC 22 values 30/70/110",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "mix_level",
+      "transitions": [
+       {
+        "from": "light",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "heavy",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 110
+       },
+       {
+        "from": "heavy",
+        "to": "medium",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 70
+       },
+       {
+        "from": "medium",
+        "to": "light",
+        "channel": 6,
+        "cc": 22,
+        "cc_value": 30
+       }
+      ],
+      "looks": [
+       {
+        "value": "light",
+        "colour": "blue",
+        "label": "Light"
+       },
+       {
+        "value": "medium",
+        "colour": "cyan",
+        "label": "Medium"
+       },
+       {
+        "value": "heavy",
+        "colour": "white",
+        "label": "Heavy"
+       }
+      ],
+      "release_value": -1
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Step mix level bouncing Light->Medium->Heavy->Medium->Light, sending CC 22 values 30/70/110\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"mix_level\", \"transitions\": [{\"from\": \"light\", \"to\": \"medium\", \"channel\": 6, \"cc\": 22, \"cc_value\": 70}, {\"from\": \"medium\", \"to\": \"heavy\", \"channel\": 6, \"cc\": 22, \"cc_value\": 110}, {\"from\": \"heavy\", \"to\": \"medium\", \"channel\": 6, \"cc\": 22, \"cc_value\": 70}, {\"from\": \"medium\", \"to\": \"light\", \"channel\": 6, \"cc\": 22, \"cc_value\": 30}], \"looks\": [{\"value\": \"light\", \"colour\": \"blue\", \"label\": \"Light\"}, {\"value\": \"medium\", \"colour\": \"cyan\", \"label\": \"Medium\"}, {\"value\": \"heavy\", \"colour\": \"white\", \"label\": \"Heavy\"}], \"release_value\": -1}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[\"cc ch6 cc22 30\"] got @[\"cc ch6 cc22 110\"]\n- press 1: led 1 want blue got neutral (FFFFFF)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 17,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "UAFX Golden Reverberator",
+  "controls_mentioned": [
+   "One switch for the mix level"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps mix level bouncing back and forth (Light -> Medium -> Heavy -> Medium -> Light ...), sending CC 22 on ch 6 with value 30 (Light), 70 (Medium), 110 (Heavy); starts at Light; LED blue for Light, cyan for Medium, white for Heavy."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "UAFX Golden Reverberator",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "mix_level",
+    "type": "enum",
+    "values": [
+     "light",
+     "medium",
+     "heavy"
+    ],
+    "default": "light"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "mix_level"
+     },
+     "cases": {
+      "light": "0000FF",
+      "medium": "00FFFF",
+      "heavy": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "mix_level"
+     },
+     "cases": {
+      "light": "Light",
+      "medium": "Medium",
+      "heavy": "Heavy"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "mix_level"
+         },
+         "light"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "mix_level",
+         "value": "medium"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 22,
+          "value": 70
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "mix_level"
+           },
+           "medium"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "mix_level",
+           "value": "heavy"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 6,
+            "cc": 22,
+            "value": 110
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "mix_level"
+             },
+             "heavy"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "mix_level",
+             "value": "medium"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 6,
+              "cc": 22,
+              "value": 70
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "mix_level"
+               },
+               "medium"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "mix_level",
+               "value": "light"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 6,
+                "cc": 22,
+                "value": 30
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 5.0,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 17,
+  "fails": [
+   "press 1: midi want @[\"cc ch6 cc22 30\"] got @[\"cc ch6 cc22 110\"]",
+   "press 1: led 1 want blue got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}

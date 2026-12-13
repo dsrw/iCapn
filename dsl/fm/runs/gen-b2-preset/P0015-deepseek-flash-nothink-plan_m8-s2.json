@@ -1,0 +1,517 @@
+{
+ "case": "P0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.69,
+   "wall": 1.7,
+   "tok": {
+    "prompt": 985,
+    "output": 290,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000418,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.91,
+   "wall": 1.96,
+   "tok": {
+    "prompt": 9180,
+    "output": 456,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000705,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Triaxis preamp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 0 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 1 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Program Change 2 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Program Change 3 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Sends Program Change 4 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles the Triaxis FX loop on/off via fx_loop bypass, CC56 on MIDI channel 10."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select program 0 (PC 0), lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "0",
+      "member": "none",
+      "channel": 10,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select program 1 (PC 1), lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "1",
+      "member": "none",
+      "channel": 10,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select program 2 (PC 2), lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "2",
+      "member": "none",
+      "channel": 10,
+      "program": 2,
+      "colour": "red",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select program 3 (PC 3), lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "3",
+      "member": "none",
+      "channel": 10,
+      "program": 3,
+      "colour": "red",
+      "label": "PC3"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select program 4 (PC 4), lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "4",
+      "member": "none",
+      "channel": 10,
+      "program": 4,
+      "colour": "red",
+      "label": "PC4"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle the Triaxis FX loop on/off (CC56 ch10)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "green",
+      "label": "FX Loop"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 44,
+    "checks": 44
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   56
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mesa Triaxis preamp",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 0 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 1 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends Program Change 2 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Sends Program Change 3 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+   },
+   {
+    "number": 5,
+    "does": "Sends Program Change 4 on MIDI channel 10; lit when active (exactly one program switch active at a time)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles the Triaxis FX loop on/off via fx_loop bypass, CC56 on MIDI channel 10."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Triaxis preamp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 56
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "program",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "program",
+    "kind": "radio",
+    "state": "program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "4"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FX Loop",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 44,
+  "checks": 44
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 44,
+  "passed": 44,
+  "fails": []
+ },
+ "invented": []
+}

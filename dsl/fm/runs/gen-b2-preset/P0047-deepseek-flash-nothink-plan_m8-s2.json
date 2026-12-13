@@ -1,0 +1,477 @@
+{
+ "case": "P0047",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 993,
+    "output": 240,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00036,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 9316,
+    "output": 340,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000569,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mini Amp Gizmo",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects rhythm: bypass ch4 CC1 (value 0)."
+     },
+     {
+      "number": 2,
+      "does": "Selects lead: bypass ch4 CC2 (value 0); only one of sw1/sw2 active at a time."
+     },
+     {
+      "number": 3,
+      "does": "Toggles GEQ on/off: bypass ch4 CC3 (value 0 = off, value 127 = on)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles reverb on/off: bypass ch4 CC4 (value 0 = off, value 127 = on)."
+     },
+     {
+      "number": 5,
+      "does": "Returns to rhythm with EQ and reverb off: bypass ch4 CC1 (value 0), bypass ch4 CC3 (value 0), bypass ch4 CC4 (value 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rhythm amp, one of the amp group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_rhythm",
+      "member": "amp_rhythm",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "Rhythm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select lead amp, one of the amp group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 4,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle GEQ on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "geq",
+      "colour": "blue",
+      "label": "GEQ"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Back to rhythm with EQ and reverb off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "amp_lead",
+       "geq",
+       "reverb"
+      ],
+      "effects_on": [
+       "amp_rhythm"
+      ],
+      "colour": "white",
+      "label": "Clean"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mini Amp Gizmo",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects rhythm: bypass ch4 CC1 (value 0)."
+   },
+   {
+    "number": 2,
+    "does": "Selects lead: bypass ch4 CC2 (value 0); only one of sw1/sw2 active at a time."
+   },
+   {
+    "number": 3,
+    "does": "Toggles GEQ on/off: bypass ch4 CC3 (value 0 = off, value 127 = on)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles reverb on/off: bypass ch4 CC4 (value 0 = off, value 127 = on)."
+   },
+   {
+    "number": 5,
+    "does": "Returns to rhythm with EQ and reverb off: bypass ch4 CC1 (value 0), bypass ch4 CC3 (value 0), bypass ch4 CC4 (value 0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mini Amp Gizmo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 1
+    },
+    "state": "amp_rhythm_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 2
+    },
+    "state": "amp_lead_on"
+   },
+   "geq": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 3
+    },
+    "state": "geq_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 4
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "geq_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_rhythm",
+     "amp_lead"
+    ],
+    "default": "amp_rhythm"
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_rhythm_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_rhythm": "amp_rhythm",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_rhythm"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "geq_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "GEQ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "geq_on"
+      },
+      {
+       "op": "effect",
+       "ref": "geq",
+       "on": {
+        "get": "geq_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "geq_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "geq",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_rhythm_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_rhythm",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

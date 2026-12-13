@@ -1,0 +1,602 @@
+{
+ "case": "F0003",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.52,
+   "tok": {
+    "prompt": 1038,
+    "output": 409,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000614,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.06,
+   "wall": 2.11,
+   "tok": {
+    "prompt": 10502,
+    "output": 709,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003587,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary Nord sustain: on press sends CC 64 value 127 on channel 5, on release sends CC 64 value 0 on channel 5."
+     },
+     {
+      "number": 2,
+      "does": "Selects Nord program PC 10 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+     },
+     {
+      "number": 3,
+      "does": "Selects Nord program PC 11 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+     },
+     {
+      "number": 4,
+      "does": "Selects Nord program PC 12 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+     },
+     {
+      "number": 5,
+      "does": "Toggles HX Stomp drive bypass via CC 20 on channel 11 (bypass bound to CC 20)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles HX Stomp delay bypass via CC 21 on channel 11 (bypass bound to CC 21)."
+     },
+     {
+      "number": 7,
+      "does": "HX Stomp tap tempo: sends CC 64 value 127 on channel 11."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Nord organ swell: sends CC 11 on channel 5."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary Nord sustain: CC 64 127 down, 0 up on channel 5",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 5,
+      "cc": 64,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "white",
+      "label": "Sustain"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Nord program PC 10 on channel 5, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "nord_program",
+      "value": "10",
+      "member": "none",
+      "channel": 5,
+      "program": 10,
+      "colour": "red",
+      "label": "PC 10"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Nord program PC 11 on channel 5, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "nord_program",
+      "value": "11",
+      "member": "none",
+      "channel": 5,
+      "program": 11,
+      "colour": "green",
+      "label": "PC 11"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Nord program PC 12 on channel 5, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "nord_program",
+      "value": "12",
+      "member": "none",
+      "channel": 5,
+      "program": 12,
+      "colour": "blue",
+      "label": "PC 12"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle HX Stomp drive bypass (CC 20, channel 11)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle HX Stomp delay bypass (CC 21, channel 11)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "HX Stomp tap tempo: CC 64 value 127 on channel 11",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Nord organ swell: sends CC 11 on channel 5",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5,
+   11
+  ],
+  "ccs": [
+   11,
+   20,
+   21,
+   64
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Momentary Nord sustain: on press sends CC 64 value 127 on channel 5, on release sends CC 64 value 0 on channel 5."
+   },
+   {
+    "number": 2,
+    "does": "Selects Nord program PC 10 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+   },
+   {
+    "number": 3,
+    "does": "Selects Nord program PC 11 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+   },
+   {
+    "number": 4,
+    "does": "Selects Nord program PC 12 on channel 5; lit when active, and exactly one of switches 2\u20134 is lit."
+   },
+   {
+    "number": 5,
+    "does": "Toggles HX Stomp drive bypass via CC 20 on channel 11 (bypass bound to CC 20)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles HX Stomp delay bypass via CC 21 on channel 11 (bypass bound to CC 21)."
+   },
+   {
+    "number": 7,
+    "does": "HX Stomp tap tempo: sends CC 64 value 127 on channel 11."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Nord organ swell: sends CC 11 on channel 5."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 21
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "nord_program",
+    "type": "enum",
+    "values": [
+     "10",
+     "11",
+     "12"
+    ],
+    "default": "10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "nord_program",
+    "kind": "radio",
+    "state": "nord_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Sustain",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "nord_program",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "nord_program",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "nord_program",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "nord_program",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "nord_program",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "nord_program",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

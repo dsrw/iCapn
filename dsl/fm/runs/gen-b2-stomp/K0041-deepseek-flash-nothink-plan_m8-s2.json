@@ -1,0 +1,370 @@
+{
+ "case": "K0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 944,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000285,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.52,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 8872,
+    "output": 228,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000414,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero One",
+    "controls_mentioned": [
+     "fs1 dist",
+     "fs2 delay",
+     "fs3 verb latch",
+     "fs4 kill all"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles dist bypass on MIDI ch 14 CC64 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles delay bypass on MIDI ch 14 CC66 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Latching toggle of verb bypass on MIDI ch 14 CC67 (127 = on, 0 = off), state persists across presses."
+     },
+     {
+      "number": 4,
+      "does": "Press sends kill-all on MIDI ch 14 (all effects off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle dist on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "red",
+      "label": "DIST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DLY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching toggle of verb, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "verb",
+      "colour": "green",
+      "label": "VERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Kill all: turn every effect off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "dist",
+       "delay",
+       "verb"
+      ],
+      "effects_on": [],
+      "colour": "dark",
+      "label": "KILL"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   64,
+   66,
+   67
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Ampero One",
+  "controls_mentioned": [
+   "fs1 dist",
+   "fs2 delay",
+   "fs3 verb latch",
+   "fs4 kill all"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles dist bypass on MIDI ch 14 CC64 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles delay bypass on MIDI ch 14 CC66 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Latching toggle of verb bypass on MIDI ch 14 CC67 (127 = on, 0 = off), state persists across presses."
+   },
+   {
+    "number": 4,
+    "does": "Press sends kill-all on MIDI ch 14 (all effects off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero One",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 64
+    },
+    "state": "dist_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 66
+    },
+    "state": "delay_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 67
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DLY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "verb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "VERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "verb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": {
+        "get": "verb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "000000",
+    "label": "KILL",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "dist_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "verb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "verb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,89 @@
+{
+ "name": "K0049",
+ "steps": [
+  {
+   "comment": "press 4: reverb on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc52 127"
+   ],
+   "led": {
+    "4": "neutral"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc51 127"
+   ],
+   "led": {
+    "3": "blue"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: chorus on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc50 127"
+   ],
+   "led": {
+    "2": "cyan"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: held",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc68 127"
+   ]
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": [
+    "cc ch10 cc68 0"
+   ]
+  },
+  {
+   "comment": "press 3: delay off",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch10 cc51 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

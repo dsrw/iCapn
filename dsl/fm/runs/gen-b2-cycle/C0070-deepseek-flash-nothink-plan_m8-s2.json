@@ -1,0 +1,213 @@
+{
+ "case": "C0070",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.76,
+   "wall": 0.77,
+   "tok": {
+    "prompt": 928,
+    "output": 87,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000157,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 8121,
+    "output": 163,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000299,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "tonex pedal ch 1",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles preset A > B > C > A via CC 86 with values 0 (A), 1 (B), 2 (C); LED green for A, yellow for B, red for C."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles presets A > B > C > A on CC 86 values 0/1/2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "preset",
+      "channel": 1,
+      "cc": 86,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "yellow",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "red",
+        "label": "C",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   86
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "tonex pedal ch 1",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles preset A > B > C > A via CC 86 with values 0 (A), 1 (B), 2 (C); LED green for A, yellow for B, red for C."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "tonex pedal ch 1",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "FFEE33",
+      "C": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "preset"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "preset"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 86,
+        "value": {
+         "match": {
+          "get": "preset"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1,
+          "C": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

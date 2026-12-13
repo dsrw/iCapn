@@ -1,0 +1,57 @@
+{
+ "name": "E0026",
+ "steps": [
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc85 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 0",
+   "expression": 1,
+   "action": "change",
+   "position": 0,
+   "expect_midi": [
+    "cc ch8 cc16 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 64",
+   "expression": 1,
+   "action": "change",
+   "position": 64,
+   "expect_midi": [
+    "cc ch8 cc16 64"
+   ]
+  },
+  {
+   "comment": "exp 1 to 127",
+   "expression": 1,
+   "action": "change",
+   "position": 127,
+   "expect_midi": [
+    "cc ch8 cc16 127"
+   ]
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc85 0"
+   ]
+  },
+  {
+   "comment": "exp 1 to 31",
+   "expression": 1,
+   "action": "change",
+   "position": 31,
+   "expect_midi": [
+    "cc ch8 cc16 31"
+   ]
+  }
+ ]
+}

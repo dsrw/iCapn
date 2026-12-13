@@ -1,0 +1,495 @@
+{
+ "case": "F0004",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 1034,
+    "output": 317,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.61,
+   "wall": 1.65,
+   "tok": {
+    "prompt": 9988,
+    "output": 416,
+    "reasoning": null,
+    "cache_hit": 9600
+   },
+   "error": null,
+   "usd": 0.000673,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Moog Sub 37 + BigSky MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Moog arp on/off (latching): ch4 CC73, 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press sends BigSky preset PC 0 on ch8; radio-style (momentary) action."
+     },
+     {
+      "number": 3,
+      "does": "Press sends BigSky preset PC 1 on ch8; radio-style (momentary) action."
+     },
+     {
+      "number": 4,
+      "does": "Hold sends BigSky Infinite on ch8 CC97 (127 down, 0 up); release returns to 0."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles BigSky bypass on/off: ch8 CC102, 127 on / 0 off; white LED."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sweeps Moog filter: ch4 CC19."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching Moog arp on/off (ch4 CC73)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "arp",
+      "colour": "blue",
+      "label": "ARP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Radio-select BigSky preset PC 0 on ch8",
+     "pattern": {
+      "pattern": "choose",
+      "group": "bigsky_preset",
+      "value": "0",
+      "member": "none",
+      "channel": 8,
+      "program": 0,
+      "colour": "green",
+      "label": "PC0"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Radio-select BigSky preset PC 1 on ch8",
+     "pattern": {
+      "pattern": "choose",
+      "group": "bigsky_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Momentary BigSky Infinite while held (ch8 CC97)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "INF"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching BigSky bypass on/off (ch8 CC102), white LED",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "white",
+      "label": "BYPASS"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Sweep Moog filter (ch4 CC19)",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 19
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   8
+  ],
+  "ccs": [
+   19,
+   73,
+   97,
+   102
+  ],
+  "programs": [
+   0,
+   1
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Moog Sub 37 + BigSky MIDI foot controller",
+  "controls_mentioned": [
+   "exp 1",
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Moog arp on/off (latching): ch4 CC73, 127 on / 0 off."
+   },
+   {
+    "number": 2,
+    "does": "Press sends BigSky preset PC 0 on ch8; radio-style (momentary) action."
+   },
+   {
+    "number": 3,
+    "does": "Press sends BigSky preset PC 1 on ch8; radio-style (momentary) action."
+   },
+   {
+    "number": 4,
+    "does": "Hold sends BigSky Infinite on ch8 CC97 (127 down, 0 up); release returns to 0."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles BigSky bypass on/off: ch8 CC102, 127 on / 0 off; white LED."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sweeps Moog filter: ch4 CC19."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Moog Sub 37 + BigSky MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "arp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 73
+    },
+    "state": "arp_on"
+   },
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "arp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "bigsky_preset",
+    "type": "enum",
+    "values": [
+     "0",
+     "1"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "bigsky_preset",
+    "kind": "radio",
+    "state": "bigsky_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "arp_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ARP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "arp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "arp",
+       "on": {
+        "get": "arp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "bigsky_preset",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "bigsky_preset",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "bigsky_preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "bigsky_preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "INF",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 19,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

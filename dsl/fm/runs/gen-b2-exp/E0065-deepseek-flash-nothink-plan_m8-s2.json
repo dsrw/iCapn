@@ -1,0 +1,311 @@
+{
+ "case": "E0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.97,
+   "tok": {
+    "prompt": 970,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000252,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.22,
+   "tok": {
+    "prompt": 9504,
+    "output": 243,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000433,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Source Audio Nemesis",
+    "controls_mentioned": [
+     "expression pedal 1",
+     "expression pedal 2",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Nemesis on/off via bypass on channel 7 CC24."
+     },
+     {
+      "number": 2,
+      "does": "Tap tempo: sends CC23 value 127 on press and CC23 value 0 on release (channel 7)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Delay time on channel 7 CC21."
+     },
+     {
+      "number": 2,
+      "does": "Feedback on channel 7 CC22."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Nemesis on/off via bypass on channel 7 CC24.",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nemesis",
+      "colour": "blue",
+      "label": "NEMESIS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Tap tempo: sends CC23 value 127 on press and CC23 value 0 on release (channel 7).",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 23,
+      "value": 127,
+      "release_value": 0,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Delay time on channel 7 CC21.",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 21
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Feedback on channel 7 CC22.",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 22
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Source Audio Nemesis",
+  "controls_mentioned": [
+   "expression pedal 1",
+   "expression pedal 2",
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Nemesis on/off via bypass on channel 7 CC24."
+   },
+   {
+    "number": 2,
+    "does": "Tap tempo: sends CC23 value 127 on press and CC23 value 0 on release (channel 7)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Delay time on channel 7 CC21."
+   },
+   {
+    "number": 2,
+    "does": "Feedback on channel 7 CC22."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Source Audio Nemesis",
+   "default_channel": 1
+  },
+  "bindings": {
+   "nemesis": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 24
+    },
+    "state": "nemesis_on"
+   }
+  },
+  "state": [
+   {
+    "id": "nemesis_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "nemesis_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "NEMESIS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "nemesis_on"
+      },
+      {
+       "op": "effect",
+       "ref": "nemesis",
+       "on": {
+        "get": "nemesis_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 23,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 23,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 21,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,428 @@
+{
+ "case": "P0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 999,
+    "output": 186,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000297,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.43,
+   "tok": {
+    "prompt": 9054,
+    "output": 361,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.00059,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mesa Fillmore 50 via MIDI switcher",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects amp clean: bypass ch12 CC1, radio (one-of-two with switch 2)."
+     },
+     {
+      "number": 2,
+      "does": "Press selects amp drive: bypass ch12 CC2, radio (one-of-two with switch 1)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles boost on/off: bypass ch12 CC3."
+     },
+     {
+      "number": 4,
+      "does": "Press cycles delay time short / medium / long: ch12 CC20 values 20 (short), 64 (medium), 110 (long), starting on short."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean amp, one-of-two radio with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 12,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select drive amp, one-of-two radio with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_drive",
+      "member": "amp_drive",
+      "channel": 12,
+      "program": -1,
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle delay time short / medium / long",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "delay_time",
+      "channel": 12,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "short",
+        "colour": "cyan",
+        "label": "Short",
+        "cc_value": 20,
+        "cc": -1
+       },
+       {
+        "value": "medium",
+        "colour": "blue",
+        "label": "Medium",
+        "cc_value": 64,
+        "cc": -1
+       },
+       {
+        "value": "long",
+        "colour": "purple",
+        "label": "Long",
+        "cc_value": 110,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   20
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Mesa Fillmore 50 via MIDI switcher",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects amp clean: bypass ch12 CC1, radio (one-of-two with switch 2)."
+   },
+   {
+    "number": 2,
+    "does": "Press selects amp drive: bypass ch12 CC2, radio (one-of-two with switch 1)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles boost on/off: bypass ch12 CC3."
+   },
+   {
+    "number": 4,
+    "does": "Press cycles delay time short / medium / long: ch12 CC20 values 20 (short), 64 (medium), 110 (long), starting on short."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mesa Fillmore 50 via MIDI switcher",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 1
+    }
+   },
+   "amp_drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 2
+    }
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 3
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_time",
+    "type": "enum",
+    "values": [
+     "short",
+     "medium",
+     "long"
+    ],
+    "default": "short"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_drive"
+    ],
+    "default": "amp_clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_drive": "amp_drive"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_drive"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_drive"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "00FFFF",
+      "medium": "0000FF",
+      "long": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "delay_time"
+     },
+     "cases": {
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "delay_time"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "delay_time"
+         },
+         "cases": {
+          "short": 20,
+          "medium": 64,
+          "long": 110
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

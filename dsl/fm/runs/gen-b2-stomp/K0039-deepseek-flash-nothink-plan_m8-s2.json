@@ -1,0 +1,171 @@
+{
+ "case": "K0039",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.8,
+   "wall": 0.81,
+   "tok": {
+    "prompt": 924,
+    "output": 93,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000163,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 1.02,
+   "tok": {
+    "prompt": 8228,
+    "output": 86,
+    "reasoning": null,
+    "cache_hit": 7936
+   },
+   "error": null,
+   "usd": 0.000238,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hughes & Kettner Black Spirit",
+    "controls_mentioned": [
+     "mute/tuner switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press and hold: sends CC 9 value 127 on channel 2 (mute/tuner on); release: sends CC 9 value 0 (mute/tuner off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary mute/tuner: CC 9 = 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 9,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "MUTE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 2,
+    "checks": 2
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   9
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Hughes & Kettner Black Spirit",
+  "controls_mentioned": [
+   "mute/tuner switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press and hold: sends CC 9 value 127 on channel 2 (mute/tuner on); release: sends CC 9 value 0 (mute/tuner off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 1.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hughes & Kettner Black Spirit",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MUTE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 2,
+  "checks": 2
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 2,
+  "passed": 2,
+  "fails": []
+ },
+ "invented": []
+}

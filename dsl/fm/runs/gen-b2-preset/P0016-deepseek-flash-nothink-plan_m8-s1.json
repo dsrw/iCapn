@@ -1,0 +1,448 @@
+{
+ "case": "P0016",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 986,
+    "output": 219,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00037,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 9074,
+    "output": 370,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.00279,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss ES-5",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 10 on channel 16 (memory 1); lit only while active, exclusive with switches 2 and 3."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 11 on channel 16 (memory 2); lit only while active, exclusive with switches 1 and 3."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 12 on channel 16 (memory 3); lit only while active, exclusive with switches 1 and 2."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles fuzz loop 1 on/off via ch16 CC80 (bypass); lit when loop is on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles phaser loop 2 on/off via ch16 CC81 (bypass); lit when loop is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select memory 1, send PC 10, exclusive with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory",
+      "value": "1",
+      "member": "none",
+      "channel": 16,
+      "program": 10,
+      "colour": "red",
+      "label": "MEM 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select memory 2, send PC 11, exclusive with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory",
+      "value": "2",
+      "member": "none",
+      "channel": 16,
+      "program": 11,
+      "colour": "green",
+      "label": "MEM 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select memory 3, send PC 12, exclusive with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "memory",
+      "value": "3",
+      "member": "none",
+      "channel": 16,
+      "program": 12,
+      "colour": "blue",
+      "label": "MEM 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle fuzz loop 1 on/off via CC80",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "yellow",
+      "label": "FUZZ"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle phaser loop 2 on/off via CC81",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "purple",
+      "label": "PHASER"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   80,
+   81
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss ES-5",
+  "controls_mentioned": [
+   "switches 1-3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 10 on channel 16 (memory 1); lit only while active, exclusive with switches 2 and 3."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 11 on channel 16 (memory 2); lit only while active, exclusive with switches 1 and 3."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 12 on channel 16 (memory 3); lit only while active, exclusive with switches 1 and 2."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles fuzz loop 1 on/off via ch16 CC80 (bypass); lit when loop is on."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles phaser loop 2 on/off via ch16 CC81 (bypass); lit when loop is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss ES-5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 80
+    },
+    "state": "fuzz_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 81
+    },
+    "state": "phaser_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "memory",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "memory",
+    "kind": "radio",
+    "state": "memory",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "MEM 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MEM 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "memory",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "MEM 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "memory",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 27,
+  "checks": 27
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

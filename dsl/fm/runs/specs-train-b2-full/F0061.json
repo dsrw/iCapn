@@ -1,0 +1,132 @@
+{
+ "name": "F0061",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark",
+    "4": "dark",
+    "5": "dark"
+   }
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc71 127"
+   ],
+   "led": {
+    "2": "orange"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc72 127"
+   ],
+   "led": {
+    "3": "purple"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc73 127"
+   ],
+   "led": {
+    "4": "blue"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc70 0",
+    "cc ch9 cc71 0",
+    "cc ch9 cc72 0",
+    "cc ch9 cc73 0",
+    "cc ch9 cc74 0"
+   ],
+   "led": {
+    "2": "dark",
+    "3": "dark",
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc70 127"
+   ],
+   "led": {
+    "1": "neutral"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc74 127"
+   ],
+   "led": {
+    "5": "cyan"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "exp 1 to 33",
+   "expression": 1,
+   "action": "change",
+   "position": 33,
+   "expect_midi": [
+    "cc ch9 cc11 33"
+   ]
+  }
+ ]
+}

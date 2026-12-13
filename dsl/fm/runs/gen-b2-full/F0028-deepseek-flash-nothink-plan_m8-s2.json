@@ -1,0 +1,600 @@
+{
+ "case": "F0028",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.29,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 1050,
+    "output": 360,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000484,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 10315,
+    "output": 641,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.000966,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM3",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6",
+     "exp1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps FM3 scenes 1 > 2 > 3 > back to 1, sending CC 34 on channel 2 with values 0, 1, 2; LED green for scene 1, yellow for scene 2, red for scene 3."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles FM3 drive bypass, sending CC 37 on channel 2."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles FM3 delay bypass, sending CC 38 on channel 2."
+     },
+     {
+      "number": 4,
+      "does": "Press sends JD-Xi program change PC 20 on channel 8; radio button behaviour."
+     },
+     {
+      "number": 5,
+      "does": "Press sends JD-Xi program change PC 21 on channel 8; radio button behaviour."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles JD-Xi arp on/off, sending CC 106 on channel 8."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal controls JD-Xi cutoff, sending CC 74 on channel 8."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle FM3 scenes 1>2>3 back to 1 via CC34 ch2 values 0,1,2 with green/yellow/red LEDs",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "fm3_scene",
+      "channel": 2,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "red",
+        "label": "3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle FM3 drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle FM3 delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select JD-Xi program 20, radio with sw5",
+     "pattern": {
+      "pattern": "choose",
+      "group": "jdx_program",
+      "value": "20",
+      "member": "none",
+      "channel": 8,
+      "program": 20,
+      "colour": "cyan",
+      "label": "PC20"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select JD-Xi program 21, radio with sw4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "jdx_program",
+      "value": "21",
+      "member": "none",
+      "channel": 8,
+      "program": 21,
+      "colour": "purple",
+      "label": "PC21"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle JD-Xi arp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "arp",
+      "colour": "pink",
+      "label": "Arp"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends JD-Xi cutoff CC74 ch8",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 74
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   8
+  ],
+  "ccs": [
+   34,
+   37,
+   38,
+   74,
+   106
+  ],
+  "programs": [
+   20,
+   21
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "FM3",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6",
+   "exp1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps FM3 scenes 1 > 2 > 3 > back to 1, sending CC 34 on channel 2 with values 0, 1, 2; LED green for scene 1, yellow for scene 2, red for scene 3."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles FM3 drive bypass, sending CC 37 on channel 2."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles FM3 delay bypass, sending CC 38 on channel 2."
+   },
+   {
+    "number": 4,
+    "does": "Press sends JD-Xi program change PC 20 on channel 8; radio button behaviour."
+   },
+   {
+    "number": 5,
+    "does": "Press sends JD-Xi program change PC 21 on channel 8; radio button behaviour."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles JD-Xi arp on/off, sending CC 106 on channel 8."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal controls JD-Xi cutoff, sending CC 74 on channel 8."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 38
+    },
+    "state": "delay_on"
+   },
+   "arp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 106
+    },
+    "state": "arp_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "arp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fm3_scene",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "jdx_program",
+    "type": "enum",
+    "values": [
+     "20",
+     "21"
+    ],
+    "default": "20"
+   }
+  ],
+  "groups": [
+   {
+    "id": "jdx_program",
+    "kind": "radio",
+    "state": "jdx_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "fm3_scene"
+     },
+     "cases": {
+      "1": "00FF00",
+      "2": "FFEE33",
+      "3": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "fm3_scene"
+     },
+     "cases": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "fm3_scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 34,
+        "value": {
+         "match": {
+          "get": "fm3_scene"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "jdx_program",
+          "prop": "active"
+         },
+         "20"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "PC20",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "jdx_program",
+       "value": "20"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "jdx_program",
+          "prop": "active"
+         },
+         "21"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PC21",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "jdx_program",
+       "value": "21"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "arp_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Arp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "arp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "arp",
+       "on": {
+        "get": "arp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 74,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

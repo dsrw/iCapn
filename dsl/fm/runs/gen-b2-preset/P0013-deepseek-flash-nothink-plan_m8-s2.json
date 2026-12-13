@@ -1,0 +1,452 @@
+{
+ "case": "P0013",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.21,
+   "tok": {
+    "prompt": 961,
+    "output": 232,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000341,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 8929,
+    "output": 389,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000624,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 5 on ch 12 to select preset 5; lit only while preset 5 is current."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 6 on ch 12 to select preset 6; lit only while preset 6 is current."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 7 on ch 12 to select preset 7; lit only while preset 7 is current."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 8 on ch 12 to select preset 8; lit only while preset 8 is current."
+     },
+     {
+      "number": 5,
+      "does": "Toggles LVX bypass: sends CC14 on ch 12 (0 = bypassed, 127 = engaged)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 5 (PC 5), lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "5",
+      "member": "none",
+      "channel": 12,
+      "program": 5,
+      "colour": "white",
+      "label": "P5"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 6 (PC 6), lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "6",
+      "member": "none",
+      "channel": 12,
+      "program": 6,
+      "colour": "white",
+      "label": "P6"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 7 (PC 7), lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "7",
+      "member": "none",
+      "channel": 12,
+      "program": 7,
+      "colour": "white",
+      "label": "P7"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 8 (PC 8), lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "8",
+      "member": "none",
+      "channel": 12,
+      "program": 8,
+      "colour": "white",
+      "label": "P8"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle LVX bypass with CC14, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lvx",
+      "colour": "green",
+      "label": "LVX"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   14
+  ],
+  "programs": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Meris LVX",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 5 on ch 12 to select preset 5; lit only while preset 5 is current."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 6 on ch 12 to select preset 6; lit only while preset 6 is current."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 7 on ch 12 to select preset 7; lit only while preset 7 is current."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 8 on ch 12 to select preset 8; lit only while preset 8 is current."
+   },
+   {
+    "number": 5,
+    "does": "Toggles LVX bypass: sends CC14 on ch 12 (0 = bypassed, 127 = engaged)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris LVX",
+   "default_channel": 1
+  },
+  "bindings": {
+   "lvx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 14
+    },
+    "state": "lvx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "lvx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lvx_preset",
+    "type": "enum",
+    "values": [
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "default": "5"
+   }
+  ],
+  "groups": [
+   {
+    "id": "lvx_preset",
+    "kind": "radio",
+    "state": "lvx_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "5"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "5"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 5
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "6"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P6",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "6"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 6
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "7"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "7"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 12,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lvx_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "LVX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lvx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lvx",
+       "on": {
+        "get": "lvx_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

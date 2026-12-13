@@ -1,0 +1,665 @@
+{
+ "case": "F0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.4,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 1027,
+    "output": 373,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000568,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.64,
+   "wall": 2.69,
+   "tok": {
+    "prompt": 10456,
+    "output": 760,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003635,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6",
+     "sw7",
+     "exp1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Program Change 0 on channel 6 to select minilogue program; radio button colour."
+     },
+     {
+      "number": 2,
+      "does": "Sends Program Change 1 on channel 6 to select minilogue program; radio button colour."
+     },
+     {
+      "number": 3,
+      "does": "Sends Program Change 2 on channel 6 to select minilogue program; radio button colour."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Helix drive bypass via CC 25 on channel 1."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Helix mod bypass via CC 26 on channel 1."
+     },
+     {
+      "number": 6,
+      "does": "Toggles Helix delay bypass via CC 27 on channel 1."
+     },
+     {
+      "number": 7,
+      "does": "Cycles Helix snapshots 1 > 2 > 3 > 1 by sending CC 69 on channel 1 with values 0, 1, 2; shows the current snapshot."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Controls minilogue cutoff via CC 43 on channel 6."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select minilogue program PC 0, radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "minilogue_program",
+      "value": "0",
+      "member": "none",
+      "channel": 6,
+      "program": 0,
+      "colour": "red",
+      "label": "PC 0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select minilogue program PC 1, radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "minilogue_program",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": 1,
+      "colour": "green",
+      "label": "PC 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select minilogue program PC 2, radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "minilogue_program",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Helix mod bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "purple",
+      "label": "Mod"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle Helix delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle Helix snapshots 1 > 2 > 3 > 1 via CC 69",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "snapshot",
+      "channel": 1,
+      "cc": 69,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "white",
+        "label": "Snap 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "amber",
+        "label": "Snap 2",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "yellow",
+        "label": "Snap 3",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Minilogue cutoff via CC 43 on ch 6",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 43
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   6
+  ],
+  "ccs": [
+   25,
+   26,
+   27,
+   43,
+   69
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6",
+   "sw7",
+   "exp1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Program Change 0 on channel 6 to select minilogue program; radio button colour."
+   },
+   {
+    "number": 2,
+    "does": "Sends Program Change 1 on channel 6 to select minilogue program; radio button colour."
+   },
+   {
+    "number": 3,
+    "does": "Sends Program Change 2 on channel 6 to select minilogue program; radio button colour."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Helix drive bypass via CC 25 on channel 1."
+   },
+   {
+    "number": 5,
+    "does": "Toggles Helix mod bypass via CC 26 on channel 1."
+   },
+   {
+    "number": 6,
+    "does": "Toggles Helix delay bypass via CC 27 on channel 1."
+   },
+   {
+    "number": 7,
+    "does": "Cycles Helix snapshots 1 > 2 > 3 > 1 by sending CC 69 on channel 1 with values 0, 1, 2; shows the current snapshot."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Controls minilogue cutoff via CC 43 on channel 6."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 25
+    },
+    "state": "drive_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 26
+    },
+    "state": "mod_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "snapshot",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   },
+   {
+    "id": "minilogue_program",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "minilogue_program",
+    "kind": "radio",
+    "state": "minilogue_program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "minilogue_program",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "minilogue_program",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "minilogue_program",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "minilogue_program",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "minilogue_program",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "minilogue_program",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "FFFFFF",
+      "2": "FFA000",
+      "3": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "snapshot"
+     },
+     "cases": {
+      "1": "Snap 1",
+      "2": "Snap 2",
+      "3": "Snap 3"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "snapshot"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 69,
+        "value": {
+         "match": {
+          "get": "snapshot"
+         },
+         "cases": {
+          "1": 0,
+          "2": 1,
+          "3": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 43,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

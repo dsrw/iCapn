@@ -1,0 +1,405 @@
+{
+ "case": "C0073",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 991,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.34,
+   "tok": {
+    "prompt": 8587,
+    "output": 317,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002655,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chroma Console",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Capture cycle on ch 3: press from off sends CC 60 value 127 -> armed (yellow); press sends CC 61 value 127 -> capturing (red); press sends CC 62 value 127 -> playing (green); press sends CC 61 value 127 -> capturing (red); press sends CC 62 value 127 -> playing (green), alternating capturing/playing thereafter; dark before armed."
+     },
+     {
+      "number": 2,
+      "does": "Console on/off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Capture cycle off -> armed -> capturing -> playing -> capturing -> playing ...",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "capture",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "armed",
+        "channel": 3,
+        "cc": 60,
+        "cc_value": 127
+       },
+       {
+        "from": "armed",
+        "to": "capturing",
+        "channel": 3,
+        "cc": 61,
+        "cc_value": 127
+       },
+       {
+        "from": "capturing",
+        "to": "playing",
+        "channel": 3,
+        "cc": 62,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "capturing",
+        "channel": 3,
+        "cc": 61,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "Off"
+       },
+       {
+        "value": "armed",
+        "colour": "yellow",
+        "label": "Armed"
+       },
+       {
+        "value": "capturing",
+        "colour": "red",
+        "label": "Capturing"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "Playing"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Console on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chroma",
+      "colour": "cyan",
+      "label": "Console"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   60,
+   61,
+   62,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Chroma Console",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Capture cycle on ch 3: press from off sends CC 60 value 127 -> armed (yellow); press sends CC 61 value 127 -> capturing (red); press sends CC 62 value 127 -> playing (green); press sends CC 61 value 127 -> capturing (red); press sends CC 62 value 127 -> playing (green), alternating capturing/playing thereafter; dark before armed."
+   },
+   {
+    "number": 2,
+    "does": "Console on/off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chroma Console",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chroma": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "chroma_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chroma_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "capture",
+    "type": "enum",
+    "values": [
+     "off",
+     "armed",
+     "capturing",
+     "playing"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "capture"
+     },
+     "cases": {
+      "off": "000000",
+      "armed": "FFEE33",
+      "capturing": "FF0000",
+      "playing": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "capture"
+     },
+     "cases": {
+      "off": "Off",
+      "armed": "Armed",
+      "capturing": "Capturing",
+      "playing": "Playing"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "capture"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "capture",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "capture"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "capture",
+           "value": "capturing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "capture"
+             },
+             "capturing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "capture",
+             "value": "playing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 62,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "capture"
+               },
+               "playing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "capture",
+               "value": "capturing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chroma_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Console",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chroma_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chroma",
+       "on": {
+        "get": "chroma_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

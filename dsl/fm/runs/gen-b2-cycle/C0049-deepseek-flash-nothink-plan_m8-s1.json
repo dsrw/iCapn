@@ -1,0 +1,384 @@
+{
+ "case": "C0049",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 993,
+    "output": 190,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000338,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 8414,
+    "output": 359,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002616,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "OP-1 field",
+    "controls_mentioned": [
+     "one switch",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tape transport on MIDI ch 2, CC 40: press from off sends val 1 (arm, LED blue); press from arm sends val 2 (run, LED green); press from run sends val 3 (pause, LED orange); press from pause sends val 2 (run, LED green); toggles run/pause thereafter, never returning to arm. LED dark when off."
+     },
+     {
+      "number": 2,
+      "does": "Stop: sends CC 40 val 0 on MIDI ch 2, returning transport to off (LED dark)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tape transport: off -> arm -> run <-> pause, never back to arm",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "tape_transport",
+      "transitions": [
+       {
+        "from": "off",
+        "to": "arm",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 1
+       },
+       {
+        "from": "arm",
+        "to": "run",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 2
+       },
+       {
+        "from": "run",
+        "to": "pause",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 3
+       },
+       {
+        "from": "pause",
+        "to": "run",
+        "channel": 2,
+        "cc": 40,
+        "cc_value": 2
+       }
+      ],
+      "looks": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "OFF"
+       },
+       {
+        "value": "arm",
+        "colour": "blue",
+        "label": "ARM"
+       },
+       {
+        "value": "run",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "pause",
+        "colour": "orange",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop: sends CC 40 val 0 and returns transport to off",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "tape_transport",
+      "value": "off",
+      "channel": 2,
+      "cc": 40,
+      "cc_value": 0,
+      "colour": "dark",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "OP-1 field",
+  "controls_mentioned": [
+   "one switch",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tape transport on MIDI ch 2, CC 40: press from off sends val 1 (arm, LED blue); press from arm sends val 2 (run, LED green); press from run sends val 3 (pause, LED orange); press from pause sends val 2 (run, LED green); toggles run/pause thereafter, never returning to arm. LED dark when off."
+   },
+   {
+    "number": 2,
+    "does": "Stop: sends CC 40 val 0 on MIDI ch 2, returning transport to off (LED dark)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "OP-1 field",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "tape_transport",
+    "type": "enum",
+    "values": [
+     "off",
+     "arm",
+     "run",
+     "pause"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "tape_transport"
+     },
+     "cases": {
+      "off": "000000",
+      "arm": "0000FF",
+      "run": "00FF00",
+      "pause": "FF8000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "tape_transport"
+     },
+     "cases": {
+      "off": "OFF",
+      "arm": "ARM",
+      "run": "RUN",
+      "pause": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "tape_transport"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "tape_transport",
+         "value": "arm"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 40,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "tape_transport"
+           },
+           "arm"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "tape_transport",
+           "value": "run"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 40,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "tape_transport"
+             },
+             "run"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "tape_transport",
+             "value": "pause"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 40,
+              "value": 3
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "tape_transport"
+               },
+               "pause"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "tape_transport",
+               "value": "run"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 40,
+                "value": 2
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "tape_transport",
+       "value": "off"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 40,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,786 @@
+{
+ "case": "F0045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.21,
+   "wall": 2.23,
+   "tok": {
+    "prompt": 1066,
+    "output": 562,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000731,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.58,
+   "wall": 2.63,
+   "tok": {
+    "prompt": 10633,
+    "output": 800,
+    "reasoning": null,
+    "cache_hit": 10112
+   },
+   "error": null,
+   "usd": 0.001177,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Axe-Fx III",
+    "controls_mentioned": [
+     "1-3: presets PC 90, PC 91, PC 92 (radio)",
+     "4: drive (yellow)",
+     "5: chorus (cyan)",
+     "6: delay (blue)",
+     "7: reverb (white) - normal on/off",
+     "8: FN key, does nothing alone. While 8 is held, switch 6 sends a momentary CC 60 instead (127 on press, 0 on release), lit red",
+     "9: tap, CC 14 value 127",
+     "10: tuner on/off"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects preset PC 90 on ch 6; radio (one-of-three) mode with switches 2-3"
+     },
+     {
+      "number": 2,
+      "does": "Selects preset PC 91 on ch 6; radio (one-of-three) mode with switches 1 and 3"
+     },
+     {
+      "number": 3,
+      "does": "Selects preset PC 92 on ch 6; radio (one-of-three) mode with switches 1-2"
+     },
+     {
+      "number": 4,
+      "does": "Toggles drive bypass on ch 6 CC 37; lit yellow when on"
+     },
+     {
+      "number": 5,
+      "does": "Toggles chorus bypass on ch 6 CC 38; lit cyan when on"
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on ch 6 CC 39; lit blue when on. While switch 8 is held, instead sends momentary CC 60 (127 on press, 0 on release) and is lit red"
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass on ch 6 CC 40; lit white when on"
+     },
+     {
+      "number": 8,
+      "does": "FN key: does nothing alone; while held, switch 6 sends momentary CC 60 (127 on press, 0 on release); lit red while held"
+     },
+     {
+      "number": 9,
+      "does": "Tap tempo: sends CC 14 value 127 on ch 6"
+     },
+     {
+      "number": 10,
+      "does": "Toggles tuner bypass on ch 6 CC 15"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset PC 90, radio with sw2-3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc90",
+      "member": "none",
+      "channel": 6,
+      "program": 90,
+      "colour": "red",
+      "label": "PC90"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset PC 91, radio with sw1,3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc91",
+      "member": "none",
+      "channel": 6,
+      "program": 91,
+      "colour": "green",
+      "label": "PC91"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset PC 92, radio with sw1-2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "pc92",
+      "member": "none",
+      "channel": 6,
+      "program": 92,
+      "colour": "blue",
+      "label": "PC92"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass CC37",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle chorus bypass CC38",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay; while sw8 held, momentary CC60",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay",
+      "while_held": "sw8",
+      "override_channel": 6,
+      "override_cc": 60,
+      "override_colour": "red",
+      "override_label": "Moment"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb bypass CC40",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "Reverb"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "FN key modifier for sw6",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "red",
+      "label": "FN"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tap tempo CC14 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 14,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Toggle tuner bypass CC15",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "green",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 41,
+    "checks": 41
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   14,
+   15,
+   37,
+   38,
+   39,
+   40,
+   60
+  ],
+  "programs": [
+   90,
+   91,
+   92
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Axe-Fx III",
+  "controls_mentioned": [
+   "1-3: presets PC 90, PC 91, PC 92 (radio)",
+   "4: drive (yellow)",
+   "5: chorus (cyan)",
+   "6: delay (blue)",
+   "7: reverb (white) - normal on/off",
+   "8: FN key, does nothing alone. While 8 is held, switch 6 sends a momentary CC 60 instead (127 on press, 0 on release), lit red",
+   "9: tap, CC 14 value 127",
+   "10: tuner on/off"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects preset PC 90 on ch 6; radio (one-of-three) mode with switches 2-3"
+   },
+   {
+    "number": 2,
+    "does": "Selects preset PC 91 on ch 6; radio (one-of-three) mode with switches 1 and 3"
+   },
+   {
+    "number": 3,
+    "does": "Selects preset PC 92 on ch 6; radio (one-of-three) mode with switches 1-2"
+   },
+   {
+    "number": 4,
+    "does": "Toggles drive bypass on ch 6 CC 37; lit yellow when on"
+   },
+   {
+    "number": 5,
+    "does": "Toggles chorus bypass on ch 6 CC 38; lit cyan when on"
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay bypass on ch 6 CC 39; lit blue when on. While switch 8 is held, instead sends momentary CC 60 (127 on press, 0 on release) and is lit red"
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb bypass on ch 6 CC 40; lit white when on"
+   },
+   {
+    "number": 8,
+    "does": "FN key: does nothing alone; while held, switch 6 sends momentary CC 60 (127 on press, 0 on release); lit red while held"
+   },
+   {
+    "number": 9,
+    "does": "Tap tempo: sends CC 14 value 127 on ch 6"
+   },
+   {
+    "number": 10,
+    "does": "Toggles tuner bypass on ch 6 CC 15"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Axe-Fx III",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 37
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 38
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 39
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 40
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 15
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "pc90",
+     "pc91",
+     "pc92"
+    ],
+    "default": "pc90"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc90"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC90",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc90"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 90
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc91"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC91",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc91"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 91
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "pc92"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC92",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "pc92"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 6,
+        "program": 92
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "Moment"
+      }
+     ],
+     "else": "Delay"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay",
+         "on": {
+          "get": "delay_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 6,
+          "cc": 60,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FN"
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 14,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 41,
+  "checks": 41
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 41,
+  "fails": []
+ },
+ "invented": []
+}

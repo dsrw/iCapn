@@ -1,0 +1,342 @@
+{
+ "case": "C0021",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.95,
+   "wall": 0.96,
+   "tok": {
+    "prompt": 981,
+    "output": 150,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000249,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.46,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 8508,
+    "output": 343,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000556,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "BeatBuddy",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "MIDI ch 9: first press starts beat (CC 114 value 127); each subsequent press pauses (CC 115 value 127) or unpauses (CC 114 value 127); after stop, press starts fresh. LED: off when stopped, green when playing, yellow when paused."
+     },
+     {
+      "number": 2,
+      "does": "MIDI ch 9: stops the beat (CC 116 value 127); switch 1 then starts it fresh."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Start beat, then pause/unpause alternately; LED off/green/yellow",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "beatbuddy",
+      "transitions": [
+       {
+        "from": "stopped",
+        "to": "playing",
+        "channel": 9,
+        "cc": 114,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "paused",
+        "channel": 9,
+        "cc": 115,
+        "cc_value": 127
+       },
+       {
+        "from": "paused",
+        "to": "playing",
+        "channel": 9,
+        "cc": 114,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "STOP"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "paused",
+        "colour": "yellow",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the beat and reset switch 1 to stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "beatbuddy",
+      "value": "stopped",
+      "channel": 9,
+      "cc": 116,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   114,
+   115,
+   116
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "BeatBuddy",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "MIDI ch 9: first press starts beat (CC 114 value 127); each subsequent press pauses (CC 115 value 127) or unpauses (CC 114 value 127); after stop, press starts fresh. LED: off when stopped, green when playing, yellow when paused."
+   },
+   {
+    "number": 2,
+    "does": "MIDI ch 9: stops the beat (CC 116 value 127); switch 1 then starts it fresh."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "BeatBuddy",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "beatbuddy",
+    "type": "enum",
+    "values": [
+     "stopped",
+     "playing",
+     "paused"
+    ],
+    "default": "stopped"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "beatbuddy"
+     },
+     "cases": {
+      "stopped": "000000",
+      "playing": "00FF00",
+      "paused": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "beatbuddy"
+     },
+     "cases": {
+      "stopped": "STOP",
+      "playing": "PLAY",
+      "paused": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "beatbuddy"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "beatbuddy",
+         "value": "playing"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 114,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "beatbuddy"
+           },
+           "playing"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "beatbuddy",
+           "value": "paused"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 9,
+            "cc": 115,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "beatbuddy"
+             },
+             "paused"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "beatbuddy",
+             "value": "playing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 9,
+              "cc": 114,
+              "value": 127
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "beatbuddy",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 116,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,323 @@
+{
+ "case": "E0038",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.17,
+   "tok": {
+    "prompt": 986,
+    "output": 175,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00028,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.35,
+   "wall": 1.4,
+   "tok": {
+    "prompt": 9499,
+    "output": 304,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000505,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "volume pedal on exp 1",
+     "exp 2",
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Microcosm bypass: ch2 CC102, value 127 on, 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Hold to engage Microcosm hold: ch2 CC9, value 127 on press, 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sends MIDI volume to volume box: ch13 CC7."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends Microcosm expression: ch2 CC6."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Microcosm bypass, ch2 CC102, 127 on / 0 off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "microcosm",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Hold for Microcosm hold, ch2 CC9, 127 down / 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 9,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "amber",
+      "label": "HOLD"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends MIDI volume to volume box, ch13 CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 13,
+      "cc": 7
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends Microcosm expression, ch2 CC6",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 6
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   13
+  ],
+  "ccs": [
+   6,
+   7,
+   9,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "volume pedal on exp 1",
+   "exp 2",
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Microcosm bypass: ch2 CC102, value 127 on, 0 off."
+   },
+   {
+    "number": 2,
+    "does": "Hold to engage Microcosm hold: ch2 CC9, value 127 on press, 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sends MIDI volume to volume box: ch13 CC7."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sends Microcosm expression: ch2 CC6."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "microcosm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "microcosm_on"
+   }
+  },
+  "state": [
+   {
+    "id": "microcosm_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "microcosm_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "microcosm_on"
+      },
+      {
+       "op": "effect",
+       "ref": "microcosm",
+       "on": {
+        "get": "microcosm_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 9,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 6,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

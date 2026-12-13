@@ -1,0 +1,95 @@
+{
+ "name": "K0011",
+ "steps": [
+  {
+   "comment": "press 1: fuzz on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc60 127"
+   ],
+   "led": {
+    "1": "orange"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: delay on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc62 127"
+   ],
+   "led": {
+    "3": "cyan"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: phaser on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc61 127"
+   ],
+   "led": {
+    "2": "purple"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: held",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc40 127"
+   ],
+   "led": {
+    "4": "orange"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": [
+    "cc ch8 cc40 0"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "press 1: fuzz off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc60 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

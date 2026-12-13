@@ -1,0 +1,384 @@
+{
+ "case": "C0024",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 995,
+    "output": 177,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000323,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.67,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 8434,
+    "output": 424,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.0027,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush MX5",
+    "controls_mentioned": [
+     "FS1",
+     "FS2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: advances song sections and shows the part name in its display \u2014 starts on Intro, then Verse (CC 85 val 2), Chorus (CC 85 val 3), then Verse (val 2), Chorus (val 3), Verse... cycling and never returning to Intro on its own; after FS2's Outro, the next press goes back to Intro (CC 85 val 1)."
+     },
+     {
+      "number": 2,
+      "does": "Press: Outro \u2014 sends CC 85 val 4 on MIDI channel 4; after the outro, the next FS1 press returns to Intro (CC 85 val 1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Advances song sections Intro\u2192Verse\u2192Chorus\u2192Verse\u2192Chorus\u2026 never returning to Intro on its own; after Outro, next press goes back to Intro.",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "song_section",
+      "transitions": [
+       {
+        "from": "intro",
+        "to": "verse",
+        "channel": 4,
+        "cc": 85,
+        "cc_value": 2
+       },
+       {
+        "from": "verse",
+        "to": "chorus",
+        "channel": 4,
+        "cc": 85,
+        "cc_value": 3
+       },
+       {
+        "from": "chorus",
+        "to": "verse",
+        "channel": 4,
+        "cc": 85,
+        "cc_value": 2
+       },
+       {
+        "from": "outro",
+        "to": "intro",
+        "channel": 4,
+        "cc": 85,
+        "cc_value": 1
+       }
+      ],
+      "looks": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro"
+       },
+       {
+        "value": "verse",
+        "colour": "green",
+        "label": "Verse"
+       },
+       {
+        "value": "chorus",
+        "colour": "orange",
+        "label": "Chorus"
+       },
+       {
+        "value": "outro",
+        "colour": "red",
+        "label": "Outro"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends Outro CC 85 val 4; after this, FS1's next press returns to Intro.",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "song_section",
+      "value": "outro",
+      "channel": 4,
+      "cc": 85,
+      "cc_value": 4,
+      "colour": "red",
+      "label": "Outro"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   85
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "HeadRush MX5",
+  "controls_mentioned": [
+   "FS1",
+   "FS2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: advances song sections and shows the part name in its display \u2014 starts on Intro, then Verse (CC 85 val 2), Chorus (CC 85 val 3), then Verse (val 2), Chorus (val 3), Verse... cycling and never returning to Intro on its own; after FS2's Outro, the next press goes back to Intro (CC 85 val 1)."
+   },
+   {
+    "number": 2,
+    "does": "Press: Outro \u2014 sends CC 85 val 4 on MIDI channel 4; after the outro, the next FS1 press returns to Intro (CC 85 val 1)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush MX5",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "song_section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus",
+     "outro"
+    ],
+    "default": "intro"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FF00",
+      "chorus": "FF8000",
+      "outro": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus",
+      "outro": "Outro"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "song_section"
+         },
+         "intro"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "song_section",
+         "value": "verse"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 85,
+          "value": 2
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "song_section"
+           },
+           "verse"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "song_section",
+           "value": "chorus"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 85,
+            "value": 3
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "song_section"
+             },
+             "chorus"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "song_section",
+             "value": "verse"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 4,
+              "cc": 85,
+              "value": 2
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "song_section"
+               },
+               "outro"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "song_section",
+               "value": "intro"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 4,
+                "cc": 85,
+                "value": 1
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "Outro",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "song_section",
+       "value": "outro"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 85,
+        "value": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

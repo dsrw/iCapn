@@ -1,0 +1,158 @@
+{
+ "name": "K0056",
+ "steps": [
+  {
+   "comment": "press 8: tremolo on",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc67 127"
+   ],
+   "led": {
+    "8": "lit"
+   }
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: drive on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc61 127"
+   ],
+   "led": {
+    "2": "red"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: reverb on",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc66 127"
+   ],
+   "led": {
+    "7": "green"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: boost on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc62 127"
+   ],
+   "led": {
+    "3": "orange"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: flanger on",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc64 127"
+   ],
+   "led": {
+    "5": "lit"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: delay on",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc65 127"
+   ],
+   "led": {
+    "6": "blue"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: chorus on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc63 127"
+   ],
+   "led": {
+    "4": "lit"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: comp on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc60 127"
+   ],
+   "led": {
+    "1": "lit"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: drive off",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc61 0"
+   ],
+   "led": {
+    "2": "dark"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

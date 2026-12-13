@@ -1,0 +1,313 @@
+{
+ "case": "C0067",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.92,
+   "wall": 0.93,
+   "tok": {
+    "prompt": 965,
+    "output": 159,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000292,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.41,
+   "tok": {
+    "prompt": 8451,
+    "output": 333,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002634,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Roland GR-55",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps the synth tone through Piano, Strings, Organ, Brass, Pad, Bass and wraps back to Piano; sends CC 20 on channel 6 with values 0 (Piano), 1 (Strings), 2 (Organ), 3 (Brass), 4 (Pad), 5 (Bass); label shows the tone name."
+     },
+     {
+      "number": 2,
+      "does": "Turns the normal guitar path on and off; sends CC 21 on channel 6 (bypass toggle)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles synth tone Piano\u2192Strings\u2192Organ\u2192Brass\u2192Pad\u2192Bass\u2192Piano, sending CC20 values 0-5",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "synth_tone",
+      "channel": 6,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "piano",
+        "colour": "white",
+        "label": "Piano",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "strings",
+        "colour": "cyan",
+        "label": "Strings",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "organ",
+        "colour": "orange",
+        "label": "Organ",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "brass",
+        "colour": "yellow",
+        "label": "Brass",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "pad",
+        "colour": "purple",
+        "label": "Pad",
+        "cc_value": 4,
+        "cc": -1
+       },
+       {
+        "value": "bass",
+        "colour": "blue",
+        "label": "Bass",
+        "cc_value": 5,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles the normal guitar path on/off via CC21 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "guitar",
+      "colour": "green",
+      "label": "Guitar"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   20,
+   21
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Roland GR-55",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps the synth tone through Piano, Strings, Organ, Brass, Pad, Bass and wraps back to Piano; sends CC 20 on channel 6 with values 0 (Piano), 1 (Strings), 2 (Organ), 3 (Brass), 4 (Pad), 5 (Bass); label shows the tone name."
+   },
+   {
+    "number": 2,
+    "does": "Turns the normal guitar path on and off; sends CC 21 on channel 6 (bypass toggle)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Roland GR-55",
+   "default_channel": 1
+  },
+  "bindings": {
+   "guitar": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    },
+    "state": "guitar_on"
+   }
+  },
+  "state": [
+   {
+    "id": "guitar_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "synth_tone",
+    "type": "enum",
+    "values": [
+     "piano",
+     "strings",
+     "organ",
+     "brass",
+     "pad",
+     "bass"
+    ],
+    "default": "piano"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "synth_tone"
+     },
+     "cases": {
+      "piano": "FFFFFF",
+      "strings": "00FFFF",
+      "organ": "FF8000",
+      "brass": "FFEE33",
+      "pad": "800080",
+      "bass": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "synth_tone"
+     },
+     "cases": {
+      "piano": "Piano",
+      "strings": "Strings",
+      "organ": "Organ",
+      "brass": "Brass",
+      "pad": "Pad",
+      "bass": "Bass"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "synth_tone"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "synth_tone"
+         },
+         "cases": {
+          "piano": 0,
+          "strings": 1,
+          "organ": 2,
+          "brass": 3,
+          "pad": 4,
+          "bass": 5
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "guitar_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Guitar",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "guitar_on"
+      },
+      {
+       "op": "effect",
+       "ref": "guitar",
+       "on": {
+        "get": "guitar_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

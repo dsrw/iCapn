@@ -1,0 +1,319 @@
+{
+ "case": "E0012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.91,
+   "wall": 0.92,
+   "tok": {
+    "prompt": 943,
+    "output": 118,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000199,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 8992,
+    "output": 123,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002544,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 9356,
+    "output": 145,
+    "reasoning": null,
+    "cache_hit": 8960
+   },
+   "error": null,
+   "usd": 0.000347,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Fractal FM3",
+    "controls_mentioned": [
+     "expression 1",
+     "expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "No footswitch described; user handles switches on the FM3 itself."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah sweep on MIDI CC 13 (channel 4)."
+     },
+     {
+      "number": 2,
+      "does": "Delay mix on MIDI CC 25 (channel 4)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "No footswitch needed; user handles switches on the FM3 itself",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "none",
+      "colour": "dark",
+      "label": "\u2014"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep sends pedal position on CC 13",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 13
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Delay mix sends pedal position on CC 25",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 25
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/color/cond/0/when",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/0/target",
+     "message": "action 'toggle' targets undeclared state 'none_on'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "effect_ref_missing",
+     "path": "/controls/0/on/press/1/ref",
+     "message": "action 'effect' references effect 'none' which has no binding.",
+     "hint": "add a binding 'none' or reference one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/0/on/press/1/on",
+     "message": "{\"get\":\"none_on\"} reads undeclared state 'none_on'.",
+     "hint": "declare it in `state` or use one of []."
+    }
+   ],
+   "feedback_in": null,
+   "behaviour": null
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Fractal FM3",
+    "controls_mentioned": [
+     "expression 1",
+     "expression 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "No footswitch described; user handles switches on the FM3 itself."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah sweep on MIDI CC 13 (channel 4)."
+     },
+     {
+      "number": 2,
+      "does": "Delay mix on MIDI CC 25 (channel 4)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "No footswitch needed; user handles switches on the FM3 itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "dark",
+      "label": "\u2014"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah sweep sends pedal position on CC 13",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 13
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Delay mix sends pedal position on CC 25",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 25
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"No footswitch needed; user handles switches on the FM3 itself\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"none\", \"colour\": \"dark\", \"label\": \"\\u2014\"}}, \"exp1\": {\"what_it_must_do\": \"Wah sweep sends pedal position on CC 13\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 4, \"cc\": 13}}, \"exp2\": {\"what_it_must_do\": \"Delay mix sends pedal position on CC 25\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 4, \"cc\": 25}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- /controls/0/color/cond/0/when: {\"get\":\"none_on\"} reads undeclared state 'none_on'. (declare it in `state` or use one of [].)\n- /controls/0/on/press/0/target: action 'toggle' targets undeclared state 'none_on'. (declare it in `state` or target one of [].)\n- /controls/0/on/press/1/ref: action 'effect' references effect 'none' which has no binding. (add a binding 'none' or reference one of [].)\n- /controls/0/on/press/1/on: {\"get\":\"none_on\"} reads undeclared state 'none_on'. (declare it in `state` or use one of [].)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 5,
+    "checks": 5
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   13,
+   25
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Fractal FM3",
+  "controls_mentioned": [
+   "expression 1",
+   "expression 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "No footswitch described; user handles switches on the FM3 itself."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah sweep on MIDI CC 13 (channel 4)."
+   },
+   {
+    "number": 2,
+    "does": "Delay mix on MIDI CC 25 (channel 4)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Fractal FM3",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "000000"
+      }
+     ],
+     "else": "000000"
+    },
+    "label": "\u2014"
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 13,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 25,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 5,
+  "passed": 5,
+  "fails": []
+ },
+ "invented": []
+}

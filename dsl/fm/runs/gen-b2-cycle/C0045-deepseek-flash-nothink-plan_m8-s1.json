@@ -1,0 +1,280 @@
+{
+ "case": "C0045",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.79,
+   "wall": 0.8,
+   "tok": {
+    "prompt": 961,
+    "output": 120,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000244,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 8398,
+    "output": 224,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.00245,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Phaser",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles phaser on/off via bypass ch9 CC102."
+     },
+     {
+      "number": 2,
+      "does": "Press cycles mode: Classic (yellow) > Thru-Zero (purple) > Barber Pole (cyan) and back, sending CC 21 values 1, 2, 3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle phaser on/off via bypass CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "blue",
+      "label": "Phaser"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle phaser mode Classic > Thru-Zero > Barber Pole",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "phaser_mode",
+      "channel": 9,
+      "cc": 21,
+      "steps": [
+       {
+        "value": "classic",
+        "colour": "yellow",
+        "label": "Classic",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "thru_zero",
+        "colour": "purple",
+        "label": "Thru-Zero",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "barber_pole",
+        "colour": "cyan",
+        "label": "Barber Pole",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   21,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Empress Phaser",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles phaser on/off via bypass ch9 CC102."
+   },
+   {
+    "number": 2,
+    "does": "Press cycles mode: Classic (yellow) > Thru-Zero (purple) > Barber Pole (cyan) and back, sending CC 21 values 1, 2, 3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Phaser",
+   "default_channel": 1
+  },
+  "bindings": {
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "phaser_on"
+   }
+  },
+  "state": [
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_mode",
+    "type": "enum",
+    "values": [
+     "classic",
+     "thru_zero",
+     "barber_pole"
+    ],
+    "default": "classic"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Phaser",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "phaser_mode"
+     },
+     "cases": {
+      "classic": "FFEE33",
+      "thru_zero": "800080",
+      "barber_pole": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "phaser_mode"
+     },
+     "cases": {
+      "classic": "Classic",
+      "thru_zero": "Thru-Zero",
+      "barber_pole": "Barber Pole"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "phaser_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 21,
+        "value": {
+         "match": {
+          "get": "phaser_mode"
+         },
+         "cases": {
+          "classic": 1,
+          "thru_zero": 2,
+          "barber_pole": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

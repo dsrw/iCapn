@@ -1,0 +1,359 @@
+{
+ "case": "C0031",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.05,
+   "tok": {
+    "prompt": 950,
+    "output": 135,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000221,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.13,
+   "tok": {
+    "prompt": 8389,
+    "output": 120,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.15,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 8685,
+    "output": 205,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000405,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "cloudburst ch 9",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles cloudburst bypass on ch9 via CC102 (0/127); dark when bypassed, lit when engaged."
+     },
+     {
+      "number": 2,
+      "does": "Toggles ensemble flip via CC22 (0=Off, 127=On); dark when ensemble is off, cyan when it is on; initial state off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off of cloudburst bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cloudburst",
+      "colour": "blue",
+      "label": "CLOUDBURST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Ensemble flip Off/On, dark off, cyan on, starts off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cloudburst",
+      "colour": "cyan",
+      "label": "ENSEMBLE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 9,
+    "checks": 14
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "cloudburst ch 9",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles cloudburst bypass on ch9 via CC102 (0/127); dark when bypassed, lit when engaged."
+     },
+     {
+      "number": 2,
+      "does": "Toggles ensemble flip via CC22 (0=Off, 127=On); dark when ensemble is off, cyan when it is on; initial state off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off of cloudburst bypass via CC102, dark when bypassed, lit when engaged",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "cloudburst",
+      "colour": "cyan",
+      "label": "CLOUDBURST"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Ensemble flip Off/On via CC22 0/127, dark off, cyan on, starts off",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "ensemble",
+      "channel": 9,
+      "cc": 22,
+      "steps": [
+       {
+        "value": "off",
+        "colour": "dark",
+        "label": "ENSEMBLE",
+        "cc_value": 0,
+        "cc": 22
+       },
+       {
+        "value": "on",
+        "colour": "cyan",
+        "label": "ENSEMBLE",
+        "cc_value": 127,
+        "cc": 22
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Latching on/off of cloudburst bypass\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"cloudburst\", \"colour\": \"blue\", \"label\": \"CLOUDBURST\"}}, \"sw2\": {\"what_it_must_do\": \"Ensemble flip Off/On, dark off, cyan on, starts off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"cloudburst\", \"colour\": \"cyan\", \"label\": \"ENSEMBLE\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: midi want @[\"cc ch9 cc22 127\"] got @[\"cc ch9 cc102 127\"]\n- press 2: midi want @[\"cc ch9 cc22 0\"] got @[\"cc ch9 cc102 0\"]\n- press 2: midi want @[\"cc ch9 cc22 127\"] got @[\"cc ch9 cc102 127\"]\n- press 1: midi want @[\"cc ch9 cc102 127\"] got @[\"cc ch9 cc102 0\"]\n- press 1: led 1 want lit got dark (00001F)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   22,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "cloudburst ch 9",
+  "controls_mentioned": [
+   "sw1",
+   "sw2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles cloudburst bypass on ch9 via CC102 (0/127); dark when bypassed, lit when engaged."
+   },
+   {
+    "number": 2,
+    "does": "Toggles ensemble flip via CC22 (0=Off, 127=On); dark when ensemble is off, cyan when it is on; initial state off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "cloudburst ch 9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "cloudburst": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "cloudburst_on"
+   }
+  },
+  "state": [
+   {
+    "id": "cloudburst_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ensemble",
+    "type": "enum",
+    "values": [
+     "off",
+     "on"
+    ],
+    "default": "off"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "cloudburst_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CLOUDBURST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "cloudburst_on"
+      },
+      {
+       "op": "effect",
+       "ref": "cloudburst",
+       "on": {
+        "get": "cloudburst_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "ensemble"
+     },
+     "cases": {
+      "off": "000000",
+      "on": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "ensemble"
+     },
+     "cases": {
+      "off": "ENSEMBLE",
+      "on": "ENSEMBLE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "ensemble"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ensemble"
+         },
+         "off"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 22,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "ensemble"
+         },
+         "on"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 9,
+          "cc": 22,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

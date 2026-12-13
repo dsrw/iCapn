@@ -1,0 +1,766 @@
+{
+ "case": "F0044",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.18,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 1030,
+    "output": 280,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000382,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.39,
+   "wall": 2.44,
+   "tok": {
+    "prompt": 10454,
+    "output": 817,
+    "reasoning": null,
+    "cache_hit": 10112
+   },
+   "error": null,
+   "usd": 0.001144,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5 stomp A",
+     "6 stomp B",
+     "7 delay",
+     "8 reverb",
+     "9",
+     "10 tap"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Performance slot PC 50, radio colour"
+     },
+     {
+      "number": 2,
+      "does": "Performance slot PC 51, radio colour"
+     },
+     {
+      "number": 3,
+      "does": "Performance slot PC 52, radio colour"
+     },
+     {
+      "number": 4,
+      "does": "Performance slot PC 53, radio colour"
+     },
+     {
+      "number": 5,
+      "does": "Latching stomp A bypass, ch4 CC17"
+     },
+     {
+      "number": 6,
+      "does": "Latching stomp B bypass, ch4 CC18"
+     },
+     {
+      "number": 7,
+      "does": "Latching delay bypass, ch4 CC27"
+     },
+     {
+      "number": 8,
+      "does": "Latching reverb bypass, ch4 CC28"
+     },
+     {
+      "number": 9,
+      "does": "Tuner on/off, ch4 CC31"
+     },
+     {
+      "number": 10,
+      "does": "Tap: CC 30 value 1 on press, value 0 on release"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select performance slot PC 50, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "50",
+      "member": "none",
+      "channel": 4,
+      "program": 50,
+      "colour": "blue",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select performance slot PC 51, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "51",
+      "member": "none",
+      "channel": 4,
+      "program": 51,
+      "colour": "blue",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select performance slot PC 52, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "52",
+      "member": "none",
+      "channel": 4,
+      "program": 52,
+      "colour": "blue",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select performance slot PC 53, radio style",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "53",
+      "member": "none",
+      "channel": 4,
+      "program": 53,
+      "colour": "blue",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching stomp A bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "green",
+      "label": "STOMP A"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Latching stomp B bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "green",
+      "label": "STOMP B"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Latching delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "yellow",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Latching reverb bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "REVERB"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tuner on/off latching",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "red",
+      "label": "TUNER"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Tap tempo: CC30=1 on press, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 30,
+      "value": 1,
+      "release_value": 0,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 44,
+    "checks": 44
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   17,
+   18,
+   27,
+   28,
+   30,
+   31
+  ],
+  "programs": [
+   50,
+   51,
+   52,
+   53
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Kemper Stage",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5 stomp A",
+   "6 stomp B",
+   "7 delay",
+   "8 reverb",
+   "9",
+   "10 tap"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Performance slot PC 50, radio colour"
+   },
+   {
+    "number": 2,
+    "does": "Performance slot PC 51, radio colour"
+   },
+   {
+    "number": 3,
+    "does": "Performance slot PC 52, radio colour"
+   },
+   {
+    "number": 4,
+    "does": "Performance slot PC 53, radio colour"
+   },
+   {
+    "number": 5,
+    "does": "Latching stomp A bypass, ch4 CC17"
+   },
+   {
+    "number": 6,
+    "does": "Latching stomp B bypass, ch4 CC18"
+   },
+   {
+    "number": 7,
+    "does": "Latching delay bypass, ch4 CC27"
+   },
+   {
+    "number": 8,
+    "does": "Latching reverb bypass, ch4 CC28"
+   },
+   {
+    "number": 9,
+    "does": "Tuner on/off, ch4 CC31"
+   },
+   {
+    "number": 10,
+    "does": "Tap: CC 30 value 1 on press, value 0 on release"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 28
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 31
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "performance_slot",
+    "type": "enum",
+    "values": [
+     "50",
+     "51",
+     "52",
+     "53"
+    ],
+    "default": "50"
+   }
+  ],
+  "groups": [
+   {
+    "id": "performance_slot",
+    "kind": "radio",
+    "state": "performance_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "50"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "50"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 50
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "51"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "51"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 51
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "52"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "52"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 52
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "53"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "53"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 53
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 30,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 44,
+  "checks": 44
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 44,
+  "passed": 44,
+  "fails": []
+ },
+ "invented": []
+}

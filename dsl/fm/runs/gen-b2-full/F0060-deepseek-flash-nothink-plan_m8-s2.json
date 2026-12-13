@@ -1,0 +1,748 @@
+{
+ "case": "F0060",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.09,
+   "wall": 2.1,
+   "tok": {
+    "prompt": 1073,
+    "output": 592,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000769,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.33,
+   "wall": 2.38,
+   "tok": {
+    "prompt": 10637,
+    "output": 706,
+    "reasoning": null,
+    "cache_hit": 9984
+   },
+   "error": null,
+   "usd": 0.001103,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss ES-8",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles loop 1 (comp) on/off: press sends ch4 CC1 value 127 to bypass comp on, 0 to bypass off; colour reflects loop state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles loop 2 (fuzz) on/off: press sends ch4 CC2 value 127 to bypass fuzz on, 0 to bypass off; colour reflects loop state."
+     },
+     {
+      "number": 3,
+      "does": "Toggles loop 3 (OD) on/off: press sends ch4 CC3 value 127 to bypass OD on, 0 to bypass off; colour reflects loop state."
+     },
+     {
+      "number": 4,
+      "does": "Toggles loop 4 (chorus) on/off: press sends ch4 CC4 value 127 to bypass chorus on, 0 to bypass off; colour reflects loop state."
+     },
+     {
+      "number": 5,
+      "does": "Toggles loop 5 (delay) on/off: press sends ch4 CC5 value 127 to bypass delay on, 0 to bypass off; colour reflects loop state."
+     },
+     {
+      "number": 6,
+      "does": "Selects amp clean via ES-8 control out: press sends ch4 CC20 value 127 to engage amp_clean and CC21 value 0 to disengage amp_dirty; colour shows active clean."
+     },
+     {
+      "number": 7,
+      "does": "Selects amp dirty via ES-8 control out: press sends ch4 CC21 value 127 to engage amp_dirty and CC20 value 0 to disengage amp_clean; colour shows active dirty."
+     },
+     {
+      "number": 8,
+      "does": "Tap tempo for delay: press sends ch4 CC93 value 127; colour flashes to indicate tap."
+     },
+     {
+      "number": 9,
+      "does": "All loops off and amp back to clean: press sends ch4 CC1\u2013CC5 value 127 (bypass all effects) and CC20 value 127 / CC21 value 0 (amp_clean on, amp_dirty off); colour shows reset state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle loop 1 comp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle loop 2 fuzz on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "orange",
+      "label": "FUZZ"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle loop 3 OD on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "od",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle loop 4 chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle loop 5 delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select amp clean (exactly one of clean/dirty)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Select amp dirty (exactly one of clean/dirty)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_dirty",
+      "member": "amp_dirty",
+      "channel": 4,
+      "program": -1,
+      "colour": "red",
+      "label": "DIRTY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Tap tempo for delay",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "All loops off, amp back to clean",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "fuzz",
+       "od",
+       "chorus",
+       "delay",
+       "amp_dirty"
+      ],
+      "effects_on": [
+       "amp_clean"
+      ],
+      "colour": "dark",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 31,
+    "checks": 31
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   20,
+   21,
+   93
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss ES-8",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8",
+   "switch 9"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles loop 1 (comp) on/off: press sends ch4 CC1 value 127 to bypass comp on, 0 to bypass off; colour reflects loop state."
+   },
+   {
+    "number": 2,
+    "does": "Toggles loop 2 (fuzz) on/off: press sends ch4 CC2 value 127 to bypass fuzz on, 0 to bypass off; colour reflects loop state."
+   },
+   {
+    "number": 3,
+    "does": "Toggles loop 3 (OD) on/off: press sends ch4 CC3 value 127 to bypass OD on, 0 to bypass off; colour reflects loop state."
+   },
+   {
+    "number": 4,
+    "does": "Toggles loop 4 (chorus) on/off: press sends ch4 CC4 value 127 to bypass chorus on, 0 to bypass off; colour reflects loop state."
+   },
+   {
+    "number": 5,
+    "does": "Toggles loop 5 (delay) on/off: press sends ch4 CC5 value 127 to bypass delay on, 0 to bypass off; colour reflects loop state."
+   },
+   {
+    "number": 6,
+    "does": "Selects amp clean via ES-8 control out: press sends ch4 CC20 value 127 to engage amp_clean and CC21 value 0 to disengage amp_dirty; colour shows active clean."
+   },
+   {
+    "number": 7,
+    "does": "Selects amp dirty via ES-8 control out: press sends ch4 CC21 value 127 to engage amp_dirty and CC20 value 0 to disengage amp_clean; colour shows active dirty."
+   },
+   {
+    "number": 8,
+    "does": "Tap tempo for delay: press sends ch4 CC93 value 127; colour flashes to indicate tap."
+   },
+   {
+    "number": 9,
+    "does": "All loops off and amp back to clean: press sends ch4 CC1\u2013CC5 value 127 (bypass all effects) and CC20 value 127 / CC21 value 0 (amp_clean on, amp_dirty off); colour shows reset state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss ES-8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 2
+    },
+    "state": "fuzz_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 3
+    },
+    "state": "od_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 4
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 5
+    },
+    "state": "delay_on"
+   },
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 20
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    },
+    "state": "amp_dirty_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_dirty"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_dirty_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "od_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "od_on"
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": {
+        "get": "od_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "DIRTY",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "000000",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "od_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "od",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_dirty_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_dirty",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 31,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 31,
+  "fails": []
+ },
+ "invented": []
+}

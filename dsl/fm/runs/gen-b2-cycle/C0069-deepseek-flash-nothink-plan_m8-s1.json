@@ -1,0 +1,402 @@
+{
+ "case": "C0069",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 996,
+    "output": 201,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000352,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.77,
+   "wall": 1.82,
+   "tok": {
+    "prompt": 8904,
+    "output": 459,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002846,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Zoom G6",
+    "controls_mentioned": [
+     "Switches 1-2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles chorus bypass on MIDI ch 11 CC60."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on MIDI ch 11 CC61."
+     },
+     {
+      "number": 3,
+      "does": "Advances to the next scene: 1 -> 2 -> 3 -> 4 -> 1, sending CC50 on MIDI ch 11 with values 1, 2, 3, 4 (begins on 1)."
+     },
+     {
+      "number": 4,
+      "does": "Resets to scene 1, sending CC50 value 1 on MIDI ch 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles chorus bypass on ch 11 CC60",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay bypass on ch 11 CC61",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycles scenes 1->2->3->4->1 on CC50 values 1-4",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 11,
+      "cc": 50,
+      "steps": [
+       {
+        "value": "1",
+        "colour": "green",
+        "label": "SCENE 1",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "2",
+        "colour": "yellow",
+        "label": "SCENE 2",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "3",
+        "colour": "orange",
+        "label": "SCENE 3",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "4",
+        "colour": "red",
+        "label": "SCENE 4",
+        "cc_value": 4,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Resets to scene 1 with CC50 value 1",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "scene",
+      "value": "1",
+      "channel": 11,
+      "cc": 50,
+      "cc_value": 1,
+      "colour": "white",
+      "label": "SCENE 1"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   50,
+   60,
+   61
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Zoom G6",
+  "controls_mentioned": [
+   "Switches 1-2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles chorus bypass on MIDI ch 11 CC60."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on MIDI ch 11 CC61."
+   },
+   {
+    "number": 3,
+    "does": "Advances to the next scene: 1 -> 2 -> 3 -> 4 -> 1, sending CC50 on MIDI ch 11 with values 1, 2, 3, 4 (begins on 1)."
+   },
+   {
+    "number": 4,
+    "does": "Resets to scene 1, sending CC50 value 1 on MIDI ch 11."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom G6",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 60
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 61
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "default": "1"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "1": "00FF00",
+      "2": "FFEE33",
+      "3": "FF8000",
+      "4": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "1": "SCENE 1",
+      "2": "SCENE 2",
+      "3": "SCENE 3",
+      "4": "SCENE 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 50,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "SCENE 1",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "scene",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 50,
+        "value": 1
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

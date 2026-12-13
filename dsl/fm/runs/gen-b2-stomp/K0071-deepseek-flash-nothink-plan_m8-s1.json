@@ -1,0 +1,218 @@
+{
+ "case": "K0071",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.82,
+   "wall": 0.83,
+   "tok": {
+    "prompt": 944,
+    "output": 117,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000235,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 8389,
+    "output": 173,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002423,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Empress Echosystem",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Tap tempo: sends CC 27 value 127 on MIDI channel 10; lights red."
+     },
+     {
+      "number": 2,
+      "does": "Bypass on/off: toggles effect bypass via CC 29 on MIDI channel 10 (on = engaged, off = bypassed)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC 27 value 127 on ch 10, red light",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 10,
+      "cc": 27,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Bypass on/off: toggles echosystem bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "echosystem",
+      "colour": "white",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   27,
+   29
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Empress Echosystem",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Tap tempo: sends CC 27 value 127 on MIDI channel 10; lights red."
+   },
+   {
+    "number": 2,
+    "does": "Bypass on/off: toggles effect bypass via CC 29 on MIDI channel 10 (on = engaged, off = bypassed)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Empress Echosystem",
+   "default_channel": 1
+  },
+  "bindings": {
+   "echosystem": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 29
+    },
+    "state": "echosystem_on"
+   }
+  },
+  "state": [
+   {
+    "id": "echosystem_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "FF0000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 27,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "echosystem_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "echosystem_on"
+      },
+      {
+       "op": "effect",
+       "ref": "echosystem",
+       "on": {
+        "get": "echosystem_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 1.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,534 @@
+{
+ "case": "P0054",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.28,
+   "tok": {
+    "prompt": 1028,
+    "output": 291,
+    "reasoning": null,
+    "cache_hit": 894
+   },
+   "error": null,
+   "usd": 0.000395,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.79,
+   "tok": {
+    "prompt": 9741,
+    "output": 526,
+    "reasoning": null,
+    "cache_hit": 9344
+   },
+   "error": null,
+   "usd": 0.000806,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Revv G20 + HX Stomp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: engage amp channel Green, bypassing the Red channel, via bypass ch11 CC90; lit green when active."
+     },
+     {
+      "number": 2,
+      "does": "Press: engage amp channel Red, bypassing the Green channel, via bypass ch11 CC91; lit red when active."
+     },
+     {
+      "number": 3,
+      "does": "Press: engage digital delay, bypassing tape and reverse delays, via bypass ch11 CC92; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press: engage tape delay, bypassing digital and reverse delays, via bypass ch11 CC93; lit when active."
+     },
+     {
+      "number": 5,
+      "does": "Press: engage reverse delay, bypassing digital and tape delays, via bypass ch11 CC94; lit when active."
+     },
+     {
+      "number": 6,
+      "does": "Press: toggle reverb on/off via bypass ch11 CC95; lit when reverb is on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Choose Green amp channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_green",
+      "member": "amp_green",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "Green"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Choose Red amp channel, one of two",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_red",
+      "member": "amp_red",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Choose digital delay, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "digital",
+      "member": "digital",
+      "channel": 11,
+      "program": -1,
+      "colour": "blue",
+      "label": "Digital"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Choose tape delay, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "tape",
+      "member": "tape",
+      "channel": 11,
+      "program": -1,
+      "colour": "amber",
+      "label": "Tape"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Choose reverse delay, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "delay",
+      "value": "reverse",
+      "member": "reverse",
+      "channel": 11,
+      "program": -1,
+      "colour": "purple",
+      "label": "Reverse"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "cyan",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   90,
+   91,
+   92,
+   93,
+   94,
+   95
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Revv G20 + HX Stomp",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: engage amp channel Green, bypassing the Red channel, via bypass ch11 CC90; lit green when active."
+   },
+   {
+    "number": 2,
+    "does": "Press: engage amp channel Red, bypassing the Green channel, via bypass ch11 CC91; lit red when active."
+   },
+   {
+    "number": 3,
+    "does": "Press: engage digital delay, bypassing tape and reverse delays, via bypass ch11 CC92; lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Press: engage tape delay, bypassing digital and reverse delays, via bypass ch11 CC93; lit when active."
+   },
+   {
+    "number": 5,
+    "does": "Press: engage reverse delay, bypassing digital and tape delays, via bypass ch11 CC94; lit when active."
+   },
+   {
+    "number": 6,
+    "does": "Press: toggle reverb on/off via bypass ch11 CC95; lit when reverb is on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Revv G20 + HX Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_green": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 90
+    }
+   },
+   "amp_red": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 91
+    }
+   },
+   "digital": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 92
+    }
+   },
+   "tape": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 93
+    }
+   },
+   "reverse": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 94
+    }
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 95
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_green",
+     "amp_red"
+    ],
+    "default": "amp_green"
+   },
+   {
+    "id": "delay",
+    "type": "enum",
+    "values": [
+     "digital",
+     "tape",
+     "reverse"
+    ],
+    "default": "digital"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_green": "amp_green",
+     "amp_red": "amp_red"
+    }
+   },
+   {
+    "id": "delay",
+    "kind": "radio",
+    "state": "delay",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "digital": "digital",
+     "tape": "tape",
+     "reverse": "reverse"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_green"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Green",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_green"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_red"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Red",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_red"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "digital"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Digital",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "digital"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "tape"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Tape",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "tape"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "delay",
+          "prop": "active"
+         },
+         "reverse"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverse",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "delay",
+       "value": "reverse"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

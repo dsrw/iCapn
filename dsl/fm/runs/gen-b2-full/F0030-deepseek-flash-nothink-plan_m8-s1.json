@@ -1,0 +1,517 @@
+{
+ "case": "F0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.31,
+   "wall": 1.32,
+   "tok": {
+    "prompt": 1015,
+    "output": 280,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000452,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.9,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 9542,
+    "output": 664,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003245,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Backing tracks rig",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "sw6",
+     "sw7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Ableton play: MIDI ch 16 CC 102 value 127."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Ableton stop: MIDI ch 16 CC 103 value 127."
+     },
+     {
+      "number": 3,
+      "does": "Press advances to next scene: MIDI ch 16 CC 104 value 127."
+     },
+     {
+      "number": 4,
+      "does": "Press selects Kemper rig PC 0 on ch 3; lit only when active."
+     },
+     {
+      "number": 5,
+      "does": "Press selects Kemper rig PC 1 on ch 3; lit only when active."
+     },
+     {
+      "number": 6,
+      "does": "Press selects Kemper rig PC 2 on ch 3; lit only when active."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles Kemper delay on/off: MIDI ch 3 CC 27."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press sends Ableton play: ch16 CC102 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "PLAY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Press sends Ableton stop: ch16 CC103 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 103,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Press advances to next scene: ch16 CC104 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 104,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "SCENE"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select Kemper rig PC 0 on ch3, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_0",
+      "member": "none",
+      "channel": 3,
+      "program": 0,
+      "colour": "amber",
+      "label": "RIG 0"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select Kemper rig PC 1 on ch3, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 3,
+      "program": 1,
+      "colour": "amber",
+      "label": "RIG 1"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select Kemper rig PC 2 on ch3, lit only when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "kemper_rig",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 3,
+      "program": 2,
+      "colour": "amber",
+      "label": "RIG 2"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle Kemper delay on/off: ch3 CC27",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 29,
+    "checks": 29
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   16
+  ],
+  "ccs": [
+   27,
+   102,
+   103,
+   104
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Backing tracks rig",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "sw6",
+   "sw7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Ableton play: MIDI ch 16 CC 102 value 127."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Ableton stop: MIDI ch 16 CC 103 value 127."
+   },
+   {
+    "number": 3,
+    "does": "Press advances to next scene: MIDI ch 16 CC 104 value 127."
+   },
+   {
+    "number": 4,
+    "does": "Press selects Kemper rig PC 0 on ch 3; lit only when active."
+   },
+   {
+    "number": 5,
+    "does": "Press selects Kemper rig PC 1 on ch 3; lit only when active."
+   },
+   {
+    "number": 6,
+    "does": "Press selects Kemper rig PC 2 on ch 3; lit only when active."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles Kemper delay on/off: MIDI ch 3 CC 27."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Backing tracks rig",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "kemper_rig",
+    "type": "enum",
+    "values": [
+     "rig_0",
+     "rig_1",
+     "rig_2"
+    ],
+    "default": "rig_0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "kemper_rig",
+    "kind": "radio",
+    "state": "kemper_rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "00FF00",
+    "label": "PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 102,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 103,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "SCENE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 104,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_0"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "RIG 0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "kemper_rig",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "kemper_rig",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 3,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 29,
+  "checks": 29
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 29,
+  "passed": 29,
+  "fails": []
+ },
+ "invented": []
+}

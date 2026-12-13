@@ -1,0 +1,387 @@
+{
+ "case": "P0006",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.02,
+   "wall": 1.03,
+   "tok": {
+    "prompt": 952,
+    "output": 169,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.0003,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.51,
+   "tok": {
+    "prompt": 8718,
+    "output": 357,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002705,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Ampero 2 Stomp",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 8 on channel 10 to select preset; lit (single active switch only, others unlit)"
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 9 on channel 10 to select preset; lit (single active switch only, others unlit)"
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 10 on channel 10 to select preset; lit (single active switch only, others unlit)"
+     },
+     {
+      "number": 4,
+      "does": "Toggles chorus bypass on channel 10, CC55 (0 = off, 127 = on)"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset via PC 8, one-of-three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "8",
+      "member": "none",
+      "channel": 10,
+      "program": 8,
+      "colour": "red",
+      "label": "PC8"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset via PC 9, one-of-three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "9",
+      "member": "none",
+      "channel": 10,
+      "program": 9,
+      "colour": "green",
+      "label": "PC9"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset via PC 10, one-of-three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "10",
+      "member": "none",
+      "channel": 10,
+      "program": 10,
+      "colour": "blue",
+      "label": "PC10"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle chorus bypass on ch10 CC55",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   55
+  ],
+  "programs": [
+   8,
+   9,
+   10
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Ampero 2 Stomp",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 8 on channel 10 to select preset; lit (single active switch only, others unlit)"
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 9 on channel 10 to select preset; lit (single active switch only, others unlit)"
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 10 on channel 10 to select preset; lit (single active switch only, others unlit)"
+   },
+   {
+    "number": 4,
+    "does": "Toggles chorus bypass on channel 10, CC55 (0 = off, 127 = on)"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Ampero 2 Stomp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 55
+    },
+    "state": "chorus_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "8",
+     "9",
+     "10"
+    ],
+    "default": "8"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "9"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "9"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 10,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

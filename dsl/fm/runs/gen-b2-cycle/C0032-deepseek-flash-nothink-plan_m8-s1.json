@@ -1,0 +1,358 @@
+{
+ "case": "C0032",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.94,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 987,
+    "output": 152,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.47,
+   "tok": {
+    "prompt": 8678,
+    "output": 301,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.002664,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Zelzah",
+    "controls_mentioned": [
+     "One switch (1)",
+     "Switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Zelzah mode: sends CC 20 value 0 for Phaser (starts in Phaser, orange) and value 127 for Flanger (purple)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Zelzah bypass: sends CC 102 on channel 4."
+     },
+     {
+      "number": 3,
+      "does": "Sends tap tempo: CC 93 value 127 on channel 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Zelzah Phaser/Flanger mode, starting Phaser",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "zelzah_mode",
+      "transitions": [
+       {
+        "from": "phaser",
+        "to": "flanger",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 127
+       },
+       {
+        "from": "flanger",
+        "to": "phaser",
+        "channel": 4,
+        "cc": 20,
+        "cc_value": 0
+       }
+      ],
+      "looks": [
+       {
+        "value": "phaser",
+        "colour": "orange",
+        "label": "PHASER"
+       },
+       {
+        "value": "flanger",
+        "colour": "purple",
+        "label": "FLANGER"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Zelzah bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "zelzah",
+      "colour": "blue",
+      "label": "ZELZAH"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   20,
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Strymon Zelzah",
+  "controls_mentioned": [
+   "One switch (1)",
+   "Switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Zelzah mode: sends CC 20 value 0 for Phaser (starts in Phaser, orange) and value 127 for Flanger (purple)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Zelzah bypass: sends CC 102 on channel 4."
+   },
+   {
+    "number": 3,
+    "does": "Sends tap tempo: CC 93 value 127 on channel 4."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Zelzah",
+   "default_channel": 1
+  },
+  "bindings": {
+   "zelzah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "zelzah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "zelzah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "zelzah_mode",
+    "type": "enum",
+    "values": [
+     "phaser",
+     "flanger"
+    ],
+    "default": "phaser"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "zelzah_mode"
+     },
+     "cases": {
+      "phaser": "FF8000",
+      "flanger": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "zelzah_mode"
+     },
+     "cases": {
+      "phaser": "PHASER",
+      "flanger": "FLANGER"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "zelzah_mode"
+         },
+         "phaser"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "zelzah_mode",
+         "value": "flanger"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "zelzah_mode"
+           },
+           "flanger"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "zelzah_mode",
+           "value": "phaser"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 4,
+            "cc": 20,
+            "value": 0
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "zelzah_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ZELZAH",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "zelzah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "zelzah",
+       "on": {
+        "get": "zelzah_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,379 @@
+{
+ "case": "P0037",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.27,
+   "tok": {
+    "prompt": 978,
+    "output": 265,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000386,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.39,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 9027,
+    "output": 377,
+    "reasoning": null,
+    "cache_hit": 8704
+   },
+   "error": null,
+   "usd": 0.000602,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix LT",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Ross comp exclusively: turns Ross on (ch14 CC70 value 127) and Dyna (CC71 0) and LA Studio (CC72 0) off; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects Dyna comp exclusively: turns Dyna on (ch14 CC71 127) and Ross (CC70 0) and LA Studio (CC72 0) off; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects LA Studio comp exclusively: turns LA Studio on (ch14 CC72 127) and Ross (CC70 0) and Dyna (CC71 0) off; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "No comp: turns all three off (ch14 CC70 0, CC71 0, CC72 0); lit when no comp is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Ross comp exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "comp",
+      "value": "ross",
+      "member": "ross",
+      "channel": 14,
+      "program": -1,
+      "colour": "green",
+      "label": "ROSS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Dyna comp exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "comp",
+      "value": "dyna",
+      "member": "dyna",
+      "channel": 14,
+      "program": -1,
+      "colour": "orange",
+      "label": "DYNA"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select LA Studio comp exclusively, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "comp",
+      "value": "la_studio",
+      "member": "la_studio",
+      "channel": 14,
+      "program": -1,
+      "colour": "blue",
+      "label": "LA"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "No comp: all three comps off, lit when none active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "comp",
+      "value": "none",
+      "member": "none",
+      "channel": 14,
+      "program": -1,
+      "colour": "white",
+      "label": "NO COMP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   70,
+   71,
+   72
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix LT",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Ross comp exclusively: turns Ross on (ch14 CC70 value 127) and Dyna (CC71 0) and LA Studio (CC72 0) off; lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects Dyna comp exclusively: turns Dyna on (ch14 CC71 127) and Ross (CC70 0) and LA Studio (CC72 0) off; lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects LA Studio comp exclusively: turns LA Studio on (ch14 CC72 127) and Ross (CC70 0) and Dyna (CC71 0) off; lit when active."
+   },
+   {
+    "number": 4,
+    "does": "No comp: turns all three off (ch14 CC70 0, CC71 0, CC72 0); lit when no comp is active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix LT",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ross": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 70
+    }
+   },
+   "dyna": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 71
+    }
+   },
+   "la_studio": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 72
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "comp",
+    "type": "enum",
+    "values": [
+     "ross",
+     "dyna",
+     "la_studio",
+     "none"
+    ],
+    "default": "ross"
+   }
+  ],
+  "groups": [
+   {
+    "id": "comp",
+    "kind": "radio",
+    "state": "comp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "ross": "ross",
+     "dyna": "dyna",
+     "la_studio": "la_studio"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "comp",
+          "prop": "active"
+         },
+         "ross"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "ROSS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "comp",
+       "value": "ross"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "comp",
+          "prop": "active"
+         },
+         "dyna"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DYNA",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "comp",
+       "value": "dyna"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "comp",
+          "prop": "active"
+         },
+         "la_studio"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LA",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "comp",
+       "value": "la_studio"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "comp",
+          "prop": "active"
+         },
+         "none"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "NO COMP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "comp",
+       "value": "none"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

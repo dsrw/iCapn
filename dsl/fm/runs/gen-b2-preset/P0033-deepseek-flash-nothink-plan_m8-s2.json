@@ -1,0 +1,388 @@
+{
+ "case": "P0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.48,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1015,
+    "output": 358,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000508,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 9314,
+    "output": 314,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000574,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Disaster Area DPC.8EZ",
+    "controls_mentioned": [
+     "switch 1 Fuzz Face",
+     "switch 2 Big Muff",
+     "switch 3 Tone Bender",
+     "switch 4 loop 4 delay"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects Fuzz Face as the only fuzz on: sends ch5 CC10 value 0 (bypass off) and ch5 CC11 value 127, ch5 CC12 value 127 (Big Muff and Tone Bender bypassed); lit orange when active, unlit when another fuzz is selected."
+     },
+     {
+      "number": 2,
+      "does": "Selects Big Muff as the only fuzz on: sends ch5 CC11 value 0 (bypass off) and ch5 CC10 value 127, ch5 CC12 value 127 (Fuzz Face and Tone Bender bypassed); lit purple when active, unlit when another fuzz is selected."
+     },
+     {
+      "number": 3,
+      "does": "Selects Tone Bender as the only fuzz on: sends ch5 CC12 value 0 (bypass off) and ch5 CC10 value 127, ch5 CC11 value 127 (Fuzz Face and Big Muff bypassed); lit yellow when active, unlit when another fuzz is selected."
+     },
+     {
+      "number": 4,
+      "does": "Toggles loop 4 delay on/off: sends ch5 CC13 value 0 (on) / 127 (bypass), toggling state each press; lit when delay is on, unlit when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Selects Fuzz Face as the only fuzz on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "fuzz",
+      "value": "fuzz_face",
+      "member": "fuzz_face",
+      "channel": 5,
+      "program": -1,
+      "colour": "orange",
+      "label": "Fuzz Face"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Selects Big Muff as the only fuzz on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "fuzz",
+      "value": "big_muff",
+      "member": "big_muff",
+      "channel": 5,
+      "program": -1,
+      "colour": "purple",
+      "label": "Big Muff"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Selects Tone Bender as the only fuzz on",
+     "pattern": {
+      "pattern": "choose",
+      "group": "fuzz",
+      "value": "tone_bender",
+      "member": "tone_bender",
+      "channel": 5,
+      "program": -1,
+      "colour": "yellow",
+      "label": "Tone Bender"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Disaster Area DPC.8EZ",
+  "controls_mentioned": [
+   "switch 1 Fuzz Face",
+   "switch 2 Big Muff",
+   "switch 3 Tone Bender",
+   "switch 4 loop 4 delay"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects Fuzz Face as the only fuzz on: sends ch5 CC10 value 0 (bypass off) and ch5 CC11 value 127, ch5 CC12 value 127 (Big Muff and Tone Bender bypassed); lit orange when active, unlit when another fuzz is selected."
+   },
+   {
+    "number": 2,
+    "does": "Selects Big Muff as the only fuzz on: sends ch5 CC11 value 0 (bypass off) and ch5 CC10 value 127, ch5 CC12 value 127 (Fuzz Face and Tone Bender bypassed); lit purple when active, unlit when another fuzz is selected."
+   },
+   {
+    "number": 3,
+    "does": "Selects Tone Bender as the only fuzz on: sends ch5 CC12 value 0 (bypass off) and ch5 CC10 value 127, ch5 CC11 value 127 (Fuzz Face and Big Muff bypassed); lit yellow when active, unlit when another fuzz is selected."
+   },
+   {
+    "number": 4,
+    "does": "Toggles loop 4 delay on/off: sends ch5 CC13 value 0 (on) / 127 (bypass), toggling state each press; lit when delay is on, unlit when bypassed."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Disaster Area DPC.8EZ",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 10
+    }
+   },
+   "big_muff": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 11
+    }
+   },
+   "tone_bender": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 12
+    }
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 13
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz",
+    "type": "enum",
+    "values": [
+     "fuzz_face",
+     "big_muff",
+     "tone_bender"
+    ],
+    "default": "fuzz_face"
+   }
+  ],
+  "groups": [
+   {
+    "id": "fuzz",
+    "kind": "radio",
+    "state": "fuzz",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "fuzz_face": "fuzz_face",
+     "big_muff": "big_muff",
+     "tone_bender": "tone_bender"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "fuzz",
+          "prop": "active"
+         },
+         "fuzz_face"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Fuzz Face",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "fuzz",
+       "value": "fuzz_face"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "fuzz",
+          "prop": "active"
+         },
+         "big_muff"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Big Muff",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "fuzz",
+       "value": "big_muff"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "fuzz",
+          "prop": "active"
+         },
+         "tone_bender"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Tone Bender",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "fuzz",
+       "value": "tone_bender"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

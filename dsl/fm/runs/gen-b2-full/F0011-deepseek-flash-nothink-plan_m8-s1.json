@@ -1,0 +1,445 @@
+{
+ "case": "F0011",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.24,
+   "wall": 1.25,
+   "tok": {
+    "prompt": 1021,
+    "output": 284,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000459,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.42,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 9399,
+    "output": 358,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002873,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Friedman amp: enables Friedman via amp_friedman bypass ch13 CC20 and disables Marshall via amp_marshall bypass ch13 CC21 (only one amp on at a time); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Marshall amp: enables Marshall via amp_marshall bypass ch13 CC21 and disables Friedman via amp_friedman bypass ch13 CC20 (only one amp on at a time); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Toggles the Strymon Deco on/off via deco bypass ch14 CC102; no colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Sends the Deco tap on ch14 CC93 value 127; no colour specified."
+     },
+     {
+      "number": 5,
+      "does": "Reset: turns the Deco off via deco bypass ch14 CC102 and returns to the Friedman by enabling amp_friedman ch13 CC20 and disabling amp_marshall ch13 CC21; no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Friedman amp (exclusive with Marshall)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_friedman",
+      "member": "amp_friedman",
+      "channel": 13,
+      "program": -1,
+      "colour": "red",
+      "label": "FRIEDMAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Marshall amp (exclusive with Friedman)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_marshall",
+      "member": "amp_marshall",
+      "channel": 13,
+      "program": -1,
+      "colour": "yellow",
+      "label": "MARSHALL"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Deco on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "deco",
+      "colour": "blue",
+      "label": "DECO"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Deco tap tempo CC93 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 14,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reset: Deco off, back to Friedman",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "deco",
+       "amp_marshall"
+      ],
+      "effects_on": [
+       "amp_friedman"
+      ],
+      "colour": "white",
+      "label": "RESET"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   13,
+   14
+  ],
+  "ccs": [
+   20,
+   21,
+   93,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the Friedman amp: enables Friedman via amp_friedman bypass ch13 CC20 and disables Marshall via amp_marshall bypass ch13 CC21 (only one amp on at a time); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Selects the Marshall amp: enables Marshall via amp_marshall bypass ch13 CC21 and disables Friedman via amp_friedman bypass ch13 CC20 (only one amp on at a time); no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Toggles the Strymon Deco on/off via deco bypass ch14 CC102; no colour specified."
+   },
+   {
+    "number": 4,
+    "does": "Sends the Deco tap on ch14 CC93 value 127; no colour specified."
+   },
+   {
+    "number": 5,
+    "does": "Reset: turns the Deco off via deco bypass ch14 CC102 and returns to the Friedman by enabling amp_friedman ch13 CC20 and disabling amp_marshall ch13 CC21; no colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_friedman": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 20
+    },
+    "state": "amp_friedman_on"
+   },
+   "amp_marshall": {
+    "bypass": {
+     "type": "cc",
+     "channel": 13,
+     "cc": 21
+    },
+    "state": "amp_marshall_on"
+   },
+   "deco": {
+    "bypass": {
+     "type": "cc",
+     "channel": 14,
+     "cc": 102
+    },
+    "state": "deco_on"
+   }
+  },
+  "state": [
+   {
+    "id": "deco_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_friedman",
+     "amp_marshall"
+    ],
+    "default": "amp_friedman"
+   },
+   {
+    "id": "amp_friedman_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_marshall_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_friedman": "amp_friedman",
+     "amp_marshall": "amp_marshall"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_friedman"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FRIEDMAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_friedman"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_marshall"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "MARSHALL",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_marshall"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "deco_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DECO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "deco_on"
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": {
+        "get": "deco_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "deco_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_marshall_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_marshall",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_friedman_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_friedman",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

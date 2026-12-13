@@ -1,0 +1,334 @@
+{
+ "case": "C0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.01,
+   "wall": 1.01,
+   "tok": {
+    "prompt": 984,
+    "output": 163,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000265,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.27,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 8699,
+    "output": 251,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000427,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Peavey Invective",
+    "controls_mentioned": [
+     "button 1",
+     "Button 2",
+     "button 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Rhythm/Lead on channel 5: sends CC 1 value 0 for Rhythm, value 127 for Lead; LED green for Rhythm, red for Lead; starts on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Latching boost toggle on channel 5: sends CC 2 (bypass ch5 CC2)."
+     },
+     {
+      "number": 3,
+      "does": "Latching gate toggle on channel 5: sends CC 3 (bypass ch5 CC3)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Rhythm/Lead on ch5 CC1: 0=Rhythm (green), 127=Lead (red), starts Rhythm",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rhythm_lead",
+      "channel": 5,
+      "cc": 1,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "Rhythm",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 127,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching boost toggle (bypass ch5 CC2)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "amber",
+      "label": "Boost"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching gate toggle (bypass ch5 CC3)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gate",
+      "colour": "blue",
+      "label": "Gate"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   1,
+   2,
+   3
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Peavey Invective",
+  "controls_mentioned": [
+   "button 1",
+   "Button 2",
+   "button 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Rhythm/Lead on channel 5: sends CC 1 value 0 for Rhythm, value 127 for Lead; LED green for Rhythm, red for Lead; starts on Rhythm."
+   },
+   {
+    "number": 2,
+    "does": "Latching boost toggle on channel 5: sends CC 2 (bypass ch5 CC2)."
+   },
+   {
+    "number": 3,
+    "does": "Latching gate toggle on channel 5: sends CC 3 (bypass ch5 CC3)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Peavey Invective",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 2
+    },
+    "state": "boost_on"
+   },
+   "gate": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 3
+    },
+    "state": "gate_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gate_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rhythm_lead",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rhythm_lead"
+     },
+     "cases": {
+      "rhythm": "00FF00",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rhythm_lead"
+     },
+     "cases": {
+      "rhythm": "Rhythm",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rhythm_lead"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 1,
+        "value": {
+         "match": {
+          "get": "rhythm_lead"
+         },
+         "cases": {
+          "rhythm": 0,
+          "lead": 127
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gate_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Gate",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gate_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gate",
+       "on": {
+        "get": "gate_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

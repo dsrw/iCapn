@@ -1,0 +1,393 @@
+{
+ "case": "E0029",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.04,
+   "wall": 1.04,
+   "tok": {
+    "prompt": 1015,
+    "output": 193,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00031,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 1067,
+    "output": 229,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000331,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.13,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 9797,
+    "output": 231,
+    "reasoning": null,
+    "cache_hit": 9472
+   },
+   "error": null,
+   "usd": 0.000432,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "SY-1000",
+    "controls_mentioned": [
+     "exp 1 toe switch",
+     "exp 1 treadle",
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles inst 1 bypass on ch2 CC29; colour blue."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles inst 2 bypass on ch2 CC30; colour blue."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles inst 3 bypass on ch2 CC31; colour blue."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 toe switch toggles synth filter bypass on ch2 CC28 (colour blue); treadle sweeps synth filter, sending position as ch2 CC19."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle inst 1 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "inst_1",
+      "colour": "blue",
+      "label": "INST 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle inst 2 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "inst_2",
+      "colour": "blue",
+      "label": "INST 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle inst 3 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "inst_3",
+      "colour": "blue",
+      "label": "INST 3"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles synth filter, treadle sweeps it as CC19",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "synth_filter",
+      "channel": 2,
+      "cc": 19
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   19,
+   28,
+   29,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 5 controls (exp 1 toe switch; exp 1 treadle; switch 1; switch 2; switch 3) but only 4 were listed. List every one.",
+ "layout_raw": {
+  "device": "SY-1000",
+  "controls_mentioned": [
+   "exp 1 toe switch",
+   "exp 1 treadle",
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles inst 1 bypass on ch2 CC29; colour blue."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles inst 2 bypass on ch2 CC30; colour blue."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles inst 3 bypass on ch2 CC31; colour blue."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 toe switch toggles synth filter bypass on ch2 CC28 (colour blue); treadle sweeps synth filter, sending position as ch2 CC19."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "SY-1000",
+   "default_channel": 1
+  },
+  "bindings": {
+   "synth_filter": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 28
+    },
+    "state": "synth_filter_on"
+   },
+   "inst_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 29
+    },
+    "state": "inst_1_on"
+   },
+   "inst_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 30
+    },
+    "state": "inst_2_on"
+   },
+   "inst_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 31
+    },
+    "state": "inst_3_on"
+   }
+  },
+  "state": [
+   {
+    "id": "synth_filter_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "inst_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "inst_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "inst_3_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "inst_1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "INST 1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "inst_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "inst_1",
+       "on": {
+        "get": "inst_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "inst_2_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "INST 2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "inst_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "inst_2",
+       "on": {
+        "get": "inst_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "inst_3_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "INST 3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "inst_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "inst_3",
+       "on": {
+        "get": "inst_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "synth_filter_on"
+      },
+      {
+       "op": "effect",
+       "ref": "synth_filter",
+       "on": {
+        "get": "synth_filter_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 19,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

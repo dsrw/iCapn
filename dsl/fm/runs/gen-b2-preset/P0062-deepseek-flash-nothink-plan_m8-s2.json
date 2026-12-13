@@ -1,0 +1,767 @@
+{
+ "case": "P0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.72,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 1032,
+    "output": 402,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000529,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.26,
+   "wall": 2.31,
+   "tok": {
+    "prompt": 10338,
+    "output": 792,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.001154,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GX-10",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects patch PC 0 on MIDI ch 15; lit only when it is the current patch."
+     },
+     {
+      "number": 2,
+      "does": "Selects patch PC 1 on MIDI ch 15; lit only when it is the current patch."
+     },
+     {
+      "number": 3,
+      "does": "Selects patch PC 2 on MIDI ch 15; lit only when it is the current patch."
+     },
+     {
+      "number": 4,
+      "does": "Selects patch PC 3 on MIDI ch 15; lit only when it is the current patch."
+     },
+     {
+      "number": 5,
+      "does": "Toggles comp bypass via MIDI ch 15 CC16 (normal on/off)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles overdrive bypass via MIDI ch 15 CC17 (normal on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles chorus bypass via MIDI ch 15 CC18 (normal on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles delay bypass via MIDI ch 15 CC19 (normal on/off)."
+     },
+     {
+      "number": 9,
+      "does": "Sends tap on MIDI ch 15 CC80 value 127."
+     },
+     {
+      "number": 10,
+      "does": "Turns off all of switches 5-8 (comp, overdrive, chorus, delay) via CC16-19; current patch stays."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch PC 0, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc0",
+      "member": "none",
+      "channel": 15,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch PC 1, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc1",
+      "member": "none",
+      "channel": 15,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select patch PC 2, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc2",
+      "member": "none",
+      "channel": 15,
+      "program": 2,
+      "colour": "red",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select patch PC 3, lit only when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc3",
+      "member": "none",
+      "channel": 15,
+      "program": 3,
+      "colour": "red",
+      "label": "PC3"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle comp bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "Comp"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle overdrive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle chorus bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "Delay"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Tap tempo on CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn off comp, overdrive, chorus, delay",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "overdrive",
+       "chorus",
+       "delay"
+      ],
+      "effects_on": [],
+      "colour": "orange",
+      "label": "All Off"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 47,
+    "checks": 47
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10,
+   15
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   80
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GX-10",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects patch PC 0 on MIDI ch 15; lit only when it is the current patch."
+   },
+   {
+    "number": 2,
+    "does": "Selects patch PC 1 on MIDI ch 15; lit only when it is the current patch."
+   },
+   {
+    "number": 3,
+    "does": "Selects patch PC 2 on MIDI ch 15; lit only when it is the current patch."
+   },
+   {
+    "number": 4,
+    "does": "Selects patch PC 3 on MIDI ch 15; lit only when it is the current patch."
+   },
+   {
+    "number": 5,
+    "does": "Toggles comp bypass via MIDI ch 15 CC16 (normal on/off)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles overdrive bypass via MIDI ch 15 CC17 (normal on/off)."
+   },
+   {
+    "number": 7,
+    "does": "Toggles chorus bypass via MIDI ch 15 CC18 (normal on/off)."
+   },
+   {
+    "number": 8,
+    "does": "Toggles delay bypass via MIDI ch 15 CC19 (normal on/off)."
+   },
+   {
+    "number": 9,
+    "does": "Sends tap on MIDI ch 15 CC80 value 127."
+   },
+   {
+    "number": 10,
+    "does": "Turns off all of switches 5-8 (comp, overdrive, chorus, delay) via CC16-19; current patch stays."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 4.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GX-10",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 16
+    },
+    "state": "comp_on"
+   },
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 17
+    },
+    "state": "overdrive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 18
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 19
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "pc0",
+     "pc1",
+     "pc2",
+     "pc3"
+    ],
+    "default": "pc0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc2"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Comp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF8000",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "overdrive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 4.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 47,
+  "checks": 47
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 47,
+  "passed": 47,
+  "fails": []
+ },
+ "invented": []
+}

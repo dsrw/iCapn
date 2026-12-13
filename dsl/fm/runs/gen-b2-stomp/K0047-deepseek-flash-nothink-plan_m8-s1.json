@@ -1,0 +1,554 @@
+{
+ "case": "K0047",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.45,
+   "wall": 1.46,
+   "tok": {
+    "prompt": 1032,
+    "output": 256,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000429,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.78,
+   "wall": 1.83,
+   "tok": {
+    "prompt": 9847,
+    "output": 524,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003169,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles stomp A bypass on channel 16 CC17; LED orange."
+     },
+     {
+      "number": 2,
+      "does": "Toggles stomp B bypass on channel 16 CC18; LED orange."
+     },
+     {
+      "number": 3,
+      "does": "Toggles stomp C bypass on channel 16 CC19; LED orange."
+     },
+     {
+      "number": 4,
+      "does": "Toggles stomp D bypass on channel 16 CC20; LED orange."
+     },
+     {
+      "number": 5,
+      "does": "Latching tuner toggle on channel 16 CC31; LED cyan."
+     },
+     {
+      "number": 6,
+      "does": "Sends tap tempo on channel 16 CC30 value 1."
+     },
+     {
+      "number": 7,
+      "does": "Turns all stomps A-D off (channel 16 CC17-CC20 bypass off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle stomp A bypass, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "orange",
+      "label": "STOMP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle stomp B bypass, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "STOMP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle stomp C bypass, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "orange",
+      "label": "STOMP C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle stomp D bypass, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_d",
+      "colour": "orange",
+      "label": "STOMP D"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Latching tuner toggle, LED cyan",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "cyan",
+      "label": "TUNER"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC30 value 1 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 30,
+      "value": 1,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Turn all stomps A-D off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "stomp_a",
+       "stomp_b",
+       "stomp_c",
+       "stomp_d"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 34,
+    "checks": 34
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   20,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles stomp A bypass on channel 16 CC17; LED orange."
+   },
+   {
+    "number": 2,
+    "does": "Toggles stomp B bypass on channel 16 CC18; LED orange."
+   },
+   {
+    "number": 3,
+    "does": "Toggles stomp C bypass on channel 16 CC19; LED orange."
+   },
+   {
+    "number": 4,
+    "does": "Toggles stomp D bypass on channel 16 CC20; LED orange."
+   },
+   {
+    "number": 5,
+    "does": "Latching tuner toggle on channel 16 CC31; LED cyan."
+   },
+   {
+    "number": 6,
+    "does": "Sends tap tempo on channel 16 CC30 value 1."
+   },
+   {
+    "number": 7,
+    "does": "Turns all stomps A-D off (channel 16 CC17-CC20 bypass off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   },
+   "stomp_d": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "stomp_d_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 31
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_d_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_d_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP D",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_d_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": {
+        "get": "stomp_d_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 30,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "stomp_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_b_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_c_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "stomp_d_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_d",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 34,
+  "checks": 34
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 34,
+  "passed": 34,
+  "fails": []
+ },
+ "invented": []
+}

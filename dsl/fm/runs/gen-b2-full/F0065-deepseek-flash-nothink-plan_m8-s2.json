@@ -1,0 +1,630 @@
+{
+ "case": "F0065",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.49,
+   "wall": 1.5,
+   "tok": {
+    "prompt": 1034,
+    "output": 365,
+    "reasoning": null,
+    "cache_hit": 896
+   },
+   "error": null,
+   "usd": 0.000485,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.8,
+   "wall": 1.85,
+   "tok": {
+    "prompt": 10131,
+    "output": 548,
+    "reasoning": null,
+    "cache_hit": 9728
+   },
+   "error": null,
+   "usd": 0.000837,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana Artist Gen 3",
+    "controls_mentioned": [
+     "1 booster",
+     "2 mod",
+     "3 fx",
+     "4 delay",
+     "5 reverb",
+     "6 solo on/off",
+     "7 tap",
+     "8 kill everything on 1-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles booster bypass: ch6 CC16, value 127 when engaged / 0 when bypassed (colour per app binding)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles mod bypass: ch6 CC17, value 127 when engaged / 0 when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles fx bypass: ch6 CC18, value 127 when engaged / 0 when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles delay bypass: ch6 CC20, value 127 when engaged / 0 when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles reverb bypass: ch6 CC21, value 127 when engaged / 0 when bypassed."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles solo on/off: ch6 CC22, value 127 when on / 0 when off."
+     },
+     {
+      "number": 7,
+      "does": "Press sends tap tempo: ch6 CC19, value 127."
+     },
+     {
+      "number": 8,
+      "does": "Press kills everything on switches 1-5: sends ch6 CC16, CC17, CC18, CC20 and CC21 all value 0 (bypass all)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles booster bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "green",
+      "label": "Booster"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles mod bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "blue",
+      "label": "Mod"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles fx bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx",
+      "colour": "purple",
+      "label": "FX"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggles delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggles reverb bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "pink",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggles solo on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "solo",
+      "colour": "red",
+      "label": "Solo"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Sends tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 19,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Kills booster, mod, fx, delay and reverb",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "booster",
+       "mod",
+       "fx",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "Kill"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana Artist Gen 3",
+  "controls_mentioned": [
+   "1 booster",
+   "2 mod",
+   "3 fx",
+   "4 delay",
+   "5 reverb",
+   "6 solo on/off",
+   "7 tap",
+   "8 kill everything on 1-5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles booster bypass: ch6 CC16, value 127 when engaged / 0 when bypassed (colour per app binding)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles mod bypass: ch6 CC17, value 127 when engaged / 0 when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles fx bypass: ch6 CC18, value 127 when engaged / 0 when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles delay bypass: ch6 CC20, value 127 when engaged / 0 when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles reverb bypass: ch6 CC21, value 127 when engaged / 0 when bypassed."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles solo on/off: ch6 CC22, value 127 when on / 0 when off."
+   },
+   {
+    "number": 7,
+    "does": "Press sends tap tempo: ch6 CC19, value 127."
+   },
+   {
+    "number": 8,
+    "does": "Press kills everything on switches 1-5: sends ch6 CC16, CC17, CC18, CC20 and CC21 all value 0 (bypass all)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana Artist Gen 3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 18
+    },
+    "state": "fx_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 20
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 21
+    },
+    "state": "reverb_on"
+   },
+   "solo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 22
+    },
+    "state": "solo_on"
+   }
+  },
+  "state": [
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "solo_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Booster",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Mod",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": {
+        "get": "fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "solo_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Solo",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "solo_on"
+      },
+      {
+       "op": "effect",
+       "ref": "solo",
+       "on": {
+        "get": "solo_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 19,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Kill",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "booster_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "mod_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

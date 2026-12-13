@@ -1,0 +1,453 @@
+{
+ "case": "F0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.25,
+   "wall": 1.26,
+   "tok": {
+    "prompt": 1043,
+    "output": 273,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000452,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 9287,
+    "output": 432,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002928,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1 Dream on/off",
+     "2 Golden on/off",
+     "3 Starlight on/off",
+     "4 Starlight tap",
+     "5 Golden reverb type"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dream '65 bypass on channel 4 via CC102 (bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Golden Reverberator bypass on channel 5 via CC102 (bypass)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Starlight Echo bypass on channel 6 via CC102 (bypass)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Starlight tap on channel 6: CC64 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Cycles Golden reverb type Plate \u2192 Spring \u2192 Room \u2192 Plate on channel 5: CC20 values 0, 1, 2; label shows the type."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Dream '65 bypass on channel 4 via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dream",
+      "colour": "blue",
+      "label": "Dream"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Golden Reverberator bypass on channel 5 via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "golden",
+      "colour": "green",
+      "label": "Golden"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles Starlight Echo bypass on channel 6 via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "starlight",
+      "colour": "purple",
+      "label": "Starlight"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends Starlight tap on channel 6: CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycles Golden reverb type Plate \u2192 Spring \u2192 Room \u2192 Plate on channel 5 via CC20 values 0, 1, 2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "golden_reverb_type",
+      "channel": 5,
+      "cc": 20,
+      "steps": [
+       {
+        "value": "plate",
+        "colour": "green",
+        "label": "Plate",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "spring",
+        "colour": "amber",
+        "label": "Spring",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "room",
+        "colour": "blue",
+        "label": "Room",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   4,
+   5,
+   6
+  ],
+  "ccs": [
+   20,
+   64,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1 Dream on/off",
+   "2 Golden on/off",
+   "3 Starlight on/off",
+   "4 Starlight tap",
+   "5 Golden reverb type"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Dream '65 bypass on channel 4 via CC102 (bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Golden Reverberator bypass on channel 5 via CC102 (bypass)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Starlight Echo bypass on channel 6 via CC102 (bypass)."
+   },
+   {
+    "number": 4,
+    "does": "Sends Starlight tap on channel 6: CC64 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Cycles Golden reverb type Plate \u2192 Spring \u2192 Room \u2192 Plate on channel 5: CC20 values 0, 1, 2; label shows the type."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dream": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "dream_on"
+   },
+   "golden": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "golden_on"
+   },
+   "starlight": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "starlight_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dream_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "golden_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "starlight_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "golden_reverb_type",
+    "type": "enum",
+    "values": [
+     "plate",
+     "spring",
+     "room"
+    ],
+    "default": "plate"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dream_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Dream",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dream_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dream",
+       "on": {
+        "get": "dream_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "golden_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Golden",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "golden_on"
+      },
+      {
+       "op": "effect",
+       "ref": "golden",
+       "on": {
+        "get": "golden_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "starlight_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Starlight",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "starlight_on"
+      },
+      {
+       "op": "effect",
+       "ref": "starlight",
+       "on": {
+        "get": "starlight_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "golden_reverb_type"
+     },
+     "cases": {
+      "plate": "00FF00",
+      "spring": "FFA000",
+      "room": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "golden_reverb_type"
+     },
+     "cases": {
+      "plate": "Plate",
+      "spring": "Spring",
+      "room": "Room"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "golden_reverb_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 20,
+        "value": {
+         "match": {
+          "get": "golden_reverb_type"
+         },
+         "cases": {
+          "plate": 0,
+          "spring": 1,
+          "room": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,282 @@
+{
+ "case": "E0005",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 980,
+    "output": 166,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000267,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.03,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 9318,
+    "output": 185,
+    "reasoning": null,
+    "cache_hit": 9088
+   },
+   "error": null,
+   "usd": 0.000346,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Thermae",
+    "controls_mentioned": [
+     "exp 1",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Thermae bypass on/off on MIDI ch 8 via CC 102 (127 = engaged, 0 = bypassed)."
+     },
+     {
+      "number": 2,
+      "does": "Momentary hold: sends CC 103 value 127 on press and CC 103 value 0 on release (MIDI ch 8)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal morphs the whole Thermae, sending CC 100 on MIDI ch 8."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Thermae bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "thermae",
+      "colour": "green",
+      "label": "THERMAE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Momentary hold: 127 on press, 0 on release",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 8,
+      "cc": 103,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "HOLD"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal morphs Thermae via CC 100",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   100,
+   102,
+   103
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Chase Bliss Thermae",
+  "controls_mentioned": [
+   "exp 1",
+   "footswitch 1",
+   "footswitch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Thermae bypass on/off on MIDI ch 8 via CC 102 (127 = engaged, 0 = bypassed)."
+   },
+   {
+    "number": 2,
+    "does": "Momentary hold: sends CC 103 value 127 on press and CC 103 value 0 on release (MIDI ch 8)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal morphs the whole Thermae, sending CC 100 on MIDI ch 8."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 2.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Thermae",
+   "default_channel": 1
+  },
+  "bindings": {
+   "thermae": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 102
+    },
+    "state": "thermae_on"
+   }
+  },
+  "state": [
+   {
+    "id": "thermae_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "thermae_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "THERMAE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "thermae_on"
+      },
+      {
+       "op": "effect",
+       "ref": "thermae",
+       "on": {
+        "get": "thermae_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 103,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 103,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

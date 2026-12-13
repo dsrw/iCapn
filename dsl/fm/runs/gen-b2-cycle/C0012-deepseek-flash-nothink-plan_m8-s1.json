@@ -1,0 +1,408 @@
+{
+ "case": "C0012",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.1,
+   "tok": {
+    "prompt": 972,
+    "output": 179,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000318,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.42,
+   "tok": {
+    "prompt": 8585,
+    "output": 330,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00267,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Red Panda Context 2",
+    "controls_mentioned": [
+     "1: Context on/off",
+     "2: reverb type Room / Hall / Plate / Spring",
+     "3: same CC but jumps straight back to Room"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Context bypass on channel 7 via CC102 (bypass on/off)."
+     },
+     {
+      "number": 2,
+      "does": "Cycles reverb type on channel 7 via CC14: Room=0, Hall=32, Plate=64, Spring=96; starts on Room and advances on each press."
+     },
+     {
+      "number": 3,
+      "does": "Selects reverb type Room on channel 7 via CC14 value 0, jumping straight back to Room."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Context bypass on/off via CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "context",
+      "colour": "red",
+      "label": "Context"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle reverb type Room/Hall/Plate/Spring via CC14",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "reverb_type",
+      "channel": 7,
+      "cc": 14,
+      "steps": [
+       {
+        "value": "room",
+        "colour": "blue",
+        "label": "Room",
+        "cc_value": 0,
+        "cc": 14
+       },
+       {
+        "value": "hall",
+        "colour": "green",
+        "label": "Hall",
+        "cc_value": 32,
+        "cc": 14
+       },
+       {
+        "value": "plate",
+        "colour": "amber",
+        "label": "Plate",
+        "cc_value": 64,
+        "cc": 14
+       },
+       {
+        "value": "spring",
+        "colour": "purple",
+        "label": "Spring",
+        "cc_value": 96,
+        "cc": 14
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Jump reverb type straight back to Room via CC14 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "reverb_type",
+      "value": "room",
+      "channel": 7,
+      "cc": 14,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "Room"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 17,
+    "checks": 17
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   14,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Red Panda Context 2",
+  "controls_mentioned": [
+   "1: Context on/off",
+   "2: reverb type Room / Hall / Plate / Spring",
+   "3: same CC but jumps straight back to Room"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Context bypass on channel 7 via CC102 (bypass on/off)."
+   },
+   {
+    "number": 2,
+    "does": "Cycles reverb type on channel 7 via CC14: Room=0, Hall=32, Plate=64, Spring=96; starts on Room and advances on each press."
+   },
+   {
+    "number": 3,
+    "does": "Selects reverb type Room on channel 7 via CC14 value 0, jumping straight back to Room."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Red Panda Context 2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "context": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 102
+    },
+    "state": "context_on"
+   }
+  },
+  "state": [
+   {
+    "id": "context_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_type",
+    "type": "enum",
+    "values": [
+     "room",
+     "hall",
+     "plate",
+     "spring"
+    ],
+    "default": "room"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "context_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Context",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "context_on"
+      },
+      {
+       "op": "effect",
+       "ref": "context",
+       "on": {
+        "get": "context_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "reverb_type"
+     },
+     "cases": {
+      "room": "0000FF",
+      "hall": "00FF00",
+      "plate": "FFA000",
+      "spring": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "reverb_type"
+     },
+     "cases": {
+      "room": "Room",
+      "hall": "Hall",
+      "plate": "Plate",
+      "spring": "Spring"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "reverb_type"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "room"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 14,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "hall"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 14,
+          "value": 32
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "plate"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 14,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "reverb_type"
+         },
+         "spring"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 14,
+          "value": 96
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "Room",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_type",
+       "value": "room"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 14,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 17,
+  "fails": []
+ },
+ "invented": []
+}

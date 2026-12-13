@@ -1,0 +1,519 @@
+{
+ "case": "F0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.3,
+   "wall": 1.31,
+   "tok": {
+    "prompt": 1026,
+    "output": 286,
+    "reasoning": null,
+    "cache_hit": 892
+   },
+   "error": null,
+   "usd": 0.000389,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.74,
+   "wall": 1.78,
+   "tok": {
+    "prompt": 9176,
+    "output": 558,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000826,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Bogner Ecstasy",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends Program Change 1 on MIDI ch 13 to select the Blue channel; LED blue."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends Program Change 2 on MIDI ch 13 to select the Red channel; LED red."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggles the Strymon Brigadier on/off via CC102 on MIDI ch 3 (value 127 on, 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press: sends CC93 value 127 on MIDI ch 3 for tap tempo."
+     },
+     {
+      "number": 5,
+      "does": "Press: cycles subdivision quarter -> dotted -> eighth via CC27 values 1, 2, 3 on MIDI ch 3; screen shows quarter / dotted / eighth."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Blue channel via PC 1 on ch 13, blue LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "blue",
+      "member": "none",
+      "channel": 13,
+      "program": 1,
+      "colour": "blue",
+      "label": "Blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Red channel via PC 2 on ch 13, red LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "red",
+      "member": "none",
+      "channel": 13,
+      "program": 2,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Brigadier on/off via CC102 ch 3",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brigadier",
+      "colour": "green",
+      "label": "Brigadier"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: send CC93 value 127 on ch 3",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Cycle subdivision quarter -> dotted -> eighth via CC27 on ch 3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "subdivision",
+      "channel": 3,
+      "cc": 27,
+      "steps": [
+       {
+        "value": "quarter",
+        "colour": "white",
+        "label": "quarter",
+        "cc_value": 1,
+        "cc": 27
+       },
+       {
+        "value": "dotted",
+        "colour": "amber",
+        "label": "dotted",
+        "cc_value": 2,
+        "cc": 27
+       },
+       {
+        "value": "eighth",
+        "colour": "cyan",
+        "label": "eighth",
+        "cc_value": 3,
+        "cc": 27
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   13
+  ],
+  "ccs": [
+   27,
+   93,
+   102
+  ],
+  "programs": [
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Bogner Ecstasy",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends Program Change 1 on MIDI ch 13 to select the Blue channel; LED blue."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends Program Change 2 on MIDI ch 13 to select the Red channel; LED red."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggles the Strymon Brigadier on/off via CC102 on MIDI ch 3 (value 127 on, 0 off)."
+   },
+   {
+    "number": 4,
+    "does": "Press: sends CC93 value 127 on MIDI ch 3 for tap tempo."
+   },
+   {
+    "number": 5,
+    "does": "Press: cycles subdivision quarter -> dotted -> eighth via CC27 values 1, 2, 3 on MIDI ch 3; screen shows quarter / dotted / eighth."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Bogner Ecstasy",
+   "default_channel": 1
+  },
+  "bindings": {
+   "brigadier": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "brigadier_on"
+   }
+  },
+  "state": [
+   {
+    "id": "brigadier_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "subdivision",
+    "type": "enum",
+    "values": [
+     "quarter",
+     "dotted",
+     "eighth"
+    ],
+    "default": "quarter"
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "blue",
+     "red"
+    ],
+    "default": "blue"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "blue"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Blue",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "blue"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "red"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Red",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "red"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 13,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "brigadier_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Brigadier",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "brigadier_on"
+      },
+      {
+       "op": "effect",
+       "ref": "brigadier",
+       "on": {
+        "get": "brigadier_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "FFFFFF",
+      "dotted": "FFA000",
+      "eighth": "00FFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "subdivision"
+     },
+     "cases": {
+      "quarter": "quarter",
+      "dotted": "dotted",
+      "eighth": "eighth"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "subdivision"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "subdivision"
+         },
+         "quarter"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 27,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "subdivision"
+         },
+         "dotted"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 27,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "subdivision"
+         },
+         "eighth"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 27,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

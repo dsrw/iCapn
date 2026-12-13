@@ -1,0 +1,294 @@
+{
+ "case": "E0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.86,
+   "wall": 0.86,
+   "tok": {
+    "prompt": 952,
+    "output": 116,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000199,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.96,
+   "wall": 1.0,
+   "tok": {
+    "prompt": 8875,
+    "output": 104,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000266,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.16,
+   "wall": 1.19,
+   "tok": {
+    "prompt": 9067,
+    "output": 126,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000275,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Generation Loss MkII MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1",
+     "toe switch on that same pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toe switch on Exp 1: toggles Gen Loss on/off via bypass ch10 CC102."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sends CC 100 on ch10 to morph between the two settings."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toe switch toggles Gen Loss on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "green",
+      "label": "GEN LOSS"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 100 to morph",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 10,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 4,
+    "checks": 6
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Chase Bliss Generation Loss MkII MIDI foot controller",
+    "controls_mentioned": [
+     "exp 1",
+     "toe switch on that same pedal"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toe switch on Exp 1: toggles Gen Loss on/off via bypass ch10 CC102."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 sends CC 100 on ch10 to morph between the two settings."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toe switch toggles Gen Loss on/off via bypass CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "green",
+      "label": "GEN LOSS"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 100 to morph; toe switch toggles Gen Loss",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "gen_loss",
+      "channel": 10,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Toe switch toggles Gen Loss on/off\", \"pattern\": {\"pattern\": \"toggle_effect\", \"effect\": \"gen_loss\", \"colour\": \"green\", \"label\": \"GEN LOSS\"}}, \"exp1\": {\"what_it_must_do\": \"Expression pedal sends CC 100 to morph\", \"pattern\": {\"pattern\": \"pedal_position\", \"channel\": 10, \"cc\": 100}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- exp 1 toe switch: midi want @[\"cc ch10 cc102 127\"] got @[]\n- exp 1 toe switch: midi want @[\"cc ch10 cc102 0\"] got @[]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 6,
+    "checks": 6
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Chase Bliss Generation Loss MkII MIDI foot controller",
+  "controls_mentioned": [
+   "exp 1",
+   "toe switch on that same pedal"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toe switch on Exp 1: toggles Gen Loss on/off via bypass ch10 CC102."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 sends CC 100 on ch10 to morph between the two settings."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Generation Loss MkII MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "gen_loss": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 102
+    },
+    "state": "gen_loss_on"
+   }
+  },
+  "state": [
+   {
+    "id": "gen_loss_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gen_loss_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "GEN LOSS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 4,
+  "checks": 6
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 6,
+  "passed": 6,
+  "fails": []
+ },
+ "invented": []
+}

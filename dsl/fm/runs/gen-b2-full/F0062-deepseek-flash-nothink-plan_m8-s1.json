@@ -1,0 +1,751 @@
+{
+ "case": "F0062",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 1054,
+    "output": 367,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000568,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.1,
+   "wall": 2.16,
+   "tok": {
+    "prompt": 10089,
+    "output": 678,
+    "reasoning": null,
+    "cache_hit": 1408
+   },
+   "error": null,
+   "usd": 0.003426,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Musicom EFX MKIII",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles compressor loop on/off via ch10 CC1 (bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles tubescreamer loop on/off via ch10 CC2 (bypass)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles fuzz loop on/off via ch10 CC3 (bypass)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles phaser loop on/off via ch10 CC4 (bypass)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay loop on/off via ch10 CC5 (bypass)."
+     },
+     {
+      "number": 6,
+      "does": "Toggles reverb loop on/off via ch10 CC6 (bypass)."
+     },
+     {
+      "number": 7,
+      "does": "Steps amp channel clean -> crunch -> lead -> clean via ch10 CC30 values 0 / 64 / 127; LED green / yellow / red."
+     },
+     {
+      "number": 8,
+      "does": "Turns all six loops off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle compressor loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle tubescreamer loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "ts",
+      "colour": "green",
+      "label": "TS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle fuzz loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "green",
+      "label": "FUZZ"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle phaser loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "green",
+      "label": "PHASER"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle reverb loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Cycle amp channel clean -> crunch -> lead -> clean via CC30",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_channel",
+      "channel": 10,
+      "cc": 30,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "CLEAN",
+        "cc_value": 0,
+        "cc": 30
+       },
+       {
+        "value": "crunch",
+        "colour": "yellow",
+        "label": "CRUNCH",
+        "cc_value": 64,
+        "cc": 30
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "LEAD",
+        "cc_value": 127,
+        "cc": 30
+       }
+      ]
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Turn all six loops off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "ts",
+       "fuzz",
+       "phaser",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 33,
+    "checks": 33
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   30
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Musicom EFX MKIII",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7",
+   "Switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles compressor loop on/off via ch10 CC1 (bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles tubescreamer loop on/off via ch10 CC2 (bypass)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles fuzz loop on/off via ch10 CC3 (bypass)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles phaser loop on/off via ch10 CC4 (bypass)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay loop on/off via ch10 CC5 (bypass)."
+   },
+   {
+    "number": 6,
+    "does": "Toggles reverb loop on/off via ch10 CC6 (bypass)."
+   },
+   {
+    "number": 7,
+    "does": "Steps amp channel clean -> crunch -> lead -> clean via ch10 CC30 values 0 / 64 / 127; LED green / yellow / red."
+   },
+   {
+    "number": 8,
+    "does": "Turns all six loops off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Musicom EFX MKIII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 1
+    },
+    "state": "comp_on"
+   },
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 2
+    },
+    "state": "ts_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 3
+    },
+    "state": "fuzz_on"
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 4
+    },
+    "state": "phaser_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 5
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 6
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "ts_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "ts_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "TS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "ts_on"
+      },
+      {
+       "op": "effect",
+       "ref": "ts",
+       "on": {
+        "get": "ts_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "crunch": "FFEE33",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "clean": "CLEAN",
+      "crunch": "CRUNCH",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 30,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 30,
+          "value": 64
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "ts_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "ts",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fuzz_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "phaser_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 33,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 33,
+  "fails": []
+ },
+ "invented": []
+}

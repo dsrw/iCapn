@@ -1,0 +1,202 @@
+{
+ "name": "K0059",
+ "steps": [
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc14 127"
+   ]
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 8: held",
+   "switch": 8,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc15 127"
+   ]
+  },
+  {
+   "comment": "release 8",
+   "switch": 8,
+   "action": "release",
+   "expect_midi": [
+    "cc ch2 cc15 0"
+   ]
+  },
+  {
+   "comment": "press 3: compressor on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc39 127"
+   ],
+   "led": {
+    "3": "green"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: reverb on",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc50 127"
+   ],
+   "led": {
+    "7": "green"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5: phaser on",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc43 127"
+   ],
+   "led": {
+    "5": "green"
+   }
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: delay on",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc47 127"
+   ],
+   "led": {
+    "6": "green"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: chorus on",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc41 127"
+   ],
+   "led": {
+    "4": "green"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: drive_1 on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc37 127"
+   ],
+   "led": {
+    "1": "green"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2: drive_2 on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc38 127"
+   ],
+   "led": {
+    "2": "green"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: chorus off",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc41 0"
+   ],
+   "led": {
+    "4": "dark"
+   }
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 7: reverb off",
+   "switch": 7,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc50 0"
+   ],
+   "led": {
+    "7": "dark"
+   }
+  },
+  {
+   "comment": "release 7",
+   "switch": 7,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 9",
+   "switch": 9,
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc14 127"
+   ]
+  },
+  {
+   "comment": "release 9",
+   "switch": 9,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

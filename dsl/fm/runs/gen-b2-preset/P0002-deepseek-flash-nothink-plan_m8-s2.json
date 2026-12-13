@@ -1,0 +1,514 @@
+{
+ "case": "P0002",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.08,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 924,
+    "output": 210,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000303,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.64,
+   "wall": 1.68,
+   "tok": {
+    "prompt": 9146,
+    "output": 475,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000717,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 Catalyst 100",
+    "controls_mentioned": [
+     "first button",
+     "second button",
+     "third button",
+     "fourth button",
+     "fifth button",
+     "sixth button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: sends PC 0 on channel 14 to select channel A; radio (one-on-at-a-time) type."
+     },
+     {
+      "number": 2,
+      "does": "Press: sends PC 1 on channel 14 to select channel B; radio type."
+     },
+     {
+      "number": 3,
+      "does": "Press: sends PC 2 on channel 14 to select channel C; radio type."
+     },
+     {
+      "number": 4,
+      "does": "Press: sends PC 3 on channel 14 to select channel D; radio type."
+     },
+     {
+      "number": 5,
+      "does": "Press: sends PC 4 on channel 14 to select channel E; radio type."
+     },
+     {
+      "number": 6,
+      "does": "Press: sends PC 5 on channel 14 to select channel F; radio type."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel A via PC 0, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "A",
+      "member": "none",
+      "channel": 14,
+      "program": 0,
+      "colour": "red",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel B via PC 1, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "B",
+      "member": "none",
+      "channel": 14,
+      "program": 1,
+      "colour": "orange",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel C via PC 2, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "C",
+      "member": "none",
+      "channel": 14,
+      "program": 2,
+      "colour": "amber",
+      "label": "C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select channel D via PC 3, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "D",
+      "member": "none",
+      "channel": 14,
+      "program": 3,
+      "colour": "green",
+      "label": "D"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select channel E via PC 4, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "E",
+      "member": "none",
+      "channel": 14,
+      "program": 4,
+      "colour": "blue",
+      "label": "E"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select channel F via PC 5, radio group",
+     "pattern": {
+      "pattern": "choose",
+      "group": "catalyst_channel",
+      "value": "F",
+      "member": "none",
+      "channel": 14,
+      "program": 5,
+      "colour": "purple",
+      "label": "F"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 48,
+    "checks": 48
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [],
+  "programs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 Catalyst 100",
+  "controls_mentioned": [
+   "first button",
+   "second button",
+   "third button",
+   "fourth button",
+   "fifth button",
+   "sixth button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: sends PC 0 on channel 14 to select channel A; radio (one-on-at-a-time) type."
+   },
+   {
+    "number": 2,
+    "does": "Press: sends PC 1 on channel 14 to select channel B; radio type."
+   },
+   {
+    "number": 3,
+    "does": "Press: sends PC 2 on channel 14 to select channel C; radio type."
+   },
+   {
+    "number": 4,
+    "does": "Press: sends PC 3 on channel 14 to select channel D; radio type."
+   },
+   {
+    "number": 5,
+    "does": "Press: sends PC 4 on channel 14 to select channel E; radio type."
+   },
+   {
+    "number": 6,
+    "does": "Press: sends PC 5 on channel 14 to select channel F; radio type."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 Catalyst 100",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "catalyst_channel",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "default": "A"
+   }
+  ],
+  "groups": [
+   {
+    "id": "catalyst_channel",
+    "kind": "radio",
+    "state": "catalyst_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "A"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "B"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "B"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "C"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "C",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "C"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "D"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "D",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "D"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "E"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "E",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "E"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "catalyst_channel",
+          "prop": "active"
+         },
+         "F"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "F",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "catalyst_channel",
+       "value": "F"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 5
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 48,
+  "checks": 48
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 48,
+  "passed": 48,
+  "fails": []
+ },
+ "invented": []
+}

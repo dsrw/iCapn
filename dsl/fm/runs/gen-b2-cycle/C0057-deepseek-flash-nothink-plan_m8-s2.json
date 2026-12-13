@@ -1,0 +1,480 @@
+{
+ "case": "C0057",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.32,
+   "wall": 1.33,
+   "tok": {
+    "prompt": 987,
+    "output": 249,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000369,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.66,
+   "wall": 1.71,
+   "tok": {
+    "prompt": 9592,
+    "output": 462,
+    "reasoning": null,
+    "cache_hit": 9216
+   },
+   "error": null,
+   "usd": 0.000722,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Boss GT-1",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects patch PC 10 on channel 7 (mutually exclusive with switch 2); press lights the switch to show it is active."
+     },
+     {
+      "number": 2,
+      "does": "Selects patch PC 11 on channel 7 (mutually exclusive with switch 1); press lights the switch to show it is active."
+     },
+     {
+      "number": 3,
+      "does": "Toggles FX1 on/off via bypass on channel 7 CC81; lit when FX1 is on, unlit when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Steps FX2 type through four settings on channel 7 CC80 with values 0, 5, 10, 15, wrapping back to 0 after 15."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls volume on channel 7 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select patch PC 10, one of two exclusive patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc10",
+      "member": "none",
+      "channel": 7,
+      "program": 10,
+      "colour": "red",
+      "label": "PC 10"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select patch PC 11, one of two exclusive patches",
+     "pattern": {
+      "pattern": "choose",
+      "group": "patch",
+      "value": "pc11",
+      "member": "none",
+      "channel": 7,
+      "program": 11,
+      "colour": "green",
+      "label": "PC 11"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle FX1 on/off via CC81 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx1",
+      "colour": "blue",
+      "label": "FX1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Cycle FX2 type through four CC80 values, wrapping",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "fx2_type",
+      "channel": 7,
+      "cc": 80,
+      "steps": [
+       {
+        "value": "type1",
+        "colour": "white",
+        "label": "FX2 1",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "type2",
+        "colour": "cyan",
+        "label": "FX2 2",
+        "cc_value": 5,
+        "cc": -1
+       },
+       {
+        "value": "type3",
+        "colour": "yellow",
+        "label": "FX2 3",
+        "cc_value": 10,
+        "cc": -1
+       },
+       {
+        "value": "type4",
+        "colour": "purple",
+        "label": "FX2 4",
+        "cc_value": 15,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends volume on CC7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 7,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   7,
+   80,
+   81
+  ],
+  "programs": [
+   10,
+   11
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Boss GT-1",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects patch PC 10 on channel 7 (mutually exclusive with switch 2); press lights the switch to show it is active."
+   },
+   {
+    "number": 2,
+    "does": "Selects patch PC 11 on channel 7 (mutually exclusive with switch 1); press lights the switch to show it is active."
+   },
+   {
+    "number": 3,
+    "does": "Toggles FX1 on/off via bypass on channel 7 CC81; lit when FX1 is on, unlit when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Steps FX2 type through four settings on channel 7 CC80 with values 0, 5, 10, 15, wrapping back to 0 after 15."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls volume on channel 7 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss GT-1",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 81
+    },
+    "state": "fx1_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx2_type",
+    "type": "enum",
+    "values": [
+     "type1",
+     "type2",
+     "type3",
+     "type4"
+    ],
+    "default": "type1"
+   },
+   {
+    "id": "patch",
+    "type": "enum",
+    "values": [
+     "pc10",
+     "pc11"
+    ],
+    "default": "pc10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "patch",
+    "kind": "radio",
+    "state": "patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc10"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC 10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "patch",
+          "prop": "active"
+         },
+         "pc11"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC 11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "patch",
+       "value": "pc11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 7,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx1_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx1",
+       "on": {
+        "get": "fx1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "fx2_type"
+     },
+     "cases": {
+      "type1": "FFFFFF",
+      "type2": "00FFFF",
+      "type3": "FFEE33",
+      "type4": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "fx2_type"
+     },
+     "cases": {
+      "type1": "FX2 1",
+      "type2": "FX2 2",
+      "type3": "FX2 3",
+      "type4": "FX2 4"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "fx2_type"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 80,
+        "value": {
+         "match": {
+          "get": "fx2_type"
+         },
+         "cases": {
+          "type1": 0,
+          "type2": 5,
+          "type3": 10,
+          "type4": 15
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

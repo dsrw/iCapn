@@ -1,0 +1,388 @@
+{
+ "case": "C0041",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.17,
+   "wall": 1.18,
+   "tok": {
+    "prompt": 988,
+    "output": 226,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000342,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.53,
+   "wall": 1.56,
+   "tok": {
+    "prompt": 8951,
+    "output": 427,
+    "reasoning": null,
+    "cache_hit": 8576
+   },
+   "error": null,
+   "usd": 0.000676,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Floor",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press rotates footswitch mode Stomp -> Snapshot -> Preset -> Stomp via ch7 CC71 values 0 (Stomp), 3 (Snapshot), 2 (Preset)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles drive on/off via ch7 CC51 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles delay on/off via ch7 CC53 bypass (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo via ch7 CC64 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Rotates footswitch mode Stomp -> Snapshot -> Preset -> Stomp via CC71 values 0, 3, 2",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "footswitch_mode",
+      "channel": 7,
+      "cc": 71,
+      "steps": [
+       {
+        "value": "stomp",
+        "colour": "white",
+        "label": "STOMP",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "snapshot",
+        "colour": "cyan",
+        "label": "SNAP",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "preset",
+        "colour": "green",
+        "label": "PRESET",
+        "cc_value": 2,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles drive on/off via ch7 CC51 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off via ch7 CC53 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo via ch7 CC64 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 7,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   51,
+   53,
+   64,
+   71
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Floor",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press rotates footswitch mode Stomp -> Snapshot -> Preset -> Stomp via ch7 CC71 values 0 (Stomp), 3 (Snapshot), 2 (Preset)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles drive on/off via ch7 CC51 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles delay on/off via ch7 CC53 bypass (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo via ch7 CC64 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Floor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 51
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 53
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "footswitch_mode",
+    "type": "enum",
+    "values": [
+     "stomp",
+     "snapshot",
+     "preset"
+    ],
+    "default": "stomp"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "footswitch_mode"
+     },
+     "cases": {
+      "stomp": "FFFFFF",
+      "snapshot": "00FFFF",
+      "preset": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "footswitch_mode"
+     },
+     "cases": {
+      "stomp": "STOMP",
+      "snapshot": "SNAP",
+      "preset": "PRESET"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "footswitch_mode"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 71,
+        "value": {
+         "match": {
+          "get": "footswitch_mode"
+         },
+         "cases": {
+          "stomp": 0,
+          "snapshot": 3,
+          "preset": 2
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 7,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

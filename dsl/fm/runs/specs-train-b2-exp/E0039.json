@@ -1,0 +1,55 @@
+{
+ "name": "E0039",
+ "steps": [
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 77",
+   "expression": 1,
+   "action": "change",
+   "position": 77,
+   "expect_midi": [
+    "cc ch5 cc1 77"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc102 127"
+   ]
+  },
+  {
+   "comment": "exp 1 to 12",
+   "expression": 1,
+   "action": "change",
+   "position": 12,
+   "expect_midi": [
+    "cc ch5 cc1 12"
+   ]
+  },
+  {
+   "comment": "exp 1 toe switch",
+   "expression": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch5 cc17 0"
+   ]
+  },
+  {
+   "comment": "exp 2 toe switch",
+   "expression": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch9 cc102 0"
+   ]
+  }
+ ]
+}

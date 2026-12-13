@@ -1,0 +1,180 @@
+{
+ "name": "K0078",
+ "steps": [
+  {
+   "comment": "initial",
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "press 2: octave on",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc41 127"
+   ],
+   "led": {
+    "2": "purple"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: trem on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc42 127"
+   ],
+   "led": {
+    "3": "cyan"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc44 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 4: held",
+   "switch": 4,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc43 127"
+   ]
+  },
+  {
+   "comment": "release 4",
+   "switch": 4,
+   "action": "release",
+   "expect_midi": [
+    "cc ch8 cc43 0"
+   ]
+  },
+  {
+   "comment": "press 1: fuzz on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc40 127"
+   ],
+   "led": {
+    "1": "orange"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: fuzz off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc40 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: trem off",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc42 0"
+   ],
+   "led": {
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 5",
+   "switch": 5,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc44 127"
+   ]
+  },
+  {
+   "comment": "release 5",
+   "switch": 5,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 6: all off",
+   "switch": 6,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc40 0",
+    "cc ch8 cc41 0",
+    "cc ch8 cc42 0"
+   ],
+   "led": {
+    "1": "dark",
+    "2": "dark",
+    "3": "dark"
+   }
+  },
+  {
+   "comment": "release 6",
+   "switch": 6,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 3: trem on",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch8 cc42 127"
+   ],
+   "led": {
+    "3": "cyan"
+   }
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}

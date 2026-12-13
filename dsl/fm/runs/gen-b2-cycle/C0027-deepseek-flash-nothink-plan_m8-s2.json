@@ -1,0 +1,494 @@
+{
+ "case": "C0027",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.99,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 997,
+    "output": 135,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000235,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 8473,
+    "output": 228,
+    "reasoning": null,
+    "cache_hit": 8192
+   },
+   "error": null,
+   "usd": 0.000407,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.41,
+   "wall": 1.44,
+   "tok": {
+    "prompt": 8998,
+    "output": 280,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000552,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Reaper MIDI foot controller",
+    "controls_mentioned": [
+     "Footswitch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Transport on MIDI channel 11: first press sends CC 60 value 127 to arm recording, next press sends CC 61 value 127 to start, then CC 62 value 127 to pause, then CC 61 value 127 to resume, alternating pause/resume thereafter; on release send the same CC again with value 0. LED red when armed, green when running, yellow when paused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Reaper transport: arm, start, then alternate pause/resume with release-0; LED red armed, green running, yellow paused",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "transport",
+      "transitions": [
+       {
+        "from": "armed",
+        "to": "running",
+        "channel": 11,
+        "cc": 61,
+        "cc_value": 127
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 11,
+        "cc": 62,
+        "cc_value": 127
+       },
+       {
+        "from": "paused",
+        "to": "running",
+        "channel": 11,
+        "cc": 61,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "armed",
+        "colour": "red",
+        "label": "ARM"
+       },
+       {
+        "value": "running",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "paused",
+        "colour": "yellow",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": 0
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 0,
+    "checks": 15
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Reaper MIDI foot controller",
+    "controls_mentioned": [
+     "Footswitch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Transport on MIDI channel 11: first press sends CC 60 value 127 to arm recording, next press sends CC 61 value 127 to start, then CC 62 value 127 to pause, then CC 61 value 127 to resume, alternating pause/resume thereafter; on release send the same CC again with value 0. LED red when armed, green when running, yellow when paused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Reaper transport: arm, start, then alternate pause/resume with release-0; LED red armed, green running, yellow paused",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "transport",
+      "transitions": [
+       {
+        "from": "idle",
+        "to": "armed",
+        "channel": 11,
+        "cc": 60,
+        "cc_value": 127
+       },
+       {
+        "from": "armed",
+        "to": "running",
+        "channel": 11,
+        "cc": 61,
+        "cc_value": 127
+       },
+       {
+        "from": "running",
+        "to": "paused",
+        "channel": 11,
+        "cc": 62,
+        "cc_value": 127
+       },
+       {
+        "from": "paused",
+        "to": "running",
+        "channel": 11,
+        "cc": 61,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "idle",
+        "colour": "dark",
+        "label": "IDLE"
+       },
+       {
+        "value": "armed",
+        "colour": "red",
+        "label": "ARM"
+       },
+       {
+        "value": "running",
+        "colour": "green",
+        "label": "RUN"
+       },
+       {
+        "value": "paused",
+        "colour": "yellow",
+        "label": "PAUSE"
+       }
+      ],
+      "release_value": 0
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Reaper transport: arm, start, then alternate pause/resume with release-0; LED red armed, green running, yellow paused\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"transport\", \"transitions\": [{\"from\": \"armed\", \"to\": \"running\", \"channel\": 11, \"cc\": 61, \"cc_value\": 127}, {\"from\": \"running\", \"to\": \"paused\", \"channel\": 11, \"cc\": 62, \"cc_value\": 127}, {\"from\": \"paused\", \"to\": \"running\", \"channel\": 11, \"cc\": 61, \"cc_value\": 127}], \"looks\": [{\"value\": \"armed\", \"colour\": \"red\", \"label\": \"ARM\"}, {\"value\": \"running\", \"colour\": \"green\", \"label\": \"RUN\"}, {\"value\": \"paused\", \"colour\": \"yellow\", \"label\": \"PAUSE\"}], \"release_value\": 0}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 1: midi want @[\"cc ch11 cc60 127\"] got @[\"cc ch11 cc61 127\"]\n- press 1: led 1 want red got green (00FF00)\n- release 1: midi want @[\"cc ch11 cc60 0\"] got @[\"cc ch11 cc61 0\"]\n- press 1: midi want @[\"cc ch11 cc61 127\"] got @[\"cc ch11 cc62 127\"]\n- press 1: led 1 want green got yellow (FFEE33)\n- release 1: midi want @[\"cc ch11 cc61 0\"] got @[\"cc ch11 cc62 0\"]\n- press 1: midi want @[\"cc ch11 cc62 127\"] got @[\"cc ch11 cc61 127\"]\n- press 1: led 1 want yellow got green (00FF00)\n- release 1: midi want @[\"cc ch11 cc62 0\"] got @[\"cc ch11 cc61 0\"]\n- press 1: midi want @[\"cc ch11 cc61 127\"] got @[\"cc ch11 cc62 127\"]\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "Reaper MIDI foot controller",
+  "controls_mentioned": [
+   "Footswitch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Transport on MIDI channel 11: first press sends CC 60 value 127 to arm recording, next press sends CC 61 value 127 to start, then CC 62 value 127 to pause, then CC 61 value 127 to resume, alternating pause/resume thereafter; on release send the same CC again with value 0. LED red when armed, green when running, yellow when paused."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Reaper MIDI foot controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "transport",
+    "type": "enum",
+    "values": [
+     "idle",
+     "armed",
+     "running",
+     "paused"
+    ],
+    "default": "idle"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "transport"
+     },
+     "cases": {
+      "idle": "000000",
+      "armed": "FF0000",
+      "running": "00FF00",
+      "paused": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "transport"
+     },
+     "cases": {
+      "idle": "IDLE",
+      "armed": "ARM",
+      "running": "RUN",
+      "paused": "PAUSE"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "transport"
+         },
+         "idle"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "transport",
+         "value": "armed"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "transport"
+           },
+           "armed"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "transport",
+           "value": "running"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 11,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "transport"
+             },
+             "running"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "transport",
+             "value": "paused"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 11,
+              "cc": 62,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "transport"
+               },
+               "paused"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "transport",
+               "value": "running"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 11,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "transport"
+         },
+         "armed"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 60,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "transport"
+         },
+         "running"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 61,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "transport"
+         },
+         "paused"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 62,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 3.6,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 0,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

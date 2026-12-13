@@ -1,0 +1,496 @@
+{
+ "case": "F0020",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.34,
+   "wall": 1.35,
+   "tok": {
+    "prompt": 998,
+    "output": 248,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000409,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.75,
+   "wall": 1.8,
+   "tok": {
+    "prompt": 9441,
+    "output": 498,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003054,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ZOIA patch PC 10 on ch 1; one patch lit at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ZOIA patch PC 11 on ch 1; one patch lit at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ZOIA patch PC 12 on ch 1; one patch lit at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Echosystem bypass via CC 102 on ch 12."
+     },
+     {
+      "number": 5,
+      "does": "Press sends Echosystem tap CC 28 value 127 on ch 12."
+     },
+     {
+      "number": 6,
+      "does": "Momentary: press sends CC 31 value 127 on ch 12, release sends CC 31 value 0 on ch 12 (Echosystem freeze)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select ZOIA patch PC 10 on ch 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "zoia_patch",
+      "value": "10",
+      "member": "none",
+      "channel": 1,
+      "program": 10,
+      "colour": "blue",
+      "label": "ZOIA 10"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select ZOIA patch PC 11 on ch 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "zoia_patch",
+      "value": "11",
+      "member": "none",
+      "channel": 1,
+      "program": 11,
+      "colour": "blue",
+      "label": "ZOIA 11"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select ZOIA patch PC 12 on ch 1, one lit at a time",
+     "pattern": {
+      "pattern": "choose",
+      "group": "zoia_patch",
+      "value": "12",
+      "member": "none",
+      "channel": 1,
+      "program": 12,
+      "colour": "blue",
+      "label": "ZOIA 12"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Echosystem bypass CC 102 on ch 12",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "echosystem",
+      "colour": "green",
+      "label": "ECHO"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send Echosystem tap CC 28 value 127 on ch 12",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "TAP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Momentary Echosystem freeze CC 31 on ch 12 (127/0)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 12,
+      "cc": 31,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FREEZE"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   12
+  ],
+  "ccs": [
+   28,
+   31,
+   102
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": true
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends ZOIA patch PC 10 on ch 1; one patch lit at a time."
+   },
+   {
+    "number": 2,
+    "does": "Press sends ZOIA patch PC 11 on ch 1; one patch lit at a time."
+   },
+   {
+    "number": 3,
+    "does": "Press sends ZOIA patch PC 12 on ch 1; one patch lit at a time."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Echosystem bypass via CC 102 on ch 12."
+   },
+   {
+    "number": 5,
+    "does": "Press sends Echosystem tap CC 28 value 127 on ch 12."
+   },
+   {
+    "number": 6,
+    "does": "Momentary: press sends CC 31 value 127 on ch 12, release sends CC 31 value 0 on ch 12 (Echosystem freeze)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "echosystem": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 102
+    },
+    "state": "echosystem_on"
+   }
+  },
+  "state": [
+   {
+    "id": "echosystem_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "zoia_patch",
+    "type": "enum",
+    "values": [
+     "10",
+     "11",
+     "12"
+    ],
+    "default": "10"
+   }
+  ],
+  "groups": [
+   {
+    "id": "zoia_patch",
+    "kind": "radio",
+    "state": "zoia_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "zoia_patch",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ZOIA 10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "zoia_patch",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "zoia_patch",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ZOIA 11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "zoia_patch",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "zoia_patch",
+          "prop": "active"
+         },
+         "12"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ZOIA 12",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "zoia_patch",
+       "value": "12"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "echosystem_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "ECHO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "echosystem_on"
+      },
+      {
+       "op": "effect",
+       "ref": "echosystem",
+       "on": {
+        "get": "echosystem_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFA000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 31,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

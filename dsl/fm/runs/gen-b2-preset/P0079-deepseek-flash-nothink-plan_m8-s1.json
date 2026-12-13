@@ -1,0 +1,483 @@
+{
+ "case": "P0079",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 1017,
+    "output": 289,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000464,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.68,
+   "wall": 1.73,
+   "tok": {
+    "prompt": 9351,
+    "output": 438,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002955,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Laney Ironheart Studio",
+    "controls_mentioned": [
+     "switch 1 Clean",
+     "switch 2 Rhythm",
+     "switch 3 Lead",
+     "switch 4 = boost",
+     "switch 5 = reset"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Clean channel, sending CC30 value 127 on channel 7; lit as one of the channel radio buttons."
+     },
+     {
+      "number": 2,
+      "does": "Press: select Rhythm channel, sending CC31 value 127 on channel 7; lit as one of the channel radio buttons."
+     },
+     {
+      "number": 3,
+      "does": "Press: select Lead channel, sending CC32 value 127 on channel 7; lit as one of the channel radio buttons."
+     },
+     {
+      "number": 4,
+      "does": "Press: toggle boost, sending CC33 value 127 on channel 7."
+     },
+     {
+      "number": 5,
+      "does": "Press: reset \u2014 turn boost off (CC33 value 0 on channel 7) and return to Rhythm (CC31 value 127 on channel 7)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean channel, lit as one of the radio buttons",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_clean",
+      "member": "amp_clean",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Rhythm channel, lit as one of the radio buttons",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_rhythm",
+      "member": "amp_rhythm",
+      "channel": 7,
+      "program": -1,
+      "colour": "amber",
+      "label": "Rhythm"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Lead channel, lit as one of the radio buttons",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_lead",
+      "member": "amp_lead",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Reset: boost off and back to Rhythm",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "amp_clean",
+       "amp_lead"
+      ],
+      "effects_on": [
+       "amp_rhythm"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Laney Ironheart Studio",
+  "controls_mentioned": [
+   "switch 1 Clean",
+   "switch 2 Rhythm",
+   "switch 3 Lead",
+   "switch 4 = boost",
+   "switch 5 = reset"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select Clean channel, sending CC30 value 127 on channel 7; lit as one of the channel radio buttons."
+   },
+   {
+    "number": 2,
+    "does": "Press: select Rhythm channel, sending CC31 value 127 on channel 7; lit as one of the channel radio buttons."
+   },
+   {
+    "number": 3,
+    "does": "Press: select Lead channel, sending CC32 value 127 on channel 7; lit as one of the channel radio buttons."
+   },
+   {
+    "number": 4,
+    "does": "Press: toggle boost, sending CC33 value 127 on channel 7."
+   },
+   {
+    "number": 5,
+    "does": "Press: reset \u2014 turn boost off (CC33 value 0 on channel 7) and return to Rhythm (CC31 value 127 on channel 7)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Laney Ironheart Studio",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 30
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 31
+    },
+    "state": "amp_rhythm_on"
+   },
+   "amp_lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 32
+    },
+    "state": "amp_lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 33
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_clean",
+     "amp_rhythm",
+     "amp_lead"
+    ],
+    "default": "amp_clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_rhythm_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_clean": "amp_clean",
+     "amp_rhythm": "amp_rhythm",
+     "amp_lead": "amp_lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_rhythm"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_rhythm_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_rhythm",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

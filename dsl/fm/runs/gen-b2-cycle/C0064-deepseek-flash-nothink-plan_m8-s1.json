@@ -1,0 +1,385 @@
+{
+ "case": "C0064",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.38,
+   "wall": 1.39,
+   "tok": {
+    "prompt": 985,
+    "output": 178,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000321,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.58,
+   "wall": 1.62,
+   "tok": {
+    "prompt": 8680,
+    "output": 385,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002727,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM9 Turbo",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles amp channel A > B > C > D > A on ch2 CC81 with values 0, 1, 2, 3; shows the channel letter A/B/C/D as its label colour."
+     },
+     {
+      "number": 2,
+      "does": "Cycles drive channel A > B > A on ch2 CC82 with values 0, 1; shows the channel letter A/B as its label colour."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off on ch2 CC47 (bypass), showing on/off state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles amp channel A > B > C > D > A on CC81 values 0-3, showing the letter",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_channel",
+      "channel": 2,
+      "cc": 81,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "red",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "orange",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "yellow",
+        "label": "C",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "D",
+        "colour": "green",
+        "label": "D",
+        "cc_value": 3,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycles drive channel A > B > A on CC82 values 0/1, showing the letter",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "drive_channel",
+      "channel": 2,
+      "cc": 82,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "blue",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "purple",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles delay on/off on CC47 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   47,
+   81,
+   82
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "FM9 Turbo",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles amp channel A > B > C > D > A on ch2 CC81 with values 0, 1, 2, 3; shows the channel letter A/B/C/D as its label colour."
+   },
+   {
+    "number": 2,
+    "does": "Cycles drive channel A > B > A on ch2 CC82 with values 0, 1; shows the channel letter A/B as its label colour."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay on/off on ch2 CC47 (bypass), showing on/off state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM9 Turbo",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 47
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   },
+   {
+    "id": "drive_channel",
+    "type": "enum",
+    "values": [
+     "A",
+     "B"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "A": "FF0000",
+      "B": "FF8000",
+      "C": "FFEE33",
+      "D": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 81,
+        "value": {
+         "match": {
+          "get": "amp_channel"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1,
+          "C": 2,
+          "D": 3
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "drive_channel"
+     },
+     "cases": {
+      "A": "0000FF",
+      "B": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "drive_channel"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "drive_channel"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 82,
+        "value": {
+         "match": {
+          "get": "drive_channel"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

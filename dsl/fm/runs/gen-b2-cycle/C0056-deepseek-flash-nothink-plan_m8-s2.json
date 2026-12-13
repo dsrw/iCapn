@@ -1,0 +1,300 @@
+{
+ "case": "C0056",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.98,
+   "wall": 0.99,
+   "tok": {
+    "prompt": 959,
+    "output": 156,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000249,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.19,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 8365,
+    "output": 255,
+    "reasoning": null,
+    "cache_hit": 8064
+   },
+   "error": null,
+   "usd": 0.000445,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Rack",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps the rig Clean -> Rhythm -> Lead -> Clean on each press, sending CC 47 on MIDI channel 2 with values 0 (Clean), 1 (Rhythm), 2 (Lead), then 0 (Clean) again; the current rig name is shown on the display."
+     },
+     {
+      "number": 2,
+      "does": "Sends no MIDI; only resets switch 1's step position back to Clean, so the next press of switch 1 goes to Rhythm again."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps rig Clean -> Rhythm -> Lead -> Clean, sending CC 47 values 0/1/2, names on display",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rig",
+      "channel": 2,
+      "cc": 47,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": 47
+       },
+       {
+        "value": "rhythm",
+        "colour": "amber",
+        "label": "Rhythm",
+        "cc_value": 1,
+        "cc": 47
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 2,
+        "cc": 47
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "No MIDI; resets switch 1's step position back to Clean",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rig",
+      "value": "clean",
+      "channel": 2,
+      "cc": -1,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   47
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Kemper Rack",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps the rig Clean -> Rhythm -> Lead -> Clean on each press, sending CC 47 on MIDI channel 2 with values 0 (Clean), 1 (Rhythm), 2 (Lead), then 0 (Clean) again; the current rig name is shown on the display."
+   },
+   {
+    "number": 2,
+    "does": "Sends no MIDI; only resets switch 1's step position back to Clean, so the next press of switch 1 goes to Rhythm again."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Rack",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "clean",
+     "rhythm",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rig"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "rhythm": "FFA000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rig"
+     },
+     "cases": {
+      "clean": "Clean",
+      "rhythm": "Rhythm",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rig"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rig"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 47,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rig"
+         },
+         "rhythm"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 47,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rig"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 47,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "rig",
+       "value": "clean"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

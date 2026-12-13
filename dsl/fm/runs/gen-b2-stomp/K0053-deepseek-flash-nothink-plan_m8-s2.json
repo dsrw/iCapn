@@ -1,0 +1,305 @@
+{
+ "case": "K0053",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.09,
+   "wall": 1.09,
+   "tok": {
+    "prompt": 973,
+    "output": 155,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000252,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.22,
+   "wall": 1.24,
+   "tok": {
+    "prompt": 8772,
+    "output": 176,
+    "reasoning": null,
+    "cache_hit": 8448
+   },
+   "error": null,
+   "usd": 0.000359,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Chase Bliss Brothers AM left channel on/off on MIDI ch 2 via CC103 (0/127); LED orange."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Chase Bliss Brothers AM right channel on/off on MIDI ch 2 via CC104 (0/127); LED red."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Chase Bliss Clean on/off on MIDI ch 2 via CC102 (0/127); LED white."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching on/off of Brothers AM left channel, LED orange",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brothers_left",
+      "colour": "orange",
+      "label": "LEFT"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching on/off of Brothers AM right channel, LED red",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "brothers_right",
+      "colour": "red",
+      "label": "RIGHT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Latching on/off of Chase Bliss Clean, LED white",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "clean",
+      "colour": "white",
+      "label": "CLEAN"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 15,
+    "checks": 15
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   102,
+   103,
+   104
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Chase Bliss Brothers AM left channel on/off on MIDI ch 2 via CC103 (0/127); LED orange."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Chase Bliss Brothers AM right channel on/off on MIDI ch 2 via CC104 (0/127); LED red."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Chase Bliss Clean on/off on MIDI ch 2 via CC102 (0/127); LED white."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "brothers_left": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 103
+    },
+    "state": "brothers_left_on"
+   },
+   "brothers_right": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 104
+    },
+    "state": "brothers_right_on"
+   },
+   "clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "clean_on"
+   }
+  },
+  "state": [
+   {
+    "id": "brothers_left_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "brothers_right_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "clean_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "brothers_left_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "LEFT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "brothers_left_on"
+      },
+      {
+       "op": "effect",
+       "ref": "brothers_left",
+       "on": {
+        "get": "brothers_left_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "brothers_right_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIGHT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "brothers_right_on"
+      },
+      {
+       "op": "effect",
+       "ref": "brothers_right",
+       "on": {
+        "get": "brothers_right_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "clean_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "clean_on"
+      },
+      {
+       "op": "effect",
+       "ref": "clean",
+       "on": {
+        "get": "clean_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 15
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 15,
+  "passed": 15,
+  "fails": []
+ },
+ "invented": []
+}

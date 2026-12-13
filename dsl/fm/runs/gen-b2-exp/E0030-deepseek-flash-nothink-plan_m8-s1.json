@@ -1,0 +1,268 @@
+{
+ "case": "E0030",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.89,
+   "wall": 0.9,
+   "tok": {
+    "prompt": 985,
+    "output": 115,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000245,
+   "net_wait": 0.0
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.2,
+   "wall": 1.2,
+   "tok": {
+    "prompt": 1025,
+    "output": 159,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000273,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 0.9,
+   "wall": 0.94,
+   "tok": {
+    "prompt": 9080,
+    "output": 124,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002534,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "expression 1",
+     "toe switch",
+     "footswitch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles fuzz bypass on channel 1: CC50, value 0 = off (LED off/dim), value 127 = on (LED lit)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Rocks to sweep the wah position on channel 1: CC11, 0-127; toe switch toggles wah bypass on channel 1: CC49, value 0 = bypassed (off), value 127 = engaged (on, LED lit)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle fuzz bypass on/off (ch1 CC50)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "green",
+      "label": "FUZZ"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Rock to sweep wah position (CC11); toe switch toggles wah bypass (CC49)",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 8,
+    "checks": 8
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   11,
+   49,
+   50
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_redone": "The request mentions 3 controls (expression 1; toe switch; footswitch 1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "expression 1",
+   "toe switch",
+   "footswitch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles fuzz bypass on channel 1: CC50, value 0 = off (LED off/dim), value 127 = on (LED lit)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Rocks to sweep the wah position on channel 1: CC11, 0-127; toe switch toggles wah bypass on channel 1: CC49, value 0 = bypassed (off), value 127 = engaged (on, LED lit)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "position": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 11
+    },
+    "state": "wah_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "fuzz_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 8
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 8,
+  "passed": 8,
+  "fails": []
+ },
+ "invented": []
+}

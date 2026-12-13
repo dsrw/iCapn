@@ -1,0 +1,505 @@
+{
+ "case": "E0033",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.36,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 1035,
+    "output": 346,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000538,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.55,
+   "wall": 1.6,
+   "tok": {
+    "prompt": 10415,
+    "output": 412,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.003243,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Katana MkII (MIDI ch 10)",
+    "controls_mentioned": [
+     "footswitch 1",
+     "footswitch 2",
+     "footswitch 3",
+     "footswitch 4",
+     "footswitch 5",
+     "expression pedal on exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles booster on/off: bypass ch10 CC16 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+     },
+     {
+      "number": 2,
+      "does": "Toggles mod on/off: bypass ch10 CC17 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+     },
+     {
+      "number": 3,
+      "does": "Toggles FX on/off: bypass ch10 CC18 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off: bypass ch10 CC19 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off: bypass ch10 CC20 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch engages/toggles wah via bypass ch10 CC23 (127 = on, 0 = off); sweep sends CC22 on ch10 (0-127)."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle booster on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "booster",
+      "colour": "green",
+      "label": "BOOSTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle mod on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "mod",
+      "colour": "green",
+      "label": "MOD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle FX on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx",
+      "colour": "green",
+      "label": "FX"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off, green LED when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah toe switch toggles wah, sweep sends CC22",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 10,
+      "cc": 22
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 21,
+    "checks": 21
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Katana MkII (MIDI ch 10)",
+  "controls_mentioned": [
+   "footswitch 1",
+   "footswitch 2",
+   "footswitch 3",
+   "footswitch 4",
+   "footswitch 5",
+   "expression pedal on exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles booster on/off: bypass ch10 CC16 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+   },
+   {
+    "number": 2,
+    "does": "Toggles mod on/off: bypass ch10 CC17 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+   },
+   {
+    "number": 3,
+    "does": "Toggles FX on/off: bypass ch10 CC18 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off: bypass ch10 CC19 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb on/off: bypass ch10 CC20 (127 = on, 0 = off), switch LED green when on, off when bypassed."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Wah: toe switch engages/toggles wah via bypass ch10 CC23 (127 = on, 0 = off); sweep sends CC22 on ch10 (0-127)."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Katana MkII (MIDI ch 10)",
+   "default_channel": 1
+  },
+  "bindings": {
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 23
+    },
+    "state": "wah_on"
+   },
+   "booster": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 16
+    },
+    "state": "booster_on"
+   },
+   "mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 17
+    },
+    "state": "mod_on"
+   },
+   "fx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 18
+    },
+    "state": "fx_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 19
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 20
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "booster_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "booster_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BOOSTER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "booster_on"
+      },
+      {
+       "op": "effect",
+       "ref": "booster",
+       "on": {
+        "get": "booster_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "mod_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "mod",
+       "on": {
+        "get": "mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx",
+       "on": {
+        "get": "fx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 10,
+        "cc": 22,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 21,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 21,
+  "fails": []
+ },
+ "invented": []
+}

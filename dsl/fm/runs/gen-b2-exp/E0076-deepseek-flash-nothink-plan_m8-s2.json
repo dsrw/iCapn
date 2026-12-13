@@ -1,0 +1,458 @@
+{
+ "case": "E0076",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.11,
+   "wall": 1.12,
+   "tok": {
+    "prompt": 1003,
+    "output": 210,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.000327,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.86,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 10195,
+    "output": 345,
+    "reasoning": null,
+    "cache_hit": 9856
+   },
+   "error": null,
+   "usd": 0.000575,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GT-1000 ch 15",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles loop on/off: bypass ch15 CC89."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay on/off: bypass ch15 CC90."
+     },
+     {
+      "number": 3,
+      "does": "Toggles reverb on/off: bypass ch15 CC91."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: sends CC87 value 127."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles solo boost on/off (bypass ch15 CC88); sweep sends CC85 (gain)."
+     },
+     {
+      "number": 2,
+      "does": "Sends master volume on CC86."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "loop",
+      "colour": "green",
+      "label": "LOOP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo, sends CC87 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 87,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles solo boost; sweep sends CC85 gain",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "solo_boost",
+      "channel": 15,
+      "cc": 85
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Sends master volume on CC86",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 15,
+      "cc": 86
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 13,
+    "checks": 13
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "GT-1000 ch 15",
+  "controls_mentioned": [
+   "exp1",
+   "exp2",
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles loop on/off: bypass ch15 CC89."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay on/off: bypass ch15 CC90."
+   },
+   {
+    "number": 3,
+    "does": "Toggles reverb on/off: bypass ch15 CC91."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo: sends CC87 value 127."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe switch toggles solo boost on/off (bypass ch15 CC88); sweep sends CC85 (gain)."
+   },
+   {
+    "number": 2,
+    "does": "Sends master volume on CC86."
+   }
+  ],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GT-1000 ch 15",
+   "default_channel": 1
+  },
+  "bindings": {
+   "solo_boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 88
+    },
+    "state": "solo_boost_on"
+   },
+   "loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 89
+    },
+    "state": "loop_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 90
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 91
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "solo_boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "loop_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "loop",
+       "on": {
+        "get": "loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 87,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "solo_boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "solo_boost",
+       "on": {
+        "get": "solo_boost_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 85,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 86,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 13,
+  "checks": 13
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 13,
+  "passed": 13,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,348 @@
+{
+ "case": "K0026",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 2,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.06,
+   "wall": 1.07,
+   "tok": {
+    "prompt": 986,
+    "output": 183,
+    "reasoning": null,
+    "cache_hit": 768
+   },
+   "error": null,
+   "usd": 0.00029,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.5,
+   "wall": 1.54,
+   "tok": {
+    "prompt": 9087,
+    "output": 256,
+    "reasoning": null,
+    "cache_hit": 8832
+   },
+   "error": null,
+   "usd": 0.000437,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 M9",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles FX unit 1 on/off on ch 1 via CC11 (0 = off, 127 = on)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles FX unit 2 on/off on ch 1 via CC12 (0 = off, 127 = on)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles FX unit 3 on/off on ch 1 via CC13 (0 = off, 127 = on)."
+     },
+     {
+      "number": 4,
+      "does": "Sends tap tempo on ch 1 via CC64 with value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles FX unit 1 on/off via CC11",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_unit_1",
+      "colour": "red",
+      "label": "FX1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles FX unit 2 on/off via CC12",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_unit_2",
+      "colour": "green",
+      "label": "FX2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggles FX unit 3 on/off via CC13",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_unit_3",
+      "colour": "blue",
+      "label": "FX3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   11,
+   12,
+   13,
+   64
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Line 6 M9",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles FX unit 1 on/off on ch 1 via CC11 (0 = off, 127 = on)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles FX unit 2 on/off on ch 1 via CC12 (0 = off, 127 = on)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles FX unit 3 on/off on ch 1 via CC13 (0 = off, 127 = on)."
+   },
+   {
+    "number": 4,
+    "does": "Sends tap tempo on ch 1 via CC64 with value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 M9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_unit_1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 11
+    },
+    "state": "fx_unit_1_on"
+   },
+   "fx_unit_2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 12
+    },
+    "state": "fx_unit_2_on"
+   },
+   "fx_unit_3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 13
+    },
+    "state": "fx_unit_3_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_unit_1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_unit_2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_unit_3_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_unit_1_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FX1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_unit_1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_unit_1",
+       "on": {
+        "get": "fx_unit_1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_unit_2_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FX2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_unit_2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_unit_2",
+       "on": {
+        "get": "fx_unit_2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_unit_3_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FX3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_unit_3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_unit_3",
+       "on": {
+        "get": "fx_unit_3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

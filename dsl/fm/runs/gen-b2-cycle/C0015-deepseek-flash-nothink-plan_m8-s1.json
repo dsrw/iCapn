@@ -1,0 +1,383 @@
+{
+ "case": "C0015",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.07,
+   "wall": 1.08,
+   "tok": {
+    "prompt": 976,
+    "output": 150,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000285,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.88,
+   "wall": 1.93,
+   "tok": {
+    "prompt": 8586,
+    "output": 446,
+    "reasoning": null,
+    "cache_hit": 1024
+   },
+   "error": null,
+   "usd": 0.00281,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC mini",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles amp on/off via ch8 CC44 bypass (green when on)."
+     },
+     {
+      "number": 2,
+      "does": "Press advances scene A>B>C>D>E>F>G>H then wraps to A, sending ch8 CC43 values 0-7 in that order; display shows the letter."
+     },
+     {
+      "number": 3,
+      "does": "Press returns to scene A, sending ch8 CC43 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle amp on/off via CC44, green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "amp",
+      "colour": "green",
+      "label": "Amp"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Cycle scenes A-H, wrapping, CC43 values 0-7",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 8,
+      "cc": 43,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "white",
+        "label": "A",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "B",
+        "colour": "white",
+        "label": "B",
+        "cc_value": 1,
+        "cc": -1
+       },
+       {
+        "value": "C",
+        "colour": "white",
+        "label": "C",
+        "cc_value": 2,
+        "cc": -1
+       },
+       {
+        "value": "D",
+        "colour": "white",
+        "label": "D",
+        "cc_value": 3,
+        "cc": -1
+       },
+       {
+        "value": "E",
+        "colour": "white",
+        "label": "E",
+        "cc_value": 4,
+        "cc": -1
+       },
+       {
+        "value": "F",
+        "colour": "white",
+        "label": "F",
+        "cc_value": 5,
+        "cc": -1
+       },
+       {
+        "value": "G",
+        "colour": "white",
+        "label": "G",
+        "cc_value": 6,
+        "cc": -1
+       },
+       {
+        "value": "H",
+        "colour": "white",
+        "label": "H",
+        "cc_value": 7,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Jump back to scene A, CC43 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "scene",
+      "value": "A",
+      "channel": 8,
+      "cc": 43,
+      "cc_value": 0,
+      "colour": "blue",
+      "label": "Scene A"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   43,
+   44
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "QC mini",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles amp on/off via ch8 CC44 bypass (green when on)."
+   },
+   {
+    "number": 2,
+    "does": "Press advances scene A>B>C>D>E>F>G>H then wraps to A, sending ch8 CC43 values 0-7 in that order; display shows the letter."
+   },
+   {
+    "number": 3,
+    "does": "Press returns to scene A, sending ch8 CC43 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 3.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC mini",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 44
+    },
+    "state": "amp_on"
+   }
+  },
+  "state": [
+   {
+    "id": "amp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "amp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Amp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "amp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "amp",
+       "on": {
+        "get": "amp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "FFFFFF",
+      "B": "FFFFFF",
+      "C": "FFFFFF",
+      "D": "FFFFFF",
+      "E": "FFFFFF",
+      "F": "FFFFFF",
+      "G": "FFFFFF",
+      "H": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "H": "H"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 43,
+        "value": {
+         "match": {
+          "get": "scene"
+         },
+         "cases": {
+          "A": 0,
+          "B": 1,
+          "C": 2,
+          "D": 3,
+          "E": 4,
+          "F": 5,
+          "G": 6,
+          "H": 7
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "0000FF",
+    "label": "Scene A",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "scene",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 43,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 3.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

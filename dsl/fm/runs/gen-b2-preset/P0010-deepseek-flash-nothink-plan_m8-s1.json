@@ -1,0 +1,430 @@
+{
+ "case": "P0010",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.14,
+   "wall": 1.15,
+   "tok": {
+    "prompt": 963,
+    "output": 236,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000384,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.43,
+   "wall": 1.45,
+   "tok": {
+    "prompt": 8995,
+    "output": 370,
+    "reasoning": null,
+    "cache_hit": 1280
+   },
+   "error": null,
+   "usd": 0.002766,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Stadium",
+    "controls_mentioned": [
+     "FS1",
+     "FS2",
+     "FS3",
+     "FS4",
+     "FS5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Program Change 110 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Program Change 111 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Program Change 112 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles the Klon block on/off via CC49 on MIDI channel 15 (value 127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends tap tempo: CC64, value 127, on MIDI channel 15."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset via PC 110, lit when current (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "110",
+      "member": "none",
+      "channel": 15,
+      "program": 110,
+      "colour": "red",
+      "label": "PC110"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset via PC 111, lit when current (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "111",
+      "member": "none",
+      "channel": 15,
+      "program": 111,
+      "colour": "green",
+      "label": "PC111"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset via PC 112, lit when current (radio)",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "112",
+      "member": "none",
+      "channel": 15,
+      "program": 112,
+      "colour": "blue",
+      "label": "PC112"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Klon block on/off via CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "klon",
+      "colour": "yellow",
+      "label": "Klon"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 15,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   15
+  ],
+  "ccs": [
+   49,
+   64
+  ],
+  "programs": [
+   110,
+   111,
+   112
+  ],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "Helix Stadium",
+  "controls_mentioned": [
+   "FS1",
+   "FS2",
+   "FS3",
+   "FS4",
+   "FS5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Program Change 110 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Program Change 111 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Program Change 112 on MIDI channel 15 to recall preset; radio behaviour, lit when it is the current preset."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles the Klon block on/off via CC49 on MIDI channel 15 (value 127 on, 0 off)."
+   },
+   {
+    "number": 5,
+    "does": "Press sends tap tempo: CC64, value 127, on MIDI channel 15."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 2.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Stadium",
+   "default_channel": 1
+  },
+  "bindings": {
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 49
+    },
+    "state": "klon_on"
+   }
+  },
+  "state": [
+   {
+    "id": "klon_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "110",
+     "111",
+     "112"
+    ],
+    "default": "110"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "110"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC110",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "110"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 110
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "111"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC111",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "111"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 111
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "112"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC112",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "112"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 15,
+        "program": 112
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "klon_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "klon_on"
+      },
+      {
+       "op": "effect",
+       "ref": "klon",
+       "on": {
+        "get": "klon_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 15,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 0,
+ "model_secs": 2.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

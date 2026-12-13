@@ -1,0 +1,546 @@
+{
+ "case": "C0072",
+ "target": "deepseek-flash-nothink",
+ "mode": "plan/m8",
+ "seed": 1,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 0.97,
+   "wall": 0.98,
+   "tok": {
+    "prompt": 985,
+    "output": 155,
+    "reasoning": null,
+    "cache_hit": 640
+   },
+   "error": null,
+   "usd": 0.000293,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.44,
+   "wall": 1.48,
+   "tok": {
+    "prompt": 8385,
+    "output": 346,
+    "reasoning": null,
+    "cache_hit": 1152
+   },
+   "error": null,
+   "usd": 0.002592,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.21,
+   "wall": 1.23,
+   "tok": {
+    "prompt": 8750,
+    "output": 308,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000549,
+   "net_wait": 0.0
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 1.33,
+   "wall": 1.37,
+   "tok": {
+    "prompt": 8750,
+    "output": 308,
+    "reasoning": null,
+    "cache_hit": 8320
+   },
+   "error": null,
+   "usd": 0.000549,
+   "net_wait": 0.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI-to-DMX stage lighting controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles on channel 16 via CC 1: from Blackout, first press goes to Warm (CC 1 value 20), then Full (CC 1 value 127), then Warm (value 20), Full, Warm... never returning to Blackout on its own; LED off for Blackout, orange for Warm, white for Full."
+     },
+     {
+      "number": 2,
+      "does": "Blackout on channel 16: sends CC 1 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps Blackout -> Warm -> Full -> Warm -> Full... (never back to Blackout), sending CC1 values",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "lights",
+      "transitions": [
+       {
+        "from": "blackout",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       },
+       {
+        "from": "warm",
+        "to": "full",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "full",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       }
+      ],
+      "looks": [
+       {
+        "value": "blackout",
+        "colour": "off",
+        "label": "Blackout"
+       },
+       {
+        "value": "warm",
+        "colour": "orange",
+        "label": "Warm"
+       },
+       {
+        "value": "full",
+        "colour": "white",
+        "label": "Full"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends Blackout: CC1 value 0 on channel 16",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 1,
+      "value": 0,
+      "release_value": -1,
+      "colour": "dark",
+      "label": "Blackout"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": null,
+   "behaviour": {
+    "passed": 18,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI-to-DMX stage lighting controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles on channel 16 via CC 1: from Blackout, first press goes to Warm (CC 1 value 20), then Full (CC 1 value 127), then Warm (value 20), Full, Warm... never returning to Blackout on its own; LED off for Blackout, orange for Warm, white for Full."
+     },
+     {
+      "number": 2,
+      "does": "Blackout on channel 16: sends CC 1 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps Blackout -> Warm -> Full -> Warm -> Full... (never back to Blackout), sending CC1 values",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "lights",
+      "transitions": [
+       {
+        "from": "blackout",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       },
+       {
+        "from": "warm",
+        "to": "full",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "full",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       }
+      ],
+      "looks": [
+       {
+        "value": "blackout",
+        "colour": "dark",
+        "label": "Blackout"
+       },
+       {
+        "value": "warm",
+        "colour": "orange",
+        "label": "Warm"
+       },
+       {
+        "value": "full",
+        "colour": "white",
+        "label": "Full"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends Blackout: CC1 value 0 on channel 16",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 1,
+      "value": 0,
+      "release_value": -1,
+      "colour": "dark",
+      "label": "Blackout"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Steps Blackout -> Warm -> Full -> Warm -> Full... (never back to Blackout), sending CC1 values\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"lights\", \"transitions\": [{\"from\": \"blackout\", \"to\": \"warm\", \"channel\": 16, \"cc\": 1, \"cc_value\": 20}, {\"from\": \"warm\", \"to\": \"full\", \"channel\": 16, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"full\", \"to\": \"warm\", \"channel\": 16, \"cc\": 1, \"cc_value\": 20}], \"looks\": [{\"value\": \"blackout\", \"colour\": \"off\", \"label\": \"Blackout\"}, {\"value\": \"warm\", \"colour\": \"orange\", \"label\": \"Warm\"}, {\"value\": \"full\", \"colour\": \"white\", \"label\": \"Full\"}], \"release_value\": -1}}, \"sw2\": {\"what_it_must_do\": \"Sends Blackout: CC1 value 0 on channel 16\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 16, \"cc\": 1, \"value\": 0, \"release_value\": -1, \"colour\": \"dark\", \"label\": \"Blackout\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: led 1 want dark got neutral (FFFFFF)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 18,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI-to-DMX stage lighting controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles on channel 16 via CC 1: from Blackout, first press goes to Warm (CC 1 value 20), then Full (CC 1 value 127), then Warm (value 20), Full, Warm... never returning to Blackout on its own; LED off for Blackout, orange for Warm, white for Full."
+     },
+     {
+      "number": 2,
+      "does": "Blackout on channel 16: sends CC 1 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps Blackout -> Warm -> Full -> Warm -> Full... (never back to Blackout), sending CC1 values",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "lights",
+      "transitions": [
+       {
+        "from": "blackout",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       },
+       {
+        "from": "warm",
+        "to": "full",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 127
+       },
+       {
+        "from": "full",
+        "to": "warm",
+        "channel": 16,
+        "cc": 1,
+        "cc_value": 20
+       }
+      ],
+      "looks": [
+       {
+        "value": "blackout",
+        "colour": "dark",
+        "label": "Blackout"
+       },
+       {
+        "value": "warm",
+        "colour": "orange",
+        "label": "Warm"
+       },
+       {
+        "value": "full",
+        "colour": "white",
+        "label": "Full"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Sends Blackout: CC1 value 0 on channel 16",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 1,
+      "value": 0,
+      "release_value": -1,
+      "colour": "dark",
+      "label": "Blackout"
+     }
+    }
+   },
+   "errors": [],
+   "feedback_in": "Your previous answer was:\n{\"sw1\": {\"what_it_must_do\": \"Steps Blackout -> Warm -> Full -> Warm -> Full... (never back to Blackout), sending CC1 values\", \"pattern\": {\"pattern\": \"state_machine\", \"selector\": \"lights\", \"transitions\": [{\"from\": \"blackout\", \"to\": \"warm\", \"channel\": 16, \"cc\": 1, \"cc_value\": 20}, {\"from\": \"warm\", \"to\": \"full\", \"channel\": 16, \"cc\": 1, \"cc_value\": 127}, {\"from\": \"full\", \"to\": \"warm\", \"channel\": 16, \"cc\": 1, \"cc_value\": 20}], \"looks\": [{\"value\": \"blackout\", \"colour\": \"dark\", \"label\": \"Blackout\"}, {\"value\": \"warm\", \"colour\": \"orange\", \"label\": \"Warm\"}, {\"value\": \"full\", \"colour\": \"white\", \"label\": \"Full\"}], \"release_value\": -1}}, \"sw2\": {\"what_it_must_do\": \"Sends Blackout: CC1 value 0 on channel 16\", \"pattern\": {\"pattern\": \"send_on_press\", \"channel\": 16, \"cc\": 1, \"value\": 0, \"release_value\": -1, \"colour\": \"dark\", \"label\": \"Blackout\"}}}\n\nIt was tested on the controller and failed these checks (want = what the user asked for, got = what your configuration did):\n- press 2: led 1 want dark got neutral (FFFFFF)\n\nFix the configuration so that it does what the user asked.",
+   "behaviour": {
+    "passed": 18,
+    "checks": 19
+   }
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   1
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "layout_raw": {
+  "device": "MIDI-to-DMX stage lighting controller",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles on channel 16 via CC 1: from Blackout, first press goes to Warm (CC 1 value 20), then Full (CC 1 value 127), then Warm (value 20), Full, Warm... never returning to Blackout on its own; LED off for Blackout, orange for Warm, white for Full."
+   },
+   {
+    "number": 2,
+    "does": "Blackout on channel 16: sends CC 1 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "wall": 5.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI-to-DMX stage lighting controller",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "lights",
+    "type": "enum",
+    "values": [
+     "blackout",
+     "warm",
+     "full"
+    ],
+    "default": "blackout"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "lights"
+     },
+     "cases": {
+      "blackout": "000000",
+      "warm": "FF8000",
+      "full": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "lights"
+     },
+     "cases": {
+      "blackout": "Blackout",
+      "warm": "Warm",
+      "full": "Full"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "lights"
+         },
+         "blackout"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "lights",
+         "value": "warm"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 16,
+          "cc": 1,
+          "value": 20
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "lights"
+           },
+           "warm"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "lights",
+           "value": "full"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 16,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "lights"
+             },
+             "full"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "lights",
+             "value": "warm"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 16,
+              "cc": 1,
+              "value": 20
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "Blackout",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 5.0,
+ "n_calls": 4,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 18,
+  "fails": [
+   "press 2: led 1 want dark got neutral (FFFFFF)"
+  ]
+ },
+ "invented": []
+}

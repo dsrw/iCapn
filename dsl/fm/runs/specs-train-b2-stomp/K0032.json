@@ -1,0 +1,89 @@
+{
+ "name": "K0032",
+ "steps": [
+  {
+   "comment": "press 3: held",
+   "switch": 3,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc21 127"
+   ]
+  },
+  {
+   "comment": "release 3",
+   "switch": 3,
+   "action": "release",
+   "expect_midi": [
+    "cc ch4 cc21 64"
+   ]
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc15 127"
+   ],
+   "led": {
+    "2": "neutral"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: polymoon on",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc14 127"
+   ],
+   "led": {
+    "1": "purple"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 1: polymoon off",
+   "switch": 1,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc14 0"
+   ],
+   "led": {
+    "1": "dark"
+   }
+  },
+  {
+   "comment": "release 1",
+   "switch": 1,
+   "action": "release",
+   "expect_midi": []
+  },
+  {
+   "comment": "press 2",
+   "switch": 2,
+   "action": "press",
+   "expect_midi": [
+    "cc ch4 cc15 127"
+   ],
+   "led": {
+    "2": "neutral"
+   }
+  },
+  {
+   "comment": "release 2",
+   "switch": 2,
+   "action": "release",
+   "expect_midi": []
+  }
+ ]
+}
