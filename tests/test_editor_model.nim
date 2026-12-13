@@ -120,7 +120,7 @@ suite "snapshots":
 
   test "a snapshots group manages what it contains and picks inside it":
     var d = rig()
-    check d.find_group("song")["contains"].get_elems.map_it(it.get_str) == @["amps", "drive", "delay"]
+    check d.find_group("song")["contains"].get_elems.map_it(it.get_str) == @["drive", "delay", "amps"]   # effects, then groups
     check d.managed_by("song") == @["drive", "delay"] and d.picked_in("song") == @["amps"]
     check d.box_of("amps")["id"].get_str == "song"
     var r = d.add_snapshot("song", "Verse"); d = r.doc
@@ -285,3 +285,35 @@ suite "switches":
     check switch_title(d.find_switch(n), n) == humanize(id)
     let o = d.make_standard(n)
     if o.refused.len == 0: check o.doc.find_switch(n)["name"].get_str == humanize(id)
+
+suite "where new things go":
+  proc songs(): JsonNode = parse_file(Root / "dsl/examples/snapshot-groups.json")
+  proc contents(d: JsonNode, gid: string): seq[string] =
+    d.find_group(gid)["contains"].get_elems.map_it(it.get_str)
+
+  test "a snapshots group holds its effects before its groups":
+    check songs().effects_first(songs().contents("songs")) == @["delay", "amps", "drives"]
+    let d = songs().move_group("amps", "songs", "drives").doc   # any edit tidies
+    check d.contents("songs") == @["delay", "amps", "drives"]
+    compiles d
+
+  test "a group's + puts the new one right after it":
+    var r = songs().add_group("Group 4")
+    var d = r.doc.move_group(r.id, "songs", r.doc.item_after("songs", "amps")).doc
+    check d.contents("songs") == @["delay", "amps", "group_4", "drives"]
+    r = songs().add_group("Group 4")
+    d = r.doc.move_group(r.id, "songs", r.doc.item_after("songs", "drives")).doc
+    check d.contents("songs") == @["delay", "amps", "drives", "group_4"]
+    compiles d
+
+  test "an effect's + puts the new one right after it, before the groups":
+    let s = songs().move_group("amps", "songs", "drives").doc
+    let r = s.add_effect("Effect 9", "songs", s.item_after("songs", "delay"))
+    check r.doc.contents("songs") == @["delay", "effect_9", "amps", "drives"]
+    compiles r.doc
+
+  test "along the rig, a group's + puts the new one right after it":
+    let r = songs().add_group("Group 4")
+    let d = r.doc.move_group(r.id, "", r.doc.item_after("", "amps")).doc
+    let ids = d["groups"].get_elems.map_it(it["id"].get_str)
+    check ids.find("group_4") == ids.find("amps") + 1

@@ -304,8 +304,12 @@ proc styled(n: VNode, css: string): VNode =
 
 # --- making things ---------------------------------------------------------------------------
 
-proc new_effect(gid = "") =
-  let r = doc.add_effect("Effect " & $(doc{"bindings"}.obj_len + 1), gid)
+proc new_effect(gid = "", after = "") =
+  ## A new effect: in group `gid` if given, right after `after` (the one
+  ## whose + made it).
+  let g = if gid == "": nil else: doc.find_group(gid)
+  let before = if g != nil and g.is_snapshots and after != "": doc.item_after(gid, after) else: ""
+  let r = doc.add_effect("Effect " & $(doc{"bindings"}.obj_len + 1), gid, before)
   commit(r.doc)
   pick(sk_effect, r.id)
 
@@ -317,12 +321,11 @@ proc new_group(): string =
   pick(sk_group, r.id)
   r.id
 
-proc new_group_in(inside: string) =
-  ## Another group beside the last: in the snapshots group `inside`, or ("")
-  ## at the end of the rig.
+proc new_group_in(inside, after: string) =
+  ## Another group right after `after` (the one whose + made it): in the
+  ## snapshots group `inside`, or ("") along the rig.
   let r = doc.add_group(next_group_name())
-  if inside == "": commit(r.doc)
-  elif not commit(r.doc.move_group(r.id, inside)): return
+  if not commit(r.doc.move_group(r.id, inside, r.doc.item_after(inside, after))): return
   pick(sk_group, r.id)
 
 proc new_snapshot(gid: string) =
@@ -497,7 +500,7 @@ proc stomp(id, into: string, plus_in = "-"): VNode =
     if plus_in != "-":
       button(class = "corner", `aria-label` = "Add an effect", title = "Add an effect"):
         text "+"
-        proc onclick(ev: Event, v: VNode) = new_effect(plus_in)
+        proc onclick(ev: Event, v: VNode) = new_effect(plus_in, id)
 
 proc box_class(key: string, extra = ""): string =
   result = "box" & extra
@@ -520,7 +523,7 @@ proc box_corners(g: JsonNode, last: bool, inside: string): seq[VNode] =
   if last:
     result.add buildHtml(button(class = "corner", `aria-label` = "Add a group", title = "Add a group")) do:
       text "+"
-      proc onclick(ev: Event, v: VNode) = new_group_in(inside)
+      proc onclick(ev: Event, v: VNode) = new_group_in(inside, gid)
 
 proc member_box(g: JsonNode, inside = "", last = false): VNode =
   ## A one-at-a-time or any-combination group: its effects in a row.
@@ -574,7 +577,7 @@ proc snapshots_box(g: JsonNode, last: bool): VNode =
   ## A snapshots group: what it contains (effects and groups), then its
   ## snapshots.
   let gid = g["id"].get_str
-  let contents = g{"contains"}.get_elems.map_it(it.get_str)
+  let contents = doc.effects_first(g{"contains"}.get_elems.map_it(it.get_str))
   let snaps = doc.snapshots_of(gid)
   var last_effect, last_group = ""
   for x in contents:

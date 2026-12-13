@@ -218,9 +218,9 @@ proc free_cc*(doc: JsonNode, start = 20): int =
 
 proc add_member(doc: JsonNode, gid, effect_id: string, before = ""): Outcome
 
-proc add_effect*(doc: JsonNode, name: string, gid = ""): tuple[doc: JsonNode, id: string] =
+proc add_effect*(doc: JsonNode, name: string, gid = "", before = ""): tuple[doc: JsonNode, id: string] =
   ## A new effect with its own on/off memory, so snapshots and lights agree
-  ## about it. In a group it's added to it.
+  ## about it. In a group it's added to it (before `before`, or at the end).
   let d = doc.copy
   d.ensure("bindings", JObject)
   d.ensure("state", JArray)
@@ -230,7 +230,7 @@ proc add_effect*(doc: JsonNode, name: string, gid = ""): tuple[doc: JsonNode, id
   let st = slug(id & "_on", ids)
   d["state"].add %*{"id": st, "type": "bool", "default": false}
   d["bindings"][id] = %*{"name": name, "bypass": {"type": "cc", "cc": free_cc(d)}, "state": st}
-  if gid != "": return (add_member(d, gid, id).doc, id)
+  if gid != "": return (add_member(d, gid, id, before).doc, id)
   (d, id)
 
 proc patch_object(o, patch: JsonNode) =
@@ -334,9 +334,18 @@ proc picked_in*(doc: JsonNode, gid: string): seq[string] =
     let inner = doc.find_group(x)
     if inner != nil and inner.is_radio: result.add x
 
+proc effects_first*(doc: JsonNode, items: seq[string]): seq[string] =
+  ## A snapshots group's contents in the order they're shown: its effects,
+  ## then its groups (each in their own order).
+  items.filter_it(doc.find_group(it) == nil) & items.filter_it(doc.find_group(it) != nil)
+
 proc tidy(d: JsonNode) =
-  ## After something moved: a snapshot only turns on what its group manages and
-  ## only picks in the groups it contains, with values they still have.
+  ## After something moved: a snapshots group holds its effects before its
+  ## groups, and a snapshot only turns on what its group manages and only
+  ## picks in the groups it contains, with values they still have.
+  for g in d{"groups"}.get_elems:
+    if g{"contains"} != nil:
+      g["contains"] = %d.effects_first(g["contains"].get_elems.map_it(it.get_str))
   for sid, sc in d{"scenes"}.obj:
     let gid = sc{"group"}.get_str
     if gid == "": continue
@@ -368,6 +377,16 @@ proc add_group*(doc: JsonNode, name: string, kind = "radio"): tuple[doc: JsonNod
   else: g["members"] = new_j_object()
   d["groups"].add g
   (d, id)
+
+proc item_after*(doc: JsonNode, inside, after: string): string =
+  ## What follows `after` in the snapshots group `inside` (or, for "", among
+  ## the groups along the rig): where a new thing goes so it lands right
+  ## after the one whose + made it. "" for the end.
+  let order =
+    if inside == "": doc{"groups"}.get_elems.map_it(it{"id"}.get_str)
+    else: doc.find_group(inside){"contains"}.get_elems.map_it(it.get_str)
+  let k = order.find(after)
+  if k >= 0 and k + 1 < order.len: order[k + 1] else: ""
 
 proc rename_group*(doc: JsonNode, gid, name: string): JsonNode =
   result = doc.copy
