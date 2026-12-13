@@ -573,3 +573,40 @@ suite "a switch's label":
     check d2.find_switch(5){"label"} == nil
     compiles d2
     check not d.label_of(d.find_switch(10))[0]      # a concat: shown as words
+
+suite "memories":
+  proc pedal(): JsonNode =
+    var (d, _) = fresh().add_effect("Reverb")
+    d.set_up_switch(7)
+
+  test "a memory with modes: stepped through, renamed, modes renamed and added":
+    var (d, m) = pedal().add_memory(true)
+    d = d.add_step(7, at("press"), Job(kind: "mem_next", value: m)).doc
+    d = d.add_step(7, at("press"), Job(kind: "if", cond: %*{"eq": [{"get": m}, "two"]})).doc
+    let c0 = d.find_switch(7)
+    check d.step_items(c0, c0["on"]["press"]).map_it(it.kind) == @["self_toggle", "mem_next", "if"]
+    d = d.set_light(7, LightRule(follows: "mem:" & m, off_hex: "000000"))
+    compiles d
+    var id: string
+    (d, id) = d.rename_memory(m, "Loop state")
+    check id == "loop_state"
+    check d.switch_memories(d.find_switch(7)) == @["loop_state"]
+    let o = d.set_modes("loop_state", @["Recording", "Two", "Playing"])
+    check o.refused.len == 0
+    d = o.doc
+    check d.mode_values("loop_state") == @["recording", "two", "playing"]
+    check d.find_switch(7)["color"]["cases"].keys_list == @["recording", "two"]
+    compiles d
+    check d.set_modes("loop_state", @["Recording"]).refused.len == 1   # "two" is tested by the if
+    let o2 = d.set_modes("loop_state", @["Rec", "Two"])
+    check o2.refused.len == 0
+    check o2.doc.find_switch(7)["color"]["cases"].keys_list == @["rec", "two"]
+    compiles o2.doc
+
+  test "an on/off memory: flipped and set":
+    var (d, m) = pedal().add_memory(false)
+    d = d.add_step(7, at("press"), Job(kind: "mem_flip", value: m)).doc
+    d = d.add_step(7, at("release"), Job(kind: "mem_set", value: m, group: "off")).doc
+    let c = d.find_switch(7)
+    check d.step_items(c, c["on"]["release"])[0].kind == "mem_set"
+    compiles d

@@ -250,7 +250,11 @@ What it costs, today:
    each mode of a memory, one colour, or off. Colours come from the palette;
    ones that aren't in it are kept and shown as they are. What the screen
    shows for it is a form too: its short name, some text, or a word for
-   each mode of a memory. Other steps (if, after, scenes) show as sentences and can be
-   moved or taken out but not yet edited; conditions, new memories and
-   "show the parts" are next.
+   each mode of a memory. Memories of their own (not an effect's or a
+   group's) are made from "+ step" (a new on/off one to flip, or one with
+   modes to step through), flipped, set and stepped through by steps, and
+   listed under the switch's Memories: name (its id, so renaming rewrites
+   what reads it) and modes (renamed everywhere; one still named by a step
+   or condition can't be taken away). Other steps (if, after, scenes) show as sentences and can be
+   moved or taken out but not yet edited; "show the parts" is still to come.
 4. Play-mode tracing.

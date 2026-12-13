@@ -1062,7 +1062,9 @@ proc memory_name*(doc: JsonNode, st: string): string =
       return switch_title(c, c{"index"}.get_int)
   for g in doc{"groups"}.get_elems:
     if g{"state"}.get_str == st: return group_name(g)
-  # a memory one switch changes is that switch's (its choice, if it has modes)
+  # a memory with a name that says little, which one switch changes, is that
+  # switch's (its choice, if it has modes)
+  if not (st.len <= 4 or st.starts_with("memory_") or st.any_it(it in {'0'..'9'})): return humanize(st)
   var by: seq[JsonNode]
   proc look(x: JsonNode): bool =
     if x == nil: return false
@@ -1250,7 +1252,8 @@ type
   Job* = object
     ## A step to add, as the menu offers it.
     kind*: string          ## flip, turn_on, turn_off, pick, next, send, self_toggle,
-                           ## if, after
+                           ## if, after, mem_flip, mem_next (`value`: the memory),
+                           ## mem_set (`value` the memory, `group` the mode or on/off)
     effect*, group*, value*: string
     midi*: JsonNode
     cond*: JsonNode        ## an if's condition
@@ -1274,6 +1277,11 @@ proc own_memory*(c: JsonNode): string =
 proc has_memory(d: JsonNode, st: string): bool =
   for s in d{"state"}.get_elems:
     if s{"id"}.get_str == st: return true
+
+proc mode_values*(doc: JsonNode, st: string): seq[string] =
+  for s in doc{"state"}.get_elems:
+    if s{"id"}.get_str == st and s{"type"}.get_str == "enum":
+      return s{"values"}.get_elems.map_it(it.get_str)
 
 proc add_memory(d: JsonNode, st: string) =
   d.ensure("state", JArray)
@@ -1484,6 +1492,11 @@ proc job_steps(d: JsonNode, c: JsonNode, j: Job): seq[JsonNode] =
   of "self_toggle":
     d.add_memory(own_memory(c))
     @[%*{"op": "toggle", "target": own_memory(c)}]
+  of "mem_flip": @[%*{"op": "toggle", "target": j.value}]
+  of "mem_next": @[%*{"op": "cycle", "target": j.value}]
+  of "mem_set":
+    let v = if d.mode_values(j.value).len > 0: %j.group else: %(j.group == "on")
+    @[%*{"op": "set", "target": j.value, "value": v}]
   of "if": @[%*{"op": "if", "cond": j.cond, "then": [], "else": []}]
   of "after":
     let text = $d
@@ -1576,6 +1589,14 @@ proc remove_event*(doc: JsonNode, n: int, ev: string): Outcome =
   ## Take a whole "when…" off switch `n`.
   doc.edit_steps(n, at(ev), proc (d, c, xs: JsonNode) = c["on"].delete ev)
 
+proc is_free_memory*(doc: JsonNode, st: string): bool =
+  ## A memory of its own: not an effect's on/off or a group's pick.
+  if doc.effect_of_memory(st) != "": return false
+  for g in doc{"groups"}.get_elems:
+    if g{"state"}.get_str == st: return false
+  for s in doc{"state"}.get_elems:
+    if s{"id"}.get_str == st: return s{"type"}.get_str in ["bool", "enum"]
+
 proc send_text*(m: JsonNode): string =
   ## A message with its value: "CC 20 = 127 on channel 2".
   if m == nil: return "MIDI"
@@ -1648,11 +1669,20 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
       it.kind = "pick"
       it.group = s{"group"}.get_str
       it.value = s["value"].get_str
-    elif op == "cycle":
+    elif op == "cycle" and not doc.is_free_memory(tgt):
       for g in doc{"groups"}.get_elems:
         if g{"state"}.get_str == s{"target"}.get_str and g{"id"} != nil:
           it.kind = "next"
           it.group = g["id"].get_str
+    elif op in ["toggle", "cycle", "set"] and tgt != "" and doc.is_free_memory(tgt) and
+         (op != "set" or (s{"value"} != nil and s["value"].kind in {JBool, JString})):
+      it.value = tgt
+      case op
+      of "toggle": it.kind = "mem_flip"
+      of "cycle": it.kind = "mem_next"
+      else:
+        it.kind = "mem_set"
+        it.group = if s["value"].kind == JBool: (if s["value"].get_bool: "on" else: "off") else: s["value"].get_str
     elif op == "send":
       it.kind = "send"
       it.midi = s{"midi"}
@@ -1680,11 +1710,6 @@ type
     follows*: string
     on_hex*, off_hex*: string
     cases*: seq[(string, string)]     ## a memory with modes: mode -> colour
-
-proc mode_values*(doc: JsonNode, st: string): seq[string] =
-  for s in doc{"state"}.get_elems:
-    if s{"id"}.get_str == st and s{"type"}.get_str == "enum":
-      return s{"values"}.get_elems.map_it(it.get_str)
 
 proc light_of*(doc: JsonNode, c: JsonNode): (bool, LightRule) =
   ## An advanced switch's light, if it's one of the rules the form edits.
@@ -1812,6 +1837,154 @@ proc label_subjects*(doc: JsonNode, c: JsonNode): seq[(string, string)] =
   for s in doc{"state"}.get_elems:
     if s{"type"}.get_str == "enum":
       result.add ("mem:" & s{"id"}.get_str, "A word for each mode of " & doc.memory_name(s{"id"}.get_str))
+
+# --- memories ---------------------------------------------------------------------------------
+#
+# A memory of its own (`state`, not an effect's or a group's): on/off, or
+# modes. Its id is its name (the format has no separate name), so renaming
+# rewrites every place that reads or changes it.
+
+proc free_memories*(doc: JsonNode): seq[(string, string)] =
+  ## Memories of their own, with what the panel calls them.
+  for s in doc{"state"}.get_elems:
+    let st = s{"id"}.get_str
+    if doc.is_free_memory(st): result.add (st, humanize_first(doc.memory_name(st)))
+
+proc add_memory*(doc: JsonNode, modes: bool): tuple[doc: JsonNode, id: string] =
+  ## A new memory: on/off, or with two modes.
+  let d = doc.copy
+  d.ensure("state", JArray)
+  let taken = all_ids(d)
+  var k = 1
+  while ("memory_" & $k) in taken: inc k
+  let id = "memory_" & $k
+  if modes: d["state"].add %*{"id": id, "type": "enum", "values": ["one", "two"], "default": "one"}
+  else: d["state"].add %*{"id": id, "type": "bool", "default": false}
+  (d, id)
+
+proc rewrite_memory(x: JsonNode, old, new: string) =
+  ## Every read or change of memory `old`, made to `new`.
+  if x == nil: return
+  case x.kind
+  of JArray:
+    for y in x: rewrite_memory(y, old, new)
+  of JObject:
+    for k in ["get", "target"]:
+      if x{k} != nil and x[k].kind == JString and x[k].get_str == old: x[k] = %new
+    if x{"states"} != nil and x["states"].kind == JArray:
+      for i in 0 ..< x["states"].len:
+        if x["states"][i].kind == JString and x["states"][i].get_str == old: x["states"].elems[i] = %new
+    for _, v in x: rewrite_memory(v, old, new)
+  else: discard
+
+proc rename_memory*(doc: JsonNode, st, name: string): tuple[doc: JsonNode, id: string] =
+  ## Give a memory of its own a new name (its id, from the name).
+  if not doc.is_free_memory(st) or name.strip == "": return (doc, st)
+  let d = doc.copy
+  var taken = all_ids(d)
+  taken.excl st
+  let id = slug(name, taken)
+  if id == st: return (doc, st)
+  for s in d["state"]:
+    if s{"id"}.get_str == st: s["id"] = %id
+  for k in ["controls", "on_midi", "snapshots", "scenes"]:
+    rewrite_memory(d{k}, st, id)
+  (d, id)
+
+proc rewrite_mode(x: JsonNode, st, old, new: string) =
+  ## Every place memory `st`'s mode `old` is named (set, compared, a case), made `new`.
+  if x == nil: return
+  case x.kind
+  of JArray:
+    for y in x: rewrite_mode(y, st, old, new)
+  of JObject:
+    if x{"op"}.get_str == "set" and x{"target"}.get_str == st and x{"value"} == %old: x["value"] = %new
+    if x{"default"} == %old and x{"id"}.get_str == st: x["default"] = %new
+    for k in ["eq", "ne"]:
+      if x{k} != nil and x[k].kind == JArray and x[k].len == 2 and x[k][0] == %*{"get": st} and x[k][1] == %old:
+        x[k].elems[1] = %new
+    let m = if x{"match"} != nil: x["match"] elif x{"op"}.get_str == "match": x{"value"} else: nil
+    if m == %*{"get": st} and x{"cases"} != nil and x["cases"].kind == JObject and x["cases"].has_key(old):
+      var order: seq[(string, JsonNode)]
+      for k, v in x["cases"]: order.add ((if k == old: new else: k), v)
+      let cs = new_j_object()
+      for (k, v) in order: cs[k] = v
+      x["cases"] = cs
+    for _, v in x: rewrite_mode(v, st, old, new)
+  else: discard
+
+proc set_modes*(doc: JsonNode, st: string, names: seq[string]): Outcome =
+  ## A memory's modes, by name, in order: a changed name renames that mode
+  ## everywhere; a new one is added; one taken away must be unused.
+  var decl: JsonNode
+  for s in doc{"state"}.get_elems:
+    if s{"id"}.get_str == st and s{"type"}.get_str == "enum": decl = s
+  if decl == nil: return ok(doc)
+  let old = decl["values"].get_elems.map_it(it.get_str)
+  let d = doc.copy
+  var taken = init_hash_set[string]()
+  var ids: seq[string]
+  for i, n in names:
+    let id = if i < old.len and humanize(old[i]) == n: old[i] else: slug(n, taken)
+    taken.incl id
+    ids.add id
+  # modes taken away: refused while something names them
+  for i in ids.len ..< old.len:
+    let gone = old[i]
+    var used = false
+    proc look(x: JsonNode) =
+      if x == nil: return
+      case x.kind
+      of JArray:
+        for y in x: look(y)
+      of JObject:
+        if x{"op"}.get_str == "set" and x{"target"}.get_str == st and x{"value"} == %gone: used = true
+        for k in ["eq", "ne"]:
+          if x{k} != nil and x[k].kind == JArray and x[k].len == 2 and x[k][0] == %*{"get": st} and x[k][1] == %gone:
+            used = true
+        for _, v in x: look(v)
+      else: discard
+    look(doc{"controls"})
+    look(doc{"on_midi"})
+    if used: return refuse(doc, @["a step or condition that names " & humanize(gone)])
+  for i in 0 ..< min(old.len, ids.len):
+    if old[i] != ids[i]:
+      for k in ["controls", "on_midi", "state"]: rewrite_mode(d{k}, st, old[i], ids[i])
+  for s in d["state"]:
+    if s{"id"}.get_str == st:
+      s["values"] = %ids
+      if s{"default"}.get_str notin ids: s["default"] = %ids[0]
+  # cases for a mode that's gone go too
+  proc prune(x: JsonNode) =
+    if x == nil: return
+    case x.kind
+    of JArray:
+      for y in x: prune(y)
+    of JObject:
+      if x{"match"} == %*{"get": st} and x{"cases"} != nil and x["cases"].kind == JObject:
+        for k in x["cases"].keys_list:
+          if k notin ids: x["cases"].delete k
+      for _, v in x: prune(v)
+    else: discard
+  prune(d{"controls"})
+  ok(d)
+
+proc switch_memories*(doc: JsonNode, c: JsonNode): seq[string] =
+  ## The memories of their own a control reads or changes.
+  var found: seq[string]
+  proc look(x: JsonNode) =
+    if x == nil: return
+    case x.kind
+    of JArray:
+      for y in x: look(y)
+    of JObject:
+      for k in ["get", "target"]:
+        if x{k} != nil and x[k].kind == JString and doc.is_free_memory(x[k].get_str) and x[k].get_str notin found:
+          found.add x[k].get_str
+      for _, v in x: look(v)
+    else: discard
+  for k in ["on", "color", "label", "blink"]: look(c{k})
+  found.filter_it(it != own_memory(c))
 
 proc settle_for_test*(d: JsonNode, n: int) =
   ## `settle` on switch `n`, for the tests.

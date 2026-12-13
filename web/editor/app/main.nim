@@ -1049,6 +1049,11 @@ proc send_editor(m: JsonNode, on_change: proc (m: JsonNode)): VNode =
     choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
            proc (v: string) = upd(%*{"channel": (if v == "": newJNull() else: %parse_int(v))}), cls = "in inl")
 
+proc memory_options(modes: bool): seq[(string, string)] =
+  ## Memories of their own: with modes, or on/off.
+  for (id, name) in free_memories(doc):
+    if (doc.mode_values(id).len > 0) == modes: result.add (id, name)
+
 proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode
 
 proc cond_editor(n: int, c: JsonNode, w: Where, start: int, cond: JsonNode): VNode =
@@ -1091,6 +1096,21 @@ proc step_row(n: int, c: JsonNode, w: Where, xs: JsonNode, idx, total: int, it: 
                  proc (v: string) = replace(Job(kind: "next", group: v)), cls = "in inl")
         of "send":
           send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)))
+        of "mem_flip":
+          span: text "Flip"
+          choice(it.value, memory_options(false), "Memory",
+                 proc (v: string) = replace(Job(kind: "mem_flip", value: v)), cls = "in inl")
+        of "mem_next":
+          span: text "Next mode of"
+          choice(it.value, memory_options(true), "Memory",
+                 proc (v: string) = replace(Job(kind: "mem_next", value: v)), cls = "in inl")
+        of "mem_set":
+          span: text "Set"
+          choice(it.value, free_memories(doc), "Memory", proc (v: string) =
+            replace(Job(kind: "mem_set", value: v, group: doc.subject_values("mem:" & v)[0][0])), cls = "in inl")
+          span: text "to"
+          choice(it.group, doc.subject_values("mem:" & it.value), "Value",
+                 proc (v: string) = replace(Job(kind: "mem_set", value: it.value, group: v)), cls = "in inl")
         of "if":
           cond_editor(n, c, w, it.start, step{"cond"})
         of "after":
@@ -1152,6 +1172,22 @@ proc add_step_menu(n: int, c: JsonNode, w: Where): VNode =
         menu_item("Next in a group or next snapshot", g0 != "", proc () = add(Job(kind: "next", group: g0)))
         menu_item("Send MIDI", true, proc () =
           add(Job(kind: "send", midi: %*{"type": "cc", "cc": doc.free_send_cc, "value": 127})))
+        let bools = memory_options(false)
+        let enums = memory_options(true)
+        tdiv(class = "menusep")
+        menu_item("Flip a memory", bools.len > 0, proc () = add(Job(kind: "mem_flip", value: bools[0][0])))
+        menu_item("Next mode of a memory", enums.len > 0, proc () = add(Job(kind: "mem_next", value: enums[0][0])))
+        menu_item("Set a memory", bools.len + enums.len > 0, proc () =
+          let m = (bools & enums)[0][0]
+          add(Job(kind: "mem_set", value: m, group: doc.subject_values("mem:" & m)[0][0])))
+        menu_item("Flip a new on/off memory", true, proc () =
+          step_menu = ""
+          let (d, m) = doc.add_memory(false)
+          discard commit(d.add_step(n, w, Job(kind: "mem_flip", value: m))))
+        menu_item("Step through a new memory with modes", true, proc () =
+          step_menu = ""
+          let (d, m) = doc.add_memory(true)
+          discard commit(d.add_step(n, w, Job(kind: "mem_next", value: m))))
         tdiv(class = "menusep")
         menu_item("If… otherwise…", true, proc () =
           let subs = doc.cond_subjects(c)
@@ -1285,6 +1321,40 @@ proc light_rule_form(n: int, c: JsonNode): VNode =
       hex_field("rule_off", r.off_hex, "Off colour", proc (h: string) =
         upd(LightRule(follows: r.follows, on_hex: r.on_hex, off_hex: h)))
 
+proc mode_input(st: string, names: seq[string], i: int): VNode =
+  ## One mode's name (its own proc, so each input knows which).
+  buildHtml(tdiv(class = "row")):
+    text_input(names[i], "Mode " & $(i + 1), proc (v: string) =
+      var xs = names
+      xs[i] = (if v == "": names[i] else: v)
+      discard commit(doc.set_modes(st, xs)), cls = "in short")
+    icon_button("Take this mode out", "−", names.len > 2, proc () =
+      var xs = names
+      xs.delete i
+      discard commit(doc.set_modes(st, xs)))
+
+proc memory_form(n: int, st: string): VNode =
+  ## A memory this switch uses: its name, its modes, who else uses it.
+  let modes = doc.mode_values(st).map_it(humanize(it))
+  let others = doc.uses.states.get_or_default(st, @[]).filter_it(it != "Switch " & $n)
+  buildHtml(tdiv(class = "form")):
+    span: text "Name"
+    text_input(humanize(st), "Memory name", proc (v: string) = commit(doc.rename_memory(st, v).doc))
+    if modes.len > 0:
+      span: text "Modes"
+      tdiv(class = "msgs"):
+        for i in 0 ..< modes.len: mode_input(st, modes, i)
+        button(class = "btn link"):
+          text "+ mode"
+          proc onclick(ev: Event, v: VNode) =
+            discard commit(doc.set_modes(st, modes & @["Mode " & $(modes.len + 1)]))
+    else:
+      span: text "Holds"
+      span(class = "note"): text "On or off"
+    if others.len > 0:
+      span()
+      span(class = "note"): text "Also used by " & others.in_words & "."
+
 proc label_case(r: LabelRule, v, t: string, upd: proc (x: LabelRule)): VNode =
   text_input(t, "Label for " & v, proc (s: string) =
     var x = r
@@ -1351,6 +1421,10 @@ proc switch_panel(i: int): VNode =
         light_rule_form(n, c)
         h4: text "On the screen"
         label_form(n, c)
+        let mems = doc.switch_memories(c)
+        if mems.len > 0:
+          h4: text "Memories"
+          for m in mems: memory_form(n, m)
       if users.len > 0:
         p(class = "note"): text "Used by " & users.in_words & "."
       tdiv:
