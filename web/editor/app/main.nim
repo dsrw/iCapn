@@ -41,6 +41,10 @@ proc in_text(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.match
 proc set_dom_value(n: VNode, v: cstring) {.importjs: "((n, v) => n.dom && (n.dom.value = v))(#, #)".}
 proc blur_target(ev: Event) {.importjs: "#.target.blur()".}
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
+proc in_menu(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.closest && e.target.closest('.ctxmenu')))(#)".}
+proc client_x(ev: Event): float {.importjs: "#.clientX".}
+proc client_y(ev: Event): float {.importjs: "#.clientY".}
+proc listen_window(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, true)".}
 
 # --- the simulator: the real firmware in an emulated RP2040 (sim/web/sim.bundle.js) -----
 
@@ -322,6 +326,65 @@ proc new_snapshot(gid: string) =
   commit(r.doc)
   pick(sk_scene, r.id)
 
+# --- deleting ----------------------------------------------------------------------------------
+
+var ctx_menu: tuple[what: string, x, y: float]   ## the right-click menu: what it's for ("effect:id", …), where
+
+const TrashSvg = """<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>"""
+
+proc thing_name(what: string): string =
+  ## "effect:id", "group:id" or "scene:id", by name.
+  let parts = what.split(':', 1)
+  if parts.len < 2: return ""
+  case parts[0]
+  of "effect": effect_name(doc, parts[1])
+  of "group":
+    let g = doc.find_group(parts[1])
+    if g == nil: "" else: group_name(g)
+  of "scene": scene_name(doc, parts[1])
+  else: ""
+
+proc delete_thing(what: string) =
+  ## Delete an effect, group or snapshot ("effect:id", …). Undo brings it back.
+  let parts = what.split(':', 1)
+  if parts.len < 2: return
+  let id = parts[1]
+  let (outcome, kind) =
+    case parts[0]
+    of "effect": (doc.remove_effect(id), sk_effect)
+    of "group": (doc.remove_group(id), sk_group)
+    of "scene": (doc.remove_snapshot(id), sk_scene)
+    else: return
+  if commit(outcome) and sel.kind == kind and sel.id == id: sel = Sel(kind: sk_none)
+
+proc selected_thing(): string =
+  case sel.kind
+  of sk_effect: "effect:" & sel.id
+  of sk_group: "group:" & sel.id
+  of sk_scene:
+    if doc{"scenes", sel.id}{"group"} != nil: "scene:" & sel.id else: ""
+  else: ""
+
+proc with_menu(n: VNode, what: string, sel_kind: SelKind, id: string): VNode =
+  ## Right-click on `n` picks it and opens the menu for it.
+  n.add_event_listener(EventKind.oncontextmenu, proc (ev: Event, v: VNode) =
+    ev.prevent_default(); ev.stop
+    sel = Sel(kind: sel_kind, id: id)
+    ctx_menu = (what, ev.client_x, ev.client_y)
+    redraw())
+  n
+
+proc context_menu(): VNode =
+  if ctx_menu.what == "": return nil
+  let what = ctx_menu.what
+  result = buildHtml(tdiv(class = "ctxmenu", role = "menu")):
+    button(role = "menuitem", class = "danger"):
+      text "Delete " & thing_name(what)
+      proc onclick(ev: Event, v: VNode) =
+        ctx_menu.what = ""
+        delete_thing(what)
+  result = result.styled("left:" & $ctx_menu.x & "px;top:" & $ctx_menu.y & "px")
+
 # --- dragging ---------------------------------------------------------------------------------
 
 proc drag_kind(): string = dragging.split(':', 1)[0]
@@ -335,7 +398,11 @@ proc drop_on(into, before: string) =
   ## group), before `before` (an effect or group id) or at the end.
   let kind = drag_kind()
   let id = drag_id()
+  let what = dragging
   end_drag()
+  if into == "trash":
+    delete_thing(what)
+    return
   if id == "" or id == before: return
   if kind == "effect":
     if into == "+":
@@ -347,13 +414,20 @@ proc drop_on(into, before: string) =
   elif kind == "group":
     let target = if into == "+": "" else: into
     if target != "" and not doc.find_group(target).is_snapshots: return
+    if target != "" and doc.find_group(id).is_snapshots: return   # one level
     discard commit(doc.move_group(id, target, before))
 
 proc accepts(into: string): bool =
   ## Whether what's dragged can go into `into`.
   if dragging == "": return false
-  if drag_kind() == "effect": return true
-  # A group goes into a snapshots group, out to the rig, or before another.
+  if into == "trash": return true
+  case drag_kind()
+  of "effect": return true
+  of "scene": return false          # snapshots only go to the trash
+  else: discard
+  # A group goes into a snapshots group, out to the rig, or before another;
+  # a snapshots group only moves along the rig.
+  if doc.find_group(drag_id()).is_snapshots: return into == ""
   into in ["", "+"] or doc.find_group(into).is_snapshots
 
 proc drop_target(n: VNode, key, into: string, before = ""): VNode =
@@ -385,25 +459,6 @@ proc drag_source(n: VNode, what: string): VNode =
 
 # --- the rig -----------------------------------------------------------------------------------
 
-const TrashSvg = """<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>"""
-
-proc trash(label: string, act: proc ()): VNode =
-  ## The delete button in a thing's bottom-right corner.
-  result = buildHtml(button(class = "trash", `aria-label` = label, title = label)):
-    verbatim(TrashSvg)
-    proc onclick(ev: Event, v: VNode) =
-      ev.stop
-      act()
-
-proc delete_effect(id: string) =
-  if commit(doc.remove_effect(id)) and picked(sk_effect, id): pick(sk_none)
-
-proc delete_group(gid: string) =
-  if commit(doc.remove_group(gid)) and picked(sk_group, gid): pick(sk_none)
-
-proc delete_snapshot(sid: string) =
-  if commit(doc.remove_snapshot(sid)) and picked(sk_scene, sid): pick(sk_none)
-
 proc tall_plus(label: string, act: proc ()): VNode =
   ## The narrow + where the first of something would go.
   buildHtml(button(class = "add narrow", `aria-label` = label, title = label)):
@@ -427,13 +482,13 @@ proc stomp(id, into: string, plus_in = "-"): VNode =
     proc onclick(ev: Event, v: VNode) = pick(sk_effect, id)
   btn = btn.styled("background:" & tint(id))
   btn = btn.drag_source("effect:" & id).drop_target(if into == "": "-" else: into, into, id)
+  btn = btn.with_menu("effect:" & id, sk_effect, id)
   result = buildHtml(tdiv(class = "slot")):
     btn
     if plus_in != "-":
       button(class = "corner", `aria-label` = "Add an effect", title = "Add an effect"):
         text "+"
         proc onclick(ev: Event, v: VNode) = new_effect(plus_in)
-    trash("Delete " & effect_name(doc, id), proc () = delete_effect(id))
 
 proc box_class(key: string, extra = ""): string =
   result = "box" & extra
@@ -445,18 +500,16 @@ proc group_title(g: JsonNode): VNode =
   var title = buildHtml(button(class = "title")):
     text group_name(g)
     proc onclick(ev: Event, v: VNode) = pick(sk_group, gid)
-  if not g.is_snapshots: title = title.drag_source("group:" & gid)
+  title = title.drag_source("group:" & gid).with_menu("group:" & gid, sk_group, gid)
   result = buildHtml(h3): title
 
 proc box_corners(g: JsonNode, last: bool, inside: string): seq[VNode] =
-  ## A group's corner buttons: + (another group beside it) on the last one,
-  ## and its trash.
+  ## A group's corner button: + (another group beside it) on the last one.
   let gid = g["id"].get_str
   if last:
     result.add buildHtml(button(class = "corner", `aria-label` = "Add a group", title = "Add a group")) do:
       text "+"
       proc onclick(ev: Event, v: VNode) = new_group_in(inside)
-  result.add trash("Delete " & group_name(g), proc () = delete_group(gid))
 
 proc member_box(g: JsonNode, inside = "", last = false): VNode =
   ## A one-at-a-time or any-combination group: its effects in a row.
@@ -477,14 +530,15 @@ proc member_box(g: JsonNode, inside = "", last = false): VNode =
     for c in box_corners(g, last, inside): c
   # Effects drop into it; a dragged group drops beside it in its box.
   result.add_event_listener(EventKind.ondragover, proc (ev: Event, v: VNode) =
-    if dragging == "" or (drag_kind() == "group" and (inside == "" or drag_id() == gid)): return
+    if dragging == "" or drag_kind() == "scene": return
+    if drag_kind() == "group" and (inside == "" or drag_id() == gid or doc.find_group(drag_id()).is_snapshots): return
     ev.prevent_default(); ev.stop
     let key = if drag_kind() == "group": inside else: gid
     if over != key:
       over = key
       redraw())
   result.add_event_listener(EventKind.ondrop, proc (ev: Event, v: VNode) =
-    if dragging == "": return
+    if dragging == "" or drag_kind() == "scene": return
     ev.prevent_default(); ev.stop
     if drag_kind() == "group": drop_on(inside, gid)
     else: drop_on(gid, "")
@@ -493,15 +547,16 @@ proc member_box(g: JsonNode, inside = "", last = false): VNode =
 proc snapshot_tile(gid, sid: string, last: bool): VNode =
   var cls = "chip"
   if picked(sk_scene, sid): cls &= " sel"
+  var chip = buildHtml(button(class = cls)):
+    text scene_name(doc, sid)
+    proc onclick(ev: Event, v: VNode) = pick(sk_scene, sid)
+  chip = chip.drag_source("scene:" & sid).with_menu("scene:" & sid, sk_scene, sid)
   result = buildHtml(tdiv(class = "slot")):
-    button(class = cls):
-      text scene_name(doc, sid)
-      proc onclick(ev: Event, v: VNode) = pick(sk_scene, sid)
+    chip
     if last:
       button(class = "corner", `aria-label` = "Add a snapshot", title = "Add a snapshot"):
         text "+"
         proc onclick(ev: Event, v: VNode) = new_snapshot(gid)
-    trash("Delete " & scene_name(doc, sid), proc () = delete_snapshot(sid))
 
 proc snapshots_box(g: JsonNode, last: bool): VNode =
   ## A snapshots group: what it contains (effects and groups), then its
@@ -549,6 +604,15 @@ proc older_scenes_box(): VNode =
         tdiv(class = "chip static"): text scene_name(doc, sid)
     p(class = "hint small"): text "Edit these in the text editor."
 
+proc trash_can(): VNode =
+  ## Drop anything here to delete it.
+  var cls = "trashcan"
+  if dragging != "": cls &= " drop"
+  if over == "trash": cls &= " over"
+  result = buildHtml(tdiv(class = cls, title = "Drag here to delete", `aria-label` = "Trash: drag here to delete")):
+    verbatim(TrashSvg)
+  result = result.drop_target("trash", "trash")
+
 proc rig(): VNode =
   var loose: seq[string]
   for id in doc{"bindings"}.obj.keys_list:
@@ -580,6 +644,7 @@ proc rig(): VNode =
     # a group out.
     if top.len == 0 or dragging != "":
       tdiv(class = "maker"): maker
+    trash_can()
 
 # --- side panels --------------------------------------------------------------------------------
 
@@ -889,6 +954,7 @@ proc render(): VNode =
         panel()
     if toast != "":
       tdiv(class = "toast", role = "status"): text toast
+    if ctx_menu.what != "": context_menu()
 
 # --- start -----------------------------------------------------------------------------------
 
@@ -914,10 +980,28 @@ proc start() =
       if playing and sim != nil: sim.set_expression(j, v / 127)), keys = false)
   raf(sim_frame)
   listen_keys(proc (ev: Event) =
-    if not ev.key_z or ev.in_text: return
-    ev.prevent_default()
-    if ev.shift: redo() else: undo()
-    redraw())
+    if ev.in_text: return
+    let key = $ev.key_of
+    if key == "Escape" and ctx_menu.what != "":
+      ctx_menu.what = ""
+      redraw()
+    elif (key == "Delete" or key == "Backspace") and not playing:
+      let what = selected_thing()
+      if what == "": return
+      ev.prevent_default()
+      ctx_menu.what = ""
+      delete_thing(what)
+      redraw()
+    elif ev.key_z:
+      ev.prevent_default()
+      if ev.shift: redo() else: undo()
+      redraw())
+  # Any click, or scrolling, closes the right-click menu.
+  for kind in ["mousedown", "scroll", "blur"]:
+    listen_window(cstring(kind), proc (ev: Event) =
+      if ctx_menu.what != "" and not ev.in_menu:
+        ctx_menu.what = ""
+        redraw())
   on_resize(proc () = redraw())
   setRenderer(render, "app")
 

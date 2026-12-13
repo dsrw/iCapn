@@ -37,7 +37,9 @@ Two layers (see memory `icaptain-binding-layers`):
   tree, or `split`s a document against the pedal's config (`build/icapn-upload
   <port> read config pedal.cfg`) and `merge`s one back; `build/icapn-upload`
   (from `tools/icapn-upload.swift`) `send`s the result over SysEx (`SYSEX.md`);
-  `web/editor/build.sh` rebuilds the browser editor; its Blocks tab
+  `web/editor/build.sh` rebuilds the browser editor (`python3 tools/serve.py` serves the repo
+  with caching off: the editor at `/web/editor/app/`, the sim at `/sim/web/`; over HTTPS
+  when opened from another machine, since Safari drops its JIT on plain HTTP there); its Blocks tab
 (`web/editor/visual.js`, Blockly vendored) is tested by
 `node web/editor/test-visual.mjs`; the new editor (`web/editor/app/`,
   Nim with Karax (vendored in `web/vendor/karax`), design in `ADVANCED-EDITOR.md`) by
