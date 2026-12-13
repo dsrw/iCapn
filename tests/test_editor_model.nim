@@ -647,3 +647,11 @@ suite "tap and hold":
     check d.step_items(c, c["on"]["press"])[^1].kind == "turn_on"
     check d.step_items(c, c["on"]["release"])[0].kind == "turn_off"
     compiles d
+
+  test "an advanced encoder's steps are edited like a switch's":
+    var (d, _) = fresh().add_effect("Reverb")
+    d["controls"].add %*{"id": "knob", "kind": "encoder", "on": {"click": []}}
+    d = d.add_step(EncoderN, at("click"), Job(kind: "flip", effect: "reverb")).doc
+    let c = d.find_control("encoder")
+    check d.step_items(c, c["on"]["click"])[0].text == "Flip Reverb"
+    compiles d

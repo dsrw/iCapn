@@ -1209,6 +1209,7 @@ proc step_list_view(n: int, c: JsonNode, w: Where, xs: JsonNode): VNode =
     add_step_menu(n, c, w)
 
 proc when_note(c: JsonNode, ev: string): string =
+  if c{"kind"}.get_str("switch") != "switch": return ""
   case ev
   of "doubletap": "A double-tap makes a single press wait 300 ms to be sure it isn't one."
   of "hold": (if c{"params"}.get_elems.len > 0: "Holding also opens its params on the pedal."
@@ -1251,7 +1252,7 @@ proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool)
     let tap = ev == "release" and c.has_tap
     tdiv(class = "whenhead"):
       h4: text(if tap: "When tapped (let go before it's held)" else: event_title(ev))
-      if not standard and ev in EventOrder and h != nil:
+      if not standard and ev notin ["cc", "pc", "note", "switch"] and h != nil:
         icon_button("Take out " & event_title(ev).to_lower_ascii, "−", true,
                     proc () = discard commit(doc.remove_event(n, ev)))
     if when_note(c, ev) != "":
@@ -1533,14 +1534,21 @@ proc knob_panel(kind: string, j: int): VNode =
         if kind == "expression":
           p(class = "note"): text "Its calibration stays as set on the pedal."
       else:
-        for ev, h in c{"on"}.obj:
-          h4: text event_title(ev)
-          ul(class = "steps"):
-            for l in doc.step_lines(h):
-              var li_n = buildHtml(li): text l.text
-              li_n = li_n.styled("margin-left:" & $(l.depth * 18) & "px")
-              li_n
-        p(class = "note"): text "Changing these steps here is still to come."
+        let pn = if kind == "encoder": EncoderN else: EncoderN + j
+        let events = if kind == "encoder": @["rotate", "click", "hold"] else: @["change", "press", "release"]
+        let on = c{"on"}.obj
+        for ev in events:
+          if on.has_key(ev): event_section(pn, c, ev, on[ev], false)
+          elif new_when.n == pn and new_when.ev == ev: event_section(pn, c, ev, nil, false)
+        let missing = events.filter_it(not on.has_key(it) and not (new_when.n == pn and new_when.ev == it))
+        if missing.len > 0:
+          tdiv(class = "addstep"):
+            button(class = "btn link", `aria-expanded` = $(when_menu == pn)):
+              text "+ When…"
+              proc onclick(e: Event, v: VNode) = when_menu = if when_menu == pn: 0 else: pn
+            if when_menu == pn:
+              tdiv(class = "addmenu", role = "menu"):
+                for ev in missing: when_item(pn, ev)
       tdiv:
         button(class = "btn link danger"):
           text "Leave it as it is on the pedal"

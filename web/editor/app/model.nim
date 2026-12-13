@@ -1545,15 +1545,32 @@ proc step_list(c: JsonNode, w: Where): JsonNode =
       result = step[parts[i + 1]]
       i += 2
 
+const EncoderN* = 100   ## the step editor's number for the encoder; pedal j is EncoderN + j
+
+proc is_standard_control*(c: JsonNode): bool
+
+proc ctl_pos(doc: JsonNode, n: int): int =
+  ## Where control `n` is: a switch (1..16), the encoder (EncoderN) or a
+  ## pedal (EncoderN + j).
+  result = -1
+  for i, c in doc{"controls"}.get_elems:
+    let kind = c{"kind"}.get_str("switch")
+    if (n < EncoderN and kind == "switch" and c{"index"}.get_int == n) or
+       (n == EncoderN and kind == "encoder") or
+       (n > EncoderN and kind == "expression" and c{"index"}.get_int == n - EncoderN): return i
+
 proc edit_steps(doc: JsonNode, n: int, w: Where,
                 body: proc (d, c, xs: JsonNode)): Outcome =
-  ## Change one of switch `n`'s step lists, rewriting a standard switch as
-  ## steps first, and settle it after.
+  ## Change one of control `n`'s step lists, rewriting a standard switch as
+  ## steps first, and settle it after. (A standard encoder or pedal isn't
+  ## rewritten: it's edited as on the pedal.)
   let o = doc.as_steps(n)
   if o.refused.len > 0: return o
   let d = if o.doc == doc: doc.copy else: o.doc
-  let i = d.switch_pos(n)
-  if i < 0 or d["controls"][i].is_standard_switch: return ok(doc)
+  let i = d.ctl_pos(n)
+  if i < 0: return ok(doc)
+  let c0 = d["controls"][i]
+  if (n < EncoderN and c0.is_standard_switch) or (n >= EncoderN and c0.is_standard_control): return ok(doc)
   let c = d["controls"][i]
   body(d, c, step_list(c, w))
   d.settle(i)
