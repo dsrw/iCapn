@@ -61,6 +61,10 @@ export class IcapSimHeadless {
     });
   }
   // Run a fixed span of emulated time (e.g. to watch an animation or a timeout).
+  // MIDI in, as raw bytes (it's read on the firmware's next pass); false for
+  // an image that can't hear MIDI.
+  sendMidi(bytes) { const ok = this.core.sendMidi(bytes); this.settle(); return ok; }
+  takeMidi() { return this.core.takeMidi(); }
   idle(emuMs) { this.core.runFor({ untilNs: this.core.clock.nanos + emuMs * 1e6, maxWallMs: 60_000 }); }
 
   // ---- input (each settles; switchDown/Up for chords + long holds) ---------

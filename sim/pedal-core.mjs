@@ -68,6 +68,8 @@ export class PedalCore {
   constructor({ uf2, lcd, onLeds, store, ...rest } = {}) {
     this._midiAt = -1;       // where the firmware's MIDI ring is in SRAM (found after boot)
     this._midiRead = 0;
+    this._midiInAt = -1;     // and its MIDI-in ring
+    this._midiInPending = [];
     this.lcd = lcd;
     this.lastSpiNs = 0;
     // WS2812: 10 switches x 3 px, collected from the PIO's TX FIFO.
@@ -138,6 +140,7 @@ export class PedalCore {
   // time passes, or `stop()` returns true (checked every batch). A WFI/WFE-parked
   // core is fast-forwarded to its next timer alarm, so idle time is nearly free.
   runFor({ untilNs = Infinity, maxWallMs = 1e9, stop = null, batch = 20_000 } = {}) {
+    if (this._midiInPending.length) this.sendMidi();
     const t0 = performance.now();
     while (this.clock.nanos < untilNs && performance.now() - t0 < maxWallMs) {
       try {
@@ -243,5 +246,38 @@ export class PedalCore {
     if (head - this._midiRead > RING) this._midiRead = head - RING;   // overrun: keep the newest
     for (; this._midiRead < head; this._midiRead++) out.push(ram[this._midiAt + 12 + (this._midiRead % RING)]);
     return out;
+  }
+
+  // Send MIDI to the pedal, as if it came in over USB: raw bytes (status and
+  // data, SysEx too). They go into a second ring in RAM ("ICAPMIIN", then the
+  // count written, the count read, then 512 bytes) that the firmware drains
+  // each pass. Bytes that don't fit yet, or come before the firmware has set
+  // the ring up, wait for the next call or runFor. Returns false while there's
+  // no ring (before boot, or an older image, which can't hear MIDI).
+  sendMidi(bytes = []) {
+    const ram = this._sram();
+    if (this._midiInAt < 0) {
+      const tag = [73, 67, 65, 80, 77, 73, 73, 78];   // ICAPMIIN
+      outer: for (let i = 0; i + 8 <= ram.length; i += 4) {
+        for (let k = 0; k < 8; k++) if (ram[i + k] !== tag[k]) continue outer;
+        this._midiInAt = i;
+        break;
+      }
+      if (this._midiInAt < 0) { this._midiInPending.push(...bytes); return false; }
+    }
+    this._midiInPending.push(...bytes);
+    const RING = 512, at = this._midiInAt;
+    const u32 = (o) => (ram[o] | ram[o + 1] << 8 | ram[o + 2] << 16 | ram[o + 3] << 24) >>> 0;
+    let head = u32(at + 8);
+    const tail = u32(at + 12);
+    let n = 0;
+    while (n < this._midiInPending.length && ((head - tail) >>> 0) < RING) {
+      ram[at + 16 + (head % RING)] = this._midiInPending[n++] & 0xff;
+      head = (head + 1) >>> 0;
+    }
+    this._midiInPending.splice(0, n);
+    ram[at + 8] = head & 0xff; ram[at + 9] = (head >>> 8) & 0xff;
+    ram[at + 10] = (head >>> 16) & 0xff; ram[at + 11] = (head >>> 24) & 0xff;
+    return true;
   }
 }

@@ -68,6 +68,7 @@ proc set_expression(s: JsSim, j: int, f: float) {.importjs: "#.setExpression(#, 
 proc lcd_dirty(s: JsSim): bool {.importjs: "#.lcd.dirty".}
 proc clear_dirty(s: JsSim) {.importjs: "#.lcd.dirty = false".}
 proc take_midi(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
+proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc image_data(id: cstring): JsImage {.
   importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
 proc paint(img: JsImage, id: cstring) {.
@@ -945,6 +946,42 @@ proc switch_panel(i: int): VNode =
           text "Take it out of the document"
           proc onclick(ev: Event, v: VNode) = discard commit(doc.clear_switch(n))
 
+var midi_in = (kind: "cc", channel: 0, number: 20, value: 127)   ## channel 0: the default
+
+proc send_to_pedal(kind: string, channel, number, value: int) =
+  ## Send one message into the running pedal, as if over USB, and log it.
+  if sim == nil: return
+  let ch = (if channel == 0: doc{"device", "default_channel"}.get_int(1) else: channel) - 1
+  let bytes = case kind
+    of "pc": @[0xC0 or ch, number]
+    of "note": @[0x90 or ch, number, value]
+    else: @[0xB0 or ch, number, value]
+  if not sim.send_midi(bytes):
+    say("This simulator's firmware can't hear MIDI: rebuild it.")
+    return
+  for m in midi_text(bytes): midi_log.insert("Heard: " & m, 0)
+
+proc midi_in_form(): VNode =
+  let k = midi_in.kind
+  buildHtml(tdiv(class = "row midiin")):
+    choice(k, @[("cc", "CC"), ("pc", "PC"), ("note", "Note")], "Message type",
+           proc (v: string) = midi_in.kind = v)
+    input(class = "in num", `type` = "number", min = "0", max = "127", value = $midi_in.number,
+          `aria-label` = (if k == "pc": "Program" elif k == "note": "Note" else: "CC number")):
+      proc onchange(ev: Event, n: VNode) =
+        try: midi_in.number = parse_int($n.value).clamp(0, 127) except ValueError: discard
+    if k != "pc":
+      input(class = "in num", `type` = "number", min = "0", max = "127", value = $midi_in.value,
+            `aria-label` = (if k == "note": "Velocity" else: "Value")):
+        proc onchange(ev: Event, n: VNode) =
+          try: midi_in.value = parse_int($n.value).clamp(0, 127) except ValueError: discard
+    choice((if midi_in.channel == 0: "" else: $midi_in.channel), channel_options(), "Channel",
+           proc (v: string) = midi_in.channel = (if v == "": 0 else: parse_int(v)))
+    button(class = "btn"):
+      text "Send"
+      proc onclick(ev: Event, v: VNode) =
+        send_to_pedal(midi_in.kind, midi_in.channel, midi_in.number, midi_in.value)
+
 proc play_panel(): VNode =
   buildHtml(tdiv(class = "panelbody")):
     tdiv(class = "kicker"): text "Playing"
@@ -955,7 +992,9 @@ proc play_panel(): VNode =
         "Editing restarts it."
     if problem != "":
       p(class = "warn"): text "It doesn’t compile, so there's nothing to run: " & problem
-    h4: text "MIDI it sent"
+    h4: text "Send it MIDI"
+    midi_in_form()
+    h4: text "MIDI it sent and heard"
     if midi_log.len == 0:
       p(class = "note"): text "Nothing yet."
     else:

@@ -173,13 +173,13 @@ the pedal does, screen included. The rules runtime is still checked against
 the reference engine natively (`tests/test_rules.nim`), which is faster.
 
 What it costs, today:
-- It runs at 1x real time, so each (re)start takes about two seconds to boot,
-  and an edit loses what was switched on. Booting faster than real time, and
-  a faster rp2040js, would help both.
+- It boots at full speed to the home screen (about a quarter of a second),
+  then runs in real time. An edit restarts it, losing what was switched on.
 - There's no USB in the emulator, so the firmware also copies MIDI out into a
   tagged ring in RAM when it finds no second core (only ever in the
-  emulator); the simulator reads that (`IcapCore.takeMidi`). MIDI in isn't
-  there yet: it would be the same in reverse.
+  emulator); the simulator reads that (`takeMidi`). MIDI in is the same in
+  reverse (`sendMidi`): the Play panel sends a CC, PC or note, and the log
+  shows what it heard next to what it sent.
 - The page loads the simulator bundle (about 1.9 MB, the firmware included).
 - It starts from the default config, not the connected pedal's.
 

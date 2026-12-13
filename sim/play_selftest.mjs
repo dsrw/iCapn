@@ -1,8 +1,9 @@
 // The firmware running a document, as the editor's Play does: boot with what
 // an upload of dsl/examples/snapshot-groups.json stores (`rulesc upload`), press
-// switches, and check the MIDI it sends (read from its RAM tap: core.takeMidi).
+// switches, and check the MIDI it sends (read from its RAM tap: core.takeMidi);
+// then MIDI in (core.sendMidi) to a switch that follows it.
 //   node play_selftest.mjs        (needs ../build/rulesc and icaptain-sim.uf2)
-import { readFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -36,5 +37,24 @@ m = cc(press(3));           // switch 4: reverb, by hand
 check('reverb on', m[72] === 127, JSON.stringify(m));
 m = cc(press(2));           // switch 3: next snapshot (verse)
 check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !(72 in m), JSON.stringify(m));
+
+// MIDI in (core.sendMidi): a standard switch whose light follows its CC.
+const doc2 = join(dirname(out), 'midi-in.json');
+writeFileSync(doc2, JSON.stringify({ name: 'MIDI in', controls: [
+  { kind: 'switch', index: 1, name: 'Drive', mode: 'toggle', channel: 'default', cc: 20,
+    feedback_mode: 'midi', on_color: 12, off_color: 3 }] }));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc2, out + '2']);
+const core2 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
+                        store: { config: readFileSync(out + '2.cfg') } });
+const run2 = (ms) => core2.runFor({ untilNs: core2.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+run2(1500);
+const off = core2.getLeds()[0];
+check('hears MIDI', core2.sendMidi([0xB0, 20, 127]));
+run2(50);
+const lit = core2.getLeds()[0];
+core2.sendMidi([0xB0, 20, 0]);
+run2(50);
+check('a CC in lights the switch that follows it, and puts it out', lit !== off && core2.getLeds()[0] === off,
+      `${off} -> ${lit} -> ${core2.getLeds()[0]}`);
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

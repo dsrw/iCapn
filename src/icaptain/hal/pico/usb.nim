@@ -2,6 +2,7 @@
 ## descriptors and TinyUSB config stay in C (csource/usb_descriptors.c,
 ## tusb_config.h): that's the form TinyUSB expects.
 
+import std/volatile
 import ./sdk
 import ./recovery   # the bootloader escape hatches (exported C symbols)
 
@@ -24,17 +25,30 @@ proc usb_task*() = tud_task()
 
 const SimRing = 512
 
-type SimMidi = object
-  tag: array[8, uint8]        ## "ICAPMIDI", written when the tap is turned on
-  head: uint32                ## bytes written so far (the ring wraps at SimRing)
-  ring: array[SimRing, uint8]
+type
+  SimMidi = object
+    tag: array[8, uint8]        ## "ICAPMIDI", written when the tap is turned on
+    head: uint32                ## bytes written so far (the ring wraps at SimRing)
+    ring: array[SimRing, uint8]
+
+  SimMidiIn = object
+    ## MIDI in, the other way: the simulator writes bytes at `head` and
+    ## advances it; the firmware reads from `tail`. Its own tag, so the
+    ## simulator can tell an image that has it from one that doesn't.
+    tag: array[8, uint8]        ## "ICAPMIIN"
+    head: uint32                ## bytes the simulator has written
+    tail: uint32                ## bytes the firmware has read
+    ring: array[SimRing, uint8]
 
 var sim_midi {.exportc: "icap_sim_midi".}: SimMidi
+var sim_midi_in {.exportc: "icap_sim_midi_in".}: SimMidiIn
 var sim_tap = false
 
 proc sim_tap_on*() =
-  ## Copy MIDI out into the simulator's ring from now on.
+  ## Copy MIDI out into the simulator's ring from now on, and take MIDI in
+  ## from its other one.
   for i, c in "ICAPMIDI": sim_midi.tag[i] = uint8(ord(c))
+  for i, c in "ICAPMIIN": sim_midi_in.tag[i] = uint8(ord(c))
   sim_tap = true
 
 proc midi_write*(data: openArray[uint8]) =
@@ -57,6 +71,15 @@ proc midi_write*(data: openArray[uint8]) =
 
 proc midi_read*(buf: var openArray[uint8]): int =
   ## Drain up to buf.len bytes of incoming USB-MIDI stream; returns the count.
+  ## In the simulator, from its ring (it has no USB).
+  if sim_tap:
+    let head = volatile_load(addr sim_midi_in.head)
+    if head - sim_midi_in.tail > SimRing: sim_midi_in.tail = head - SimRing   # overrun: keep the newest
+    while result < buf.len and sim_midi_in.tail != head:
+      buf[result] = sim_midi_in.ring[sim_midi_in.tail mod SimRing]
+      sim_midi_in.tail += 1
+      result += 1
+    return
   if not tud_midi_mounted(): return 0
   while result < buf.len and tud_midi_available() > 0:
     let got = tud_midi_stream_read(addr buf[result], uint32(buf.len - result))

@@ -162,8 +162,14 @@ it also copies everything it sends into a ring in RAM tagged `ICAPMIDI`
 (`src/icaptain/hal/pico/usb.nim`). `core.takeMidi()` returns the bytes sent
 since the last call.
 
+MIDI in is the same in reverse: `core.sendMidi(bytes)` writes raw MIDI (SysEx
+too) into a second ring, tagged `ICAPMIIN`, that the firmware drains each pass
+as if it came in over USB. It returns false while there's no ring (before boot,
+or an image from before it); bytes wait for the next call or `runFor`. The
+MCP server's `sim_midi` and the editor's Play panel ("Send it MIDI") use it.
+
 ```sh
-node play_selftest.mjs   # boots dsl/examples/snapshot-groups.json, presses switches, checks the MIDI
+node play_selftest.mjs   # boots dsl/examples/snapshot-groups.json, presses switches, checks the MIDI; then MIDI in
 ```
 
 ## Gotcha
