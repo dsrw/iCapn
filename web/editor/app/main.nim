@@ -1019,8 +1019,9 @@ proc first_value(gid: string): string =
   let vs = group_values(gid)
   if vs.len > 0: vs[0][0] else: ""
 
-proc send_editor(m: JsonNode, on_change: proc (m: JsonNode)): VNode =
-  ## A message to send: its kind, number, value and channel.
+proc send_editor(m: JsonNode, on_change: proc (m: JsonNode), pos_ok = false): VNode =
+  ## A message to send: its kind, number, value and channel. With `pos_ok`
+  ## (a pedal), the value can be where the pedal is.
   let typ = m{"type"}.get_str("cc")
   let key = number_key(typ)
   let vkey = if typ == "note": "velocity" else: "value"
@@ -1044,7 +1045,12 @@ proc send_editor(m: JsonNode, on_change: proc (m: JsonNode)): VNode =
     num_input(m{key}, "Number", proc (v: JsonNode) = upd(%*{key: (if v.kind == JNull: %0 else: v)}))
     if typ != "pc":
       span: text(if typ == "note": "velocity" else: "=")
-      num_input(m{vkey}, "Value", proc (v: JsonNode) = upd(%*{vkey: (if v.kind == JNull: %0 else: v)}))
+      let follows = m{vkey} == %*{"input": "position"}
+      if pos_ok:
+        choice((if follows: "pos" else: "num"), @[("num", "a number"), ("pos", "where the pedal is")], "Value is",
+               proc (v: string) = upd(%*{vkey: (if v == "pos": %*{"input": "position"} else: %127)}), cls = "in inl")
+      if not follows:
+        num_input(m{vkey}, "Value", proc (v: JsonNode) = upd(%*{vkey: (if v.kind == JNull: %0 else: v)}))
     span: text "on channel"
     choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
            proc (v: string) = upd(%*{"channel": (if v == "": newJNull() else: %parse_int(v))}), cls = "in inl")
@@ -1095,7 +1101,8 @@ proc step_row(n: int, c: JsonNode, w: Where, xs: JsonNode, idx, total: int, it: 
           choice(it.group, pick_groups(), "Group",
                  proc (v: string) = replace(Job(kind: "next", group: v)), cls = "in inl")
         of "send":
-          send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)))
+          send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)),
+                      pos_ok = c{"kind"}.get_str == "expression")
         of "mem_flip":
           span: text "Flip"
           choice(it.value, memory_options(false), "Memory",

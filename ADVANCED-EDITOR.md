@@ -264,7 +264,7 @@ What it costs, today:
      taken away).
    - Not yet: other raw steps (scenes, set_switch, match…) show as sentences
      and can only be moved or taken out; "show the parts"; the "By mode"
-     table; a send whose value is the knob's or pedal's position. An
+     table. A pedal's send can take where the pedal is as its value. An
      advanced knob or pedal's steps (turned / clicked / held, moved /
      pressed / released) are edited like a switch's.
 4. Play-mode tracing.

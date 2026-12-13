@@ -647,3 +647,10 @@ suite "tap and hold":
     let c = d.find_control("encoder")
     check d.step_items(c, c["on"]["click"])[0].text == "Flip Reverb"
     compiles d
+
+  test "an advanced pedal sends where it is":
+    var d = fresh()
+    d["controls"].add %*{"id": "exp1", "kind": "expression", "index": 1, "on": {"change": []}}
+    d = d.add_step(EncoderN + 1, at("change"), Job(kind: "send",
+          midi: %*{"type": "cc", "cc": 11, "value": {"input": "position"}})).doc
+    compiles d
