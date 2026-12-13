@@ -9,6 +9,7 @@ import std/[json, strutils, sequtils, tables]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check]
 import ../../../src/icaptain/rules/upload
+import ../../../src/icaptain/models/[config, palette]
 import ../../pedal/pedal
 
 const
@@ -354,6 +355,7 @@ proc delete_thing(what: string) =
     of "effect": (doc.remove_effect(id), sk_effect)
     of "group": (doc.remove_group(id), sk_group)
     of "scene": (doc.remove_snapshot(id), sk_scene)
+    of "switch": (doc.clear_switch(parse_int(id) + 1), sk_none)
     else: return
   if commit(outcome) and sel.kind == kind and sel.id == id: sel = Sel(kind: sk_none)
 
@@ -363,6 +365,8 @@ proc selected_thing(): string =
   of sk_group: "group:" & sel.id
   of sk_scene:
     if doc{"scenes", sel.id}{"group"} != nil: "scene:" & sel.id else: ""
+  of sk_switch:
+    if doc.find_switch(parse_int(sel.id) + 1) != nil: "switch:" & sel.id else: ""
   else: ""
 
 proc minus(what: string): VNode =
@@ -827,15 +831,119 @@ proc snapshot_panel(sid: string): VNode =
     if effects.len == 0 and groups.len == 0:
       p(class = "note"): text "Drag effects and groups into " & group_name(g) & " first."
 
+# --- switches ----------------------------------------------------------------------------------
+
+let pal = default_palette()
+var colour_open = ""      ## which colour picker is open in the switch panel ("on_color", …)
+
+proc swatch_hex(i: int): string =
+  if i < 1 or i > pal.count: "#000000" else: "#" & pal.resolve(i).to_hex
+
+proc palette_chip(n: int, key: string, i, value: int): VNode =
+  ## One colour in the palette (its own proc, so each click knows its colour).
+  result = buildHtml(button(class = "chipcol" & (if i == value: " on" else: ""), role = "option",
+                            title = "#" & $i, `aria-label` = "Colour " & $i, `aria-selected` = $(i == value))):
+    proc onclick(ev: Event, v: VNode) =
+      colour_open = ""
+      commit(doc.update_switch(n, %*{key: i}))
+  result = result.styled("background:" & swatch_hex(i))
+
+proc colour_field(n: int, key: string, value: int, label: string): VNode =
+  ## A palette colour: the swatch and its number; clicking opens the palette.
+  let open = colour_open == key
+  result = buildHtml(tdiv(class = "colour")):
+    button(class = "btn swatchbtn", `aria-label` = label & ": colour " & $value, `aria-expanded` = $open):
+      span(class = "swatch"): discard
+      text "#" & $value
+      proc onclick(ev: Event, v: VNode) =
+        colour_open = if open: "" else: key
+    if open:
+      tdiv(class = "palette", role = "listbox", `aria-label` = label):
+        for i in 1 .. pal.count: palette_chip(n, key, i, value)
+  discard result[0][0].styled("background:" & swatch_hex(value))
+
+proc standard_form(n: int, c: JsonNode): VNode =
+  let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
+  let mode = c{"mode"}.get_str("toggle")
+  let fb = c{"feedback_mode"}.get_str("midi")
+  let cc_on = c{"cc_enabled"} == nil or c["cc_enabled"].get_bool
+  let ch = c{"channel"}
+  var mode_opts = @[("toggle", "Toggle"), ("momentary", "Momentary"), ("disabled", "Off (sends nothing)")]
+  if mode == "pad": mode_opts.add ("pad", "Pad")
+  buildHtml(tdiv(class = "form")):
+    span: text "Name"
+    text_input(c{"name"}.get_str, "Name", proc (v: string) = upd(%*{"name": v}))
+    span: text "Short name"
+    tdiv(class = "row"):
+      text_input(c{"short"}.get_str, "Short name", proc (v: string) = upd(%*{"short": v}),
+                 cls = "in short", placeholder = c{"name"}.get_str.substr(0, 3))
+      span(class = "note"): text "Up to 4 letters, for the main screen"
+    span: text "Mode"
+    choice(mode, mode_opts, "Mode", proc (v: string) = upd(%*{"mode": v}))
+    if mode == "pad":
+      span()
+      span(class = "note"): text "It plays a pad on a connected pad controller. Set that up on the pedal."
+    elif mode != "disabled":
+      span: text "Sends"
+      tdiv(class = "row"):
+        if cc_on:
+          span(class = "lbl"): text "CC"
+          num_input(c{"cc"}, "CC number", proc (v: JsonNode) =
+            upd(%*{"cc": (if v.kind == JNull: %0 else: v)}))
+          choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
+                 proc (v: string) = upd(%*{"channel": (if v == "": %"default" else: %parse_int(v))}))
+          span(class = "note"): text(if mode == "toggle": "127 when on, 0 when off" else: "127 while held, 0 on release")
+        else:
+          span(class = "note"): text "No CC (it sends only its extra messages)"
+      if c{"on_messages"}.get_elems.len > 0 or c{"off_messages"}.get_elems.len > 0:
+        span: text "Also sends"
+        span(class = "note"):
+          text $c{"on_messages"}.get_elems.len & " message(s) when on, " &
+               $c{"off_messages"}.get_elems.len & " when off (edited on the pedal for now)"
+    span: text "Light"
+    choice(fb, @[("auto", "Shows its own state"), ("midi", "Follows MIDI coming in on its CC"),
+                 ("disabled", "Off")], "Light", proc (v: string) = upd(%*{"feedback_mode": v}))
+    if fb != "disabled":
+      span: text "On colour"
+      colour_field(n, "on_color", c{"on_color"}.get_int(2), "On colour")
+      span: text "Off colour"
+      colour_field(n, "off_color", c{"off_color"}.get_int(1), "Off colour")
+
 proc switch_panel(i: int): VNode =
-  var found: JsonNode
-  for c in doc{"controls"}.get_elems:
-    if c{"kind"}.get_str("switch") == "switch" and c{"index"}.get_int == i + 1: found = c
-  buildHtml(tdiv(class = "panelbody")):
-    tdiv(class = "kicker"): text "Switch " & $(i + 1)
-    h2: text(if found != nil and found{"name"}.get_str != "": found["name"].get_str else: "Switch " & $(i + 1))
-    p(class = "note"):
-      text(if found == nil: "Nothing set up on this switch yet." else: "What it does is set up in the text editor for now; it shares this draft.")
+  let n = i + 1
+  let c = doc.find_switch(n)
+  let users = doc.switch_users(n)
+  result = buildHtml(tdiv(class = "panelbody")):
+    tdiv(class = "kicker"):
+      text "Switch " & $n
+      if c != nil:
+        span(class = "badge" & (if c.is_standard_switch: "" else: " adv")):
+          text(if c.is_standard_switch: "Standard" else: "Advanced")
+    h2: text switch_title(c, n)
+    if c == nil:
+      p(class = "note"): text "Not in this pedal's document: the pedal keeps whatever this switch is set to now."
+      tdiv:
+        button(class = "btn"):
+          text "Set it up here"
+          proc onclick(ev: Event, v: VNode) = commit(doc.set_up_switch(n))
+    elif c.is_standard_switch:
+      p(class = "note"): text "A standard switch: these are the same settings as on the pedal, which can change them too."
+      standard_form(n, c)
+      if users.len > 0:
+        p(class = "note"): text "Used by " & users.join(", ") & "."
+    else:
+      p(class = "note"): text "Advanced, because " & c.advanced_reasons.in_words & ". " &
+        "Its steps are edited in the text editor for now."
+      tdiv:
+        button(class = "btn"):
+          text "Replace with a standard switch"
+          proc onclick(ev: Event, v: VNode) = discard commit(doc.make_standard(n))
+      p(class = "note"): text "That drops its steps (undo brings them back)."
+    if c != nil:
+      tdiv:
+        button(class = "btn link danger"):
+          text "Take it out of the document"
+          proc onclick(ev: Event, v: VNode) = discard commit(doc.clear_switch(n))
 
 proc play_panel(): VNode =
   buildHtml(tdiv(class = "panelbody")):
@@ -881,6 +989,14 @@ proc refresh_pedal() =
     let i = c{"index"}.get_int - 1
     if c{"kind"}.get_str("switch") == "switch" and i in 0 ..< 10: pd.labels[i] = control_label(c)
   pd.selected = if sel.kind == sk_switch and not playing: parse_int(sel.id) else: -1
+  if not playing:
+    # Editing: each standard switch shows its on colour.
+    for i in 0 ..< 10: pd.leds[i] = ""
+    for c in doc{"controls"}.get_elems:
+      let i = c{"index"}.get_int - 1
+      if c{"kind"}.get_str("switch") == "switch" and i in 0 ..< 10 and c.is_standard_switch and
+         c{"feedback_mode"}.get_str("midi") != "disabled":
+        pd.leds[i] = swatch_hex(c{"on_color"}.get_int(2))
 
 # --- the page --------------------------------------------------------------------------------
 

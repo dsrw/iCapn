@@ -210,3 +210,78 @@ suite "snapshots":
     check "amp_select" in d.picked_in("snapshots") and "reverb" in d.managed_by("snapshots")
     compiles d
     check adopt_scenes(d) == d
+
+suite "switches":
+  proc bridge(): JsonNode = parse_file(Root / "dsl/examples/bridge-demo.json")
+
+  test "standard and advanced, and why":
+    let d = bridge()
+    check d.find_switch(1).is_standard_switch
+    check not d.find_switch(3).is_standard_switch
+    check d.find_switch(3).advanced_reasons == @["it runs steps when pressed", "its light follows a rule",
+                                                 "its label follows a rule"]
+    check d.find_switch(4).advanced_reasons[0] == "it reacts to other switches"
+    check d.find_switch(7) == nil
+
+  test "who uses a standard switch through the bridge":
+    let d = bridge()
+    check d.switch_users(1) == @["Switch 3", "Switch 4"]
+    check d.switch_users(2) == @["Switch 3"]
+    check d.switch_users(5).len == 0
+
+  test "setting one up: a standard toggle on a free CC, and it compiles":
+    let d = bridge().set_up_switch(7)
+    let s = d.find_switch(7)
+    check s.is_standard_switch
+    check s["mode"].get_str == "toggle"
+    check s["cc"].get_int == 22          # 20 and 21 are switches 1 and 2
+    check s["feedback_mode"].get_str == "auto"
+    compiles d
+    check d.set_up_switch(7) == d        # already there
+
+  test "editing keeps it standard and in range":
+    var d = bridge().update_switch(1, %*{"mode": "momentary", "cc": 300, "on_color": 0,
+                                           "short": "DRIVE", "channel": 5})
+    let s = d.find_switch(1)
+    check s["mode"].get_str == "momentary"
+    check s["cc"].get_int == 127
+    check s["on_color"].get_int == 1
+    check s["short"].get_str == "DRIV"
+    check s["channel"].get_int == 5
+    check s.is_standard_switch
+    d = d.update_switch(1, %*{"short": "", "name": "", "channel": "default"})
+    check d.find_switch(1){"short"} == nil
+    check d.find_switch(1)["name"].get_str == "Switch 1"
+    check d.find_switch(1)["channel"].get_str == "default"
+    check bridge().update_switch(3, %*{"cc": 5}) == bridge()   # advanced: untouched
+    compiles d
+
+  test "making an advanced switch standard keeps its names; refused while read directly":
+    let o = bridge().make_standard(3)
+    check o.refused.len == 0
+    let s = o.doc.find_switch(3)
+    check s.is_standard_switch
+    check s["name"].get_str == "Both"
+    check s["short"].get_str == "BOTH"
+    compiles o.doc
+    var d = bridge()
+    d["controls"][3]["color"] = %*{"cond": [[{"ctl": "both"}, "#ff0000"]], "else": "#000000"}
+    check d.make_standard(3).refused == @["Switch 4"]
+    check d.clear_switch(3).refused == @["Switch 4"]
+
+  test "clearing takes it out of the document":
+    let o = bridge().clear_switch(4)
+    check o.refused.len == 0
+    check o.doc.find_switch(4) == nil
+    compiles o.doc
+    check bridge().clear_switch(9).doc == bridge()
+
+  test "names and lists in words":
+    check in_words(@["a"]) == "a"
+    check in_words(@["a", "b", "c"]) == "a, b and c"
+    let d = parse_file(Root / "dsl/examples/demo-pedal.json")
+    let id = d["controls"][0]{"id"}.get_str
+    let n = d["controls"][0]["index"].get_int
+    check switch_title(d.find_switch(n), n) == humanize(id)
+    let o = d.make_standard(n)
+    if o.refused.len == 0: check o.doc.find_switch(n)["name"].get_str == humanize(id)

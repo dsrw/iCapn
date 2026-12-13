@@ -825,3 +825,181 @@ proc remove_effect*(doc: JsonNode, id: string): Outcome =
   d.drop_empty "bindings"
   d.drop_empty "state"
   ok(d)
+
+# --- switches ------------------------------------------------------------------------
+#
+# A switch in the document is standard (the shape the pedal's own settings
+# edit: a mode, channel, CC and colours) or advanced (steps and expressions).
+# The panel edits standard ones; a switch the document doesn't mention keeps
+# whatever the pedal has. Switches are numbered from 1, as on the pedal.
+
+const
+  SwitchModes* = ["toggle", "momentary", "disabled"]
+  FeedbackModes* = ["auto", "midi", "disabled"]
+  AdvancedReasons = [("on", ""), ("color", "its light follows a rule"),
+                     ("label", "its label follows a rule"),
+                     ("blink", "it blinks"), ("params", "holding it edits params"),
+                     ("exp_mode", "")]
+
+proc switch_title*(c: JsonNode, n: int): string =
+  ## What the panel calls a switch: its name, else its id in words.
+  if c != nil and c{"name"}.get_str != "": c["name"].get_str
+  elif c != nil and c{"id"}.get_str != "": humanize(c["id"].get_str)
+  else: "Switch " & $n
+
+proc in_words*(xs: seq[string]): string =
+  ## "a", "a and b", "a, b and c".
+  if xs.len <= 1: xs.join("")
+  else: xs[0 ..< ^1].join(", ") & " and " & xs[^1]
+
+proc find_switch*(doc: JsonNode, n: int): JsonNode =
+  for c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str("switch") == "switch" and c{"index"}.get_int == n: return c
+
+proc switch_pos(doc: JsonNode, n: int): int =
+  result = -1
+  for i, c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str("switch") == "switch" and c{"index"}.get_int == n: return i
+
+proc is_standard_switch*(c: JsonNode): bool =
+  ## The rule `rules/document.is_standard` uses, for a switch.
+  if c == nil or c.kind != JObject: return false
+  for (k, _) in AdvancedReasons:
+    if c.has_key(k): return false
+  c{"mode"}.get_str("") in ["momentary", "toggle", "pad", "disabled"]
+
+proc advanced_reasons*(c: JsonNode): seq[string] =
+  ## Why a switch can't be shown as a standard one, in words.
+  if c == nil: return
+  let on = c{"on"}
+  if on != nil and on.kind == JObject:
+    for ev, _ in on:
+      result.add(case ev
+        of "press": "it runs steps when pressed"
+        of "release": "it runs steps when released"
+        of "hold": "it does something when held"
+        of "double_tap": "it does something on a double tap"
+        of "switch": "it reacts to other switches"
+        of "cc", "pc", "note": "it reacts to incoming MIDI"
+        else: "it reacts to " & ev.replace('_', ' '))
+  for (k, why) in AdvancedReasons:
+    if why != "" and c.has_key(k): result.add why
+  if result.len == 0 and not c.is_standard_switch: result.add "it isn't in the standard shape"
+
+proc mentions_switch(x: JsonNode, n: int): bool =
+  ## Does `x` read or set standard switch `n` (`"switch": n`) anywhere?
+  if x == nil: return false
+  case x.kind
+  of JArray:
+    for y in x:
+      if mentions_switch(y, n): return true
+  of JObject:
+    if x{"switch"} != nil and x["switch"].kind == JInt and x["switch"].get_int == n: return true
+    for _, v in x:
+      if mentions_switch(v, n): return true
+  else: discard
+
+proc switch_users*(doc: JsonNode, n: int): seq[string] =
+  ## The controls that read, set or react to standard switch `n`.
+  for c in doc{"controls"}.get_elems:
+    var hit = false
+    for k in ["color", "label", "blink"]:
+      if mentions_switch(c{k}, n): hit = true
+    let on = c{"on"}
+    if on != nil and on.kind == JObject:
+      for ev, hs in on:
+        if ev == "switch":
+          for h in hs.get_elems:
+            let m = h{"match"}
+            if m == nil or (m.kind == JInt and m.get_int == n) or mentions_switch(h{"do"}, n): hit = true
+        elif mentions_switch(hs, n): hit = true
+    if hit and control_name(c) notin result: result.add control_name(c)
+  for h in doc{"on_midi"}.get_elems:
+    if mentions_switch(h, n) and "Incoming MIDI" notin result: result.add "Incoming MIDI"
+
+proc control_refs(doc: JsonNode, id: string): seq[string] =
+  ## The places that read control `id` directly (`{"ctl": id}`).
+  if id == "": return
+  var found: seq[string]
+  walk_logic(doc, proc (n: JsonNode, where: string) =
+    if n{"ctl"} != nil and n["ctl"].get_str == id and where notin found: found.add where)
+  found
+
+proc switch_ccs(doc: JsonNode): HashSet[int] =
+  for c in doc{"controls"}.get_elems:
+    if c.is_standard_switch and c{"cc"} != nil: result.incl c["cc"].get_int
+
+proc standard_switch(n: int, name: string, cc: int): JsonNode =
+  %*{"kind": "switch", "index": n, "name": name, "mode": "toggle", "channel": "default",
+     "cc": cc, "feedback_mode": "auto", "on_color": 2, "off_color": 1}
+
+proc set_up_switch*(doc: JsonNode, n: int): JsonNode =
+  ## A switch the document doesn't have yet, as a standard toggle on a free
+  ## CC that lights itself when on.
+  if doc.find_switch(n) != nil: return doc
+  result = doc.copy
+  result.ensure("controls", JArray)
+  let taken = used_ccs(result) + switch_ccs(result)
+  var cc = 20
+  while cc < 127 and cc in taken: inc cc
+  result["controls"].add standard_switch(n, "Switch " & $n, cc)
+
+proc clean_switch(c: JsonNode) =
+  ## Keep a standard switch's fields in range and drop what its mode doesn't use.
+  let mode = c{"mode"}.get_str("toggle")
+  if c{"cc"} != nil: c["cc"] = %c["cc"].get_int.clamp(0, 127)
+  for k in ["on_color", "off_color"]:
+    if c{k} != nil: c[k] = %c[k].get_int.clamp(1, 126)
+  let ch = c{"channel"}
+  if ch != nil and ch.kind == JInt: c["channel"] = %ch.get_int.clamp(1, 16)
+  if c{"cc_enabled"} != nil and c["cc_enabled"].get_bool: c.drop "cc_enabled"
+  if c{"short"} != nil and c["short"].get_str == "": c.drop "short"
+  if mode == "disabled": c.drop "cc_enabled"
+
+proc update_switch*(doc: JsonNode, n: int, patch: JsonNode): JsonNode =
+  ## Change a standard switch's fields (name, short, mode, channel, cc,
+  ## cc_enabled, feedback_mode, on_color, off_color). `null` removes a field.
+  let i = doc.switch_pos(n)
+  if i < 0 or not doc["controls"][i].is_standard_switch: return doc
+  result = doc.copy
+  let c = result["controls"][i]
+  for k, v in patch:
+    if v.kind == JNull: c.drop k else: c[k] = v
+  if c{"name"}.get_str == "": c["name"] = %("Switch " & $n)
+  if c{"short"} != nil: c["short"] = %c["short"].get_str.substr(0, 3)
+  clean_switch(c)
+
+proc make_standard*(doc: JsonNode, n: int): Outcome =
+  ## Replace an advanced switch with a standard toggle, keeping its name and
+  ## short name. Refused while other controls read it directly.
+  let i = doc.switch_pos(n)
+  if i < 0: return ok(doc)
+  let c = doc["controls"][i]
+  if c.is_standard_switch: return ok(doc)
+  var where = control_refs(doc, c{"id"}.get_str)
+  where = where.filter_it(it != control_name(c))
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  let taken = used_ccs(d) + switch_ccs(d)
+  var cc = 20
+  while cc < 127 and cc in taken: inc cc
+  let name = if c{"name"}.get_str != "": c["name"].get_str
+             elif c{"id"}.get_str != "": humanize(c["id"].get_str)
+             else: "Switch " & $n
+  let s = standard_switch(n, name, cc)
+  if c{"short"} != nil: s["short"] = c["short"]
+  d["controls"].elems[i] = s
+  ok(d)
+
+proc clear_switch*(doc: JsonNode, n: int): Outcome =
+  ## Take a switch out of the document: the pedal keeps what it has for it.
+  ## Refused while other controls read it directly.
+  let i = doc.switch_pos(n)
+  if i < 0: return ok(doc)
+  let c = doc["controls"][i]
+  var where = control_refs(doc, c{"id"}.get_str)
+  where = where.filter_it(it != control_name(c))
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  d["controls"].elems.delete(i)
+  ok(d)

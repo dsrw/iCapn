@@ -219,10 +219,13 @@ What it costs, today:
    `web/editor/build.sh` builds it; tested by
    `nim c -r --hints:off tests/test_editor_model.nim`). It shares the text
    editor's draft, so controls are still set up there until step 2. The pedal
-   is drawn on the stage, with each switch's name; picking a switch opens a
-   placeholder panel.
+   is drawn on the stage, with each switch's name.
 2. The pedal picture with the side panel, standard controls first. The
-   picture and Play (the simulator) are built; the switch panel is a
-   placeholder.
+   picture and Play (the simulator) are built, and the switch panel edits
+   standard switches (name, short name, mode, CC and channel, light and its
+   colours from the default palette); an advanced switch says why it's
+   advanced and can be replaced by a standard one. A switch the document
+   doesn't mention keeps what the pedal has. Encoder and expression pedals,
+   and a standard switch's extra messages, aren't in the panel yet.
 3. Steps and patterns.
 4. Play-mode tracing.

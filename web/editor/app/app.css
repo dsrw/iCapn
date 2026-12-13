@@ -119,3 +119,13 @@ td .in.num{width:4.2em}
 .corner.minus{right:auto;left:-9px}
 .box>.corner.minus{left:-11px}
 .corner.minus:hover{border-color:var(--bad);color:var(--bad)}
+.badge{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--dim)}
+.badge.adv{color:var(--accent);border-color:var(--accent)}
+.in.short{width:6em}
+.lbl{font-size:13px;color:var(--dim);align-self:center}
+.colour{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.swatchbtn{display:inline-flex;align-items:center;gap:8px}
+.swatch{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:inherit;display:inline-block}
+.palette{display:grid;grid-template-columns:repeat(8,26px);gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.chipcol{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);padding:0;cursor:pointer}
+.chipcol.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
