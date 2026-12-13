@@ -337,3 +337,99 @@ suite "steps in words":
     let d = parse_file(Root / "dsl/examples/snapshot-groups.json")
     check d.step_lines(d.find_switch(1)["on"]["press"])[0].text == "Go to Verse in Song"
     check d.step_lines(d.find_switch(3)["on"]["press"])[0].text == "Next snapshot in Song"
+
+suite "editing steps":
+  proc bridge(): JsonNode = parse_file(Root / "dsl/examples/bridge-demo.json")
+  proc pedal(): JsonNode =
+    ## A pedal with Reverb and a fresh standard switch 7.
+    var (d, _) = fresh().add_effect("Reverb")
+    d.set_up_switch(7)
+
+  proc same_job(a, b: JsonNode): bool =
+    ## The same switch in practice: what a disabled switch would send and an
+    ## unlit light's colours don't count.
+    proc norm(c: JsonNode): JsonNode =
+      result = c.copy
+      if c{"feedback_mode"}.get_str == "disabled":
+        for k in ["on_color", "off_color"]: result.delete k
+      if c{"mode"}.get_str == "disabled":
+        for k in ["on_messages", "off_messages", "cc_enabled"]:
+          if result{k} != nil: result.delete k
+        result["channel"] = %"default"
+        if c{"feedback_mode"}.get_str != "midi": result.delete "cc"
+    norm(a) == norm(b)
+
+  test "every standard shape survives the trip to steps and back":
+    for mode in ["toggle", "momentary", "disabled"]:
+      for fb in ["auto", "midi", "disabled"]:
+        for extra in [false, true]:
+          var d = pedal().update_switch(7, %*{"mode": mode, "feedback_mode": fb, "channel": 3,
+                                              "on_color": 5, "off_color": 9})
+          if extra:
+            d["controls"][0]["on_messages"] = %*[{"type": "pc", "channel": 2, "data1": 4, "data2": 0}]
+          let stepped = d.as_steps(7).doc
+          let s = stepped.find_switch(7)
+          check not s.is_standard_switch
+          compiles stepped
+          var back = stepped.copy
+          back.settle_for_test(7)
+          check same_job(back.find_switch(7), d.find_switch(7))
+          check back["state"] == d["state"]
+
+  test "a step makes it steps; taking it out makes it standard again":
+    let d = pedal()
+    let o = d.add_step(7, "press", Job(kind: "flip", effect: "reverb"))
+    check o.refused.len == 0
+    let s = o.doc.find_switch(7)
+    check not s.is_standard_switch
+    let items = o.doc.step_items(s, s["on"]["press"])
+    check items.map_it(it.kind) == @["self_toggle", "flip"]
+    check items[0].text == "Toggle on and off, sending CC 21 (127 on, 0 off)"
+    check items[1].text == "Flip Reverb"
+    compiles o.doc
+    let back = o.doc.remove_step(7, "press", items[1].start, items[1].count).doc
+    check back == d
+
+  test "moving and replacing steps":
+    var d = pedal()
+    d = d.add_step(7, "press", Job(kind: "turn_on", effect: "reverb")).doc
+    d = d.add_step(7, "press", Job(kind: "send", midi: %*{"type": "pc", "program": 3})).doc
+    var s = d.find_switch(7)
+    check d.step_items(s, s["on"]["press"]).map_it(it.kind) == @["self_toggle", "turn_on", "send"]
+    d = d.move_step(7, "press", 2, -1).doc
+    s = d.find_switch(7)
+    let items = d.step_items(s, s["on"]["press"])
+    check items.map_it(it.kind) == @["self_toggle", "send", "turn_on"]
+    d = d.replace_step(7, "press", items[2].start, items[2].count, Job(kind: "turn_off", effect: "reverb")).doc
+    s = d.find_switch(7)
+    check d.step_items(s, s["on"]["press"])[2].text == "Turn Reverb off"
+    compiles d
+
+  test "a new when…, and taking it away":
+    var d = pedal().add_step(7, "release", Job(kind: "flip", effect: "reverb")).doc
+    check d.find_switch(7)["on"].keys_list == @["press", "release"]
+    compiles d
+    d = d.remove_event(7, "release").doc
+    check d.find_switch(7).is_standard_switch
+
+  test "not while others read it as a standard switch":
+    let o = bridge().add_step(1, "press", Job(kind: "send", midi: %*{"type": "pc", "program": 1}))
+    check o.refused == @["Switch 3", "Switch 4"]
+
+  test "the light as a rule":
+    var d = pedal().add_step(7, "press", Job(kind: "flip", effect: "reverb")).doc
+    let (simple, r) = d.light_of(d.find_switch(7))
+    check simple and r.follows == "self" and r.on_color == 2 and r.off_color == 1
+    d = d.set_light(7, LightRule(follows: "reverb", on_color: 4, off_color: 1))
+    let (simple2, r2) = d.light_of(d.find_switch(7))
+    check simple2 and r2.follows == "reverb" and r2.on_color == 4
+    compiles d
+
+  test "the demo's switches fold into items":
+    let d = demo()
+    for c in d["controls"]:
+      let on = c{"on"}
+      if on == nil: continue
+      for ev, h in on:
+        if h.kind == JArray:
+          for it in d.step_items(c, h): check it.text != ""

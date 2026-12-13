@@ -147,12 +147,17 @@ Some jobs take several raw steps; the editor shows them as one.
   raw steps are under their own headings (Memory, MIDI, Decide, Time…).
 
 The same idea one level up is the recognizer in `UNIFIED-CONFIG.md`: steps
-that amount to a standard toggle are stored as a standard toggle. With this UI
-you don't produce those (a toggle is made as a standard toggle), so recognizers
-are a cleanup pass for documents written as JSON. They fold only when it's the
-same in practice: incoming CC moves the LED (a standard toggle follows its CC
-for free), colours from the palette, and every other control that read its
-memory rewritten to read the switch through the bridge.
+that amount to a standard switch are stored as one. Adding the first step to a
+standard switch rewrites it as steps doing the same job (`model.as_steps`): a
+memory of its own for on/off (`<id>_on`), its CC and extra messages sent from
+that (a toggle's reads "Toggle on and off, sending CC 20 (127 on, 0 off)"), an
+incoming CC on its number setting that memory when its light follows MIDI, and
+a light that follows the memory in its palette colours. After every step edit
+the switch is checked the other way (`settle`): if its steps rewrite back into
+exactly the same steps, and nothing else uses its memory, it's standard again,
+so taking the extra steps out undoes it. In practice the rewrite differs in
+one place: a standard switch whose light follows MIDI takes a middle value
+(1–126) as a palette colour, where the steps only tell on from off.
 
 ## Play
 
@@ -225,8 +230,16 @@ What it costs, today:
    standard switches (name, short name, mode, CC and channel, light and its
    colours from the default palette). It's one panel for every switch: an
    advanced one says which features make it advanced ("so it can't be
-   changed on the pedal") and shows its steps as sentences, read-only for
-   now. A switch the document doesn't mention keeps what the pedal has. Encoder and expression pedals,
-   and a standard switch's extra messages, aren't in the panel yet.
-3. Steps and patterns.
+   changed on the pedal"). A switch the document doesn't mention keeps what
+   the pedal has. Encoder and expression pedals, and a standard switch's
+   extra messages, aren't in the panel yet.
+3. Steps and patterns. **Started:** each "when…" lists its steps as items
+   (`model.step_items`), the common jobs folded, with their pickers in place
+   (flip / turn on / turn off an effect, pick or go to a snapshot, next in a
+   group, send a message), moved with ↑ ↓ and taken out with −. "+ step"
+   offers the common jobs, "+ When…" adds released, held or double-tapped,
+   and a light that's "lit while X is on" is a form (what it follows, its
+   colours). Other steps (if, after, scenes) show as sentences and can be
+   moved or taken out but not yet edited; conditions, new memories and
+   "show the parts" are next.
 4. Play-mode tracing.

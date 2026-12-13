@@ -843,28 +843,32 @@ var colour_open = ""      ## which colour picker is open in the switch panel ("o
 proc swatch_hex(i: int): string =
   if i < 1 or i > pal.count: "#000000" else: "#" & pal.resolve(i).to_hex
 
-proc palette_chip(n: int, key: string, i, value: int): VNode =
+proc palette_chip(key: string, i, value: int, on_pick: proc (i: int)): VNode =
   ## One colour in the palette (its own proc, so each click knows its colour).
   result = buildHtml(button(class = "chipcol" & (if i == value: " on" else: ""), role = "option",
                             title = "#" & $i, `aria-label` = "Colour " & $i, `aria-selected` = $(i == value))):
     proc onclick(ev: Event, v: VNode) =
       colour_open = ""
-      commit(doc.update_switch(n, %*{key: i}))
+      on_pick(i)
   result = result.styled("background:" & swatch_hex(i))
 
-proc colour_field(n: int, key: string, value: int, label: string): VNode =
+proc colour_field(key: string, value: int, label: string, on_pick: proc (i: int)): VNode =
   ## A palette colour: the swatch and its number; clicking opens the palette.
+  ## `key` tells the pickers on one panel apart.
   let open = colour_open == key
   result = buildHtml(tdiv(class = "colour")):
     button(class = "btn swatchbtn", `aria-label` = label & ": colour " & $value, `aria-expanded` = $open):
       span(class = "swatch"): discard
-      text "#" & $value
+      text(if value > 0: "#" & $value else: "Not in the palette")
       proc onclick(ev: Event, v: VNode) =
         colour_open = if open: "" else: key
     if open:
       tdiv(class = "palette", role = "listbox", `aria-label` = label):
-        for i in 1 .. pal.count: palette_chip(n, key, i, value)
+        for i in 1 .. pal.count: palette_chip(key, i, value, on_pick)
   discard result[0][0].styled("background:" & swatch_hex(value))
+
+proc switch_colour(n: int, key: string, value: int, label: string): VNode =
+  colour_field(key, value, label, proc (i: int) = commit(doc.update_switch(n, %*{key: i})))
 
 proc names_form(n: int, c: JsonNode): VNode =
   let upd = proc (patch: JsonNode) = commit(doc.update_switch(n, patch))
@@ -919,16 +923,9 @@ proc light_form(n: int, c: JsonNode): VNode =
                  ("disabled", "Nothing")], "Light", proc (v: string) = upd(%*{"feedback_mode": v}))
     if fb != "disabled":
       span: text "On"
-      colour_field(n, "on_color", c{"on_color"}.get_int(2), "On colour")
+      switch_colour(n, "on_color", c{"on_color"}.get_int(2), "On colour")
       span: text "Off"
-      colour_field(n, "off_color", c{"off_color"}.get_int(1), "Off colour")
-
-proc steps_view(steps: JsonNode): VNode =
-  buildHtml(ul(class = "steps")):
-    for l in doc.step_lines(steps):
-      var li_n = buildHtml(li): text l.text
-      li_n = li_n.styled("margin-left:" & $(l.depth * 18) & "px")
-      li_n
+      switch_colour(n, "off_color", c{"off_color"}.get_int(1), "Off colour")
 
 proc light_view(c: JsonNode): VNode =
   let rule = doc.light_rule(c)
@@ -941,6 +938,213 @@ proc light_view(c: JsonNode): VNode =
         dot = dot.styled("background:#" & col)
         dot
         text " " & words
+
+# The steps a switch takes, edited in place: each item a sentence with its
+# pickers, moved with ↑ ↓ and taken out with −. "+ step" adds one; the first
+# one added to a standard switch makes it steps (the model keeps it doing the
+# same job), and taking the extras out again makes it standard.
+
+var step_menu = ""               ## the open "+ step" menu ("n:event:case")
+var when_menu = 0                ## the switch whose "+ When…" menu is open
+var new_when = (n: 0, ev: "")    ## a "when…" just added, shown before it has steps
+
+const EventOrder = ["press", "release", "hold", "doubletap"]
+
+proc effect_options(): seq[(string, string)] =
+  for id, _ in doc{"bindings"}.obj: result.add (id, effect_name(doc, id))
+
+proc pick_groups(): seq[(string, string)] =
+  ## Groups a step can pick in: one at a time, and snapshots.
+  for g in doc{"groups"}.get_elems:
+    if (g.is_radio or g.is_snapshots) and g{"state"} != nil: result.add (g{"id"}.get_str, group_name(g))
+
+proc group_values(gid: string): seq[(string, string)] =
+  let g = doc.find_group(gid)
+  if g == nil: return
+  if g.is_snapshots:
+    for sid in doc.snapshots_of(gid): result.add (sid, scene_name(doc, sid))
+  else:
+    for v, e in g{"members"}.obj: result.add (v, effect_name(doc, e.get_str))
+
+proc first_value(gid: string): string =
+  let vs = group_values(gid)
+  if vs.len > 0: vs[0][0] else: ""
+
+proc send_editor(m: JsonNode, on_change: proc (m: JsonNode)): VNode =
+  ## A message to send: its kind, number, value and channel.
+  let typ = m{"type"}.get_str("cc")
+  let key = number_key(typ)
+  let vkey = if typ == "note": "velocity" else: "value"
+  let upd = proc (patch: JsonNode) =
+    let x = m.copy
+    for k, v in patch:
+      if v.kind == JNull:
+        if x.has_key(k): x.delete k
+      else: x[k] = v
+    on_change(x)
+  let ch = m{"channel"}
+  buildHtml(span(class = "stepwords")):
+    span: text "Send"
+    choice(typ, @[("cc", "CC"), ("pc", "Program"), ("note", "Note")], "Message", proc (v: string) =
+      let x = %*{"type": v}
+      x[number_key(v)] = %m{key}.get_int
+      if ch != nil: x["channel"] = ch
+      if v == "cc": x["value"] = %127
+      if v == "note": x["velocity"] = %127
+      on_change(x), cls = "in inl")
+    num_input(m{key}, "Number", proc (v: JsonNode) = upd(%*{key: (if v.kind == JNull: %0 else: v)}))
+    if typ != "pc":
+      span: text(if typ == "note": "velocity" else: "=")
+      num_input(m{vkey}, "Value", proc (v: JsonNode) = upd(%*{vkey: (if v.kind == JNull: %0 else: v)}))
+    span: text "on channel"
+    choice((if ch != nil and ch.kind == JInt: $ch.get_int else: ""), channel_options(), "Channel",
+           proc (v: string) = upd(%*{"channel": (if v == "": newJNull() else: %parse_int(v))}), cls = "in inl")
+
+proc icon_button(label, glyph: string, enabled: bool, act: proc ()): VNode =
+  buildHtml(button(class = "btn icon", `aria-label` = label, title = label, disabled = not enabled)):
+    text glyph
+    proc onclick(ev: Event, v: VNode) = act()
+
+proc step_row(n: int, ev: string, k, idx, total: int, it: StepItem): VNode =
+  let replace = proc (j: Job) = discard commit(doc.replace_step(n, ev, it.start, it.count, j, k))
+  buildHtml(li(class = "steprow")):
+    tdiv(class = "stepwords"):
+      case it.kind
+      of "flip", "turn_on", "turn_off":
+        choice(it.kind, @[("flip", "Flip"), ("turn_on", "Turn on"), ("turn_off", "Turn off")], "What to do",
+               proc (v: string) = replace(Job(kind: v, effect: it.effect)), cls = "in inl")
+        choice(it.effect, effect_options(), "Effect",
+               proc (v: string) = replace(Job(kind: it.kind, effect: v)), cls = "in inl")
+      of "pick":
+        span: text(if doc.find_group(it.group) != nil and doc.find_group(it.group).is_snapshots: "Go to" else: "Pick")
+        choice(it.value, group_values(it.group), "Option",
+               proc (v: string) = replace(Job(kind: "pick", group: it.group, value: v)), cls = "in inl")
+        span: text "in"
+        choice(it.group, pick_groups(), "Group",
+               proc (v: string) = replace(Job(kind: "pick", group: v, value: first_value(v))), cls = "in inl")
+      of "next":
+        span: text "Next in"
+        choice(it.group, pick_groups(), "Group",
+               proc (v: string) = replace(Job(kind: "next", group: v)), cls = "in inl")
+      of "send":
+        send_editor(it.midi, proc (m: JsonNode) = replace(Job(kind: "send", midi: m)))
+      else:
+        span: text it.text
+        for l in it.lines[min(1, it.lines.len) .. ^1]:
+          var sub = buildHtml(span(class = "sub")): text l.text
+          sub = sub.styled("padding-left:" & $(l.depth * 18) & "px")
+          sub
+    tdiv(class = "stepbtns"):
+      icon_button("Move up", "↑", idx > 0, proc () = discard commit(doc.move_step(n, ev, idx, -1, k)))
+      icon_button("Move down", "↓", idx < total - 1, proc () = discard commit(doc.move_step(n, ev, idx, 1, k)))
+      icon_button("Take this step out", "−", true,
+                  proc () = discard commit(doc.remove_step(n, ev, it.start, it.count, k)))
+
+proc menu_item(label: string, enabled: bool, act: proc ()): VNode =
+  buildHtml(button(role = "menuitem", disabled = not enabled)):
+    text label
+    proc onclick(ev: Event, v: VNode) = act()
+
+proc add_step_menu(n: int, ev: string, k = -1): VNode =
+  ## "+ step": the common jobs first.
+  let key = $n & ":" & ev & ":" & $k
+  let open = step_menu == key
+  let effs = effect_options()
+  let groups = pick_groups()
+  let e0 = if effs.len > 0: effs[0][0] else: ""
+  let g0 = if groups.len > 0: groups[0][0] else: ""
+  let add = proc (j: Job) =
+    step_menu = ""
+    if commit(doc.add_step(n, ev, j, k)) and new_when.n == n and new_when.ev == ev: new_when = (0, "")
+  buildHtml(tdiv(class = "addstep")):
+    button(class = "btn link", `aria-expanded` = $open):
+      text "+ step"
+      proc onclick(ev: Event, v: VNode) = step_menu = if open: "" else: key
+    if open:
+      tdiv(class = "addmenu", role = "menu"):
+        menu_item("Flip an effect", e0 != "", proc () = add(Job(kind: "flip", effect: e0)))
+        menu_item("Turn an effect on", e0 != "", proc () = add(Job(kind: "turn_on", effect: e0)))
+        menu_item("Turn an effect off", e0 != "", proc () = add(Job(kind: "turn_off", effect: e0)))
+        menu_item("Pick in a group or go to a snapshot", g0 != "" and first_value(g0) != "",
+                  proc () = add(Job(kind: "pick", group: g0, value: first_value(g0))))
+        menu_item("Next in a group or next snapshot", g0 != "", proc () = add(Job(kind: "next", group: g0)))
+        menu_item("Send MIDI", true, proc () =
+          add(Job(kind: "send", midi: %*{"type": "cc", "cc": doc.free_send_cc, "value": 127})))
+
+proc when_note(c: JsonNode, ev: string): string =
+  case ev
+  of "doubletap": "A double-tap makes a single press wait 300 ms to be sure it isn't one."
+  of "hold": (if c{"params"}.get_elems.len > 0: "Holding also opens its params on the pedal." else: "")
+  else: ""
+
+proc event_section(n: int, c: JsonNode, ev: string, h: JsonNode, standard: bool): VNode =
+  ## One "when…" of an advanced switch: its steps, editable.
+  buildHtml(tdiv(class = "when")):
+    tdiv(class = "whenhead"):
+      h4: text event_title(ev)
+      if not standard and ev in EventOrder and h != nil:
+        icon_button("Take out " & event_title(ev).to_lower_ascii, "−", true,
+                    proc () = discard commit(doc.remove_event(n, ev)))
+    if when_note(c, ev) != "":
+      p(class = "note"): text when_note(c, ev)
+    if h != nil and h.kind == JArray:
+      let items = doc.step_items(c, h)
+      ul(class = "steps"):
+        for j, it in items: step_row(n, ev, -1, j, items.len, it)
+    elif h != nil:
+      for k, x in h.get_elems:
+        p(class = "note"):
+          text(if ev == "switch": (if x{"match"} == nil: "Any switch" else: "Switch " & $x["match"].get_int)
+               else: (if ev == "pc": "Program " else: ev.to_upper_ascii & " ") & $x{"match"}.get_int)
+        let items = doc.step_items(c, x{"do"})
+        ul(class = "steps"):
+          for j, it in items: step_row(n, ev, k, j, items.len, it)
+        add_step_menu(n, ev, k)
+    if h == nil or h.kind == JArray: add_step_menu(n, ev)
+
+proc when_item(n: int, ev: string): VNode =
+  menu_item(event_title(ev), true, proc () =
+    when_menu = 0
+    new_when = (n, ev)
+    step_menu = $n & ":" & ev & ":-1")
+
+proc add_when_menu(n: int, c: JsonNode): VNode =
+  let on = c{"on"}.obj
+  let missing = EventOrder.filter_it(not on.has_key(it) and not (new_when.n == n and new_when.ev == it) and
+                                     not (it == "press" and c.is_standard_switch))
+  if missing.len == 0: return buildHtml(tdiv())
+  let open = when_menu == n
+  buildHtml(tdiv(class = "addstep")):
+    button(class = "btn link", `aria-expanded` = $open):
+      text "+ When…"
+      proc onclick(ev: Event, v: VNode) = when_menu = if open: 0 else: n
+    if open:
+      tdiv(class = "addmenu", role = "menu"):
+        for ev in missing: when_item(n, ev)
+
+proc light_rule_form(n: int, c: JsonNode): VNode =
+  ## An advanced switch's light, when it's "lit while X is on"; else as words.
+  let (simple, r) = doc.light_of(c)
+  if not simple: return light_view(c)
+  var opts: seq[(string, string)]
+  let own = own_memory(c)
+  if doc{"state"}.get_elems.any_it(it{"id"}.get_str == own): opts.add ("self", "Whether it's on")
+  for (id, name) in effect_options(): opts.add (id, "Whether " & name & " is on")
+  opts.add ("none", "Nothing")
+  let on_c = if r.on_color > 0: r.on_color else: 2
+  let off_c = if r.off_color > 0: r.off_color else: 1
+  let upd = proc (x: LightRule) = commit(doc.set_light(n, x))
+  buildHtml(tdiv(class = "form")):
+    span: text "Shows"
+    choice(r.follows, opts, "Light", proc (v: string) =
+      upd(LightRule(follows: v, on_color: on_c, off_color: off_c)))
+    if r.follows != "none":
+      span: text "On"
+      colour_field("rule_on", r.on_color, "On colour", proc (i: int) =
+        upd(LightRule(follows: r.follows, on_color: i, off_color: off_c)))
+      span: text "Off"
+      colour_field("rule_off", r.off_color, "Off colour", proc (i: int) =
+        upd(LightRule(follows: r.follows, on_color: on_c, off_color: i)))
 
 proc switch_panel(i: int): VNode =
   let n = i + 1
@@ -956,30 +1160,31 @@ proc switch_panel(i: int): VNode =
           text "Set it up here"
           proc onclick(ev: Event, v: VNode) = commit(doc.set_up_switch(n))
     else:
-      if not c.is_standard_switch:
+      let standard = c.is_standard_switch
+      let pad = c{"mode"}.get_str == "pad"
+      if not standard:
         p(class = "advnote"):
           text "Uses advanced features (" & c.advanced_reasons.in_words & "), so it can't be changed on the pedal."
       names_form(n, c)
-      if c.is_standard_switch:
+      if standard:
         h4: text "When pressed"
         press_form(n, c)
+        if not pad: add_step_menu(n, "press")
+        if new_when.n == n and new_when.ev != "":
+          event_section(n, c, new_when.ev, nil, true)
+        if not pad: add_when_menu(n, c)
         h4: text "Light"
         light_form(n, c)
       else:
-        let on = c{"on"}
-        if on != nil and on.kind == JObject:
-          for ev, h in on:
-            h4: text event_title(ev)
-            if ev == "switch":
-              for x in h.get_elems:
-                p(class = "note"): text(if x{"match"} == nil: "Any switch" else: "Switch " & $x["match"].get_int)
-                steps_view(x{"do"})
-            elif h.kind == JArray: steps_view(h)
-            else:
-              for x in h.get_elems: steps_view(x{"do"})
+        let on = c{"on"}.obj
+        for ev in EventOrder:
+          if on.has_key(ev): event_section(n, c, ev, on[ev], false)
+          elif new_when.n == n and new_when.ev == ev: event_section(n, c, ev, nil, false)
+        for ev, h in on:
+          if ev notin EventOrder: event_section(n, c, ev, h, false)
+        add_when_menu(n, c)
         h4: text "Light"
-        light_view(c)
-        p(class = "note"): text "Changing these steps here is next."
+        light_rule_form(n, c)
       if users.len > 0:
         p(class = "note"): text "Used by " & users.in_words & "."
       tdiv:

@@ -137,3 +137,18 @@ td .in.num{width:4.2em}
 .advnote{font-size:13px;margin:0;padding:8px 10px;border-radius:8px;border:1px solid var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .steps .swatch{vertical-align:-3px;width:14px;height:14px}
+.when{display:flex;flex-direction:column;gap:6px}
+.whenhead{display:flex;align-items:center;gap:8px}
+.whenhead h4{margin:0}
+.steprow{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.stepwords{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.stepwords .sub{flex-basis:100%;color:var(--dim);font-size:13px}
+.stepbtns{display:flex;gap:2px;flex:none}
+.btn.icon{min-height:28px;min-width:28px;padding:0 6px;line-height:1}
+.in.inl{width:auto;max-width:12em}
+.stepwords .in.num{width:4.5em}
+.addstep{position:relative;align-self:flex-start}
+.addmenu{position:absolute;z-index:15;left:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 8px 24px #0006;min-width:16em}
+.addmenu button{display:block;width:100%;background:none;border:0;border-radius:6px;padding:8px 12px;text-align:left;font:inherit;color:var(--ink)}
+.addmenu button:hover:not(:disabled),.addmenu button:focus-visible{background:var(--raise)}
+.addmenu button:disabled{opacity:.45}

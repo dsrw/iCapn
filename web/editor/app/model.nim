@@ -15,6 +15,7 @@
 ##           current snapshot.
 
 import std/[json, strutils, sets, tables, sequtils]
+import ../../../src/icaptain/models/[config, palette]
 
 type
   Outcome* = object
@@ -897,7 +898,7 @@ proc advanced_reasons*(c: JsonNode): seq[string] =
         of "press": "steps when pressed"
         of "release": "steps when released"
         of "hold": "a hold"
-        of "double_tap": "a double-tap"
+        of "doubletap", "double_tap": "a double-tap"
         of "switch": "reacting to other switches"
         of "cc", "pc", "note": "reacting to MIDI"
         else: "reacting to " & ev.replace('_', ' '))
@@ -1044,9 +1045,13 @@ proc effect_of_memory(doc: JsonNode, st: string): string =
     if b{"state"}.get_str == st: return id
 
 proc memory_name*(doc: JsonNode, st: string): string =
-  ## A memory by what it's for: an effect's on/off, a group's pick, else its id.
+  ## A memory by what it's for: an effect's on/off, a group's pick, a
+  ## switch's own on/off, else its id.
   let e = doc.effect_of_memory(st)
   if e != "": return effect_name(doc, e)
+  for c in doc{"controls"}.get_elems:
+    if c{"id"}.get_str != "" and c["id"].get_str & "_on" == st:
+      return switch_title(c, c{"index"}.get_int)
   for g in doc{"groups"}.get_elems:
     if g{"state"}.get_str == st: return group_name(g)
   humanize(st)
@@ -1158,7 +1163,7 @@ proc event_title*(ev: string, h: JsonNode = nil): string =
   of "press": "When pressed"
   of "release": "When released"
   of "hold": "When held"
-  of "double_tap": "When double-tapped"
+  of "doubletap", "double_tap": "When double-tapped"
   of "change": "When it moves"
   of "switch": "When another switch changes"
   of "cc", "pc", "note": "When it hears " & (if ev == "pc": "a program change" else: ev.to_upper_ascii)
@@ -1172,3 +1177,437 @@ proc light_rule*(doc: JsonNode, c: JsonNode): seq[tuple[colour, text: string]] =
   for w in col{"cond"}.get_elems:
     result.add (w{"then"}.get_str, "while " & doc.cond_text(w{"when"}))
   if col{"else"} != nil: result.add (col["else"].get_str, "otherwise")
+
+# --- editing steps ------------------------------------------------------------------------
+#
+# A switch's steps are edited as items: one sentence each, a common job folded
+# from its raw steps (`start`/`count` say which). The first step added to a
+# standard switch rewrites it as steps that do the same job (`as_steps`): a
+# memory of its own for on/off, its CC sent from that, and a light that
+# follows it. After every edit, a switch whose steps are exactly that again
+# goes back to standard (`settle`), so taking the extra steps out undoes it.
+
+type
+  StepItem* = object
+    kind*: string          ## self_toggle, self_on, self_off, flip, turn_on, turn_off,
+                           ## pick, next, send, or raw
+    text*: string
+    start*, count*: int    ## the raw steps it stands for
+    effect*, group*, value*: string
+    midi*: JsonNode
+    lines*: seq[StepLine]  ## a raw step's sentences (an if's branches indented)
+
+  Job* = object
+    ## A step to add, as the menu offers it.
+    kind*: string          ## flip, turn_on, turn_off, pick, next, send, self_toggle
+    effect*, group*, value*: string
+    midi*: JsonNode
+
+let default_pal = default_palette()
+
+proc palette_hex*(i: int): string =
+  ## A default palette entry as a colour ("RRGGBB").
+  if i < 1 or i > default_pal.count: "000000" else: default_pal.resolve(i).to_hex
+
+proc palette_index*(hex: string): int =
+  ## The default palette entry that is this colour (0 if none is).
+  for i in 1 .. default_pal.count:
+    if default_pal.resolve(i).to_hex == hex.to_upper_ascii: return i
+
+proc own_memory*(c: JsonNode): string =
+  ## The memory an advanced switch keeps its own on/off in ("" for a standard one).
+  if c != nil and c{"id"}.get_str != "": c["id"].get_str & "_on" else: ""
+
+proc has_memory(d: JsonNode, st: string): bool =
+  for s in d{"state"}.get_elems:
+    if s{"id"}.get_str == st: return true
+
+proc add_memory(d: JsonNode, st: string) =
+  d.ensure("state", JArray)
+  if not d.has_memory(st): d["state"].add %*{"id": st, "type": "bool", "default": false}
+
+proc drop_memory(d: JsonNode, st: string) =
+  d["state"] = %d{"state"}.get_elems.filter_it(it{"id"}.get_str != st)
+
+proc cc_send(cc, value: int, ch: JsonNode): JsonNode =
+  result = %*{"op": "send", "midi": {"type": "cc", "cc": cc, "value": value}}
+  if ch != nil and ch.kind == JInt: result["midi"]["channel"] = ch
+
+proc message_send(m: JsonNode): JsonNode =
+  ## A standard switch's extra message (controls.json form) as a send step.
+  let ch = m{"channel"}.get_int(1)
+  let d1 = m{"data1"}.get_int
+  let d2 = m{"data2"}.get_int
+  case m{"type"}.get_str("cc")
+  of "pc": %*{"op": "send", "midi": {"type": "pc", "channel": ch, "program": d1}}
+  of "note_on": %*{"op": "send", "midi": {"type": "note", "channel": ch, "note": d1, "velocity": d2}}
+  of "note_off": %*{"op": "send", "midi": {"type": "note", "channel": ch, "note": d1, "velocity": 0}}
+  else: %*{"op": "send", "midi": {"type": "cc", "channel": ch, "cc": d1, "value": d2}}
+
+proc send_message(s: JsonNode): JsonNode =
+  ## A send step as a standard switch's extra message, or nil if it can't be one.
+  let m = s{"midi"}
+  if s{"op"}.get_str != "send" or m == nil or m{"channel"} == nil or m["channel"].kind != JInt: return nil
+  let ch = m["channel"].get_int
+  case m{"type"}.get_str
+  of "cc":
+    if m{"value"} == nil or m["value"].kind != JInt: return nil
+    %*{"type": "cc", "channel": ch, "data1": m{"cc"}.get_int, "data2": m["value"].get_int}
+  of "pc":
+    if m{"bank"} != nil: return nil
+    %*{"type": "pc", "channel": ch, "data1": m{"program"}.get_int, "data2": 0}
+  of "note":
+    if m{"velocity"} == nil or m["velocity"].kind != JInt: return nil
+    %*{"type": "note_on", "channel": ch, "data1": m{"note"}.get_int, "data2": m["velocity"].get_int}
+  else: nil
+
+proc standard_steps(c: JsonNode, id: string): JsonNode =
+  ## Standard switch `c` as an advanced one with id `id`, doing the same job.
+  let own = id & "_on"
+  let mode = c{"mode"}.get_str("toggle")
+  let cc_on = c{"cc_enabled"} == nil or c["cc_enabled"].get_bool
+  let cc = c{"cc"}.get_int
+  let ch = c{"channel"}
+  result = %*{"id": id, "kind": "switch", "index": c{"index"}.get_int}
+  if c{"name"} != nil: result["name"] = c["name"]
+  if c{"short"} != nil: result["short"] = c["short"]
+  var on_sends, off_sends: seq[JsonNode]
+  if cc_on:
+    on_sends.add cc_send(cc, 127, ch)
+    off_sends.add cc_send(cc, 0, ch)
+  for m in c{"on_messages"}.get_elems: on_sends.add message_send(m)
+  for m in c{"off_messages"}.get_elems: off_sends.add message_send(m)
+  let on = new_j_object()
+  case mode
+  of "toggle":
+    var press = @[%*{"op": "toggle", "target": own}]
+    if on_sends.len > 0 or off_sends.len > 0:
+      press.add %*{"op": "if", "cond": {"get": own}, "then": on_sends, "else": off_sends}
+    on["press"] = %press
+  of "momentary":
+    on["press"] = %(@[%*{"op": "set", "target": own, "value": true}] & on_sends)
+    on["release"] = %(@[%*{"op": "set", "target": own, "value": false}] & off_sends)
+  else: discard
+  let fb = c{"feedback_mode"}.get_str("midi")
+  if fb == "midi" and cc_on:
+    on["cc"] = %*[{"match": cc, "do": [{"op": "set", "target": own,
+                                        "value": {"ge": [{"input": "value"}, 64]}}]}]
+  if on.len > 0: result["on"] = on
+  result["color"] =
+    if fb == "disabled": %"000000"
+    else: %*{"cond": [{"when": {"get": own}, "then": palette_hex(c{"on_color"}.get_int(2))}],
+             "else": palette_hex(c{"off_color"}.get_int(1))}
+
+proc steps_standard(c: JsonNode): JsonNode =
+  ## The standard switch advanced switch `c` is exactly, or nil: the
+  ## candidate read off its steps must rewrite back into the same steps.
+  let id = c{"id"}.get_str
+  if id == "" or c{"kind"}.get_str("switch") != "switch": return nil
+  for k, _ in c:
+    if k notin ["id", "kind", "index", "name", "short", "on", "color"]: return nil
+  let own = id & "_on"
+  let on = c{"on"}.obj
+  let press = on{"press"}.get_elems
+  var mode = "disabled"
+  var on_s, off_s: seq[JsonNode]
+  if press.len > 0 and press[0]{"op"}.get_str == "toggle" and press[0]{"target"}.get_str == own:
+    mode = "toggle"
+    if press.len == 2:
+      on_s = press[1]{"then"}.get_elems
+      off_s = press[1]{"else"}.get_elems
+  elif press.len > 0 and press[0]{"op"}.get_str == "set" and press[0]{"target"}.get_str == own:
+    mode = "momentary"
+    on_s = press[1 .. ^1]
+    let rel = on{"release"}.get_elems
+    if rel.len > 0: off_s = rel[1 .. ^1]
+  let rec = %*{"kind": "switch", "index": c{"index"}.get_int, "mode": mode, "channel": "default"}
+  if c{"name"} != nil: rec["name"] = c["name"]
+  if c{"short"} != nil: rec["short"] = c["short"]
+  # its own CC: 127 first when on, 0 first when off, same number and channel
+  var cc = -1
+  if on_s.len > 0 and off_s.len > 0:
+    let a = on_s[0]{"midi"}
+    let b = off_s[0]{"midi"}
+    if a != nil and b != nil and a{"type"}.get_str == "cc" and b{"type"}.get_str == "cc" and
+       a{"cc"}.get_int == b{"cc"}.get_int and a{"value"} == %127 and b{"value"} == %0 and
+       a{"channel"} == b{"channel"} and on_s[0]{"op"}.get_str == "send" and off_s[0]{"op"}.get_str == "send":
+      cc = a{"cc"}.get_int
+      if a{"channel"} != nil: rec["channel"] = a["channel"]
+      on_s = on_s[1 .. ^1]
+      off_s = off_s[1 .. ^1]
+  if cc >= 0: rec["cc"] = %cc
+  else:
+    rec["cc"] = %(on{"cc"}.get_elems.map_it(it{"match"}.get_int) & @[0])[0]
+    if mode != "disabled": rec["cc_enabled"] = %false
+  for (key, xs) in [("on_messages", on_s), ("off_messages", off_s)]:
+    if xs.len > 0:
+      var ms: seq[JsonNode]
+      for s in xs:
+        let m = send_message(s)
+        if m == nil: return nil
+        ms.add m
+      rec[key] = %ms
+  let col = c{"color"}
+  if on{"cc"} != nil: rec["feedback_mode"] = %"midi"
+  elif col != nil and col.kind == JString and col.get_str.to_upper_ascii == "000000":
+    rec["feedback_mode"] = %"disabled"
+  else: rec["feedback_mode"] = %"auto"
+  if col != nil and col.kind == JObject:
+    let on_i = palette_index(col{"cond"}{0}{"then"}.get_str)
+    let off_i = palette_index(col{"else"}.get_str)
+    if on_i == 0 or off_i == 0: return nil
+    rec["on_color"] = %on_i
+    rec["off_color"] = %off_i
+  else:
+    rec["on_color"] = %2
+    rec["off_color"] = %1
+  let back = standard_steps(rec, id)
+  if back{"on"}.obj != on or back{"color"} != col: return nil
+  rec
+
+proc used_elsewhere(d: JsonNode, i: int, st: string): bool =
+  ## Does anything but control `i` (and the memory's own entry) mention `st`?
+  let rest = d.copy
+  rest["controls"].elems.delete(i)
+  rest.drop_memory(st)
+  ("\"" & st & "\"") in $rest
+
+proc settle(d: JsonNode, i: int) =
+  ## Tidy switch `i` after an edit: no empty handlers, and back to a standard
+  ## switch when its steps are exactly one.
+  let c = d["controls"][i]
+  let on = c{"on"}
+  if on != nil and on.kind == JObject:
+    for ev in on.keys_list:
+      if on[ev].kind == JArray and on[ev].len == 0: on.delete ev
+    if on.len == 0: c.delete "on"
+  if c.is_standard_switch: return
+  let own = own_memory(c)
+  let rec = steps_standard(c)
+  if rec == nil or d.used_elsewhere(i, own): return
+  var where = control_refs(d, c{"id"}.get_str)
+  if where.filter_it(it != control_name(c)).len > 0: return
+  clean_switch(rec)
+  d["controls"].elems[i] = rec
+  d.drop_memory(own)
+
+proc as_steps*(doc: JsonNode, n: int): Outcome =
+  ## A standard switch rewritten as steps doing the same job. Refused while
+  ## other controls read it as a standard switch, and not done for a pad.
+  let i = doc.switch_pos(n)
+  if i < 0: return ok(doc)
+  let c = doc["controls"][i]
+  if not c.is_standard_switch or c{"mode"}.get_str == "pad": return ok(doc)
+  let users = doc.switch_users(n)
+  if users.len > 0: return refuse(doc, users)
+  let d = doc.copy
+  let id = slug("sw" & $n, all_ids(d))
+  d["controls"].elems[i] = standard_steps(c, id)
+  d.add_memory(id & "_on")
+  ok(d)
+
+proc effect_memory(d: JsonNode, eid: string): string =
+  ## The memory effect `eid`'s on/off is kept in (made if it has none).
+  result = d{"bindings", eid, "state"}.get_str
+  if result == "" and d{"bindings", eid} != nil:
+    result = slug(eid & "_on", all_ids(d))
+    d.add_memory(result)
+    d["bindings"][eid]["state"] = %result
+
+proc job_steps(d: JsonNode, c: JsonNode, j: Job): seq[JsonNode] =
+  case j.kind
+  of "flip":
+    let st = d.effect_memory(j.effect)
+    @[%*{"op": "toggle", "target": st}, %*{"op": "effect", "ref": j.effect, "on": {"get": st}}]
+  of "turn_on", "turn_off":
+    let st = d.effect_memory(j.effect)
+    @[%*{"op": "set", "target": st, "value": j.kind == "turn_on"},
+      %*{"op": "effect", "ref": j.effect, "on": {"get": st}}]
+  of "pick": @[%*{"op": "select", "group": j.group, "value": j.value}]
+  of "next":
+    let g = d.find_group(j.group)
+    if g == nil or g{"state"} == nil: @[] else: @[%*{"op": "cycle", "target": g["state"].get_str}]
+  of "send": @[%*{"op": "send", "midi": j.midi}]
+  of "self_toggle":
+    d.add_memory(own_memory(c))
+    @[%*{"op": "toggle", "target": own_memory(c)}]
+  else: @[]
+
+proc step_list(c: JsonNode, ev: string, k: int): JsonNode =
+  ## The list being edited: `on[ev]`, or case `k`'s `do` (made if missing).
+  if c{"on"} == nil or c["on"].kind != JObject: c["on"] = new_j_object()
+  let on = c["on"]
+  if k < 0:
+    if on{ev} == nil: on[ev] = new_j_array()
+    on[ev]
+  else: on[ev][k]["do"]
+
+proc edit_steps(doc: JsonNode, n: int, ev: string, k: int,
+                body: proc (d, c, xs: JsonNode)): Outcome =
+  ## Change one of switch `n`'s step lists, rewriting a standard switch as
+  ## steps first, and settle it after.
+  let o = doc.as_steps(n)
+  if o.refused.len > 0: return o
+  let d = if o.doc == doc: doc.copy else: o.doc
+  let i = d.switch_pos(n)
+  if i < 0 or d["controls"][i].is_standard_switch: return ok(doc)
+  let c = d["controls"][i]
+  body(d, c, step_list(c, ev, k))
+  d.settle(i)
+  ok(d)
+
+proc splice(xs: JsonNode, start, count: int, with: seq[JsonNode]) =
+  let e = xs.elems
+  xs.elems = e[0 ..< start] & with & e[min(start + count, e.len) .. ^1]
+
+proc add_step*(doc: JsonNode, n: int, ev: string, j: Job, k = -1): Outcome =
+  ## Add a step at the end of one of switch `n`'s lists ("press", …).
+  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+    for s in d.job_steps(c, j): xs.add s)
+
+proc replace_step*(doc: JsonNode, n: int, ev: string, start, count: int, j: Job, k = -1): Outcome =
+  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+    xs.splice(start, count, d.job_steps(c, j)))
+
+proc remove_step*(doc: JsonNode, n: int, ev: string, start, count: int, k = -1): Outcome =
+  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) = xs.splice(start, count, @[]))
+
+proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem]
+
+proc move_step*(doc: JsonNode, n: int, ev: string, item, by: int, k = -1): Outcome =
+  ## Move item `item` of a list one place earlier (`by` = -1) or later (1).
+  doc.edit_steps(n, ev, k, proc (d, c, xs: JsonNode) =
+    let items = d.step_items(c, xs)
+    let other = item + by
+    if item < 0 or item >= items.len or other < 0 or other >= items.len: return
+    let (a, b) = (items[min(item, other)], items[max(item, other)])
+    let e = xs.elems
+    xs.elems = e[0 ..< a.start] & e[b.start ..< b.start + b.count] &
+               e[a.start ..< a.start + a.count] & e[b.start + b.count .. ^1])
+
+proc remove_event*(doc: JsonNode, n: int, ev: string): Outcome =
+  ## Take a whole "when…" off switch `n`.
+  doc.edit_steps(n, ev, -1, proc (d, c, xs: JsonNode) = c["on"].delete ev)
+
+proc send_text*(m: JsonNode): string =
+  ## A message with its value: "CC 20 = 127 on channel 2".
+  if m == nil: return "MIDI"
+  let ch = if m{"channel"} != nil and m["channel"].kind == JInt: " on channel " & $m["channel"].get_int else: ""
+  let v = m{"value"}
+  case m{"type"}.get_str("cc")
+  of "pc": "program " & $m{"program"}.get_int & ch
+  of "note": "note " & $m{"note"}.get_int & ch
+  else: "CC " & $m{"cc"}.get_int & (if v != nil and v.kind == JInt: " = " & $v.get_int else: "") & ch
+
+proc sends_only(xs: seq[JsonNode]): bool =
+  xs.all_it(it{"op"}.get_str == "send")
+
+proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
+  ## A step list as items to edit, each folding the raw steps of one job.
+  let own = own_memory(c)
+  let xs = steps.get_elems
+  var i = 0
+  while i < xs.len:
+    let s = xs[i]
+    let op = s{"op"}.get_str
+    let nxt = if i + 1 < xs.len: xs[i + 1] else: nil
+    var it = StepItem(start: i, count: 1, kind: "raw")
+    if own != "" and op == "toggle" and s{"target"}.get_str == own:
+      it.kind = "self_toggle"
+      it.text = "Toggle on and off"
+      if nxt != nil and nxt{"op"}.get_str == "if" and nxt{"cond"} == %*{"get": own} and
+         nxt{"then"}.get_elems.sends_only and nxt{"else"}.get_elems.sends_only:
+        it.count = 2
+        let th = nxt{"then"}.get_elems
+        let el = nxt{"else"}.get_elems
+        let on_t = th.map_it(send_text(it{"midi"}))
+        let off_t = el.map_it(send_text(it{"midi"}))
+        let a = if th.len == 1: th[0]{"midi"} else: nil
+        let b = if el.len == 1: el[0]{"midi"} else: nil
+        if a != nil and b != nil and a{"type"}.get_str == "cc" and b{"type"}.get_str == "cc" and
+           a{"cc"} == b{"cc"} and a{"channel"} == b{"channel"} and a{"value"} == %127 and b{"value"} == %0:
+          var m = a.copy
+          m.delete "value"
+          it.text &= ", sending " & send_text(m) & " (127 on, 0 off)"
+        else:
+          if on_t.len > 0: it.text &= ", sending " & on_t.in_words & " when on"
+          if off_t.len > 0: it.text &= (if on_t.len > 0: " and " else: ", sending ") & off_t.in_words & " when off"
+    elif own != "" and op == "set" and s{"target"}.get_str == own and s{"value"} != nil and
+         s["value"].kind == JBool:
+      it.kind = if s["value"].get_bool: "self_on" else: "self_off"
+      it.text = if s["value"].get_bool: "Count as on" else: "Count as off"
+    elif op in ["toggle", "set"] and nxt != nil and nxt{"op"}.get_str == "effect" and
+         s{"target"}.get_str != "" and nxt{"on", "get"}.get_str == s{"target"}.get_str and
+         (op == "toggle" or (s{"value"} != nil and s["value"].kind == JBool)):
+      it.count = 2
+      it.effect = nxt{"ref"}.get_str
+      it.kind = if op == "toggle": "flip" elif s["value"].get_bool: "turn_on" else: "turn_off"
+    elif op == "select" and s{"value"} != nil and s["value"].kind == JString:
+      it.kind = "pick"
+      it.group = s{"group"}.get_str
+      it.value = s["value"].get_str
+    elif op == "cycle":
+      for g in doc{"groups"}.get_elems:
+        if g{"state"}.get_str == s{"target"}.get_str and g{"id"} != nil:
+          it.kind = "next"
+          it.group = g["id"].get_str
+    elif op == "send":
+      it.kind = "send"
+      it.midi = s{"midi"}
+      it.text = "Send " & send_text(s{"midi"})
+    if it.text == "":
+      it.lines = doc.step_lines(%xs[i ..< i + it.count])
+      if it.lines.len > 0: it.text = it.lines[0].text
+    result.add it
+    i += it.count
+
+# --- a switch's light, as one rule ----------------------------------------------------------
+
+type
+  LightRule* = object
+    ## "Lit while X is on": what it follows ("self", an effect id, "none"),
+    ## and its colours as palette entries (0: not in the palette).
+    follows*: string
+    on_color*, off_color*: int
+
+proc light_of*(doc: JsonNode, c: JsonNode): (bool, LightRule) =
+  ## An advanced switch's light, if it's that simple rule.
+  let col = c{"color"}
+  if col == nil: return (true, LightRule(follows: "none"))
+  if col.kind == JString:
+    return (col.get_str.to_upper_ascii == "000000", LightRule(follows: "none"))
+  let conds = col{"cond"}.get_elems
+  if conds.len != 1 or col{"else"} == nil or col["else"].kind != JString: return
+  let w = conds[0]
+  if w{"when"} == nil or w["when"].len != 1 or w["when"]{"get"} == nil or w{"then"}.kind != JString: return
+  let st = w["when"]["get"].get_str
+  let follows = if st == own_memory(c): "self" else: doc.effect_of_memory(st)
+  if follows == "": return
+  (true, LightRule(follows: follows, on_color: palette_index(w["then"].get_str),
+                   off_color: palette_index(col["else"].get_str)))
+
+proc set_light*(doc: JsonNode, n: int, r: LightRule): JsonNode =
+  ## Give advanced switch `n` the light rule `r`.
+  let i = doc.switch_pos(n)
+  if i < 0 or doc["controls"][i].is_standard_switch: return doc
+  result = doc.copy
+  let c = result["controls"][i]
+  case r.follows
+  of "none": c["color"] = %"000000"
+  else:
+    let st = if r.follows == "self": own_memory(c) else: result.effect_memory(r.follows)
+    if r.follows == "self": result.add_memory(st)
+    c["color"] = %*{"cond": [{"when": {"get": st}, "then": palette_hex(max(r.on_color, 1))}],
+                    "else": palette_hex(max(r.off_color, 1))}
+  result.settle(i)
+
+proc settle_for_test*(d: JsonNode, n: int) =
+  ## `settle` on switch `n`, for the tests.
+  let i = d.switch_pos(n)
+  if i >= 0: d.settle(i)
+
+proc free_send_cc*(doc: JsonNode): int =
+  ## A CC no effect or standard switch sends yet, for a new send step.
+  let taken = used_ccs(doc) + switch_ccs(doc)
+  result = 20
+  while result < 127 and result in taken: inc result
