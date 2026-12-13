@@ -1176,7 +1176,9 @@ proc step_lines*(doc: JsonNode, steps: JsonNode, depth = 0): seq[StepLine] =
         if g{"state"}.get_str == st:
           line(if g.is_snapshots: "Next snapshot in " & group_name(g) else: "Next in " & group_name(g))
           said = true
-      if not said: line "Next " & doc.memory_name(st)
+      if not said:
+        let name = doc.memory_name(st)
+        line(if name.starts_with("the choice on "): "Next choice on " & name[14 .. ^1] else: "Next mode of " & name)
     of "send": line "Send " & midi_text(s{"midi"})
     of "set_switch":
       line "Put switch " & $s{"switch"}.get_int & " " &
@@ -1672,26 +1674,48 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
 
 type
   LightRule* = object
-    ## "Lit while X is on": what it follows ("self", an effect id, "none"),
-    ## and its colours as palette entries (0: not in the palette).
+    ## A light the panel edits as a form. `follows`: "self" (the switch's
+    ## own on/off), an effect id, "mem:<id>" (a memory: on/off, or a colour
+    ## per mode), "always" (one colour), "none" (off). Colours are "RRGGBB".
     follows*: string
-    on_color*, off_color*: int
+    on_hex*, off_hex*: string
+    cases*: seq[(string, string)]     ## a memory with modes: mode -> colour
+
+proc mode_values*(doc: JsonNode, st: string): seq[string] =
+  for s in doc{"state"}.get_elems:
+    if s{"id"}.get_str == st and s{"type"}.get_str == "enum":
+      return s{"values"}.get_elems.map_it(it.get_str)
 
 proc light_of*(doc: JsonNode, c: JsonNode): (bool, LightRule) =
-  ## An advanced switch's light, if it's that simple rule.
+  ## An advanced switch's light, if it's one of the rules the form edits.
   let col = c{"color"}
   if col == nil: return (true, LightRule(follows: "none"))
   if col.kind == JString:
-    return (col.get_str.to_upper_ascii == "000000", LightRule(follows: "none"))
+    if col.get_str.to_upper_ascii == "000000": return (true, LightRule(follows: "none"))
+    return (true, LightRule(follows: "always", on_hex: col.get_str))
+  if col.kind != JObject: return
+  if col{"match"} != nil:
+    let m = col["match"]
+    if m.kind != JObject or m.len != 1 or m{"get"} == nil: return
+    let st = m["get"].get_str
+    let values = doc.mode_values(st)
+    if values.len == 0 or col{"cases"} == nil or col["cases"].kind != JObject: return
+    var r = LightRule(follows: "mem:" & st, off_hex: col{"else"}.get_str("000000"))
+    if col{"else"} != nil and col["else"].kind != JString: return
+    for k, v in col["cases"]:
+      if k notin values or v.kind != JString: return
+    for v in values: r.cases.add (v, col["cases"]{v}.get_str(r.off_hex))
+    return (true, r)
   let conds = col{"cond"}.get_elems
   if conds.len != 1 or col{"else"} == nil or col["else"].kind != JString: return
   let w = conds[0]
-  if w{"when"} == nil or w["when"].len != 1 or w["when"]{"get"} == nil or w{"then"}.kind != JString: return
+  if w{"when"} == nil or w["when"].kind != JObject or w["when"].len != 1 or w["when"]{"get"} == nil or
+     w{"then"} == nil or w["then"].kind != JString: return
   let st = w["when"]["get"].get_str
-  let follows = if st == own_memory(c): "self" else: doc.effect_of_memory(st)
+  var follows = if st == own_memory(c): "self" else: doc.effect_of_memory(st)
+  if follows == "" and doc.mode_values(st).len == 0 and doc.has_memory(st): follows = "mem:" & st
   if follows == "": return
-  (true, LightRule(follows: follows, on_color: palette_index(w["then"].get_str),
-                   off_color: palette_index(col["else"].get_str)))
+  (true, LightRule(follows: follows, on_hex: w["then"].get_str, off_hex: col["else"].get_str))
 
 proc set_light*(doc: JsonNode, n: int, r: LightRule): JsonNode =
   ## Give advanced switch `n` the light rule `r`.
@@ -1699,14 +1723,43 @@ proc set_light*(doc: JsonNode, n: int, r: LightRule): JsonNode =
   if i < 0 or doc["controls"][i].is_standard_switch: return doc
   result = doc.copy
   let c = result["controls"][i]
+  let on_hex = if r.on_hex == "": palette_hex(2) else: r.on_hex
+  let off_hex = if r.off_hex == "": palette_hex(1) else: r.off_hex
   case r.follows
   of "none": c["color"] = %"000000"
+  of "always": c["color"] = %on_hex
   else:
-    let st = if r.follows == "self": own_memory(c) else: result.effect_memory(r.follows)
-    if r.follows == "self": result.add_memory(st)
-    c["color"] = %*{"cond": [{"when": {"get": st}, "then": palette_hex(max(r.on_color, 1))}],
-                    "else": palette_hex(max(r.off_color, 1))}
+    if r.follows.starts_with("mem:") and result.mode_values(r.follows[4 .. ^1]).len > 0:
+      let st = r.follows[4 .. ^1]
+      let cases = new_j_object()
+      for v in result.mode_values(st):
+        var hex = on_hex
+        for (k, h) in r.cases:
+          if k == v: hex = h
+        cases[v] = %hex
+      c["color"] = %*{"match": {"get": st}, "cases": cases, "else": off_hex}
+    else:
+      let st = if r.follows == "self": own_memory(c)
+               elif r.follows.starts_with("mem:"): r.follows[4 .. ^1]
+               else: result.effect_memory(r.follows)
+      if r.follows == "self": result.add_memory(st)
+      c["color"] = %*{"cond": [{"when": {"get": st}, "then": on_hex}], "else": off_hex}
   result.settle(i)
+
+proc light_subjects*(doc: JsonNode, c: JsonNode): seq[(string, string)] =
+  ## What a switch's light can follow, in words.
+  let own = own_memory(c)
+  if doc.has_memory(own): result.add ("self", "Whether it's on")
+  for id, _ in doc{"bindings"}.obj: result.add (id, "Whether " & effect_name(doc, id) & " is on")
+  for s in doc{"state"}.get_elems:
+    let st = s{"id"}.get_str
+    if st == own or doc.effect_of_memory(st) != "": continue
+    case s{"type"}.get_str
+    of "enum": result.add ("mem:" & st, "A colour for each mode of " & doc.memory_name(st))
+    of "bool": result.add ("mem:" & st, "Whether " & doc.memory_name(st) & " is on")
+    else: discard
+  result.add ("always", "One colour, always")
+  result.add ("none", "Nothing")
 
 proc settle_for_test*(d: JsonNode, n: int) =
   ## `settle` on switch `n`, for the tests.

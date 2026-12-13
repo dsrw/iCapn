@@ -245,8 +245,10 @@ What it costs, today:
    offers the common jobs, "+ When…" adds released, held or double-tapped,
    "when it hears a CC" (which number) or "when another switch changes"
    (which standard switch),
-   and a light that's "lit while X is on" is a form (what it follows, its
-   colours). Other steps (if, after, scenes) show as sentences and can be
+   and a light is a form when it's one of the common rules: lit while the
+   switch, an effect or a memory is on (on and off colours), a colour for
+   each mode of a memory, one colour, or off. Colours come from the palette;
+   ones that aren't in it are kept and shown as they are. Other steps (if, after, scenes) show as sentences and can be
    moved or taken out but not yet edited; conditions, new memories and
    "show the parts" are next.
 4. Play-mode tracing.

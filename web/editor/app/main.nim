@@ -858,20 +858,21 @@ proc palette_chip(key: string, i, value: int, on_pick: proc (i: int)): VNode =
       on_pick(i)
   result = result.styled("background:" & swatch_hex(i))
 
-proc colour_field(key: string, value: int, label: string, on_pick: proc (i: int)): VNode =
+proc colour_field(key: string, value: int, label: string, on_pick: proc (i: int), hex = ""): VNode =
   ## A palette colour: the swatch and its number; clicking opens the palette.
-  ## `key` tells the pickers on one panel apart.
+  ## `key` tells the pickers on one panel apart; `hex` shows a colour that
+  ## isn't in the palette (`value` 0).
   let open = colour_open == key
   result = buildHtml(tdiv(class = "colour")):
     button(class = "btn swatchbtn", `aria-label` = label & ": colour " & $value, `aria-expanded` = $open):
       span(class = "swatch"): discard
-      text(if value > 0: "#" & $value else: "Not in the palette")
+      text(if value > 0: "#" & $value elif hex != "": "#" & hex & " (not in the palette)" else: "Not in the palette")
       proc onclick(ev: Event, v: VNode) =
         colour_open = if open: "" else: key
     if open:
       tdiv(class = "palette", role = "listbox", `aria-label` = label):
         for i in 1 .. pal.count: palette_chip(key, i, value, on_pick)
-  discard result[0][0].styled("background:" & swatch_hex(value))
+  discard result[0][0].styled("background:" & (if value == 0 and hex != "": "#" & hex else: swatch_hex(value)))
 
 proc switch_colour(n: int, key: string, value: int, label: string): VNode =
   colour_field(key, value, label, proc (i: int) = commit(doc.update_switch(n, %*{key: i})))
@@ -1245,29 +1246,44 @@ proc add_when_menu(n: int, c: JsonNode): VNode =
         menu_item("When another switch changes", others.len > 0, proc () =
           add_case("switch", parse_int(others[0][0])))
 
+proc hex_field(key, hex, label: string, on_pick: proc (hex: string)): VNode =
+  ## A colour stored as "RRGGBB", picked from the palette.
+  colour_field(key, palette_index(hex), label, proc (i: int) = on_pick(palette_hex(i)), hex = hex)
+
+proc case_colour(r: LightRule, v, hex: string, upd: proc (x: LightRule)): VNode =
+  ## One mode's colour (its own proc, so each picker knows its mode).
+  hex_field("rule_case_" & v, hex, "Colour for " & v, proc (h: string) =
+    var x = r
+    for i in 0 ..< x.cases.len:
+      if x.cases[i][0] == v: x.cases[i][1] = h
+    upd(x))
+
 proc light_rule_form(n: int, c: JsonNode): VNode =
-  ## An advanced switch's light, when it's "lit while X is on"; else as words.
+  ## An advanced switch's light, when it's a rule the form edits; else as words.
   let (simple, r) = doc.light_of(c)
   if not simple: return light_view(c)
-  var opts: seq[(string, string)]
-  let own = own_memory(c)
-  if doc{"state"}.get_elems.any_it(it{"id"}.get_str == own): opts.add ("self", "Whether it's on")
-  for (id, name) in effect_options(): opts.add (id, "Whether " & name & " is on")
-  opts.add ("none", "Nothing")
-  let on_c = if r.on_color > 0: r.on_color else: 2
-  let off_c = if r.off_color > 0: r.off_color else: 1
   let upd = proc (x: LightRule) = commit(doc.set_light(n, x))
+  let modes = r.follows.starts_with("mem:") and doc.mode_values(r.follows[4 .. ^1]).len > 0
   buildHtml(tdiv(class = "form")):
     span: text "Shows"
-    choice(r.follows, opts, "Light", proc (v: string) =
-      upd(LightRule(follows: v, on_color: on_c, off_color: off_c)))
-    if r.follows != "none":
+    choice(r.follows, doc.light_subjects(c), "Light", proc (v: string) =
+      upd(LightRule(follows: v, on_hex: r.on_hex, off_hex: r.off_hex)))
+    if modes:
+      let st = r.follows[4 .. ^1]
+      for (v, hex) in r.cases:
+        span: text doc.subject_values("mem:" & st).filter_it(it[0] == v).map_it(it[1]).join("")
+        case_colour(r, v, hex, upd)
+    elif r.follows == "always":
+      span: text "Colour"
+      hex_field("rule_on", r.on_hex, "Colour", proc (h: string) =
+        upd(LightRule(follows: "always", on_hex: h)))
+    elif r.follows != "none":
       span: text "On"
-      colour_field("rule_on", r.on_color, "On colour", proc (i: int) =
-        upd(LightRule(follows: r.follows, on_color: i, off_color: off_c)))
+      hex_field("rule_on", r.on_hex, "On colour", proc (h: string) =
+        upd(LightRule(follows: r.follows, on_hex: h, off_hex: r.off_hex)))
       span: text "Off"
-      colour_field("rule_off", r.off_color, "Off colour", proc (i: int) =
-        upd(LightRule(follows: r.follows, on_color: on_c, off_color: i)))
+      hex_field("rule_off", r.off_hex, "Off colour", proc (h: string) =
+        upd(LightRule(follows: r.follows, on_hex: r.on_hex, off_hex: h)))
 
 proc switch_panel(i: int): VNode =
   let n = i + 1
@@ -1493,7 +1509,8 @@ proc panel(): VNode =
 proc control_label(c: JsonNode): string =
   for k in ["short", "name", "label"]:
     if c{k} != nil and c[k].kind == JString and c[k].get_str != "": return c[k].get_str
-  humanize(c{"id"}.get_str)
+  if c{"kind"}.get_str("switch") == "switch": switch_title(c, c{"index"}.get_int)
+  else: humanize(c{"id"}.get_str)
 
 proc refresh_pedal() =
   for i in 0 ..< 10: pd.labels[i] = ""

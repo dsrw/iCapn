@@ -419,11 +419,27 @@ suite "editing steps":
   test "the light as a rule":
     var d = pedal().add_step(7, at("press"), Job(kind: "flip", effect: "reverb")).doc
     let (simple, r) = d.light_of(d.find_switch(7))
-    check simple and r.follows == "self" and r.on_color == 2 and r.off_color == 1
-    d = d.set_light(7, LightRule(follows: "reverb", on_color: 4, off_color: 1))
+    check simple and r.follows == "self" and r.on_hex == palette_hex(2) and r.off_hex == palette_hex(1)
+    d = d.set_light(7, LightRule(follows: "reverb", on_hex: palette_hex(4), off_hex: palette_hex(1)))
     let (simple2, r2) = d.light_of(d.find_switch(7))
-    check simple2 and r2.follows == "reverb" and r2.on_color == 4
+    check simple2 and r2.follows == "reverb" and palette_index(r2.on_hex) == 4
     compiles d
+    d = d.set_light(7, LightRule(follows: "always", on_hex: palette_hex(5)))
+    check d.find_switch(7)["color"] == %palette_hex(5)
+    compiles d
+
+  test "a colour for each mode":
+    let d = demo()
+    let (simple, r) = d.light_of(d.find_switch(5))
+    check simple and r.follows == "mem:sel"
+    check r.cases == @[("clear", "000000"), ("blue", "0000FF"), ("purple", "800080"), ("white", "FFFFFF")]
+    var cases = r.cases
+    cases[1] = ("blue", palette_hex(9))
+    let d2 = d.set_light(5, LightRule(follows: "mem:sel", off_hex: r.off_hex, cases: cases))
+    check d2.find_switch(5)["color"]["cases"]["blue"] == %palette_hex(9)
+    check d2.find_switch(5)["color"]["cases"]["white"] == %"FFFFFF"
+    compiles d2
+    check d.light_subjects(d.find_switch(5)).any_it(it[0] == "mem:sel")
 
   test "the demo's switches fold into items":
     let d = demo()
