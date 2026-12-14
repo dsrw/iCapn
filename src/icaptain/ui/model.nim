@@ -49,19 +49,19 @@ type
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
-    AC_SW_NAME, AC_SW_SHORT, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
+    AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL
     # encoder editor
-    AC_EN_NAME, AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
+    AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
     AC_EN_INIT, AC_EN_FEEDBACK
     # push editor
-    AC_PU_NAME, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
+    AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
     # expression editor
-    AC_EX_NAME, AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
+    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
     # first-run / presets
     AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
     # gear-preset submenu
@@ -96,7 +96,8 @@ type
 
   Keyboard* = object
     hex*: bool
-    short*: bool             ## editing a short name (4 characters, may be empty)
+    label*: bool             ## editing a switch's label (up to the board's
+                             ## `label_chars`, may be empty)
     buffer*: string
     sel*: int
 
@@ -112,6 +113,7 @@ type
     msg_target*: MsgTarget     ## what SC_CUSTOM is currently editing
     color_detail_index*: int   ## 1-based palette index being edited
     color_pick_for*: ItemAct   ## which field a color pick writes back to
+    label_chars*: int          ## the board's label length (the label keyboard's limit)
     last_channel*: int         ## the channel last set in a menu (RAM only; 0 = none
                                ## yet): what a control set up here starts on
     confirm*: Confirm
@@ -141,9 +143,11 @@ type
     rules_broken*: bool        ## advanced controls with no program to run them
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
 
-proc init*(_: typedesc[Ui]): Ui =
+proc init*(_: typedesc[Ui], label_chars = 4): Ui =
+  ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   result.log_follow = true
+  result.label_chars = max(1, label_chars)
 
 proc top*(self: Ui): NavEntry = self.stack[^1]
 proc screen*(self: Ui): Screen = self.stack[^1].screen
@@ -201,16 +205,17 @@ proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
 proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
 
 proc link_names*(cfg: Config, mask: uint32): string =
-  ## "SW3, SW4": the controls in a `links` mask, by short name where there is one.
+  ## "DRV, Footswitch 4": the controls in a `links` mask, a switch by its
+  ## label where it has one.
   var names: seq[string]
   for b in 0 ..< LinkCount:
     if ((mask shr b) and 1) == 0: continue
     if b < LinkEncoder:
       if b < cfg.switches.len:
         let s = cfg.switches[b]
-        names.add(if s.short_name.len > 0: s.short_name else: s.name)
-    elif b == LinkEncoder: names.add cfg.encoder.name
-    elif b - LinkPedal < cfg.expression.len: names.add cfg.expression[b - LinkPedal].name
+        names.add(if s.label.len > 0: s.label else: "Footswitch " & $(b + 1))
+    elif b == LinkEncoder: names.add "Encoder"
+    elif b - LinkPedal < cfg.expression.len: names.add "Expression " & $(b - LinkPedal + 1)
   names.join(", ")
 
 proc advanced_items(result: var seq[MenuItem]) =
@@ -221,9 +226,8 @@ proc advanced_items(result: var seq[MenuItem]) =
 
 proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   let s = cfg.switches[self.edit_index]
-  result.add value_item(AC_SW_NAME, "Name", s.name, editable = false, openable = true)
-  result.add value_item(AC_SW_SHORT, "Short name",
-    (if s.short_name.len > 0: s.short_name else: "none"), editable = false, openable = true)
+  result.add value_item(AC_SW_LABEL, "Label",
+    (if s.label.len > 0: s.label else: "none"), editable = false, openable = true)
   if s.advanced:
     advanced_items(result)
     return
@@ -285,7 +289,6 @@ proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
 
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder
-  result.add value_item(AC_EN_NAME, "Name", e.name, editable = false, openable = true)
   if e.advanced:
     advanced_items(result)
     return
@@ -302,7 +305,6 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
 
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
-  result.add value_item(AC_PU_NAME, "Name", p.name, editable = false, openable = true)
   if cfg.encoder.advanced:
     result.add note_item("The encoder is set up")
     result.add note_item("in the editor")
@@ -320,7 +322,6 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
 
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.expression[self.edit_index]
-  result.add value_item(AC_EX_NAME, "Name", e.name, editable = false, openable = true)
   if e.advanced:
     advanced_items(result)
     return

@@ -33,7 +33,7 @@ type UiApp* = object
 
 proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
   ## Built on core0 before core1 starts; core1 owns it from then on.
-  result.ui = Ui.init()
+  result.ui = Ui.init(board.display.label_chars)
   result.view = Engine.init(cfg, board)
   result.exp_lo = new_seq[int](cfg.expression.len)
   result.exp_hi = new_seq[int](cfg.expression.len)

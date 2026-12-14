@@ -149,8 +149,7 @@ proc load_system*(text: string): SystemConfig =
 
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
-  result["name"] = jstr(s.name)
-  if s.short_name.len > 0: result["short"] = jstr(s.short_name)
+  if s.label.len > 0: result["label"] = jstr(s.label)
   if s.advanced:
     result["advanced"] = jbool(true)   # the rest is in the advanced source
     return
@@ -189,9 +188,8 @@ proc parse_feedback(s: string): FeedbackMode =
   else: FB_MIDI
 
 proc switch_from_j(v: JVal, idx: int): Switch =
-  result = default_switch($(idx + 1), uint8((idx + 1) and 0x7F))
-  result.name = v.get_str("name", result.name)
-  result.short_name = v.get_str("short", "")
+  result = default_switch(uint8((idx + 1) and 0x7F))
+  result.label = v.get_str("label", "")
   if v.get_bool("advanced", false):
     result.advanced = true
     return
@@ -217,7 +215,6 @@ proc switch_from_j(v: JVal, idx: int): Switch =
 
 proc encoder_to_j(e: Encoder): JVal =
   result = jobj()
-  result["name"] = jstr(e.name)
   if e.advanced:
     result["advanced"] = jbool(true)
     return
@@ -232,7 +229,6 @@ proc encoder_to_j(e: Encoder): JVal =
 proc encoder_from_j(v: JVal): Encoder =
   result = default_encoder()
   if v == nil: return
-  result.name = v.get_str("name", result.name)
   if v.get_bool("advanced", false):
     result.advanced = true
     return
@@ -246,7 +242,6 @@ proc encoder_from_j(v: JVal): Encoder =
 
 proc push_to_j(p: Push): JVal =
   result = jobj()
-  result["name"] = jstr(p.name)
   result["send_mode"] = jstr(case p.send_mode
     of PUSH_TOGGLE: "toggle"
     of PUSH_DISABLED: "disabled"
@@ -258,7 +253,6 @@ proc push_to_j(p: Push): JVal =
 proc push_from_j(v: JVal): Push =
   result = default_push()
   if v == nil: return
-  result.name = v.get_str("name", result.name)
   result.send_mode = (case v.get_str("send_mode", "momentary")
     of "toggle": PUSH_TOGGLE
     of "disabled": PUSH_DISABLED
@@ -269,7 +263,6 @@ proc push_from_j(v: JVal): Push =
 
 proc exp_to_j(e: Expression): JVal =
   result = jobj()
-  result["name"] = jstr(e.name)
   if e.advanced:
     result["advanced"] = jbool(true)
     return
@@ -284,8 +277,7 @@ proc exp_to_j(e: Expression): JVal =
   result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
 
 proc exp_from_j(v: JVal, idx: int): Expression =
-  result = default_expression("Exp " & $(idx + 1), uint8(25 + idx), EXP_CONTINUOUS)
-  result.name = v.get_str("name", result.name)
+  result = default_expression(uint8(25 + idx), EXP_CONTINUOUS)
   if v.get_bool("advanced", false):
     result.advanced = true
     return

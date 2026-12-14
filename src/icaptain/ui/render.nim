@@ -37,13 +37,13 @@ proc screen_title*(ui: Ui, cfg: Config): string =
     # Static control name (e.g. "Footswitch 3"), not the assigned name — so you
     # always know which physical control you're editing (UI punch-list R3).
     control_label(ui.edit_kind, ui.edit_index)
-  of SC_PAD: cfg.switches[ui.edit_index].name & " . pad"
+  of SC_PAD: control_label(EK_SWITCH, ui.edit_index) & " . pad"
   of SC_MIDI: "MIDI"
   of SC_DISPLAY: "Display"
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
   of SC_FIRSTRUN: "Pick a starting point"
-  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" elif ui.kbd.short: "Short name" else: "Edit name")
+  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Label")
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
@@ -405,6 +405,14 @@ type
     cells: seq[SwCell]                 # show_state: switch state cells
     log, chans, ages, hint: Widget
 
+proc cell_label(label: string, i: int, eng: Engine): string =
+  ## What a switch's cell says: its label, cut to what the board fits, or
+  ## with none, its number.
+  let n = max(1, eng.board.display.label_chars)
+  if label.len == 0: $(i + 1)
+  elif label.len > n: label[0 ..< n]
+  else: label
+
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
   let s = eng.config.system
@@ -468,7 +476,7 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         let dark = int(fill.r) * 3 + int(fill.g) * 6 + int(fill.b) < 1300
         v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
           max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-        v.cells[i].label.text(eng.sw[i].label)
+        v.cells[i].label.text(cell_label(eng.sw[i].label, i, eng))
         v.cells[i].label.text_color(if dark: WhiteC else: Color(r: 0, g: 0, b: 0))
         continue
       let swc = eng.config.switches[i]
@@ -485,8 +493,7 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       let fill = pal.swatch_color(if off: swc.off_color else: led)
       v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
         max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-      let nm = if swc.short_name.len > 0: swc.short_name else: swc.name
-      v.cells[i].label.text(if nm.len > 4: nm[0 ..< 4] else: nm)
+      v.cells[i].label.text(cell_label(swc.label, i, eng))
       v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
     let (lines, chans, ages) = main_log_text(ui, eng, s.show_state)
@@ -787,9 +794,9 @@ proc header_title*(ui: Ui, eng: Engine): string =
   if ui.screen != SC_MAIN: return ui.screen_title(eng.config)
   let cfg = eng.config
   if not cfg.system.show_state: return cfg.system.name
-  result = cfg.encoder.name & " " & $eng.enc_value
-  for j, x in cfg.expression:
-    result.add "  " & x.name & " " & $eng.exp[j].last_sent
+  result = "Enc " & $eng.enc_value
+  for j in 0 ..< cfg.expression.len:
+    result.add "  Exp" & $(j + 1) & " " & $eng.exp[j].last_sent
 
 proc draw*(ui: Ui, eng: Engine) =
   ## Build/update the active screen's widgets from state. On pico this runs on

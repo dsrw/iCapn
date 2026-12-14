@@ -227,7 +227,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     var cfg = self.engine.config
     load_config_blob(text, cfg)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
-      cfg.switches.add default_switch($(i + 1), uint8(i + 1))
+      cfg.switches.add default_switch(uint8(i + 1))
     self.engine.reconfigure(cfg)
     self.saved_cfg = cfg
     send_uploaded_config(cfg)

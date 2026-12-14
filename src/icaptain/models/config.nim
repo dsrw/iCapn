@@ -67,9 +67,8 @@ proc default_system*(): SystemConfig =
     radio_on: true,
     radio_id: 8)
 
-proc default_switch*(name: string, cc: uint8): Switch =
+proc default_switch*(cc: uint8): Switch =
   Switch(
-    name: name,
     send_mode: SEND_MOMENTARY,
     channel: 1,
     cc: cc,
@@ -81,16 +80,16 @@ proc default_switch*(name: string, cc: uint8): Switch =
 
 proc default_encoder*(): Encoder =
   Encoder(
-    name: "Enc", mode: ENC_ABSOLUTE, channel: 1,
+    mode: ENC_ABSOLUTE, channel: 1,
     cc: 43, min: 0, max: 127, init: 64, feedback_mode: FB_DISABLED)
 
 proc default_push*(): Push =
-  Push(name: "Enc Push", send_mode: PUSH_MOMENTARY,
+  Push(send_mode: PUSH_MOMENTARY,
     channel: 1, cc: 40, feedback_mode: FB_DISABLED)
 
-proc default_expression*(name: string, cc: uint8, mode: ExpressionMode): Expression =
+proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
   Expression(
-    name: name, mode: mode, channel: 1, cc: cc,
+    mode: mode, channel: 1, cc: cc,
     cal_min: 0, cal_max: 127, feedback_mode: FB_DISABLED)
 
 proc default_palette*(): Palette =
@@ -109,7 +108,7 @@ proc default_config*(switch_count = 10): Config =
   result.encoder = default_encoder()
   result.push = default_push()
   result.expression = @[
-    default_expression("Exp 1", 25, EXP_CONTINUOUS),
-    default_expression("Exp 2", 26, EXP_MOMENTARY)]
+    default_expression(25, EXP_CONTINUOUS),
+    default_expression(26, EXP_MOMENTARY)]
   for i in 0 ..< switch_count:
-    result.switches.add default_switch($(i + 1), uint8(i + 1))
+    result.switches.add default_switch(uint8(i + 1))

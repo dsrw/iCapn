@@ -184,9 +184,9 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     var c2 = default_config()
     load_controls(txt, c2)
     check c2.switches.len == 10
-    check c2.switches[0].name == "VERB"
+    check c2.switches[0].label == "VERB"
     check c2.switches[0].cc == 1'u8
-    check c2.switches[7].name == "GTR"
+    check c2.switches[7].label == "GTR"
 
   test "palette round-trips as RRGGBB":
     let c = clovis_comet()
@@ -322,8 +322,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
-    # items: Name, Short name, Mode, Channel, CC, Feedback, On color, Off color
-    ui.sel = 4  # CC
+    # items: Label, Mode, Channel, CC, Feedback, On color, Off color
+    ui.sel = 3  # CC
     ui.click(cfg)              # enter value-edit
     check ui.editing
     let before = cfg.switches[0].cc
@@ -401,8 +401,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "extra-message editor: disabled by default, type cycle creates/clears":
     ui.open_switch_editor(0)
-    # switch items: Name, Short name, Mode, Channel, CC, Extra message, Feedback, On/Off color
-    ui.sel = 5                         # "Extra message"
+    # switch items: Label, Mode, Channel, CC, Extra message, Feedback, On/Off color
+    ui.sel = 4                         # "Extra message"
     ui.click(cfg)                      # open the editor
     check ui.screen == SC_CUSTOM
     # starts disabled: only the Type row, no extra message stored
@@ -429,77 +429,90 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     cfg.switches[0].channel = 16
     cfg.switches[0].cc_enabled = true
     ui.open_switch_editor(0)
-    # items: Name, Short name, Mode, CC Channel(3), CC(4), Extra message(5), ...
-    check ui.items(cfg)[3].label == "CC Channel"
-    check ui.items(cfg)[5].label == "Extra message"
-    ui.sel = 3                         # CC Channel
+    # items: Label, Mode, CC Channel(2), CC(3), Extra message(4), ...
+    check ui.items(cfg)[2].label == "CC Channel"
+    check ui.items(cfg)[4].label == "Extra message"
+    ui.sel = 2                         # CC Channel
     ui.click(cfg)                      # enter edit
     ui.rotate(cfg, 1)                  # ch16 -> disabled
     check not cfg.switches[0].cc_enabled
     ui.click(cfg)                      # exit edit
-    check ui.items(cfg)[3].value == "disabled"
-    # CC row is gone; the message row moves up to index 4 and relabels
-    check ui.items(cfg)[4].label == "Custom message"
+    check ui.items(cfg)[2].value == "disabled"
+    # CC row is gone; the message row moves up to index 3 and relabels
+    check ui.items(cfg)[3].label == "Custom message"
     # re-enable with a down-tick: disabled -> ch16
-    ui.sel = 3; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[0].cc_enabled
     check int(cfg.switches[0].channel) == 16
-    check ui.items(cfg)[5].label == "Extra message"
+    check ui.items(cfg)[4].label == "Extra message"
 
-  test "short name: up to 4 characters, empty falls back to the name":
+  test "a label: up to the board's characters, empty shows the number":
+    cfg.switches[0].label = ""
     ui.open_switch_editor(0)
-    ui.sel = 1                         # Short name
+    check ui.items(cfg)[0].value == "none"
+    ui.sel = 0                         # Label
     ui.click(cfg)
-    check ui.screen == SC_KEYBOARD and ui.kbd.short
+    check ui.screen == SC_KEYBOARD and ui.kbd.label
     for k in ["D", "R", "V", "X", "Y"]:
       ui.kbd.sel = ui.kbd_keys().find(k)
       ui.click(cfg)
     ui.kbd.sel = ui.kbd_keys().find("DONE")
     ui.click(cfg)
-    check cfg.switches[0].short_name == "DRVX"
-    check ui.items(cfg)[1].value == "DRVX"
+    check cfg.switches[0].label == "DRVX"          # the board's 4 characters
+    check ui.items(cfg)[0].value == "DRVX"
+    var wide = Ui.init(label_chars = 6)            # a board that fits more
+    cfg.switches[1].label = ""
+    wide.open_switch_editor(1)
+    wide.sel = 0
+    wide.click(cfg)
+    for k in ["D", "R", "V", "X", "Y", "Z", "Q"]:
+      wide.kbd.sel = wide.kbd_keys().find(k)
+      wide.click(cfg)
+    wide.kbd.sel = wide.kbd_keys().find("DONE")
+    wide.click(cfg)
+    check cfg.switches[1].label == "DRVXYZ"
 
-  test "an advanced switch shows only its names and Make standard":
+  test "an advanced switch shows only its label and Make standard":
     cfg.switches[2].advanced = true
-    cfg.switches[2].name = "Scene"
-    cfg.switches[2].short_name = "SCN"
+    cfg.switches[2].label = "SCN"
     ui.open_switch_editor(2)
     let its = ui.items(cfg)
-    check its.len == 5                 # Name, Short name, two notes, Make standard
+    check its.len == 4                 # Label, two notes, Make standard
     check its[^1].act == AC_MAKE_STANDARD
     for it in its: check it.act != AC_SW_MODE
-    ui.sel = 4
+    ui.sel = 3
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.confirm_sel = 1                 # No: nothing changes
     ui.click(cfg)
     check cfg.switches[2].advanced
-    ui.sel = 4; ui.click(cfg)
+    ui.sel = 3; ui.click(cfg)
     ui.confirm_sel = 0                 # Yes
     ui.click(cfg)
     check not cfg.switches[2].advanced
-    check cfg.switches[2].name == "Scene" and cfg.switches[2].short_name == "SCN"
+    check cfg.switches[2].label == "SCN"
     check cfg.switches[2].send_mode == SEND_MOMENTARY
-    check ui.items(cfg).len > 5        # the full settings again
+    check ui.items(cfg).len > 4        # the full settings again
 
   test "a standard switch a rules program uses says who":
-    cfg.switches[2].short_name = "BOTH"
+    cfg.switches[2].label = "BOTH"
+    cfg.switches[3].label = ""         # no label: its number
     ui.bridged = 0b10
-    ui.links[1] = 0b100 or (1'u32 shl LinkEncoder)
+    ui.links[1] = 0b100 or (1'u32 shl LinkEncoder) or 0b1000
     ui.open_switch_editor(1)
-    check ui.items(cfg)[2].label == "Used by BOTH, " & cfg.encoder.name
+    check ui.items(cfg)[1].label == "Used by BOTH, Footswitch 4, Encoder"   # by label, else by number
     ui.links[1] = 0                    # only a global MIDI handler
-    check ui.items(cfg)[2].label == "Used by a MIDI rule"
+    check ui.items(cfg)[1].label == "Used by a MIDI rule"
     ui.open_switch_editor(0)
-    check ui.items(cfg)[2].label == "Mode"
+    check ui.items(cfg)[1].label == "Mode"
 
   test "disabling a switch an advanced one uses asks first, and No undoes it":
-    cfg.switches[3].short_name = "MIR"
+    cfg.switches[3].label = "MIR"
     ui.bridged = 0b1
     ui.links[0] = 0b1000
     ui.open_switch_editor(0)
     cfg.switches[0].send_mode = SEND_TOGGLE
-    ui.sel = 3                         # Mode (under the "Used by" note)
+    ui.sel = 2                         # Mode (under the "Used by" note)
     ui.click(cfg)
     ui.rotate(cfg, 1)                  # toggle -> pad
     ui.rotate(cfg, 1)                  # -> disabled
@@ -510,21 +523,21 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.confirm_sel = 1                 # No
     ui.click(cfg)
     check cfg.switches[0].send_mode == SEND_TOGGLE
-    ui.sel = 3; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)   # toggle -> pad, Yes
+    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)   # toggle -> pad, Yes
     check ui.screen == SC_CONFIRM
     ui.click(cfg)
     check cfg.switches[0].send_mode == SEND_PAD
     ui.bridged = 0                     # nobody uses switch 2: no question
     ui.open_switch_editor(1)
-    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    ui.sel = 1; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check ui.screen == SC_EDIT
 
   test "Make standard names the controls that depend on it":
     cfg.switches[2].advanced = true
-    cfg.switches[4].short_name = "MIR"
+    cfg.switches[4].label = "MIR"
     ui.links[2] = 0b10000
     ui.open_switch_editor(2)
-    ui.sel = 4; ui.click(cfg)
+    ui.sel = 3; ui.click(cfg)
     check ui.screen == SC_CONFIRM
     check "MIR depends on it" in ui.confirm.detail
 
@@ -577,7 +590,7 @@ suite "config persistence (SPEC §3)":
     c.system.show_state = false
     c.system.encoder_use = EU_LOG
     c.switches[0].cc = 99
-    c.switches[2].name = "ZAP"
+    c.switches[2].label = "ZAP"
     c.palette.entries[3] = entry(parse_hex("123456"), 7)
     var back = default_config()
     load_config_blob(config_blob(c), back)
@@ -585,15 +598,15 @@ suite "config persistence (SPEC §3)":
     check back.system.show_state == false
     check back.system.encoder_use == EU_LOG
     check back.switches[0].cc == 99
-    check back.switches[2].name == "ZAP"
+    check back.switches[2].label == "ZAP"
     check back.palette.entries[3].base == parse_hex("123456")
     check back.palette.entries[3].level == 7        # base hue + brightness level both survive
 
-  test "advanced controls, short names and the advanced source round-trip":
+  test "advanced controls, labels and the advanced source round-trip":
     var c = default_config()
-    c.switches[0].short_name = "DRV"
+    c.switches[0].label = "DRV"
     c.switches[2].advanced = true
-    c.switches[2].name = "Scene"
+    c.switches[2].label = "SCN"
     c.switches[2].cc = 77                  # not kept: an advanced switch's rest is unused
     c.encoder.advanced = true
     c.expression[1].advanced = true
@@ -602,10 +615,10 @@ suite "config persistence (SPEC §3)":
     check config_blob_valid(blob)
     var back = default_config()
     load_config_blob(blob, back)
-    check back.switches[0].short_name == "DRV"
+    check back.switches[0].label == "DRV"
     check not back.switches[0].advanced
     check back.switches[2].advanced
-    check back.switches[2].name == "Scene"
+    check back.switches[2].label == "SCN"
     check back.switches[2].cc == default_config().switches[2].cc
     check back.encoder.advanced and back.expression[1].advanced
     check not back.expression[0].advanced
@@ -639,12 +652,12 @@ suite "config persistence (SPEC §3)":
     check hal.flash_load() == ""          # empty flash => preset fallback
     var c = clovis_comet()
     c.system.brightness = 22
-    c.switches[1].name = "ZAP"
+    c.switches[1].label = "ZAP"
     hal.flash_save(config_blob(c))
     var back = default_config()
     load_config_blob(hal.flash_load(), back)
     check back.system.brightness == 22
-    check back.switches[1].name == "ZAP"
+    check back.switches[1].label == "ZAP"
     hal.flash_clear()                     # don't leak into other tests
 
 suite "hardware probe (SPEC §12b)":
@@ -906,7 +919,7 @@ suite "gear presets keep the player's settings":
     cfg.system.log_midi = LM_IN
     cfg.system.thru_usb = true
     apply_preset(cfg, PRESET_CLOVIS_COMET)
-    check cfg.switches[0].name == "VERB"                 # the rig changed
+    check cfg.switches[0].label == "VERB"                # the rig changed
     check cfg.system.name == "Clovis"
     check cfg.system.boot_message.len == 1
     check cfg.system.brightness == 35                    # prefs kept

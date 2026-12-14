@@ -79,19 +79,21 @@ does. "Verify" means check what the firmware already does before building.
    advanced and the program does it.
 13. **An encoder push release.** v0.2 has `click` for the push but no
    release; a push that `trigger`s an action with a `release` can't send it.
-14. **Controls have no names; switches have labels.** A switch is "Footswitch
-   N" in every menu, an expression jack "Expression N", the encoder "Encoder";
-   the setup menu stops offering to rename them (the long name in the switch
-   record goes; `split` already writes the defaults, "1".."10", "Exp 1",
-   "Enc"). What the home screen shows under a switch is its **label** (the
-   record's `short`, renamed): the keyboard says "Label", and with no label
-   the home screen shows the switch's number, not its name. Gear keeps its
-   names, so the log and status still say "Reverb on".
-15. **The label length is the board's.** The board descriptor has
+14. **Controls have no names; switches have labels.** Done. A switch is
+   "Footswitch N" in every menu, an expression jack "Expression N", the
+   encoder "Encoder"; the setup menus no longer rename them. Records have no
+   `name` (an old one's is ignored), and a switch record's `short` is now
+   `label` (an old `short` still reads as the label). The keyboard says
+   "Label"; with no label the home screen shows the switch's number, for
+   standard and program-run switches alike. "Used by" notes name a switch by
+   its label, else "Footswitch N". Gear keeps its names, so the log and status
+   still say "Reverb on"; `merge` names gear it has to make after the switch's
+   label, else "CC n". The gear presets' switch names are their labels.
+15. **The label length is the board's.** Done. The board descriptor's
    `display.label_chars` (4 on the STD10, set in its `boards.nim` entry or a
-   `board.json`); the label keyboard's limit (`nav.nim`, 4 today) and the home
-   screen's layout read it, so a board with a bigger screen, or a staggered
-   layout, can fit more. The editor reads it from the board.
+   `board.json`) is the label keyboard's limit and what the home screen's
+   cells show of a label; a program's labels reach the screen with up to 16
+   characters before that cut. The editor reads it from the board.
 
 ## Pages and the status display
 

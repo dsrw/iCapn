@@ -89,17 +89,14 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     case self.edit_kind
     of EK_SWITCH:
       let old = cfg.switches[i]
-      cfg.switches[i] = default_switch(old.name, uint8(i + 1))
-      cfg.switches[i].short_name = old.short_name
+      cfg.switches[i] = default_switch(uint8(i + 1))
+      cfg.switches[i].label = old.label
       cfg.switches[i].channel = self.fresh_channel
     of EK_ENCODER, EK_PUSH:
-      let name = cfg.encoder.name
       cfg.encoder = default_encoder()
-      cfg.encoder.name = name
       cfg.encoder.channel = self.fresh_channel
     of EK_EXP:
-      let name = cfg.expression[i].name
-      cfg.expression[i] = default_expression(name, uint8(25 + i), EXP_CONTINUOUS)
+      cfg.expression[i] = default_expression(uint8(25 + i), EXP_CONTINUOUS)
       cfg.expression[i].channel = self.fresh_channel
   else: discard
 
@@ -116,18 +113,12 @@ proc open_keyboard(self: var Ui, hex: bool, initial: string) =
   self.stack.add NavEntry(screen: SC_KEYBOARD, sel: 0)
 
 proc kbd_commit(self: var Ui, cfg: var Config) =
-  ## Write the keyboard buffer back to whatever opened it (name or hex color).
+  ## Write the keyboard buffer back to whatever opened it (a label or a hex colour).
   let buf = self.kbd.buffer
   if self.kbd.hex:
     cfg.palette.set_base(self.color_detail_index, parse_hex(buf))  # edits the base hue
-  elif self.kbd.short:
-    cfg.switches[self.edit_index].short_name = buf      # empty: back to the name
-  else:
-    case self.edit_kind
-    of EK_SWITCH: (if buf.len > 0: cfg.switches[self.edit_index].name = buf)
-    of EK_ENCODER: (if buf.len > 0: cfg.encoder.name = buf)
-    of EK_PUSH: (if buf.len > 0: cfg.push.name = buf)
-    of EK_EXP: (if buf.len > 0: cfg.expression[self.edit_index].name = buf)
+  elif self.kbd.label:
+    cfg.switches[self.edit_index].label = buf           # empty: the switch's number
 
 proc kbd_activate(self: var Ui, cfg: var Config) =
   let keys = self.kbd_keys()
@@ -137,7 +128,7 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   elif k == "BKSP":
     if self.kbd.buffer.len > 0: self.kbd.buffer.set_len(self.kbd.buffer.len - 1)
   else:
-    let maxlen = if self.kbd.hex: 6 elif self.kbd.short: 4 else: 16
+    let maxlen = if self.kbd.hex: 6 else: self.label_chars
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
 proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
@@ -299,16 +290,10 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.ask_confirm("Factory reset?",
       "Restore the Clovis Comet defaults. Your saved settings will be overwritten.",
       AC_DO_FACTORY_RESET)
-  of AC_SW_NAME, AC_EN_NAME, AC_PU_NAME, AC_EX_NAME:
-    let cur = case self.edit_kind
-      of EK_SWITCH: cfg.switches[self.edit_index].name
-      of EK_ENCODER: cfg.encoder.name
-      of EK_PUSH: cfg.push.name
-      of EK_EXP: cfg.expression[self.edit_index].name
-    self.open_keyboard(false, cur)
-  of AC_SW_SHORT:
-    self.open_keyboard(false, cfg.switches[self.edit_index].short_name)
-    self.kbd.short = true
+  of AC_SW_LABEL:
+    let cur = cfg.switches[self.edit_index].label
+    self.open_keyboard(false, if cur.len > self.label_chars: cur[0 ..< self.label_chars] else: cur)
+    self.kbd.label = true
   of AC_MAKE_STANDARD:
     let slot = case self.edit_kind
       of EK_SWITCH: self.edit_index

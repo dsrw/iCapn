@@ -37,7 +37,7 @@ holding numbers: `effect` (whose on/off CC it sends) and `on_actions` /
 `split` writes the numbers the pedal stores; `merge` finds the things again.
 
 ```jsonc
-{ "kind": "switch", "index": 1, "name": "Drive", "short": "DRV",
+{ "kind": "switch", "index": 1, "label": "DRV",
   "mode": "toggle", "effect": "drive",
   "on_actions": [{ "ref": "daw", "action": "play" }],
   "feedback_mode": "midi", "on_color": 12, "off_color": 1 }
@@ -47,7 +47,7 @@ holding numbers: `effect` (whose on/off CC it sends) and `on_actions` /
 reactive `color` / `label` / `blink` expressions.
 
 ```jsonc
-{ "id": "sw3", "kind": "switch", "index": 3, "name": "Scene", "short": "SCN",
+{ "id": "sw3", "kind": "switch", "index": 3, "label": "SCN",
   "on": { "press": [ … ], "hold": [ … ] },
   "color": { … }, "label": { … } }
 ```
@@ -96,7 +96,7 @@ fourth section.
 | section | content | pedal reads it? |
 |---|---|---|
 | 1 | system JSON | yes |
-| 2 | controls JSON: standard records; advanced ones are only `{index, name, short, advanced: true}` | yes |
+| 2 | controls JSON: standard records; advanced ones are only `{advanced: true}` and a switch's `label` | yes |
 | 3 | palette JSON | yes |
 | 4 | **advanced source**: a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
 
@@ -169,11 +169,11 @@ New DSL nodes, referring to a standard switch by its number:
 
 ## Turning advanced off on the pedal
 
-An advanced switch's settings screen shows its names (still editable), a note
+An advanced switch's settings screen shows its label (still editable), a note
 that it's set up in the advanced editor, and "Make standard…". After the
 confirmation:
 
-- The switch becomes a default standard switch, keeping its names.
+- The switch becomes a default standard switch, keeping its label.
 - The program's part for it is ignored from then on: the runtime has a
   per-control enable mask. The program isn't rewritten.
 - Section 4 isn't touched, so the source hash still matches.
@@ -251,7 +251,7 @@ channel looked up at run time, and the red hint line. Still to do:
   switches themselves, the new settings screens and prompts, the red hint
   line, and the web editor over WebMIDI.
 
-1. Models and `config_io`: `short`, `advanced`, section 4 passthrough,
+1. Models and `config_io`: `label` (was `short`), `advanced`, section 4 passthrough,
    migration.
 2. Per-switch routing on core0, the runtime enable mask, the hash and mask
    check.

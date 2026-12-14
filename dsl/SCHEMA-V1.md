@@ -234,11 +234,13 @@ A standard control's gear must not appear anywhere else in the document (another
 control, a group, a light, an option's `turns_on`): the pedal runs a standard
 control by itself, and the program would never hear about it. So one switch
 toggling the drive is standard; add a group that sets the drive and that switch
-becomes advanced. Settings only the pedal has (`feedback_mode`, a pad,
-calibration) ride along in `"pedal": {...}` on the control.
+becomes advanced. Settings only the pedal has (`feedback_mode`, a pad) ride
+along in `"pedal": {...}` on the control. The pedal's records have no names: a
+switch's `label` is its record's `label`.
 
 `merge` turns standard records back into controls: a switch's CC and channel
-find the gear with that `on_off` (or make one named after the switch), an
+find the gear with that `on_off` (or make one named after the switch's label,
+else "CC n"), and the record's `label` is the switch's; an
 expression pedal's or the encoder's find the knob (or add it to gear
 `midi<n>` for that channel).
 

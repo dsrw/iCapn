@@ -107,14 +107,14 @@ proc clovis_comet*(): Config =
   result.system.name = "Clovis"
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
-  # name, cc, on_color index, off_color index  (into clovis_palette above)
+  # label, cc, on_color index, off_color index  (into clovis_palette above)
   const specs = [
     ("VERB", 1'u8, 4, 13), ("TREM", 2'u8, 5, 14), ("ECHO", 3'u8, 6, 15),
     ("BST", 4'u8, 7, 16), ("SEL", 5'u8, 2, 3),
     ("MUFF", 20'u8, 8, 17), ("BMUF", 21'u8, 9, 18), ("GTR", 22'u8, 10, 19),
     ("BASS", 23'u8, 11, 20), ("NUT", 24'u8, 12, 21)]
-  for i, (name, cc, on, off) in specs:
-    result.switches[i].name = name
+  for i, (label, cc, on, off) in specs:
+    result.switches[i].label = label
     result.switches[i].cc = cc
     # Local toggle so the device is self-contained and shows the real on/off
     # colors without a host (config only; engine behavior unchanged). Flip to

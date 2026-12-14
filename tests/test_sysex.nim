@@ -242,7 +242,7 @@ suite "sysex uploads on core0 (host HAL)":
     discard app.replies()
     check app.rules_on
     var edited = app.engine.config            # what core1 sends after "Make standard"
-    edited.switches[0] = default_switch("1", 7)
+    edited.switches[0] = default_switch(7)
     xcore.send_config(edited)
     discard app.tick()
     check app.rules_on                         # the program still fits: SW1 is just ignored

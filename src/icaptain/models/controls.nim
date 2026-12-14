@@ -46,9 +46,9 @@ type
     index*: int   ## 1..8
 
   Switch* = object
-    ## A footswitch (SPEC §4a).
-    name*: string
-    short_name*: string           ## up to 4 characters for the main screen ("" = from `name`)
+    ## A footswitch (SPEC §4a). Controls have no names: it's "Footswitch N".
+    label*: string                ## what the home screen shows under it, up to the
+                                  ## board's `label_chars` ("" = its number)
     advanced*: bool               ## run by the rules program; the rest is unused
     send_mode*: SendMode
     channel*: MidiChannel          ## 1..16: every control has its own
@@ -63,7 +63,6 @@ type
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
-    name*: string
     advanced*: bool               ## turns and clicks go to the rules program
     mode*: EncoderMode
     channel*: MidiChannel          ## 1..16: every control has its own
@@ -75,7 +74,6 @@ type
 
   Push* = object
     ## Encoder push-switch (SPEC §4c).
-    name*: string
     send_mode*: PushMode
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
@@ -83,7 +81,6 @@ type
 
   Expression* = object
     ## Expression-jack input (SPEC §4d).
-    name*: string
     advanced*: bool               ## the rules program reads this pedal
     mode*: ExpressionMode
     channel*: MidiChannel          ## 1..16: every control has its own

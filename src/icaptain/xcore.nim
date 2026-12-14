@@ -28,7 +28,8 @@ when defined(pico):
 const
   MaxSwitches* = 16
   MaxPedals* = 4
-  RulesLabelLen* = 8     ## switch label characters core1 gets from a rules program
+  RulesLabelLen* = 16    ## switch label characters core1 gets from a rules program
+                         ## (the board's `label_chars` cuts them on screen)
 
 # --- what crosses ---------------------------------------------------------------
 

@@ -448,12 +448,12 @@ suite "groups and scenes":
 
 suite "documents":
   proc base_controls(): JsonNode =
-    %*{"switches": [{"name": "1", "send_mode": "momentary", "cc": 1},
-                    {"name": "2", "send_mode": "momentary", "cc": 2},
-                    {"name": "3", "send_mode": "momentary", "cc": 3}],
-       "encoder": {"name": "Enc", "mode": "absolute"},
-       "push": {"name": "Enc Push", "send_mode": "momentary", "cc": 4},
-       "expression": [{"name": "Exp 1", "mode": "continuous", "cal_min": 12, "cal_max": 3900}]}
+    %*{"switches": [{"send_mode": "momentary", "cc": 1},
+                    {"send_mode": "momentary", "cc": 2},
+                    {"send_mode": "momentary", "cc": 3}],
+       "encoder": {"mode": "absolute"},
+       "push": {"send_mode": "momentary", "cc": 4},
+       "expression": [{"mode": "continuous", "cal_min": 12, "cal_max": 3900}]}
 
   proc rig(): JsonNode =
     %*{"icapn": 1, "name": "Rig",
@@ -474,8 +474,8 @@ suite "documents":
     var sp = split(doc, base_controls())
     var ctl = parse_json(sp.controls)
     # switch 3 also turns the drive, so switch 1 can't keep it to itself
-    check ctl["switches"][0] == %*{"advanced": true, "name": "1", "short": "DRV"}   # the label, no name
-    check ctl["switches"][1]["name"].get_str == "2"          # untouched
+    check ctl["switches"][0] == %*{"advanced": true, "label": "DRV"}   # the label, no name
+    check ctl["switches"][1] == base_controls()["switches"][1]   # untouched
     check sp.advanced == @["switch 1", "switch 3"]
     let prog = load(sp.program)
     check prog.verify == ""
@@ -483,10 +483,10 @@ suite "documents":
     doc["controls"].elems.delete 1                           # now only switch 1 uses it
     sp = split(doc, base_controls())
     ctl = parse_json(sp.controls)
-    check ctl["switches"][0] == %*{"name": "1", "short": "DRV", "send_mode": "toggle", "channel": 2,
+    check ctl["switches"][0] == %*{"label": "DRV", "send_mode": "toggle", "channel": 2,
                                    "cc": 20, "cc_enabled": true, "on_color": 11, "off_color": 3,
                                    "feedback_mode": "midi"}
-    check ctl["expression"][0] == %*{"name": "Exp 1", "cal_min": 12, "cal_max": 3900,
+    check ctl["expression"][0] == %*{"cal_min": 12, "cal_max": 3900,
                                      "mode": "continuous", "cc": 11, "channel": 3}
     check sp.advanced.len == 0
     check source_json(sp.source)["controls"].len == 0        # the rig is kept, its controls aren't
@@ -532,13 +532,13 @@ suite "documents":
     let sp = split(doc, base_controls())
     check sp.source == "" and sp.program.len == 0
     var prev = base_controls()
-    prev["switches"].elems[0] = %*{"name": "Old", "advanced": true}
-    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"name": "Old"}
+    prev["switches"].elems[0] = %*{"label": "OLD", "advanced": true}
+    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"label": "OLD"}
 
   test "merge reads a pedal back as one document, finding gear by its numbers":
     let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
-    ctl["switches"][2]["short"] = %"SCN"                    # relabelled on the pedal
+    ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
     check back["gear"].len == 4                             # drive, boost, wah, and switch 2's CC 2
@@ -560,11 +560,11 @@ suite "documents":
 
   test "controls set up on the pedal come back on their own channels, and go again unchanged":
     let ctl = %*{"switches": [
-        {"name": "1", "send_mode": "toggle", "channel": 5, "cc": 20, "on_color": 9, "off_color": 1},
-        {"name": "2", "send_mode": "momentary", "channel": 12, "cc": 21},
-        {"name": "3", "send_mode": "toggle", "channel": "default", "cc": 22}],   # an old record: channel 1
-      "encoder": {"name": "Enc", "mode": "absolute", "channel": 7, "cc": 43, "min": 0, "max": 127},
-      "expression": [{"name": "Exp 1", "mode": "continuous", "channel": 14, "cc": 25}]}
+        {"send_mode": "toggle", "channel": 5, "cc": 20, "on_color": 9, "off_color": 1},
+        {"send_mode": "momentary", "channel": 12, "cc": 21},
+        {"name": "3", "send_mode": "toggle", "channel": "default", "cc": 22}],   # an old record: channel 1, its name ignored
+      "encoder": {"mode": "absolute", "channel": 7, "cc": 43, "min": 0, "max": 127},
+      "expression": [{"mode": "continuous", "channel": 14, "cc": 25}]}
     let doc = merge($ctl, nil, %*{"name": "Rig"}).doc
     var channels: seq[int]
     for _, g in doc["gear"].pairs: channels.add g["channel"].get_int
@@ -579,7 +579,7 @@ suite "documents":
     check again == back
 
   test "a jack's calibration stays on the pedal, standard or advanced":
-    let ctl = %*{"switches": [], "expression": [{"name": "Exp 1", "mode": "continuous", "channel": 1, "cc": 25,
+    let ctl = %*{"switches": [], "expression": [{"mode": "continuous", "channel": 1, "cc": 25,
                                                "cal_min": 120, "cal_max": 3900}]}
     let back = merge($ctl, nil, %*{"log_midi": "in"}).doc
     check back["display"]["log_midi"].get_str == "in"
@@ -616,12 +616,17 @@ suite "documents":
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
     let (b2, _) = merge($ctl, source_json(sp.source))
     let g = b2["controls"][0]["on"]["press"][0]["gear"].get_str
-    check g == "cc_22" and b2["gear"][g]["on_off"]["cc"].get_int == 22     # named after its CC
+    check g == "drv" and b2["gear"][g]["on_off"]["cc"].get_int == 22       # named after its label
+    check b2["gear"][g]["name"].get_str == "DRV"
+    ctl["switches"][0].delete "label"
+    let (b3, _) = merge($ctl, source_json(sp.source))
+    let g3 = b3["controls"][0]["on"]["press"][0]["gear"].get_str
+    check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
 
   test "a switch made standard on the pedal drops out of the document":
     let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
-    ctl["switches"].elems[2] = %*{"name": "3", "send_mode": "toggle", "cc": 3}
+    ctl["switches"].elems[2] = %*{"send_mode": "toggle", "cc": 3}
     let (back, dropped) = merge($ctl, source_json(sp.source))
     check dropped == @["switch 3"]
 
