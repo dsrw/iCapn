@@ -55,6 +55,12 @@ Two layers (see memory `icaptain-binding-layers`):
   (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
   `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
   ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
+  A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
+  `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
+  `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
+  boards on other chips. `?engine=host` on the sim page and the editor, `ICAP_SIM_ENGINE=host`
+  for node tools; `node sim/host/compare.mjs` checks it against the emulator. It doesn't model
+  real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.
 

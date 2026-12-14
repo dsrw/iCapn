@@ -70,8 +70,11 @@ the build faster, not different.
   `nemu/nemu-core.mjs` is the pedal on it. See "Emulator" below.
 - `core.mjs` — the pedal on stock rp2040js (npm): the reference the emulator is
   checked against; `rp2040js-batch.mjs` is its run loop.
-- `engine.mjs` — node: `newCore(opts)` on the Nim emulator, or on rp2040js with
-  `ICAP_SIM_ENGINE=js`; the MCP driver and `play_selftest.mjs` use it.
+- `host/` — the host engine: the firmware's own code built to wasm, no CPU
+  emulated (`host/host-core.mjs`). See "Host engine" below.
+- `engine.mjs` — node: `newCore(opts)` on the Nim emulator, on rp2040js with
+  `ICAP_SIM_ENGINE=js`, or on the host engine with `ICAP_SIM_ENGINE=host`; the
+  MCP driver and `play_selftest.mjs` use it.
   `emu_bench.mjs` measures speed and hashes the output, on either.
 - `mcp/driver.mjs` — headless: core + PNG decoder + "act, then run until the
   screen settles". Used by the MCP server, `render.mjs` and `drive_demo.mjs`.
@@ -170,6 +173,58 @@ doesn't run), radio (UART), the battery's real electrical behavior (the pack
 voltage is whatever you set; it doesn't sag or bleed when charging is
 toggled). See `../SYSEX-DFU-M1-SPEC.md` for the flash/DFU work the sim also helps
 exercise.
+
+## Host engine (`host/`)
+
+A second engine that emulates no CPU: the firmware's own Nim code (core0's
+I/O and engine, core1's UI, LVGL) compiled to wasm over a host HAL
+(`src/icaptain/hal/hal_host.nim`, `-d:sim_host`), whose hardware is plain
+memory the JS reads and writes (`hal/host/state.nim`; LVGL flushes into a
+framebuffer, `hal/host/display.nim`). It isn't tied to the RP2040, so it can
+run the firmware for boards on other chips (an ESP32-S3 board next): `board`
+picks the descriptor (`'std10'`, the default; `'diy'`, the headless DIY demo;
+or a board's full name from `boards.nim`).
+
+The two cores run in one thread, as the firmware's own single-core path does
+(`src/icaptain.nim`): each pass is core0's `IoApp.tick`, then core1's UI pass,
+every 4 ms of simulated time (core0's idle cadence) and at once after an input.
+`xcore`'s rings, seqlocks and mailboxes need no change for that: one side
+writes, the other reads, in turn. Time is the host's: the JS advances it.
+
+```sh
+host/build.sh     # -> ../build/host.wasm (+ web/host-data.mjs); web/build.sh runs it
+NIM_EXTRA=-d:rules_demo host/build.sh   # the demo pedal's program built in, as for the uf2
+```
+
+`host/host-core.mjs`'s `HostCore` has the emulator pedal's API (inputs,
+`runFor`, `getLeds`, `takeMidi`, `sendMidi`, `upload`, `clock.nanos`, ...), so
+everything runs on either:
+
+- the page and the editor's Play: `?engine=host` in the URL (or
+  `new IcapSim({ engine: 'host', board })`; `?board=` too). The default stays
+  the emulator (`ENGINE_DEFAULT` in `web/sim-entry.mjs`);
+- node tools: `ICAP_SIM_ENGINE=host` (`play_selftest.mjs`, `web/selftest.mjs`,
+  `render.mjs`, the MCP driver);
+- `node host/compare.mjs [outDir]` boots a document on both engines, drives them
+  the same way and writes side-by-side PNGs (emulator left), with the pixels
+  and LEDs that differ, and times a boot and a minute of idle on each.
+
+Uploads over SysEx work as on the pedal (applied live); the store
+(`{program, config}`) seeds its flash, and saves and uploads stay in memory.
+They show the same frames and LEDs, except where time differs: the emulator's
+boot spends about a second in the panel and radio bring-up, so the first log
+lines' stamps read 00:01 there and 00:00 here. It boots in ~25 ms (the
+emulator ~230 ms to the same point) and idles a minute in ~35 ms (~4 s).
+
+**What it doesn't model**, compared with the emulator: real timing (a pass
+takes no simulated time: redraws, the panel's bring-up, the radio's reply
+timeout and flash writes are free, so nothing ever runs late); the second
+core's concurrency (the cores take turns, never overlap, so the dual-core
+render path, core1's parking and the flash lockout don't run); flash and XIP
+(no flash: the store is memory, nothing is erased or programmed); the exact
+binary (it's the same source built by clang for wasm32, not the ARM image
+that ships: compiler, `-d:pico` code paths, the SDK, USB and the drivers are
+the emulator's to check). The radio never answers, and DIN goes nowhere.
 
 ## Booting with a program (the editor's Play)
 
