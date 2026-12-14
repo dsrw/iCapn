@@ -567,7 +567,8 @@ function control(c) {
     return blk('std_control', {
       KIND: c.kind, INDEX: c.index || 1, NAME: str(c.name), SHORT: str(c.short), MODE: c.mode,
       CHANNEL: c.channel === undefined ? 'default' : str(c.channel), CC: c.cc || 0,
-    }, null, omit(c, ['kind', 'index', 'name', 'short', 'mode', 'channel', 'cc']));
+    }, null, Object.assign(omit(c, ['kind', 'index', 'name', 'short', 'mode', 'channel', 'cc']),
+                           { numbers: 'cc' in c }));   // a switch naming its effect has no numbers
   }
   const kind = EVENTS[c.kind] ? c.kind : null;
   if (!kind) return null;
@@ -809,11 +810,13 @@ function controlOf(b) {
     if (F(b, 'NAME')) c.name = F(b, 'NAME');
     if (F(b, 'SHORT')) c.short = F(b, 'SHORT');
     c.mode = F(b, 'MODE');
-    const ch = numish(F(b, 'CHANNEL'));
-    c.channel = ch === undefined ? 'default' : ch;
-    c.cc = +F(b, 'CC');
+    if (d.numbers !== false) {
+      const ch = numish(F(b, 'CHANNEL'));
+      c.channel = ch === undefined ? 'default' : ch;
+      c.cc = +F(b, 'CC');
+    }
     if (c.kind === 'encoder' && !('index' in d)) delete c.index;
-    return Object.assign(c, omit(d, ['ord']));
+    return Object.assign(c, omit(d, ['ord', 'numbers']));
   }
   const kind = b.type;
   const id = F(b, 'ID') || (kind === 'switch' ? 'sw' + F(b, 'INDEX') : kind === 'encoder' ? 'enc' : 'exp' + F(b, 'INDEX'));
