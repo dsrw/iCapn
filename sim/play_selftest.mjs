@@ -3,6 +3,7 @@
 // switches, and check the MIDI it sends (read from its RAM tap: core.takeMidi);
 // then MIDI in (core.sendMidi) to a switch that follows it.
 //   node play_selftest.mjs        (needs ../build/rulesc and icaptain-sim.uf2)
+//   ICAP_SIM_ENGINE=host node play_selftest.mjs   (on the host engine: ../build/host.wasm)
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

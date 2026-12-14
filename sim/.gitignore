@@ -6,3 +6,4 @@ web/sim.bundle.js
 web/sim.js
 web/pedal.css
 web/nemu-data.mjs
+web/host-data.mjs
