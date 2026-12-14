@@ -342,6 +342,15 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   result.source = SourceJson & $src
   result.program = compile(lower(src), fnv1a(result.source)).bytes
 
+proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
+  ## The pedal's system.json with what the document says about the pedal
+  ## itself: the encoder's use and the home screen (`display`).
+  result = if system != nil: system.copy else: new_j_object()
+  if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
+  let d = doc{"display"}
+  if d{"show_state"} != nil: result["show_state"] = %d["show_state"].get_bool
+  if d{"log_midi"} != nil: result["log_midi"] = %(if d["log_midi"].get_bool: "both" else: "none")
+
 proc gear_for_switch(doc: JsonNode, ch, cc: int, name: string): string =
   ## The gear turned on and off by this CC, made (named after the switch) if there's none.
   for id, g in doc["gear"].pairs:
@@ -488,6 +497,9 @@ proc merge*(controls_json: string, source: JsonNode,
       else: ctl{"encoder"}
     if (rec == nil or not rec{"advanced"}.get_bool(false)) and describe(ct) notin result.dropped:
       result.dropped.add describe(ct)
+  if system != nil:
+    let lm = system{"log_midi"}.get_str("both")
+    doc["display"] = %*{"show_state": system{"show_state"}.get_bool(true), "log_midi": lm != "none"}
   doc["controls"] = controls
   result.doc = doc
 

@@ -10,8 +10,7 @@ import ../models/config
 
 proc default_upload*(doc: JsonNode): tuple[program: seq[uint8], config: string] =
   let base = default_config()
-  var system = parse_json(system_to_json(base.system))
-  if doc{"name"} != nil: system["name"] = doc["name"]
   let sp = split(doc, parse_json(controls_to_json(base)))
-  if sp.encoder_use != "": system["encoder_use"] = %sp.encoder_use
+  var system = system_for(parse_json(system_to_json(base.system)), doc, sp)
+  if doc{"name"} != nil: system["name"] = doc["name"]
   (sp.program, build_blob($system, sp.controls, palette_to_json(base.palette), sp.source))

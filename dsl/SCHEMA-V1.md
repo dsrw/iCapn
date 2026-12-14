@@ -47,9 +47,17 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "start":    [ /* actions run when the pedal starts (not lowered yet) */ ],
   "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
-  "edit_knobs": { "hold_ms": 2000 }   /* hold-to-edit knobs with the encoder (§5) */
+  "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
+  "display":  { "show_state": true, "log_midi": true },   /* the home screen */
+  "editor":   { /* the editor's own notes; never lowered (§5a) */ }
 }
 ```
+
+`display` is the pedal's own Display settings, carried in the document so a
+rig brings its screen with it: `show_state` shows the switches' names and
+colours, `log_midi` the MIDI log (both, by default). An upload writes them to
+`system.json` (`show_state`, and `log_midi` as `"both"` or `"none"`), and
+`merge` reads them back.
 
 Gone: `device` (the name moves to `name`; there's no default channel, every
 gear has its own), `bindings` (now `gear`), the old `groups` and `scenes` (now
@@ -227,6 +235,9 @@ expression pedal's or the encoder's find the knob (or add it to gear
   is ignored.
 - Pages don't change MIDI or gear; they only change what the controls do.
   Every paged control is advanced.
+- Making a switch the same on every page drops the pages' own controls for
+  that slot; the editor keeps them in `"editor": {"kept": [controls]}` so
+  turning it back restores them. Nothing else reads `editor`.
 
 ## 6. Actions
 

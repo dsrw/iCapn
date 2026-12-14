@@ -33,9 +33,9 @@ proc report(bytes: seq[uint8], syms: Symbols) =
 proc split_cmd(doc_path, cfg_path, out_base: string) =
   let parts = blob_parts(read_file(cfg_path))
   if parts.len < 3: quit "not a config: " & cfg_path
-  var system = parse_json(parts[0])
-  let sp = split(parse_file(doc_path), parse_json(parts[1]))
-  if sp.encoder_use != "": system["encoder_use"] = %sp.encoder_use
+  let doc = parse_file(doc_path)
+  let sp = split(doc, parse_json(parts[1]))
+  let system = system_for(parse_json(parts[0]), doc, sp)
   write_file(out_base & ".cfg", build_blob($system, sp.controls, parts[2], sp.source))
   if sp.program.len > 0:
     write_file(out_base & ".rules", cast[string](sp.program))
