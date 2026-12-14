@@ -38,6 +38,28 @@ check('reverb on', m[72] === 127, JSON.stringify(m));
 m = cc(press(2));           // switch 3: next snapshot (verse)
 check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !(72 in m), JSON.stringify(m));
 
+// An upload while it runs (core.upload, SysEx as an editor sends it): the pedal
+// changes without a restart and keeps its state. The same rig with the reverb's
+// light another colour and a new piece of gear.
+const doc1 = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+doc1.controls.find((c) => c.index === 4).light.lit = 9;
+doc1.gear.flanger = { name: 'Flanger', channel: 1, on_off: { cc: 73 } };
+const doc1Path = join(dirname(out), 'changed.json');
+writeFileSync(doc1Path, JSON.stringify(doc1));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc1Path, out + '1']);
+const ledBefore = core.getLeds()[3];
+const sent = core.upload({ program: readFileSync(out + '1.rules'), config: readFileSync(out + '1.cfg') });
+run(1500);
+const result = await sent;
+check('an upload is taken while it runs', result.ok, JSON.stringify(result.replies.filter((r) => r.cmd !== 0x40)));
+check('it sends nothing, and its replies stay out of the MIDI', core.takeMidi().length === 0);
+check('the reverb light shows its new colour at once', core.getLeds()[3] !== ledBefore,
+      `${ledBefore} -> ${core.getLeds()[3]}`);
+m = cc(press(3));           // the reverb was on: kept, so this turns it off
+check('the reverb stayed on', m[72] === 0, JSON.stringify(m));
+m = cc(press(2));           // next snapshot: verse was current, so chorus
+check('the snapshot cycle stayed on verse', m[70] === 127 && m[51] === 127, JSON.stringify(m));
+
 // MIDI in (core.sendMidi): a standard switch whose light follows its CC.
 const doc2 = join(dirname(out), 'midi-in.json');
 writeFileSync(doc2, JSON.stringify({ icapn: 1, name: 'MIDI in',

@@ -458,8 +458,16 @@ proc fnv1a_bytes(p: ptr UncheckedArray[uint8], n: int): uint32 =
   for i in 0 ..< n:
     result = (result xor uint32(p[i])) * 16777619'u32
 
+var sim_rules: seq[uint8]
+var sim_rules_saved = false
+  ## The simulator can't erase or program flash, so an upload there is kept
+  ## in RAM instead (until it restarts, which boots from the flash it was given).
+
 proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   ## The stored program, in place in flash, or (nil, 0).
+  if sim_rules_saved:
+    if sim_rules.len == 0: return (nil, 0)
+    return (cast[ptr UncheckedArray[uint8]](sim_rules[0].addr), sim_rules.len)
   let f = flash_ptr(RULES_OFFSET)
   for i in 0 .. 3:
     if f[i] != uint8(RULES_MAGIC[i]): return (nil, 0)
@@ -472,6 +480,11 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
 
 proc rules_save*(self: Hal, program: openArray[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit.
+  if in_simulator():
+    if 12 + program.len > RULES_REGION: return false
+    sim_rules = @program
+    sim_rules_saved = true
+    return true
   if program.len == 0:
     rules_write([uint8(0)])
     return true

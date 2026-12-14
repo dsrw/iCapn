@@ -60,17 +60,52 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
     result.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
     result.sw[i].rgb = -1
 
+proc same_switch(a, b: Switch): bool =
+  ## The same thing to a reload: run by the program, or sending the same.
+  a.advanced == b.advanced and (a.advanced or
+    (a.send_mode == b.send_mode and a.channel == b.channel and a.cc == b.cc and
+     a.cc_enabled == b.cc_enabled and a.pad == b.pad))
+
 proc reconfigure*(self: var Engine, config: Config) =
-  ## Swap in a whole new config (an upload): every control starts off again,
-  ## the log and the battery readings stay.
+  ## Swap in a whole new config (an upload) without a restart. A control that
+  ## still sends the same thing (mode, channel, CC) keeps its state; the rest
+  ## start off again. The log and the battery readings stay.
+  let old = self.config
+  let old_sw = self.sw
+  let old_exp = self.exp
   self.config = config
   self.sw = new_seq[SwitchRuntime](config.switches.len)
   self.exp = new_seq[ExpRuntime](config.expression.len)
-  self.enc_value = config.encoder.init
-  self.push_on = false
   for i in 0 ..< config.switches.len:
-    self.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
-    self.sw[i].rgb = -1
+    let s = config.switches[i]
+    if i < old.switches.len and i < old_sw.len and same_switch(old.switches[i], s):
+      self.sw[i] = old_sw[i]
+      if not s.advanced:
+        # Its colours may have changed: the LED shows the state with the new ones.
+        self.sw[i].led =
+          if s.feedback_mode == FB_DISABLED: 0
+          elif old.switches[i] == s: old_sw[i].led       # (a MIDI-fed colour stays)
+          elif self.sw[i].is_on: s.on_color
+          else: s.off_color
+    else:
+      self.sw[i].led = (if s.advanced: 0 else: s.off_color)
+      self.sw[i].rgb = -1
+  for j in 0 ..< config.expression.len:
+    let e = config.expression[j]
+    if j < old.expression.len and j < old_exp.len:
+      let o = old.expression[j]
+      if o.advanced == e.advanced and o.mode == e.mode and o.channel == e.channel and o.cc == e.cc:
+        self.exp[j] = old_exp[j]
+  let e = config.encoder
+  let oe = old.encoder
+  self.enc_value =
+    if oe.advanced == e.advanced and oe.mode == e.mode and oe.channel == e.channel and oe.cc == e.cc:
+      self.enc_value.clamp(e.min, e.max)
+    else: e.init
+  let p = config.push
+  let op = old.push
+  if not (op.send_mode == p.send_mode and op.channel == p.channel and op.cc == p.cc):
+    self.push_on = false
 
 # --- helpers ---------------------------------------------------------------
 

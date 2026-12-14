@@ -683,7 +683,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       if mirror < 0 and b{"state"}.get_str("") == c.syms.states[s]:
         mirror = c.binding_ix[id]
     state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.get_bool(false)),
-                    c.enum_names[s], mirror]
+                    c.enum_names[s], mirror, c.intern(c.syms.states[s])]
 
   for id, b in bindings.pairs:
     var m = b{"bypass"}

@@ -44,6 +44,11 @@ proc init*(_: type Player, prog: Program, switches, pedals: int): Player =
   result.blinks = new_seq[bool](switches)
   result.labels = new_seq[string](switches)
 
+proc keep*(self: Player): Kept = self.rt.keep
+  ## What a program replacing this one live keeps (`Runtime.restore`).
+
+proc restore*(self: var Player, kept: Kept) = self.rt.restore(kept)
+
 proc runs*(self: Player, kind: ControlKind, index: int): bool =
   ## The program has a control for this (1-based; the encoder: any).
   self.rt.control_at(kind, index) >= 0

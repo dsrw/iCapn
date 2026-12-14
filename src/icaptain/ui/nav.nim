@@ -479,6 +479,23 @@ proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
 
 # --- main-screen event log scroll ("Encoder: scroll log") -----------------
 
+proc config_replaced*(self: var Ui, cfg: Config) =
+  ## A config uploaded over SysEx replaced the one the menus showed: leave
+  ## anything half-made (a value being changed, the keyboard, a colour, a
+  ## confirm, a message) and keep the highlight on an item that's still there.
+  ## The menus are built from the config, so the rest just shows the new one.
+  self.editing = false
+  self.hold_active = false
+  while self.stack.len > 1 and self.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK,
+                                                SC_COLOR_DETAIL, SC_CUSTOM, SC_PAD}:
+    self.pop()
+  let n = case self.screen
+    of SC_PALETTE: palette_count(cfg)
+    of SC_CONTROL_LIST: controls_count(cfg)
+    of SC_MAIN, SC_PROBE, SC_FIRSTRUN: 0
+    else: self.items(cfg).len
+  if n > 0: self.sel = self.sel.clamp(0, n - 1)
+
 proc log_rows*(show_state: bool): int =
   ## Lines of log visible on the main screen (fewer when the state cells show).
   if show_state: 8 else: 12

@@ -202,11 +202,17 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     if prog.verify != "":
       self.log_rules(2)
       return SE_INVALID
-    self.rules_on = false    # the old program's flash is about to be rewritten
+    # It replaces the running one live: what it still has (memories, knob
+    # values, snapshots) is copied out first, since the old program's flash is
+    # about to be rewritten.
+    let had = self.rules_loaded
+    let kept = if had: self.rules.keep() else: Kept()
+    self.rules_on = false
     self.rules_loaded = false
     if not self.hal.rules_save(copy): return SE_STORE
     self.load_rules()
     if not self.rules_loaded: return SE_STORE
+    if had: self.rules.restore(kept)
     self.log_rules(1)
   of TARGET_CONFIG:
     var text = new_string(data.len)

@@ -7,6 +7,7 @@ from std/json as std_json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
 import ../src/icaptain/rules/[compiler, document]
+from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES
 import ../src/icaptain/[io_core, config_io, boards, presets, xcore]
 import ../src/icaptain/hal/hal
 
@@ -347,3 +348,75 @@ suite "sysex uploads on core0 (host HAL)":
     check app.replies()[^1].body[0] == uint8(ord(SE_INVALID))
     app.send_all(@[encode(Frame(cmd: CMD_REBOOT))])
     check app.hal.rebooted
+
+  test "a config uploaded again applies live: switches that send the same keep their state":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    var cfg = default_config()
+    for i in 0 .. 2:
+      cfg.switches[i].send_mode = SEND_TOGGLE
+      cfg.switches[i].feedback_mode = FB_AUTO
+    app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
+    discard app.replies()
+    for i in 0 .. 2:
+      app.hal.sw_down[i] = true
+      discard app.tick()
+      app.hal.sw_down[i] = false
+      discard app.tick()
+      check app.engine.sw[i].is_on
+    app.hal.midi_out = @[]
+    var next = cfg
+    next.switches[0].on_color = 9           # its colours changed: still the same switch
+    next.switches[1].cc = 99                # sends something else now: starts off
+    next.switches[2].send_mode = SEND_MOMENTARY
+    next.system.brightness = 33
+    app.send_all(host_frames(TARGET_CONFIG, config_blob(next).to_bytes))
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.engine.config.system.brightness == 33
+    check app.engine.sw[0].is_on and app.engine.sw[0].led == 9
+    check not app.engine.sw[1].is_on and app.engine.sw[1].led == next.switches[1].off_color
+    check not app.engine.sw[2].is_on
+    check app.hal.midi_out.len == 0         # nothing sent: the gear is where it was
+
+  test "a program uploaded again applies live and keeps its memories":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let (prog, cfg) = demo_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.rules_on
+    proc memories(app: IoApp): seq[(string, int)] =
+      let p = app.rules.rt.prog
+      for s in 0 ..< p.count(H_STATES): result.add (p.str(p.state_id(s)), app.rules.rt.value(s))
+    let fresh = app.memories
+    for i in [0, 1, 2]:
+      app.hal.sw_down[i] = true
+      discard app.tick()
+      app.hal.sw_down[i] = false
+      for _ in 0 .. 40: discard app.tick()
+    let played = app.memories
+    check played != fresh                   # the presses changed something
+    app.hal.midi_out = @[]
+    app.send_all(host_frames(TARGET_RULES, prog))
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.rules_on
+    check app.memories == played            # kept, not back to the start
+    check app.hal.midi_out.len == 0
+    # Cleared and uploaded again, there's nothing to keep: it starts fresh.
+    app.send_all(@[encode(Frame(cmd: CMD_CLEAR, body: @[TARGET_RULES]))])
+    app.send_all(host_frames(TARGET_RULES, prog))
+    discard app.replies()
+    check app.memories == fresh
+
+  test "an upload arriving mid-edit leaves the edit; the menu keeps what's still there":
+    var ui = Ui.init()
+    ui.stack.add NavEntry(screen: SC_SETUP, sel: 3)
+    ui.stack.add NavEntry(screen: SC_PALETTE, sel: 15)
+    ui.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 2)
+    ui.editing = true
+    var small = default_config()
+    small.palette.entries.set_len(4)
+    ui.config_replaced(small)
+    check ui.screen == SC_PALETTE and not ui.editing
+    check ui.sel == 4                       # the last colour's + tile, not colour 16

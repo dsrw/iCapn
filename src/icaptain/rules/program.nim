@@ -10,7 +10,9 @@
 ##
 ##   header      HeaderWords words, see `H_*`
 ##   states      StateWords each:   type, min, max, default, persist,
-##                                  first enum name (string index), mirror binding
+##                                  first enum name (string index), mirror binding,
+##                                  id (string index: what a new program's memory
+##                                  is matched by when it replaces this one live)
 ##   bindings    BindingWords each: msg kind, channel (1..16), number, bank msb, bank lsb,
 ##                                  on value, off value, mirrored state
 ##   groups      GroupWords each:   state, members offset (-1: none),
@@ -40,9 +42,9 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 4
+  FormatVersion* = 5
   HeaderWords* = 32
-  StateWords* = 7
+  StateWords* = 8
   BindingWords* = 8
   GroupWords* = 3
   SceneWords* = 6
@@ -205,6 +207,7 @@ proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s
 proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, StateWords, s, 4) != 0
 proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 5)
 proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 6)
+proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 7)
 
 proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BindingWords, b, 0))
 proc bind_channel*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 1)
@@ -451,4 +454,6 @@ proc verify*(p: Program): string =
     if n < 0: return "string length"
     at += 1 + (n + 1) div 2
   if at > p.words: return "strings range"
+  for s in 0 ..< ns:
+    if p.state_id(s) < 0 or p.state_id(s) >= p.string_count: return "state id"
   ""

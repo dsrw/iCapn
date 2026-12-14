@@ -47,7 +47,7 @@ Host → device:
 | 01 | HELLO | — | INFO |
 | 10 | BEGIN | target, length `num5`, crc `num5` | ACK 0 / NAK |
 | 11 | DATA | offset `num3`, packed bytes (≤ 256 before packing) | ACK next offset / NAK |
-| 12 | COMMIT | — | ACK length (stored and applied) / NAK |
+| 12 | COMMIT | — | ACK length (stored and applied, live) / NAK |
 | 13 | ABORT | — | ACK |
 | 14 | CLEAR | target | ACK / NAK |
 | 15 | REBOOT | — | ACK, then the pedal restarts |
@@ -73,6 +73,10 @@ from 25.
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
 
+- **Applied live, keeping state.** No restart: a program keeps the memories,
+  knob values and snapshots it still has (matched by memory id and type), a
+  config the state of every control that still sends the same thing, and the
+  screen redraws. Nothing is sent when an upload applies.
 - **A program runs only with its config.** It runs the controls the config
   marks advanced, and only if its source hash matches the config's advanced
   source. Between the two uploads, or if they don't match, the advanced

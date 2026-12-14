@@ -88,6 +88,106 @@ proc init*(_: type Runtime, prog: Program): Runtime =
 
 proc value*(self: Runtime, s: int): int = int(self.values[s])
 
+# --- replacing a program live ----------------------------------------------------
+
+type
+  KeptValue = object
+    ty: StateType
+    n: int32
+    option: string               ## an option's name (enums): what's matched
+  KeptMemory = object
+    id: string
+    v: KeptValue
+  KeptSnapshot = object
+    ids: seq[string]             ## the memories it holds, in order
+    slots: int
+    values: seq[KeptValue]       ## slot by slot
+    stored: uint8
+  Kept* = object
+    ## What a running program hands the one replacing it (an upload, live).
+    ## Plain copies: nothing points into the old program, whose flash is
+    ## rewritten before the new one starts.
+    memories: seq[KeptMemory]
+    params: seq[tuple[channel, cc, value: int]]
+    snapshots: seq[KeptSnapshot]
+
+proc kept_value(p: Program, s: int, v: int32): KeptValue =
+  result = KeptValue(ty: p.state_type(s), n: v)
+  if result.ty == ST_ENUM: result.option = p.str(p.state_names(s) + int(v))
+
+proc keep*(self: Runtime): Kept =
+  ## Everything a replacement could keep: each memory with its id, each
+  ## knob's value, each snapshot's slots.
+  let p = self.prog
+  for s in 0 ..< p.count(H_STATES):
+    result.memories.add KeptMemory(id: p.str(p.state_id(s)), v: kept_value(p, s, self.values[s]))
+  for i in 0 ..< self.params.len:
+    result.params.add (p.param_channel(i), p.param_cc(i), int(self.params[i]))
+  var base = 0
+  for sn in 0 ..< p.count(H_SNAPSHOTS):
+    let n = p.snap_count(sn)
+    var k = KeptSnapshot(slots: p.snap_slots(sn), stored: self.snap_stored[sn])
+    for j in 0 ..< n: k.ids.add p.str(p.state_id(p.w(p.snap_states(sn) + j)))
+    for x in 0 ..< n * k.slots:
+      k.values.add kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
+    base += n * k.slots
+    result.snapshots.add k
+
+proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
+  ## A kept value as state s's: the same type, an amount clamped to its
+  ## range, an option found by its name.
+  if v.ty != p.state_type(s): return
+  case v.ty
+  of ST_BOOL: (true, ord(v.n != 0))
+  of ST_INT: (true, int(v.n).clamp(p.state_min(s), p.state_max(s)))
+  of ST_ENUM:
+    for k in 0 .. p.state_max(s):
+      if p.str(p.state_names(s) + k) == v.option: return (true, k)
+    (false, 0)
+
+proc restore*(self: var Runtime, kept: Kept) =
+  ## A program replacing another live keeps what it still has: a memory by
+  ## its id, a knob's value by its channel and CC, a snapshot's slots when it
+  ## holds the same memories. Anything new, or that no longer fits, keeps its
+  ## start value. Nothing is sent: the gear is already where it was.
+  let p = self.prog
+  for s in 0 ..< p.count(H_STATES):
+    let id = p.str(p.state_id(s))
+    for m in kept.memories:
+      if m.id == id:
+        let (ok, v) = carried(p, s, m.v)
+        if ok: self.values[s] = int32(v)
+        break
+  for i in 0 ..< self.params.len:
+    for (ch, cc, v) in kept.params:
+      if ch == p.param_channel(i) and cc == p.param_cc(i):
+        self.params[i] = int16(v.clamp(p.param_min(i), p.param_max(i)))
+        break
+  var used = new_seq[bool](kept.snapshots.len)
+  var base = 0
+  for sn in 0 ..< p.count(H_SNAPSHOTS):
+    let n = p.snap_count(sn)
+    let slots = p.snap_slots(sn)
+    var ids: seq[string]
+    for j in 0 ..< n: ids.add p.str(p.state_id(p.w(p.snap_states(sn) + j)))
+    for k, ks in kept.snapshots:
+      if used[k] or ks.slots != slots or ks.ids != ids: continue
+      var vals = new_seq[int32](n * slots)
+      var ok = true
+      for x in 0 ..< vals.len:
+        let (good, v) = carried(p, p.w(p.snap_states(sn) + x mod n), ks.values[x])
+        if not good:
+          ok = false
+          break
+        vals[x] = int32(v)
+      if not ok: continue
+      for x in 0 ..< vals.len: self.snap_values[base + x] = vals[x]
+      self.snap_stored[sn] = ks.stored
+      used[k] = true
+      break
+    base += n * slots
+  self.dirty = true
+
 # --- the stack -----------------------------------------------------------------
 
 proc push(self: var Runtime, v: int) {.inline.} =

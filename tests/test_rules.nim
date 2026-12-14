@@ -634,3 +634,64 @@ suite "documents":
   test "the source hash is standard FNV-1a (and the browser computes the same)":
     check fnv1a("a") == 0xE40C292C'u32
     check fnv1a("foobar") == 0xBF9CF968'u32
+
+suite "a program replaced live":
+  proc tree(states, snap_states: JsonNode,
+            s2 = %*[{"op": "set", "target": "n", "value": 7}, {"op": "set", "target": "m", "value": "z"}]): JsonNode =
+    %*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": states,
+       "snapshots": [{"id": "snap", "states": snap_states}],
+       "controls": [
+         {"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "target": "a"}]}},
+         {"id": "s2", "kind": "switch", "index": 2, "on": {"press": s2}},
+         {"id": "s3", "kind": "switch", "index": 3, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
+         {"id": "s4", "kind": "switch", "index": 4, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+
+  proc state_named(rt: Runtime, id: string): int =
+    for s in 0 ..< rt.prog.count(H_STATES):
+      if rt.prog.str(rt.prog.state_id(s)) == id: return rt.value(s)
+    -1
+
+  test "memories are kept by id, options by name; new ones start fresh, removed ones go":
+    let old_states = %*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
+                        {"id": "m", "type": "enum", "values": ["x", "y", "z"], "default": "x"},
+                        {"id": "gone", "type": "bool"}]
+    var (b1, s1) = compile(tree(old_states, %*["a", "n"]))
+    var old = Runtime.init(load(b1))
+    for c in [0, 1, 2]: old.switch_event(c, EV_PRESS)    # a on, n 7, m z, then the snapshot
+    old.switch_event(0, EV_PRESS)                        # a off again (the snapshot holds on)
+    check old.state_named("a") == 0 and old.state_named("n") == 7 and old.state_named("m") == 2
+    let kept = old.keep
+    # The new program: m's options reordered and one added, n's range narrower,
+    # a memory added and one removed; the snapshot holds the same memories.
+    let new_states = %*[{"id": "fresh", "type": "int", "min": 0, "max": 5, "default": 3},
+                        {"id": "m", "type": "enum", "values": ["w", "z", "x"], "default": "w"},
+                        {"id": "n", "type": "int", "min": 0, "max": 5},
+                        {"id": "a", "type": "bool"}]
+    var (b2, _) = compile(tree(new_states, %*["a", "n"]))
+    var rt = Runtime.init(load(b2))
+    rt.restore(kept)
+    check rt.state_named("a") == 0
+    check rt.state_named("n") == 5                       # clamped to the new range
+    check rt.state_named("m") == 1                       # "z", wherever it is now
+    check rt.state_named("fresh") == 3                   # new: its start value
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)   # the snapshot came along
+    check rt.state_named("a") == 1 and rt.state_named("n") == 5
+    discard s1
+
+  test "a memory whose type changed, or whose option is gone, starts fresh":
+    var (b1, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
+                                  {"id": "m", "type": "enum", "values": ["x", "y", "z"]}], %*["a"]))
+    var old = Runtime.init(load(b1))
+    old.switch_event(1, EV_PRESS)                        # n 7, m z
+    old.switch_event(0, EV_PRESS)                        # a on
+    old.switch_event(2, EV_PRESS)                        # stored
+    var (b2, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "bool"},
+                                  {"id": "m", "type": "enum", "values": ["x", "y"]}], %*["a", "n"],
+                               %*[{"op": "toggle", "target": "n"}]))
+    var rt = Runtime.init(load(b2))
+    rt.restore(old.keep)
+    check rt.state_named("n") == 0 and rt.state_named("m") == 0
+    check rt.state_named("a") == 1
+    rt.switch_event(0, EV_PRESS)                         # a off
+    rt.switch_event(3, EV_PRESS)                         # a snapshot of other memories: not kept
+    check rt.state_named("a") == 0

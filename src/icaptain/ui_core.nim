@@ -209,10 +209,14 @@ proc tick*(self: var UiApp, now: uint32): bool =
   # is the authority (entries pushed here would bump it themselves).
   ui_link_tick(now)
   var uploaded: Config
+  var replaced = false
   if take_uploaded_config(uploaded):
-    # A config sent over SysEx replaces ours (core0 has applied and saved it).
+    # A config sent over SysEx replaces ours (core0 has applied and saved it),
+    # whatever screen is up: it redraws with the new one.
     self.view.config = uploaded
     self.sent_cfg = uploaded
+    self.ui.config_replaced(uploaded)
+    replaced = true
   let seen_local = self.view.log.local_seq
   var e: LogEntry
   while take_log(e):
@@ -257,7 +261,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
   let sig = self.render_sig(now)
   ui_link_tick(now)   # send what this pass changed
-  if sig != self.sig or forced:
+  if sig != self.sig or forced or replaced:
     self.sig = sig
     return true
 

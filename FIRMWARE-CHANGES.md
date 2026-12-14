@@ -16,10 +16,21 @@ does. "Verify" means check what the firmware already does before building.
    - Blocks: the "sim always on" part of the layout. Without it, the sim can
      still run, it just won't follow the selection.
 2. **Reload config and program, then redraw the current screen**, without a
-   reboot and without resetting state (effects' memories, the current snapshot,
-   switch states), so flipping between Edit and Play is not a reset.
-   - Verify: does writing the config over SysEx apply live today? Does loading a
-     new rules program need a reboot? If it does, that is the first blocker.
+   reboot and without resetting state. Done. Both already applied without a
+   reboot, but reset everything; now an upload keeps what still fits:
+   - a program keeps each memory whose id (now in the program, format 5) and
+     type are unchanged: an amount clamped to its new range, an option by its
+     name; a knob's value by its channel and CC; a snapshot's slots when it
+     holds the same memories. New memories start at their start values.
+     Nothing is sent: the gear is where it was.
+   - a config keeps a control's state when it still sends the same thing
+     (advanced, or the same mode, channel and CC); its colours may change, and
+     the LED shows the state in the new ones. The rest start off.
+   - whatever screen is up redraws with it; a half-made edit (a value, the
+     keyboard, a colour, a confirm) is left.
+   - the simulator takes uploads too (`core.upload({program, config})`, over
+     its MIDI-in ring), keeping the program in RAM since it can't program
+     flash.
 
 ## Gear
 
