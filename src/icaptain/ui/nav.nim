@@ -181,6 +181,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_DISP_STATUS:
+    cfg.system.status = (if cfg.system.status == SS_ALWAYS: SS_CHANGES else: SS_ALWAYS)
   of AC_DISP_LOG:
     let n = ord(high(LogMidi)) + 1
     cfg.system.log_midi = LogMidi((ord(cfg.system.log_midi) + dir + n) mod n)
@@ -278,7 +280,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
   of AC_MIDI_RADIO: cfg.system.radio_on = not cfg.system.radio_on
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
-  of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
+  of AC_DISP_SWITCHES: cfg.system.switches = not cfg.system.switches
   of AC_SYS_CHARGE:
     if cfg.system.battery_charging: cfg.system.battery_charging = false
     else: self.ask_confirm("Charge battery?",
@@ -344,7 +346,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
-     AC_DISP_LOG:
+     AC_DISP_LOG, AC_DISP_STATUS:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
@@ -481,9 +483,15 @@ proc config_replaced*(self: var Ui, cfg: Config) =
     else: self.items(cfg).len
   if n > 0: self.sel = self.sel.clamp(0, n - 1)
 
-proc log_rows*(show_state: bool): int =
-  ## Lines of log visible on the main screen (fewer when the state cells show).
-  if show_state: 8 else: 12
+proc status_band*(s: SystemConfig): bool =
+  ## The home screen has a status band above the log (FIRMWARE-CHANGES 17):
+  ## the status shows at rest and there's a log under it.
+  s.status == SS_ALWAYS and s.log_midi != LM_NONE
+
+proc log_rows*(s: SystemConfig): int =
+  ## Lines of log visible on the main screen: fewer when the switches' cells
+  ## show, and fewer again under a status band.
+  (if s.switches: 8 else: 12) - (if s.status_band: 2 else: 0)
 
 proc log_view_bottom*(self: Ui, log: EventLog, rows: int): uint32 =
   ## Entry number of the bottom visible log line. Following = the newest; a

@@ -44,7 +44,7 @@ type
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID
     # display
-    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_BRIGHT
+    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT
     # system
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
@@ -141,6 +141,8 @@ type
       ## advanced controls that use it; for an advanced control, the ones that
       ## depend on it. Bits in the same layout.
     rules_broken*: bool        ## advanced controls with no program to run them
+    status_text*: string       ## the home screen's status (core0's, FIRMWARE-CHANGES 18)
+    status_transient*: bool    ## ...a knob or page changing, not the rig at rest
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
@@ -190,16 +192,22 @@ proc chan_str(c: MidiChannel): string = $int(c)
 
 proc log_midi_str*(l: LogMidi): string =
   case l
-  of LM_IN: "incoming"
-  of LM_OUT: "outgoing"
-  of LM_BOTH: "both"
-  of LM_NONE: "none"
+  of LM_IN: "received"
+  of LM_OUT: "sent"
+  of LM_BOTH: "sent and received"
+  of LM_NONE: "off"
+
+proc status_str*(s: StatusShow): string =
+  case s
+  of SS_ALWAYS: "always"
+  of SS_CHANGES: "when it changes"
 
 proc enc_use_str*(u: EncoderUse): string =
   case u
   of EU_BRIGHTNESS: "brightness"
   of EU_LOG: "scroll log"
   of EU_MIDI: "send MIDI"
+  of EU_PAGE: "page"
 
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
 proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
@@ -372,9 +380,10 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_DISPLAY:
     let s = cfg.system
+    result.add toggle_item(AC_DISP_SWITCHES, "Switches", s.switches)
+    result.add value_item(AC_DISP_STATUS, "Status", status_str(s.status))
+    result.add value_item(AC_DISP_LOG, "MIDI log", log_midi_str(s.log_midi))
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
-    result.add value_item(AC_DISP_LOG, "Log MIDI", log_midi_str(s.log_midi))
-    result.add toggle_item(AC_DISP_STATE, "Show state", s.show_state)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
   of SC_SYSTEM:
     let s = cfg.system

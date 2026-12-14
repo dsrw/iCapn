@@ -64,8 +64,7 @@ rig brings its screen with it:
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
   `"in"` or `"none"`, the pedal's own four).
 
-An upload writes them to `system.json` and `merge` reads them back (`status`
-once the pedal has its status display).
+An upload writes them to `system.json` and `merge` reads them back.
 
 `palette` is the rig's: the lights are palette numbers, and pedals don't share
 a palette, so a rig brings its own (palette.json's `colors`: a full-brightness
@@ -227,7 +226,7 @@ otherwise:
 | switch, momentary | `press` turns that gear on and `release` turns it off; light follows it or `while: down` |
 | switch, disabled | no handlers and no light |
 | expression | `change` moves one knob with the position over 0..127, or a switch toggling or holding gear as above |
-| encoder | `turn` is `scroll` or `brightness`, or `midi` moving one knob; its push does nothing or toggles gear |
+| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob; its push does nothing or toggles gear |
 | anything on a page, anything else | advanced |
 
 A standard control's gear must not appear anywhere else in the document (another
@@ -260,13 +259,15 @@ expression pedal's or the encoder's find the knob (or add it to gear
   without one leaves the slot dark and inert there).
 - The pedal starts on the first page. `{"op": "page", "to": "next" | "prev" | id}`
   changes it (`next` / `prev` wrap); the encoder's `"turn": "page"` steps and
-  stops at the ends. `{"on_page": id}` is true on that page.
+  stops at the ends (the pedal's own encoder use, so the encoder stays
+  standard). `{"on_page": id}` is true on that page. The pedal's status shows
+  the page by its `name`, else its id.
 - A press that changes the page still gets its own `release` (a `trigger`'s
   release goes out, whatever page is showing by then).
 - With fewer than two pages `page` actions do nothing and `page` on a control
   is ignored.
 - Pages don't change MIDI or gear; they only change what the controls do.
-  Every paged control is advanced.
+  Every paged control is advanced (the encoder's `"turn": "page"` isn't paged).
 - Making a switch the same on every page drops the pages' own controls for
   that slot; the editor keeps them in `"editor": {"kept": [controls]}` so
   turning it back restores them. Nothing else reads `editor`.
@@ -381,10 +382,9 @@ channel for raw CCs (`midi<n>`, "MIDI ch n", in `expand()`); a group
 Also 2026-12-14: pages are part of one document, not separate configs (a page
 is which control each switch is; the rig and its memories are shared); the
 pedal's status (the page, a knob being edited) is automatic, never an action;
-the only option is the pedal's "show state", always on or only while
+the only option is the display's `status`, always on or only while
 something changes. The firmware side of pages and status is in
-FIRMWARE-CHANGES.md; the editor's first build runs pages through the program
-alone.
+FIRMWARE-CHANGES.md (12, 16 to 18).
 
 ## 11. The coverage gate
 

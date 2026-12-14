@@ -30,6 +30,7 @@ const
   MaxPedals* = 4
   RulesLabelLen* = 16    ## switch label characters core1 gets from a rules program
                          ## (the board's `label_chars` cuts them on screen)
+  StatusLen* = 40        ## the home screen's status line, in characters
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -71,6 +72,8 @@ type
     rules_broken*: bool  ## advanced controls, but no program that fits them
     sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
     sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
+    status_text*: array[StatusLen, char]  ## what the status says now (NUL-padded)
+    status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour

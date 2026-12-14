@@ -10,6 +10,7 @@ import ../src/icaptain/boards
 import ../src/icaptain/presets
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
+from ../src/icaptain/ui/render import status_lines
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
@@ -312,13 +313,20 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check ui.poll_hold(cfg, 1000)           # fires at 1s
     check ui.screen == SC_SETUP
 
-  test "navigate into Display and toggle show_state":
+  test "Display: the home screen's parts (switches, status, MIDI log)":
     ui.push(SC_DISPLAY)
-    # select "Show state" (index 2) and click
-    ui.sel = 2
-    let before = cfg.system.show_state
+    let its = ui.items(cfg)
+    check its[0].label == "Switches" and its[1].label == "Status" and its[2].label == "MIDI log"
+    ui.sel = 0                               # Switches: a toggle
+    let before = cfg.system.switches
     ui.click(cfg)
-    check cfg.system.show_state != before
+    check cfg.system.switches != before
+    ui.sel = 1                               # Status: always <-> on change
+    check its[1].value == "always"
+    ui.click(cfg)
+    ui.rotate(cfg, 1)
+    check cfg.system.status == SS_CHANGES
+    check ui.items(cfg)[1].value == "when it changes"
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
@@ -587,16 +595,18 @@ suite "config persistence (SPEC §3)":
   test "blob round-trips system + controls + palette":
     var c = clovis_comet()
     c.system.brightness = 35
-    c.system.show_state = false
-    c.system.encoder_use = EU_LOG
+    c.system.switches = false
+    c.system.status = SS_CHANGES
+    c.system.encoder_use = EU_PAGE
     c.switches[0].cc = 99
     c.switches[2].label = "ZAP"
     c.palette.entries[3] = entry(parse_hex("123456"), 7)
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
-    check back.system.show_state == false
-    check back.system.encoder_use == EU_LOG
+    check back.system.switches == false
+    check back.system.status == SS_CHANGES
+    check back.system.encoder_use == EU_PAGE
     check back.switches[0].cc == 99
     check back.switches[2].label == "ZAP"
     check back.palette.entries[3].base == parse_hex("123456")
@@ -835,13 +845,13 @@ suite "log MIDI setting":
     s.log_midi = LM_IN
     check load_system(system_to_json(s)).log_midi == LM_IN
 
-  test "Display row cycles incoming -> outgoing -> both -> none":
+  test "Display row cycles received -> sent -> sent and received -> off":
     var cfg = default_config()
     var ui = Ui.init()
     ui.push(SC_DISPLAY)
     let its = ui.items(cfg)
-    check its[1].label == "Log MIDI" and its[1].value == "both"
-    ui.sel = 1
+    check its[2].label == "MIDI log" and its[2].value == "sent and received"
+    ui.sel = 2
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.log_midi == LM_NONE
@@ -927,3 +937,12 @@ suite "gear presets keep the player's settings":
     check cfg.system.encoder_use == EU_MIDI
     check cfg.system.log_midi == LM_IN
     check cfg.system.thru_usb
+
+suite "the large status":
+  test "one line if it fits; else the page, then the groups, apart at the separators":
+    let w = proc (s: string): int = 15 * s.len         # 15 px a character
+    check status_lines("Main\nVerse", 225, w) == "Main / Verse"
+    check status_lines("Effects\nChorus", 225, w) == "Effects\nChorus"
+    check status_lines("Effects\nVerse / Solo / Outro", 225, w) == "Effects\nVerse / Solo\nOutro"
+    check status_lines("Verse / Chorus / Solo", 225, w) == "Verse / Chorus\nSolo"
+    check status_lines("Delay Mix 64", 225, w) == "Delay Mix 64"

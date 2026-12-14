@@ -46,6 +46,12 @@ proc apply_status(self: var UiApp, s: Status) =
   self.ui.bridged = s.bridge_mask
   self.ui.links = s.links
   self.ui.rules_broken = s.rules_broken
+  var st = ""
+  for ch in s.status_text:
+    if ch == '\0': break
+    st.add ch
+  if st != self.ui.status_text: self.ui.status_text = st
+  self.ui.status_transient = s.status_transient
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
@@ -96,13 +102,13 @@ proc on_input(self: var UiApp, ev: InputEvent) =
         cfg.system.brightness = clamp(cfg.system.brightness + delta * 5, 0, 100)
         self.ui.brightness_popup_until = at + BRIGHTNESS_POPUP_MS
       of EU_LOG:
-        let rows = log_rows(cfg.system.show_state)
+        let rows = log_rows(cfg.system)
         let dir = (if delta > 0: 1 else: -1)
         var lines = 0
         for _ in 1 .. abs(delta): lines += self.ui.scroll_step(at, dir, rows)
         self.ui.scroll_log(self.view.log, rows, dir * lines)
-      of EU_MIDI:
-        discard   # core0 sent the MIDI
+      of EU_MIDI, EU_PAGE:
+        discard   # core0 sent the MIDI, or stepped the page
     of SC_CONTROLS:
       # A turn detects the encoder, but only when it sends MIDI. (Its push
       # still opens the editor, and double-click still reaches all controls.)
@@ -181,10 +187,12 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(eng.battery_present)))
   mix(uint32(ord(eng.on_usb)))
   mix(uint32(s.brightness))
-  mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
-      (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4))
+  mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
+      (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
+      (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 6))
+  for ch in ui.status_text: mix(uint32(ord(ch)))
   mix(eng.log.writes)
-  mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
+  mix(ui.log_view_bottom(eng.log, log_rows(s)))
   mix(uint32(eng.enc_value))
   mix(uint32(ord(eng.push_on)))
   var swbits = 0'u32

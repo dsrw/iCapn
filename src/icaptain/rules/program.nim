@@ -33,6 +33,11 @@
 ##                                  owning control (-1: global)
 ##   params      ParamWords each:   channel (1..16), cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
+##   status      what the pedal's status says (`H_STATUS_OFF`; 0: none):
+##                 page state (-1: none), page count n, n page names (string
+##                 index, by the page state's value), shown group count m,
+##                 m x (name string, expr offset: true while the rig is in
+##                 it), knob count k, k x (channel, cc, name string)
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
 ##   strings     count, then per string: length in bytes, bytes packed 2/word
 ##
@@ -42,7 +47,7 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 5
+  FormatVersion* = 6
   HeaderWords* = 32
   StateWords* = 8
   BindingWords* = 8
@@ -82,7 +87,8 @@ const
   H_CODE_OFF* = 21
   H_CODE_LEN* = 22
   H_STRINGS_OFF* = 23
-  # 24, 25: unused
+  H_STATUS_OFF* = 24       ## the status block (page, shown groups, knob names); 0: none
+  # 25: unused
   H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
   H_HOLD_MS* = 27
   H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
@@ -266,6 +272,29 @@ proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 5
 proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 6)
 
 proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
+
+# --- the status block: the page, groups that show, knob names ----------------------
+
+proc status_at(p: Program, k: int): int {.inline.} =
+  let o = p.hdr(H_STATUS_OFF)
+  if o <= 0: (if k == 0: -1 else: 0) else: p.w(o + k)
+
+proc page_state*(p: Program): int = p.status_at(0)
+  ## The memory that is the page (-1: one page).
+proc page_count*(p: Program): int = (if p.hdr(H_STATUS_OFF) <= 0: 0 else: p.status_at(1))
+proc page_name*(p: Program, i: int): int = p.status_at(2 + i)
+  ## Page i's name (string index).
+proc shown_base(p: Program): int = 2 + p.page_count
+proc shown_count*(p: Program): int =
+  if p.hdr(H_STATUS_OFF) <= 0: 0 else: p.status_at(p.shown_base)
+proc shown_name*(p: Program, g: int): int = p.status_at(p.shown_base + 1 + 2 * g)
+proc shown_expr*(p: Program, g: int): int = p.status_at(p.shown_base + 2 + 2 * g)
+proc knob_base(p: Program): int = p.shown_base + 1 + 2 * p.shown_count
+proc knob_count*(p: Program): int =
+  if p.hdr(H_STATUS_OFF) <= 0: 0 else: p.status_at(p.knob_base)
+proc knob_channel*(p: Program, k: int): int = p.status_at(p.knob_base + 1 + 3 * k)
+proc knob_cc*(p: Program, k: int): int = p.status_at(p.knob_base + 2 + 3 * k)
+proc knob_name*(p: Program, k: int): int = p.status_at(p.knob_base + 3 + 3 * k)
 
 proc source_hash*(p: Program): uint32 =
   ## The advanced source this program was compiled from (its FNV-1a).
@@ -456,4 +485,25 @@ proc verify*(p: Program): string =
   if at > p.words: return "strings range"
   for s in 0 ..< ns:
     if p.state_id(s) < 0 or p.state_id(s) >= p.string_count: return "state id"
+  let st = p.hdr(H_STATUS_OFF)
+  if st != 0:
+    if st < HeaderWords or st + 3 > p.words: return "status offset"
+    let ps = p.page_state
+    if ps < -1 or ps >= ns: return "page state"
+    let np = p.page_count
+    if np < 0 or (ps >= 0 and p.state_type(ps) != ST_ENUM) or
+       (ps >= 0 and np != p.state_max(ps) + 1) or (ps < 0 and np != 0): return "page count"
+    if st + p.shown_base + 1 > p.words: return "status range"
+    for i in 0 ..< np:
+      if p.page_name(i) < 0 or p.page_name(i) >= p.string_count: return "page name"
+    let ng = p.shown_count
+    if ng < 0 or ng > 255 or st + p.knob_base + 1 > p.words: return "shown groups"
+    for g in 0 ..< ng:
+      if p.shown_name(g) < 0 or p.shown_name(g) >= p.string_count: return "shown group name"
+      if not entry_ok(p.shown_expr(g)) or p.shown_expr(g) == -1: return "shown group expr"
+    let nk = p.knob_count
+    if nk < 0 or nk > 1024 or st + p.knob_base + 1 + 3 * nk > p.words: return "knob names"
+    for k in 0 ..< nk:
+      if p.knob_channel(k) notin 1 .. 16 or p.knob_cc(k) notin 0 .. 127: return "knob message"
+      if p.knob_name(k) < 0 or p.knob_name(k) >= p.string_count: return "knob name"
   ""

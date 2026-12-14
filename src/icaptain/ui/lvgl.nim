@@ -163,6 +163,8 @@ proc lv_obj_set_style_arc_width*(obj: LvObj, value: int16, selector: uint32) {.l
 
 proc lv_label_create*(parent: LvObj): LvObj {.lv.}
 proc lv_label_set_text*(obj: LvObj, text: cstring) {.lv.}
+proc lv_txt_get_width*(txt: cstring, length: uint32, font: ptr LvFont, letter_space: int16,
+                       flag: uint8): int16 {.lv.}
 proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.lv.}
 
 proc lv_arc_create*(parent: LvObj): LvObj {.lv.}

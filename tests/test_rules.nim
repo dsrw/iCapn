@@ -302,6 +302,52 @@ const BridgeTree = """
 proc load(bytes: seq[uint8]): Program =
   Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
 
+suite "the status: pages, groups that show, knob names":
+  proc status_doc(): JsonNode =
+    %*{"icapn": 1,
+       "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]},
+                "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+       "groups": {"verse": {"name": "Verse", "show": true, "sets": {"drv": {"on": false}}},
+                  "chorus": {"name": "Chorus", "show": true, "sets": {"drv": {"on": true}}},
+                  "wet": {"name": "Wet", "sets": {"dly": {"on": true}}}},
+       "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "page", "to": "next"}]}},
+         {"kind": "switch", "index": 3, "label": "WET", "on": {"press": [{"op": "apply", "group": "wet"}]},
+          "edit_knobs": [{"gear": "dly", "knob": "mix"}]}]}
+
+  test "the program names the pages, the groups that show and every knob":
+    let sp = split(status_doc(), nil)
+    let prog = load(sp.program)
+    check prog.verify == ""
+    var rt = Runtime.init(prog)
+    check rt.page == 0 and rt.page_count == 2
+    check rt.page_name(0) == "Main" and rt.page_name(1) == "Effects"
+    check rt.shown_groups == @["Verse"]                 # drive off: the rig is in Verse; Wet doesn't show
+    check rt.knob_text(2, 30) == "Delay Mix" and rt.knob_text(1, 30) == ""
+    check rt.step_page(1) and rt.page == 1
+    check not rt.step_page(1) and rt.page == 1           # the last page: it stops
+    check rt.step_page(-1) and rt.page == 0
+
+  test "a group that shows names itself while the rig is in it; editing a knob names it":
+    let sp = split(status_doc(), nil)
+    var rt = Runtime.init(load(sp.program))
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)   # drive on
+    check rt.shown_groups == @["Chorus"]
+    rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_HOLD)    # hold: edit the delay's mix
+    check rt.edit_text.starts_with("Delay Mix ")
+
+  test "no pages, no shown groups, no knobs: no status block":
+    let doc = %*{"icapn": 1, "gear": {"drv": {"channel": 1, "on_off": {"cc": 21}}},
+                 "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]},
+                               "light": {"while": "down", "lit": 12, "unlit": 1}}]}
+    let prog = load(split(doc, nil).program)
+    check prog.verify == "" and prog.hdr(H_STATUS_OFF) == 0 and prog.page_count == 0
+    var rt = Runtime.init(prog)
+    check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1)
+
 suite "the bridge":
   test "a program reads, sets and hears a standard switch":
     var (bytes, _) = compile(parse_json(BridgeTree))
@@ -509,7 +555,7 @@ suite "documents":
     doc["pages"] = %*[{"id": "main"}]
     check parse_json(split(doc, base_controls()).controls)["switches"][0]{"advanced"}.get_bool
 
-  test "the encoder: a knob is standard, scrolling is a System setting, pages are advanced":
+  test "the encoder: a knob is standard; scrolling and pages are System settings":
     var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
       {"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]}]}
     var sp = split(doc, base_controls())
@@ -524,8 +570,22 @@ suite "documents":
     doc["pages"] = %*[{"id": "a"}, {"id": "b"}]
     doc["controls"].elems[0] = %*{"kind": "encoder", "turn": "page"}
     sp = split(doc, base_controls())
-    check sp.advanced == @["encoder"]
+    check sp.encoder_use == "page" and sp.advanced.len == 0
     check load(sp.program).verify == ""
+    check load(sp.program).page_count == 2           # the pedal steps the program's pages
+    let back = merge(sp.controls, source_json(sp.source), %*{"encoder_use": "page"}).doc
+    var turn = ""
+    for c in back["controls"]:
+      if c["kind"].get_str == "encoder": turn = c{"turn"}.get_str
+    check turn == "page"
+
+  test "the home screen's parts go to the pedal and come back":
+    let doc = %*{"icapn": 1, "display": {"switches": false, "status": "changes", "log_midi": "in"}}
+    let sp = split(doc, base_controls())
+    let sys = system_for(%*{"switches": true, "status": "always"}, doc, sp)
+    check sys["switches"].get_bool == false and sys["status"].get_str == "changes"
+    let back = merge(sp.controls, source_json(sp.source), sys).doc
+    check back["display"]["switches"].get_bool == false and back["display"]["status"].get_str == "changes"
 
   test "a document with nothing advanced and no gear has no source or program":
     let doc = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 2}]}

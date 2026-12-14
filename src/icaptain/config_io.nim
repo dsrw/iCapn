@@ -90,11 +90,18 @@ proc encoder_use_key(u: EncoderUse): string =
   of EU_BRIGHTNESS: "brightness"
   of EU_LOG: "log"
   of EU_MIDI: "midi"
+  of EU_PAGE: "page"
+
+proc status_key(s: StatusShow): string =
+  case s
+  of SS_ALWAYS: "always"
+  of SS_CHANGES: "changes"
 
 proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
-  o["show_state"] = jbool(s.show_state)
+  o["switches"] = jbool(s.switches)
+  o["status"] = jstr(status_key(s.status))
   o["show_battery"] = jbool(s.show_battery)
   o["log_midi"] = jstr(log_midi_key(s.log_midi))
   o["battery_charging"] = jbool(s.battery_charging)
@@ -118,7 +125,10 @@ proc load_system*(text: string): SystemConfig =
   if parsed.is_err: return
   let o = parsed.value
   result.name = o.get_str("name", result.name)
-  result.show_state = o.get_bool("show_state", result.show_state)
+  result.switches = o.get_bool("switches", result.switches)
+  let st = o.get_str("status", "")
+  for k in StatusShow:
+    if st == status_key(k): result.status = k
   result.show_battery = o.get_bool("show_battery", result.show_battery)
   # Older configs stored a show/hide bool.
   if not o.get_bool("show_event_log", true): result.log_midi = LM_NONE

@@ -116,6 +116,13 @@ section 4. Format version 2 adds header slots 29–31:
 - **Bridge mask:** which standard switches it reads or sets, for "Used by" and
   the warnings.
 
+Format 6 adds a status block (slot 24) for the pedal's home screen: the page
+memory and the pages' names, the groups marked `show` (a name and a "the rig
+is in it" expression each), and every gear knob's name by channel and CC.
+`split` compiles a program whenever the document has gear, so standard
+controls get their knob names from it too. The encoder's `"turn": "page"` is
+the System setting's encoder use "page"; it steps the program's page memory.
+
 Which controls the program drives is already in its controls table. At load
 the pedal compares the hash with section 4, and checks that the program has a
 control for every control the config marks advanced:

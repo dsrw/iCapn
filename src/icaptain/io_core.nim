@@ -5,7 +5,8 @@
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
 import ./[core, engine, config_io, xcore]
-import ./models/[config, palette]
+import std/strutils
+import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
 import ./rules/player
@@ -37,6 +38,12 @@ const
   BACKLIGHT_CUT = 40
     ## Below this brightness the display goes fully dark (MAX parity) so the
     ## user can kill the screen while the footswitch LEDs stay usably lit.
+
+const
+  KnobStatusMs = 1500'u32
+    ## A knob moving (encoder, expression pedal) shows this long in the status.
+  PageStatusMs = 2000'u32
+    ## A page change shows this long.
 
 const LogForwardCap = 64
   ## Core0's log: one pass's entries at most (the ring to core1 is as big).
@@ -70,6 +77,11 @@ type IoApp* = object
   adv_sig: string          ## the advanced flags + source last checked against
   links: array[LinkCount, uint32]   ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
+  last_page: int           ## the page last seen (-2: none yet; a change shows)
+  page_until: uint32       ## a page change shows until then
+  page_text: string
+  knob_until: uint32       ## a knob moving shows until then
+  knob_text: string
   read_cache: seq[uint8]   ## the config blob being read back over SysEx
 
 proc display_backlight(brightness: int): int =
@@ -186,6 +198,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
       self.rules = Player.init(prog, self.hal.board.switch_count,
                                self.engine.config.expression.len)
       self.rules_loaded = true
+  self.last_page = -2          # a new program's page isn't a change to show
   self.check_rules(quiet)
 
 const
@@ -351,6 +364,65 @@ proc forward_log(self: var IoApp) =
     send_log e
   self.sent_writes = log.writes
 
+proc knob_name(self: IoApp, channel, cc: int): string =
+  if self.rules_loaded: self.rules.rt.knob_text(channel, cc) else: ""
+
+proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
+  ## The CCs the encoder and expression pedals just sent: the last one shows
+  ## in the status for a moment, by its knob's name ("Delay Mix 64").
+  template cfg: untyped = self.engine.config
+  for k in eng_from ..< self.engine.pending.len:
+    let m = self.engine.pending[k].msg
+    if m.kind != MIDI_CC: continue
+    var switchy = false       # a jack used as a switch sends 0/127: not a knob,
+    for e in cfg.expression:  # nor is a relative encoder's step
+      if not e.advanced and e.mode != EXP_CONTINUOUS and e.channel == m.channel and
+         e.cc == m.data1: switchy = true
+    let en = cfg.encoder
+    if not en.advanced and en.mode == ENC_RELATIVE and en.channel == m.channel and
+       en.cc == m.data1: switchy = true
+    if switchy: continue
+    var name = self.knob_name(int(m.channel), int(m.data1))
+    if name == "": name = "CC" & $m.data1
+    self.knob_text = name & " " & $m.data2
+    self.knob_until = now + KnobStatusMs
+  if self.rules_on:
+    for k in rules_from ..< self.rules.rt.sent.len:
+      let o = self.rules.rt.sent[k]
+      if o.kind != MK_CC: continue
+      let name = self.knob_name(o.channel, o.number)
+      if name == "": continue           # only knobs the rig names
+      self.knob_text = name & " " & $o.value
+      self.knob_until = now + KnobStatusMs
+
+proc track_page(self: var IoApp, now: uint32) =
+  ## A page change shows its name for a moment.
+  if not self.rules_on: return
+  let pg = self.rules.rt.page
+  if pg != self.last_page:
+    if self.last_page != -2 and pg >= 0:
+      self.page_text = self.rules.rt.page_name(pg)
+      self.page_until = now + PageStatusMs
+    self.last_page = pg
+
+proc status_line*(self: var IoApp, now: uint32): tuple[text: string, transient: bool] =
+  ## What the status says, most important first (FIRMWARE-CHANGES 18): a knob
+  ## being edited, a knob moving, a page change (only with Status "when it
+  ## changes": with "always" the resting line has the new page at once), then
+  ## at rest the page and the shown groups the rig is in. The page and the
+  ## groups are apart by a newline, the groups by " / "; the screen puts them
+  ## on one line or two (`render.status_lines`).
+  if self.rules_on and self.rules.rt.editing >= 0: return (self.rules.rt.edit_text, true)
+  if self.knob_until != 0 and now < self.knob_until: return (self.knob_text, true)
+  if self.engine.config.system.status == SS_CHANGES and self.page_until != 0 and
+     now < self.page_until: return (self.page_text, true)
+  if not self.rules_on: return ("", false)
+  let pg = self.rules.rt.page
+  let groups = self.rules.rt.shown_groups.join(" / ")
+  if pg < 0: return (groups, false)
+  result = (self.rules.rt.page_name(pg), false)
+  if groups.len > 0: result.text.add "\n" & groups
+
 proc publish_status(self: var IoApp): bool =
   ## Publish the status block if anything in it changed. True if it did.
   var s: Status
@@ -385,6 +457,9 @@ proc publish_status(self: var IoApp): bool =
       self.rules.copy_label(i, s.sw_label[i])
     else:
       s.sw_rgb[i] = -1
+  let (text, transient) = self.status_line(self.engine.ticks_ms)
+  for k in 0 ..< min(text.len, StatusLen - 1): s.status_text[k] = text[k]
+  s.status_transient = transient
   if s != self.last_status:
     send_status s
     self.last_status = s
@@ -443,13 +518,18 @@ proc tick*(self: var IoApp): bool =
   # Encoder: on the main screen with "Encoder: MIDI" a turn is a control; core1
   # gets every turn and button edge regardless (its push control fires on a
   # click, which only core1 can tell from a hold).
+  let eng_sent = self.engine.pending.len       # what the knobs send from here is a knob moving
+  let rules_sent = if self.rules_on: self.rules.rt.sent.len else: 0
   let enc = self.hal.read_encoder()
   if enc.delta != 0:
     let editing = self.rules_on and self.rules.rt.editing >= 0
-    if self.ui.screen == SC_MAIN and
-        (editing or self.engine.config.system.encoder_use == EU_MIDI):
+    let use = self.engine.config.system.encoder_use
+    if self.ui.screen == SC_MAIN and (editing or use == EU_MIDI):
       if self.rules_owns_encoder: self.rules.encoder_rotate(enc.delta)
       elif not self.engine.config.encoder.advanced: self.engine.encoder_rotate(enc.delta)
+    elif self.ui.screen == SC_MAIN and use == EU_PAGE and self.rules_on and
+         not self.engine.config.encoder.advanced:
+      for _ in 1 .. abs(enc.delta): discard self.rules.rt.step_page(enc.delta)
     elif probing:
       self.hal.serial_write("probe ENC " &
         (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
@@ -465,6 +545,7 @@ proc tick*(self: var IoApp): bool =
     if self.engine.config.expression[j].advanced:
       if self.rules_on: self.rules.expression_input(j, self.hal.read_adc(j))
     else: self.engine.expression_input(j, self.hal.read_adc(j))
+  self.knobs_moved(eng_sent, rules_sent, now)
 
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
@@ -529,6 +610,7 @@ proc tick*(self: var IoApp): bool =
         self.batt_probe_at = now + BATT_PROBE_MS
   self.hal.usb_task()
 
+  self.track_page(now)
   let before = self.sent_writes
   self.forward_log()
   if self.sent_writes != before: sent = true

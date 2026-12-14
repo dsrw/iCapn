@@ -14,6 +14,12 @@ type
     EU_BRIGHTNESS  ## screen/LED brightness
     EU_LOG         ## scroll back through the event log (default)
     EU_MIDI        ## send the encoder's MIDI CC
+    EU_PAGE        ## step through the rig's pages (its program's)
+
+  StatusShow* = enum
+    ## When the home screen shows the status (Display: "Status").
+    SS_ALWAYS      ## at rest too: the page and the shown group the rig is in
+    SS_CHANGES     ## only while something changes (a knob, a page)
 
   LogMidi* = enum
     ## Which MIDI the main-screen event log records ("Log MIDI", Display).
@@ -24,7 +30,8 @@ type
     ## `system.json` (SPEC §6). There's no pedal-wide channel: each control
     ## has its own.
     name*: string
-    show_state*: bool          ## MAX-style switch bars on main (def on)
+    switches*: bool            ## the switches' labels in their colours on main (def on)
+    status*: StatusShow        ## the home screen's status (def always)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
@@ -54,7 +61,8 @@ type
 proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
-    show_state: true,
+    switches: true,
+    status: SS_ALWAYS,
     show_battery: true,
     log_midi: LM_BOTH,
     battery_charging: false,

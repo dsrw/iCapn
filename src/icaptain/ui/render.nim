@@ -6,12 +6,13 @@
 ## the host build the LVGL calls are the no-op shim, so the text builders still
 ## run headless and `nimble test` exercises the logic.
 ##
-## Fidelity: this mirrors the prototype's structure (header/log/hint, show_state
+## Fidelity: this mirrors the prototype's structure (header/log/hint, switch
 ## bars, setup lists, per-control editors, palette grid, color detail, keyboard,
 ## confirm, pad picker) using LVGL lists/labels/bars/arc. It is intentionally not
 ## pixel-perfect — fonts/spacing follow LVGL's default theme (SPEC §14) and a few
 ## flourishes are simplified (see the TODO notes).
 
+import std/strutils
 import ../core
 import ../models/[config, board, palette]
 import ../engine
@@ -60,14 +61,14 @@ const LogChanX = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
   ## message ("< CC104=104" is ~90 px); the timestamp column starts ~187 px in.
 
-proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, string) =
+proc main_log_text*(ui: Ui, eng: Engine): (string, string, string) =
   ## The main-screen event-log window, newest last (SPEC §9a): the tail, or the
-  ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
-  ## between the top cells, which sit below the full-height title bar, and the
-  ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
+  ## scrolled-back spot. How many lines fit depends on the switches' cells and
+  ## the status band (`log_rows`). Incoming MIDI is marked with a left arrow,
+  ## outgoing with a right one.
   ## Returns (lines, channels, stamps): the channel ("ch16") and the
   ## mm:ss-since-boot stamp go in their own columns, one entry per line.
-  let rows = log_rows(show_state)
+  let rows = log_rows(eng.config.system)
   var first = true
   for e in eng.log.window_items(ui.log_view_bottom(eng.log, rows), rows):
     let mark = case e.kind
@@ -83,7 +84,7 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, str
 
 proc main_hint(ui: Ui, eng: Engine): string =
   ## "Hold for setup", or while scrolled back, how many newer lines are below.
-  let rows = log_rows(eng.config.system.show_state)
+  let rows = log_rows(eng.config.system)
   let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
   if newer == 0: "Hold for setup" else: $newer & " newer " & LV_SYMBOL_DOWN
 
@@ -393,17 +394,31 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   if popup_visible:
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
 
-# --- main screen (retained; enc/exp values in the title bar with show_state) --
+# --- main screen (retained): the switches, the status, the MIDI log ---------
+#
+# FIRMWARE-CHANGES 17: three parts, each the rig's (Display: Switches, Status,
+# MIDI log). The status is a band one switch row tall above the log when it
+# shows at rest and there's a log; with "on change" it shows over the log only
+# while something changes; with no log it's large, in the log's place, and at
+# rest with nothing to say it's the rig's name.
 
 type
   SwCell = object
     box, label: Widget
 
   MainView = object
-    show_state, has_log: bool
+    switches, has_log: bool
+    status: StatusShow
     n_sw: int
-    cells: seq[SwCell]                 # show_state: switch state cells
+    cells: seq[SwCell]                 # the switches' cells
+    band, band_label: Widget           # the status band (or the one shown over the log)
+    has_band: bool
+    big: Widget                        # the large status (no log)
     log, chans, ages, hint: Widget
+
+const
+  BandH = 28'i16      ## the status band: one switch row tall
+  OverH = 32'i16      ## ...shown over the log: two log lines, whole
 
 proc cell_label(label: string, i: int, eng: Engine): string =
   ## What a switch's cell says: its label, cut to what the board fits, or
@@ -413,20 +428,58 @@ proc cell_label(label: string, i: int, eng: Engine): string =
   elif label.len > n: label[0 ..< n]
   else: label
 
+const BigPx = 28   ## the large status's font
+
+proc one_line(status: string): string =
+  ## The status on one line: the page and the groups joined by " / ".
+  status.replace("\n", " / ")
+
+proc status_lines*(status: string, width: int, measure: proc (s: string): int): string =
+  ## The large status, broken at its separators: on one line if it fits,
+  ## else the page on the first line and the groups on the next (as many to a
+  ## line as fit, " / " only between parts that share one).
+  let whole = one_line(status)
+  if measure(whole) <= width: return whole
+  var lines: seq[string]
+  var rest = status
+  let nl = status.find('\n')
+  if nl >= 0:
+    lines.add status[0 ..< nl]
+    rest = status[nl + 1 .. ^1]
+  var line = ""
+  for part in rest.split(" / "):
+    if line.len > 0 and measure(line & " / " & part) > width:
+      lines.add line
+      line = ""
+    line = (if line.len > 0: line & " / " & part else: part)
+  if line.len > 0: lines.add line
+  lines.join("\n")
+
+proc build_band(v: var MainView, root: Widget, y, h: int16) =
+  v.band = mk_obj(root)
+  v.band.pos(2, y); v.band.size(W - 4, h); v.band.radius(4)
+  v.band.bg(HeaderGrey); v.band.no_scroll()
+  v.band_label = mk_label(v.band)
+  v.band_label.font(18, bold = true)
+  v.band_label.ellipsize(W - 16)
+  v.band_label.center_text(W - 16)
+  v.band_label.align(LV_ALIGN_CENTER, 0, 0)
+  v.band_label.text_color(InkC)
+  v.has_band = true
+
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
   let s = eng.config.system
-  v.show_state = s.show_state
+  v.switches = s.switches
+  v.status = s.status
   v.n_sw = eng.config.switches.len
   v.has_log = s.log_midi != LM_NONE
   v.cells = @[]
-  var top = 26'i16
-  var log_bottom = 24'i16
-  # The title bar is the same as everywhere else; with show_state its title is
-  # the live encoder / expression values instead of the rig name (header_title).
+  var top = HeaderH
+  var bottom = 24'i16
   build_header(g_header, root)
 
-  if s.show_state:
+  if s.switches:
     let n_top = min(5, v.n_sw)
     let n_bot = v.n_sw - n_top
     for i in 0 ..< v.n_sw:
@@ -442,25 +495,37 @@ proc build_main(v: var MainView, eng: Engine) =
       c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
       c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
       v.cells.add c
-    top = HeaderH + 32; log_bottom = 44'i16
+    top = HeaderH + 32; bottom = 44'i16
 
   if v.has_log:
+    if s.status_band:
+      v.build_band(root, top + 2, BandH)
+      top += BandH + 4
     v.log = mk_label(root)
-    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - log_bottom)
+    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - bottom)
     v.chans = mk_label(root)                    # channel column: same rows
-    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - log_bottom)
+    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - bottom)
     v.chans.text_color(DimC)
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
-    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - log_bottom)
+    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - bottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
+    if not s.status_band:
+      v.build_band(root, top + 2, OverH)        # over the log, while something changes
+      v.band.hidden(true)
+  else:
+    v.big = mk_label(root)
+    v.big.font(BigPx)
+    v.big.center_text(W - 16)
+    let mid = (top + H - bottom) div 2
+    v.big.align(LV_ALIGN_CENTER, 0, int16(mid - H div 2))
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
-  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
+  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.switches: -32'i16 else: -2'i16))
   v.hint.text_color(DimC)
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
-  if v.show_state:
+  if v.switches:
     for i in 0 ..< v.cells.len:
       # The cell mirrors the switch's LED, not its on/off flag: MIDI feedback
       # values 1..126 (e.g. Loopy's per-state colours) change only the LED, and
@@ -496,10 +561,24 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       v.cells[i].label.text(cell_label(swc.label, i, eng))
       v.cells[i].label.text_color(if off: on_col else: off_col)
   if v.has_log:
-    let (lines, chans, ages) = main_log_text(ui, eng, s.show_state)
+    let (lines, chans, ages) = main_log_text(ui, eng)
     v.chans.text(chans)
     v.log.text(lines)
     v.ages.text(ages)
+  # The status: in the band at rest (Always), over the log while something
+  # changes (On change), or large in the log's place.
+  if v.has_band:
+    let showing = v.status == SS_ALWAYS or ui.status_transient
+    v.band.hidden(not showing)
+    if showing: v.band_label.text(one_line(ui.status_text))
+  elif not v.has_log:
+    let say = v.status == SS_ALWAYS or ui.status_transient
+    if say and ui.status_text.len > 0:
+      v.big.text(status_lines(ui.status_text, W - 16,
+                              proc (s: string): int = text_width(s, BigPx)))
+      v.big.text_color(InkC)
+    else:
+      v.big.text(s.name); v.big.text_color(MutedC)
   v.hint.text(if ui.rules_broken: BrokenHint else: main_hint(ui, eng))
   v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
 
@@ -789,14 +868,9 @@ proc fresh_screen() =
   lv_scr_act().set_bg(Color())
 
 proc header_title*(ui: Ui, eng: Engine): string =
-  ## What the title bar says: the screen's title — on the main screen the rig
-  ## name, or with Show state on, the live encoder / expression values.
-  if ui.screen != SC_MAIN: return ui.screen_title(eng.config)
-  let cfg = eng.config
-  if not cfg.system.show_state: return cfg.system.name
-  result = "Enc " & $eng.enc_value
-  for j in 0 ..< cfg.expression.len:
-    result.add "  Exp" & $(j + 1) & " " & $eng.exp[j].last_sent
+  ## What the title bar says: the screen's title, on the main screen the rig's
+  ## name (a knob's value shows in the status, by name).
+  ui.screen_title(eng.config)
 
 proc draw*(ui: Ui, eng: Engine) =
   ## Build/update the active screen's widgets from state. On pico this runs on
@@ -815,11 +889,12 @@ proc draw*(ui: Ui, eng: Engine) =
 
   if ui.screen == SC_MAIN:
     # Retained main screen. Rebuild only on a layout-structural change
-    # (show_state / switch count / battery / log toggles); otherwise update in
+    # (switches / status / switch count / log toggles); otherwise update in
     # place. The overlay's ring icon is the gear (enter setup) here.
     let s = eng.config.system
     if g_built_screen != ord(SC_MAIN) or
-       g_main_view.show_state != s.show_state or
+       g_main_view.switches != s.switches or
+       g_main_view.status != s.status or
        g_main_view.n_sw != eng.config.switches.len or
        g_main_view.has_log != (s.log_midi != LM_NONE):
       fresh_screen()
@@ -916,10 +991,7 @@ proc draw*(ui: Ui, eng: Engine) =
     g_built_screen = -1   # force a rebuild when we next return to a retained screen
 
   # The shared title bar (every retained screen that has one built it).
-  # Main + Show state: the live values set in the regular face so all three
-  # still fit beside the battery at full scale (the bold face doesn't).
-  let state_title = ui.screen == SC_MAIN and eng.config.system.show_state
-  update_header(g_header, header_title(ui, eng), eng, bold = not state_title)
+  update_header(g_header, header_title(ui, eng), eng)
 
   when not defined(pico):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.

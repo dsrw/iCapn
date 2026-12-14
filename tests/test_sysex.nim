@@ -420,3 +420,52 @@ suite "sysex uploads on core0 (host HAL)":
     ui.config_replaced(small)
     check ui.screen == SC_PALETTE and not ui.editing
     check ui.sel == 4                       # the last colour's + tile, not colour 16
+
+  # The status on core0 (FIRMWARE-CHANGES 18).
+  proc status_upload(): tuple[program, config: seq[uint8]] =
+    ## A rig with two pages (the encoder steps them), two groups that show, a
+    ## standard switch for the drive and a delay mix on expression pedal 1.
+    let doc = std_json.parse_json("""{"icapn": 1,
+      "gear": {"dly": {"name": "Delay", "channel": 2, "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]},
+               "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+      "groups": {"verse": {"name": "Verse", "show": true, "sets": {"drv": {"on": false}}},
+                 "chorus": {"name": "Chorus", "show": true, "sets": {"drv": {"on": true}}}},
+      "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
+      "controls": [
+        {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+        {"kind": "encoder", "turn": "page"},
+        {"kind": "expression", "index": 1, "on": {"change": [
+          {"op": "knob", "gear": "dly", "knob": "mix", "value": {"input": "position"}}]}}]}""")
+    let base = default_config()
+    let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
+    let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
+    (sp.program, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes)
+
+  test "at rest: the page and the group the rig is in; a page change and a knob show a moment":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let (prog, cfg) = status_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.rules_on and app.engine.config.system.encoder_use == EU_PAGE
+    check not app.engine.config.encoder.advanced and not app.engine.config.expression[0].advanced
+    var now = app.hal.ticks_ms
+    check app.status_line(now) == ("Main\nVerse", false)
+    app.hal.sw_down[0] = true; discard app.tick()             # drive on: Chorus
+    app.hal.sw_down[0] = false; discard app.tick()
+    check app.status_line(app.hal.ticks_ms).text == "Main\nChorus"
+    app.hal.enc_delta = 1; discard app.tick()                  # the encoder steps the page:
+    now = app.hal.ticks_ms                                     # with Status "always", at rest at once
+    check app.status_line(now) == ("Effects\nChorus", false)
+    app.hal.adc[0] = 64; discard app.tick()                    # the pedal moves the delay's mix
+    now = app.hal.ticks_ms
+    let (text, transient) = app.status_line(now)
+    check transient and text.starts_with("Delay Mix ")
+    check app.status_line(now + 1600).text == "Effects\nChorus"
+    app.engine.config.system.status = SS_CHANGES               # "when it changes": a page change shows
+    app.hal.enc_delta = -3; discard app.tick()                 # back to the first page, and it stops there
+    now = app.hal.ticks_ms
+    check app.status_line(now).text.starts_with("Delay Mix ")   # the knob, still: it comes first
+    check app.status_line(now + 1600) == ("Main", true)
+    check app.status_line(now + 2100).text == "Main\nChorus"   # (shown only over the log or large)

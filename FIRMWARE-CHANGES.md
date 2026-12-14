@@ -74,9 +74,10 @@ does. "Verify" means check what the firmware already does before building.
    rather than 0..127 needs a multiply/divide the runtime lacks (`range` other
    than `[0, 127]` is refused by the lowering today). Either a scale op in the
    program or a min/max on the standard expression record.
-12. **Encoder use "page".** The System setting's encoder use gains "page"
-   (step through the document's pages). Today an encoder set to page is
-   advanced and the program does it.
+12. **Encoder use "page".** Done. The System setting's encoder use has "page":
+   each detent steps to the next or previous page, stopping at the ends. An
+   encoder with `turn: "page"` is standard now (`split` sets the use, `merge`
+   reads it back); the pedal steps the page memory the program names (16).
 13. **An encoder push release.** v0.2 has `click` for the push but no
    release; a push that `trigger`s an action with a `release` can't send it.
 14. **Controls have no names; switches have labels.** Done. A switch is
@@ -97,14 +98,14 @@ does. "Verify" means check what the firmware already does before building.
 
 ## Pages and the status display
 
-Pages run in the program today (an enum memory `pedal.page`; each paged
-control matches on it), so the pedal shows the right switch colours and
-labels but knows nothing else about pages. The editor's first build needs
-nothing below; it's the next firmware round.
+Pages run in the program (an enum memory `pedal.page`; each paged control
+matches on it). The program also tells the pedal which memory that is and
+what the pages are called, so it can show and step them.
 
-16. **The program says which memory is the page, and the page names.** So the
-   pedal can show the page, and the encoder's "page" use (12) has something
-   to step.
+16. **The program says which memory is the page, and the page names.** Done.
+   Format 6 adds a status block (header slot 24): the page memory, a name per
+   page (its `name`, else its id), the shown groups (18) and the knob names.
+   Memory ids are kept as in format 5. One page: no page memory, no page.
 17. **The home screen's parts.** "Show state" goes; the Display menu has the
    three parts the document's `display` has (SCHEMA-V1.md):
    - **Switches** (on/off): each switch's label in its colour.
@@ -118,7 +119,9 @@ nothing below; it's the next firmware round.
    The encoder and expression values leave the header (a moving knob shows in
    the status, by name); the header keeps the battery. system.json's
    `show_state` becomes `switches`, plus `status`; `merge` and `split` carry
-   both.
+   both. Done. The menu's values: Status "always" or "when it changes"; MIDI
+   log "sent and received", "sent", "received", "off". With "when it changes"
+   and the log, the status covers the log's top two lines while it shows.
 18. **What the status shows**, most important first: a knob being edited
    (name and value, until editing ends, whatever Status is set to); a knob
    moving on an expression pedal or the encoder (about 1.5 s; needs the knob's
@@ -127,7 +130,18 @@ nothing below; it's the next firmware round.
    and the group the rig is in, for groups marked `show` ("Effects · Chorus";
    two shown groups that both match are both named, in the document's order;
    none when the rig matches none). The program carries the shown groups'
-   names and whether each matches, as it will the page's (16).
+   names and whether each matches, as it will the page's (16). Done. The
+   screen's fonts are ASCII, so parts sharing a line are joined with " / ";
+   when the large status needs two lines, the page has the first and the
+   groups the second, with no separator between them. With Status "always" a
+   page change has no spell of its own: the resting line shows the new page
+   at once. With nothing
+   to say at rest, the band is empty and the large status shows the rig's
+   name. A knob's name is its gear's and its own ("Delay Mix 64"), from the
+   program's knob table (every gear knob with a CC, found by channel and CC),
+   for standard and program-run controls alike; a standard pedal or encoder
+   sending a CC no gear names shows "CC n value". A jack used as a switch
+   doesn't show.
 19. **Per-page settings for standard controls.** A paged control is always
    advanced today. If the pedal learns pages (16), a standard record per page
    would let paged plain toggles stay standard.

@@ -316,6 +316,7 @@ suite "the pedal's own settings":
     d["display"] = %*{"switches": false, "status": "changes", "log_midi": "none"}
     let up = pedal_upload(d)
     check up.error == ""
-    check "\"show_state\":false" in up.config and "\"log_midi\":\"none\"" in up.config
+    check "\"switches\":false" in up.config and "\"status\":\"changes\"" in up.config and
+          "\"log_midi\":\"none\"" in up.config
     d["display"]["log_midi"] = %"in"
     check "\"log_midi\":\"in\"" in pedal_upload(d).config

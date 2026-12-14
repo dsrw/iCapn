@@ -881,6 +881,32 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
                       handlers[2], handlers[3], color, label, blink, first_param,
                       params.len - first_param, 0, 0, 0]
   c.track.owner = -1
+  # What the pedal's status says: the page, the groups that show, knob names.
+  var status_recs: seq[int]
+  let st = tree{"status"}
+  if st != nil:
+    var ps = -1
+    if st{"page"} != nil:
+      ps = c.state_of(st["page"].get_str, "status/page")
+      if c.state_ty(ps).kind != T_ENUM: fail("status/page: the page must be an enum")
+    status_recs.add ps
+    let names = st{"page_names"}.get_elems
+    if ps >= 0 and names.len != c.state_decl[ps]["values"].len:
+      fail("status/page_names: one name per page")
+    status_recs.add (if ps >= 0: names.len else: 0)
+    if ps >= 0:
+      for n in names: status_recs.add c.intern(n.get_str)
+    let shown = st{"groups"}.get_elems
+    status_recs.add shown.len
+    for i, g in shown:
+      let name = c.intern(g{"name"}.get_str)
+      let e = c.cexpr_block(g["when"], ty(T_BOOL), "status/groups/" & $i)
+      status_recs.add [name, e]
+    let knobs = st{"knobs"}.get_elems
+    status_recs.add knobs.len
+    for k in knobs:
+      status_recs.add [k["channel"].get_int.clamp(1, 16), k["cc"].get_int.clamp(0, 127),
+                       c.intern(k{"name"}.get_str)]
   c.flush_pending()
   # Who depends on whom: a control depends on another whose states it reads
   # or sets, or that it reads directly (its "Make standard" prompt names them).
@@ -913,6 +939,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let inbound_off = place(inbound_recs)
   let params_off = place(param_recs)
   let lists_off = place(lists)
+  let status_off = if status_recs.len > 0: place(status_recs) else: 0
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
@@ -929,7 +956,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs
-  words.add lists; words.add c.code
+  words.add lists; words.add status_recs; words.add c.code
   words.add c.strings.len
   for s in c.strings:
     words.add s.len
@@ -961,6 +988,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_SRC_HASH_LO] = int(source_hash and 0xFFFF)
   words[H_SRC_HASH_HI] = int(source_hash shr 16)
   words[H_BRIDGE] = c.bridge
+  words[H_STATUS_OFF] = status_off
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

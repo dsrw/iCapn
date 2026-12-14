@@ -591,3 +591,50 @@ proc edit_status*(self: Runtime): tuple[label: string, value: int] =
   let n = p.ctl_params(self.editing)
   let i = p.ctl_first_param(self.editing) + self.edit_param mod n
   (p.str(p.param_label(i)), int(self.params[i]))
+
+# --- what the pedal's status says (FIRMWARE-CHANGES 16, 18) ---------------------------
+
+proc page*(self: Runtime): int =
+  ## The page the pedal is on (0-based), or -1 with one page.
+  let s = self.prog.page_state
+  if s < 0: -1 else: int(self.values[s])
+
+proc page_count*(self: Runtime): int = self.prog.page_count
+
+proc page_name*(self: Runtime, i: int): string =
+  if i < 0 or i >= self.prog.page_count: "" else: self.prog.str(self.prog.page_name(i))
+
+proc step_page*(self: var Runtime, dir: int): bool =
+  ## The next (dir > 0) or previous page, stopping at the ends (the encoder's
+  ## "page" use). True if the page changed.
+  let s = self.prog.page_state
+  if s < 0 or dir == 0: return false
+  let v = (int(self.values[s]) + (if dir > 0: 1 else: -1)).clamp(0, self.prog.page_count - 1)
+  if v == int(self.values[s]): return false
+  self.values[s] = int32(v)
+  self.dirty = true
+  true
+
+proc shown_groups*(self: var Runtime): seq[string] =
+  ## The names of the groups marked to show that the rig is in now, in order.
+  let p = self.prog
+  for g in 0 ..< p.shown_count:
+    if self.eval_expr(p.shown_expr(g)) != 0: result.add p.str(p.shown_name(g))
+  self.scratch.set_len(0)
+
+proc knob_text*(self: Runtime, channel, cc: int): string =
+  ## The name of the knob this message moves ("Delay Mix"), or "".
+  let p = self.prog
+  for k in 0 ..< p.knob_count:
+    if p.knob_channel(k) == channel and p.knob_cc(k) == cc: return p.str(p.knob_name(k))
+
+proc edit_text*(self: Runtime): string =
+  ## The knob being edited with its value ("Delay Mix 64"), or "".
+  if self.editing < 0: return ""
+  let p = self.prog
+  let n = p.ctl_params(self.editing)
+  if n == 0: return ""
+  let i = p.ctl_first_param(self.editing) + self.edit_param mod n
+  var name = self.knob_text(p.param_channel(i), p.param_cc(i))
+  if name == "": name = p.str(p.param_label(i))
+  name & " " & $self.params[i]

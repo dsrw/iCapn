@@ -559,6 +559,32 @@ proc lower_gear(l: var Lowering) =
       l.states.add %*{"id": knob_state(gid, k["id"].get_str), "type": "int", "min": -1, "max": 127,
                       "default": -1}
 
+proc status_of(l: var Lowering, doc: JsonNode): JsonNode =
+  ## What the pedal's status says (FIRMWARE-CHANGES 16, 18): the page and its
+  ## name, the groups marked `show` with when the rig is in each, and every
+  ## knob's name by its message, for "Delay Mix 64" when a knob moves.
+  result = new_jobject()
+  if l.pages.len > 1:
+    var names = new_jarray()
+    for p in doc{"pages"}.get_elems: names.add %p{"name"}.get_str(p["id"].get_str)
+    result["page"] = %PageState
+    result["page_names"] = names
+  var shown = new_jarray()
+  for id, g in l.groups:
+    if g{"show"}.get_bool(false):
+      shown.add %*{"name": g{"name"}.get_str(id), "when": l.group_cond(id)}
+  if shown.len > 0: result["groups"] = shown
+  var knobs = new_jarray()
+  for id, g in l.gear:
+    for k in g{"knobs"}.get_elems:
+      if k{"cc"} == nil: continue
+      let gname = g{"name"}.get_str(id)
+      let kname = k{"name"}.get_str(k{"id"}.get_str)
+      knobs.add %*{"channel": k{"channel"}.get_int(g{"channel"}.get_int(1)), "cc": k["cc"].get_int,
+                   "name": (if kname == "": gname else: gname & " " & kname)}
+  if knobs.len > 0: result["knobs"] = knobs
+  if result.len == 0: result = nil
+
 proc lower*(doc: JsonNode): JsonNode =
   ## A v1 document as a v0.2 tree. Raises LowerError on anything that names
   ## what isn't there.
@@ -623,6 +649,8 @@ proc lower*(doc: JsonNode): JsonNode =
                               "hold_ms": doc["edit_knobs"]{"hold_ms"}.get_int(2000)}
   result["controls"] = controls
   if on_midi.len > 0: result["on_midi"] = on_midi
+  let status = l.status_of(doc)
+  if status != nil: result["status"] = status
   if doc{"snapshots"} != nil:
     var snaps = new_jarray()
     for sn in doc["snapshots"]:

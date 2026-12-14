@@ -64,17 +64,22 @@ proc set_bg*(o: LvObj, c: Color, sel = LV_PART_MAIN) =
 proc set_text_color*(o: LvObj, c: Color) =
   lv_obj_set_style_text_color(o, lv(c), LV_PART_MAIN)
 
-proc set_font*(o: LvObj, px: int, bold = false) =
+proc font_for(px: int, bold: bool): ptr LvFont =
   ## Regular: the nearest Montserrat size at or below px (14/18/20/28). Bold: the
   ## generated Montserrat-Bold faces, ASCII only (symbols come from the regular
   ## fonts, which is all titles and <value> need).
-  let f =
-    if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
-    elif px >= 28: addr lv_font_montserrat_28
-    elif px >= 20: addr lv_font_montserrat_20
-    elif px >= 18: addr lv_font_montserrat_18
-    else: addr lv_font_montserrat_14
-  lv_obj_set_style_text_font(o, f, LV_PART_MAIN)
+  if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
+  elif px >= 28: addr lv_font_montserrat_28
+  elif px >= 20: addr lv_font_montserrat_20
+  elif px >= 18: addr lv_font_montserrat_18
+  else: addr lv_font_montserrat_14
+
+proc set_font*(o: LvObj, px: int, bold = false) =
+  lv_obj_set_style_text_font(o, font_for(px, bold), LV_PART_MAIN)
+
+proc text_width*(s: string, px: int, bold = false): int =
+  ## How wide `s` is on one line in that font (0 on the host, without LVGL).
+  int(lv_txt_get_width(s.cstring, uint32(s.len), font_for(px, bold), 0, 0))
 
 proc set_symbol*(o: LvObj, which: int) =
   ## A built-in LVGL symbol: 0 = settings gear (enter setup), 1 = back/return
