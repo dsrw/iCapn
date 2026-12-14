@@ -90,8 +90,7 @@
   {
    "kind": "switch",
    "index": 1,
-   "name": "Verse",
-   "short": "VRS",
+   "label": "VRS",
    "on": {
     "press": [
      {
@@ -111,8 +110,7 @@
   {
    "kind": "switch",
    "index": 2,
-   "name": "Chorus",
-   "short": "CHO",
+   "label": "CHO",
    "on": {
     "press": [
      {
@@ -132,8 +130,7 @@
   {
    "kind": "switch",
    "index": 3,
-   "name": "Next song part",
-   "short": "NEXT",
+   "label": "NEXT",
    "on": {
     "press": [
      {
@@ -150,8 +147,7 @@
   {
    "kind": "switch",
    "index": 4,
-   "name": "Reverb",
-   "short": "VRB",
+   "label": "VRB",
    "on": {
     "press": [
      {

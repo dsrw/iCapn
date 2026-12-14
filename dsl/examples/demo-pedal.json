@@ -316,8 +316,7 @@
   {
    "kind": "switch",
    "index": 1,
-   "name": "Reverb",
-   "short": "VRB",
+   "label": "VRB",
    "on": {
     "press": [
      {
@@ -351,8 +350,7 @@
   {
    "kind": "switch",
    "index": 2,
-   "name": "Tremolo",
-   "short": "TREM",
+   "label": "TREM",
    "on": {
     "press": [
      {
@@ -382,8 +380,7 @@
   {
    "kind": "switch",
    "index": 3,
-   "name": "Fender Champ",
-   "short": "CHMP",
+   "label": "CHMP",
    "on": {
     "press": [
      {
@@ -419,8 +416,7 @@
   {
    "kind": "switch",
    "index": 4,
-   "name": "JCM800",
-   "short": "JCM",
+   "label": "JCM",
    "on": {
     "press": [
      {
@@ -460,8 +456,7 @@
   {
    "kind": "switch",
    "index": 5,
-   "name": "Next scene",
-   "short": "SCN",
+   "label": "SCN",
    "on": {
     "press": [
      {
@@ -496,8 +491,7 @@
   {
    "kind": "switch",
    "index": 6,
-   "name": "Tube Screamer",
-   "short": "TS",
+   "label": "TS",
    "on": {
     "press": [
      {
@@ -531,8 +525,7 @@
   {
    "kind": "switch",
    "index": 7,
-   "name": "Big Muff",
-   "short": "MUFF",
+   "label": "MUFF",
    "on": {
     "press": [
      {
@@ -566,8 +559,7 @@
   {
    "kind": "switch",
    "index": 8,
-   "name": "Flanger",
-   "short": "FLNG",
+   "label": "FLNG",
    "on": {
     "press": [
      {
@@ -601,8 +593,7 @@
   {
    "kind": "switch",
    "index": 9,
-   "name": "Delay",
-   "short": "DLY",
+   "label": "DLY",
    "on": {
     "press": [
      {
@@ -636,8 +627,7 @@
   {
    "kind": "switch",
    "index": 10,
-   "name": "Clean",
-   "short": "CLN",
+   "label": "CLN",
    "on": {
     "press": [
      {
@@ -657,7 +647,6 @@
   {
    "kind": "expression",
    "index": 1,
-   "name": "Wah on/off",
    "on": {
     "press": [
      {
@@ -670,7 +659,6 @@
   {
    "kind": "expression",
    "index": 2,
-   "name": "Wah",
    "on": {
     "change": [
      {

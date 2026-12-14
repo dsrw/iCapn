@@ -418,6 +418,7 @@ proc load_board_override*(text: string, base: Board): Board =
     result.display.driver = disp.get_str("driver", result.display.driver)
     result.display.width = disp.get_int("width", result.display.width)
     result.display.height = disp.get_int("height", result.display.height)
+    result.display.label_chars = disp.get_int("label_chars", result.display.label_chars)
     result.display.backlight = pin_from_j(disp.get("backlight"), result.display.backlight)
   let bat = o.get("battery_adc")
   if bat != nil and bat.kind == JInt: result.battery_adc = bat.ival
@@ -451,6 +452,7 @@ proc board_to_json*(b: Board): string =
   disp["driver"] = jstr(b.display.driver)
   disp["width"] = jint(b.display.width)
   disp["height"] = jint(b.display.height)
+  disp["label_chars"] = jint(b.display.label_chars)
   disp["backlight"] = jint(b.display.backlight)
   o["display"] = disp
   o["battery_adc"] = jint(b.battery_adc)

@@ -34,6 +34,7 @@ type
     spi_sck*, spi_mosi*, spi_cs*, spi_dc*, spi_rst*: Pin
     backlight*: Pin         ## TBD-HW (SPEC §12): declared, left unwired
     width*, height*: int
+    label_chars*: int       ## how much of a switch's label the home screen fits
 
   DinSpec* = object
     present*: bool

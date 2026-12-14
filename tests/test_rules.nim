@@ -464,12 +464,12 @@ suite "documents":
                 "boost": {"name": "Boost", "channel": 2, "on_off": {"cc": 21}},
                 "wah": {"name": "Wah", "channel": 3, "knobs": [{"id": "pos", "name": "Position", "cc": 11}]}},
        "controls": [
-         {"kind": "switch", "index": 1, "name": "Drive", "short": "DRV",
+         {"kind": "switch", "index": 1, "label": "DRV",
           "on": {"press": [{"op": "toggle", "gear": "drive"}]},
           "light": {"when": {"on": "drive"}, "lit": 11, "unlit": 3}, "pedal": {"feedback_mode": "midi"}},
-         {"kind": "switch", "index": 3, "name": "Both",
+         {"kind": "switch", "index": 3,
           "on": {"press": [{"op": "toggle", "gear": "boost"}, {"op": "turn", "gear": "drive", "on": {"on": "boost"}}]}},
-         {"kind": "expression", "index": 1, "name": "Wah",
+         {"kind": "expression", "index": 1,
           "on": {"change": [{"op": "knob", "gear": "wah", "knob": "pos", "value": {"input": "position"}}]}}]}
 
   test "a switch turning its own gear on and off is standard; one sharing it isn't":
@@ -477,7 +477,7 @@ suite "documents":
     var sp = split(doc, base_controls())
     var ctl = parse_json(sp.controls)
     # switch 3 also turns the drive, so switch 1 can't keep it to itself
-    check ctl["switches"][0] == %*{"advanced": true, "name": "Drive", "short": "DRV"}
+    check ctl["switches"][0] == %*{"advanced": true, "name": "1", "short": "DRV"}   # the label, no name
     check ctl["switches"][1]["name"].get_str == "2"          # untouched
     check sp.advanced == @["switch 1", "switch 3"]
     let prog = load(sp.program)
@@ -486,10 +486,10 @@ suite "documents":
     doc["controls"].elems.delete 1                           # now only switch 1 uses it
     sp = split(doc, base_controls())
     ctl = parse_json(sp.controls)
-    check ctl["switches"][0] == %*{"name": "Drive", "short": "DRV", "send_mode": "toggle", "channel": 2,
+    check ctl["switches"][0] == %*{"name": "1", "short": "DRV", "send_mode": "toggle", "channel": 2,
                                    "cc": 20, "cc_enabled": true, "on_color": 11, "off_color": 3,
                                    "feedback_mode": "midi"}
-    check ctl["expression"][0] == %*{"name": "Wah", "cal_min": 12, "cal_max": 3900,
+    check ctl["expression"][0] == %*{"name": "Exp 1", "cal_min": 12, "cal_max": 3900,
                                      "mode": "continuous", "cc": 11, "channel": 3}
     check sp.advanced.len == 0
     check source_json(sp.source)["controls"].len == 0        # the rig is kept, its controls aren't
@@ -514,7 +514,7 @@ suite "documents":
 
   test "the encoder: a knob is standard, scrolling is a System setting, pages are advanced":
     var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
-      {"kind": "encoder", "name": "Mix", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]}]}
+      {"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]}]}
     var sp = split(doc, base_controls())
     let enc = parse_json(sp.controls)["encoder"]
     check enc["mode"].get_str == "absolute" and enc["cc"].get_int == 30 and enc["channel"].get_int == 4
@@ -541,13 +541,13 @@ suite "documents":
   test "merge reads a pedal back as one document, finding gear by its numbers":
     let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
-    ctl["switches"][2]["name"] = %"Scene"                   # renamed on the pedal
+    ctl["switches"][2]["short"] = %"SCN"                    # relabelled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig", "default_channel": 1})
     check dropped.len == 0
     check back["gear"].len == 4                             # drive, boost, wah, and switch 2's CC 2
     var by_index: Table[string, JsonNode]
     for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
-    check by_index["switch3"]["name"].get_str == "Scene" and by_index["switch3"].has_key("on")
+    check by_index["switch3"]["label"].get_str == "SCN" and by_index["switch3"].has_key("on")
     check by_index["switch1"] == rig()["controls"][0]       # advanced: as it was
     let two = by_index["switch2"]
     check two["on"]["press"][0]["op"].get_str == "turn"     # momentary
@@ -556,7 +556,7 @@ suite "documents":
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
     check by_index["expression1"]["pedal"] == %*{"cal_min": 12, "cal_max": 3900}
     check by_index["encoder0"]["pedal"]["push"]["cc"].get_int == 4
-    # and it splits to the same program (the new name changes only the hash)
+    # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
     check sp2.advanced == sp.advanced
@@ -573,7 +573,7 @@ suite "documents":
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
     let (b2, _) = merge($ctl, source_json(sp.source))
     let g = b2["controls"][0]["on"]["press"][0]["gear"].get_str
-    check g == "drive_2" and b2["gear"][g]["on_off"]["cc"].get_int == 22   # named after the switch
+    check g == "cc_22" and b2["gear"][g]["on_off"]["cc"].get_int == 22     # named after its CC
 
   test "a switch made standard on the pedal drops out of the document":
     let sp = split(rig(), base_controls())

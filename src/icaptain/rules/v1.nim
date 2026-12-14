@@ -388,10 +388,10 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
   l.ctl = id
   l.release_extra = @[]
+  for k in ["name", "short"]:
+    if c.has_key(k): fail(id & ": controls have no " & k & " (a switch has a `label`)")
   result = %*{"id": id, "kind": c["kind"].get_str}
   if c{"index"} != nil: result["index"] = c["index"]
-  for k in ["name", "short"]:
-    if c{k} != nil: result[k] = c[k]
   var on = new_jobject()
   let kind = c["kind"].get_str
   for ev, acts in c{"on"}.get_fields:
@@ -448,8 +448,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c{"color"} != nil: result["color"] = l.colour_expr(c["color"])
   if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
   if c{"label"} != nil: label = l.lower_expr(c["label"])
-  if label == nil and c["kind"].get_str == "switch":
-    label = %(if c{"short"} != nil: c["short"].get_str else: c{"name"}.get_str(""))
+  if label == nil and c["kind"].get_str == "switch": label = %""
   if label != nil: result["label"] = label
   if c["kind"].get_str == "expression":
     result["exp_mode"] = %(if on{"change"} == nil and on{"press"} != nil: "toggle" else: "continuous")

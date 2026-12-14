@@ -27,11 +27,11 @@ suite "examples":
   test "the band rig's pages: a switch per page, one on every page":
     let d = example("band-rig")
     check d.paged and d.page_ids == @["main", "fx", "keys"]
-    check d.control(sw(1), "main")["name"].get_str == "Drive"
-    check d.control(sw(1), "fx")["name"].get_str == "Delay"
+    check d.control(sw(1), "main")["label"].get_str == "DRV"
+    check d.control(sw(1), "fx")["label"].get_str == "DLY"
     check d.control(sw(4), "keys") == nil
     check d.shared(sw(10)) and not d.shared(sw(1))
-    check d.control(sw(10), "fx")["name"].get_str == "Next page"
+    check d.control(sw(10), "fx")["label"].get_str == "PAGE"
 
 suite "gear":
   test "templates fill in new gear and name it":
@@ -178,13 +178,13 @@ suite "pages":
   test "sharing keeps each page's own switch, and gives it back":
     var d = example("band-rig")
     d.set_shared(sw(1), "fx", true)
-    check d.control(sw(1), "main")["name"].get_str == "Delay"   # fx's, on every page
+    check d.control(sw(1), "main")["label"].get_str == "DLY"   # fx's, on every page
     check d["editor"]["kept"].len == 2                          # main's and keys' own
     uploads(d)
     check playable(d){"editor"} == nil
     d.set_shared(sw(1), "fx", false)
-    check d.control(sw(1), "main")["name"].get_str == "Drive"
-    check d.control(sw(1), "fx")["name"].get_str == "Delay"
+    check d.control(sw(1), "main")["label"].get_str == "DRV"
+    check d.control(sw(1), "fx")["label"].get_str == "DLY"
     check d{"editor"} == nil
 
   test "deleting pages: steps to it go to the next; down to one, it's the only page":
@@ -195,8 +195,8 @@ suite "pages":
     check d.control(sw(3), "main")["on"]["press"][1]["to"].get_str == "next"
     d.delete_page("fx")
     check not d.paged and d.page_ids == @["main"]               # its name stays
-    check d.control(sw(1))["name"].get_str == "Drive" and d.control(sw(1)){"page"} == nil
-    check d.control(sw(10))["name"].get_str == "Next page"
+    check d.control(sw(1))["label"].get_str == "DRV" and d.control(sw(1)){"page"} == nil
+    check d.control(sw(10))["label"].get_str == "PAGE"
     uploads(d)
 
   test "moving pages":
@@ -257,6 +257,15 @@ suite "toggle and momentary":
     e.steps.add %*{"op": "turn", "gear": "boost", "on": true}
     e.set_momentary(true)
     uploads(d)
+
+suite "labels":
+  test "a switch has a label, not a name; one longer than the board shows is a problem":
+    var d = example("band-rig")
+    check label_chars() == 4                                  # the STD10's
+    check problems(d, label_chars()).len == 0
+    d.control(sw(1), "main")["label"] = %"DRIVE"
+    check problems(d, label_chars()).any_it("longer" in it.text)
+    check d{"controls"}.get_elems.all_it(it{"name"} == nil)
 
 suite "the pedal's own settings":
   test "display goes to system.json":

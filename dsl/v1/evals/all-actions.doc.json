@@ -153,7 +153,7 @@
   {
    "kind": "switch",
    "index": 1,
-   "short": "DRV",
+   "label": "DRV",
    "on": {
     "press": [
      {

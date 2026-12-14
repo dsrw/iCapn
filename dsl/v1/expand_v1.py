@@ -255,7 +255,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
     elif t == "modifier":
         c["light"] = {"while": "down", "lit": col(p.get("colour")), "unlit": col(p.get("colour"), True)}
     if kind == "switch" and "label" not in c and p.get("label"):
-        c["short"] = p["label"]
+        c["label"] = p["label"]
     on = {k: v for k, v in on.items() if v}
     if on:
         c["on"] = on

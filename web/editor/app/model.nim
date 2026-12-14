@@ -917,10 +917,13 @@ proc describe*(d: JsonNode, c: JsonNode): string =
     else: "encoder"
   if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
 
-proc problems*(d: JsonNode): seq[Problem] =
-  ## What keeps parts of the document from reaching the pedal.
+proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
+  ## What keeps parts of the document from reaching the pedal (and, given
+  ## how much of a label the pedal shows, labels it would cut short).
   for c in d{"controls"}.get_elems:
     let what = d.describe(c)
+    if label_chars > 0 and c{"label"}.get_str.len > label_chars:
+      result.add Problem(what: what, text: "Its label is longer than the pedal shows (" & $label_chars & " characters).")
     for ev in ["press", "release"]:
       for k, a in c{"on"}{ev}.get_elems:
         let m = d.step_missing(a)

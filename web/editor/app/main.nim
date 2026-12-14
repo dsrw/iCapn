@@ -204,7 +204,7 @@ proc valid_sel() =
   if group_edit != "" and doc.group(group_edit) == nil: group_edit = ""
 
 proc changed() =
-  probs = problems(doc)
+  probs = problems(doc, label_chars())
   up = pedal_upload(sim_doc(doc))
   storage_set(Draft, cstring(doc.pretty))
   valid_sel()
@@ -244,10 +244,18 @@ proc redo() =
   future.delete 0
   changed()
 
+proc relabel(d: JsonNode) =
+  ## Drafts from before controls lost their names: the short name is the label.
+  for c in d{"controls"}.get_elems & d{"editor"}{"kept"}.get_elems:
+    if c{"short"} != nil and c{"label"} == nil: c["label"] = c["short"]
+    c.drop "short"
+    c.drop "name"
+
 proc load(d: JsonNode, keep_history = false) =
   var x = d
   if x == nil or x.kind != JObject or x{"icapn"}.get_int(0) != 1:
     x = parse_json(ExampleDocs[0][2])
+  x.relabel
   if keep_history: commit(x)
   else:
     doc = x
@@ -464,14 +472,27 @@ proc select(t, id: string, push_history = false) =
   if hist.len > 20: hist = hist[^20 .. ^1]
   sel = s
 
+proc label_text(c: JsonNode): string =
+  ## A switch's label as words: "" without one, "…" for one that changes.
+  let l = c{"label"}
+  if l == nil: "" elif l.kind == JString: l.get_str else: "…"
+
+proc moves_text(c: JsonNode): string =
+  ## What an expression jack does, for the drawing: "Amp Volume", "switch".
+  if c{"on"}{"press"} != nil: return "switch"
+  let xs = c{"on"}{"change"}.get_elems
+  if xs.len == 0: return "unused"
+  let g = doc.gear(xs[0]{"gear"}.get_str)
+  result = if g == nil: "a knob" else: g.name_of("?") & " " & g.knob(xs[0]{"knob"}.get_str).name_of("?")
+  if xs.len > 1: result &= " +" & $(xs.len - 1)
+
 proc sel_label(s: Sel): string =
   case s.t
   of "switch":
-    let c = ctl_of(s)
-    "Switch " & s.id & (if c{"name"}.get_str != "": ": " & c["name"].get_str else: "")
+    let l = label_text(ctl_of(s))
+    "Footswitch " & s.id & (if l != "": " · " & l else: "")
   of "exp":
-    let c = ctl_of(s)
-    "Exp " & s.id & (if c{"name"}.get_str != "": ": " & c["name"].get_str else: "")
+    "Expression jack " & s.id
   of "enc": "Encoder"
   of "page":
     let k = doc.page_index(s.id)
@@ -639,13 +660,13 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   var colour = leds[i - 1]
   if colour == "" and c != nil and c{"light"} != nil:
     colour = hex_of(light_colours(c)[1])
-  let short = c{"short"}.get_str(c{"name"}.get_str(""))
+  let short = label_text(c)
   result = buildHtml(button(class = "sw " & item_class("switch", $i, rel) & (if sw_down[i - 1]: " down" else: ""),
                             `data-t` = "switch", `data-id` = $i,
                             title = "Footswitch " & $i & (if shared: ", the same on every page" else: "") &
                                     (if playing: " (key " & $(i mod 10) & ")" else: ""))):
     italic(class = "ring")
-    span: text(if short == "": "—" else: short.to_upper_ascii)
+    span(class = if short == "": "num" else: ""): text(if short == "": $i else: short)
     if shared: small(class = "all"): text "ALL PAGES"
     proc onclick(ev: Event, n: VNode) =
       if playing: select("switch", $i)
@@ -654,7 +675,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))
-  let name = c{"name"}.get_str("unused")
+  let name = moves_text(c)
   let toe_mode = c{"on"}{"press"} != nil     # a switch on the jack
   let cls = "exp " & item_class("exp", $j, rel)
   if toe_mode:
@@ -1164,16 +1185,17 @@ proc switch_panel(i: int): VNode =
   let shared = doc.shared(s)
   buildHtml(tdiv(class = "form")):
     tdiv(class = "kind"):
-      text "Footswitch " & $i
-      if doc.paged:
-        text(if shared: " · every page" else: " · " & doc.pages[doc.page_index(pg)].name_of("?"))
-    text_in(c{"name"}.get_str, "Name", proc (v: string) =
-      edit_ctl(s, proc (d, c: JsonNode) = c["name"] = %v), "in name", "Switch " & $i)
+      text(if not doc.paged: "Switch" elif shared: "Every page" else: doc.pages[doc.page_index(pg)].name_of("?"))
+    tdiv(class = "title"): text "Footswitch " & $i
     label(class = "field"):
-      text "On the pedal"
-      text_in(c{"short"}.get_str, "Short name", proc (v: string) =
+      text "Label"
+      text_in(c{"label"}.get_str, "Label", proc (v: string) =
         edit_ctl(s, proc (d, c: JsonNode) =
-          if v == "": c.delete "short" else: c["short"] = %v.to_upper_ascii), "in short", "", 5)
+          if v == "": c.delete "label" else: c["label"] = %v.to_upper_ascii), "in short", $i, label_chars())
+    if c{"label"} != nil and c["label"].kind != JString:
+      hint("It has a label of its own that changes as it goes. Typing one replaces it.")
+    else:
+      hint("What the pedal's screen shows under it, up to " & $label_chars() & " characters. Without one, its number.")
     if doc.paged:
       label(class = "field"):
         input(`type` = "checkbox", checked = shared):
@@ -1211,7 +1233,7 @@ proc elsewhere_item(pg: string, i: int, c: JsonNode): VNode =
   ## A switch on another page.
   buildHtml(li):
     a(class = "go"):
-      text "Switch " & $i & (if c{"name"}.get_str != "": ": " & c["name"].get_str else: "")
+      text "Footswitch " & $i & (if label_text(c) != "": " · " & label_text(c) else: "")
       proc onclick(ev: Event, v: VNode) =
         page = pg
         select("switch", $i, push_history = true)
@@ -1566,9 +1588,8 @@ proc exp_panel(j: int): VNode =
   let c = doc.control(s)
   let mode = mode_of(c, true)
   buildHtml(tdiv(class = "form")):
-    tdiv(class = "kind"): text "Expression jack " & $j
-    text_in(c{"name"}.get_str, "Name", proc (v: string) =
-      edit_ctl(s, proc (d, c: JsonNode) = c["name"] = %v), "in name", "Exp " & $j)
+    tdiv(class = "kind"): text "Jack"
+    tdiv(class = "title"): text "Expression jack " & $j
     tdiv(class = "modes three"):
       mode_button(s, "continuous", "Continuous", "A pedal: rocking it turns knobs", mode)
       mode_button(s, "toggle", "Toggle", "A switch: each press does its steps", mode)
@@ -1601,9 +1622,7 @@ proc enc_panel(): VNode =
                ("brightness", "Brightness", "Turning sets the screen")]
   if doc.paged or use == "page": uses.add ("page", "Changes the page", "Turning goes to the next or previous page")
   buildHtml(tdiv(class = "form")):
-    tdiv(class = "kind"): text "The encoder"
-    text_in(c{"name"}.get_str, "Name", proc (v: string) =
-      edit_ctl(EncSlot, proc (d, c: JsonNode) = c["name"] = %v), "in name", "Encoder")
+    tdiv(class = "title"): text "Encoder"
     h4: text "Turning it"
     tdiv(class = "modes"):
       for (u, t, words) in uses: enc_use_button(u, t, words, use == u)
@@ -1615,7 +1634,7 @@ proc enc_panel(): VNode =
 proc page_switch_item(id: string, i: int, c: JsonNode): VNode =
   buildHtml(li):
     a(class = "go"):
-      text $i & "  " & c{"name"}.get_str(c{"short"}.get_str("—"))
+      text "Footswitch " & $i & (if label_text(c) != "": " · " & label_text(c) else: "")
       proc onclick(ev: Event, v: VNode) =
         page = id
         select("switch", $i, push_history = true)
@@ -1635,7 +1654,7 @@ proc page_panel(id: string): VNode =
       var any = false
       for i in 1 .. Switches:
         let c = doc.control(sw_slot(i), id)
-        if c != nil and (c{"name"}.get_str != "" or c{"on"} != nil):
+        if c != nil and (c{"label"} != nil or c{"on"} != nil):
           any = true
           page_switch_item(id, i, c)
       if not any: li(class = "hint"): text "None set up yet."

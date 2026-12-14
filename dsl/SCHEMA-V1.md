@@ -150,18 +150,24 @@ needs one. The editor's first build doesn't show these; the pipeline's
 ## 5. Controls
 
 Each control has `kind` and `index`; its id is implicit (`sw1`..`sw10`,
-`exp1`, `exp2`, `enc`, `push`) unless it sets `id`.
+`exp1`, `exp2`, `enc`, `push`) unless it sets `id`. Controls have no names:
+a switch is "Footswitch 1", the jacks and the encoder are what they are. Gear
+has the names (the pedal says "Reverb on").
 
 ```jsonc
-{ "kind": "switch", "index": 1, "name": "Drive", "short": "DRV",
+{ "kind": "switch", "index": 1, "label": "DRV",
   "on": { "press": [ { "op": "toggle", "gear": "drive" } ] },
   "light": { "when": { "on": "drive" }, "lit": 10, "unlit": 2 } }
 ```
 
+- **`label`** (switches): what the home screen shows under the switch, a
+  string or a reactive expression (`{"cond": ...}`). How much fits is the
+  pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
+  the document's. Without one the pedal shows the switch's number.
 - **`on`**: event handlers, as v0.2: switch `press`, `release`, `hold`,
   `doubletap`; encoder `rotate` (turning) and `press` (its push; `hold` on the
   push always opens the pedal's setup); expression `change`, and `press` /
-  `release` for its toe switch.
+  `release` when a switch is plugged into the jack.
 - **`light`** (switches): the editor's form of a reactive colour.
   - `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` is true.
   - `{"by": {"option": "looper"}, "colours": {"recording": c, ...}, "labels": {...}, "else": c}`:
@@ -182,8 +188,10 @@ Each control has `kind` and `index`; its id is implicit (`sw1`..`sw10`,
   Or no `turn` and a `rotate` handler of its own.
 - **Expression pedal**: `change` with `{"input": "position"}`. A `range` other
   than `[0, 127]` doesn't lower yet: the runtime has no multiply
-  (FIRMWARE-CHANGES.md). As a **toe switch**, it has `press` (and `release`)
-  instead; that sets the pedal's exp mode to toggle.
+  (FIRMWARE-CHANGES.md). Several `knob` steps move several knobs. As a
+  **switch** (a footswitch plugged into the jack), it has `press` (and
+  `release`, momentary) instead; that sets the pedal's exp mode to toggle or
+  momentary.
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "knob": "mix"}, ...]`, up
   to 3: holding the switch edits those knobs with the encoder (v0.2 `params`).
 
@@ -193,10 +201,10 @@ otherwise:
 
 | control | standard when |
 |---|---|
-| switch, toggle | `press` is one `toggle` of gear whose `on_off` sends 127 / 0 and starts off, and the light follows it (or there's none) |
+| switch, toggle | `press` is one `toggle` of gear whose `on_off` sends 127 / 0 and starts off, the light follows it (or there's none), and the label is a plain string (or there's none) |
 | switch, momentary | `press` turns that gear on and `release` turns it off; light follows it or `while: down` |
 | switch, disabled | no handlers and no light |
-| expression | `change` moves one knob with the position over 0..127, or a toe switch toggling or holding gear as above |
+| expression | `change` moves one knob with the position over 0..127, or a switch toggling or holding gear as above |
 | encoder | `turn` is `scroll` or `brightness`, or `midi` moving one knob; its push does nothing or toggles gear |
 | anything on a page, anything else | advanced |
 

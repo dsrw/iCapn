@@ -76,7 +76,8 @@ const STD10* = Board(
                               # PWM duty, confirmed smooth dark->bright as duty rises).
                               # Clean on/off (not a reset line). Was a mystery
                               # "always-low" pin earlier. Use HW PWM slice4A for dimming.
-    width: 240, height: 240),
+    width: 240, height: 240,
+    label_chars: 4),          # what fits under each switch on the home screen
   battery_adc: 29,            # CONFIRMED (adcmon 2026-12-08): GP29/ADC3 = battery sense.
                               # GP29 jumped 23mV -> 991mV the instant 2x NiMH (2.87V)
                               # were inserted; nothing else tracked. Divider ratio ~0.345

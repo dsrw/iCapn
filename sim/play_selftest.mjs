@@ -42,7 +42,7 @@ check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !
 const doc2 = join(dirname(out), 'midi-in.json');
 writeFileSync(doc2, JSON.stringify({ icapn: 1, name: 'MIDI in',
   gear: { drive: { name: 'Drive', channel: 1, on_off: { cc: 20 } } },
-  controls: [{ kind: 'switch', index: 1, name: 'Drive', on: { press: [{ op: 'toggle', gear: 'drive' }] },
+  controls: [{ kind: 'switch', index: 1, label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drive' }] },
     light: { when: { on: 'drive' }, lit: 12, unlit: 3 }, pedal: { feedback_mode: 'midi' } }] }));
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc2, out + '2']);
 const core2 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },

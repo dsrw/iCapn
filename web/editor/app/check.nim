@@ -4,7 +4,7 @@
 
 import std/json
 import ../../../src/icaptain/rules/[document, program]
-import ../../../src/icaptain/config_io
+import ../../../src/icaptain/[config_io, boards]
 import ../../../src/icaptain/models/config
 import ./model
 
@@ -33,5 +33,10 @@ proc pedal_upload*(doc: JsonNode): Upload =
       if bad != "": result.error = "internal: the program failed verification: " & bad
   except CatchableError as e:
     result.error = e.msg
+
+proc label_chars*(): int =
+  ## How much of a switch's label the pedal shows: its board's (the STD10's
+  ## until the editor reads a connected pedal's).
+  DEFAULT_BOARD.display.label_chars
 
 proc check_doc*(doc: JsonNode): string = pedal_upload(doc).error

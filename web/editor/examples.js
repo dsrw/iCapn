@@ -307,8 +307,8 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 1,
-    "name": "Drive",
-    "short": "DRV",
+    "page": "main",
+    "label": "DRV",
     "on": {
      "press": [
       {
@@ -323,14 +323,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 11,
      "unlit": 3
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 2,
-    "name": "Boost",
-    "short": "BST",
+    "page": "main",
+    "label": "BST",
     "on": {
      "press": [
       {
@@ -345,14 +344,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 10,
      "unlit": 2
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 3,
-    "name": "Chorus",
-    "short": "CHO",
+    "page": "main",
+    "label": "CHO",
     "on": {
      "press": [
       {
@@ -367,14 +365,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 15,
      "unlit": 8
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 4,
-    "name": "Delay",
-    "short": "DLY",
+    "page": "main",
+    "label": "DLY",
     "on": {
      "press": [
       {
@@ -389,14 +386,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 14,
      "unlit": 7
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 5,
-    "name": "Reverb",
-    "short": "VRB",
+    "page": "main",
+    "label": "VRB",
     "on": {
      "press": [
       {
@@ -411,14 +407,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 16,
      "unlit": 1
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 6,
-    "name": "Verse",
-    "short": "VRS",
+    "page": "main",
+    "label": "VRS",
     "on": {
      "press": [
       {
@@ -433,14 +428,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 12,
      "unlit": 1
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 7,
-    "name": "Bridge",
-    "short": "BRG",
+    "page": "main",
+    "label": "BRG",
     "on": {
      "press": [
       {
@@ -455,14 +449,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 12,
      "unlit": 1
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 8,
-    "name": "Solo",
-    "short": "SOLO",
+    "page": "main",
+    "label": "SOLO",
     "on": {
      "press": [
       {
@@ -477,14 +470,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 9,
      "unlit": 1
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 9,
-    "name": "Next part",
-    "short": "NEXT",
+    "page": "main",
+    "label": "NEXT",
     "on": {
      "press": [
       {
@@ -513,14 +505,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 11,
      "unlit": 1
-    },
-    "page": "main"
+    }
    },
    {
     "kind": "switch",
     "index": 1,
-    "name": "Delay",
-    "short": "DLY",
+    "page": "fx",
+    "label": "DLY",
     "on": {
      "press": [
       {
@@ -535,14 +526,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 14,
      "unlit": 7
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 2,
-    "name": "Delay type",
-    "short": "TYPE",
+    "page": "fx",
+    "label": "TYPE",
     "on": {
      "press": [
       {
@@ -561,14 +551,13 @@ window.ICAPN_EXAMPLES = {
       "analog": 12
      },
      "else": 1
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 3,
-    "name": "Tap",
-    "short": "TAP",
+    "page": "fx",
+    "label": "TAP",
     "on": {
      "press": [
       {
@@ -582,14 +571,13 @@ window.ICAPN_EXAMPLES = {
      "while": "down",
      "lit": 11,
      "unlit": 4
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 4,
-    "name": "Chorus",
-    "short": "CHO",
+    "page": "fx",
+    "label": "CHO",
     "on": {
      "press": [
       {
@@ -604,14 +592,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 15,
      "unlit": 8
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 5,
-    "name": "Reverb",
-    "short": "VRB",
+    "page": "fx",
+    "label": "VRB",
     "on": {
      "press": [
       {
@@ -626,14 +613,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 16,
      "unlit": 1
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 6,
-    "name": "Mix half",
-    "short": "MIX",
+    "page": "fx",
+    "label": "MIX",
     "on": {
      "press": [
       {
@@ -656,14 +642,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 11,
      "unlit": 4
-    },
-    "page": "fx"
+    }
    },
    {
     "kind": "switch",
     "index": 1,
-    "name": "Piano",
-    "short": "PNO",
+    "page": "keys",
+    "label": "PNO",
     "on": {
      "press": [
       {
@@ -684,14 +669,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 15,
      "unlit": 8
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 2,
-    "name": "Pad",
-    "short": "PAD",
+    "page": "keys",
+    "label": "PAD",
     "on": {
      "press": [
       {
@@ -712,14 +696,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 15,
      "unlit": 8
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 3,
-    "name": "Strings",
-    "short": "STR",
+    "page": "keys",
+    "label": "STR",
     "on": {
      "press": [
       {
@@ -740,14 +723,13 @@ window.ICAPN_EXAMPLES = {
      },
      "lit": 15,
      "unlit": 8
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 6,
-    "name": "Play",
-    "short": "PLAY",
+    "page": "keys",
+    "label": "PLAY",
     "on": {
      "press": [
       {
@@ -761,14 +743,13 @@ window.ICAPN_EXAMPLES = {
      "while": "down",
      "lit": 12,
      "unlit": 5
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 7,
-    "name": "Stop",
-    "short": "STOP",
+    "page": "keys",
+    "label": "STOP",
     "on": {
      "press": [
       {
@@ -782,14 +763,13 @@ window.ICAPN_EXAMPLES = {
      "while": "down",
      "lit": 9,
      "unlit": 2
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 8,
-    "name": "Record",
-    "short": "REC",
+    "page": "keys",
+    "label": "REC",
     "on": {
      "press": [
       {
@@ -803,14 +783,13 @@ window.ICAPN_EXAMPLES = {
      "while": "down",
      "lit": 9,
      "unlit": 2
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 9,
-    "name": "Marker",
-    "short": "MRK",
+    "page": "keys",
+    "label": "MRK",
     "on": {
      "press": [
       {
@@ -824,14 +803,12 @@ window.ICAPN_EXAMPLES = {
      "while": "down",
      "lit": 11,
      "unlit": 4
-    },
-    "page": "keys"
+    }
    },
    {
     "kind": "switch",
     "index": 10,
-    "name": "Next page",
-    "short": "PAGE",
+    "label": "PAGE",
     "on": {
      "press": [
       {
@@ -844,7 +821,6 @@ window.ICAPN_EXAMPLES = {
    },
    {
     "kind": "encoder",
-    "name": "Encoder",
     "turn": "midi",
     "knob": {
      "gear": "delay",
@@ -863,7 +839,6 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "expression",
     "index": 1,
-    "name": "Volume",
     "on": {
      "change": [
       {
@@ -880,7 +855,6 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "expression",
     "index": 2,
-    "name": "Delay mix",
     "on": {
      "change": [
       {
@@ -1217,8 +1191,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 1,
-    "name": "Reverb",
-    "short": "VRB",
+    "label": "VRB",
     "on": {
      "press": [
       {
@@ -1252,8 +1225,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 2,
-    "name": "Tremolo",
-    "short": "TREM",
+    "label": "TREM",
     "on": {
      "press": [
       {
@@ -1283,8 +1255,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 3,
-    "name": "Fender Champ",
-    "short": "CHMP",
+    "label": "CHMP",
     "on": {
      "press": [
       {
@@ -1320,8 +1291,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 4,
-    "name": "JCM800",
-    "short": "JCM",
+    "label": "JCM",
     "on": {
      "press": [
       {
@@ -1361,8 +1331,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 5,
-    "name": "Next scene",
-    "short": "SCN",
+    "label": "SCN",
     "on": {
      "press": [
       {
@@ -1397,8 +1366,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 6,
-    "name": "Tube Screamer",
-    "short": "TS",
+    "label": "TS",
     "on": {
      "press": [
       {
@@ -1432,8 +1400,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 7,
-    "name": "Big Muff",
-    "short": "MUFF",
+    "label": "MUFF",
     "on": {
      "press": [
       {
@@ -1467,8 +1434,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 8,
-    "name": "Flanger",
-    "short": "FLNG",
+    "label": "FLNG",
     "on": {
      "press": [
       {
@@ -1502,8 +1468,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 9,
-    "name": "Delay",
-    "short": "DLY",
+    "label": "DLY",
     "on": {
      "press": [
       {
@@ -1537,8 +1502,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 10,
-    "name": "Clean",
-    "short": "CLN",
+    "label": "CLN",
     "on": {
      "press": [
       {
@@ -1558,7 +1522,6 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "expression",
     "index": 1,
-    "name": "Wah on/off",
     "on": {
      "press": [
       {
@@ -1571,7 +1534,6 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "expression",
     "index": 2,
-    "name": "Wah",
     "on": {
      "change": [
       {
@@ -1682,8 +1644,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 1,
-    "name": "Verse",
-    "short": "VRS",
+    "label": "VRS",
     "on": {
      "press": [
       {
@@ -1703,8 +1664,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 2,
-    "name": "Chorus",
-    "short": "CHO",
+    "label": "CHO",
     "on": {
      "press": [
       {
@@ -1724,8 +1684,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 3,
-    "name": "Next song part",
-    "short": "NEXT",
+    "label": "NEXT",
     "on": {
      "press": [
       {
@@ -1742,8 +1701,7 @@ window.ICAPN_EXAMPLES = {
    {
     "kind": "switch",
     "index": 4,
-    "name": "Reverb",
-    "short": "VRB",
+    "label": "VRB",
     "on": {
      "press": [
       {
