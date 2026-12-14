@@ -103,16 +103,29 @@ nothing below; it's the next firmware round.
 16. **The program says which memory is the page, and the page names.** So the
    pedal can show the page, and the encoder's "page" use (12) has something
    to step.
-17. **Show state.** One System setting: always on, or only while something
-   changes. With the MIDI log on, a band under the switch row (about the row's
-   height) shows the state; with the log off, a large status fills the log's
-   place, readable standing up. Off: only the log, but transient events (a
-   page change, a knob being edited) still show over it until they finish.
+17. **The home screen's parts.** "Show state" goes; the Display menu has the
+   three parts the document's `display` has (SCHEMA-V1.md):
+   - **Switches** (on/off): each switch's label in its colour.
+   - **Status**: "Always" or "When it changes".
+   - **MIDI log**: sent and received, sent, received, off.
+
+   The layout follows: status and log, a band one switch row tall above the
+   log; status without the log, a large status in its place, readable
+   standing up; the log with the status only while something changes, the
+   status over the log until it finishes; neither, the rig's name at rest.
+   The encoder and expression values leave the header (a moving knob shows in
+   the status, by name); the header keeps the battery. system.json's
+   `show_state` becomes `switches`, plus `status`; `merge` and `split` carry
+   both.
 18. **What the status shows**, most important first: a knob being edited
-   (name and value, until editing ends); a knob moving on an expression pedal
-   or the encoder (about 1.5 s; needs the knob's name in the program); a page
-   change (the page name, about 2 s); at rest, the page (with several pages) or
-   the group the rig matches.
+   (name and value, until editing ends, whatever Status is set to); a knob
+   moving on an expression pedal or the encoder (about 1.5 s; needs the knob's
+   name in the program); a page change (the page name, about 2 s, whatever
+   Status is set to); at rest (Status "Always"), the page (with several pages)
+   and the group the rig is in, for groups marked `show` ("Effects · Chorus";
+   two shown groups that both match are both named, in the document's order;
+   none when the rig matches none). The program carries the shown groups'
+   names and whether each matches, as it will the page's (16).
 19. **Per-page settings for standard controls.** A paged control is always
    advanced today. If the pedal learns pages (16), a standard record per page
    would let paged plain toggles stay standard.

@@ -49,6 +49,13 @@ proc keep*(self: Player): Kept = self.rt.keep
 
 proc restore*(self: var Player, kept: Kept) = self.rt.restore(kept)
 
+proc exp_positions*(self: Player): seq[int] = self.exp_last
+  ## Where each jack was last: a program replacing this one starts from
+  ## there, so an upload doesn't read as the pedals moving.
+
+proc set_exp_positions*(self: var Player, positions: seq[int]) =
+  for j in 0 ..< min(positions.len, self.exp_last.len): self.exp_last[j] = positions[j]
+
 proc runs*(self: Player, kind: ControlKind, index: int): bool =
   ## The program has a control for this (1-based; the encoder: any).
   self.rt.control_at(kind, index) >= 0

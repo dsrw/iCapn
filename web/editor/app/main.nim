@@ -108,6 +108,8 @@ proc lcd_dirty(s: JsSim): bool {.importjs: "#.lcd.dirty".}
 proc clear_dirty(s: JsSim) {.importjs: "#.lcd.dirty = false".}
 proc take_midi(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
 proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
+proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
+  importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
   importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
 proc paint(img: JsImage, id: cstring) {.
@@ -188,6 +190,8 @@ proc ctl_of(s: Sel): JsonNode = doc.control(slot_of_sel(s), cur_page())
 # --- the document ------------------------------------------------------------------------------
 
 proc restart_sim()
+proc update_sim()
+proc stop_sim()
 
 proc sim_doc(d: JsonNode): JsonNode =
   ## What the simulator runs: the document, and (with pages) a way in for the tabs.
@@ -219,7 +223,7 @@ proc changed() =
   up = pedal_upload(sim_doc(doc))
   storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
   valid_sel()
-  restart_sim()
+  update_sim()
 
 proc commit(d: JsonNode) =
   ## A new version of the document: one undo step.
@@ -298,6 +302,7 @@ proc show(d: JsonNode) =
   rig_order.keep_it_if(it != d.rig_id)
   rig_order.insert(d.rig_id, 0)
   save_rigs()
+  stop_sim()                    # another rig: a fresh pedal, not this one's state
   changed()
 
 proc open_rig(id: string) =
@@ -423,6 +428,36 @@ proc restart_sim() =
     if any: redraw(), bytes, cstring(up.config))
   sim.boot_fast()
   sim.start()
+
+var
+  uploading = false             ## an upload to the simulator is under way
+  upload_again = false          ## and the document changed again meanwhile
+
+proc update_sim() =
+  ## The document's new version, sent to the running pedal as an upload: it
+  ## keeps its state (switches, memories, the page), as a real pedal does.
+  if sim == nil or up.error != "":
+    restart_sim()
+    return
+  for id, g in doc{"gear"}.get_fields:       # gear that's new starts as the pedal will have it
+    if g.has_onoff and id notin g_on: g_on[id] = g{"start"}{"on"}.get_bool(false)
+    if g.options.len > 0 and id notin g_opt:
+      g_opt[id] = g{"start"}{"option"}.get_str(g.options[0]{"id"}.get_str)
+  if uploading:
+    upload_again = true
+    return
+  uploading = true
+  var bytes: seq[int]
+  for b in up.program: bytes.add int(b)
+  let to = sim
+  to.upload(bytes, cstring(up.config), proc (ok: bool) =
+    uploading = false
+    if to != sim: return                     # restarted meanwhile
+    if not ok: restart_sim()
+    elif upload_again:
+      upload_again = false
+      update_sim()
+    redraw())
 
 proc gear_heard(ch, kind, n, v: int): string =
   ## Follow what the pedal sent (gear on, an option, a knob) and say what it was.
@@ -1087,7 +1122,12 @@ proc sim_strip(): VNode =
         button(title = "Push", disabled = not playing, `data-push` = "1"): text "●"
         button(title = "Turn right", disabled = not playing, `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
-        text(if up.error != "": "Can't run this yet" elif playing: "The pedal" else: "Restarts with each change")
+        if up.error != "": text "Can't run this yet"
+        else:
+          text(if playing: "The pedal · " else: "Keeps its state as you edit · ")
+          a(class = "go", title = "A fresh pedal with this rig, on its first page"):
+            text "Restart"
+            proc onclick(ev: Event, n: VNode) = restart_sim()
     tdiv(class = "log"):
       h6: text "MIDI out"
       if midi_log.len == 0: tdiv: text "Nothing sent yet"
@@ -1921,9 +1961,7 @@ proc right(): VNode =
         button(class = if playing: "" else: "on"):
           text "Edit"
           proc onclick(ev: Event, v: VNode) =
-            if playing:
-              playing = false
-              restart_sim()
+            if playing: playing = false
         button(class = if playing: "on" else: "", `data-v` = "play", disabled = up.error != "",
                title = if up.error != "": "Fix the problems first" else: "Play the pedal"):
           text "Play"
@@ -1933,7 +1971,6 @@ proc right(): VNode =
               picking = nil
               group_edit = ""
               open_menu = ""
-              restart_sim()
       button(class = "btn connect", disabled = true,
              title = "Connecting to a real pedal is coming: it will play and edit like the simulator"):
         text "Connect"

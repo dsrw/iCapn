@@ -109,7 +109,7 @@ proc any_advanced(c: Config): bool =
   for e in c.expression:
     if e.advanced: return true
 
-proc check_rules(self: var IoApp) =
+proc check_rules(self: var IoApp, quiet = false) =
   ## Run the program for the advanced controls if it belongs to the stored
   ## source and covers every one of them; otherwise they're inert
   ## (UNIFIED-CONFIG.md).
@@ -125,7 +125,7 @@ proc check_rules(self: var IoApp) =
   for j, e in cfg.expression:
     if e.advanced and not self.rules.runs(CK_EXPRESSION, j + 1): ok = false
   if not ok:
-    if any_advanced(cfg): self.log_rules(4)      # out of date
+    if any_advanced(cfg) and not quiet: self.log_rules(4)      # out of date
     return
   var sw = new_seq[bool](cfg.switches.len)
   for i, s in cfg.switches: sw[i] = s.advanced
@@ -165,7 +165,7 @@ proc rules_owns_encoder(self: IoApp): bool =
   ## The encoder is advanced, or a switch is borrowing it for param edit.
   self.rules_on and (self.engine.config.encoder.advanced or self.rules.rt.editing >= 0)
 
-proc load_rules*(self: var IoApp) =
+proc load_rules*(self: var IoApp, quiet = false) =
   ## Load the program stored in flash, if there's a valid one, and run it if
   ## it fits the config.
   var (data, n) = self.hal.rules_load()
@@ -186,7 +186,7 @@ proc load_rules*(self: var IoApp) =
       self.rules = Player.init(prog, self.hal.board.switch_count,
                                self.engine.config.expression.len)
       self.rules_loaded = true
-  self.check_rules()
+  self.check_rules(quiet)
 
 const
   RulesMax = 16 * 1024 - 12   ## each flash region less its header
@@ -207,12 +207,15 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # about to be rewritten.
     let had = self.rules_loaded
     let kept = if had: self.rules.keep() else: Kept()
+    let positions = if had: self.rules.exp_positions else: @[]
     self.rules_on = false
     self.rules_loaded = false
     if not self.hal.rules_save(copy): return SE_STORE
-    self.load_rules()
+    self.load_rules(quiet = true)               # its config is usually on the way
     if not self.rules_loaded: return SE_STORE
-    if had: self.rules.restore(kept)
+    if had:
+      self.rules.restore(kept)
+      self.rules.set_exp_positions(positions)
     self.log_rules(1)
   of TARGET_CONFIG:
     var text = new_string(data.len)
