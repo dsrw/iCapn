@@ -170,6 +170,7 @@ const
   EV_ROTATE* = 0           ## encoder
   EV_CLICK* = 1
   EV_ENC_HOLD* = 2
+  EV_ENC_RELEASE* = 3      ## the push let go: right after its click (holding is setup)
   EV_CHANGE* = 0           ## expression
   EV_EXP_PRESS* = 1
   EV_EXP_RELEASE* = 2

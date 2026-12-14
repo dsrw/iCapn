@@ -563,7 +563,7 @@ proc switch_event*(e: Engine, id: string, kind: string) =
   else: discard
 
 proc encoder_event*(e: Engine, id: string, kind: string, delta: int = 0) =
-  ## kind in {rotate, click, hold}. In param-edit the encoder is runtime-owned.
+  ## kind in {rotate, click, hold, release}. In param-edit the encoder is runtime-owned.
   e.clear_ctx()
   if e.editing != "":
     let ctl = e.controls[e.editing]
@@ -597,6 +597,9 @@ proc encoder_event*(e: Engine, id: string, kind: string, delta: int = 0) =
     if on.has_key("rotate"): e.run_actions(on["rotate"])
   of "click":
     if on.has_key("click"): e.run_actions(on["click"])
+  of "release":
+    # the push let go: on the pedal, right after its click (holding is setup)
+    if on.has_key("release"): e.run_actions(on["release"])
   of "hold":
     if on.has_key("hold"): e.run_actions(on["hold"])
   else: discard

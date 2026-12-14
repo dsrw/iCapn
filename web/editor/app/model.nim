@@ -213,7 +213,11 @@ proc does_nothing*(g: JsonNode): bool =
 proc used_ccs(d: JsonNode, ch: int): HashSet[int] =
   for _, g in d{"gear"}.get_fields:
     if g{"channel"}.get_int(1) != ch: continue
-    if g.has_onoff: result.incl g["on_off"]{"cc"}.get_int
+    if g.has_onoff:
+      if g["on_off"]{"cc"} != nil: result.incl g["on_off"]["cc"].get_int
+      for k in ["send_on", "send_off"]:
+        for m in g["on_off"]{k}.get_elems:
+          if m{"cc"} != nil and m{"channel"} == nil: result.incl m["cc"].get_int
     if g{"options"}{"send"} != nil and g["options"]["send"].kind == JObject:
       result.incl g["options"]["send"]{"cc"}.get_int
     for k in g.knobs: result.incl k{"cc"}.get_int

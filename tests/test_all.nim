@@ -409,8 +409,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "extra-message editor: disabled by default, type cycle creates/clears":
     ui.open_switch_editor(0)
-    # switch items: Label, Mode, Channel, CC, Extra message, Feedback, On/Off color
-    ui.sel = 4                         # "Extra message"
+    # switch items: Label, Mode, Channel, CC, On value, Off value, Extra message, Feedback, On/Off color
+    ui.sel = 6                         # "Extra message"
     ui.click(cfg)                      # open the editor
     check ui.screen == SC_CUSTOM
     # starts disabled: only the Type row, no extra message stored
@@ -437,9 +437,9 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     cfg.switches[0].channel = 16
     cfg.switches[0].cc_enabled = true
     ui.open_switch_editor(0)
-    # items: Label, Mode, CC Channel(2), CC(3), Extra message(4), ...
+    # items: Label, Mode, CC Channel(2), CC(3), On value, Off value, Extra message(6), ...
     check ui.items(cfg)[2].label == "CC Channel"
-    check ui.items(cfg)[4].label == "Extra message"
+    check ui.items(cfg)[6].label == "Extra message"
     ui.sel = 2                         # CC Channel
     ui.click(cfg)                      # enter edit
     ui.rotate(cfg, 1)                  # ch16 -> disabled
@@ -452,7 +452,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[0].cc_enabled
     check int(cfg.switches[0].channel) == 16
-    check ui.items(cfg)[4].label == "Extra message"
+    check ui.items(cfg)[6].label == "Extra message"
 
   test "a label: up to the board's characters, empty shows the number":
     cfg.switches[0].label = ""
@@ -946,3 +946,134 @@ suite "the large status":
     check status_lines("Effects\nVerse / Solo / Outro", 225, w) == "Effects\nVerse / Solo\nOutro"
     check status_lines("Verse / Chorus / Solo", 225, w) == "Verse / Chorus\nSolo"
     check status_lines("Delay Mix 64", 225, w) == "Delay Mix 64"
+
+suite "set on the pedal, read into the editor, sent back unchanged":
+  ## Each menu action, then `merge` (pedal -> document) and `split` (document
+  ## -> pedal): the same controls, nothing advanced, and nothing in a
+  ## control's `pedal` field but what the editor can't model yet.
+  proc row_of(ui: Ui, cfg: Config, act: ItemAct): int =
+    for i, it in ui.items(cfg):
+      if it.act == act: return i
+    -1
+
+  proc set_row(ui: var Ui, cfg: var Config, act: ItemAct, steps: int) =
+    let i = ui.row_of(cfg, act)
+    check i >= 0
+    if i < 0: return
+    ui.sel = i
+    ui.click(cfg)
+    for _ in 1 .. abs(steps): ui.rotate(cfg, (if steps < 0: -1 else: 1))
+    if ui.editing: ui.click(cfg)
+    if ui.screen == SC_CONFIRM: ui.click(cfg)          # Yes
+
+  proc pedal_keys(doc: JsonNode): seq[string] =
+    for c in std_json.items(doc["controls"]):
+      if std_json.has_key(c, "pedal"):
+        for k, _ in std_json.pairs(c["pedal"]):
+          result.add std_json.get_str(c["kind"]) & " " & k
+
+  proc round_trips(cfg: Config, allowed: openArray[string] = ["encoder init"]): bool =
+    let ctl = controls_to_json(cfg)
+    let doc = document.merge(ctl, nil, std_json.parse_json(system_to_json(cfg.system))).doc
+    let sp = document.split(doc, std_json.parse_json(ctl))
+    var back = cfg
+    load_controls(sp.controls, back)
+    result = controls_to_json(back) == ctl and sp.advanced.len == 0
+    for k in doc.pedal_keys:
+      if k notin allowed: result = false
+    if not result:
+      echo "  ", ctl, "\n  ", controls_to_json(back), "\n  ", sp.advanced, " ", doc.pedal_keys
+
+  setup:
+    var cfg = clovis_comet()
+    var ui = Ui.init()
+
+  test "the shipped presets":
+    check round_trips(cfg)
+    check round_trips(default_config())
+
+  test "a switch: mode, CC channel, CC, on and off values":
+    ui.open_switch_editor(0)
+    for _ in 1 .. 3:                                     # toggle, momentary, ... (pad: its own)
+      ui.set_row(cfg, AC_SW_MODE, 1)
+      if cfg.switches[0].send_mode != SEND_PAD:
+        check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_MODE, 1)
+    check cfg.switches[0].send_mode == SEND_TOGGLE
+    ui.set_row(cfg, AC_SW_CHANNEL, 3)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_CC, 5)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_ON_VALUE, -27)
+    ui.set_row(cfg, AC_SW_OFF_VALUE, 9)
+    check cfg.switches[0].on_value == 100 and cfg.switches[0].off_value == 9
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_CHANNEL, 16 - int(cfg.switches[0].channel) + 1)   # off
+    check not cfg.switches[0].cc_enabled
+    check round_trips(cfg)
+
+  test "a switch in pad mode keeps its pad in `pedal` (until 30)":
+    cfg.switches[0].send_mode = SEND_PAD
+    cfg.switches[0].pad = pad_addr(true, 3)
+    check round_trips(cfg, ["switch send_mode", "switch channel", "switch pad", "encoder init"])
+
+  test "a switch's feedback: auto, MIDI, off":
+    ui.open_switch_editor(1)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_SW_FEEDBACK, 1)
+      check round_trips(cfg)
+    cfg.switches[1].on_color = 12
+    cfg.switches[1].off_color = 4
+    check round_trips(cfg)
+
+  test "a switch's custom message, with its CC on and off":
+    ui.open_switch_editor(2)
+    let at = ui.row_of(cfg, AC_SW_CUSTOM)
+    ui.sel = at
+    ui.click(cfg)
+    check ui.screen == SC_CUSTOM
+    for _ in 1 .. 3:                                     # CC, Program, Note
+      ui.set_row(cfg, AC_CU_TYPE, 1)
+      check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_CHANNEL, 4)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_NUM, 7)
+    ui.set_row(cfg, AC_CU_VAL, -20)
+    check round_trips(cfg)
+    ui.pop()
+    ui.set_row(cfg, AC_SW_CHANNEL, 17)                   # all the way round: off
+    check round_trips(cfg)
+    cfg.switches[2].on_messages.add program_change(3, 9)  # a rig's longer list
+    check round_trips(cfg)
+
+  test "the encoder: mode, channel, CC, range, start, feedback":
+    cfg.system.encoder_use = EU_MIDI           # turning it sends its CC (on channel 1, as a jack's does)
+    check round_trips(cfg)
+    ui.open_encoder_editor()
+    for (act, n) in [(AC_EN_CHANNEL, 2), (AC_EN_CC, 3), (AC_EN_MIN, 4), (AC_EN_MAX, -5),
+                     (AC_EN_INIT, 2), (AC_EN_FEEDBACK, 1), (AC_EN_MODE, 1)]:
+      ui.set_row(cfg, act, n)
+      check round_trips(cfg)
+
+  test "the push: momentary, toggle, disabled; its CC and feedback":
+    ui.open_push_editor()
+    ui.set_row(cfg, AC_PU_CC, 3)
+    check round_trips(cfg)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_PU_MODE, 1)
+      check round_trips(cfg)
+      if cfg.push.send_mode == PUSH_TOGGLE:
+        ui.set_row(cfg, AC_PU_FEEDBACK, 1)
+        check round_trips(cfg)
+
+  test "an expression pedal: mode, channel, CC, feedback":
+    ui.open_exp_editor(0)
+    ui.set_row(cfg, AC_EX_CHANNEL, 5)
+    ui.set_row(cfg, AC_EX_CC, 2)
+    check round_trips(cfg)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_EX_MODE, 1)
+      check round_trips(cfg)
+      if cfg.expression[0].mode == EXP_TOGGLE:
+        ui.set_row(cfg, AC_EX_FEEDBACK, 1)
+        check round_trips(cfg)

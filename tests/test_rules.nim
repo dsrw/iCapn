@@ -61,6 +61,7 @@ proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
     let ev = case step{"action"}.get_str("rotate")
       of "rotate": EV_ROTATE
       of "click": EV_CLICK
+      of "release": EV_ENC_RELEASE
       else: EV_ENC_HOLD
     rt.encoder_event(c, ev, step{"delta"}.get_int(0))
   elif step.has_key("expression"):
@@ -284,6 +285,31 @@ suite "player":
     let b = pl.switch_led(sw, (t div BlinkMs + 1) * BlinkMs)
     check a != b                            # blinking
 
+  test "a push's click is its release too: what the press turned on goes off":
+    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    var (bytes, _) = compile(lower(doc))
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.encoder_click()
+    let m = pl.take_midi()
+    check m.len == 2 and m[0].data2 == 127 and m[1].data2 == 0
+
+suite "gear on and off":
+  test "a radio's gear must be a plain CC":
+    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    doc["gear"]["amp"]["options"]["list"][0]["turns_on"] = %"chorus"     # sends messages too
+    expect LowerError:
+      discard lower(doc)
+    doc["gear"]["amp"]["options"]["list"][0]["turns_on"] = %"wah"
+    check lower(doc) != nil
+
+  test "gear that follows answers only on its own channel and numbers":
+    let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
+    var events: seq[string]
+    for h in tree["on_midi"]: events.add h["event"].get_str & " ch" & $h["channel"].get_int
+    events.sort()
+    check events == @["cc ch2", "cc ch4", "cc ch6", "pc ch4"]   # drive; amp's knob; delay; amp's options
+
 # --- the bridge to standard switches, and whole-pedal documents ----------------
 
 const BridgeTree = """
@@ -503,13 +529,13 @@ suite "documents":
 
   proc rig(): JsonNode =
     %*{"icapn": 1, "name": "Rig",
-       "gear": {"drive": {"name": "Drive", "channel": 2, "on_off": {"cc": 20}},
+       "gear": {"drive": {"name": "Drive", "channel": 2, "on_off": {"cc": 20}, "follows": true},
                 "boost": {"name": "Boost", "channel": 2, "on_off": {"cc": 21}},
                 "wah": {"name": "Wah", "channel": 3, "knobs": [{"id": "pos", "name": "Position", "cc": 11}]}},
        "controls": [
          {"kind": "switch", "index": 1, "label": "DRV",
           "on": {"press": [{"op": "toggle", "gear": "drive"}]},
-          "light": {"when": {"on": "drive"}, "lit": 11, "unlit": 3}, "pedal": {"feedback_mode": "midi"}},
+          "light": {"when": {"on": "drive"}, "lit": 11, "unlit": 3}},
          {"kind": "switch", "index": 3,
           "on": {"press": [{"op": "toggle", "gear": "boost"}, {"op": "turn", "gear": "drive", "on": {"on": "boost"}}]}},
          {"kind": "expression", "index": 1,
@@ -550,7 +576,8 @@ suite "documents":
     check ctl["switches"][0]["send_mode"].get_str == "momentary"
     check ctl["switches"][0]["on_color"].get_int == 9
     check ctl["switches"][1]["send_mode"].get_str == "disabled"
-    check ctl["switches"][2]{"advanced"}.get_bool       # sends 100 for on: the pedal can't
+    check ctl["switches"][2]["on_value"].get_int == 100  # its own on value
+    check ctl["switches"][2]["feedback_mode"].get_str == "disabled"   # no light
     doc["controls"][0]["page"] = %"main"
     doc["pages"] = %*[{"id": "main"}]
     check parse_json(split(doc, base_controls()).controls)["switches"][0]{"advanced"}.get_bool
@@ -601,7 +628,7 @@ suite "documents":
     ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
-    check back["gear"].len == 4                             # drive, boost, wah, and switch 2's CC 2
+    check back["gear"].len == 5                             # drive, boost, wah, switch 2's CC 2, the push's CC 4
     var by_index: Table[string, JsonNode]
     for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
     check by_index["switch3"]["label"].get_str == "SCN" and by_index["switch3"].has_key("on")
@@ -612,7 +639,10 @@ suite "documents":
     check back["gear"][g]["on_off"]["cc"].get_int == 2 and back["gear"][g]["channel"].get_int == 1
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
     check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
-    check by_index["encoder0"]["pedal"]["push"]["cc"].get_int == 4
+    check by_index["encoder0"]{"pedal"} == nil
+    let pg = by_index["encoder0"]["on"]["press"][0]["gear"].get_str      # momentary: on, then off
+    check back["gear"][pg]["on_off"]["cc"].get_int == 4
+    check by_index["encoder0"]["on"]["release"] == %*[{"op": "turn", "gear": pg, "on": false}]
     # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
@@ -671,7 +701,7 @@ suite "documents":
     let (back, _) = merge(sp.controls, source_json(sp.source))
     check back["controls"][0]["on"] == %*{"press": [{"op": "toggle", "gear": "drive"}]}
     check back["controls"][0]["light"] == %*{"when": {"on": "drive"}, "lit": 11, "unlit": 3}
-    check back["controls"][0]["pedal"] == %*{"feedback_mode": "midi"}
+    check back["controls"][0]{"pedal"} == nil      # MIDI feedback is the drive's `follows`
     var ctl = parse_json(sp.controls)
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
     let (b2, _) = merge($ctl, source_json(sp.source))
@@ -682,6 +712,41 @@ suite "documents":
     let (b3, _) = merge($ctl, source_json(sp.source))
     let g3 = b3["controls"][0]["on"]["press"][0]["gear"].get_str
     check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
+
+  test "gear's on/off values, messages and following go to the pedal's own records, and back":
+    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    let sp = split(doc, base_controls())
+    check sp.advanced == @["switch 4"]                       # choosing an option is the program's
+    let ctl = parse_json(sp.controls)
+    let s1 = ctl["switches"][0]
+    check s1["on_value"].get_int == 100 and s1["off_value"].get_int == 10
+    check s1["feedback_mode"].get_str == "midi" and s1["on_color"].get_int == 9
+    let s2 = ctl["switches"][1]
+    check s2["send_mode"].get_str == "momentary" and not s2["cc_enabled"].get_bool
+    check s2["cc"].get_int == 2                              # the pedal's, kept
+    check s2["on_messages"] == %*[{"type": "note_on", "channel": 3, "data1": 60, "data2": 127}]
+    check s2["off_messages"] == %*[{"type": "note_off", "channel": 3, "data1": 60, "data2": 0}]
+    check s2["feedback_mode"].get_str == "disabled"         # no light
+    check ctl["switches"][2]["on_messages"][1]["channel"].get_int == 5
+    check ctl["push"]["send_mode"].get_str == "momentary" and ctl["push"]["cc"].get_int == 40
+    check ctl["push"]["channel"].get_int == 7
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    for c in back["controls"]:
+      check c{"pedal"} == nil
+      if c["kind"].get_str == "switch" and c["index"].get_int in 1 .. 3:
+        let g = c["on"]["press"][0]["gear"].get_str
+        check back["gear"][g]["on_off"] == doc["gear"][g]["on_off"]         # found, not made
+    check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
+
+  test "gear that follows with no light is the program's; a pedal switching followed gear is MIDI feedback":
+    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    doc["controls"][0].delete "light"
+    check "switch 1" in split(doc, base_controls()).advanced
+    doc = %*{"icapn": 1, "gear": {"fx": {"channel": 2, "on_off": {"cc": 30}, "follows": true}},
+             "controls": [{"kind": "expression", "index": 1, "on": {"press": [{"op": "toggle", "gear": "fx"}]}}]}
+    let ex = parse_json(split(doc, base_controls()).controls)["expression"][0]
+    check ex["mode"].get_str == "toggle" and ex["feedback_mode"].get_str == "midi"
+    check ex["cal_min"].get_int == 12                        # the jack's calibration stays
 
   test "a switch made standard on the pedal drops out of the document":
     let sp = split(rig(), base_controls())

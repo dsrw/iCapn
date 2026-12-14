@@ -36,8 +36,10 @@ type
     ## Unified across controls (SPEC §4a CALL, §15a.15).
     ## LED controls (switches) allow auto|midi|disabled; no-LED controls
     ## (encoder/push/expression) allow only midi|disabled.
-    FB_AUTO      ## LED from the control's own state (local, no host round-trip)
-    FB_MIDI      ## LED + state (/value) from incoming MIDI on the control's CC
+    FB_AUTO      ## LED from the control's own state
+    FB_MIDI      ## state (and LED) from what the gear sends back: the on or off
+                 ## value on the control's CC (the document's gear `follows`); on
+                 ## a switch, another value 1..126 shows that palette colour
     FB_DISABLED  ## nothing
 
   PadAddr* = object
@@ -54,6 +56,8 @@ type
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     cc_enabled*: bool             ## false = suppress the standard CC ("CC: disabled")
+    on_value*: uint8              ## what the CC sends for on (127) ...
+    off_value*: uint8             ## ... and for off (0)
     on_messages*: seq[MidiMsg]    ## optional extra message(s) sent alongside the CC
     off_messages*: seq[MidiMsg]
     feedback_mode*: FeedbackMode  ## auto|midi|disabled (LED control)

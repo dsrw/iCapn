@@ -144,19 +144,25 @@ proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
 
 proc cu_derive_off(self: Ui, cfg: var Config) =
   ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
-  ## The boot message is one-shot, so it has no off-message.
+  ## The boot message is one-shot, so it has no off-message. The menu edits
+  ## the first message; a rig's longer lists (its gear's `send_on` and
+  ## `send_off`) keep the rest.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
   if cfg.switches[ei].on_messages.len == 0: return
   let m = cfg.switches[ei].on_messages[0]
-  cfg.switches[ei].off_messages =
+  let derived =
     case m.kind
     of MIDI_CC: @[cc(m.channel, m.data1, 0)]
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
     of MIDI_PROGRAM_CHANGE: @[]
+  template off: untyped = cfg.switches[ei].off_messages
+  if off.len <= 1: off = derived
+  elif derived.len > 0: off[0] = derived[0]
+  else: off.delete 0
 
 proc cu_clear(self: Ui, cfg: var Config) =
-  ## Remove the targeted message (Type = Disabled).
+  ## Remove the targeted message (Type = Disabled), and so the switch's others.
   cfg.msg_on_seq(self) = @[]
   if self.msg_target == MT_SWITCH: cfg.switches[self.edit_index].off_messages = @[]
 
@@ -202,6 +208,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       else: sw.channel = nxt + 1
     if sw.cc_enabled: self.last_channel = sw.channel
   of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
+  of AC_SW_ON_VALUE: clampcc(cfg.switches[self.edit_index].on_value)
+  of AC_SW_OFF_VALUE: clampcc(cfg.switches[self.edit_index].off_value)
   of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
   of AC_EN_MODE:
     cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
@@ -340,7 +348,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       "Colors after it move up one index.", AC_DO_INSERT_COLOR)
   of AC_CD_DELETE:
     self.ask_confirm("Delete this color?", "", AC_DO_DELETE_ASK)
-  of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_FEEDBACK,
+  of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE, AC_SW_OFF_VALUE, AC_SW_FEEDBACK,
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,

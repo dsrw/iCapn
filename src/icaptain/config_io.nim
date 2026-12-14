@@ -27,7 +27,7 @@ proc midi_to_j(m: MidiMsg): JVal =
     of MIDI_NOTE_OFF: "note_off")
   result["channel"] = jint(int(m.channel))
   result["data1"] = jint(int(m.data1))
-  result["data2"] = jint(int(m.data2))
+  if m.kind != MIDI_PROGRAM_CHANGE: result["data2"] = jint(int(m.data2))   # a PC has one data byte
 
 proc midi_from_j(v: JVal): MidiMsg =
   let ch = v.get_int("channel", 1).clamp(1, 16)
@@ -173,6 +173,8 @@ proc switch_to_j(s: Switch): JVal =
   else:
     result["cc"] = jint(int(s.cc))
     result["cc_enabled"] = jbool(s.cc_enabled)
+    if s.on_value != 127: result["on_value"] = jint(int(s.on_value))
+    if s.off_value != 0: result["off_value"] = jint(int(s.off_value))
     if s.on_messages.len > 0 or s.off_messages.len > 0:
       let on = jarr()
       for m in s.on_messages: on.add midi_to_j(m)
@@ -213,6 +215,8 @@ proc switch_from_j(v: JVal, idx: int): Switch =
   else:
     result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
     result.cc_enabled = v.get_bool("cc_enabled", true)
+    result.on_value = uint8(v.get_int("on_value", 127).clamp(0, 127))
+    result.off_value = uint8(v.get_int("off_value", 0).clamp(0, 127))
     let on = v.get("on_messages")
     if on != nil and on.kind == JArray:
       for m in on.items: result.on_messages.add midi_from_j(m)

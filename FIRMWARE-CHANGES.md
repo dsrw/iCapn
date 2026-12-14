@@ -42,18 +42,21 @@ does. "Verify" means check what the firmware already does before building.
    read). A control made standard on the pedal starts on the channel last set
    in a menu (kept in RAM), else 1; a switch whose CC is turned back on keeps
    the channel it had.
-4. **On/off values.** An on/off CC with editable on and off values (not just
-   127/0). Verify what standard switches send; advanced steps can already send
-   any value.
+4. **On/off values.** Done. A switch's record has `on_value` and `off_value`
+   (127 and 0 unless set), the pedal's switch menu has "On value" and "Off
+   value" under the CC, and they are its gear's `on_off` `on` and `off`.
+   Incoming MIDI feedback compares against them too. An expression pedal's
+   switch and the push still send 127 / 0 (other values make them advanced).
 5. **Per-gear output: USB, DIN or both.** Verify whether the firmware can send a
    message to one output only. If not, it needs a per-message (or per-gear)
    destination. Doesn't block: everything can go to both until then.
-6. **Actions while held.** An action with a press message and a release message
-   (looper record while held, note on/off). Verify the rules runtime has release
-   events for every control kind that can run an action.
-7. **Gear state follows incoming MIDI.** An on/off or an option changed on the
-   gear itself updates the pedal's memory of it (and so lights and groups).
-   Already on ADVANCED-EDITOR.md's "Not yet" list.
+6. **Actions while held.** Done. Switches and an expression jack's switch had
+   release events; the encoder's push had none, so it gets one (13).
+7. **Gear state follows incoming MIDI.** Done, as a gear property:
+   `"follows": true`. Its on/off CC with the on or off value, an option's PC
+   or CC value and a knob's CC, on its channel, set the pedal's memory of it
+   (lowered to `on_midi` handlers that only `set`). A standard control's
+   "MIDI" feedback is its gear's `follows` (26).
 
 ## Controls
 
@@ -78,8 +81,9 @@ does. "Verify" means check what the firmware already does before building.
    each detent steps to the next or previous page, stopping at the ends. An
    encoder with `turn: "page"` is standard now (`split` sets the use, `merge`
    reads it back); the pedal steps the page memory the program names (16).
-13. **An encoder push release.** v0.2 has `click` for the push but no
-   release; a push that `trigger`s an action with a `release` can't send it.
+13. **An encoder push release.** Done. The encoder has a `release` handler
+   (its fourth slot); since a push is known only when let go (holding is
+   setup), the player runs it right after `click`.
 14. **Controls have no names; switches have labels.** Done. A switch is
    "Footswitch N" in every menu, an expression jack "Expression N", the
    encoder "Encoder"; the setup menus no longer rename them. Records have no
@@ -177,27 +181,37 @@ editor carries along but can't show or change. Each of these should become
 something the editor models (or leave the pedal), until `pedal` is gone:
 
 25. **Default channel:** dropped (3, done).
-26. **A switch's feedback** (auto, MIDI, off). Auto is the light following the
-   gear it turns on and off (the editor's light); off is no light; MIDI is the
-   gear's state following what it sends back, which belongs to the gear, not
-   the switch (7). The pedal's menu sets those.
-27. **A CC turned off, and custom on/off messages.** The editor's gear can send
-   messages for on and off (4); the pedal's "Custom" edits that gear's
-   messages instead of the switch's own lists.
+26. **A switch's feedback** (auto, MIDI, off). Done. Auto is the light
+   following its gear; MIDI is that and the gear `follows` (7); off is no
+   light. The push's, an expression switch's and the encoder's feedback are
+   their gear's `follows`. A switch with MIDI feedback still shows another
+   value (1..126) as that palette colour; the program doesn't.
+27. **A CC turned off, and custom on/off messages.** Done. Gear's `on_off`
+   has `send_on` and `send_off` lists, sent after the CC, and its `cc` is
+   optional. The switch's CC channel "disabled" is an `on_off` with no `cc`;
+   its extra message is the gear's `send_on` (and the derived `send_off`).
+   The pedal edits the first message; a longer list from the editor keeps
+   the rest.
 28. **The encoder: relative mode and its starting value.** Relative becomes a
    way the encoder turns a knob (the editor's encoder panel gets Absolute |
    Relative); the starting value is the knob's in the gear's `start`.
-29. **The push: momentary, and notes.** A momentary push is the switch's
-   momentary (press turns on, release turns off); a note push is gear that
-   sends a note. The push's feedback is the gear's (26).
+29. **The push: momentary, and notes.** Done for momentary: `press` turns
+   gear on and `release` turns it off, as a momentary switch. The push's
+   feedback is its gear's `follows` (26). The pedal has no note push (its
+   menu offers a CC only), so there's nothing to map; in the editor a push
+   sending a note is gear with `send_on` / `send_off` and no `cc`, which runs
+   in the program.
 30. **Pad mode (MPK).** The one with a reason to wait: the pad map isn't
    captured yet (M5). Until it is, the editor shows a switch in pad mode as
    set up on the pedal ("MPK pad A3") rather than hiding it; then it becomes
    gear.
 31. **The boot message:** the rig's start steps (10).
 
-Round-trips already: labels (14, 15), toggle and momentary switches with
-their colours, the encoder's range and use, expression modes, the palette
-(inserting or deleting a colour renumbers the lights, which `merge` reads as
-they are), Make standard, the screen settings. A test should hold every menu
-action to this: edit on the pedal, `merge`, `split`, and get the same config.
+Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
+values, the extra message, feedback, colours), the encoder (range, use,
+feedback), the push, expression pedals, the palette (inserting or deleting a
+colour renumbers the lights, which `merge` reads as they are), Make standard,
+the screen settings. test_all's "set on the pedal, read into the editor,
+sent back unchanged" holds each menu action to it. What `merge` still puts
+in `pedal`: a switch in pad mode (30) and the encoder's starting value (28).
+A relative encoder has no `turn` yet (28); what it sends stays on the pedal.

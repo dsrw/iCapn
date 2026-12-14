@@ -49,7 +49,8 @@ type
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
-    AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
+    AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
+    AC_SW_OFF_VALUE, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
@@ -252,6 +253,8 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
        else: "disabled"))
     if s.cc_enabled:
       result.add value_item(AC_SW_CC, "CC", $int(s.cc))
+      result.add value_item(AC_SW_ON_VALUE, "On value", $int(s.on_value))
+      result.add value_item(AC_SW_OFF_VALUE, "Off value", $int(s.off_value))
     # With the CC disabled, the extra message IS the switch's only message.
     let msg_label = (if s.cc_enabled: "Extra message" else: "Custom message")
     result.add value_item(AC_SW_CUSTOM, msg_label,

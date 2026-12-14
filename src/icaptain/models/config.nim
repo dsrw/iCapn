@@ -81,6 +81,8 @@ proc default_switch*(cc: uint8): Switch =
     channel: 1,
     cc: cc,
     cc_enabled: true,
+    on_value: 127,
+    off_value: 0,
     feedback_mode: FB_MIDI,
     on_color: 2,   # a dim palette entry by default
     off_color: 1,  # entry #1 = off/black (SPEC §15a.14)

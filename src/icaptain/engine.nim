@@ -64,7 +64,8 @@ proc same_switch(a, b: Switch): bool =
   ## The same thing to a reload: run by the program, or sending the same.
   a.advanced == b.advanced and (a.advanced or
     (a.send_mode == b.send_mode and a.channel == b.channel and a.cc == b.cc and
-     a.cc_enabled == b.cc_enabled and a.pad == b.pad))
+     a.cc_enabled == b.cc_enabled and a.on_value == b.on_value and a.off_value == b.off_value and
+     a.pad == b.pad))
 
 proc reconfigure*(self: var Engine, config: Config) =
   ## Swap in a whole new config (an upload) without a restart. A control that
@@ -136,7 +137,7 @@ proc send_switch(self: var Engine, i: int, on: bool) =
   let s = self.config.switches[i]
   let ch = self.channel_of(s.channel)
   if s.cc_enabled:
-    self.emit(cc(ch, s.cc, if on: 127'u8 else: 0'u8))
+    self.emit(cc(ch, s.cc, if on: s.on_value else: s.off_value))
   for m in (if on: s.on_messages else: s.off_messages):  # optional extra message(s)
     self.emit(m)
 
@@ -149,7 +150,7 @@ proc apply_feedback_local(self: var Engine, i: int) =
   of FB_DISABLED:
     self.set_led(i, 0)
   of FB_MIDI:
-    discard ## LED waits for the host echo (on_midi_in)
+    discard ## LED waits for the gear's (the host's) echo (on_midi_in)
 
 proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   ## A physical switch edge on the main screen. Returns nothing; inspect
@@ -302,17 +303,16 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
     if not s.cc_enabled: continue   # no standard CC to echo
     if int(s.cc) != int(m.data1): continue
     if self.channel_of(s.channel) != m.channel: continue
-    let col = self.config.palette.value_to_color(v, s.on_color, s.off_color)
-    # 0/127 set LED + state; 1..126 set only the LED color (SPEC §4a).
-    if v == CC_OFF_SENTINEL:
+    # Its on and off values set the state and LED; any other value 1..126 sets
+    # only the LED, to that palette colour (SPEC §4a).
+    if v == int(s.off_value):
       self.sw[i].is_on = false
       self.set_led(i, s.off_color)
-    elif v == CC_ON_SENTINEL:
+    elif v == int(s.on_value):
       self.sw[i].is_on = true
       self.set_led(i, s.on_color)
-    else:
+    elif v in 1 .. 126:
       self.set_led(i, v)
-    discard col
   # Absolute encoder tracking the host.
   let e = self.config.encoder
   if not e.advanced and e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and

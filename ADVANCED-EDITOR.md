@@ -94,8 +94,9 @@ every control that uses it. Settled 2026-12-14.
   with the advanced source, even when every control is standard.
 - **Not yet, in order (the first pass did standard switches):** advanced steps that still send raw messages (`send`
   with `midi`), the knob and expression pedals (still a CC of their own),
-  "When it hears" matching a thing's message, and incoming MIDI keeping a
-  gear's state (a DAW that reports "playing"). An effect's on/off memory
+  "When it hears" matching a thing's message, and a checkbox for incoming MIDI
+  keeping a gear's state (gear `follows`, which documents and the pedal
+  already have: a DAW that reports "playing"). An effect's on/off memory
   doesn't yet follow a standard switch that turns it on (the bridge can).
   No document compatibility is kept before the first release: the examples
   are updated with the format.

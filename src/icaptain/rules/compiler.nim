@@ -852,7 +852,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       else: fail("controls/" & id & ": unknown kind")
     let names = case kind
       of CK_SWITCH: @["press", "release", "hold", "doubletap"]
-      of CK_ENCODER: @["rotate", "click", "hold"]
+      of CK_ENCODER: @["rotate", "click", "hold", "release"]
       of CK_EXPRESSION: @["change", "press", "release"]
     if on != nil:
       for k, name in names:

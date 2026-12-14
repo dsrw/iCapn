@@ -120,7 +120,11 @@ proc encoder_rotate*(self: var Player, delta: int) =
   self.rt.encoder_event(self.encoder_ctl, EV_ROTATE, delta)
 
 proc encoder_click*(self: var Player) =
+  ## A click is recognised when the push is let go (a hold opens setup), so
+  ## its release follows at once: what a press asked to undo on release (an
+  ## action's release, a momentary push turning gear off) is sent then.
   self.rt.encoder_event(self.encoder_ctl, EV_CLICK)
+  self.rt.encoder_event(self.encoder_ctl, EV_ENC_RELEASE)
 
 proc expression_input*(self: var Player, j, position: int) =
   ## A pedal's 0..127 position, every pass: only real moves reach the program.

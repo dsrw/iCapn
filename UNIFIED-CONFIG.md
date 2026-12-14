@@ -29,18 +29,20 @@
 There's one document, in DSL form. Its `controls` hold every control, written
 in one of two shapes.
 
-**Standard control:** the same fields as today's `controls.json` switch record,
-with `kind` and `index` added. It has no `on` handlers and no `color` /
-`label` / `blink` expressions. A switch names what it controls instead of
-holding numbers: `effect` (whose on/off CC it sends) and `on_actions` /
-`off_actions` for its extra messages (`ADVANCED-EDITOR.md`, "The rig").
-`split` writes the numbers the pedal stores; `merge` finds the things again.
+**Standard control:** the pedal's own record (`controls.json`). In the
+document it's a control naming gear, as any control does (`dsl/SCHEMA-V1.md`
+§5 has the table): `split` writes the numbers the pedal stores; `merge` finds
+the gear again, or makes it.
 
 ```jsonc
-{ "kind": "switch", "index": 1, "label": "DRV",
-  "mode": "toggle", "effect": "drive",
-  "on_actions": [{ "ref": "daw", "action": "play" }],
-  "feedback_mode": "midi", "on_color": 12, "off_color": 1 }
+// the document                                  // the switch's record
+"gear": { "drive": { "channel": 2,               { "label": "DRV", "send_mode": "toggle",
+  "on_off": { "cc": 20, "on": 100,                 "channel": 2, "cc": 20, "cc_enabled": true,
+              "send_on": [{ "pc": 4 }] },          "on_value": 100,
+  "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
+{ "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
+  "on": { "press": [{ "op": "toggle", "gear": "drive" }] },   "on_color": 12, "off_color": 1 }
+  "light": { "when": { "on": "drive" }, "lit": 12, "unlit": 1 } }
 ```
 
 **Advanced control:** today's DSL control, with `id`, `on` handlers, and the

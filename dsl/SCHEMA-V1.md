@@ -93,6 +93,7 @@ it; there are no gear kinds. Everything is optional except `channel`.
   "channel": 1,                      // 1..16; messages below use it unless they say otherwise
   "output": "both",                  // usb | din | both (default; see FIRMWARE-CHANGES.md 5)
   "on_off": { "cc": 23, "on": 127, "off": 0 },
+  "follows": false,                  // true: what the gear sends back updates the pedal's memory of it
   "options": {
     "send": "pc",                    // pc | {"cc": 50}: how an option is chosen
     "list": [ { "id": "digital", "name": "Digital", "value": 0 },
@@ -107,7 +108,18 @@ it; there are no gear kinds. Everything is optional except `channel`.
 ```
 
 - **`on_off`**: turning it on sends `cc` = `on`, off sends `cc` = `off`. The
-  pedal remembers whether it's on.
+  pedal remembers whether it's on. It may also send messages of its own,
+  after the CC: `send_on` when it turns on, `send_off` when it turns off
+  (`{"cc": 23, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}`). Without a
+  `cc` it sends only those (a looper's note on and off), or nothing at all
+  (a memory that only lights a switch). Gear an option `turns_on` must be a
+  plain CC: no `send_on` or `send_off`.
+- **`follows`**: the gear tells the pedal when it changes, and the pedal
+  believes it. Its `on_off` CC with the `on` or `off` value (any other value
+  is ignored), an option's PC or CC value, and a knob's CC, on the gear's
+  channel (a knob's own, if it has one), set the pedal's memory of it, so its
+  lights, groups and the status follow, without sending anything. Without
+  `follows` the pedal remembers only what it sent.
 - **`options`**: one of several, remembered. Choosing an option sends `value`
   as a program change or on the given CC. An option may instead or also:
   - `send`: its own messages (a looper whose record and play are different
@@ -186,9 +198,10 @@ has the names (the pedal says "Reverb on").
   pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
   the document's. Without one the pedal shows the switch's number.
 - **`on`**: event handlers, as v0.2: switch `press`, `release`, `hold`,
-  `doubletap`; encoder `rotate` (turning) and `press` (its push; `hold` on the
-  push always opens the pedal's setup); expression `change`, and `press` /
-  `release` when a switch is plugged into the jack.
+  `doubletap`; encoder `rotate` (turning), `press` (its push) and `release`
+  (`hold` on the push always opens the pedal's setup, so a press is known
+  when the push is let go, and its `release` follows at once); expression
+  `change`, and `press` / `release` when a switch is plugged into the jack.
 - **`light`** (switches): the editor's form of a reactive colour.
   - `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` is true.
   - `{"by": {"option": "looper"}, "colours": {"recording": c, ...}, "labels": {...}, "else": c}`:
@@ -222,26 +235,45 @@ otherwise:
 
 | control | standard when |
 |---|---|
-| switch, toggle | `press` is one `toggle` of gear whose `on_off` sends 127 / 0 and starts off, the light follows it (or there's none), and the label is a plain string (or there's none) |
+| switch, toggle | `press` is one `toggle` of gear with an `on_off` that starts off, the light follows it (or there's none: then the gear can't `follow`), and the label is a plain string (or there's none) |
 | switch, momentary | `press` turns that gear on and `release` turns it off; light follows it or `while: down` |
 | switch, disabled | no handlers and no light |
-| expression | `change` moves one knob with the position over 0..127, or a switch toggling or holding gear as above |
-| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob; its push does nothing or toggles gear |
+| expression | `change` moves one knob with the position over 0..127, or a switch toggling or holding gear whose `on_off` is a CC sending 127 / 0 and nothing else |
+| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob; its push does nothing, or toggles or holds gear as an expression pedal's switch does |
 | anything on a page, anything else | advanced |
+
+What the pedal's menus set, in the document's terms:
+
+| on the pedal | in the document |
+|---|---|
+| a switch's CC channel and CC | its gear's `channel` and `on_off.cc`; CC "disabled" is an `on_off` with no `cc` |
+| a switch's on and off values | its gear's `on_off.on` and `off` |
+| a switch's extra (custom) message | its gear's `on_off.send_on` and `send_off` |
+| feedback auto | the switch's `light` following its gear |
+| feedback MIDI | that, and the gear `follows` |
+| feedback off | no `light` |
+| the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
+| the encoder's feedback | its knob's gear `follows` |
+| the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
 
 A standard control's gear must not appear anywhere else in the document (another
 control, a group, a light, an option's `turns_on`): the pedal runs a standard
 control by itself, and the program would never hear about it. So one switch
 toggling the drive is standard; add a group that sets the drive and that switch
-becomes advanced. Settings only the pedal has (`feedback_mode`, a pad) ride
-along in `"pedal": {...}` on the control. The pedal's records have no names: a
-switch's `label` is its record's `label`.
+becomes advanced. (A knob counts on its own: the encoder and an expression
+pedal moving different knobs of one gear are both standard.) What the pedal
+has and the document can't say yet rides along in `"pedal": {...}` on the
+control: a switch in pad mode (FIRMWARE-CHANGES.md 30) and the encoder's
+starting value (28). What the document leaves out because it does nothing (a
+disabled switch's or push's CC, a switch's colours with no light, a switch's
+CC when it's turned off) stays as the pedal has it. The pedal's records have
+no names: a switch's `label` is its record's `label`.
 
-`merge` turns standard records back into controls: a switch's CC and channel
-find the gear with that `on_off` (or make one named after the switch's label,
-else "CC n"), and the record's `label` is the switch's; an
-expression pedal's or the encoder's find the knob (or add it to gear
-`midi<n>` for that channel).
+`merge` turns standard records back into controls: a switch's channel and
+on/off (CC, values, messages) find the gear with that `on_off` and `follows`
+(or make one named after the switch's label, else "CC n"), and the record's
+`label` is the switch's; an expression pedal's or the encoder's find the knob
+(or add it to gear `midi<n>` for that channel).
 
 ## 5a. Pages
 
@@ -331,7 +363,13 @@ program format and the runtime don't change:
 - pages are an enum memory `pedal.page`; a slot with a control per page is one
   v0.2 control whose handlers, colour and label `match` on it, and whose
   `release` matches on `<id>.pressed_on`, the page its press happened on;
-- the encoder's `turn` becomes a `rotate` handler, its `press` a `click`;
+- the encoder's `turn` becomes a `rotate` handler, its `press` a `click`
+  (and `release` stays `release`);
+- `turn` / `toggle` of gear with an `on_off` CC is an `effect` (the binding
+  sends the on or off value), then its `send_on` or `send_off`; with no CC,
+  a `set` of its memory, then the messages;
+- gear that `follows` adds `on_midi` handlers (before the document's own)
+  that `set` its memories from the incoming value, sending nothing;
 - palette indices become the default palette's colours (models/config.nim
   `default_palette`) until the program carries indices itself.
 
