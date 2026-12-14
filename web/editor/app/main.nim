@@ -261,6 +261,9 @@ proc relabel(d: JsonNode) =
     if c{"short"} != nil and c{"label"} == nil: c["label"] = c["short"]
     c.drop "short"
     c.drop "name"
+  if d{"display"}{"show_state"} != nil:                 # before the home screen had parts
+    d["display"]["switches"] = d["display"]["show_state"]
+    d["display"].drop "show_state"
 
 proc save_rigs() =
   storage_set(RigsKey, cstring($(%*{"current": doc.rig_id, "order": rig_order})))
@@ -1620,6 +1623,13 @@ proc group_panel(id: string): VNode =
       else: button_to("Choose gear…", proc () =
         picking = nil
         group_edit = id)
+    label(class = "field"):
+      input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
+        proc onchange(ev: Event, v: VNode) =
+          let x = ev.checked_of
+          edit(proc (d: JsonNode) = d.group(id)["show"] = %x)     # off stays off, even in a cycle
+      text "Show on the pedal when the rig is in it"
+    hint("For groups that are places, like a song’s verse and chorus: the pedal’s status names the one you’re in. Groups you cycle through start with it on.")
     h4: text "Used by"
     used_list("group", id)
     tdiv(class = "danger-zone"):
@@ -1826,16 +1836,6 @@ proc colour_row(n: int): VNode =
       edit(proc (d: JsonNode) = d.set_colour(n, d.base_hex(n), parse_int(v))))
     if used: span(class = "hint"): text "in use"
 
-proc tick_display(key, words: string, on: bool): VNode =
-  buildHtml(label(class = "field")):
-    input(`type` = "checkbox", checked = on):
-      proc onchange(ev: Event, v: VNode) =
-        let x = ev.checked_of
-        edit(proc (d: JsonNode) =
-          if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": "both"}
-          d["display"][key] = %x)
-    text words
-
 proc device_row(words: string, checkbox = false): VNode =
   ## A setting only a connected pedal has.
   buildHtml(label(class = "field")):
@@ -1843,15 +1843,15 @@ proc device_row(words: string, checkbox = false): VNode =
     text words
     if not checkbox: input(class = "in num", disabled = true, placeholder = "—")
 
+proc display_of(d: JsonNode): JsonNode =
+  if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "always", "log_midi": "both"}
+  d["display"]
+
 proc settings_panel(): VNode =
   let d = doc{"display"}
-  let state = d{"show_state"}.get_bool(true)
+  let switches = d{"switches"}.get_bool(true)
+  let status = d{"status"}.get_str("always")
   let log_what = d{"log_midi"}.get_str("both")
-  let log = log_what != "none"
-  let layout = if state and log: "the switches, then the MIDI log"
-               elif state: "the switches"
-               elif log: "the MIDI log"
-               else: "nothing until something happens"
   buildHtml(tdiv(class = "form")):
     tdiv(class = "title"): text "Pedal settings"
     hint("The palette and the screen go with this rig. The rest belongs to the pedal itself.")
@@ -1870,16 +1870,23 @@ proc settings_panel(): VNode =
           edit(proc (d: JsonNode) = d.reset_palette))
     if has_screen():
       h4: text "Screen"
-      tick_display("show_state", "Show state", state)
-      hint("The switches’ labels and colours.")
       label(class = "field"):
-        text "Log MIDI"
+        input(`type` = "checkbox", checked = switches):
+          proc onchange(ev: Event, v: VNode) =
+            let x = ev.checked_of
+            edit(proc (d: JsonNode) = d.display_of["switches"] = %x)
+        text "Switches"
+      hint("Each switch’s label, in its colour.")
+      label(class = "field"):
+        text "Status"
+        choice(status, @[("always", "Always"), ("changes", "When something changes")], "Status", proc (v: string) =
+          edit(proc (d: JsonNode) = d.display_of["status"] = %v))
+      hint("At rest: the page, and the group the rig is in (if it shows on the pedal). Editing a knob and changing page always show; a knob moving shows briefly.")
+      label(class = "field"):
+        text "MIDI log"
         choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
-               "Log MIDI", proc (v: string) =
-          edit(proc (d: JsonNode) =
-            if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": "both"}
-            d["display"]["log_midi"] = %v))
-      hint("The MIDI the pedal sends and hears. Now the screen shows " & layout & ".")
+               "MIDI log", proc (v: string) =
+          edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
     h4: text "On the pedal"
     hint("Connect a pedal to see and change these.")
     fieldset(class = "device", disabled = true):

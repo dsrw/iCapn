@@ -241,7 +241,8 @@ window.ICAPN_EXAMPLES = {
      "keys": {
       "option": "pad"
      }
-    }
+    },
+    "show": true
    },
    "bridge": {
     "name": "Bridge",
@@ -262,7 +263,8 @@ window.ICAPN_EXAMPLES = {
      "keys": {
       "option": "strings"
      }
-    }
+    },
+    "show": true
    },
    "solo": {
     "name": "Solo",
@@ -286,7 +288,8 @@ window.ICAPN_EXAMPLES = {
       "on": true,
       "option": "digital"
      }
-    }
+    },
+    "show": true
    }
   },
   "pages": [
@@ -1115,7 +1118,8 @@ window.ICAPN_EXAMPLES = {
      "big_muff": {
       "on": false
      }
-    }
+    },
+    "show": true
    },
    "blue": {
     "name": "Blue",
@@ -1138,7 +1142,8 @@ window.ICAPN_EXAMPLES = {
      "big_muff": {
       "on": false
      }
-    }
+    },
+    "show": true
    },
    "purple": {
     "name": "Purple",
@@ -1161,7 +1166,8 @@ window.ICAPN_EXAMPLES = {
      "big_muff": {
       "on": false
      }
-    }
+    },
+    "show": true
    },
    "white": {
     "name": "White",
@@ -1184,7 +1190,8 @@ window.ICAPN_EXAMPLES = {
      "big_muff": {
       "on": true
      }
-    }
+    },
+    "show": true
    }
   },
   "controls": [
@@ -1623,7 +1630,8 @@ window.ICAPN_EXAMPLES = {
      "delay": {
       "on": true
      }
-    }
+    },
+    "show": true
    },
    "chorus": {
     "name": "Chorus",
@@ -1637,7 +1645,8 @@ window.ICAPN_EXAMPLES = {
      "delay": {
       "on": false
      }
-    }
+    },
+    "show": true
    }
   },
   "controls": [

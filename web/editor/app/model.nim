@@ -131,7 +131,7 @@ proc slug(name: string): string =
 
 proc new_doc*(name = "My rig"): JsonNode =
   %*{"icapn": 1, "name": name, "gear": {}, "groups": {}, "controls": [],
-     "display": {"show_state": true, "log_midi": "both"}}
+     "display": {"switches": true, "status": "always", "log_midi": "both"}}
 
 # --- rigs: the editor keeps several; each has an id of its own, made when it's created ----
 
@@ -471,6 +471,8 @@ proc set_step_target*(d: JsonNode, a: JsonNode, id: string) =
   case a.step_kind
   of "cycle":
     if %id notin a.arr("groups").elems: a["groups"].add %id
+    # groups cycled through are places (verse, chorus): the pedal shows the one it's in
+    if d.group(id) != nil and d.group(id){"show"} == nil: d.group(id)["show"] = %true
   of "apply": a["group"] = %id
   else:
     a["gear"] = %id

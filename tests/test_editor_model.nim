@@ -268,6 +268,24 @@ suite "labels":
     check problems(d, label_chars()).any_it("longer" in it.text)
     check d{"controls"}.get_elems.all_it(it{"name"} == nil)
 
+suite "groups that show":
+  test "a group added to a cycle shows on the pedal; one that's applied doesn't":
+    var d = new_doc()
+    d["gear"]["fx"] = %*{"name": "FX", "channel": 1, "on_off": {"cc": 20}}
+    d["groups"]["a"] = %*{"name": "A", "sets": {"fx": {"on": true}}}
+    d["groups"]["b"] = %*{"name": "B", "sets": {"fx": {"on": false}}}
+    var apply = %*{"op": "apply"}
+    d.set_step_target(apply, "b")
+    check d.group("b"){"show"} == nil
+    var cyc = %*{"op": "cycle", "groups": []}
+    d.set_step_target(cyc, "a")
+    check d.group("a")["show"].get_bool
+    d.group("a")["show"] = %false                # turned off by hand stays off
+    d.set_step_target(cyc, "a")
+    check not d.group("a")["show"].get_bool
+    d.ensure_control(Slot(kind: "switch", index: 1))["on"] = %*{"press": [cyc]}
+    uploads(d)
+
 suite "rigs":
   test "a rig has an id of its own; a new rig's name doesn't repeat another's":
     var d = new_doc()
@@ -295,7 +313,7 @@ suite "the palette goes with the rig":
 suite "the pedal's own settings":
   test "display goes to system.json":
     var d = example("snapshot-groups")
-    d["display"] = %*{"show_state": false, "log_midi": "none"}
+    d["display"] = %*{"switches": false, "status": "changes", "log_midi": "none"}
     let up = pedal_upload(d)
     check up.error == ""
     check "\"show_state\":false" in up.config and "\"log_midi\":\"none\"" in up.config

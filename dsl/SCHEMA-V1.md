@@ -48,17 +48,24 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
-  "display":  { "show_state": true, "log_midi": "both" }, /* the home screen */
+  "display":  { "switches": true, "status": "always", "log_midi": "both" }, /* the home screen */
   "palette":  [ { "hex": "FF2B2B", "level": 10 }, ... ],  /* colour n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
 }
 ```
 
 `display` is the pedal's own Display settings, carried in the document so a
-rig brings its screen with it: `show_state` shows the switches' names and
-colours, `log_midi` which MIDI the log shows (`"both"`, the default, `"out"`,
-`"in"` or `"none"`, the pedal's own four). An upload writes them to
-`system.json` and `merge` reads them back.
+rig brings its screen with it:
+- `switches`: each switch's label in its colour (on by default);
+- `status`: `"always"` (the default) shows the page and the shown group the
+  rig is in at rest; `"changes"` only shows the status while something
+  changes. Editing a knob and changing page always show; a knob moving shows
+  for about 1.5 s, a page change for about 2 s;
+- `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
+  `"in"` or `"none"`, the pedal's own four).
+
+An upload writes them to `system.json` and `merge` reads them back (`status`
+once the pedal has its status display).
 
 `palette` is the rig's: the lights are palette numbers, and pedals don't share
 a palette, so a rig brings its own (palette.json's `colors`: a full-brightness
@@ -130,6 +137,7 @@ scene or snapshot.
 ```jsonc
 "solo": {
   "name": "Solo",
+  "show": true,
   "sets": {
     "amp":   { "option": "lead", "knobs": { "volume": 120 } },
     "drive": { "on": true },
@@ -140,6 +148,10 @@ scene or snapshot.
 ```
 
 - A group sets only what it lists; everything else is left alone.
+- `show`: the group is a place (a song's verse, chorus, solo), so the pedal's
+  status names it while the rig matches it. Groups that are shortcuts ("Drive
+  stack") leave it out, since several can match at once. The editor turns it
+  on for groups added to a `cycle`.
 - `{"op": "apply", "group": "solo"}` sends everything the group lists, even
   what the pedal thinks is already so (gear drifts: someone touched it, it
   missed a message), and runs listed actions. The cases' specs expect this of

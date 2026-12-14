@@ -1,679 +1,683 @@
 {
- "icapn": 1,
- "name": "Helix demo",
- "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). Bypass/params on ch2 per Helix convention. Colours are palette indices.",
- "gear": {
-  "reverb": {
-   "name": "Reverb",
-   "channel": 2,
-   "on_off": {
-    "cc": 40
-   },
-   "knobs": [
-    {
-     "id": "mix",
-     "name": "Mix",
-     "cc": 70
-    },
-    {
-     "id": "decay",
-     "name": "Decay",
-     "cc": 71
-    },
-    {
-     "id": "tone",
-     "name": "Tone",
-     "cc": 72
-    }
-   ]
-  },
-  "tremolo": {
-   "name": "Tremolo",
-   "channel": 2,
-   "on_off": {
-    "cc": 41
-   },
-   "knobs": [
-    {
-     "id": "rate",
-     "name": "Rate",
-     "cc": 73
-    },
-    {
-     "id": "depth",
-     "name": "Depth",
-     "cc": 74
-    }
-   ]
-  },
-  "tube_screamer": {
-   "name": "Tube Screamer",
-   "channel": 2,
-   "on_off": {
-    "cc": 42
-   },
-   "knobs": [
-    {
-     "id": "drive",
-     "name": "Drive",
-     "cc": 75
-    },
-    {
-     "id": "tone",
-     "name": "Tone",
-     "cc": 76
-    },
-    {
-     "id": "level",
-     "name": "Level",
-     "cc": 77
-    }
-   ]
-  },
-  "big_muff": {
-   "name": "Big Muff",
-   "channel": 2,
-   "on_off": {
-    "cc": 43
-   },
-   "knobs": [
-    {
-     "id": "sustain",
-     "name": "Sustain",
-     "cc": 78
-    },
-    {
-     "id": "tone",
-     "name": "Tone",
-     "cc": 79
-    },
-    {
-     "id": "volume",
-     "name": "Volume",
-     "cc": 80
-    }
-   ]
-  },
-  "flanger": {
-   "name": "Flanger",
-   "channel": 2,
-   "on_off": {
-    "cc": 44
-   },
-   "knobs": [
-    {
-     "id": "rate",
-     "name": "Rate",
-     "cc": 81
-    },
-    {
-     "id": "depth",
-     "name": "Depth",
-     "cc": 82
-    },
-    {
-     "id": "feedback",
-     "name": "Feedback",
-     "cc": 83
-    }
-   ]
-  },
-  "delay": {
-   "name": "Delay",
-   "channel": 2,
-   "on_off": {
-    "cc": 45
-   },
-   "knobs": [
-    {
-     "id": "time",
-     "name": "Time",
-     "cc": 84
-    },
-    {
-     "id": "mix",
-     "name": "Mix",
-     "cc": 85
-    },
-    {
-     "id": "feedback",
-     "name": "Feedback",
-     "cc": 86
-    }
-   ]
-  },
-  "amp_champ": {
-   "name": "Fender Champ",
-   "channel": 2,
-   "on_off": {
-    "cc": 50
-   },
-   "knobs": [
-    {
-     "id": "gain",
-     "name": "Gain",
-     "cc": 90
-    },
-    {
-     "id": "volume",
-     "name": "Volume",
-     "cc": 91
-    }
-   ]
-  },
-  "amp_jcm800": {
-   "name": "JCM800",
-   "channel": 2,
-   "on_off": {
-    "cc": 51
-   },
-   "knobs": [
-    {
-     "id": "gain",
-     "name": "Gain",
-     "cc": 92
-    },
-    {
-     "id": "presence",
-     "name": "Presence",
-     "cc": 93
-    },
-    {
-     "id": "master",
-     "name": "Master",
-     "cc": 94
-    }
-   ]
-  },
-  "wah": {
-   "name": "Wah",
-   "channel": 2,
-   "on_off": {
-    "cc": 48
-   },
-   "knobs": [
-    {
-     "id": "position",
-     "name": "Position",
-     "cc": 1
-    }
-   ]
-  },
-  "amp": {
-   "name": "Amp",
-   "channel": 2,
-   "options": {
-    "list": [
-     {
-      "id": "champ",
-      "name": "Champ",
-      "turns_on": "amp_champ"
-     },
-     {
-      "id": "jcm800",
-      "name": "JCM800",
-      "turns_on": "amp_jcm800"
-     }
-    ]
-   }
-  }
- },
- "groups": {
-  "clear": {
-   "name": "Clean",
-   "sets": {
-    "amp": {
-     "option": "champ"
-    },
+  "icapn": 1,
+  "name": "Helix demo",
+  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). Bypass/params on ch2 per Helix convention. Colours are palette indices.",
+  "gear": {
     "reverb": {
-     "on": true
-    },
-    "tube_screamer": {
-     "on": false
-    },
-    "delay": {
-     "on": false
-    },
-    "flanger": {
-     "on": false
-    },
-    "big_muff": {
-     "on": false
-    }
-   }
-  },
-  "blue": {
-   "name": "Blue",
-   "sets": {
-    "amp": {
-     "option": "champ"
-    },
-    "reverb": {
-     "on": true
-    },
-    "tube_screamer": {
-     "on": true
-    },
-    "delay": {
-     "on": true
-    },
-    "flanger": {
-     "on": false
-    },
-    "big_muff": {
-     "on": false
-    }
-   }
-  },
-  "purple": {
-   "name": "Purple",
-   "sets": {
-    "amp": {
-     "option": "jcm800"
-    },
-    "reverb": {
-     "on": false
-    },
-    "tube_screamer": {
-     "on": true
-    },
-    "delay": {
-     "on": false
-    },
-    "flanger": {
-     "on": true
-    },
-    "big_muff": {
-     "on": false
-    }
-   }
-  },
-  "white": {
-   "name": "White",
-   "sets": {
-    "amp": {
-     "option": "jcm800"
-    },
-    "reverb": {
-     "on": false
-    },
-    "tube_screamer": {
-     "on": false
-    },
-    "delay": {
-     "on": false
-    },
-    "flanger": {
-     "on": false
-    },
-    "big_muff": {
-     "on": true
-    }
-   }
-  }
- },
- "controls": [
-  {
-   "kind": "switch",
-   "index": 1,
-   "label": "VRB",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "reverb"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "reverb"
-    },
-    "lit": 16,
-    "unlit": 1
-   },
-   "edit_knobs": [
-    {
-     "gear": "reverb",
-     "knob": "mix"
-    },
-    {
-     "gear": "reverb",
-     "knob": "decay"
-    },
-    {
-     "gear": "reverb",
-     "knob": "tone"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 2,
-   "label": "TREM",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "tremolo"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "tremolo"
-    },
-    "lit": 11,
-    "unlit": 4
-   },
-   "edit_knobs": [
-    {
-     "gear": "tremolo",
-     "knob": "rate"
-    },
-    {
-     "gear": "tremolo",
-     "knob": "depth"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 3,
-   "label": "CHMP",
-   "on": {
-    "press": [
-     {
-      "op": "pick",
-      "gear": "amp",
-      "option": "champ"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "eq": [
-      {
-       "option": "amp"
+      "name": "Reverb",
+      "channel": 2,
+      "on_off": {
+        "cc": 40
       },
-      "champ"
-     ]
-    },
-    "lit": 10,
-    "unlit": 3
-   },
-   "edit_knobs": [
-    {
-     "gear": "amp_champ",
-     "knob": "gain"
-    },
-    {
-     "gear": "amp_champ",
-     "knob": "volume"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 4,
-   "label": "JCM",
-   "on": {
-    "press": [
-     {
-      "op": "pick",
-      "gear": "amp",
-      "option": "jcm800"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "eq": [
-      {
-       "option": "amp"
-      },
-      "jcm800"
-     ]
-    },
-    "lit": 11,
-    "unlit": 4
-   },
-   "edit_knobs": [
-    {
-     "gear": "amp_jcm800",
-     "knob": "gain"
-    },
-    {
-     "gear": "amp_jcm800",
-     "knob": "presence"
-    },
-    {
-     "gear": "amp_jcm800",
-     "knob": "master"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 5,
-   "label": "SCN",
-   "on": {
-    "press": [
-     {
-      "op": "cycle",
-      "groups": [
-       "clear",
-       "blue",
-       "purple",
-       "white"
+      "knobs": [
+        {
+          "id": "mix",
+          "name": "Mix",
+          "cc": 70
+        },
+        {
+          "id": "decay",
+          "name": "Decay",
+          "cc": 71
+        },
+        {
+          "id": "tone",
+          "name": "Tone",
+          "cc": 72
+        }
       ]
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "or": [
-      {
-       "group": "blue"
+    },
+    "tremolo": {
+      "name": "Tremolo",
+      "channel": 2,
+      "on_off": {
+        "cc": 41
       },
-      {
-       "group": "purple"
+      "knobs": [
+        {
+          "id": "rate",
+          "name": "Rate",
+          "cc": 73
+        },
+        {
+          "id": "depth",
+          "name": "Depth",
+          "cc": 74
+        }
+      ]
+    },
+    "tube_screamer": {
+      "name": "Tube Screamer",
+      "channel": 2,
+      "on_off": {
+        "cc": 42
       },
-      {
-       "group": "white"
+      "knobs": [
+        {
+          "id": "drive",
+          "name": "Drive",
+          "cc": 75
+        },
+        {
+          "id": "tone",
+          "name": "Tone",
+          "cc": 76
+        },
+        {
+          "id": "level",
+          "name": "Level",
+          "cc": 77
+        }
+      ]
+    },
+    "big_muff": {
+      "name": "Big Muff",
+      "channel": 2,
+      "on_off": {
+        "cc": 43
+      },
+      "knobs": [
+        {
+          "id": "sustain",
+          "name": "Sustain",
+          "cc": 78
+        },
+        {
+          "id": "tone",
+          "name": "Tone",
+          "cc": 79
+        },
+        {
+          "id": "volume",
+          "name": "Volume",
+          "cc": 80
+        }
+      ]
+    },
+    "flanger": {
+      "name": "Flanger",
+      "channel": 2,
+      "on_off": {
+        "cc": 44
+      },
+      "knobs": [
+        {
+          "id": "rate",
+          "name": "Rate",
+          "cc": 81
+        },
+        {
+          "id": "depth",
+          "name": "Depth",
+          "cc": 82
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback",
+          "cc": 83
+        }
+      ]
+    },
+    "delay": {
+      "name": "Delay",
+      "channel": 2,
+      "on_off": {
+        "cc": 45
+      },
+      "knobs": [
+        {
+          "id": "time",
+          "name": "Time",
+          "cc": 84
+        },
+        {
+          "id": "mix",
+          "name": "Mix",
+          "cc": 85
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback",
+          "cc": 86
+        }
+      ]
+    },
+    "amp_champ": {
+      "name": "Fender Champ",
+      "channel": 2,
+      "on_off": {
+        "cc": 50
+      },
+      "knobs": [
+        {
+          "id": "gain",
+          "name": "Gain",
+          "cc": 90
+        },
+        {
+          "id": "volume",
+          "name": "Volume",
+          "cc": 91
+        }
+      ]
+    },
+    "amp_jcm800": {
+      "name": "JCM800",
+      "channel": 2,
+      "on_off": {
+        "cc": 51
+      },
+      "knobs": [
+        {
+          "id": "gain",
+          "name": "Gain",
+          "cc": 92
+        },
+        {
+          "id": "presence",
+          "name": "Presence",
+          "cc": 93
+        },
+        {
+          "id": "master",
+          "name": "Master",
+          "cc": 94
+        }
+      ]
+    },
+    "wah": {
+      "name": "Wah",
+      "channel": 2,
+      "on_off": {
+        "cc": 48
+      },
+      "knobs": [
+        {
+          "id": "position",
+          "name": "Position",
+          "cc": 1
+        }
+      ]
+    },
+    "amp": {
+      "name": "Amp",
+      "channel": 2,
+      "options": {
+        "list": [
+          {
+            "id": "champ",
+            "name": "Champ",
+            "turns_on": "amp_champ"
+          },
+          {
+            "id": "jcm800",
+            "name": "JCM800",
+            "turns_on": "amp_jcm800"
+          }
+        ]
       }
-     ]
-    },
-    "lit": 14,
-    "unlit": 7
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 6,
-   "label": "TS",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "tube_screamer"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "tube_screamer"
-    },
-    "lit": 12,
-    "unlit": 5
-   },
-   "edit_knobs": [
-    {
-     "gear": "tube_screamer",
-     "knob": "drive"
-    },
-    {
-     "gear": "tube_screamer",
-     "knob": "tone"
-    },
-    {
-     "gear": "tube_screamer",
-     "knob": "level"
     }
-   ]
   },
-  {
-   "kind": "switch",
-   "index": 7,
-   "label": "MUFF",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "big_muff"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "big_muff"
+  "groups": {
+    "clear": {
+      "name": "Clean",
+      "sets": {
+        "amp": {
+          "option": "champ"
+        },
+        "reverb": {
+          "on": true
+        },
+        "tube_screamer": {
+          "on": false
+        },
+        "delay": {
+          "on": false
+        },
+        "flanger": {
+          "on": false
+        },
+        "big_muff": {
+          "on": false
+        }
+      },
+      "show": true
     },
-    "lit": 16,
-    "unlit": 1
-   },
-   "edit_knobs": [
-    {
-     "gear": "big_muff",
-     "knob": "sustain"
+    "blue": {
+      "name": "Blue",
+      "sets": {
+        "amp": {
+          "option": "champ"
+        },
+        "reverb": {
+          "on": true
+        },
+        "tube_screamer": {
+          "on": true
+        },
+        "delay": {
+          "on": true
+        },
+        "flanger": {
+          "on": false
+        },
+        "big_muff": {
+          "on": false
+        }
+      },
+      "show": true
     },
-    {
-     "gear": "big_muff",
-     "knob": "tone"
+    "purple": {
+      "name": "Purple",
+      "sets": {
+        "amp": {
+          "option": "jcm800"
+        },
+        "reverb": {
+          "on": false
+        },
+        "tube_screamer": {
+          "on": true
+        },
+        "delay": {
+          "on": false
+        },
+        "flanger": {
+          "on": true
+        },
+        "big_muff": {
+          "on": false
+        }
+      },
+      "show": true
     },
-    {
-     "gear": "big_muff",
-     "knob": "volume"
+    "white": {
+      "name": "White",
+      "sets": {
+        "amp": {
+          "option": "jcm800"
+        },
+        "reverb": {
+          "on": false
+        },
+        "tube_screamer": {
+          "on": false
+        },
+        "delay": {
+          "on": false
+        },
+        "flanger": {
+          "on": false
+        },
+        "big_muff": {
+          "on": true
+        }
+      },
+      "show": true
     }
-   ]
   },
-  {
-   "kind": "switch",
-   "index": 8,
-   "label": "FLNG",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "flanger"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "flanger"
-    },
-    "lit": 10,
-    "unlit": 3
-   },
-   "edit_knobs": [
+  "controls": [
     {
-     "gear": "flanger",
-     "knob": "rate"
-    },
-    {
-     "gear": "flanger",
-     "knob": "depth"
-    },
-    {
-     "gear": "flanger",
-     "knob": "feedback"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 9,
-   "label": "DLY",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "delay"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "delay"
-    },
-    "lit": 14,
-    "unlit": 7
-   },
-   "edit_knobs": [
-    {
-     "gear": "delay",
-     "knob": "time"
+      "kind": "switch",
+      "index": 1,
+      "label": "VRB",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "reverb"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "reverb"
+        },
+        "lit": 16,
+        "unlit": 1
+      },
+      "edit_knobs": [
+        {
+          "gear": "reverb",
+          "knob": "mix"
+        },
+        {
+          "gear": "reverb",
+          "knob": "decay"
+        },
+        {
+          "gear": "reverb",
+          "knob": "tone"
+        }
+      ]
     },
     {
-     "gear": "delay",
-     "knob": "mix"
+      "kind": "switch",
+      "index": 2,
+      "label": "TREM",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "tremolo"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "tremolo"
+        },
+        "lit": 11,
+        "unlit": 4
+      },
+      "edit_knobs": [
+        {
+          "gear": "tremolo",
+          "knob": "rate"
+        },
+        {
+          "gear": "tremolo",
+          "knob": "depth"
+        }
+      ]
     },
     {
-     "gear": "delay",
-     "knob": "feedback"
-    }
-   ]
-  },
-  {
-   "kind": "switch",
-   "index": 10,
-   "label": "CLN",
-   "on": {
-    "press": [
-     {
-      "op": "apply",
-      "group": "clear"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "group": "clear"
+      "kind": "switch",
+      "index": 3,
+      "label": "CHMP",
+      "on": {
+        "press": [
+          {
+            "op": "pick",
+            "gear": "amp",
+            "option": "champ"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "eq": [
+            {
+              "option": "amp"
+            },
+            "champ"
+          ]
+        },
+        "lit": 10,
+        "unlit": 3
+      },
+      "edit_knobs": [
+        {
+          "gear": "amp_champ",
+          "knob": "gain"
+        },
+        {
+          "gear": "amp_champ",
+          "knob": "volume"
+        }
+      ]
     },
-    "lit": 16,
-    "unlit": 1
-   }
-  },
-  {
-   "kind": "expression",
-   "index": 1,
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "wah"
-     }
-    ]
-   }
-  },
-  {
-   "kind": "expression",
-   "index": 2,
-   "on": {
-    "change": [
-     {
-      "op": "knob",
-      "gear": "wah",
-      "knob": "position",
-      "value": {
-       "input": "position"
+    {
+      "kind": "switch",
+      "index": 4,
+      "label": "JCM",
+      "on": {
+        "press": [
+          {
+            "op": "pick",
+            "gear": "amp",
+            "option": "jcm800"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "eq": [
+            {
+              "option": "amp"
+            },
+            "jcm800"
+          ]
+        },
+        "lit": 11,
+        "unlit": 4
+      },
+      "edit_knobs": [
+        {
+          "gear": "amp_jcm800",
+          "knob": "gain"
+        },
+        {
+          "gear": "amp_jcm800",
+          "knob": "presence"
+        },
+        {
+          "gear": "amp_jcm800",
+          "knob": "master"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 5,
+      "label": "SCN",
+      "on": {
+        "press": [
+          {
+            "op": "cycle",
+            "groups": [
+              "clear",
+              "blue",
+              "purple",
+              "white"
+            ]
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "or": [
+            {
+              "group": "blue"
+            },
+            {
+              "group": "purple"
+            },
+            {
+              "group": "white"
+            }
+          ]
+        },
+        "lit": 14,
+        "unlit": 7
       }
-     }
-    ]
-   }
+    },
+    {
+      "kind": "switch",
+      "index": 6,
+      "label": "TS",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "tube_screamer"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "tube_screamer"
+        },
+        "lit": 12,
+        "unlit": 5
+      },
+      "edit_knobs": [
+        {
+          "gear": "tube_screamer",
+          "knob": "drive"
+        },
+        {
+          "gear": "tube_screamer",
+          "knob": "tone"
+        },
+        {
+          "gear": "tube_screamer",
+          "knob": "level"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 7,
+      "label": "MUFF",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "big_muff"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "big_muff"
+        },
+        "lit": 16,
+        "unlit": 1
+      },
+      "edit_knobs": [
+        {
+          "gear": "big_muff",
+          "knob": "sustain"
+        },
+        {
+          "gear": "big_muff",
+          "knob": "tone"
+        },
+        {
+          "gear": "big_muff",
+          "knob": "volume"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 8,
+      "label": "FLNG",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "flanger"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "flanger"
+        },
+        "lit": 10,
+        "unlit": 3
+      },
+      "edit_knobs": [
+        {
+          "gear": "flanger",
+          "knob": "rate"
+        },
+        {
+          "gear": "flanger",
+          "knob": "depth"
+        },
+        {
+          "gear": "flanger",
+          "knob": "feedback"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 9,
+      "label": "DLY",
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "delay"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "delay"
+        },
+        "lit": 14,
+        "unlit": 7
+      },
+      "edit_knobs": [
+        {
+          "gear": "delay",
+          "knob": "time"
+        },
+        {
+          "gear": "delay",
+          "knob": "mix"
+        },
+        {
+          "gear": "delay",
+          "knob": "feedback"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 10,
+      "label": "CLN",
+      "on": {
+        "press": [
+          {
+            "op": "apply",
+            "group": "clear"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "group": "clear"
+        },
+        "lit": 16,
+        "unlit": 1
+      }
+    },
+    {
+      "kind": "expression",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "wah"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "expression",
+      "index": 2,
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "wah",
+            "knob": "position",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "edit_knobs": {
+    "hold_ms": 2000
   }
- ],
- "edit_knobs": {
-  "hold_ms": 2000
- }
 }

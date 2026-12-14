@@ -377,11 +377,12 @@ proc palette_for*(doc: JsonNode): string =
 
 proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   ## The pedal's system.json with what the document says about the pedal
-  ## itself: the encoder's use and the home screen (`display`).
+  ## itself: the encoder's use and the home screen (`display`; its `status`
+  ## waits for the pedal's status display, FIRMWARE-CHANGES 17).
   result = if system != nil: system.copy else: new_j_object()
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
   let d = doc{"display"}
-  if d{"show_state"} != nil: result["show_state"] = %d["show_state"].get_bool
+  if d{"switches"} != nil: result["show_state"] = %d["switches"].get_bool
   let lm = d{"log_midi"}.get_str("")
   if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
 
@@ -526,7 +527,7 @@ proc merge*(controls_json: string, source: JsonNode,
     if (rec == nil or not rec{"advanced"}.get_bool(false)) and describe(ct) notin result.dropped:
       result.dropped.add describe(ct)
   if system != nil:
-    doc["display"] = %*{"show_state": system{"show_state"}.get_bool(true),
+    doc["display"] = %*{"switches": system{"show_state"}.get_bool(true),
                         "log_midi": system{"log_midi"}.get_str("both")}
   doc["controls"] = controls
   result.doc = doc
