@@ -268,6 +268,16 @@ suite "labels":
     check problems(d, label_chars()).any_it("longer" in it.text)
     check d{"controls"}.get_elems.all_it(it{"name"} == nil)
 
+suite "rigs":
+  test "a rig has an id of its own; a new rig's name doesn't repeat another's":
+    var d = new_doc()
+    check d.rig_id == ""
+    d.set_rig_id("abc")
+    check d.rig_id == "abc" and d["editor"] == %*{"id": "abc"}
+    uploads(d)                                   # the editor's notes never reach the pedal
+    check unused_name("Band rig", ["Band rig", "Band rig 2"]) == "Band rig 3"
+    check unused_name("Solo", ["Band rig"]) == "Solo"
+
 suite "the palette goes with the rig":
   test "a rig's palette is what the pedal gets; a light needs its colour":
     var d = example("snapshot-groups")

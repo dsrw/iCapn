@@ -50,7 +50,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
   "display":  { "show_state": true, "log_midi": "both" }, /* the home screen */
   "palette":  [ { "hex": "FF2B2B", "level": 10 }, ... ],  /* colour n is entry n; none: the default */
-  "editor":   { /* the editor's own notes; never lowered (§5a) */ }
+  "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
 }
 ```
 

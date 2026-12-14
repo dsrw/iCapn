@@ -251,3 +251,6 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 .prow input[type=color]{width:44px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
 fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;opacity:.6}
 .btn.connect{margin-left:8px}
+.menu .item.on{font-weight:600}
+.menu .item.danger{color:var(--bad, #c0392b)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}

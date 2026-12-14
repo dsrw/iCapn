@@ -255,9 +255,12 @@ What it costs, today:
   handler asks which.
 - An advanced control can't watch another advanced one directly; pickers offer
   the memory they share instead, so it never comes up as an error.
-- The pedal is the truth: when one is connected the editor opens what's on it;
-  browser drafts are for working offline, and if the pedal changed since a
-  draft, the editor shows which controls differ before sending.
+- The editor keeps several rigs (the name menu lists them; each has an id of
+  its own, `editor.id`, made when it's created). Examples and files open as
+  new rigs, so nothing replaces the one you're on; deleting one offers Undo.
+  Each rig has its own undo history, starting empty when it's opened.
+- Connecting to a pedal syncs the rig through a dialog when the two differ
+  (`PEDAL-CONNECT.md`).
 
 ## How it's built
 

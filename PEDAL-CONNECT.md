@@ -38,13 +38,26 @@ only needs bytes in and bytes out.
 
 - **The rig** is the document: gear, groups, pages, controls, the palette and
   the screen settings. It syncs when the editor connects (below).
-- **The pedal's own settings** (brightness, wireless ID, radio, MIDI thru,
-  battery charging) aren't synced: the editor and the pedal can each keep
-  their own, which is safe. A change made while connected goes to both. An
-  upload builds its `system.json` from the pedal's current one (as `rulesc
-  split` does), so a rig never resets them. (To look at more closely: where
-  the editor keeps its copy, and whether a "copy these to the pedal" is
-  wanted.)
+- **The pedal's own settings** aren't synced: the editor and the pedal can
+  each keep their own. A change made while connected goes to both. An upload
+  builds its `system.json` from the pedal's current one (as `rulesc split`
+  does), so a rig never resets them.
+
+Every setting the pedal keeps outside its controls, and whose it is:
+
+| setting | whose | why, and what to watch |
+|---|---|---|
+| palette | rig | lights are palette numbers; pedals don't share palettes |
+| show state, log MIDI (both/out/in/none) | rig | the home screen's layout; editing them on the pedal is a rig edit |
+| encoder use | rig | what the encoder does on the home screen; editing it on the pedal is a rig edit |
+| name | rig | the pedal shows the rig's name; the pedal itself is known by its unique ID |
+| brightness (and min/max) | pedal | the room you're in, not the rig |
+| show battery, battery charging | pedal | the hardware |
+| radio on, wireless ID | pedal | pairs with a Mate. Changing the ID while connected through that radio cuts the connection: say so first |
+| MIDI thru USB, thru DIN | pedal | how it's cabled. A rig that leans on thru (a DAW's clock to DIN gear) works only on a pedal set up for it |
+| default channel | pedal | a rig never uses it: every gear has a channel and an upload writes it into each record. It only fills in channels for switches set up on the pedal, and `merge` resolves those, so the fingerprint must too |
+| a jack's calibration | pedal | fits the expression pedal plugged in; an upload keeps the pedal's (standard and program-run jacks alike) |
+| boot message | rig, later | MIDI sent at power-on (a looper's resync ping) is about the gear. Today it's a pedal setting the editor doesn't show and the simulator never sends; it becomes the document's `start` actions once those are lowered |
 
 ## Syncing the rig
 
@@ -65,8 +78,8 @@ When the editor connects and the two rigs differ, it shows a dialog:
   new name, so nothing is lost. (That makes the editor a place with several
   rigs, not one draft: the name menu becomes a list of your rigs.)
 - **Newer means descended from**, not a later clock: the pedal has no clock.
-  Each rig has an id, made when it's created (a renamed rig gets a new one),
-  and a version, a fingerprint of its content. The editor keeps each rig's
+  Each rig has an id, made when it's created (the side kept under a new name
+  in a conflict gets a new one; changing a rig's name doesn't), and a version, a fingerprint of its content. The editor keeps each rig's
   recent versions; the pedal keeps the id and version it was last synced to,
   and notes when it's edited on the pedal. So:
   - the pedal's rig unchanged since its synced version, and that version is

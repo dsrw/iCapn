@@ -133,6 +133,24 @@ proc new_doc*(name = "My rig"): JsonNode =
   %*{"icapn": 1, "name": name, "gear": {}, "groups": {}, "controls": [],
      "display": {"show_state": true, "log_midi": "both"}}
 
+# --- rigs: the editor keeps several; each has an id of its own, made when it's created ----
+
+proc rig_id*(d: JsonNode): string = d{"editor"}{"id"}.get_str
+
+proc set_rig_id*(d: JsonNode, id: string) =
+  if d{"editor"} == nil or d["editor"].kind != JObject: d["editor"] = new_j_object()
+  d["editor"]["id"] = %id
+
+proc rig_name*(d: JsonNode): string = d{"name"}.get_str("My rig")
+
+proc unused_name*(name: string, names: openArray[string]): string =
+  ## `name`, or with a number after it if another rig has it.
+  result = name
+  var n = 2
+  while result in names:
+    result = name & " " & $n
+    inc n
+
 proc gear*(d: JsonNode, id: string): JsonNode = d{"gear"}{id}
 proc group*(d: JsonNode, id: string): JsonNode = d{"groups"}{id}
 

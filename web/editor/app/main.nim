@@ -12,7 +12,9 @@ import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check]
 
 const
-  Draft = "icapn-draft"
+  OldDraft = "icapn-draft"          ## the one document, before there were rigs
+  RigsKey = "icapn-rigs"            ## {"current": id, "order": [ids, last opened first]}
+  RigKey = "icapn-rig:"             ## & id: a rig
   ExampleDocs = [
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
@@ -25,6 +27,9 @@ const
 
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
 proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
+proc listen_storage(cb: proc (key: cstring)) {.importjs: "window.addEventListener('storage', (e) => #(e.key || ''))".}
+proc storage_drop(key: cstring) {.importjs: "((k) => { try { localStorage.removeItem(k); } catch (e) {} })(#)".}
+proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16))()".}
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
 proc clear_timeout(t: int) {.importjs: "clearTimeout(#)".}
 proc listen(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {passive: false})".}
@@ -133,7 +138,8 @@ var
   picking: Pick
   group_edit = ""           ## a group while choosing its gear
   notice = ""
-  notice_undo = false
+  notice_act: proc ()           ## the notice's button ("Undo"), if any
+  rig_order: seq[string]        ## the rigs' ids, last opened first (the current one first)
   notice_timer = 0
   up: Upload                ## what the simulator boots with, or why it can't
   probs: seq[Problem]
@@ -152,9 +158,9 @@ var
   g_knob: Table[string, int]      ## "gear.knob"
   midi_log: seq[string]           ## newest last
 
-proc say(text: string, with_undo = false) =
+proc say(text: string, act: proc () = nil) =
   notice = text
-  notice_undo = with_undo
+  notice_act = act
   clear_timeout(notice_timer)
   notice_timer = set_timeout(proc () = notice = ""; redraw(), 6000)
 
@@ -206,7 +212,7 @@ proc valid_sel() =
 proc changed() =
   probs = problems(doc, label_chars())
   up = pedal_upload(sim_doc(doc))
-  storage_set(Draft, cstring(doc.pretty))
+  storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
   valid_sel()
   restart_sim()
 
@@ -251,20 +257,120 @@ proc relabel(d: JsonNode) =
     c.drop "short"
     c.drop "name"
 
-proc load(d: JsonNode, keep_history = false) =
-  var x = d
-  if x == nil or x.kind != JObject or x{"icapn"}.get_int(0) != 1:
-    x = parse_json(ExampleDocs[0][2])
-  x.relabel
-  if keep_history: commit(x)
-  else:
-    doc = x
-    past = @[]
-    future = @[]
-    changed()
+proc save_rigs() =
+  storage_set(RigsKey, cstring($(%*{"current": doc.rig_id, "order": rig_order})))
+
+proc stored_rig(id: string): JsonNode =
+  let t = $storage_get(cstring(RigKey & id))
+  if t == "": return nil
+  try:
+    result = parse_json(t)
+    if result.kind != JObject or result{"icapn"}.get_int(0) != 1: result = nil
+  except: result = nil
+
+proc rig_names(): seq[string] =
+  for id in rig_order:
+    let d = stored_rig(id)
+    if d != nil: result.add d.rig_name
+
+proc show(d: JsonNode) =
+  ## Open a rig: its own undo history starts empty.
+  d.relabel
+  doc = d
+  past = @[]
+  future = @[]
   sel = Sel()
   hist = @[]
   page = cur_page()
+  picking = nil
+  group_edit = ""
+  open_menu = ""
+  notice = ""                   # an Undo offered for another rig mustn't act on this one
+  notice_act = nil
+  rig_order.keep_it_if(it != d.rig_id)
+  rig_order.insert(d.rig_id, 0)
+  save_rigs()
+  changed()
+
+proc open_rig(id: string) =
+  if id == doc.rig_id: return
+  let d = stored_rig(id)
+  if d == nil:
+    rig_order.keep_it_if(it != id)
+    save_rigs()
+    say("That rig couldn't be read.")
+    return
+  if d.rig_id != id: d.set_rig_id(id)
+  show(d)
+
+proc add_rig(d: JsonNode, name = "") =
+  ## A new rig, opened. (Its id is new even when the file it came from had one.)
+  var x = d
+  if x == nil or x.kind != JObject or x{"icapn"}.get_int(0) != 1: x = parse_json(ExampleDocs[0][2])
+  x = x.copy
+  x.set_rig_id($fresh_id())
+  x["name"] = %unused_name(if name != "": name else: x.rig_name, rig_names())
+  show(x)
+
+proc delete_rig() =
+  ## This rig goes (Undo brings it back); the last opened before it opens.
+  let gone = doc.copy
+  storage_drop(cstring(RigKey & doc.rig_id))
+  rig_order.keep_it_if(it != doc.rig_id)
+  var next: JsonNode = nil
+  while next == nil and rig_order.len > 0:
+    next = stored_rig(rig_order[0])
+    if next == nil: rig_order.delete 0
+  if next == nil: add_rig(new_doc("My rig"))
+  else: show(next)
+  say("Deleted " & gone.rig_name & ".", proc () = show(gone))
+
+proc storage_changed(key: string) =
+  ## Another tab changed the stored rigs: follow it (the rig open here, too).
+  if key == RigsKey:
+    let t = $storage_get(RigsKey)
+    if t == "": return
+    var order: seq[string]
+    try:
+      for x in parse_json(t){"order"}.get_elems: order.add x.get_str
+    except: return
+    order.keep_it_if(it != doc.rig_id)
+    rig_order = @[doc.rig_id] & order
+  elif key == RigKey & doc.rig_id:
+    let d = stored_rig(doc.rig_id)
+    if d == nil: return
+    if d != doc:
+      show(d)
+      say("This rig was changed in another tab; it's shown as it is now.")
+  redraw()
+
+proc start_rigs() =
+  ## The rigs as stored; the one draft from before there were rigs becomes the first.
+  let t = $storage_get(RigsKey)
+  if t != "":
+    try:
+      for x in parse_json(t){"order"}.get_elems: rig_order.add x.get_str
+    except: discard           # (in the browser a bad parse is a JS error, not a CatchableError)
+  var d: JsonNode = nil
+  if rig_order.len == 0:
+    let t = $storage_get(OldDraft)
+    if t != "":
+      try: d = parse_json(t)
+      except: discard
+      if d != nil and (d.kind != JObject or d{"icapn"}.get_int(0) != 1): d = nil
+    if d == nil: d = parse_json(ExampleDocs[0][2])
+    d.set_rig_id($fresh_id())
+    show(d)
+    storage_drop(OldDraft)
+    return
+  while rig_order.len > 0:
+    d = stored_rig(rig_order[0])
+    if d != nil: break
+    rig_order.delete 0
+  if d == nil: add_rig(nil)
+  else:
+    if d.rig_id != rig_order[0]: d.set_rig_id(rig_order[0])
+    show(d)
 
 # --- the simulator -----------------------------------------------------------------------------
 
@@ -763,18 +869,31 @@ proc page_tabs(rel: seq[(string, string)]): VNode =
 
 proc example_item(k: int): VNode =
   button_to(ExampleDocs[k][1], proc () =
-    load(parse_json(ExampleDocs[k][2]), keep_history = true)
-    open_menu = "", "item")
+    add_rig(parse_json(ExampleDocs[k][2])), "item",
+    "A copy of the example, as a rig of your own")
+
+proc rig_item(id: string): VNode =
+  let d = stored_rig(id)
+  let here = id == doc.rig_id
+  let name = if here: doc.rig_name elif d != nil: d.rig_name else: "(unreadable)"
+  buildHtml(button(class = if here: "item on" else: "item", `aria-current` = (if here: "true" else: "false"))):
+    text (if here: "✓ " else: "") & name
+    proc onclick(ev: Event, n: VNode) =
+      open_menu = ""
+      open_rig(id)
 
 proc name_menu(): VNode =
   buildHtml(tdiv(class = "menu")):
     label(class = "field"):
       text "Name"
-      text_in(doc{"name"}.get_str("My rig"), "Name", proc (v: string) =
+      text_in(doc.rig_name, "Name", proc (v: string) =
         edit(proc (d: JsonNode) = d["name"] = %(if v == "": "My rig" else: v)))
-    button_to("New, empty", proc () =
-      load(new_doc(), keep_history = true)
-      open_menu = "", "item")
+    h6: text "Your rigs"
+    for id in rig_order: rig_item(id)
+    hr()
+    button_to("+ New rig", proc () = add_rig(new_doc(), "My rig"), "item")
+    button_to("Duplicate", proc () = add_rig(doc, doc.rig_name & " copy"), "item")
+    button_to("Delete this rig", proc () = delete_rig(), "item danger")
     h6: text "Examples"
     for k in 0 ..< ExampleDocs.len: example_item(k)
     h6: text "File"
@@ -784,12 +903,12 @@ proc name_menu(): VNode =
         try:
           let d = parse_json($t)
           if d{"icapn"}.get_int(0) != 1: say("That file isn't an iCap'n document.")
-          else: load(d, keep_history = true)
-        except CatchableError: say("That file isn't JSON.")
-        redraw()), "item")
+          else: add_rig(d)
+        except: say("That file isn't JSON.")
+        redraw()), "item", "Opens as a new rig")
     button_to("Save as a file", proc () =
       open_menu = ""
-      download(cstring(slug_file(doc{"name"}.get_str("my-rig")) & ".json"), cstring(doc.pretty)), "item")
+      download(cstring(slug_file(doc.rig_name) & ".json"), cstring(doc.pretty)), "item")
 
 proc problem_sel(p: Problem): (Sel, string) =
   ## Where a problem is: what to select, and the page.
@@ -830,8 +949,8 @@ proc left(): VNode =
     tdiv(class = "bar"):
       span(class = "brand"): text "iCap'n"
       tdiv(class = "menuwrap"):
-        button(class = "docname", title = "Name, examples, files"):
-          text doc{"name"}.get_str("My rig") & " ▾"
+        button(class = "docname", title = "Your rigs, examples, files"):
+          text doc.rig_name & " ▾"
           proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "name": "" else: "name")
         if open_menu == "name": name_menu()
       button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0):
@@ -1220,7 +1339,7 @@ proc switch_panel(i: int): VNode =
       tdiv(class = "danger-zone"):
         button_to("Clear this switch", proc () =
           edit(proc (d: JsonNode) = d.clear_control(d.control(s, pg)))
-          say("Cleared switch " & $i & ".", true), "btn danger")
+          say("Cleared switch " & $i & ".", undo), "btn danger")
 
 proc elsewhere_item(pg: string, i: int, c: JsonNode): VNode =
   ## A switch on another page.
@@ -1468,7 +1587,7 @@ proc gear_panel(id: string): VNode =
       button_to("Delete " & g.name_of(id), proc () =
         let name = g.name_of(id)
         edit(proc (d: JsonNode) = d.delete_gear(id))
-        say("Deleted " & name & ".", true), "btn danger")
+        say("Deleted " & name & ".", undo), "btn danger")
 
 proc group_panel(id: string): VNode =
   let gr = doc.group(id)
@@ -1495,7 +1614,7 @@ proc group_panel(id: string): VNode =
         let name = gr.name_of(id)
         group_edit = ""
         edit(proc (d: JsonNode) = d.delete_group(id))
-        say("Deleted " & name & ".", true), "btn danger")
+        say("Deleted " & name & ".", undo), "btn danger")
 
 proc moves_knob(gid, kid: string): JsonNode =
   %*{"op": "knob", "gear": gid, "knob": kid, "value": {"input": "position"}}
@@ -1671,7 +1790,7 @@ proc page_panel(id: string): VNode =
           edit(proc (d: JsonNode) = d.delete_page(id))
           page = doc.page_ids[0]
           sel = Sel(t: "page", id: page)
-          say("Deleted the page " & name & ".", true), "btn danger")
+          say("Deleted the page " & name & ".", undo), "btn danger")
 
 proc level_choices(): seq[(string, string)] =
   result.add ("0", "Off")
@@ -1814,10 +1933,12 @@ proc render(): VNode =
     if notice != "":
       tdiv(class = "notice", role = "status"):
         span: text notice
-        if notice_undo:
+        if notice_act != nil:
           button_to("Undo", proc () =
-            undo()
-            notice = "", "btn link")
+            let act = notice_act
+            notice = ""
+            notice_act = nil
+            act(), "btn link")
 
 proc after_render() =
   var pairs: seq[cstring]
@@ -1837,12 +1958,8 @@ proc after_render() =
 
 proc start() =
   dev = dev_flag()
-  var d: JsonNode = nil
-  let t = $storage_get(Draft)
-  if t != "":
-    try: d = parse_json(t)
-    except CatchableError: discard
-  load(d)
+  start_rigs()
+  listen_storage(proc (key: cstring) = storage_changed($key))
   # Play: switches, the jacks' switches, the push and the encoder's buttons are pressed
   # while held, wherever the pointer goes before it's let go.
   listen("pointerdown", proc (ev: Event) =
