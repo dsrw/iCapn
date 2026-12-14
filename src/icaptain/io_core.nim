@@ -581,7 +581,7 @@ proc tick*(self: var IoApp): bool =
     self.engine.battery_pct = self.hal.read_battery_pct()
     self.engine.on_usb = self.hal.usb_powered()
     self.sense_at = now + SENSE_MS
-  when defined(pico):
+  when defined(pico) or defined(sim_host):
     # Battery-presence probe by decay slope, non-blocking: drop charge-enable,
     # read the sense node early and late; an empty socket's cap bleeds, a real
     # pack holds flat (see hal_pico). Spread across passes, never a busy wait.

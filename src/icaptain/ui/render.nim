@@ -17,7 +17,9 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-when defined(use_lvgl): import ../hal/pico/display
+when defined(use_lvgl):
+  when defined(sim_host): import ../hal/host/display   # the simulator's host build
+  else: import ../hal/pico/display
 
 const
   W = 240'i16
@@ -877,7 +879,7 @@ proc draw*(ui: Ui, eng: Engine) =
   ## core1 whenever the frame signature changes; core1's loop separately drives
   ## LVGL's clock (lv_tick_inc) and pump (lv_timer_handler) EVERY iteration, so
   ## animations advance and invalidations flush even between signature changes.
-  when not defined(pico):
+  when not (defined(pico) or defined(sim_host)):
     # Host/single-core: feed LVGL its clock + run its timers here, since there is
     # no separate render loop.
     let now = eng.ticks_ms
@@ -993,6 +995,6 @@ proc draw*(ui: Ui, eng: Engine) =
   # The shared title bar (every retained screen that has one built it).
   update_header(g_header, header_title(ui, eng), eng)
 
-  when not defined(pico):
+  when not (defined(pico) or defined(sim_host)):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
     discard lv_timer_handler()

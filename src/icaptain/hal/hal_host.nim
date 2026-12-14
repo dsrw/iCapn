@@ -1,0 +1,172 @@
+## Host HAL backend (included by hal.nim on `-d:sim_host` builds): the
+## firmware's own code run on a host (the simulator's wasm build,
+## `sim/host/`), with no CPU emulated. The hardware is plain memory
+## (`host/state.nim`) the host writes inputs into and reads outputs from between
+## passes; the display is LVGL flushing into a framebuffer (`host/display.nim`).
+##
+## What it reads mirrors the RP2040 HAL's arithmetic (ADC averaging and scaling,
+## the battery divider), so the firmware sees the same numbers it does under the
+## emulator. Not modelled: the radio (no module answers), DIN, real flash.
+
+import ./host/state
+
+const
+  ADC_FULL = 4095      ## 12-bit ADC, as on the RP2040
+  ADC_REF_MV = 3300
+  BATT_DIV_NUM = 345   ## adc_mv = vbat_mv * 0.345 (hal_pico.nim)
+  BATT_EMPTY_MV = 2000
+  BATT_FULL_MV = 2900
+  # The battery-presence probe's timing (io_core.nim; hal_pico.nim has the why).
+  BATT_EARLY_MS* = 250'u32
+  BATT_LATE_MS*  = 900'u32
+  BATT_DROP_MV*  = 350
+  BATT_ABSENT_MV* = 700
+  BATT_PROBE_MS* = 8000'u32
+  BATT_FIRST_PROBE_MS* = 3000'u32
+
+type
+  MidiParser = object
+    ## Running-status MIDI byte parser (as hal_pico.nim's).
+    status: uint8
+    data1: uint8
+    have_d1: bool
+
+  Hal* = object
+    board*: Board
+    pixels*: seq[Color]
+    midi_in_queue*: seq[HalMidiIn]
+    usb_parser: MidiParser
+    usb_sysex: SysexAssembler
+    sysex_in_queue: seq[HalSysex]
+
+proc init*(_: typedesc[Hal], board: Board): Hal =
+  ## The host sizes `host_io` for the board (`host_io_reset`) before this.
+  result.board = board
+  result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+
+proc deinit*(self: var Hal) = discard
+proc usb_task*(self: var Hal) = discard
+
+proc ticks_ms*(self: Hal): uint32 = uint32(host_io.now_us div 1000)
+
+proc read_switches*(self: Hal): seq[bool] =
+  result = new_seq[bool](self.board.switch_count)
+  for i in 0 ..< min(result.len, host_io.switches.len):
+    result[i] = host_io.switches[i]
+
+proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =
+  if not self.board.encoder.present: return (0, false, 0)
+  result = (host_io.enc_delta, host_io.enc_pushed, host_io.enc_presses)
+  host_io.enc_delta = 0
+  host_io.enc_presses = 0
+
+proc set_pixel*(self: var Hal, index: int, color: Color) =
+  if index >= 0 and index < self.pixels.len: self.pixels[index] = color
+
+proc show_pixels*(self: var Hal) =
+  for i, c in self.pixels:
+    if i >= host_io.pixels.len: break
+    let w = (uint32(c.r) shl 16) or (uint32(c.g) shl 8) or uint32(c.b)
+    if host_io.pixels[i] != w:
+      host_io.pixels[i] = w
+      host_io.pixels_dirty = true
+
+proc read_adc*(self: Hal, channel: int): int =
+  ## Expression channel -> 0..127, as hal_pico's 16-sample average scales it.
+  if channel < 0 or channel >= host_io.exp_raw.len: return 0
+  clamp(host_io.exp_raw[channel], 0, ADC_FULL) * 127 div ADC_FULL
+
+proc read_battery_mv*(self: Hal): int =
+  if not self.board.battery_adc.is_known: return 0
+  # The sense divider onto the 12-bit ADC and back, rounding as the RP2040 does.
+  let raw = clamp(int(float(host_io.battery_mv) * 0.345 * float(ADC_FULL) / float(ADC_REF_MV) + 0.5),
+                  0, ADC_FULL)
+  (raw * ADC_REF_MV div ADC_FULL) * 1000 div BATT_DIV_NUM
+
+proc read_battery_pct*(self: Hal): int =
+  if not self.board.battery_adc.is_known: return 100
+  clamp((self.read_battery_mv() - BATT_EMPTY_MV) * 100 div (BATT_FULL_MV - BATT_EMPTY_MV), 0, 100)
+
+proc usb_powered*(self: Hal): bool = host_io.on_usb
+
+proc battery_present_slope*(early_mv, late_mv: int): bool =
+  (early_mv - late_mv) < BATT_DROP_MV and early_mv > BATT_ABSENT_MV
+
+proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
+  ## USB MIDI goes to the host; the radio and DIN go nowhere.
+  if port == PORT_USB: host_io.midi_out.add bytes
+
+proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
+  if b >= 0xF8'u8: return
+  if (b and 0x80'u8) != 0:
+    let hi = b and 0xF0'u8
+    if hi in [0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xC0'u8, 0xD0'u8, 0xE0'u8]:
+      parser.status = b
+      parser.have_d1 = false
+    else:
+      parser.status = 0
+    return
+  if parser.status == 0: return
+  let hi = parser.status and 0xF0'u8
+  let ch = int(parser.status and 0x0F'u8) + 1
+  case hi
+  of 0xC0'u8:
+    self.midi_in_queue.add HalMidiIn(msg: program_change(ch, b and 0x7F'u8), port: port)
+  of 0xD0'u8: discard
+  of 0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xE0'u8:
+    if not parser.have_d1:
+      parser.data1 = b and 0x7F'u8
+      parser.have_d1 = true
+    else:
+      let d1 = parser.data1
+      let d2 = b and 0x7F'u8
+      parser.have_d1 = false
+      case hi
+      of 0xB0'u8: self.midi_in_queue.add HalMidiIn(msg: cc(ch, d1, d2), port: port)
+      of 0x90'u8:
+        let m = (if d2 == 0: note_off(ch, d1) else: note_on(ch, d1, d2))
+        self.midi_in_queue.add HalMidiIn(msg: m, port: port)
+      of 0x80'u8: self.midi_in_queue.add HalMidiIn(msg: note_off(ch, d1, d2), port: port)
+      else: discard
+  else: discard
+
+proc midi_poll*(self: var Hal): seq[HalMidiIn] =
+  for b in host_io.midi_in:
+    if self.usb_sysex.feed(b):
+      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.buf, port: PORT_USB)
+    self.feed(self.usb_parser, b, PORT_USB)
+  host_io.midi_in.set_len(0)
+  result = self.midi_in_queue
+  self.midi_in_queue = @[]
+
+proc sysex_poll*(self: var Hal): seq[HalSysex] =
+  result = self.sysex_in_queue
+  self.sysex_in_queue = @[]
+
+proc reboot*(self: var Hal) = host_io.rebooted = true
+
+proc serial_write*(self: var Hal, text: string) =
+  if host_io.serial.len < 65536: host_io.serial.add text
+
+proc backlight_set*(self: var Hal, percent: int) = host_io.backlight = percent
+
+proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
+  ## No radio module answers here (as under the emulator).
+  false
+
+proc charge_enable*(self: var Hal, on: bool) = host_io.charging = on
+
+# --- flash: the config and the rules program, held by the host ------------------
+
+proc flash_save*(self: Hal, payload: string) = host_io.config = payload
+proc flash_load*(self: Hal): string = host_io.config
+proc flash_clear*(self: Hal) = host_io.config = ""
+
+proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
+  if host_io.rules.len == 0: (nil, 0)
+  else: (cast[ptr UncheckedArray[uint8]](host_io.rules[0].addr), host_io.rules.len)
+
+proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+  if 12 + program.len > 16 * 1024: return false   # the device's flash region
+  host_io.rules = @program
+  true
