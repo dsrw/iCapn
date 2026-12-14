@@ -963,6 +963,11 @@ proc playable*(doc: JsonNode): JsonNode =
   ## switch's knobs to edit filled in, nothing only the editor keeps.
   let d = doc.copy
   d.drop "editor"
+  if d{"start"} != nil:                       # start steps, the same as a control's
+    var keep = new_j_array()
+    for a in d["start"]:
+      if d.step_missing(a) == "": keep.add a
+    if keep.len == 0: d.drop "start" else: d["start"] = keep
   var hold = false
   for c in d{"controls"}.get_elems:
     if c.momentary:
@@ -1010,6 +1015,9 @@ proc describe*(d: JsonNode, c: JsonNode): string =
 proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
   ## What keeps parts of the document from reaching the pedal (and, given
   ## how much of a label the pedal shows, labels it would cut short).
+  for k, a in d{"start"}.get_elems:
+    let m = d.step_missing(a)
+    if m != "": result.add Problem(what: "start", text: "Start step " & $(k + 1) & " " & m & ".")
   for c in d{"controls"}.get_elems:
     let what = d.describe(c)
     if label_chars > 0 and c{"label"}.get_str.len > label_chars:

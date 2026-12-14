@@ -268,6 +268,16 @@ suite "labels":
     check problems(d, label_chars()).any_it("longer" in it.text)
     check d{"controls"}.get_elems.all_it(it{"name"} == nil)
 
+suite "start steps":
+  test "an unfinished start step is left out, as a control's is":
+    var d = example("band-rig")
+    d["start"] = %*[{"op": "toggle"}]
+    check d.problems.len >= 0
+    uploads(d)
+    d["start"] = %*[{"op": "toggle"}, {"op": "turn", "gear": "reverb", "on": true}]
+    uploads(d)
+    check playable(d)["start"].len == 1
+
 suite "groups that show":
   test "a group added to a cycle shows on the pedal; one that's applied doesn't":
     var d = new_doc()
