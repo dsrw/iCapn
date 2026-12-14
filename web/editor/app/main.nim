@@ -1673,6 +1673,16 @@ proc gear_panel(id: string): VNode =
       text "MIDI channel"
       choice($g{"channel"}.get_int(1), channels, "MIDI channel", proc (v: string) =
         upd(proc (g: JsonNode) = g["channel"] = %parse_int(v)))
+    label(class = "field"):
+      text "Sends to"
+      choice(g{"output"}.get_str("both"), @[("both", "USB and MIDI out"), ("usb", "USB only"), ("din", "MIDI out only")],
+             "Sends to", proc (v: string) =
+        upd(proc (g: JsonNode) =
+          if v == "both":
+            if g{"output"} != nil: g.delete "output"
+          else: g["output"] = %v))
+    if g{"output"}.get_str("") == "din":
+      hint("MIDI out: the 5-pin jack and the wireless link to a Mate.")
     if not g.does_nothing:
       label(class = "field"):
         input(`type` = "checkbox", checked = g{"follows"}.get_bool(false)):
