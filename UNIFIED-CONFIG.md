@@ -31,12 +31,15 @@ in one of two shapes.
 
 **Standard control:** the same fields as today's `controls.json` switch record,
 with `kind` and `index` added. It has no `on` handlers and no `color` /
-`label` / `blink` expressions.
+`label` / `blink` expressions. A switch names what it controls instead of
+holding numbers: `effect` (whose on/off CC it sends) and `on_actions` /
+`off_actions` for its extra messages (`ADVANCED-EDITOR.md`, "The rig").
+`split` writes the numbers the pedal stores; `merge` finds the things again.
 
 ```jsonc
 { "kind": "switch", "index": 1, "name": "Drive", "short": "DRV",
-  "mode": "toggle", "channel": "default", "cc": 20,
-  "on_messages": [], "off_messages": [],
+  "mode": "toggle", "effect": "drive",
+  "on_actions": [{ "ref": "daw", "action": "play" }],
   "feedback_mode": "midi", "on_color": 12, "off_color": 1 }
 ```
 
@@ -50,7 +53,9 @@ reactive `color` / `label` / `blink` expressions.
 ```
 
 The rest of the DSL (`bindings`, `state`, `groups`, `scenes`, `snapshots`,
-`on_midi`, `param_edit`) is used only by advanced controls.
+`on_midi`, `param_edit`) is stored with the advanced source. Standard switches
+name `bindings` too, so the source is stored whenever there are any, even
+with no advanced controls.
 
 The document's `device` block isn't stored. The advanced editor fills it from
 the system settings, so `default_channel` has one home.

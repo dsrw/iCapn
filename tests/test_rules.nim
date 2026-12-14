@@ -482,6 +482,64 @@ suite "documents":
     prev["switches"].elems[0] = %*{"name": "Old", "advanced": true}
     check not parse_json(split(doc, prev).controls)["switches"][0]{"advanced"}.get_bool(false)
 
+  test "a standard switch's things become its numbers, and come back as the things":
+    let doc = %*{
+      "bindings": {
+        "reverb": {"name": "Reverb", "bypass": {"type": "cc", "channel": 2, "cc": 40}},
+        "daw": {"name": "DAW", "actions": [
+          {"id": "play", "name": "Play", "midi": {"type": "cc", "cc": 115, "value": 127}},
+          {"id": "stop", "name": "Stop", "midi": {"type": "note", "note": 60, "velocity": 100}}]}},
+      "controls": [{"kind": "switch", "index": 1, "name": "Verb", "mode": "toggle", "effect": "reverb",
+                    "on_actions": [{"ref": "daw", "action": "play"}],
+                    "off_actions": [{"ref": "daw", "action": "stop"}, {"ref": "reverb", "action": "off"}]}]}
+    let sp = split(doc, base_controls(), default_channel = 3)
+    let sw = parse_json(sp.controls)["switches"][0]
+    check sw["cc"].get_int == 40 and sw["channel"].get_int == 2
+    check not sw.has_key("effect")
+    check sw["on_messages"] == %*[{"type": "cc", "channel": 3, "data1": 115, "data2": 127}]
+    check sw["off_messages"] == %*[{"type": "note_on", "channel": 3, "data1": 60, "data2": 100},
+                                   {"type": "cc", "channel": 2, "data1": 40, "data2": 0}]
+    # nothing advanced, but the rig is kept with the source
+    check sp.advanced.len == 0 and sp.source != ""
+    let (back, _) = merge(sp.controls, source_json(sp.source), %*{"default_channel": 3})
+    let b1 = back["controls"][0]
+    check b1["effect"].get_str == "reverb"
+    check b1["on_actions"] == doc["controls"][0]["on_actions"]
+    check b1["off_actions"] == doc["controls"][0]["off_actions"]
+    # the pedal's other switches, on CCs of their own, get effects of their own
+    let b2 = back["controls"][1]
+    check back["bindings"][b2["effect"].get_str]["bypass"]["cc"].get_int == 2
+
+  test "a number changed on the pedal lands on what it now matches, or on something new":
+    let doc = %*{"bindings": {"a": {"bypass": {"type": "cc", "cc": 20}}, "b": {"bypass": {"type": "cc", "cc": 21}}},
+                 "controls": [{"kind": "switch", "index": 1, "mode": "toggle", "effect": "a"}]}
+    let sp = split(doc, base_controls())
+    var ctl = parse_json(sp.controls)
+    ctl["switches"][0]["cc"] = %21
+    check merge($ctl, source_json(sp.source)).doc["controls"][0]["effect"].get_str == "b"
+    ctl["switches"][0]["cc"] = %22
+    ctl["switches"][0]["on_messages"] = %*[{"type": "pc", "channel": 1, "data1": 5, "data2": 0}]
+    let d = merge($ctl, source_json(sp.source)).doc
+    let e = d["controls"][0]["effect"].get_str
+    check e notin ["a", "b"] and d["bindings"][e]["bypass"]["cc"].get_int == 22
+    check d["controls"][0]["on_actions"] == %*[{"ref": "midi", "action": "pc_5"}]
+    check d["bindings"]["midi"]["actions"][0]["midi"] == %*{"type": "pc", "program": 5}
+
+  test "a step does a thing's action; a missing one is an error":
+    let tree = %*{
+      "bindings": {"fx": {"bypass": {"type": "cc", "cc": 20}, "state": "fx_on"},
+                   "daw": {"actions": [{"id": "play", "midi": {"type": "cc", "cc": 115, "value": 127}}]}},
+      "state": [{"id": "fx_on", "type": "bool", "default": false}],
+      "controls": [{"id": "s", "kind": "switch", "index": 1, "on": {"press": [
+        {"op": "send", "ref": "daw", "action": "play"}, {"op": "send", "ref": "fx", "action": "on"}]}}]}
+    var (bytes, _) = compile(tree)
+    check load(bytes).verify == ""
+    var bad = tree.copy
+    bad["controls"][0]["on"]["press"][0]["action"] = %"rewind"
+    expect CompileError: discard compile(bad)
+    let sdoc = %*{"controls": [{"kind": "switch", "index": 1, "mode": "toggle", "effect": "nope"}]}
+    expect DocumentError: check_standard(sdoc)
+
   test "merge reads a pedal back as one document":
     var doc = parse_json(BridgeTree)
     doc["controls"].add %*{"kind": "switch", "index": 1, "mode": "toggle", "cc": 20}
@@ -497,11 +555,20 @@ suite "documents":
     check kinds == @["1s", "2s", "3a"]
     let sw3 = back["controls"][2]
     check sw3["name"].get_str == "Scene" and sw3.has_key("on")
-    # ...and it splits to the same program (the new name changes only the hash)
-    var again = split(back, base_controls()).program
-    var orig = sp.program
+    # The standard switches' numbers come back as things: switch 1's CC 20 as
+    # an effect it turns on and off.
+    let sw1 = back["controls"][0]
+    check not sw1.has_key("cc")
+    check back["bindings"][sw1["effect"].get_str]["bypass"]["cc"].get_int == 20
+    # ...and it splits to the same program as without the rename (the new
+    # name changes only the hash), with switch 1 on CC 20 again
+    let (plain, _) = merge(sp.controls, source_json(sp.source))
+    let sp2 = split(back, base_controls())
+    var again = sp2.program
+    var orig = split(plain, base_controls()).program
     stamp(again, ""); stamp(orig, "")
     check again == orig
+    check parse_json(sp2.controls)["switches"][0]["cc"].get_int == 20
 
   test "a switch made standard on the pedal drops out of the document":
     let sp = split(parse_json(BridgeTree), base_controls())

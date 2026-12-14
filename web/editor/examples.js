@@ -1076,6 +1076,36 @@ window.ICAPN_EXAMPLES = {
    "name": "Bridge demo",
    "default_channel": 1
   },
+  "bindings": {
+   "drive": {
+    "name": "Drive",
+    "bypass": {
+     "type": "cc",
+     "cc": 20
+    },
+    "state": "drive_on"
+   },
+   "boost": {
+    "name": "Boost",
+    "bypass": {
+     "type": "cc",
+     "cc": 21
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
   "controls": [
    {
     "kind": "switch",
@@ -1083,8 +1113,7 @@ window.ICAPN_EXAMPLES = {
     "name": "Drive",
     "short": "DRV",
     "mode": "toggle",
-    "channel": "default",
-    "cc": 20,
+    "effect": "drive",
     "feedback_mode": "auto",
     "on_color": 10,
     "off_color": 2
@@ -1095,8 +1124,7 @@ window.ICAPN_EXAMPLES = {
     "name": "Boost",
     "short": "BST",
     "mode": "toggle",
-    "channel": "default",
-    "cc": 21,
+    "effect": "boost",
     "feedback_mode": "auto",
     "on_color": 11,
     "off_color": 2

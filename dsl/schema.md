@@ -69,6 +69,10 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
   stomp button that touch the same effect share **one truth** and both LEDs stay correct.
 - `params[]` — editable params for param-edit mode (also referenced by a control's `params`).
 - `position` — CC that carries an expression pedal's continuous position.
+- `actions[]` — named messages sent as they are: `{"id":"play","name":"Play","midi":{"type":"cc","cc":115,"value":127}}`.
+  A binding with only actions is gear (a DAW, a keyboard). An action is referred to as
+  `{"ref": bindingId, "action": actionId}`; an effect's built-in actions are `"on"` and `"off"`.
+- `name` — what the editor calls it.
 
 ### 2.2 `state[]` — named state (persistent + cross-switch)
 ```jsonc
@@ -220,7 +224,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `toggle` | `{"op":"toggle","target":stateId}` | flip a bool |
 | `cycle` | `{"op":"cycle","target":enumStateId}` | advance enum to next value (wraps) |
 | `select` | `{"op":"select","group":groupId,"value":expr}` | set a radio group's active member |
-| `send` | `{"op":"send","midi":midi}` | emit a MIDI message |
+| `send` | `{"op":"send","midi":midi}` or `{"op":"send","ref":bindingId,"action":actionId}` | emit a MIDI message, or a binding's action (`"on"` / `"off"` work as `effect`) |
 | `effect` | `{"op":"effect","ref":effectId,"on":expr}` | send `bindings[ref].bypass` with on/off |
 | `apply_scene` | `{"op":"apply_scene","scene":expr,"touch_amp":true}` | turn scene's effects on, others (scene-managed) off; set amp if `touch_amp` |
 | `clear_scene` | `{"op":"clear_scene","scene":expr}` | turn the scene's listed effects **off**; leave amp |

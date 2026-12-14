@@ -175,3 +175,10 @@ td .in.num{width:4.2em}
 .wirechip.fol{background:color-mix(in srgb,var(--blue) 22%,var(--panel));color:var(--ink);border:1px solid var(--blue)}
 .hub{white-space:nowrap;border-radius:14px;background:color-mix(in srgb,var(--blue) 22%,var(--panel));color:var(--ink);border:1px solid var(--blue)}
 .toast{z-index:30}
+/* gear: a box of named actions */
+.stomp.gear{min-height:72px}
+.stomp.gear .acts{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.stomp.gear .acts small{border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.note.bad{color:var(--danger, #c33)}
+table.actions td:not(:first-child) .in{width:auto;min-width:0;max-width:4.4em;padding-left:4px;padding-right:2px}
+table.actions td:first-child input{min-width:6em}

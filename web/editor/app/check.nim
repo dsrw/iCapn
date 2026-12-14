@@ -15,6 +15,7 @@ proc advanced_tree*(doc: JsonNode): JsonNode =
 proc check_doc*(doc: JsonNode): string =
   ## "" when the document compiles and the program verifies, else why not.
   try:
+    check_standard(doc)
     var (bytes, _) = compile(advanced_tree(doc))
     let prog =
       when defined(js): Program.init(bytes)

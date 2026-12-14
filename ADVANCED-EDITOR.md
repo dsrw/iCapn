@@ -23,7 +23,9 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 | UI | Document |
 |---|---|
-| effect | `bindings` entry |
+| effect | `bindings` entry with an on/off message (`bypass`) |
+| gear | `bindings` entry with only `actions` |
+| action | an `actions` entry, or an effect's "on" / "off" |
 | group | `groups` entry; its mode is its `kind` |
 | one at a time | `"kind": "radio"`, plus its enum state |
 | any combination | `"kind": "set"` |
@@ -55,6 +57,48 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   opens in the same panel with the same step lists.
 
 ## The rig
+
+The rig is the gear the pedal controls, and every control controls something
+in it: nothing on the pedal sends a bare message. A message belongs to the
+thing it's for, so a switch says what it controls ("turns Reverb on and off",
+"press: Play on the DAW"), and changing a number in the rig changes it for
+every control that uses it. Settled 2026-12-14.
+
+- **Things** are `bindings` entries. Each may have:
+  - an on/off message (`bypass`): it's an **effect**, a stompbox with an on/off
+    memory;
+  - **actions** (`actions`: `[{"id", "name", "midi"}]`): named messages, sent
+    as they are ("Play" = CC 115 127, "Middle C", "Preset 3");
+  - a pick message (`select`), a position (`position`), params (`params`), as
+    before.
+  A thing with actions and no on/off is **gear** (a DAW, a keyboard, a
+  looper), drawn as a box of its actions. Every thing's actions include its
+  built-in ones: an effect's "on" and "off".
+- **Referring to one:** a standard switch's `effect` is the effect it turns on
+  and off (toggle) or holds on (momentary); its `on_actions` / `off_actions`
+  (`[{"ref", "action"}]`) are the actions it also does when it goes on and
+  off. A step sends one with `{"op": "send", "ref", "action"}`. **Built:** the
+  switch panel picks the effect ("Turns [Reverb]", or "A new effect") with
+  its CC and channel beside it, edited there for every control that uses
+  it, and lists the actions it also does when on and off, each with its
+  message (click to open its thing), from a picker of every action in the
+  rig (or "New gear"). Gear sits in its own box in the rig; its panel edits
+  the actions (name, message, value, channel), and an effect's panel has
+  actions too (tap tempo, say). A thing or action a control uses can't be
+  deleted.
+- **On the pedal** a standard switch only has numbers (`cc`, `channel`,
+  `on_messages`, …): `rules/document.split` writes them from the things, and
+  `merge` (reading a pedal back) finds each number's thing again, making a
+  new one, named after the message, for any it doesn't find. A number changed
+  on the pedal therefore lands on the thing it now matches. The rig is stored
+  with the advanced source, even when every control is standard.
+- **Not yet, in order (the first pass did standard switches):** advanced steps that still send raw messages (`send`
+  with `midi`), the knob and expression pedals (still a CC of their own),
+  "When it hears" matching a thing's message, and incoming MIDI keeping a
+  gear's state (a DAW that reports "playing"). An effect's on/off memory
+  doesn't yet follow a standard switch that turns it on (the bridge can).
+  No document compatibility is kept before the first release: the examples
+  are updated with the format.
 
 - **Effects** own their params: the knobs on the stompbox are the effect's
   `params`. A switch says "hold edits Reverb's params" (or picks some of them);
@@ -108,8 +152,9 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
   message that is an effect's own (its on/off, select or position message, or a
   param's), from a step, a standard switch, the knob or a pedal; a switch's
   params on hold; a scene a memory names (the box its scenes are in); and the
-  light, label and conditions that read any of those. A standard switch on a CC
-  of its own isn't tied to anything, so it has no line.
+  light, label and conditions that read any of those. A standard switch's
+  effect and actions are references, so its lines are certain; a gear
+  action's line says the action ("press: Play").
 - Picking an effect, group or snapshot lights the lines to it (a group's
   include what's in it). An effect's or group's "Used by" lists the same
   controls.

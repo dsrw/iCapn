@@ -229,31 +229,31 @@ suite "switches":
     check d.switch_users(2) == @["Switch 3"]
     check d.switch_users(5).len == 0
 
-  test "setting one up: a standard toggle on a free CC, and it compiles":
+  test "setting one up: a standard toggle controlling nothing yet, and it compiles":
     let d = bridge().set_up_switch(7)
     let s = d.find_switch(7)
     check s.is_standard_switch
     check s["mode"].get_str == "toggle"
-    check s["cc"].get_int == 22          # 20 and 21 are switches 1 and 2
+    check s{"effect"} == nil and s{"cc"} == nil
     check s["feedback_mode"].get_str == "auto"
     compiles d
     check d.set_up_switch(7) == d        # already there
 
   test "editing keeps it standard and in range":
-    var d = bridge().update_switch(1, %*{"mode": "momentary", "cc": 300, "on_color": 0,
-                                           "short": "DRIVE", "channel": 5})
+    var d = bridge().update_switch(1, %*{"mode": "momentary", "effect": "boost", "on_color": 0,
+                                           "short": "DRIVE"})
     let s = d.find_switch(1)
     check s["mode"].get_str == "momentary"
-    check s["cc"].get_int == 127
+    check s["effect"].get_str == "boost"
     check s["on_color"].get_int == 1
     check s["short"].get_str == "DRIV"
-    check s["channel"].get_int == 5
     check s.is_standard_switch
-    d = d.update_switch(1, %*{"short": "", "name": "", "channel": "default"})
+    d = d.update_switch(1, %*{"short": "", "name": "", "on_actions": []})
     check d.find_switch(1){"short"} == nil
+    check d.find_switch(1){"on_actions"} == nil
     check d.find_switch(1)["name"].get_str == "Switch 1"
-    check d.find_switch(1)["channel"].get_str == "default"
-    check bridge().update_switch(3, %*{"cc": 5}) == bridge()   # advanced: only names change
+    check d.update_switch(1, %*{"mode": "disabled"}).find_switch(1){"effect"} == nil
+    check bridge().update_switch(3, %*{"effect": "drive"}) == bridge()   # advanced: only names change
     check bridge().update_switch(3, %*{"name": "All"}).find_switch(3)["name"].get_str == "All"
     compiles d
 
@@ -333,9 +333,10 @@ suite "steps in words":
 suite "editing steps":
   proc bridge(): JsonNode = parse_file(Root / "dsl/examples/bridge-demo.json")
   proc pedal(): JsonNode =
-    ## A pedal with Reverb and a fresh standard switch 7.
+    ## A pedal with Reverb, a DAW, and standard switch 7 turning Reverb on and off.
     var (d, _) = fresh().add_effect("Reverb")
-    d.set_up_switch(7)
+    d = d.add_gear("DAW").doc
+    d.set_up_switch(7).update_switch(7, %*{"effect": "reverb"})
 
   proc same_job(a, b: JsonNode): bool =
     ## The same switch in practice: what a disabled switch would send and an
@@ -345,20 +346,20 @@ suite "editing steps":
       if c{"feedback_mode"}.get_str == "disabled":
         for k in ["on_color", "off_color"]: result.delete k
       if c{"mode"}.get_str == "disabled":
-        for k in ["on_messages", "off_messages", "cc_enabled"]:
+        for k in ["on_actions", "off_actions"]:
           if result{k} != nil: result.delete k
-        result["channel"] = %"default"
-        if c{"feedback_mode"}.get_str != "midi": result.delete "cc"
+        if c{"feedback_mode"}.get_str != "midi" and result{"effect"} != nil: result.delete "effect"
     norm(a) == norm(b)
 
   test "every standard shape survives the trip to steps and back":
     for mode in ["toggle", "momentary", "disabled"]:
       for fb in ["auto", "midi", "disabled"]:
         for extra in [false, true]:
-          var d = pedal().update_switch(7, %*{"mode": mode, "feedback_mode": fb, "channel": 3,
+          var d = pedal().update_switch(7, %*{"mode": mode, "feedback_mode": fb,
                                               "on_color": 5, "off_color": 9})
           if extra:
-            d["controls"][0]["on_messages"] = %*[{"type": "pc", "channel": 2, "data1": 4, "data2": 0}]
+            d = d.update_switch(7, %*{"on_actions": [{"ref": "daw", "action": "go"}],
+                                      "off_actions": [{"ref": "reverb", "action": "on"}]})
           let stepped = d.as_steps(7).doc
           let s = stepped.find_switch(7)
           check not s.is_standard_switch
@@ -376,7 +377,7 @@ suite "editing steps":
     check not s.is_standard_switch
     let items = o.doc.step_items(s, s["on"]["press"])
     check items.map_it(it.kind) == @["self_toggle", "flip"]
-    check items[0].text == "Toggle on and off, sending CC 21 (127 on, 0 off)"
+    check items[0].text == "Toggle on and off, turning Reverb on and off"
     check items[1].text == "Flip Reverb"
     compiles o.doc
     let back = o.doc.remove_step(7, at("press"), items[1].start, items[1].count).doc
@@ -544,7 +545,7 @@ suite "reacting to MIDI and to other switches":
     compiles d
 
   test "a converted switch that follows its CC reads plainly":
-    let d = pedal().update_switch(7, %*{"feedback_mode": "midi"}).add_step(7, at("press"),
+    let d = pedal().update_switch(7, %*{"feedback_mode": "midi", "effect": "reverb"}).add_step(7, at("press"),
               Job(kind: "flip", effect: "reverb")).doc
     let c = d.find_switch(7)
     check d.step_items(c, c["on"]["cc"][0]["do"])[0].text == "Count as on from 64 up, off below"
@@ -655,6 +656,37 @@ suite "tap and hold":
           midi: %*{"type": "cc", "cc": 11, "value": {"input": "position"}})).doc
     compiles d
 
+suite "gear and actions":
+  test "gear has actions; a switch uses them; one in use can't be taken away":
+    var (d, daw) = fresh().add_gear("DAW")
+    check d["bindings"][daw].is_gear
+    let (d2, stop) = d.add_action(daw, "Stop")
+    d = d2.update_action(daw, 1, %*{"midi": {"type": "note"}})
+    check d["bindings"][daw]["actions"][1]["midi"]["velocity"].get_int == 127
+    d = d.update_action(daw, 0, %*{"name": "Play", "midi": {"number": 115}})
+    check d.action_name(%*{"ref": daw, "action": "go"}) == "Play on DAW"
+    d = d.set_up_switch(1).update_switch(1, %*{"mode": "momentary", "on_actions": [{"ref": daw, "action": stop}]})
+    check d.find_switch(1).is_standard_switch
+    compiles d
+    check d.remove_action(daw, 1).refused == @["Switch 1"]
+    check d.remove_effect(daw).refused == @["Switch 1"]
+    check d.remove_action(daw, 0).refused.len == 0
+    check d.all_actions.map_it(it.name) == @["Play on DAW", "Stop on DAW"]
+
+  test "an effect someone's switch turns on can't be deleted":
+    var (d, id) = fresh().add_effect("Drive")
+    d = d.set_up_switch(2).update_switch(2, %*{"effect": id})
+    check d.remove_effect(id).refused == @["Switch 2"]
+
+  test "opening a document with numbers gives each its thing":
+    let d = adopt_messages(%*{"controls": [
+      {"kind": "switch", "index": 1, "name": "Drive", "mode": "toggle", "channel": "default", "cc": 20,
+       "on_messages": [{"type": "cc", "channel": 1, "data1": 64, "data2": 127}]}]})
+    let c = d.find_switch(1)
+    check c["effect"].get_str == "drive" and d["bindings"]["drive"]["name"].get_str == "Drive"
+    check d.action_name(c["on_actions"][0]) == "CC 64 = 127 on Other MIDI"
+    compiles d
+
 suite "lines between the pedal and the rig":
   proc link(d: JsonNode, ctl, target: string): Link =
     for l in d.links:
@@ -677,15 +709,19 @@ suite "lines between the pedal and the rig":
     check d.link_text(d.link("expression:2", "effect:wah")) == "move: sets its position"
     check d.link_users("effect:wah") == @["Pedal 1", "Pedal 2"]
 
-  test "a standard switch on an effect's own CC acts on it, and its light follows it":
+  test "a standard switch acts on its effect and actions, and its light follows the effect":
     var (d, id) = fresh().add_effect("Reverb")
-    let bypass = d["bindings"][id]["bypass"]
+    d = d.add_gear("DAW").doc
     d = d.set_up_switch(1)
-    check d.links.len == 0     # a CC of its own: it isn't tied to anything
-    d = d.update_switch(1, %*{"cc": bypass["cc"], "channel": bypass{"channel"}.get_int(1), "feedback_mode": "midi"})
+    check d.links.len == 0     # controlling nothing yet
+    d = d.update_switch(1, %*{"effect": id, "feedback_mode": "midi",
+                              "on_actions": [{"ref": "daw", "action": "go"}]})
     let l = d.link("switch:1", "effect:" & id)
     check l.acts
     check d.link_text(l) == "press: turns it on and off · light follows it"
+    check d.link_text(d.link("switch:1", "effect:daw")) == "press: Go"
+    check d.link_users("effect:daw") == @["Switch 1"]
+    compiles d
 
   test "a light that only follows an effect points at the switch":
     var (d, id) = fresh().add_effect("Delay")

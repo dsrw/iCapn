@@ -16,6 +16,8 @@
 
 import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/[config, palette]
+from ../../../src/icaptain/rules/document import adopt_messages, action_message
+export adopt_messages, action_message
 
 type
   Outcome* = object
@@ -211,6 +213,8 @@ proc used_ccs(doc: JsonNode): HashSet[int] =
       if m != nil and m{"type"}.get_str == "cc": result.incl m{"cc"}.get_int
     for p in b{"params"}.get_elems:
       if p{"midi", "type"}.get_str == "cc": result.incl p{"midi", "cc"}.get_int
+    for a in b{"actions"}.get_elems:
+      if a{"midi", "type"}.get_str == "cc": result.incl a{"midi", "cc"}.get_int
 
 proc free_cc*(doc: JsonNode, start = 20): int =
   let used = used_ccs(doc)
@@ -295,6 +299,108 @@ proc remove_param*(doc: JsonNode, id: string, i: int): JsonNode =
   let b = result["bindings"][id]
   b["params"].elems.delete i
   b.drop_empty "params"
+
+# --- gear and actions ------------------------------------------------------------------
+#
+# Every thing in the rig has actions: an effect's built-in "on" and "off",
+# and named messages of its own (`actions`). A thing with only actions is
+# gear (a DAW, a keyboard). Controls refer to an action as {ref, action}.
+
+proc is_gear*(b: JsonNode): bool =
+  b != nil and b{"bypass"} == nil and b{"select"} == nil and b{"position"} == nil
+
+proc thing_actions*(doc: JsonNode, id: string): seq[(string, string)] =
+  ## A thing's actions, (id, name): an effect's on and off first.
+  let b = doc{"bindings", id}
+  if b == nil: return
+  if b{"bypass"} != nil: result.add @[("on", "on"), ("off", "off")]
+  for a in b{"actions"}.get_elems: result.add (a{"id"}.get_str, a{"name"}.get_str(humanize(a{"id"}.get_str)))
+
+proc action_name*(doc: JsonNode, r: JsonNode): string =
+  ## "Reverb on", "Play on the DAW".
+  let id = r{"ref"}.get_str
+  let act = r{"action"}.get_str
+  if act in ["on", "off"]: return effect_name(doc, id) & " " & act
+  for (a, name) in doc.thing_actions(id):
+    if a == act: return name & " on " & effect_name(doc, id)
+  humanize(act) & " on " & effect_name(doc, id)
+
+proc all_actions*(doc: JsonNode): seq[tuple[key, name: string]] =
+  ## Every action in the rig, keyed "ref/action", for a picker.
+  for id, _ in doc{"bindings"}.obj:
+    for (a, _) in doc.thing_actions(id):
+      result.add (id & "/" & a, doc.action_name(%*{"ref": id, "action": a}))
+
+proc add_gear*(doc: JsonNode, name: string): tuple[doc: JsonNode, id: string] =
+  ## New gear with one action, on a free CC.
+  let d = doc.copy
+  d.ensure("bindings", JObject)
+  let id = slug(name, all_ids(d))
+  d["bindings"][id] = %*{"name": name, "actions": [
+    {"id": "go", "name": "Go", "midi": {"type": "cc", "cc": free_cc(d), "value": 127}}]}
+  (d, id)
+
+proc add_action*(doc: JsonNode, id, name: string): tuple[doc: JsonNode, action: string] =
+  let d = doc.copy
+  let b = d["bindings"][id]
+  b.ensure("actions", JArray)
+  var taken = ["on", "off"].to_hash_set
+  for a in b["actions"]: taken.incl a{"id"}.get_str
+  let aid = slug(name, taken)
+  b["actions"].add %*{"id": aid, "name": name, "midi": {"type": "cc", "cc": free_cc(d), "value": 127}}
+  (d, aid)
+
+proc update_action*(doc: JsonNode, id: string, i: int, patch: JsonNode): JsonNode =
+  ## Change an action's name, or its message (`midi`: a set_message patch,
+  ## plus `value` / `velocity`).
+  result = doc.copy
+  let a = result["bindings"][id]["actions"][i]
+  for k, v in patch:
+    if k == "midi":
+      var m = set_message(a{"midi"}, v)
+      for vk in ["value", "velocity"]:
+        if v.has_key(vk): m[vk] = v[vk]
+      if m{"type"}.get_str == "cc" and m{"value"} == nil: m["value"] = %127
+      if m{"type"}.get_str == "note" and m{"velocity"} == nil: m["velocity"] = %127
+      a["midi"] = m
+    elif v.kind == JNull or (v.kind == JString and v.get_str == ""): discard
+    else: a[k] = v
+
+proc action_users*(doc: JsonNode, id: string, action = ""): seq[string] =
+  ## The controls that use thing `id`'s actions (one of them, with `action`):
+  ## standard switches naming it, and steps sending them.
+  proc hit(r: JsonNode): bool =
+    r{"ref"}.get_str == id and (action == "" or r{"action"}.get_str == action)
+  for c in doc{"controls"}.get_elems:
+    var used = action == "" and c{"effect"}.get_str == id
+    if action in ["on", "off"] and c{"effect"}.get_str == id: used = true
+    for k in ["on_actions", "off_actions"]:
+      for r in c{k}.get_elems:
+        if hit(r): used = true
+    if used and control_name(c) notin result: result.add control_name(c)
+  var found: seq[string]
+  walk_logic(doc, proc (n: JsonNode, where: string) =
+    if n{"op"}.get_str == "send" and hit(n) and where notin found: found.add where)
+  for w in found:
+    if w notin result: result.add w
+
+proc remove_action*(doc: JsonNode, id: string, i: int): Outcome =
+  ## Refused, with the places, while controls use it.
+  let aid = doc["bindings"][id]["actions"][i]{"id"}.get_str
+  let where = doc.action_users(id, aid)
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  d["bindings"][id]["actions"].elems.delete i
+  d["bindings"][id].drop_empty "actions"
+  ok(d)
+
+proc remove_gear*(doc: JsonNode, id: string): Outcome =
+  let where = doc.action_users(id)
+  if where.len > 0: return refuse(doc, where)
+  let d = doc.copy
+  d["bindings"].drop id
+  d.drop_empty "bindings"
+  ok(d)
 
 # --- snapshots (scenes in a snapshots group) ----------------------------------------------
 
@@ -820,6 +926,8 @@ proc remove_effect*(doc: JsonNode, id: string): Outcome =
   ## snapshots and groups. Refused, with the places, while controls use it.
   let u = uses(doc)
   var where = u.effects.places(id)
+  for w in doc.action_users(id):
+    if w notin where: where.add w
   let g = doc.group_of(id)
   if g != nil and not g.is_snapshots:
     for v, e in g{"members"}.obj:
@@ -958,43 +1066,37 @@ proc control_refs(doc: JsonNode, id: string): seq[string] =
   found
 
 proc switch_ccs(doc: JsonNode): HashSet[int] =
-  ## The CCs standard controls send (switches, the encoder and its push, pedals).
+  ## The CCs standard knobs and pedals send (the encoder and its push, pedals).
   for c in doc{"controls"}.get_elems:
-    if c{"on"} != nil or c{"id"} != nil: continue
+    if c{"on"} != nil or c{"id"} != nil or c{"kind"}.get_str("switch") == "switch": continue
     if c{"cc"} != nil and c{"mode"}.get_str != "disabled": result.incl c["cc"].get_int
     if c{"push"} != nil and c["push"]{"send_mode"}.get_str("disabled") != "disabled":
       result.incl c["push"]{"cc"}.get_int
 
-proc standard_switch(n: int, name: string, cc: int): JsonNode =
-  %*{"kind": "switch", "index": n, "name": name, "mode": "toggle", "channel": "default",
-     "cc": cc, "feedback_mode": "auto", "on_color": 2, "off_color": 1}
-
 proc set_up_switch*(doc: JsonNode, n: int): JsonNode =
-  ## A switch the document doesn't have yet, as a standard toggle on a free
-  ## CC that lights itself when on.
+  ## A switch the document doesn't have yet: a standard toggle that lights
+  ## itself when on, controlling nothing until it's given an effect.
   if doc.find_switch(n) != nil: return doc
   result = doc.copy
   result.ensure("controls", JArray)
-  let taken = used_ccs(result) + switch_ccs(result)
-  var cc = 20
-  while cc < 127 and cc in taken: inc cc
-  result["controls"].add standard_switch(n, "Switch " & $n, cc)
+  result["controls"].add %*{"kind": "switch", "index": n, "name": "Switch " & $n, "mode": "toggle",
+                            "feedback_mode": "auto", "on_color": 2, "off_color": 1}
 
 proc clean_switch(c: JsonNode) =
   ## Keep a standard switch's fields in range and drop what its mode doesn't use.
   let mode = c{"mode"}.get_str("toggle")
-  if c{"cc"} != nil: c["cc"] = %c["cc"].get_int.clamp(0, 127)
   for k in ["on_color", "off_color"]:
     if c{k} != nil: c[k] = %c[k].get_int.clamp(1, 126)
-  let ch = c{"channel"}
-  if ch != nil and ch.kind == JInt: c["channel"] = %ch.get_int.clamp(1, 16)
-  if c{"cc_enabled"} != nil and c["cc_enabled"].get_bool: c.drop "cc_enabled"
   if c{"short"} != nil and c["short"].get_str == "": c.drop "short"
-  if mode == "disabled": c.drop "cc_enabled"
+  # A switch that does nothing keeps its effect only for its light to follow.
+  if mode == "disabled" and c{"feedback_mode"}.get_str("midi") != "midi": c.drop "effect"
+  for k in ["on_actions", "off_actions"]:
+    if mode == "disabled" or (c{k} != nil and c[k].kind == JArray and c[k].len == 0): c.drop k
 
 proc update_switch*(doc: JsonNode, n: int, patch: JsonNode): JsonNode =
-  ## Change a standard switch's fields (name, short, mode, channel, cc,
-  ## cc_enabled, feedback_mode, on_color, off_color). `null` removes a field.
+  ## Change a standard switch's fields (name, short, mode, effect,
+  ## on_actions, off_actions, feedback_mode, on_color, off_color). `null`
+  ## removes a field.
   ## On an advanced switch only its name and short name change.
   let i = doc.switch_pos(n)
   if i < 0: return doc
@@ -1167,7 +1269,12 @@ proc step_lines*(doc: JsonNode, steps: JsonNode, depth = 0): seq[StepLine] =
       if not said:
         let name = doc.memory_name(st)
         line(if name.starts_with("the choice on "): "Next choice on " & name[14 .. ^1] else: "Next mode of " & name)
-    of "send": line "Send " & midi_text(s{"midi"})
+    of "send":
+      if s{"ref"} != nil:
+        let act = s{"action"}.get_str
+        if act in ["on", "off"]: line "Turn " & effect_name(doc, s["ref"].get_str) & " " & act
+        else: line doc.action_name(s)
+      else: line "Send " & midi_text(s{"midi"})
     of "set_switch":
       line "Put switch " & $s{"switch"}.get_int & " " &
         (if s{"on"} != nil: doc.value_text(s["on"]) else: "to " & doc.value_text(s{"value"}))
@@ -1276,54 +1383,31 @@ proc add_memory(d: JsonNode, st: string) =
 proc drop_memory(d: JsonNode, st: string) =
   d["state"] = %d{"state"}.get_elems.filter_it(it{"id"}.get_str != st)
 
-proc cc_send(cc, value: int, ch: JsonNode): JsonNode =
-  result = %*{"op": "send", "midi": {"type": "cc", "cc": cc, "value": value}}
-  if ch != nil and ch.kind == JInt: result["midi"]["channel"] = ch
+proc ref_send(r: JsonNode): JsonNode =
+  %*{"op": "send", "ref": r{"ref"}.get_str, "action": r{"action"}.get_str}
 
-proc message_send(m: JsonNode): JsonNode =
-  ## A standard switch's extra message (controls.json form) as a send step.
-  let ch = m{"channel"}.get_int(1)
-  let d1 = m{"data1"}.get_int
-  let d2 = m{"data2"}.get_int
-  case m{"type"}.get_str("cc")
-  of "pc": %*{"op": "send", "midi": {"type": "pc", "channel": ch, "program": d1}}
-  of "note_on": %*{"op": "send", "midi": {"type": "note", "channel": ch, "note": d1, "velocity": d2}}
-  of "note_off": %*{"op": "send", "midi": {"type": "note", "channel": ch, "note": d1, "velocity": 0}}
-  else: %*{"op": "send", "midi": {"type": "cc", "channel": ch, "cc": d1, "value": d2}}
+proc is_ref_send(s: JsonNode): bool =
+  s{"op"}.get_str == "send" and s{"ref"} != nil and s.len == 3 and s{"action"} != nil
 
-proc send_message(s: JsonNode): JsonNode =
-  ## A send step as a standard switch's extra message, or nil if it can't be one.
-  let m = s{"midi"}
-  if s{"op"}.get_str != "send" or m == nil or m{"channel"} == nil or m["channel"].kind != JInt: return nil
-  let ch = m["channel"].get_int
-  case m{"type"}.get_str
-  of "cc":
-    if m{"value"} == nil or m["value"].kind != JInt: return nil
-    %*{"type": "cc", "channel": ch, "data1": m{"cc"}.get_int, "data2": m["value"].get_int}
-  of "pc":
-    if m{"bank"} != nil: return nil
-    %*{"type": "pc", "channel": ch, "data1": m{"program"}.get_int, "data2": 0}
-  of "note":
-    if m{"velocity"} == nil or m["velocity"].kind != JInt: return nil
-    %*{"type": "note_on", "channel": ch, "data1": m{"note"}.get_int, "data2": m["velocity"].get_int}
-  else: nil
+proc effect_cc(doc: JsonNode, eid: string): int =
+  ## The CC an effect is turned on and off with, or -1.
+  let m = doc{"bindings", eid, "bypass"}
+  if m != nil and m{"type"}.get_str("cc") == "cc": m{"cc"}.get_int else: -1
 
-proc standard_steps(c: JsonNode, id: string): JsonNode =
+proc standard_steps(doc, c: JsonNode, id: string): JsonNode =
   ## Standard switch `c` as an advanced one with id `id`, doing the same job.
   let own = id & "_on"
   let mode = c{"mode"}.get_str("toggle")
-  let cc_on = c{"cc_enabled"} == nil or c["cc_enabled"].get_bool
-  let cc = c{"cc"}.get_int
-  let ch = c{"channel"}
+  let eff = c{"effect"}.get_str
   result = %*{"id": id, "kind": "switch", "index": c{"index"}.get_int}
   if c{"name"} != nil: result["name"] = c["name"]
   if c{"short"} != nil: result["short"] = c["short"]
   var on_sends, off_sends: seq[JsonNode]
-  if cc_on:
-    on_sends.add cc_send(cc, 127, ch)
-    off_sends.add cc_send(cc, 0, ch)
-  for m in c{"on_messages"}.get_elems: on_sends.add message_send(m)
-  for m in c{"off_messages"}.get_elems: off_sends.add message_send(m)
+  if eff != "":
+    on_sends.add %*{"op": "send", "ref": eff, "action": "on"}
+    off_sends.add %*{"op": "send", "ref": eff, "action": "off"}
+  for r in c{"on_actions"}.get_elems: on_sends.add ref_send(r)
+  for r in c{"off_actions"}.get_elems: off_sends.add ref_send(r)
   let on = new_j_object()
   case mode
   of "toggle":
@@ -1336,7 +1420,8 @@ proc standard_steps(c: JsonNode, id: string): JsonNode =
     on["release"] = %(@[%*{"op": "set", "target": own, "value": false}] & off_sends)
   else: discard
   let fb = c{"feedback_mode"}.get_str("midi")
-  if fb == "midi" and cc_on:
+  let cc = doc.effect_cc(eff)
+  if fb == "midi" and cc >= 0:
     on["cc"] = %*[{"match": cc, "do": [{"op": "set", "target": own,
                                         "value": {"ge": [{"input": "value"}, 64]}}]}]
   if on.len > 0: result["on"] = on
@@ -1345,7 +1430,7 @@ proc standard_steps(c: JsonNode, id: string): JsonNode =
     else: %*{"cond": [{"when": {"get": own}, "then": palette_hex(c{"on_color"}.get_int(2))}],
              "else": palette_hex(c{"off_color"}.get_int(1))}
 
-proc steps_standard(c: JsonNode): JsonNode =
+proc steps_standard(doc, c: JsonNode): JsonNode =
   ## The standard switch advanced switch `c` is exactly, or nil: the
   ## candidate read off its steps must rewrite back into the same steps.
   let id = c{"id"}.get_str
@@ -1367,33 +1452,30 @@ proc steps_standard(c: JsonNode): JsonNode =
     on_s = press[1 .. ^1]
     let rel = on{"release"}.get_elems
     if rel.len > 0: off_s = rel[1 .. ^1]
-  let rec = %*{"kind": "switch", "index": c{"index"}.get_int, "mode": mode, "channel": "default"}
+  let rec = %*{"kind": "switch", "index": c{"index"}.get_int, "mode": mode}
   if c{"name"} != nil: rec["name"] = c["name"]
   if c{"short"} != nil: rec["short"] = c["short"]
-  # its own CC: 127 first when on, 0 first when off, same number and channel
-  var cc = -1
-  if on_s.len > 0 and off_s.len > 0:
-    let a = on_s[0]{"midi"}
-    let b = off_s[0]{"midi"}
-    if a != nil and b != nil and a{"type"}.get_str == "cc" and b{"type"}.get_str == "cc" and
-       a{"cc"}.get_int == b{"cc"}.get_int and a{"value"} == %127 and b{"value"} == %0 and
-       a{"channel"} == b{"channel"} and on_s[0]{"op"}.get_str == "send" and off_s[0]{"op"}.get_str == "send":
-      cc = a{"cc"}.get_int
-      if a{"channel"} != nil: rec["channel"] = a["channel"]
-      on_s = on_s[1 .. ^1]
-      off_s = off_s[1 .. ^1]
-  if cc >= 0: rec["cc"] = %cc
-  else:
-    rec["cc"] = %(on{"cc"}.get_elems.map_it(it{"match"}.get_int) & @[0])[0]
-    if mode != "disabled": rec["cc_enabled"] = %false
-  for (key, xs) in [("on_messages", on_s), ("off_messages", off_s)]:
+  # its effect: turned on first when on, off first when off
+  if on_s.len > 0 and off_s.len > 0 and on_s[0].is_ref_send and off_s[0].is_ref_send and
+     on_s[0]["action"].get_str == "on" and off_s[0]["action"].get_str == "off" and
+     on_s[0]["ref"] == off_s[0]["ref"] and doc{"bindings", on_s[0]["ref"].get_str, "bypass"} != nil:
+    rec["effect"] = on_s[0]["ref"]
+    on_s = on_s[1 .. ^1]
+    off_s = off_s[1 .. ^1]
+  if rec{"effect"} == nil and on{"cc"} != nil:
+    # its light follows an effect's CC coming in
+    let cc = on["cc"]{0}{"match"}.get_int(-1)
+    for eid, _ in doc{"bindings"}.obj:
+      if doc.effect_cc(eid) == cc:
+        rec["effect"] = %eid
+        break
+  for (key, xs) in [("on_actions", on_s), ("off_actions", off_s)]:
     if xs.len > 0:
-      var ms: seq[JsonNode]
+      var rs: seq[JsonNode]
       for s in xs:
-        let m = send_message(s)
-        if m == nil: return nil
-        ms.add m
-      rec[key] = %ms
+        if not s.is_ref_send: return nil
+        rs.add %*{"ref": s["ref"], "action": s["action"]}
+      rec[key] = %rs
   let col = c{"color"}
   if on{"cc"} != nil: rec["feedback_mode"] = %"midi"
   elif col != nil and col.kind == JString and col.get_str.to_upper_ascii == "000000":
@@ -1408,7 +1490,7 @@ proc steps_standard(c: JsonNode): JsonNode =
   else:
     rec["on_color"] = %2
     rec["off_color"] = %1
-  let back = standard_steps(rec, id)
+  let back = standard_steps(doc, rec, id)
   if back{"on"}.obj != on or back{"color"} != col: return nil
   rec
 
@@ -1430,7 +1512,7 @@ proc settle(d: JsonNode, i: int) =
     if on.len == 0: c.delete "on"
   if c.is_standard_switch: return
   let own = own_memory(c)
-  let rec = steps_standard(c)
+  let rec = steps_standard(d, c)
   if rec == nil or d.used_elsewhere(i, own): return
   var where = control_refs(d, c{"id"}.get_str)
   if where.filter_it(it != control_name(c)).len > 0: return
@@ -1449,7 +1531,7 @@ proc as_steps*(doc: JsonNode, n: int): Outcome =
   if users.len > 0: return refuse(doc, users)
   let d = doc.copy
   let id = slug("sw" & $n, all_ids(d))
-  d["controls"].elems[i] = standard_steps(c, id)
+  d["controls"].elems[i] = standard_steps(d, c, id)
   d.add_memory(id & "_on")
   ok(d)
 
@@ -1642,8 +1724,8 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
         it.count = 2
         let th = nxt{"then"}.get_elems
         let el = nxt{"else"}.get_elems
-        let on_t = th.map_it(send_text(it{"midi"}))
-        let off_t = el.map_it(send_text(it{"midi"}))
+        let on_t = th.map_it(if it{"ref"} != nil: doc.action_name(it) else: send_text(it{"midi"}))
+        let off_t = el.map_it(if it{"ref"} != nil: doc.action_name(it) else: send_text(it{"midi"}))
         let a = if th.len == 1: th[0]{"midi"} else: nil
         let b = if el.len == 1: el[0]{"midi"} else: nil
         if a != nil and b != nil and a{"type"}.get_str == "cc" and b{"type"}.get_str == "cc" and
@@ -1651,6 +1733,9 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
           var m = a.copy
           m.delete "value"
           it.text &= ", sending " & send_text(m) & " (127 on, 0 off)"
+        elif th.len == 1 and el.len == 1 and th[0]{"ref"} != nil and th[0]{"ref"} == el[0]{"ref"} and
+             th[0]{"action"} == %"on" and el[0]{"action"} == %"off":
+          it.text &= ", turning " & effect_name(doc, th[0]["ref"].get_str) & " on and off"
         else:
           if on_t.len > 0: it.text &= ", sending " & on_t.in_words & " when on"
           if off_t.len > 0: it.text &= (if on_t.len > 0: " and " else: ", sending ") & off_t.in_words & " when off"
@@ -1686,6 +1771,8 @@ proc step_items*(doc: JsonNode, c: JsonNode, steps: JsonNode): seq[StepItem] =
       else:
         it.kind = "mem_set"
         it.group = if s["value"].kind == JBool: (if s["value"].get_bool: "on" else: "off") else: s["value"].get_str
+    elif op == "send" and s{"ref"} != nil:
+      it.kind = "raw"
     elif op == "send":
       it.kind = "send"
       it.midi = s{"midi"}
@@ -2376,9 +2463,14 @@ proc links*(doc: JsonNode): seq[Link] =
                   if box notin boxes: boxes.add box
             for box in boxes: note(ctl, box, ev, verb & "_chosen")
       of "send":
-        let m = x{"midi"}
-        for (t, role) in msgs.get_or_default(msg_key(m, dch)):
-          note(ctl, t, ev, if role == "onoff": onoff(m{"value"}) else: role)
+        if x{"ref"} != nil:
+          let act = x{"action"}.get_str
+          note(ctl, "effect:" & x["ref"].get_str, ev,
+               if act in ["on", "off"]: act else: "does:" & doc.action_name(x).split(" on ")[0])
+        else:
+          let m = x{"midi"}
+          for (t, role) in msgs.get_or_default(msg_key(m, dch)):
+            note(ctl, t, ev, if role == "onoff": onoff(m{"value"}) else: role)
       else: discard
       # Conditions and values read things; steps inside run on the same event.
       for k, v in x:
@@ -2393,7 +2485,7 @@ proc links*(doc: JsonNode): seq[Link] =
     let kind = c0{"kind"}.get_str("switch")
     var c = c0
     if kind == "switch" and c0.is_standard_switch and c0{"mode"}.get_str != "pad":
-      c = standard_steps(c0, "std" & $c0{"index"}.get_int)
+      c = standard_steps(doc, c0, "std" & $c0{"index"}.get_int)
     elif kind != "switch" and c0{"on"} == nil:
       # A standard knob or pedal: the CC it sends.
       let mode = c0{"mode"}.get_str(if kind == "encoder": "absolute" else: "continuous")
@@ -2463,7 +2555,10 @@ proc verb_text(v: string): string =
   of "position": "sets its position"
   of "params": "opens its params"
   of "set": "sets it"
-  else: (if v.starts_with("param:"): "sets its " & v[6 .. ^1] else: v)
+  else:
+    if v.starts_with("param:"): "sets its " & v[6 .. ^1]
+    elif v.starts_with("does:"): v[5 .. ^1]
+    else: v
 
 proc link_text*(doc: JsonNode, l: Link): string =
   ## A link in words, for its line: "press: turns it on and off · light follows it".

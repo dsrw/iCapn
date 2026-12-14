@@ -433,6 +433,23 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     discard c.cexpr(a["value"], ty(T_ENUM, s), at)
     c.emit_op(OP_SELECT, g)
   of "send":
+    if a{"ref"} != nil:
+      # A thing's action: an effect's built-in "on" / "off", or a named one.
+      let id = a["ref"].get_str
+      let act = a{"action"}.get_str
+      if id notin c.binding_ix: fail(at & ": unknown binding '" & id & "'")
+      let b = c.tree["bindings"][id]
+      if act in ["on", "off"] and b{"bypass"} != nil:
+        c.push_int(ord(act == "on"))
+        c.emit_op(OP_EFFECT, c.binding_ix[id])
+        c.wrote(c.binding_state(c.binding_ix[id]))
+        return
+      var m: JsonNode = nil
+      for x in b{"actions"}.get_elems:
+        if x{"id"}.get_str == act: m = x{"midi"}
+      if m == nil: fail(at & ": '" & id & "' has no action '" & act & "'")
+      c.caction(%*{"op": "send", "midi": m}, where)
+      return
     let m = a["midi"]
     let ch = c.channel_of(m)
     case m["type"].get_str

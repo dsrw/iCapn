@@ -14,7 +14,7 @@
 ## program compiled from it, stamped with the source's hash. `merge` is the
 ## reverse, for reading a pedal back into the editor.
 
-import std/[json, strutils]
+import std/[json, strutils, sets]
 import ./[compiler, program]
 
 export compiler
@@ -76,6 +76,185 @@ proc placeholder(ct: JsonNode): JsonNode =
     if ct.has_key(k): result[k] = ct[k]
   if not result.has_key("name") and ct.has_key("id"): result["name"] = ct["id"]
 
+# --- things: what a standard switch's numbers are for -------------------------------
+#
+# In the document a standard switch names what it controls: `effect` (turned
+# on and off, or held on) and `on_actions` / `off_actions` ([{ref, action}]).
+# The pedal only has numbers, so `split` writes them from the things and
+# `adopt_messages` finds the things again for a record's numbers.
+
+proc drop(o: JsonNode, k: string) =
+  if o.has_key(k): o.delete k
+
+proc same_channel(a, b: JsonNode): bool =
+  ## Channels in messages: absent, null or "default" is the default channel.
+  proc norm(x: JsonNode): int =
+    if x == nil or x.kind != JInt: 0 else: x.get_int
+  norm(a) == norm(b)
+
+proc action_message*(doc: JsonNode, r: JsonNode): JsonNode =
+  ## The message `{ref, action}` sends (with its value), or nil.
+  let b = doc{"bindings", r{"ref"}.get_str("")}
+  if b == nil: return nil
+  let act = r{"action"}.get_str
+  if act in ["on", "off"] and b{"bypass"} != nil:
+    result = b["bypass"].copy
+    result["value"] = %(if act == "on": b{"on_value"}.get_int(127) else: b{"off_value"}.get_int(0))
+    return
+  for x in b{"actions"}.get_elems:
+    if x{"id"}.get_str == act: return x{"midi"}
+
+proc to_extra(m: JsonNode, default_channel: int): JsonNode =
+  ## A message as a controls.json extra message.
+  let ch = (if m{"channel"} != nil and m["channel"].kind == JInt: m["channel"].get_int else: default_channel)
+  case m{"type"}.get_str("cc")
+  of "pc": %*{"type": "pc", "channel": ch, "data1": m{"program"}.get_int, "data2": 0}
+  of "note":
+    let v = m{"velocity"}.get_int(127)
+    %*{"type": (if v == 0: "note_off" else: "note_on"), "channel": ch, "data1": m{"note"}.get_int, "data2": v}
+  else: %*{"type": "cc", "channel": ch, "data1": m{"cc"}.get_int, "data2": m{"value"}.get_int(127)}
+
+proc from_extra(x: JsonNode): JsonNode =
+  let ch = x{"channel"}.get_int(1)
+  case x{"type"}.get_str("cc")
+  of "pc": %*{"type": "pc", "channel": ch, "program": x{"data1"}.get_int}
+  of "note_on": %*{"type": "note", "channel": ch, "note": x{"data1"}.get_int, "velocity": x{"data2"}.get_int}
+  of "note_off": %*{"type": "note", "channel": ch, "note": x{"data1"}.get_int, "velocity": 0}
+  else: %*{"type": "cc", "channel": ch, "cc": x{"data1"}.get_int, "value": x{"data2"}.get_int}
+
+proc message_words*(m: JsonNode): string =
+  ## "CC 20", "PC 5 · ch 2", "Note 60": a name for a thing made for a message.
+  let ch = if m{"channel"} != nil and m["channel"].kind == JInt: " · ch " & $m["channel"].get_int else: ""
+  case m{"type"}.get_str("cc")
+  of "pc": "PC " & $m{"program"}.get_int & ch
+  of "note": "Note " & $m{"note"}.get_int & ch
+  else: "CC " & $m{"cc"}.get_int & (if m{"value"} != nil: " = " & $m["value"].get_int else: "") & ch
+
+proc resolve_standard(doc, ct: JsonNode, default_channel: int): JsonNode =
+  ## A standard switch as the pedal stores it: its things' numbers. One that
+  ## already has its numbers (`cc`) is left as it is.
+  if ct{"kind"}.get_str != "switch" or ct.has_key("cc"): return ct
+  result = ct.copy
+  for k in ["effect", "on_actions", "off_actions"]: result.drop k
+  let eff = doc{"bindings", ct{"effect"}.get_str("")}
+  let m = if eff != nil: eff{"bypass"} else: nil
+  if m != nil:
+    if m{"type"}.get_str("cc") != "cc":
+      fail(describe(ct) & ": " & ct["effect"].get_str & "'s on/off message isn't a CC")
+    result["cc"] = m["cc"]
+    result["channel"] = (if m{"channel"} != nil and m["channel"].kind == JInt: m["channel"] else: %"default")
+  else:
+    if ct{"effect"} != nil: fail(describe(ct) & ": no effect '" & ct["effect"].get_str & "'")
+    result["cc"] = %0
+    result["channel"] = %"default"
+    if ct{"mode"}.get_str("toggle") in ["toggle", "momentary"]: result["cc_enabled"] = %false
+  for (key, rkey) in [("on_actions", "on_messages"), ("off_actions", "off_messages")]:
+    var xs = new_j_array()
+    for r in ct{key}.get_elems:
+      let am = action_message(doc, r)
+      if am == nil: fail(describe(ct) & ": no action '" & r{"action"}.get_str & "' on '" & r{"ref"}.get_str & "'")
+      xs.add to_extra(am, default_channel)
+    if xs.len > 0: result[rkey] = xs
+
+proc check_standard*(doc: JsonNode, default_channel = 1) =
+  ## Raise DocumentError if a standard switch names a thing or action that
+  ## isn't there (or an effect the pedal can't turn on and off).
+  for ct in doc{"controls"}.get_elems:
+    if ct.is_standard: discard resolve_standard(doc, ct, default_channel)
+
+proc ids_in(doc: JsonNode): HashSet[string] =
+  if doc{"bindings"} != nil:
+    for k, _ in doc["bindings"].pairs: result.incl k
+  for s in doc{"state"}.get_elems: result.incl s{"id"}.get_str
+  for g in doc{"groups"}.get_elems: result.incl g{"id"}.get_str
+  if doc{"scenes"} != nil:
+    for k, _ in doc["scenes"].pairs: result.incl k
+
+proc new_id(base: string, taken: var HashSet[string]): string =
+  var b = ""
+  for ch in base.to_lower_ascii:
+    if ch in {'a'..'z', '0'..'9'}: b.add ch
+    elif b.len > 0 and b[^1] != '_': b.add '_'
+  b = b.strip(chars = {'_'})
+  if b == "" or b[0] in {'0'..'9'}: b = "x" & b
+  result = b
+  var n = 2
+  while result in taken:
+    result = b & "_" & $n
+    inc n
+  taken.incl result
+
+proc same_message(a, b: JsonNode, with_value: bool): bool =
+  if a == nil or b == nil: return false
+  let t = a{"type"}.get_str("cc")
+  if t != b{"type"}.get_str("cc") or not same_channel(a{"channel"}, b{"channel"}): return false
+  case t
+  of "pc": a{"program"}.get_int == b{"program"}.get_int
+  of "note": a{"note"}.get_int == b{"note"}.get_int and
+             (not with_value or (a{"velocity"}.get_int(127) == 0) == (b{"velocity"}.get_int(127) == 0))
+  else: a{"cc"}.get_int == b{"cc"}.get_int and
+        (not with_value or a{"value"}.get_int(127) == b{"value"}.get_int(127))
+
+proc adopt_messages*(doc: JsonNode, default_channel = 1): JsonNode =
+  ## Standard switches with numbers (read from a pedal, or written by hand)
+  ## named by what they control instead: each number's thing in the rig, or
+  ## a new one where there's none (an effect named after the switch, or an
+  ## action on "Other MIDI" named after the message).
+  result = doc.copy
+  if result{"controls"} == nil: return
+  if result{"bindings"} == nil: result["bindings"] = new_j_object()
+  var taken = ids_in(result)
+  let d = result
+  proc find_action(m: JsonNode): JsonNode =
+    for id, b in d["bindings"].pairs:
+      if b{"bypass"} != nil and same_message(b["bypass"], m, false):
+        let on = m{"value"}.get_int(127) == b{"on_value"}.get_int(127) and
+                 m{"type"}.get_str("cc") == "cc"
+        let on_note = m{"type"}.get_str == "note" and m{"velocity"}.get_int(127) > 0
+        return %*{"ref": id, "action": (if on or on_note: "on" else: "off")}
+      for x in b{"actions"}.get_elems:
+        if same_message(x{"midi"}, m, true): return %*{"ref": id, "action": x{"id"}.get_str}
+  for ct in result["controls"].elems:
+    if ct{"kind"}.get_str != "switch" or not ct.is_standard or not ct.has_key("cc"): continue
+    let mode = ct{"mode"}.get_str("toggle")
+    if mode == "pad": continue
+    let cc_on = ct{"cc_enabled"} == nil or ct["cc_enabled"].get_bool
+    if mode in ["toggle", "momentary"] and cc_on:
+      var m = %*{"type": "cc", "cc": ct["cc"].get_int}
+      if ct{"channel"} != nil and ct["channel"].kind == JInt: m["channel"] = ct["channel"]
+      var eff = ""
+      for id, b in result["bindings"].pairs:
+        if b{"bypass"} != nil and same_message(b["bypass"], m, false): eff = id; break
+      if eff == "":
+        let name = ct{"name"}.get_str("")
+        let ename = if name == "" or name.starts_with("Switch "): message_words(m) else: name
+        eff = new_id(ename, taken)
+        let st = new_id(eff & "_on", taken)
+        if result{"state"} == nil: result["state"] = new_j_array()
+        result["state"].add %*{"id": st, "type": "bool", "default": false}
+        result["bindings"][eff] = %*{"name": ename, "bypass": m, "state": st}
+      ct["effect"] = %eff
+    for (rkey, key) in [("on_messages", "on_actions"), ("off_messages", "off_actions")]:
+      var refs = new_j_array()
+      for x in ct{rkey}.get_elems:
+        let m = from_extra(x)
+        if m{"channel"}.get_int == default_channel: m.drop "channel"
+        var r = find_action(m)
+        if r == nil:
+          if result["bindings"]{"midi"} == nil:
+            taken.incl "midi"
+            result["bindings"]["midi"] = %*{"name": "Other MIDI", "actions": []}
+          let g = result["bindings"]["midi"]
+          var aids: HashSet[string]
+          for a in g["actions"]: aids.incl a{"id"}.get_str
+          let aid = new_id(message_words(m), aids)
+          g["actions"].add %*{"id": aid, "name": message_words(m), "midi": m}
+          r = %*{"ref": "midi", "action": aid}
+        refs.add r
+      if refs.len > 0: ct[key] = refs
+    for k in ["cc", "channel", "cc_enabled", "on_messages", "off_messages"]: ct.drop k
+  if result["bindings"].len == 0: result.drop "bindings"
+
 # --- the stored source -------------------------------------------------------------
 
 proc source_json*(stored: string): JsonNode =
@@ -128,7 +307,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
       if index < 1: fail(describe(ct) & ": index starts at 1")
       while ctl[key].len < index: ctl[key].add new_j_object()
       if ct.is_standard:
-        var rec = to_record(ct)
+        var rec = to_record(resolve_standard(doc, ct, default_channel))
         if kind == "expression":         # calibration is the pedal's own unless given
           for k in ["cal_min", "cal_max"]:
             if not rec.has_key(k) and ctl[key][index - 1]{k} != nil: rec[k] = ctl[key][index - 1][k]
@@ -148,7 +327,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode, default_channel = 1): Split 
     else: fail("unknown control kind '" & kind & "'")
   result.controls = $ctl
 
-  if adv.len == 0: return
+  let rig = doc{"bindings"} != nil and doc["bindings"].len > 0
+  if adv.len == 0 and not rig: return
   var src = new_j_object()
   for k, v in doc.pairs:
     if k notin ["controls", "device"]: src[k] = v
@@ -203,7 +383,7 @@ proc merge*(controls_json: string, source: JsonNode,
       if rec == nil or not rec{"advanced"}.get_bool(false):
         result.dropped.add describe(ct)
   doc["controls"] = controls
-  result.doc = doc
+  result.doc = adopt_messages(doc, if device != nil: device{"default_channel"}.get_int(1) else: 1)
 
 # --- the config blob ------------------------------------------------------------------
 
