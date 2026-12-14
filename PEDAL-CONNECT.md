@@ -55,7 +55,7 @@ Every setting the pedal keeps outside its controls, and whose it is:
 | show battery, battery charging | pedal | the hardware |
 | radio on, wireless ID | pedal | pairs with a Mate. Changing the ID while connected through that radio cuts the connection: say so first |
 | MIDI thru USB, thru DIN | pedal | how it's cabled. A rig that leans on thru (a DAW's clock to DIN gear) works only on a pedal set up for it |
-| default channel | pedal | a rig never uses it: every gear has a channel and an upload writes it into each record. It only fills in channels for switches set up on the pedal, and `merge` resolves those, so the fingerprint must too |
+| default channel | gone | the pedal drops it (FIRMWARE-CHANGES 3): every control has its own channel |
 | a jack's calibration | pedal | fits the expression pedal plugged in; an upload keeps the pedal's (standard and program-run jacks alike) |
 | boot message | rig, later | MIDI sent at power-on (a looper's resync ping) is about the gear. Today it's a pedal setting the editor doesn't show and the simulator never sends; it becomes the document's `start` actions once those are lowered |
 

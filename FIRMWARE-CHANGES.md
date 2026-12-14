@@ -23,11 +23,12 @@ does. "Verify" means check what the firmware already does before building.
 
 ## Gear
 
-3. **Explicit channels only.** The editor always writes a channel on every
-   message; the pedal-wide default channel stays as a device setting for
-   controls set up on the pedal itself (merge turns "default" into a number when
-   a document is opened). No firmware change; noted so nobody removes the device
-   setting.
+3. **Explicit channels only; no default channel.** The editor always writes a
+   channel on every message, and the pedal drops its pedal-wide default
+   channel (the MIDI menu's "Default channel", a record's `"default"`, the
+   rules runtime's channel 0). A control set up on the pedal gets a channel of
+   its own, starting from the last one used there. See "Editing on the pedal"
+   below.
 4. **On/off values.** An on/off CC with editable on and off values (not just
    127/0). Verify what standard switches send; advanced steps can already send
    any value.
@@ -123,3 +124,38 @@ The plan is `PEDAL-CONNECT.md`; these are the pedal's side of it.
    acted on: no MIDI, no state change).
 24. **The pedal's own settings on their own.** Read and write brightness,
    wireless, radio, MIDI thru and charging without a whole config upload.
+
+## Editing on the pedal
+
+The pedal keeps its own editing, but in the editor's terms: anything that can
+be done on the pedal comes back to the editor as the same thing, and goes back
+again unchanged, unless there's a very good reason. Today `merge` puts
+whatever the document can't say into a control's `pedal` field, which the
+editor carries along but can't show or change. Each of these should become
+something the editor models (or leave the pedal), until `pedal` is gone:
+
+25. **Default channel:** dropped (3).
+26. **A switch's feedback** (auto, MIDI, off). Auto is the light following the
+   gear it turns on and off (the editor's light); off is no light; MIDI is the
+   gear's state following what it sends back, which belongs to the gear, not
+   the switch (7). The pedal's menu sets those.
+27. **A CC turned off, and custom on/off messages.** The editor's gear can send
+   messages for on and off (4); the pedal's "Custom" edits that gear's
+   messages instead of the switch's own lists.
+28. **The encoder: relative mode and its starting value.** Relative becomes a
+   way the encoder turns a knob (the editor's encoder panel gets Absolute |
+   Relative); the starting value is the knob's in the gear's `start`.
+29. **The push: momentary, and notes.** A momentary push is the switch's
+   momentary (press turns on, release turns off); a note push is gear that
+   sends a note. The push's feedback is the gear's (26).
+30. **Pad mode (MPK).** The one with a reason to wait: the pad map isn't
+   captured yet (M5). Until it is, the editor shows a switch in pad mode as
+   set up on the pedal ("MPK pad A3") rather than hiding it; then it becomes
+   gear.
+31. **The boot message:** the rig's start steps (10).
+
+Round-trips already: labels (14, 15), toggle and momentary switches with
+their colours, the encoder's range and use, expression modes, the palette
+(inserting or deleting a colour renumbers the lights, which `merge` reads as
+they are), Make standard, the screen settings. A test should hold every menu
+action to this: edit on the pedal, `merge`, `split`, and get the same config.

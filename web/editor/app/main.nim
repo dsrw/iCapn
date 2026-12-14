@@ -28,6 +28,8 @@ const
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
 proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
 proc listen_storage(cb: proc (key: cstring)) {.importjs: "window.addEventListener('storage', (e) => #(e.key || ''))".}
+proc panel_scroll(): int {.importjs: "((e) => e ? Math.round(e.scrollTop) : 0)(document.querySelector('.rbody'))".}
+proc set_panel_scroll(y: int) {.importjs: "((y) => { const e = document.querySelector('.rbody'); if (e) e.scrollTop = y; })(#)".}
 proc storage_drop(key: cstring) {.importjs: "((k) => { try { localStorage.removeItem(k); } catch (e) {} })(#)".}
 proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16))()".}
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
@@ -119,6 +121,7 @@ proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 type
   Sel = object
     t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "page" | "settings"
+    scroll: int       ## in the history: where the panel was scrolled when it was left
 
   Pick = ref object
     ## The right panel asking for something on the left.
@@ -133,6 +136,8 @@ var
   past, future: seq[JsonNode]
   sel: Sel
   hist: seq[Sel]
+  shown_place: string           ## what the panel showed last render (selection and page)
+  back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown (in Play, the pedal's)
   playing = false
   picking: Pick
@@ -573,7 +578,10 @@ proc same(a, b: Sel): bool = a.t == b.t and a.id == b.id
 proc select(t, id: string, push_history = false) =
   let s = Sel(t: t, id: id)
   if same(sel, s): return
-  if push_history and sel.t != "": hist.add sel
+  if push_history and sel.t != "":
+    var here = sel
+    here.scroll = panel_scroll()
+    hist.add here
   elif not push_history: hist = @[]
   if hist.len > 20: hist = hist[^20 .. ^1]
   sel = s
@@ -1025,19 +1033,24 @@ proc left(): VNode =
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
 
+proc go_back(k: int) =
+  ## Back to an earlier place in the history, scrolled where it was left.
+  sel = hist[k]
+  back_scroll = sel.scroll
+  sel.scroll = 0
+  hist.set_len(k)
+
 proc crumb(k: int): VNode =
   buildHtml(a):
     text sel_label(hist[k])
-    proc onclick(ev: Event, n: VNode) =
-      sel = hist[k]
-      hist.set_len(k)
+    proc onclick(ev: Event, n: VNode) = go_back(k)
 
 proc crumbs(): VNode =
   buildHtml(tdiv(class = "crumbs")):
     if hist.len > 0:
       button(class = "btn link", title = "Back"):
         text "‹"
-        proc onclick(ev: Event, n: VNode) = sel = hist.pop
+        proc onclick(ev: Event, n: VNode) = go_back(hist.len - 1)
     let first = max(0, hist.len - 2)
     for k in first ..< hist.len:
       crumb(k)
@@ -1941,6 +1954,12 @@ proc render(): VNode =
             act(), "btn link")
 
 proc after_render() =
+  # Somewhere new starts at the top; going back returns to where it was left.
+  let place = sel.t & ":" & sel.id & "@" & cur_page()
+  if place != shown_place:
+    set_panel_scroll(max(back_scroll, 0))
+    shown_place = place
+  back_scroll = -1
   var pairs: seq[cstring]
   if sel.t != "" and picking == nil and group_edit == "":
     let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
