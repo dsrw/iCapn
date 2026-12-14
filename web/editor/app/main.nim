@@ -108,6 +108,10 @@ proc lcd_dirty(s: JsSim): bool {.importjs: "#.lcd.dirty".}
 proc clear_dirty(s: JsSim) {.importjs: "#.lcd.dirty = false".}
 proc take_midi(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
 proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
+proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
+  importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch(() => {}))(#, #, #, #)".}
+proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch(() => {}))(#)".}
+proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch(() => {}))(#, #)".}
 proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
@@ -139,6 +143,7 @@ var
   sel: Sel
   hist: seq[Sel]
   shown_place: string           ## what the panel showed last render (selection and page)
+  sim_showing: string           ## what the simulator was last told to show ("" after a restart)
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown (in Play, the pedal's)
   playing = false
@@ -410,6 +415,7 @@ proc restart_sim() =
   ## on its first page.
   stop_sim()
   reset_state()
+  sim_showing = ""
   midi_log = @[]
   page = if doc.paged: doc.page_ids[0] else: ""
   if up.error != "" or not have_sim(): return
@@ -2174,7 +2180,28 @@ proc render(): VNode =
             notice_act = nil
             act(), "btn link")
 
+proc follow_on_sim() =
+  ## Editing, the simulated pedal shows the selected control's own screen,
+  ## view-only; playing, it's the pedal as ever.
+  if sim == nil: return
+  let want = if playing: "play" else: "edit:" & sel.t & ":" & sel.id
+  if want == sim_showing: return
+  let was = sim_showing
+  sim_showing = want
+  if playing:
+    sim.link_release()
+    sim.link_mode("playing")
+    return
+  if was == "" or was == "play": sim.link_mode("editing")
+  case sel.t
+  of "switch": sim.link_show("control", "switch", parse_int(sel.id) - 1)
+  of "exp": sim.link_show("control", "expression", parse_int(sel.id) - 1)
+  of "enc": sim.link_show("control", "encoder", 0)
+  of "settings": sim.link_show("display", "switch", 0)
+  else: sim.link_release()
+
 proc after_render() =
+  follow_on_sim()
   # Somewhere new starts at the top; going back returns to where it was left.
   let place = sel.t & ":" & sel.id & "@" & cur_page()
   if place != shown_place:
