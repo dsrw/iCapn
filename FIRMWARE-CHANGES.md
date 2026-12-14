@@ -102,3 +102,24 @@ nothing below; it's the next firmware round.
 19. **Per-page settings for standard controls.** A paged control is always
    advanced today. If the pedal learns pages (16), a standard record per page
    would let paged plain toggles stay standard.
+
+## Connecting to the editor
+
+The plan is `PEDAL-CONNECT.md`; these are the pedal's side of it.
+
+20. **Who's there.** INFO adds the pedal's unique ID (the RP2040's flash
+   unique ID) and firmware version; the board descriptor becomes readable
+   (another READ target), so the editor draws the pedal it finds (switches,
+   jacks, encoder, screen, label length).
+21. **Which rig.** The config carries the rig's id and the version it was
+   synced to, and the pedal marks the rig as edited when its own menus change
+   it, so the editor can tell which side is newer on connect.
+22. **A stream for the editor.** Once subscribed: input events (switch,
+   encoder, push, jack), LED colours when they change, every MIDI message the
+   pedal sends and hears with its source (USB, DIN, radio), page changes, and
+   a note when its config changes.
+23. **Driven by the editor.** Commands to press, release, turn, move and
+   push, and a mode: playing (as now) or editing (inputs are reported, not
+   acted on: no MIDI, no state change).
+24. **The pedal's own settings on their own.** Read and write brightness,
+   wireless, radio, MIDI thru and charging without a whole config upload.

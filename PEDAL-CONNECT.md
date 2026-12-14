@@ -1,0 +1,115 @@
+# Connecting the editor to a pedal
+
+The plan for driving a real pedal from the editor the way it drives the
+simulator. Not built yet: the editor has a Connect button, disabled. The
+firmware's side is in `FIRMWARE-CHANGES.md` (items 20–24); the wire protocol
+grows out of `SYSEX.md`.
+
+## What it should do
+
+- **Play:** pressing a switch on the pedal lights it in the editor; gear in the
+  editor follows what the pedal sends **and what it hears**, from any source:
+  USB, DIN, or the radio (a pedal plugged into a real rig through a Mate).
+  Clicking a switch in the editor presses it on the pedal.
+- **Edit:** pressing a switch on the pedal opens it in the editor (on the page
+  the pedal is on). The pedal doesn't act on the press: no MIDI, no state
+  change. Same for the jacks and the encoder.
+- **Settings** apply to the pedal: the rig's (palette, screen) as part of the
+  rig, the pedal's own (brightness, wireless, MIDI thru) to both sides when
+  changed while connected.
+- **One simulator at a time.** Connected, the editor's simulator stops; the
+  pedal is the pedal. Disconnected, the simulator boots with the document as
+  it is. Connecting and disconnecting are one click each, and the editor
+  reconnects by itself to the last pedal when it reappears (unplugged and
+  plugged back, rebooted after flashing).
+
+## One interface for the simulator and the pedal
+
+The editor already drives the simulator through a handful of calls: inputs
+(press, release, turn, move, push), MIDI in and out, LEDs, and booting with a
+config and program. A connected pedal is a second implementation of the same
+interface, so Play and Edit don't care which one they have.
+
+The transport underneath is the host's: Web MIDI (Chrome, Edge) in a browser,
+the iOS app's own MIDI in the app, a radio link through a Mate. The editor
+only needs bytes in and bytes out.
+
+## Rig and pedal
+
+- **The rig** is the document: gear, groups, pages, controls, the palette and
+  the screen settings. It syncs when the editor connects (below).
+- **The pedal's own settings** (brightness, wireless ID, radio, MIDI thru,
+  battery charging) aren't synced: the editor and the pedal can each keep
+  their own, which is safe. A change made while connected goes to both. An
+  upload builds its `system.json` from the pedal's current one (as `rulesc
+  split` does), so a rig never resets them. (To look at more closely: where
+  the editor keeps its copy, and whether a "copy these to the pedal" is
+  wanted.)
+
+## Syncing the rig
+
+There's no save to the pedal and no load from it. Connecting syncs, and
+while connected every edit goes to the pedal as it's made (a moment after the
+last change); an edit made on the pedal (its settings menu) comes back to the
+editor as an undo step.
+
+When the editor connects and the two rigs differ, it shows a dialog:
+
+| the two rigs | the dialog says | choices |
+|---|---|---|
+| the same rig, one side has changed since the other's version | which side is newer (the pedal's, or this editor's) | keep the newer, keep the older, rename |
+| the same rig, both sides changed since they last matched | both changed, loudly | keep the pedal's, keep this one, rename |
+| no common ancestor (another rig, a new file) | they're different; neither is called newer | keep the pedal's, keep this one, rename |
+
+- **Rename** keeps both: the rig you don't take stays in the editor under a
+  new name, so nothing is lost. (That makes the editor a place with several
+  rigs, not one draft: the name menu becomes a list of your rigs.)
+- **Newer means descended from**, not a later clock: the pedal has no clock.
+  Each rig has an id, made when it's created (a renamed rig gets a new one),
+  and a version, a fingerprint of its content. The editor keeps each rig's
+  recent versions; the pedal keeps the id and version it was last synced to,
+  and notes when it's edited on the pedal. So:
+  - the pedal's rig unchanged since its synced version, and that version is
+    in the editor's history: the editor's is newer;
+  - the pedal's rig edited since its synced version, and the editor's is
+    still that version: the pedal's is newer;
+  - both moved on: both changed;
+  - different ids: different rigs.
+- **The fingerprint** covers only the rig: the pedal's controls, palette,
+  advanced source and the rig's part of `system.json`, never brightness or
+  wireless. The editor computes it in the pedal's own form (split, then a
+  round trip through `config_io`, the pedal's own code), so a rig and the
+  config it became compare equal.
+- **The rig's id and history travel in the document** (`editor`), so a rig
+  saved on the computer and opened in the iOS app still knows where it stands
+  with a pedal.
+
+## The protocol, in outline
+
+On top of `SYSEX.md`'s commands (details when it's built):
+
+- **Which rig.** The pedal stores the rig's id and the version it was synced
+  to with its config, and a mark when the rig is edited on the pedal.
+- **Who's there.** INFO adds the pedal's unique ID (the RP2040's flash ID),
+  and the board descriptor becomes readable (another READ target): switch
+  count, jacks, encoder, screen, label length. The editor draws the pedal it
+  finds and refuses gracefully when the firmware is too old for the rig.
+- **Watching.** The editor subscribes; the pedal then streams input events,
+  its LED colours when they change, every MIDI message it sends and hears
+  (with where it came from: USB, DIN, radio), page changes, and a note when
+  its config changes.
+- **Driving.** Commands to press, release, turn, move and push, and to switch
+  the pedal between playing and editing (editing: report inputs, don't act).
+- **Settings.** The pedal's own settings read and written on their own,
+  without a whole config upload.
+
+## Open questions
+
+- **A second USB MIDI port for the editor.** If the editor and a DAW share
+  the pedal's one port, the DAW sees the editor's SysEx stream, and on
+  Windows only one program can open a MIDI port at all. A second port
+  ("iCap'n editor") would keep the two apart. It changes the USB descriptors.
+- **Simulator state on disconnect.** Booting fresh is simplest; carrying over
+  the pedal's page and gear state would feel smoother.
+- **Several editors at once** (the computer and the phone): probably one at a
+  time, the second told the pedal is busy.
