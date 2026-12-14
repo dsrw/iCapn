@@ -38,7 +38,8 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "param_edit": { "enabled": true, "enter": "hold", "hold_ms": 2000 },
   "controls": [ /* switches, encoder, expression inputs */ ],
   "on_midi":  [ /* optional: global inbound feedback handlers */ ],
-  "snapshots": [ /* optional: user scenes, see §2.8 */ ]
+  "snapshots": [ /* optional: user scenes, see §2.8 */ ],
+  "start":    [ /* optional: actions run once at power-on (not on an upload) */ ]
 }
 ```
 
@@ -67,6 +68,9 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
 - `state` — optional named bool state this effect's on/off **mirrors**. When present, `apply_scene`
   and `clear_scene` set it (and individual buttons set it via `toggle`/`set`), so a scene and a
   stomp button that touch the same effect share **one truth** and both LEDs stay correct.
+- `send_on` / `send_off` — optional actions run after the effect turns on / off, however it's
+  turned (`effect`, a radio group, a scene, a snapshot recalled). A binding with these and no
+  `bypass` sends only them.
 - `params[]` — editable params for param-edit mode (also referenced by a control's `params`).
 - `position` — CC that carries an expression pedal's continuous position.
 - `actions[]` — named messages sent as they are: `{"id":"play","name":"Play","midi":{"type":"cc","cc":115,"value":127}}`.
@@ -259,6 +263,7 @@ tagged object below.
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |
 | logic | `{"and":[...]}` `{"or":[...]}` `{"not":a}` | bool |
 | arithmetic | `{"add":[a,b]}` `{"sub":[a,b]}` | int (`set` clamps to the state's `min`/`max`) |
+| scale | `{"scale":[x,lo,hi]}` | int: `x` (0..127) over `lo`..`hi` (either way round), rounded half away from zero |
 | timer | `{"timer":id,"prop":"running"}` | bool: the timer is running |
 | cond (ladder) | `{"cond":[{"when":a,"then":b},...],"else":z}` | first matching `then`, else `z` |
 | match (enum) | `{"match":expr,"cases":{"v1":b1,...},"else":z}` | branch for the value |

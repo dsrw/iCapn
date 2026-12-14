@@ -183,19 +183,13 @@ proc hidden_state(l: var Lowering, what: string, decl: JsonNode): string =
 
 proc has_cc(oo: JsonNode): bool = oo != nil and oo{"cc"} != nil
 
+proc middle*(lo, hi: int): int = (lo + hi + 1) div 2
+  ## Where the encoder starts on a knob the pedal doesn't know: 64 on 0..127.
+
 proc turn(l: Lowering, gid: string, on: JsonNode): seq[JsonNode] =
-  ## Turn gear on or off: its CC (with the on/off value) and its own messages,
-  ## or, with no CC, its messages alone.
-  let g = l.gear[gid]
-  let oo = g["on_off"]
-  if oo.has_cc: result.add %*{"op": "effect", "ref": gid, "on": on}
-  else: result.add %*{"op": "set", "target": on_state(gid), "value": on}
-  let son = sends(g, oo{"send_on"})
-  let soff = sends(g, oo{"send_off"})
-  if son.len > 0 or soff.len > 0:
-    var x = %*{"op": "if", "cond": {"get": on_state(gid)}, "then": son}
-    if soff.len > 0: x["else"] = %soff
-    result.add x
+  ## Turn gear on or off: its binding sends its CC (with the on/off value, if
+  ## it has one) and its own messages, and remembers it (`lower_gear`).
+  @[%*{"op": "effect", "ref": gid, "on": on}]
 
 proc pick_literal(l: var Lowering, gid: string, oid: string, where: string, send = true): seq[JsonNode] =
   ## Choose an option. `send` false: the pedal only remembers it (the gear
@@ -407,12 +401,30 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c{"index"} != nil: result["index"] = c["index"]
   var on = new_jobject()
   let kind = c["kind"].get_str
+  # An expression pedal's range: heel to toe is [lo, hi] (either way round),
+  # its position scaled over it wherever `change` reads it.
+  var lo, hi = -1
+  if kind == "expression" and c{"range"} != nil:
+    let r = c["range"]
+    if r.kind != JArray or r.len != 2 or r[0].kind != JInt or r[1].kind != JInt:
+      fail(id & ": a range is [min, max]")
+    lo = r[0].get_int.clamp(0, 127)
+    hi = r[1].get_int.clamp(0, 127)
+    if lo == 0 and hi == 127: lo = -1
+  proc scaled(n: JsonNode): JsonNode =
+    if n.kind == JObject and n == %*{"input": "position"}: return %*{"scale": [n, lo, hi]}
+    case n.kind
+    of JObject:
+      result = new_jobject()
+      for k, v in n.pairs: result[k] = scaled(v)
+    of JArray:
+      result = new_jarray()
+      for v in n: result.add scaled(v)
+    else: result = n
   for ev, acts in c{"on"}.get_fields:
     # the encoder's push is v0.2's click
-    on[if kind == "encoder" and ev == "press": "click" else: ev] = l.lower_actions(acts)
-  if kind == "expression" and c{"range"} != nil and
-     (c["range"][0].get_int != 0 or c["range"][1].get_int != 127):
-    fail(id & ": an expression pedal's range isn't supported yet (FIRMWARE-CHANGES.md)")
+    let steps = if ev == "change" and lo >= 0: scaled(acts) else: acts
+    on[if kind == "encoder" and ev == "press": "click" else: ev] = l.lower_actions(steps)
   if kind == "encoder":
     case c{"turn"}.get_str("")
     of "page":
@@ -436,17 +448,26 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
         let kn = find_knob(g, c["knob"]["knob"].get_str)
         if kn == nil: fail(id & ": gear '" & gid & "' has no knob '" & c["knob"]["knob"].get_str & "'")
         let ks = knob_state(gid, kn["id"].get_str)
-        let lo = c{"range"}{0}.get_int(0)
-        let hi = c{"range"}{1}.get_int(127)
-        # from where the knob is (the middle of the range until it's known), by the turn
-        on["rotate"] = %*[
-          {"op": "set", "target": ks, "value": {"cond": [{"when": {"lt": [{"get": ks}, 0]},
-                                                        "then": {"add": [(lo + hi) div 2, {"input": "rotate"}]}}],
-                                               "else": {"add": [{"get": ks}, {"input": "rotate"}]}}},
-          {"op": "if", "cond": {"lt": [{"get": ks}, lo]}, "then": [{"op": "set", "target": ks, "value": lo}]},
-          {"op": "if", "cond": {"gt": [{"get": ks}, hi]}, "then": [{"op": "set", "target": ks, "value": hi}]},
-          {"op": "send", "midi": {"type": "cc", "channel": g["channel"].get_int, "cc": kn["cc"].get_int,
-                                  "value": {"get": ks}}}]
+        var m = message(g, %*{"cc": kn["cc"].get_int})
+        if c{"relative"}.get_bool(false):
+          # each turn as a relative CC (two's complement: 1 up, 127 down),
+          # from wherever the gear's knob is: the pedal remembers nothing
+          m["value"] = %*{"cond": [{"when": {"gt": [{"input": "rotate"}, 0]}, "then": {"input": "rotate"}}],
+                          "else": {"add": [128, {"input": "rotate"}]}}
+          on["rotate"] = %*[{"op": "send", "midi": m}]
+        else:
+          let lo = c{"range"}{0}.get_int(0)
+          let hi = c{"range"}{1}.get_int(127)
+          m["value"] = %*{"get": ks}
+          # from where the knob is (the middle of the range, rounding up,
+          # until it's known), by the turn
+          on["rotate"] = %*[
+            {"op": "set", "target": ks, "value": {"cond": [{"when": {"lt": [{"get": ks}, 0]},
+                                                          "then": {"add": [middle(lo, hi), {"input": "rotate"}]}}],
+                                                 "else": {"add": [{"get": ks}, {"input": "rotate"}]}}},
+            {"op": "if", "cond": {"lt": [{"get": ks}, lo]}, "then": [{"op": "set", "target": ks, "value": lo}]},
+            {"op": "if", "cond": {"gt": [{"get": ks}, hi]}, "then": [{"op": "set", "target": ks, "value": hi}]},
+            {"op": "send", "midi": m}]
     else: discard
   if l.release_extra.len > 0:
     var rel = if on{"release"} != nil: on["release"] else: new_jarray()
@@ -544,11 +565,19 @@ proc lower_gear(l: var Lowering) =
     if g{"channel"} == nil: fail("gear '" & gid & "' needs a channel")
     let start = g{"start"}
     if g{"on_off"} != nil:
+      # A binding for all on/off gear: turning it, however it's turned (a
+      # step, a group, a snapshot recalled), sends its CC if it has one and
+      # its own messages.
       let oo = g["on_off"]
+      var b = %*{"on_value": oo{"on"}.get_int(127), "off_value": oo{"off"}.get_int(0),
+                 "state": on_state(gid)}
       if oo.has_cc:
-        l.bindings[gid] = %*{"bypass": {"type": "cc", "channel": g["channel"].get_int, "cc": oo["cc"].get_int},
-                             "on_value": oo{"on"}.get_int(127), "off_value": oo{"off"}.get_int(0),
-                             "state": on_state(gid)}
+        b["bypass"] = %*{"type": "cc", "channel": g["channel"].get_int, "cc": oo["cc"].get_int}
+      let son = sends(g, oo{"send_on"})
+      let soff = sends(g, oo{"send_off"})
+      if son.len > 0: b["send_on"] = %son
+      if soff.len > 0: b["send_off"] = %soff
+      l.bindings[gid] = b
       l.states.add %*{"id": on_state(gid), "type": "bool", "default": start{"on"}.get_bool(false)}
     let ids = option_ids(g)
     if ids.len > 0:
@@ -566,16 +595,16 @@ proc lower_gear(l: var Lowering) =
             let t = o["turns_on"].get_str
             if t notin l.gear or l.gear[t]{"on_off"} == nil:
               fail("gear '" & gid & "': option '" & o["id"].get_str & "' turns on '" & t & "', which has no on/off")
-            let too = l.gear[t]["on_off"]
-            if not too.has_cc or too{"send_on"}.get_elems.len > 0 or too{"send_off"}.get_elems.len > 0:
-              fail("gear '" & gid & "': option '" & o["id"].get_str & "' turns on '" & t &
-                   "', whose on/off isn't a plain CC (no send_on or send_off)")
             members[o["id"].get_str] = %t
         l.radio.add %*{"id": radio_id(gid), "kind": "radio", "state": option_state(gid),
                        "min_active": 1, "max_active": 1, "members": members}
+    for k, v in start{"knobs"}.get_fields:
+      if find_knob(g, k) == nil: fail("gear '" & gid & "': start knob '" & k & "' isn't one of its knobs")
+      if v.kind != JInt or v.get_int notin 0 .. 127: fail("gear '" & gid & "': start knob '" & k & "' is 0..127")
     for k in g{"knobs"}.get_elems:
-      l.states.add %*{"id": knob_state(gid, k["id"].get_str), "type": "int", "min": -1, "max": 127,
-                      "default": -1}
+      let kid = k["id"].get_str
+      l.states.add %*{"id": knob_state(gid, kid), "type": "int", "min": -1, "max": 127,
+                      "default": start{"knobs"}{kid}.get_int(-1)}
 
 proc follows_handlers(l: Lowering): seq[JsonNode] =
   ## Gear that `follows`: what it sends the pedal (its on/off CC with the on
@@ -698,8 +727,10 @@ proc lower*(doc: JsonNode): JsonNode =
       cases.add y
     x["cases"] = cases
     on_midi.add x
-  if doc{"start"} != nil and doc["start"].kind == JArray and doc["start"].len > 0:
-    fail("start actions aren't supported yet (FIRMWARE-CHANGES.md)")
+  # The document's start steps: once, when the pedal starts.
+  l.ctl = ""
+  l.release_extra = @[]
+  let start = l.lower_actions(doc{"start"})
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
@@ -709,6 +740,7 @@ proc lower*(doc: JsonNode): JsonNode =
                               "hold_ms": doc["edit_knobs"]{"hold_ms"}.get_int(2000)}
   result["controls"] = controls
   if on_midi.len > 0: result["on_midi"] = on_midi
+  if start.len > 0: result["start"] = start
   let status = l.status_of(doc)
   if status != nil: result["status"] = status
   if doc{"snapshots"} != nil:

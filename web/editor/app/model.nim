@@ -819,8 +819,14 @@ proc prune*(d: JsonNode) =
           if g.knob(k) == nil: ks.add k
         for k in ks: s["knobs"].delete k
     for id in gone: sets.delete id
+  for a in d{"start"}.get_elems: d.fix_step(a)
   for _, g in d{"gear"}.get_fields:
     if g{"start"}{"option"} != nil and g.option(g["start"]["option"].get_str) == nil: g["start"].drop "option"
+    if g{"start"}{"knobs"} != nil:
+      var ks: seq[string]
+      for k, _ in g["start"]["knobs"].pairs:
+        if g.knob(k) == nil: ks.add k
+      for k in ks: g["start"]["knobs"].delete k
     for o in g.options:
       if o{"turns_on"} != nil and d.gear(o["turns_on"].get_str) == nil: o.drop "turns_on"
 

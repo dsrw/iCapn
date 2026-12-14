@@ -14,6 +14,7 @@
 ## built, a negative index into a scratch list.
 
 import ./program
+from ../models/midi import scaled
 
 export program
 
@@ -221,7 +222,12 @@ proc set_value(self: var Runtime, s, v: int) =
     self.values[s] = int32(x)
     self.dirty = true
 
+proc run(self: var Runtime, entry: int): int
+
 proc send_effect(self: var Runtime, b: int, on: bool) =
+  ## Turn a binding's gear on or off: its message (if it has one), its
+  ## memory, then its own messages (`send_on` / `send_off`), however it's
+  ## turned (a step, a radio group, a snapshot recalled).
   let p = self.prog
   let v = if on: p.bind_on(b) else: p.bind_off(b)
   case p.bind_kind(b)
@@ -231,6 +237,8 @@ proc send_effect(self: var Runtime, b: int, on: bool) =
   of MK_NONE: discard
   let s = p.bind_state(b)
   if s >= 0: self.set_value(s, ord(on))
+  let code = if on: p.bind_on_code(b) else: p.bind_off_code(b)
+  if code >= 0: discard self.run(code)
 
 proc apply_scene(self: var Runtime, sc: int, touch_amp: bool)
 
@@ -356,6 +364,10 @@ proc run(self: var Runtime, entry: int): int =
         else: all_true = false
       self.push(ord(if op == OP_AND: all_true else: any_true))
     of OP_NOT: self.push(ord(self.pop() == 0))
+    of OP_SCALE:
+      let hi = self.pop()
+      let lo = self.pop()
+      self.push(scaled(self.pop(), lo, hi))
     of OP_JZ:
       if self.pop() == 0: next = a
     of OP_JMP: next = a
@@ -419,6 +431,11 @@ proc handler(self: var Runtime, code: int) =
   self.scratch.set_len(0)
   discard self.run(code)
   self.scratch.set_len(0)
+
+proc power_on*(self: var Runtime) =
+  ## The document's `start` steps: once, when the pedal starts (not when a
+  ## program arrives over SysEx: that keeps the rig as it is).
+  self.handler(self.prog.hdr(H_START))
 
 # --- events --------------------------------------------------------------------
 

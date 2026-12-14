@@ -288,6 +288,8 @@ proc exp_to_j(e: Expression): JVal =
   result["cc"] = jint(int(e.cc))
   result["cal_min"] = jint(e.cal_min)
   result["cal_max"] = jint(e.cal_max)
+  result["min"] = jint(e.min)
+  result["max"] = jint(e.max)
   result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
 
 proc exp_from_j(v: JVal, idx: int): Expression =
@@ -303,6 +305,8 @@ proc exp_from_j(v: JVal, idx: int): Expression =
   result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
   result.cal_min = v.get_int("cal_min", result.cal_min)
   result.cal_max = v.get_int("cal_max", result.cal_max)
+  result.min = v.get_int("min", 0).clamp(0, 127)
+  result.max = v.get_int("max", 127).clamp(0, 127)
   result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
 
 proc controls_to_json*(c: Config): string =

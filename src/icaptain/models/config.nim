@@ -100,7 +100,7 @@ proc default_push*(): Push =
 proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
   Expression(
     mode: mode, channel: 1, cc: cc,
-    cal_min: 0, cal_max: 127, feedback_mode: FB_DISABLED)
+    cal_min: 0, cal_max: 127, min: 0, max: 127, feedback_mode: FB_DISABLED)
 
 proc default_palette*(): Palette =
   ## Reversed order (SPEC §7): 0=off-adjacent black at #1, dim colors, then

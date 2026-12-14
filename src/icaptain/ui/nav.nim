@@ -228,6 +228,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 3) mod 3)
   of AC_EX_CHANNEL: self.bump_channel(cfg.expression[self.edit_index].channel, dir)
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
+  of AC_EX_HEEL: cfg.expression[self.edit_index].min = clamp(cfg.expression[self.edit_index].min + dir, 0, 127)
+  of AC_EX_TOE: cfg.expression[self.edit_index].max = clamp(cfg.expression[self.edit_index].max + dir, 0, 127)
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
   of AC_CU_TYPE:
     # Disabled(0) / CC(1) / Program(2) / Note(3). Disabled clears the message.
@@ -351,7 +353,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE, AC_SW_OFF_VALUE, AC_SW_FEEDBACK,
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
-     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
+     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
      AC_DISP_LOG, AC_DISP_STATUS:

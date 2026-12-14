@@ -37,7 +37,8 @@
     },
     "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
     "on_midi": { "type": "array", "items": { "$ref": "#/$defs/inboundHandler" } },
-    "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." }
+    "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." },
+    "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" }
   },
 
   "$defs": {
@@ -52,7 +53,9 @@
         "state": { "type": "string", "description": "named bool state this effect's on/off mirrors; set by effect/apply_scene/clear_scene so individual buttons and scenes share one truth." },
         "on_value": { "type": "integer", "minimum": 0, "maximum": 127, "default": 127 },
         "off_value": { "type": "integer", "minimum": 0, "maximum": 127, "default": 0 },
-        "params": { "type": "array", "items": { "$ref": "#/$defs/param" }, "maxItems": 8 }
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" }, "maxItems": 8 },
+        "send_on": { "$ref": "#/$defs/actionList", "description": "run after it turns on, however it's turned" },
+        "send_off": { "$ref": "#/$defs/actionList", "description": "run after it turns off, however it's turned" }
       }
     },
 
@@ -370,6 +373,7 @@
         { "type": "object", "properties": { "not": { "$ref": "#/$defs/expr" } }, "required": ["not"], "additionalProperties": false },
         { "type": "object", "properties": { "add": { "$ref": "#/$defs/exprPair" } }, "required": ["add"], "additionalProperties": false },
         { "type": "object", "properties": { "sub": { "$ref": "#/$defs/exprPair" } }, "required": ["sub"], "additionalProperties": false },
+        { "type": "object", "properties": { "scale": { "type": "array", "items": { "$ref": "#/$defs/expr" }, "minItems": 3, "maxItems": 3 } }, "required": ["scale"], "additionalProperties": false },
         { "type": "object", "properties": { "concat": { "type": "array", "items": { "$ref": "#/$defs/expr" } } }, "required": ["concat"], "additionalProperties": false },
         {
           "type": "object",

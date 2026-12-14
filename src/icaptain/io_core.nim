@@ -319,6 +319,7 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.sysex.max_len[TARGET_CONFIG] = ConfigMax
   result.sysex.firmware = "iCap'n v1"
   result.load_rules()
+  if result.rules_on: result.rules.power_on()   # the rig's start steps (the boot message's sent above)
 
 proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
              down = false, delta = 0) =

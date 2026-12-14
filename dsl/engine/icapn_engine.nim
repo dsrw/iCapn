@@ -288,6 +288,13 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
   if n.has_key("not"): return vb(not val_bool(e.eval_expr(n["not"])))
   if n.has_key("add"): return vi(val_int(e.eval_expr(n["add"][0])) + val_int(e.eval_expr(n["add"][1])))
   if n.has_key("sub"): return vi(val_int(e.eval_expr(n["sub"][0])) - val_int(e.eval_expr(n["sub"][1])))
+  if n.has_key("scale"):
+    # [x, lo, hi]: x (0..127) over [lo, hi], rounded half away from zero
+    let x = max(0, min(127, val_int(e.eval_expr(n["scale"][0]))))
+    let lo = val_int(e.eval_expr(n["scale"][1]))
+    let hi = val_int(e.eval_expr(n["scale"][2]))
+    let r = (hi - lo) * x
+    return vi(lo + (if r >= 0: (r + 63) div 127 else: -((-r + 63) div 127)))
   if n.has_key("concat"):
     var s = ""
     for x in n["concat"]: s.add val_str(e.eval_expr(x))
@@ -322,7 +329,8 @@ proc set_state(e: Engine, id: string, v: Value) =
     e.state[id] = v
 
 proc send_effect(e: Engine, eff_id: string, on: bool) =
-  ## Send a binding's bypass on/off and mirror its `state` if present.
+  ## Send a binding's bypass on/off, mirror its `state` if present, then its
+  ## own messages (`send_on` / `send_off`), however it was turned.
   if not e.bindings.has_key(eff_id):
     e.warnings.add "effect: unknown binding '" & eff_id & "'"
     return
@@ -338,6 +346,7 @@ proc send_effect(e: Engine, eff_id: string, on: bool) =
     else: discard
   if b.has_key("state"):
     e.set_state(b["state"].get_str, vb(on))
+  e.run_actions(b{if on: "send_on" else: "send_off"})
 
 proc apply_scene(e: Engine, scene_name: string, touch_amp: bool)
 
@@ -532,6 +541,11 @@ proc exit_param_edit(e: Engine) =
 
 proc clear_ctx(e: Engine) =
   e.ctx = EvalCtx(vars: init_table[string, int]())
+
+proc power_on*(e: Engine) =
+  ## The tree's `start` steps, once when the pedal starts.
+  e.clear_ctx()
+  e.run_actions(e.tree{"start"})
 
 proc switch_event*(e: Engine, id: string, kind: string) =
   ## kind in {press, release, hold, doubletap}

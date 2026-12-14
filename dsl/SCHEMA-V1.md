@@ -44,7 +44,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "state":    [ /* memories that aren't about gear (§4) */ ],
   "pages":    [ /* {"id", "name"}: sets of switches the pedal steps through (§5a) */ ],
   "controls": [ /* switches, the encoder and its push, expression pedals (§5) */ ],
-  "start":    [ /* actions run when the pedal starts (not lowered yet) */ ],
+  "start":    [ /* actions run once when the pedal starts (§6) */ ],
   "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
@@ -103,7 +103,7 @@ it; there are no gear kinds. Everything is optional except `channel`.
   "actions": [ { "id": "tap", "name": "Tap tempo",
                  "send": [ { "cc": 64, "value": 127 } ],
                  "release": [ { "cc": 64, "value": 0 } ] } ],
-  "start": { "on": false, "option": "digital" }
+  "start": { "on": false, "option": "digital", "knobs": { "mix": 64 } }
 }
 ```
 
@@ -112,8 +112,9 @@ it; there are no gear kinds. Everything is optional except `channel`.
   after the CC: `send_on` when it turns on, `send_off` when it turns off
   (`{"cc": 23, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}`). Without a
   `cc` it sends only those (a looper's note on and off), or nothing at all
-  (a memory that only lights a switch). Gear an option `turns_on` must be a
-  plain CC: no `send_on` or `send_off`.
+  (a memory that only lights a switch). However it's turned (a step, a
+  group, an option that `turns_on` it, a snapshot recalled) it sends the
+  same.
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
   believes it. Its `on_off` CC with the `on` or `off` value (any other value
   is ignored), an option's PC or CC value, and a knob's CC, on the gear's
@@ -134,7 +135,9 @@ it; there are no gear kinds. Everything is optional except `channel`.
   the control that did the action is let go (looper "record while held",
   note on/off).
 - **`start`**: what the pedal assumes at power-on. Defaults: off, the first
-  option, knobs unknown. Nothing is sent at start unless `start` actions say so.
+  option, knobs unknown (`knobs`: a value 0..127 per knob id; the encoder
+  moving that knob starts there). Nothing is sent at start unless the
+  document's `start` steps say so.
 
 A message inside gear is `{"cc": n, "value": v}`, `{"pc": n}`,
 `{"note": n, "velocity": v}` or `{"note_off": n}`; `"channel": c` overrides the
@@ -215,14 +218,17 @@ has the names (the pedal says "Reverb on").
 - **Encoder**: `"turn"` is one of
   - `"midi"` with `"knob": {"gear": g, "knob": k}` and an optional
     `"range": [min, max]`: each detent moves the knob one step, clamped, from
-    its last value (the middle of the range while unknown);
+    its last value (its gear's `start.knobs` value, else the middle of the
+    range rounding up, while unknown). With `"relative": true` each turn is
+    sent as a relative CC instead (1 up, 127 down; two's complement), from
+    wherever the gear's knob is: no range, and the pedal remembers nothing;
   - `"page"`: the next or previous page, stopping at the ends;
   - `"scroll"` (the MIDI log) or `"brightness"`: the pedal's own uses.
 
   Or no `turn` and a `rotate` handler of its own.
-- **Expression pedal**: `change` with `{"input": "position"}`. A `range` other
-  than `[0, 127]` doesn't lower yet: the runtime has no multiply
-  (FIRMWARE-CHANGES.md). Several `knob` steps move several knobs. As a
+- **Expression pedal**: `change` with `{"input": "position"}`, 0 (heel) to
+  127 (toe). `"range": [heel, toe]` (either way round) scales the position
+  to it wherever `change` reads it. Several `knob` steps move several knobs. As a
   **switch** (a footswitch plugged into the jack), it has `press` (and
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
@@ -238,8 +244,8 @@ otherwise:
 | switch, toggle | `press` is one `toggle` of gear with an `on_off` that starts off, the light follows it (or there's none: then the gear can't `follow`), and the label is a plain string (or there's none) |
 | switch, momentary | `press` turns that gear on and `release` turns it off; light follows it or `while: down` |
 | switch, disabled | no handlers and no light |
-| expression | `change` moves one knob with the position over 0..127, or a switch toggling or holding gear whose `on_off` is a CC sending 127 / 0 and nothing else |
-| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob; its push does nothing, or toggles or holds gear as an expression pedal's switch does |
+| expression | `change` moves one knob with the position (over any `range`), or a switch toggling or holding gear whose `on_off` is a CC sending 127 / 0 and nothing else |
+| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob (absolute or relative); its push does nothing, or toggles or holds gear as an expression pedal's switch does |
 | anything on a page, anything else | advanced |
 
 What the pedal's menus set, in the document's terms:
@@ -255,6 +261,10 @@ What the pedal's menus set, in the document's terms:
 | the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
 | the encoder's feedback | its knob's gear `follows` |
 | the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
+| the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
+| the encoder's min, max and start | its `range`, and its knob's gear `start.knobs` (left out at the range's middle) |
+| an expression pedal's heel and toe | its `range` (left out at `[0, 127]`) |
+| the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another
 control, a group, a light, an option's `turns_on`): the pedal runs a standard
@@ -263,8 +273,8 @@ toggling the drive is standard; add a group that sets the drive and that switch
 becomes advanced. (A knob counts on its own: the encoder and an expression
 pedal moving different knobs of one gear are both standard.) What the pedal
 has and the document can't say yet rides along in `"pedal": {...}` on the
-control: a switch in pad mode (FIRMWARE-CHANGES.md 30) and the encoder's
-starting value (28). What the document leaves out because it does nothing (a
+control: a switch in pad mode (FIRMWARE-CHANGES.md 30). What the document
+leaves out because it does nothing (a
 disabled switch's or push's CC, a switch's colours with no light, a switch's
 CC when it's turned off) stays as the pedal has it. The pedal's records have
 no names: a switch's `label` is its record's `label`.
@@ -321,6 +331,12 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `page` | `{"op":"page","to":"next"\|"prev"\|id}` | §5a |
 | `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 |
 | `if`, `match`, `after`, `cancel`, `store`, `recall` | as v0.2 | |
+
+The document's `start` steps run once when the pedal powers on (not when a
+rig is uploaded: that keeps the rig as it is), after its memories take their
+`start` values. Steps that only send messages (`trigger`s of actions without
+a `release`) are the pedal's boot message, which its System menu edits;
+anything else runs in the program.
 | `send` | `{"op":"send","midi":{...,"channel":c}}` | a raw message. Kept for the compiler's own use and internal tests; `expand()` and the editor never write it |
 
 Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
@@ -329,7 +345,8 @@ compiler bridges to standard switches itself), `script`.
 ## 7. Expressions
 
 v0.2's (literals, `get`, `ctl`, `input`, comparisons, logic, `add`/`sub`,
-`cond`, `match`, `concat`, `timer`), plus gear:
+`scale` (`[x, lo, hi]`: 0..127 over lo..hi, rounded), `cond`, `match`,
+`concat`, `timer`), plus gear:
 
 | node | yields |
 |---|---|
@@ -343,7 +360,8 @@ Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
 (the bridge; gear state replaces it).
 
 Snapshots (`store` / `recall`) list `"gear": [ids]` and `"state": [ids]`;
-recalling gear sends what changed, as v0.2 did for mirrored states.
+recalling gear turns each on or off as a `turn` does (its CC and its own
+messages); options are remembered without sending.
 
 ## 8. Compiling
 
@@ -365,9 +383,13 @@ program format and the runtime don't change:
   `release` matches on `<id>.pressed_on`, the page its press happened on;
 - the encoder's `turn` becomes a `rotate` handler, its `press` a `click`
   (and `release` stays `release`);
-- `turn` / `toggle` of gear with an `on_off` CC is an `effect` (the binding
-  sends the on or off value), then its `send_on` or `send_off`; with no CC,
-  a `set` of its memory, then the messages;
+- an expression pedal's `range` wraps each `{"input": "position"}` in its
+  `change` in a `scale`; a knob's `start.knobs` value is its memory's default;
+- the document's `start` is the tree's `start`, the program's start hook;
+- all gear with an `on_off` is a binding (its CC as `bypass` if it has one,
+  its `send_on` / `send_off` as the binding's code), and `turn` / `toggle`
+  is an `effect` of it, so a radio group or a snapshot recalled sends the
+  same;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
   that `set` its memories from the incoming value, sending nothing;
 - palette indices become the default palette's colours (models/config.nim

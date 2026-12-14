@@ -91,6 +91,8 @@ type
     cc*: uint8
     cal_min*: int                 ## raw ADC calibration (SPEC §4d, default full)
     cal_max*: int
+    min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
+                                  ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
 
 # --- pad helpers -----------------------------------------------------------

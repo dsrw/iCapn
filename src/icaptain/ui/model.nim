@@ -62,7 +62,7 @@ type
     # push editor
     AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
     # expression editor
-    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
+    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
     # first-run / presets
     AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
     # gear-preset submenu
@@ -343,6 +343,9 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_EX_CHANNEL, "Channel",
     chan_str(e.channel))
   result.add value_item(AC_EX_CC, "CC", $int(e.cc))
+  if e.mode == EXP_CONTINUOUS:            # what heel and toe send (either way round)
+    result.add value_item(AC_EX_HEEL, "Heel", $e.min)
+    result.add value_item(AC_EX_TOE, "Toe", $e.max)
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
 

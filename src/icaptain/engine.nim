@@ -21,6 +21,7 @@ type
     latched_on*: bool  ## de-chunk hysteresis latch
     toggle_on*: bool
     last_sent*: int
+    last_pos*: int     ## continuous: the position last sent from (the deadband's)
 
   OutMsg* = object
     msg*: MidiMsg
@@ -262,11 +263,15 @@ proc expression_input*(self: var Engine, jack, raw: int) =
   of EXP_CONTINUOUS:
     let v = calibrated(e, raw)
     # Deadband: only emit past a minimum change (plus always honor the 0/127 ends)
-    # so ADC jitter doesn't flood the bus / log.
-    if abs(v - self.exp[jack].last_sent) >= EXP_DEADBAND or
-       (v in [0, 127] and v != self.exp[jack].last_sent):
-      self.exp[jack].last_sent = v
-      self.emit(cc(ch, e.cc, uint8(v)))
+    # so ADC jitter doesn't flood the bus / log. What goes out is the position
+    # over the record's range, sent when it changes.
+    if abs(v - self.exp[jack].last_pos) >= EXP_DEADBAND or
+       (v in [0, 127] and v != self.exp[jack].last_pos):
+      self.exp[jack].last_pos = v
+      let o = scaled(v, e.min, e.max)
+      if o != self.exp[jack].last_sent:
+        self.exp[jack].last_sent = o
+        self.emit(cc(ch, e.cc, uint8(o)))
   of EXP_MOMENTARY:
     if not self.exp[jack].latched_on and raw >= on_t:
       self.exp[jack].latched_on = true

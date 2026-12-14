@@ -58,25 +58,32 @@ does. "Verify" means check what the firmware already does before building.
    (lowered to `on_midi` handlers that only `set`). A standard control's
    "MIDI" feedback is its gear's `follows` (26).
 
+   Also done: gear sends the same however it's turned. All gear with an
+   `on_off` is a binding in the program, its `send_on` / `send_off` the
+   binding's own code (program format 7), so a snapshot recalled, a group
+   applied and an option's `turns_on` send them too, with or without a CC.
+   An option may now turn on gear that has messages of its own, or no CC.
+
 ## Controls
 
-8. **Encoder and expression pedals drive a gear's knob.** The encoder (when set
-   to send MIDI) and expression pedals send a knob's CC over its range. Verify
-   what standard expression/encoder configs can express; the rules runtime may
-   be needed for ranges.
-   The encoder's use (send MIDI, scroll the log, brightness) is a System
-   setting on the device today; the editor shows and sets it on the encoder
-   itself. Verify it round-trips through split/merge.
-9. **Encoder push runs steps**, like a footswitch (the prototype's push does
-   "Delay: tap tempo"). Verify an advanced encoder's push is a full control in
-   the rules runtime; holding it must still always open setup.
-10. **"When the pedal starts" steps** replace the raw boot message: run a list of
-   steps (apply a group, send an action) at power-on. Needs a start hook in the
-   rules program.
-11. **An expression pedal's output range.** A knob moved over `[min, max]`
-   rather than 0..127 needs a multiply/divide the runtime lacks (`range` other
-   than `[0, 127]` is refused by the lowering today). Either a scale op in the
-   program or a min/max on the standard expression record.
+8. **Encoder and expression pedals drive a gear's knob.** Done. The encoder
+   (sending MIDI) moves a knob over its `range`, standard (the record's min,
+   max and start) or in the program (from the knob's value, else the range's
+   middle, rounding up: 64 on 0..127). An expression pedal moves knobs over
+   its `range` (11). The encoder's use round-trips as `turn`.
+9. **Encoder push runs steps.** Done (verified). An advanced encoder's push
+   is a full control: its `press` steps run when it's let go (a click), then
+   its `release` steps and any action's release. Holding it opens setup
+   whatever the encoder is (the UI core never passes a hold on).
+10. **"When the pedal starts" steps.** Done. The document's `start` steps are
+   the program's start hook (header slot 25), run once at power-on after the
+   config and program load, never on an upload. Start steps that only send
+   messages (`trigger`s of actions without a `release`) go to the pedal as
+   its boot message instead (31).
+11. **An expression pedal's output range.** Done. `range` is what heel and toe
+   send, either way round. Standard: the expression record's `min` and `max`
+   (the pedal's menu has Heel and Toe). In the program: a `scale` expression
+   (`[x, lo, hi]`), which the lowering puts round the position.
 12. **Encoder use "page".** Done. The System setting's encoder use has "page":
    each detent steps to the next or previous page, stopping at the ends. An
    encoder with `turn: "page"` is standard now (`split` sets the use, `merge`
@@ -192,9 +199,11 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    its extra message is the gear's `send_on` (and the derived `send_off`).
    The pedal edits the first message; a longer list from the editor keeps
    the rest.
-28. **The encoder: relative mode and its starting value.** Relative becomes a
-   way the encoder turns a knob (the editor's encoder panel gets Absolute |
-   Relative); the starting value is the knob's in the gear's `start`.
+28. **The encoder: relative mode and its starting value.** Done. `"turn":
+   "midi", "relative": true` sends each turn as a relative CC (1 up, 127
+   down), remembering nothing. The starting value is the knob's in its gear's
+   `start.knobs` (none: the range's middle), which the program starts from
+   too.
 29. **The push: momentary, and notes.** Done for momentary: `press` turns
    gear on and `release` turns it off, as a momentary switch. The push's
    feedback is its gear's `follows` (26). The pedal has no note push (its
@@ -205,7 +214,12 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    captured yet (M5). Until it is, the editor shows a switch in pad mode as
    set up on the pedal ("MPK pad A3") rather than hiding it; then it becomes
    gear.
-31. **The boot message:** the rig's start steps (10).
+31. **The boot message.** Done: it is the rig's start steps (10). `merge`
+   makes each message a `trigger` of an action on the channel's gear
+   (`midi<n>`, made if needed: "CC 119 = 127"), first in `start`; `split`
+   writes start steps that only send messages back as the boot message, and
+   the program has no start hook then. The System menu's "Boot message" stays
+   and edits them. The Clovis preset keeps its Loopy resync this way.
 
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
 values, the extra message, feedback, colours), the encoder (range, use,
@@ -213,5 +227,6 @@ feedback), the push, expression pedals, the palette (inserting or deleting a
 colour renumbers the lights, which `merge` reads as they are), Make standard,
 the screen settings. test_all's "set on the pedal, read into the editor,
 sent back unchanged" holds each menu action to it. What `merge` still puts
-in `pedal`: a switch in pad mode (30) and the encoder's starting value (28).
-A relative encoder has no `turn` yet (28); what it sends stays on the pedal.
+in `pedal`: a switch in pad mode (30), nothing else. Round-trips also cover
+the encoder's start and relative mode (28), an expression pedal's heel and
+toe (11) and the boot message (31).

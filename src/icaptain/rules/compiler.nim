@@ -157,7 +157,7 @@ proc infer(c: Compiler, n: JsonNode): Ty =
       let s = c.group_decl[c.group_ix[g]]["state"].get_str
       if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
     return ty(T_ANY)
-  if n.has_key("input") or n.has_key("add") or n.has_key("sub"): return ty(T_INT)
+  if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale"): return ty(T_INT)
   for k in ["eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not"]:
     if n.has_key(k): return ty(T_BOOL)
   if n.has_key("concat"): return ty(T_STR)
@@ -311,6 +311,12 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       discard c.cexpr(n[key][1], ty(T_INT), where)
       c.emit_op(op)
       return (if key in ["add", "sub"]: ty(T_INT) else: ty(T_BOOL))
+  if n.has_key("scale"):
+    # [x, lo, hi]: x (0..127) over [lo, hi], rounded.
+    if n["scale"].kind != JArray or n["scale"].len != 3: fail(where & ": scale takes [x, lo, hi]")
+    for x in n["scale"]: discard c.cexpr(x, ty(T_INT), where)
+    c.emit_op(OP_SCALE)
+    return ty(T_INT)
   for (key, op) in [("and", OP_AND), ("or", OP_OR)]:
     if n.has_key(key):
       for x in n[key]: discard c.cexpr(x, ty(T_BOOL), where)
@@ -691,8 +697,11 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     let r = c.msg_record(m)
     var st = -1
     if b{"state"} != nil: st = c.state_of(b["state"].get_str, "bindings/" & id)
+    # Its own messages, run after it turns on or off, however it's turned.
+    let on_code = c.chandler(b{"send_on"}, "bindings/" & id & "/send_on")
+    let off_code = c.chandler(b{"send_off"}, "bindings/" & id & "/send_off")
     binding_recs.add [r[0], r[1], r[2], r[3], r[4], b{"on_value"}.get_int(127),
-                      b{"off_value"}.get_int(0), st]
+                      b{"off_value"}.get_int(0), st, on_code, off_code]
 
   for g in c.group_decl:
     let s = c.state_of(g["state"].get_str, "groups/" & g["id"].get_str)
@@ -839,6 +848,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
         let code = c.chandler(cs["do"], "on_midi/" & $i & "/" & $k)
         if code >= 0:
           inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), cs["match"].get_int, code, -1)
+  let start_code = c.chandler(tree{"start"}, "start")
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
@@ -989,6 +999,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_SRC_HASH_HI] = int(source_hash shr 16)
   words[H_BRIDGE] = c.bridge
   words[H_STATUS_OFF] = status_off
+  words[H_START] = start_code
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

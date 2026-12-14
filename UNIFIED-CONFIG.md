@@ -125,6 +125,14 @@ is in it" expression each), and every gear knob's name by channel and CC.
 controls get their knob names from it too. The encoder's `"turn": "page"` is
 the System setting's encoder use "page"; it steps the program's page memory.
 
+Format 7 gives each binding two code offsets (slots 8 and 9: what its gear's
+`send_on` and `send_off` lower to, run however it's turned) and adds a start
+hook (slot 25): the document's `start` steps, run once at power-on, after the
+config and program load, and never on an upload. Start steps that only send
+messages (`trigger`s of actions with no `release`) are system.json's
+`boot_message` instead, which the pedal's System menu edits; `merge` reads it
+back as those steps, on the channel's gear (`midi<n>`).
+
 Which controls the program drives is already in its controls table. At load
 the pedal compares the hash with section 4, and checks that the program has a
 control for every control the config marks advanced:
@@ -225,6 +233,12 @@ Protocol version 2 (`SYSEX.md`):
 These are the same model, controls with an `advanced` flag. Param edit, which
 borrows the encoder while a switch is being edited, belongs to the advanced
 switch that owns the params. The encoder itself can stay standard.
+
+A continuous expression record has `min` and `max`, what heel and toe send
+(0 and 127 unless set; either way round): the document's `range`. The
+encoder's record moving a knob is `"turn": "midi"`: absolute with the
+`range` as its min and max and its `init` the knob's `start.knobs` value (the
+range's middle, rounding up, without one), or relative (`"relative": true`).
 
 ## Migration
 

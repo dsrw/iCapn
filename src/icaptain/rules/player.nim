@@ -49,6 +49,9 @@ proc keep*(self: Player): Kept = self.rt.keep
 
 proc restore*(self: var Player, kept: Kept) = self.rt.restore(kept)
 
+proc power_on*(self: var Player) = self.rt.power_on
+  ## The program's start steps, once at power-on (`take_midi` has what they sent).
+
 proc exp_positions*(self: Player): seq[int] = self.exp_last
   ## Where each jack was last: a program replacing this one starts from
   ## there, so an upload doesn't read as the pedals moving.

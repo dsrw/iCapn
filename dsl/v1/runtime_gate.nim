@@ -48,6 +48,8 @@ proc run_pair(spec, tree: JsonNode): seq[string] =
   if bad != "": return @["verify: " & bad]
   var rt = Runtime.init(prog)
   let reference = new_engine(tree)
+  rt.power_on()                     # the start steps: what they send is the first step's
+  reference.power_on()
   for i, step in spec["steps"].elems:
     let label = step{"comment"}.get_str("step " & $i)
     if step.has_key("switch"):

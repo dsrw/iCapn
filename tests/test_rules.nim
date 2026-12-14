@@ -9,7 +9,7 @@
 ##
 ##   nim c -r --hints:off tests/test_rules.nim
 
-import std/[json, os, strutils, algorithm, unittest, strformat, tables]
+import std/[json, os, strutils, algorithm, unittest, strformat, tables, sequtils]
 import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
 import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
@@ -110,6 +110,8 @@ proc run_spec(path: string): seq[string] =
   if bad != "": return @["verify: " & bad]
   var rt = Runtime.init(prog)
   let reference = new_engine(tree)
+  rt.power_on()                     # the start steps: what they send is the first step's
+  reference.power_on()
   for i, step in spec["steps"].elems:
     let label = step{"comment"}.get_str("step " & $i)
     rt.fire(syms, step)
@@ -295,13 +297,15 @@ suite "player":
     check m.len == 2 and m[0].data2 == 127 and m[1].data2 == 0
 
 suite "gear on and off":
-  test "a radio's gear must be a plain CC":
+  test "a radio's gear may send messages of its own, or have no CC":
     var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
     doc["gear"]["amp"]["options"]["list"][0]["turns_on"] = %"chorus"     # sends messages too
-    expect LowerError:
-      discard lower(doc)
-    doc["gear"]["amp"]["options"]["list"][0]["turns_on"] = %"wah"
-    check lower(doc) != nil
+    doc["gear"]["amp"]["options"]["list"][1]["turns_on"] = %"looper"     # no CC
+    let tree = lower(doc)
+    check tree["bindings"]["looper"]{"bypass"} == nil
+    check tree["bindings"]["looper"]["send_on"].len == 1
+    var bytes = compile(tree).bytes
+    check Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).verify == ""
 
   test "gear that follows answers only on its own channel and numbers":
     let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
@@ -559,7 +563,7 @@ suite "documents":
                                    "cc": 20, "cc_enabled": true, "on_color": 11, "off_color": 3,
                                    "feedback_mode": "midi"}
     check ctl["expression"][0] == %*{"cal_min": 12, "cal_max": 3900,
-                                     "mode": "continuous", "cc": 11, "channel": 3}
+                                     "mode": "continuous", "cc": 11, "min": 0, "max": 127, "channel": 3}
     check sp.advanced.len == 0
     check source_json(sp.source)["controls"].len == 0        # the rig is kept, its controls aren't
     check load(sp.program).verify == ""
@@ -613,6 +617,105 @@ suite "documents":
     check sys["switches"].get_bool == false and sys["status"].get_str == "changes"
     let back = merge(sp.controls, source_json(sp.source), sys).doc
     check back["display"]["switches"].get_bool == false and back["display"]["status"].get_str == "changes"
+
+  test "start steps that only send messages are the pedal's boot message":
+    var doc = %*{"icapn": 1,
+      "gear": {"loopy": {"name": "Loopy", "channel": 16,
+                         "actions": [{"id": "resync", "name": "Resync", "send": [{"cc": 119, "value": 127}]}]},
+               "amp": {"name": "Amp", "channel": 2, "on_off": {"cc": 9},
+                       "actions": [{"id": "hold", "send": [{"cc": 64, "value": 127}],
+                                    "release": [{"cc": 64, "value": 0}]}]}},
+      "start": [{"op": "trigger", "gear": "loopy", "action": "resync"}]}
+    var sp = split(doc, base_controls())
+    check parse_json(sp.boot_message) == %*[{"type": "cc", "channel": 16, "data1": 119, "data2": 127}]
+    check source_json(sp.source){"start"} == nil              # the program doesn't send it too
+    check load(sp.program).hdr(H_START) == -1
+    var sys = system_for(%*{"name": "Rig"}, doc, sp)
+    check $sys["boot_message"] == sp.boot_message
+    # read back: the boot message is a start step again, on the gear that sends it
+    let back = merge(sp.controls, source_json(sp.source), sys).doc
+    check back["start"] == doc["start"]
+    # anything else in `start` is the program's, and the boot message goes
+    doc["start"].add %*{"op": "turn", "gear": "amp", "on": true}
+    sp = split(doc, base_controls())
+    check sp.boot_message == ""
+    sys = system_for(sys, doc, sp)
+    check sys{"boot_message"} == nil
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2)
+    check pl.take_midi().len == 0                            # nothing until the pedal starts
+    pl.power_on()
+    check pl.take_midi().map_it((it.channel, it.data1, it.data2)) ==
+      @[(16, 119'u8, 127'u8), (2, 9'u8, 127'u8)]
+    doc["start"] = %*[{"op": "trigger", "gear": "amp", "action": "hold"}]    # a release: the program's too
+    check split(doc, base_controls()).boot_message == ""
+
+  test "a boot message set on the pedal becomes a start step on the channel's gear":
+    let sys = %*{"boot_message": [{"type": "pc", "channel": 5, "data1": 3},
+                                  {"type": "cc", "channel": 5, "data1": 20, "data2": 1}]}
+    let doc = merge($base_controls(), nil, sys).doc
+    check doc["gear"]["midi5"]["actions"].len == 2
+    check doc["gear"]["midi5"]["actions"][0] == %*{"id": "pc3", "name": "PC 3", "send": [{"pc": 3}]}
+    check doc["start"] == %*[{"op": "trigger", "gear": "midi5", "action": "pc3"},
+                             {"op": "trigger", "gear": "midi5", "action": "cc20_1"}]
+    let sp = split(doc, base_controls())
+    check parse_json(sp.boot_message) == sys["boot_message"]
+
+  test "an expression pedal over a range is standard, and comes back":
+    let doc = %*{"icapn": 1, "gear": {"vol": {"channel": 3, "knobs": [{"id": "lvl", "cc": 7}]}}, "controls": [
+      {"kind": "expression", "index": 1, "range": [100, 20],
+       "on": {"change": [{"op": "knob", "gear": "vol", "knob": "lvl", "value": {"input": "position"}}]}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let rec = parse_json(sp.controls)["expression"][0]
+    check rec["min"].get_int == 100 and rec["max"].get_int == 20 and rec["cc"].get_int == 7
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    var range: JsonNode
+    for c in back["controls"]:
+      if c["kind"].get_str == "expression" and c["index"].get_int == 1: range = c{"range"}
+    check range == %*[100, 20]
+
+  test "a relative encoder is standard, and comes back":
+    let doc = %*{"icapn": 1, "gear": {"syn": {"channel": 2, "knobs": [{"id": "cut", "cc": 74}]}}, "controls": [
+      {"kind": "encoder", "turn": "midi", "relative": true, "knob": {"gear": "syn", "knob": "cut"}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let enc = parse_json(sp.controls)["encoder"]
+    check enc["mode"].get_str == "relative" and enc["cc"].get_int == 74 and enc["channel"].get_int == 2
+    let back = merge(sp.controls, source_json(sp.source), %*{"encoder_use": "midi"}).doc
+    for c in back["controls"]:
+      if c["kind"].get_str == "encoder":
+        check c{"relative"}.get_bool and c{"knob"} == %*{"gear": "syn", "knob": "cut"} and c{"pedal"} == nil
+
+  test "the encoder moving a knob starts at its start value, else the range's middle":
+    var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
+      {"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]},
+      {"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "dly", "knob": "mix", "value": 0}]}}]}
+    proc first_turn(doc: JsonNode): int =
+      var bytes = compile(lower(doc)).bytes
+      var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+      pl.encoder_rotate(1)
+      int(pl.take_midi()[0].data2)
+    check first_turn(doc) == 51                                # middle(10, 90) + 1
+    doc["gear"]["dly"]["start"] = %*{"knobs": {"mix": 30}}
+    check first_turn(doc) == 31
+    doc["controls"].elems.delete 1                             # the encoder alone: standard
+    check parse_json(split(doc, base_controls()).controls)["encoder"]["init"].get_int == 30
+
+  test "the encoder's push runs steps as a switch's press and release do":
+    let doc = %*{"icapn": 1,
+      "gear": {"lp": {"channel": 3, "actions": [{"id": "rec", "send": [{"cc": 1, "value": 127}],
+                                                 "release": [{"cc": 1, "value": 0}]}]},
+               "amp": {"channel": 4, "options": {"send": "pc", "list": [{"id": "a", "value": 1}, {"id": "b", "value": 2}]}}},
+      "controls": [{"kind": "encoder", "turn": "scroll",
+                    "on": {"press": [{"op": "trigger", "gear": "lp", "action": "rec"}, {"op": "next", "gear": "amp"}],
+                           "release": [{"op": "pick", "gear": "amp", "option": "a"}]}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced == @["encoder"]
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2)
+    pl.encoder_click()
+    check pl.take_midi().map_it((it.kind, it.channel, it.data1, it.data2)) ==
+      @[(MIDI_CC, 3, 1'u8, 127'u8), (MIDI_PROGRAM_CHANGE, 4, 2'u8, 0'u8),
+        (MIDI_PROGRAM_CHANGE, 4, 1'u8, 0'u8), (MIDI_CC, 3, 1'u8, 0'u8)]   # its release steps, then the action's release
 
   test "a document with nothing advanced and no gear has no source or program":
     let doc = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 2}]}

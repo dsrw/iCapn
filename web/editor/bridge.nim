@@ -90,6 +90,7 @@ proc js_load(text: cstring): JsObject =
   if not result.ok.to(bool): return
   let (bytes, syms) = program_of(parse_json($text))
   sim = Player.init(Program.init(bytes), SimSwitches, SimPedals)
+  sim.power_on()                     # a fresh load is the pedal starting
   sim_syms = syms
   sim_loaded = true
 

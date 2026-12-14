@@ -160,6 +160,20 @@ suite "engine: encoder + expression de-chunk (M4)":
       if o.msg.data1 == cc_num and o.msg.data2 == 0'u8: inc downs
     check downs == 1
 
+  test "continuous expression over a range (heel to toe), either way round":
+    eng.config.expression[0].mode = EXP_CONTINUOUS
+    eng.config.expression[0].min = 20
+    eng.config.expression[0].max = 100
+    eng.pending.set_len(0)
+    for raw in [64, 0, 127]: eng.expression_input(0, raw)
+    check eng.pending.map_it(int(it.msg.data2)) == @[60, 20, 100]
+    eng.config.expression[0].min = 127
+    eng.config.expression[0].max = 0
+    eng.pending.set_len(0)
+    for raw in [0, 127]: eng.expression_input(0, raw)
+    check eng.pending.map_it(int(it.msg.data2)) == @[127, 0]
+    check scaled(64, 20, 100) == 60 and scaled(1, 0, 10) == 0 and scaled(7, 0, 10) == 1
+
   test "continuous expression sends on change, coalescing sub-deadband jitter":
     eng.config.expression[0].mode = EXP_CONTINUOUS
     eng.pending.set_len(0)
@@ -972,13 +986,16 @@ suite "set on the pedal, read into the editor, sent back unchanged":
         for k, _ in std_json.pairs(c["pedal"]):
           result.add std_json.get_str(c["kind"]) & " " & k
 
-  proc round_trips(cfg: Config, allowed: openArray[string] = ["encoder init"]): bool =
+  proc round_trips(cfg: Config, allowed: openArray[string] = []): bool =
     let ctl = controls_to_json(cfg)
-    let doc = document.merge(ctl, nil, std_json.parse_json(system_to_json(cfg.system))).doc
+    let sys = std_json.parse_json(system_to_json(cfg.system))
+    let doc = document.merge(ctl, nil, sys).doc
     let sp = document.split(doc, std_json.parse_json(ctl))
     var back = cfg
     load_controls(sp.controls, back)
-    result = controls_to_json(back) == ctl and sp.advanced.len == 0
+    back.system = load_system(std_json.`$`(document.system_for(sys, doc, sp)))
+    result = controls_to_json(back) == ctl and sp.advanced.len == 0 and
+             back.system.boot_message == load_system(system_to_json(cfg.system)).boot_message
     for k in doc.pedal_keys:
       if k notin allowed: result = false
     if not result:
@@ -1015,7 +1032,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
   test "a switch in pad mode keeps its pad in `pedal` (until 30)":
     cfg.switches[0].send_mode = SEND_PAD
     cfg.switches[0].pad = pad_addr(true, 3)
-    check round_trips(cfg, ["switch send_mode", "switch channel", "switch pad", "encoder init"])
+    check round_trips(cfg, ["switch send_mode", "switch channel", "switch pad"])
 
   test "a switch's feedback: auto, MIDI, off":
     ui.open_switch_editor(1)
@@ -1077,3 +1094,54 @@ suite "set on the pedal, read into the editor, sent back unchanged":
       if cfg.expression[0].mode == EXP_TOGGLE:
         ui.set_row(cfg, AC_EX_FEEDBACK, 1)
         check round_trips(cfg)
+
+  test "an expression pedal's heel and toe":
+    ui.open_exp_editor(0)
+    check cfg.expression[0].mode == EXP_CONTINUOUS
+    ui.set_row(cfg, AC_EX_HEEL, 20)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_TOE, -27)
+    check cfg.expression[0].min == 20 and cfg.expression[0].max == 100
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_HEEL, 107)                   # either way round
+    check cfg.expression[0].min == 127
+    check round_trips(cfg)
+
+  test "the encoder's start, and relative mode, leave nothing in `pedal`":
+    cfg.system.encoder_use = EU_MIDI
+    ui.open_encoder_editor()
+    ui.set_row(cfg, AC_EN_INIT, -20)
+    let doc = document.merge(controls_to_json(cfg), nil,
+                             std_json.parse_json(system_to_json(cfg.system))).doc
+    check std_json.`$`(doc["gear"]).contains("\"start\":{\"knobs\":{")    # the knob's start
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EN_MODE, 1)
+    check cfg.encoder.mode == ENC_RELATIVE
+    check round_trips(cfg)
+
+  test "the boot message: set, changed, turned off":
+    check cfg.system.boot_message.len == 1               # the Clovis's Loopy resync
+    ui.push(SC_SYSTEM)
+    ui.sel = ui.row_of(cfg, AC_SYS_BOOTMSG)
+    ui.click(cfg)
+    check ui.screen == SC_CUSTOM
+    ui.set_row(cfg, AC_CU_NUM, -9)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_CHANNEL, -3)
+    ui.set_row(cfg, AC_CU_TYPE, 1)                       # program change
+    check cfg.system.boot_message[0].kind == MIDI_PROGRAM_CHANGE
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_TYPE, 1)                       # note
+    check round_trips(cfg)
+    while cfg.system.boot_message.len > 0: ui.set_row(cfg, AC_CU_TYPE, 1)
+    check round_trips(cfg)
+    check round_trips(default_config())
+
+suite "an advanced encoder's push":
+  test "holding it still opens setup":
+    var cfg = default_config()
+    cfg.encoder.advanced = true
+    var ui = Ui.init()
+    ui.begin_hold(1000)
+    check ui.poll_hold(cfg, 1000 + HOLD_MS.uint32)
+    check ui.screen == SC_SETUP

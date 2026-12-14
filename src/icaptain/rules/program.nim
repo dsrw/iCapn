@@ -14,7 +14,9 @@
 ##                                  id (string index: what a new program's memory
 ##                                  is matched by when it replaces this one live)
 ##   bindings    BindingWords each: msg kind, channel (1..16), number, bank msb, bank lsb,
-##                                  on value, off value, mirrored state
+##                                  on value, off value, mirrored state,
+##                                  code run after turning on, after off (-1: none;
+##                                  the gear's own messages, `send_on` / `send_off`)
 ##   groups      GroupWords each:   state, members offset (-1: none),
 ##                                  scenes offset (-1: none; a scene per value)
 ##                                  -> one binding index (or -1) per enum value
@@ -47,10 +49,10 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 6
+  FormatVersion* = 7
   HeaderWords* = 32
   StateWords* = 8
-  BindingWords* = 8
+  BindingWords* = 10
   GroupWords* = 3
   SceneWords* = 6
   SnapshotWords* = 4
@@ -88,7 +90,7 @@ const
   H_CODE_LEN* = 22
   H_STRINGS_OFF* = 23
   H_STATUS_OFF* = 24       ## the status block (page, shown groups, knob names); 0: none
-  # 25: unused
+  H_START* = 25            ## code run once at power-on (the document's `start`); -1: none
   H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
   H_HOLD_MS* = 27
   H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
@@ -147,6 +149,7 @@ type
     OP_SW_VALUE      ## i: push the value standard switch i last sent
     OP_SET_SW_ON     ## i: pop on/off; put standard switch i in that state
     OP_SET_SW_VALUE  ## i: pop a value for standard switch i
+    OP_SCALE         ## pop hi, lo, x: push x (0..127) over [lo, hi], rounded
 
 const OpOperands*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -158,7 +161,7 @@ const OpOperands*: array[Op, int] = [
   OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
-  OP_SET_SW_VALUE: 1]
+  OP_SET_SW_VALUE: 1, OP_SCALE: 0]
   ## -1: variable (OP_MAP: 1 + n)
 
 # handler slots, per control kind
@@ -224,6 +227,8 @@ proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b,
 proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 5)
 proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 6)
 proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 7)
+proc bind_on_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 8)
+proc bind_off_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 9)
 
 proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 0)
 proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 1)
@@ -423,6 +428,8 @@ proc verify*(p: Program): string =
   for b in 0 ..< nb:
     let s = p.bind_state(b)
     if s < -1 or s >= ns: return "binding state"
+    if not entry_ok(p.bind_on_code(b)) or not entry_ok(p.bind_off_code(b)): return "binding code"
+  if not entry_ok(p.hdr(H_START)): return "start offset"
   for g in 0 ..< ng:
     let s = p.group_state(g)
     if s < 0 or s >= ns: return "group state"
