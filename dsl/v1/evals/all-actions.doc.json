@@ -201,7 +201,7 @@
    "on": {
     "press": [
      {
-      "op": "do",
+      "op": "trigger",
       "gear": "delay",
       "action": "tap"
      }

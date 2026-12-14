@@ -31,7 +31,7 @@ python3 -m venv .venv
 ./.venv/bin/python make_grammar.py --check
 
 # 2. validate any tree (schema 2020-12 + semantic checks, structured errors)
-./.venv/bin/python validate.py ../examples/demo-pedal.json
+./.venv/bin/python validate.py ../engine/trees/demo-pedal.json
 
 # 3. end-to-end eval: generate -> validate -> repair -> score
 #    no key  -> offline proof (golden replay + scripted repair demo)

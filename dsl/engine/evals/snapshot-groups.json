@@ -1,6 +1,6 @@
 {
   "name": "Snapshot groups: a scenes group turns on and off what it contains, picks inside it, and remembers its choice",
-  "tree": "../../examples/snapshot-groups.json",
+  "tree": "../trees/snapshot-groups.json",
   "steps": [
     { "comment": "chorus: drive on and plexi picked; delay off; reverb (outside the group) untouched",
       "switch": "sw2", "action": "press",

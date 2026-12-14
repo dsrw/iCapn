@@ -1,0 +1,44 @@
+{
+  "icapn_dsl": "0.2",
+  "device": { "name": "Snapshot groups", "default_channel": 1 },
+  "bindings": {
+    "champ": { "name": "Champ", "bypass": { "type": "cc", "cc": 50 }, "state": "champ_on" },
+    "plexi": { "name": "Plexi", "bypass": { "type": "cc", "cc": 51 }, "state": "plexi_on" },
+    "ts": { "name": "Tube screamer", "bypass": { "type": "cc", "cc": 70 }, "state": "ts_on" },
+    "delay": { "name": "Delay", "bypass": { "type": "cc", "cc": 71 }, "state": "delay_on" },
+    "reverb": { "name": "Reverb", "bypass": { "type": "cc", "cc": 72 }, "state": "reverb_on" }
+  },
+  "state": [
+    { "id": "champ_on", "type": "bool", "default": false },
+    { "id": "plexi_on", "type": "bool", "default": false },
+    { "id": "ts_on", "type": "bool", "default": false },
+    { "id": "delay_on", "type": "bool", "default": false },
+    { "id": "reverb_on", "type": "bool", "default": false },
+    { "id": "amp", "type": "enum", "values": ["champ", "plexi"], "default": "champ" },
+    { "id": "song", "type": "enum", "values": ["verse", "chorus"], "default": "verse" }
+  ],
+  "groups": [
+    { "id": "amps", "name": "Amps", "kind": "radio", "state": "amp", "min_active": 1, "max_active": 1,
+      "members": { "champ": "champ", "plexi": "plexi" } },
+    { "id": "drives", "name": "Drives", "kind": "set", "members": { "ts": "ts" } },
+    { "id": "songs", "name": "Song", "kind": "scenes", "state": "song",
+      "contains": ["amps", "drives", "delay"] }
+  ],
+  "scenes": {
+    "verse": { "name": "Verse", "group": "songs", "effects_on": ["delay"], "picks": { "amps": "champ" } },
+    "chorus": { "name": "Chorus", "group": "songs", "effects_on": ["ts"], "picks": { "amps": "plexi" } }
+  },
+  "controls": [
+    { "id": "sw1", "kind": "switch", "index": 1,
+      "on": { "press": [ { "op": "select", "group": "songs", "value": "verse" } ] },
+      "color": { "cond": [ { "when": { "eq": [ { "group": "songs", "prop": "active" }, "verse" ] }, "then": "00FF00" } ], "else": "002000" } },
+    { "id": "sw2", "kind": "switch", "index": 2,
+      "on": { "press": [ { "op": "select", "group": "songs", "value": "chorus" } ] },
+      "color": { "cond": [ { "when": { "eq": [ { "group": "songs", "prop": "active" }, "chorus" ] }, "then": "00FF00" } ], "else": "002000" } },
+    { "id": "sw3", "kind": "switch", "index": 3,
+      "on": { "press": [ { "op": "cycle", "target": "song" } ] } },
+    { "id": "sw4", "kind": "switch", "index": 4,
+      "on": { "press": [ { "op": "toggle", "target": "reverb_on" },
+                         { "op": "effect", "ref": "reverb", "on": { "get": "reverb_on" } } ] } }
+  ]
+}

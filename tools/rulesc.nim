@@ -19,7 +19,7 @@
 ##   nim c -r --hints:off tools/rulesc.nim dsl/examples/demo-pedal.json /tmp/demo.bin
 
 import std/[json, os, strformat, strutils]
-import ../src/icaptain/rules/[document, upload, v1]
+import ../src/icaptain/rules/[document, upload]
 
 proc report(bytes: seq[uint8], syms: Symbols) =
   var buf = bytes
@@ -33,9 +33,10 @@ proc report(bytes: seq[uint8], syms: Symbols) =
 proc split_cmd(doc_path, cfg_path, out_base: string) =
   let parts = blob_parts(read_file(cfg_path))
   if parts.len < 3: quit "not a config: " & cfg_path
-  let channel = parse_json(parts[0]){"default_channel"}.get_int(1)
-  let sp = split(parse_file(doc_path), parse_json(parts[1]), channel)
-  write_file(out_base & ".cfg", build_blob(parts[0], sp.controls, parts[2], sp.source))
+  var system = parse_json(parts[0])
+  let sp = split(parse_file(doc_path), parse_json(parts[1]))
+  if sp.encoder_use != "": system["encoder_use"] = %sp.encoder_use
+  write_file(out_base & ".cfg", build_blob($system, sp.controls, parts[2], sp.source))
   if sp.program.len > 0:
     write_file(out_base & ".rules", cast[string](sp.program))
     echo &"advanced: {sp.advanced.join(\", \")}"
@@ -55,11 +56,8 @@ proc upload_cmd(doc_path, out_base: string) =
 proc merge_cmd(cfg_path: string) =
   let parts = blob_parts(read_file(cfg_path))
   if parts.len < 3: quit "not a config: " & cfg_path
-  let sys = parse_json(parts[0])
-  let device = %*{"name": sys{"name"}.get_str(""),
-                  "default_channel": sys{"default_channel"}.get_int(1)}
   let src = if parts.len > 3: source_json(parts[3]) else: nil
-  let (doc, dropped) = merge(parts[1], src, device)
+  let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]))
   for d in dropped: stderr.write_line "made standard on the pedal: " & d
   echo doc.pretty
 
@@ -87,7 +85,7 @@ when is_main_module:
           except LowerError as e: echo $(%*{"error": e.msg})
     else:
       var tree = parse_file(param_str(1))
-      if tree{"icapn"} != nil: tree = lower(tree)
+      if tree{"icapn"} != nil: tree = lower(tree)   # a document; a v0.2 tree compiles as it is
       let (bytes, syms) = compile(tree)
       report(bytes, syms)
       if param_count() >= 2:

@@ -144,7 +144,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
             send = [d.msg(gid, ch, n, p.get("value", 127))]
             rel = [d.msg(gid, ch, n, p["release_value"])] if p.get("release_value", -1) >= 0 else None
             c["light"] = col(p.get("colour"))
-        on["press"] = [{"op": "do", "gear": gid, "action": d.action(gid, send, rel)}]
+        on["press"] = [{"op": "trigger", "gear": gid, "action": d.action(gid, send, rel)}]
     elif t == "choose":
         gid, v = choose_gear[p.get("group")], p.get("value")
         on["press"] = [{"op": "pick", "gear": gid, "option": v}]
@@ -164,7 +164,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
                 if n >= 0:
                     ch = p.get("channel", 1)
                     gid = d.channel_gear(ch)
-                    cases[st.get("value")] = [{"op": "do", "gear": gid,
+                    cases[st.get("value")] = [{"op": "trigger", "gear": gid,
                                                "action": d.action(gid, [d.msg(gid, ch, n, st.get("cc_value", 127))])}]
             if cases:
                 on["press"].append({"op": "match", "value": {"get": sel}, "cases": cases})
@@ -176,7 +176,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
             if p.get("cc", -1) >= 0:
                 ch = p.get("channel", 1)
                 gid = d.channel_gear(ch)
-                on["press"].append({"op": "do", "gear": gid,
+                on["press"].append({"op": "trigger", "gear": gid,
                                     "action": d.action(gid, [d.msg(gid, ch, p["cc"], p.get("cc_value", 127))])})
             c["light"] = col(p.get("colour"))
     elif t == "cycle":
@@ -195,7 +195,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
                 ch, n, v = m
                 send = [d.msg(gid, ch, n, v)]
                 rel = [d.msg(gid, ch, n, rv)] if rv >= 0 else None
-                body.append({"op": "do", "gear": gid, "action": d.action(gid, send, rel)})
+                body.append({"op": "trigger", "gear": gid, "action": d.action(gid, send, rel)})
             cases.setdefault(frm, body)
         on["press"] = [{"op": "match", "value": {"option": gid}, "cases": cases}]
         if t == "looper":
@@ -217,7 +217,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
             pick["send"] = False           # the pedal's memory only; any message is its own
         if p.get("cc", -1) >= 0 and not sends_same(d, gid, o, p):
             ch, n = p.get("channel", 1), p["cc"]
-            on["press"].append({"op": "do", "gear": gid,
+            on["press"].append({"op": "trigger", "gear": gid,
                                 "action": d.action(gid, [d.msg(gid, ch, n, p.get("cc_value", 127))])})
         c["light"] = col(p.get("colour"))
     elif t == "scene_switch":
@@ -246,7 +246,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         ch, n = p.get("override_channel", 1), p.get("override_cc", 0)
         gid = d.channel_gear(ch)
         aid = d.action(gid, [d.msg(gid, ch, n, 127)], [d.msg(gid, ch, n, 0)])
-        on["press"] = [{"op": "if", "cond": down, "then": [{"op": "do", "gear": gid, "action": aid}],
+        on["press"] = [{"op": "if", "cond": down, "then": [{"op": "trigger", "gear": gid, "action": aid}],
                         "else": [{"op": "toggle", "gear": e}]}]
         c["color"] = {"cond": [{"when": down, "then": col(p.get("override_colour"))},
                                {"when": {"on": e}, "then": col(p.get("colour"))}],

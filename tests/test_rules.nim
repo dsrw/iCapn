@@ -173,7 +173,7 @@ suite "v1 documents, lowered, vs the reference engine":
 
 suite "program verification":
   test "every eval tree verifies; corrupting it is caught":
-    let tree = parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json")
+    let tree = parse_file(EvalDir / ".." / "trees" / "demo-pedal.json")
     var (bytes, _) = compile(tree)
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
     check prog.verify == ""
@@ -247,7 +247,7 @@ suite "gestures":
 
 suite "player":
   proc demo(): (seq[uint8], Symbols) =
-    compile(parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"))
+    compile(parse_file(EvalDir / ".." / "trees" / "demo-pedal.json"))
 
   test "switch edges become MIDI and LED colours":
     var (bytes, _) = demo()
@@ -455,145 +455,138 @@ suite "documents":
                     {"name": "2", "send_mode": "momentary", "cc": 2},
                     {"name": "3", "send_mode": "momentary", "cc": 3}],
        "encoder": {"name": "Enc", "mode": "absolute"},
-       "expression": [{"name": "Exp 1", "mode": "continuous"}]}
+       "push": {"name": "Enc Push", "send_mode": "momentary", "cc": 4},
+       "expression": [{"name": "Exp 1", "mode": "continuous", "cal_min": 12, "cal_max": 3900}]}
 
-  test "split keeps standard controls standard and stamps the program":
-    var doc = parse_json(BridgeTree)
-    doc["controls"].add %*{"kind": "switch", "index": 1, "name": "Drive",
-                           "short": "DRV", "mode": "toggle", "cc": 20}
-    let sp = split(doc, base_controls())
-    let ctl = parse_json(sp.controls)
-    check ctl["switches"][0]["send_mode"].get_str == "toggle"
-    check ctl["switches"][0]["short"].get_str == "DRV"
+  proc rig(): JsonNode =
+    %*{"icapn": 1, "name": "Rig",
+       "gear": {"drive": {"name": "Drive", "channel": 2, "on_off": {"cc": 20}},
+                "boost": {"name": "Boost", "channel": 2, "on_off": {"cc": 21}},
+                "wah": {"name": "Wah", "channel": 3, "knobs": [{"id": "pos", "name": "Position", "cc": 11}]}},
+       "controls": [
+         {"kind": "switch", "index": 1, "name": "Drive", "short": "DRV",
+          "on": {"press": [{"op": "toggle", "gear": "drive"}]},
+          "light": {"when": {"on": "drive"}, "lit": 11, "unlit": 3}, "pedal": {"feedback_mode": "midi"}},
+         {"kind": "switch", "index": 3, "name": "Both",
+          "on": {"press": [{"op": "toggle", "gear": "boost"}, {"op": "turn", "gear": "drive", "on": {"on": "boost"}}]}},
+         {"kind": "expression", "index": 1, "name": "Wah",
+          "on": {"change": [{"op": "knob", "gear": "wah", "knob": "pos", "value": {"input": "position"}}]}}]}
+
+  test "a switch turning its own gear on and off is standard; one sharing it isn't":
+    var doc = rig()
+    var sp = split(doc, base_controls())
+    var ctl = parse_json(sp.controls)
+    # switch 3 also turns the drive, so switch 1 can't keep it to itself
+    check ctl["switches"][0] == %*{"advanced": true, "name": "Drive", "short": "DRV"}
     check ctl["switches"][1]["name"].get_str == "2"          # untouched
-    check ctl["switches"][2] == %*{"advanced": true, "name": "sw3"}
-    check sp.advanced == @["switch 3"]
+    check sp.advanced == @["switch 1", "switch 3"]
     let prog = load(sp.program)
     check prog.verify == ""
     check prog.source_hash == fnv1a(sp.source)
-    check source_json(sp.source)["controls"].len == 1      # only the advanced one
+    doc["controls"].elems.delete 1                           # now only switch 1 uses it
+    sp = split(doc, base_controls())
+    ctl = parse_json(sp.controls)
+    check ctl["switches"][0] == %*{"name": "Drive", "short": "DRV", "send_mode": "toggle", "channel": 2,
+                                   "cc": 20, "cc_enabled": true, "on_color": 11, "off_color": 3,
+                                   "feedback_mode": "midi"}
+    check ctl["expression"][0] == %*{"name": "Wah", "cal_min": 12, "cal_max": 3900,
+                                     "mode": "continuous", "cc": 11, "channel": 3}
+    check sp.advanced.len == 0
+    check source_json(sp.source)["controls"].len == 0        # the rig is kept, its controls aren't
+    check load(sp.program).verify == ""
 
-  test "an expression pedal from the document keeps the pedal's calibration":
-    var base = base_controls()
-    base["expression"][0]["cal_min"] = %12
-    base["expression"][0]["cal_max"] = %3900
-    let doc = %*{"controls": [{"kind": "expression", "index": 1, "mode": "toggle", "cc": 30}]}
-    let ex = parse_json(split(doc, base).controls)["expression"][0]
-    check ex["mode"].get_str == "toggle" and ex["cc"].get_int == 30
-    check ex["cal_min"].get_int == 12 and ex["cal_max"].get_int == 3900
-    let doc2 = %*{"controls": [{"kind": "expression", "index": 1, "mode": "toggle", "cal_min": 5}]}
-    check parse_json(split(doc2, base).controls)["expression"][0]["cal_min"].get_int == 5
+  test "standard shapes: momentary, a light held down, disabled; anything else is advanced":
+    var doc = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "on_off": {"cc": 30}},
+                                      "odd": {"channel": 1, "on_off": {"cc": 31, "on": 100}}}, "controls": [
+      {"kind": "switch", "index": 1, "on": {"press": [{"op": "turn", "gear": "fx", "on": true}],
+                                            "release": [{"op": "turn", "gear": "fx", "on": false}]},
+       "light": {"while": "down", "lit": 9, "unlit": 2}},
+      {"kind": "switch", "index": 2},
+      {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "odd"}]}}]}
+    let ctl = parse_json(split(doc, base_controls()).controls)
+    check ctl["switches"][0]["send_mode"].get_str == "momentary"
+    check ctl["switches"][0]["on_color"].get_int == 9
+    check ctl["switches"][1]["send_mode"].get_str == "disabled"
+    check ctl["switches"][2]{"advanced"}.get_bool       # sends 100 for on: the pedal can't
+    doc["controls"][0]["page"] = %"main"
+    doc["pages"] = %*[{"id": "main"}]
+    check parse_json(split(doc, base_controls()).controls)["switches"][0]{"advanced"}.get_bool
 
-  test "a document with nothing advanced has no source or program":
-    let doc = %*{"controls": [{"kind": "switch", "index": 2, "mode": "toggle", "cc": 9}]}
+  test "the encoder: a knob is standard, scrolling is a System setting, pages are advanced":
+    var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
+      {"kind": "encoder", "name": "Mix", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]}]}
+    var sp = split(doc, base_controls())
+    let enc = parse_json(sp.controls)["encoder"]
+    check enc["mode"].get_str == "absolute" and enc["cc"].get_int == 30 and enc["channel"].get_int == 4
+    check enc["min"].get_int == 10 and enc["max"].get_int == 90
+    check parse_json(sp.controls)["push"]["send_mode"].get_str == "disabled"
+    check sp.encoder_use == "midi"
+    doc["controls"].elems[0] = %*{"kind": "encoder", "turn": "scroll"}
+    sp = split(doc, base_controls())
+    check sp.encoder_use == "log" and sp.advanced.len == 0
+    doc["pages"] = %*[{"id": "a"}, {"id": "b"}]
+    doc["controls"].elems[0] = %*{"kind": "encoder", "turn": "page"}
+    sp = split(doc, base_controls())
+    check sp.advanced == @["encoder"]
+    check load(sp.program).verify == ""
+
+  test "a document with nothing advanced and no gear has no source or program":
+    let doc = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 2}]}
     let sp = split(doc, base_controls())
     check sp.source == "" and sp.program.len == 0
     var prev = base_controls()
     prev["switches"].elems[0] = %*{"name": "Old", "advanced": true}
-    check not parse_json(split(doc, prev).controls)["switches"][0]{"advanced"}.get_bool(false)
+    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"name": "Old"}
 
-  test "a standard switch's things become its numbers, and come back as the things":
-    let doc = %*{
-      "bindings": {
-        "reverb": {"name": "Reverb", "bypass": {"type": "cc", "channel": 2, "cc": 40}},
-        "daw": {"name": "DAW", "actions": [
-          {"id": "play", "name": "Play", "midi": {"type": "cc", "cc": 115, "value": 127}},
-          {"id": "stop", "name": "Stop", "midi": {"type": "note", "note": 60, "velocity": 100}}]}},
-      "controls": [{"kind": "switch", "index": 1, "name": "Verb", "mode": "toggle", "effect": "reverb",
-                    "on_actions": [{"ref": "daw", "action": "play"}],
-                    "off_actions": [{"ref": "daw", "action": "stop"}, {"ref": "reverb", "action": "off"}]}]}
-    let sp = split(doc, base_controls(), default_channel = 3)
-    let sw = parse_json(sp.controls)["switches"][0]
-    check sw["cc"].get_int == 40 and sw["channel"].get_int == 2
-    check not sw.has_key("effect")
-    check sw["on_messages"] == %*[{"type": "cc", "channel": 3, "data1": 115, "data2": 127}]
-    check sw["off_messages"] == %*[{"type": "note_on", "channel": 3, "data1": 60, "data2": 100},
-                                   {"type": "cc", "channel": 2, "data1": 40, "data2": 0}]
-    # nothing advanced, but the rig is kept with the source
-    check sp.advanced.len == 0 and sp.source != ""
-    let (back, _) = merge(sp.controls, source_json(sp.source), %*{"default_channel": 3})
-    let b1 = back["controls"][0]
-    check b1["effect"].get_str == "reverb"
-    check b1["on_actions"] == doc["controls"][0]["on_actions"]
-    check b1["off_actions"] == doc["controls"][0]["off_actions"]
-    # the pedal's other switches, on CCs of their own, get effects of their own
-    let b2 = back["controls"][1]
-    check back["bindings"][b2["effect"].get_str]["bypass"]["cc"].get_int == 2
-
-  test "a number changed on the pedal lands on what it now matches, or on something new":
-    let doc = %*{"bindings": {"a": {"bypass": {"type": "cc", "cc": 20}}, "b": {"bypass": {"type": "cc", "cc": 21}}},
-                 "controls": [{"kind": "switch", "index": 1, "mode": "toggle", "effect": "a"}]}
-    let sp = split(doc, base_controls())
-    var ctl = parse_json(sp.controls)
-    ctl["switches"][0]["cc"] = %21
-    check merge($ctl, source_json(sp.source)).doc["controls"][0]["effect"].get_str == "b"
-    ctl["switches"][0]["cc"] = %22
-    ctl["switches"][0]["on_messages"] = %*[{"type": "pc", "channel": 1, "data1": 5, "data2": 0}]
-    let d = merge($ctl, source_json(sp.source)).doc
-    let e = d["controls"][0]["effect"].get_str
-    check e notin ["a", "b"] and d["bindings"][e]["bypass"]["cc"].get_int == 22
-    check d["controls"][0]["on_actions"] == %*[{"ref": "midi", "action": "pc_5"}]
-    check d["bindings"]["midi"]["actions"][0]["midi"] == %*{"type": "pc", "program": 5}
-
-  test "a step does a thing's action; a missing one is an error":
-    let tree = %*{
-      "bindings": {"fx": {"bypass": {"type": "cc", "cc": 20}, "state": "fx_on"},
-                   "daw": {"actions": [{"id": "play", "midi": {"type": "cc", "cc": 115, "value": 127}}]}},
-      "state": [{"id": "fx_on", "type": "bool", "default": false}],
-      "controls": [{"id": "s", "kind": "switch", "index": 1, "on": {"press": [
-        {"op": "send", "ref": "daw", "action": "play"}, {"op": "send", "ref": "fx", "action": "on"}]}}]}
-    var (bytes, _) = compile(tree)
-    check load(bytes).verify == ""
-    var bad = tree.copy
-    bad["controls"][0]["on"]["press"][0]["action"] = %"rewind"
-    expect CompileError: discard compile(bad)
-    let sdoc = %*{"controls": [{"kind": "switch", "index": 1, "mode": "toggle", "effect": "nope"}]}
-    expect DocumentError: check_standard(sdoc)
-
-  test "merge reads a pedal back as one document":
-    var doc = parse_json(BridgeTree)
-    doc["controls"].add %*{"kind": "switch", "index": 1, "mode": "toggle", "cc": 20}
-    let sp = split(doc, base_controls())
+  test "merge reads a pedal back as one document, finding gear by its numbers":
+    let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
     ctl["switches"][2]["name"] = %"Scene"                   # renamed on the pedal
-    let (back, dropped) = merge($ctl, source_json(sp.source))
+    let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig", "default_channel": 1})
     check dropped.len == 0
-    var kinds: seq[string]
-    for c in back["controls"]:
-      if c["kind"].get_str == "switch":
-        kinds.add $c["index"].get_int & (if c.is_standard: "s" else: "a")
-    check kinds == @["1s", "2s", "3a"]
-    let sw3 = back["controls"][2]
-    check sw3["name"].get_str == "Scene" and sw3.has_key("on")
-    # The standard switches' numbers come back as things: switch 1's CC 20 as
-    # an effect it turns on and off.
-    let sw1 = back["controls"][0]
-    check not sw1.has_key("cc")
-    check back["bindings"][sw1["effect"].get_str]["bypass"]["cc"].get_int == 20
-    # ...and it splits to the same program as without the rename (the new
-    # name changes only the hash), with switch 1 on CC 20 again
-    let (plain, _) = merge(sp.controls, source_json(sp.source))
+    check back["gear"].len == 4                             # drive, boost, wah, and switch 2's CC 2
+    var by_index: Table[string, JsonNode]
+    for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
+    check by_index["switch3"]["name"].get_str == "Scene" and by_index["switch3"].has_key("on")
+    check by_index["switch1"] == rig()["controls"][0]       # advanced: as it was
+    let two = by_index["switch2"]
+    check two["on"]["press"][0]["op"].get_str == "turn"     # momentary
+    let g = two["on"]["press"][0]["gear"].get_str
+    check back["gear"][g]["on_off"]["cc"].get_int == 2 and back["gear"][g]["channel"].get_int == 1
+    check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
+    check by_index["expression1"]["pedal"] == %*{"cal_min": 12, "cal_max": 3900}
+    check by_index["encoder0"]["pedal"]["push"]["cc"].get_int == 4
+    # and it splits to the same program (the new name changes only the hash)
     let sp2 = split(back, base_controls())
-    var again = sp2.program
-    var orig = split(plain, base_controls()).program
-    stamp(again, ""); stamp(orig, "")
-    check again == orig
-    check parse_json(sp2.controls)["switches"][0]["cc"].get_int == 20
+    check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
+    check sp2.advanced == sp.advanced
+
+  test "a standard switch comes back naming gear that has its CC":
+    var doc = rig()
+    doc["controls"].elems.delete 1
+    let sp = split(doc, base_controls())
+    let (back, _) = merge(sp.controls, source_json(sp.source))
+    check back["controls"][0]["on"] == %*{"press": [{"op": "toggle", "gear": "drive"}]}
+    check back["controls"][0]["light"] == %*{"when": {"on": "drive"}, "lit": 11, "unlit": 3}
+    check back["controls"][0]["pedal"] == %*{"feedback_mode": "midi"}
+    var ctl = parse_json(sp.controls)
+    ctl["switches"][0]["cc"] = %22                          # changed on the pedal
+    let (b2, _) = merge($ctl, source_json(sp.source))
+    let g = b2["controls"][0]["on"]["press"][0]["gear"].get_str
+    check g == "drive_2" and b2["gear"][g]["on_off"]["cc"].get_int == 22   # named after the switch
 
   test "a switch made standard on the pedal drops out of the document":
-    let sp = split(parse_json(BridgeTree), base_controls())
+    let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
     ctl["switches"].elems[2] = %*{"name": "3", "send_mode": "toggle", "cc": 3}
     let (back, dropped) = merge($ctl, source_json(sp.source))
     check dropped == @["switch 3"]
-    for c in back["controls"]: check c.is_standard
 
-  test "the demo pedal is all advanced and fits":
-    let sp = split(parse_file(EvalDir / ".." / ".." / "examples" / "demo-pedal.json"),
-                   base_controls())
-    check sp.advanced.len == 13
-    check sp.source.len < 12_000
-    check load(sp.program).verify == ""
+  test "the demo pedal and the band rig fit":
+    for f in ["demo-pedal.json", "band-rig.json", "snapshot-groups.json"]:
+      let sp = split(parse_file(EvalDir / ".." / ".." / "examples" / f), base_controls())
+      check sp.source.len < 12_000
+      check load(sp.program).verify == ""
 
   test "the source hash is standard FNV-1a (and the browser computes the same)":
     check fnv1a("a") == 0xE40C292C'u32

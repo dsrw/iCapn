@@ -2,7 +2,8 @@
 ## Included from test_all.
 
 import std/[unittest, random]
-from std/json import nil
+from std/json import JsonNode, `%*`, `%`, `[]`, `[]=`, `$`, copy
+from std/json as std_json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
 import ../src/icaptain/rules/[compiler, document]
@@ -11,7 +12,7 @@ import ../src/icaptain/hal/hal
 
 const DemoTree = static_read("../dsl/examples/demo-pedal.json")
 
-proc demo_program(): seq[uint8] = compile(json.parse_json(DemoTree)).bytes
+proc demo_program(): seq[uint8] = compile(lower(std_json.parse_json(DemoTree))).bytes
 
 proc to_bytes(s: string): seq[uint8] =
   for c in s: result.add uint8(ord(c))
@@ -20,7 +21,7 @@ proc demo_upload(): tuple[program, config: seq[uint8]] =
   ## The demo pedal as the advanced editor would send it: its program, and a
   ## config whose switches are advanced and which holds its source.
   let base = default_config()
-  let sp = document.split(json.parse_json(DemoTree), json.parse_json(controls_to_json(base)))
+  let sp = document.split(std_json.parse_json(DemoTree), std_json.parse_json(controls_to_json(base)))
   (sp.program, build_blob(system_to_json(base.system), sp.controls,
                           palette_to_json(base.palette), sp.source).to_bytes)
 
@@ -261,10 +262,21 @@ suite "sysex uploads on core0 (host HAL)":
   test "the pedal knows who uses whom, follows its default channel, and says when it can't run":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
-    const text = static_read("../dsl/examples/bridge-demo.json")
-    let doc = json.parse_json(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
+    # A program reading standard switches (the firmware's bridge). v1
+    # documents don't make one (a standard switch's gear is its own), so the
+    # upload is put together by hand from the engine's v0.2 fixture.
+    const text = static_read("../dsl/engine/trees/bridge-demo.json")
+    let tree = std_json.parse_json(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
     let base = default_config()
-    let sp = document.split(doc, json.parse_json(controls_to_json(base)))
+    var ctl = std_json.parse_json(controls_to_json(base))
+    ctl["switches"].elems[0] = %*{"name": "Drive", "send_mode": "toggle", "cc": 20, "channel": "default"}
+    ctl["switches"].elems[1] = %*{"name": "Boost", "send_mode": "toggle", "cc": 21, "channel": "default"}
+    ctl["switches"].elems[2] = %*{"name": "Both", "advanced": true}
+    ctl["switches"].elems[3] = %*{"name": "Mirror", "advanced": true}
+    var program_tree = tree.copy
+    program_tree["controls"] = %*[tree["controls"][2], tree["controls"][3]]
+    let source = SourceJson & $program_tree
+    let sp = (controls: $ctl, source: source, program: compile(program_tree, fnv1a(source)).bytes)
     let cfg = build_blob(system_to_json(base.system), sp.controls,
                          palette_to_json(base.palette), sp.source).to_bytes
     app.send_all(host_frames(TARGET_RULES, sp.program))

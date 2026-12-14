@@ -14,7 +14,7 @@ import validate as V
 HERE = pathlib.Path(__file__).resolve().parent
 DSL = HERE.parent
 GOLDENS = [
-    DSL / "examples/demo-pedal.json",
+    DSL / "engine/trees/demo-pedal.json",
     DSL / "evals/eval-solo-boost.json",
     DSL / "evals/eval-radio-channels.json",
     DSL / "evals/eval-looper.json",

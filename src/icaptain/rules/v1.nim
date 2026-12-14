@@ -6,7 +6,7 @@
 ## v0.2 actions on those, and groups become the action lists that apply them.
 ## Nothing here sends MIDI by itself; it only rewrites the tree.
 
-import std/[json, tables, sets]
+import std/[json, tables, sets, sequtils]
 
 type
   LowerError* = object of CatchableError
@@ -18,6 +18,7 @@ type
     states: seq[JsonNode]          ## the v0.2 state list, gear's first
     bindings: JsonNode
     radio: seq[JsonNode]           ## v0.2 groups: one per gear whose options turn gear on
+    pages: seq[string]             ## page ids, in order (none: one page)
     ctl: string                    ## the control being lowered ("" outside controls)
     release_extra: seq[JsonNode]   ## release actions the control's press asked for
     hidden: int                    ## counter for states made per control
@@ -44,6 +45,7 @@ proc on_state(g: string): string = g & ".on"
 proc option_state(g: string): string = g & ".option"
 proc knob_state(g, k: string): string = g & ".knob." & k
 proc radio_id(g: string): string = g & ".options"
+const PageState = "pedal.page"
 
 proc gear_of(l: Lowering, id, where: string): JsonNode =
   if id notin l.gear: fail(where & ": no gear '" & id & "'")
@@ -137,6 +139,10 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
       return %*{"get": knob_state(g, n["id"].get_str)}
     if n.len == 1 and n{"group"} != nil and n["group"].kind == JString:
       return l.group_cond(n["group"].get_str)
+    if n.len == 1 and n{"on_page"} != nil:
+      let p = n["on_page"].get_str
+      if p notin l.pages: fail("no page '" & p & "'")
+      return %*{"eq": [{"get": PageState}, p]}
     result = new_jobject()
     for k, v in n.pairs: result[k] = l.lower_expr(v)
   of JArray:
@@ -281,7 +287,21 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     var m = message(g, %*{"cc": kn["cc"].get_int})
     m["value"] = %*{"get": s}
     result.add %*{"op": "send", "midi": m}
-  of "do": result.add l.do_action(a["gear"].get_str, a["action"].get_str, where, true)
+  of "trigger": result.add l.do_action(a["gear"].get_str, a["action"].get_str, where, true)
+  of "page":
+    let to = a["to"].get_str
+    if l.pages.len < 2:
+      if to notin ["next", "prev"] and to notin l.pages: fail(where & ": no page '" & to & "'")
+      return                                         # one page: nowhere to go
+    case to
+    of "next": result.add %*{"op": "cycle", "target": PageState}
+    of "prev":
+      var cases = new_jobject()
+      for i, p in l.pages: cases[p] = %*[{"op": "set", "target": PageState, "value": l.pages[(i + l.pages.len - 1) mod l.pages.len]}]
+      result.add %*{"op": "match", "value": {"get": PageState}, "cases": cases}
+    else:
+      if to notin l.pages: fail(where & ": no page '" & to & "'")
+      result.add %*{"op": "set", "target": PageState, "value": to}
   of "apply": result.add l.apply_group(a["group"].get_str, where)
   of "clear": result.add l.clear_group(a["group"].get_str, where)
   of "cycle":
@@ -373,8 +393,48 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   for k in ["name", "short"]:
     if c{k} != nil: result[k] = c[k]
   var on = new_jobject()
+  let kind = c["kind"].get_str
   for ev, acts in c{"on"}.get_fields:
-    on[ev] = l.lower_actions(acts)
+    # the encoder's push is v0.2's click
+    on[if kind == "encoder" and ev == "press": "click" else: ev] = l.lower_actions(acts)
+  if kind == "expression" and c{"range"} != nil and
+     (c["range"][0].get_int != 0 or c["range"][1].get_int != 127):
+    fail(id & ": an expression pedal's range isn't supported yet (FIRMWARE-CHANGES.md)")
+  if kind == "encoder":
+    case c{"turn"}.get_str("")
+    of "page":
+      if l.pages.len > 1:
+        # turning goes to the next or previous page, stopping at the ends
+        var cases = new_jobject()
+        for i, p in l.pages:
+          var steps = new_jarray()
+          if i + 1 < l.pages.len:
+            steps.add %*{"op": "if", "cond": {"gt": [{"input": "rotate"}, 0]},
+                         "then": [{"op": "set", "target": PageState, "value": l.pages[i + 1]}]}
+          if i > 0:
+            steps.add %*{"op": "if", "cond": {"lt": [{"input": "rotate"}, 0]},
+                         "then": [{"op": "set", "target": PageState, "value": l.pages[i - 1]}]}
+          cases[p] = steps
+        on["rotate"] = %*[{"op": "match", "value": {"get": PageState}, "cases": cases}]
+    of "midi":
+      if c{"knob"} != nil:
+        let gid = c["knob"]["gear"].get_str
+        let g = l.gear_of(gid, id & "/knob")
+        let kn = find_knob(g, c["knob"]["knob"].get_str)
+        if kn == nil: fail(id & ": gear '" & gid & "' has no knob '" & c["knob"]["knob"].get_str & "'")
+        let ks = knob_state(gid, kn["id"].get_str)
+        let lo = c{"range"}{0}.get_int(0)
+        let hi = c{"range"}{1}.get_int(127)
+        # from where the knob is (the middle of the range until it's known), by the turn
+        on["rotate"] = %*[
+          {"op": "set", "target": ks, "value": {"cond": [{"when": {"lt": [{"get": ks}, 0]},
+                                                        "then": {"add": [(lo + hi) div 2, {"input": "rotate"}]}}],
+                                               "else": {"add": [{"get": ks}, {"input": "rotate"}]}}},
+          {"op": "if", "cond": {"lt": [{"get": ks}, lo]}, "then": [{"op": "set", "target": ks, "value": lo}]},
+          {"op": "if", "cond": {"gt": [{"get": ks}, hi]}, "then": [{"op": "set", "target": ks, "value": hi}]},
+          {"op": "send", "midi": {"type": "cc", "channel": g["channel"].get_int, "cc": kn["cc"].get_int,
+                                  "value": {"get": ks}}}]
+    else: discard
   if l.release_extra.len > 0:
     var rel = if on{"release"} != nil: on["release"] else: new_jarray()
     for x in l.release_extra: rel.add x
@@ -405,6 +465,64 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
                 "min": 0, "max": 127, "default": 64}
     result["params"] = ps
   l.ctl = ""
+
+proc slot_key(c: JsonNode): string =
+  c["kind"].get_str & ":" & $c{"index"}.get_int(0)
+
+proc by_page(cases: seq[(string, JsonNode)], none: JsonNode): JsonNode =
+  ## A value that depends on the page: each page's, or `none` on a page without one.
+  var cs = new_jobject()
+  for (p, v) in cases:
+    if v != nil: cs[p] = v
+  if cs.len == 0: return nil
+  %*{"match": {"get": PageState}, "cases": cs, "else": none}
+
+proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
+  ## One pedal control from its per-page versions (each with a `page`).
+  var low: seq[(string, JsonNode)]
+  for c in cs:
+    let p = c["page"].get_str
+    if p notin l.pages: fail(control_id(c) & ": no page '" & p & "'")
+    low.add (p, l.lower_control(c))
+  let id = low[0][1]["id"].get_str
+  result = %*{"id": id, "kind": low[0][1]["kind"], "index": low[0][1]{"index"}}
+  var events: seq[string]
+  for (_, x) in low:
+    for ev, _ in x{"on"}.get_fields:
+      if ev notin events: events.add ev
+  var on = new_jobject()
+  let pressed_on = id & ".pressed_on"
+  let needs_press_page = "release" in events
+  if needs_press_page:
+    # a release belongs to the page the press happened on, even if the press changed it
+    l.states.add %*{"id": pressed_on, "type": "enum", "values": l.pages, "default": l.pages[0]}
+    if "press" notin events: events.insert("press", 0)
+  for ev in events:
+    var cases = new_jobject()
+    for (p, x) in low:
+      if x{"on"}{ev} != nil: cases[p] = x["on"][ev]
+    let on_page = if ev == "release": pressed_on else: PageState
+    var acts = new_jarray()
+    if ev == "press" and needs_press_page:
+      acts.add %*{"op": "set", "target": pressed_on, "value": {"get": PageState}}
+    if cases.len > 0: acts.add %*{"op": "match", "value": {"get": on_page}, "cases": cases}
+    on[ev] = acts
+  if on.len > 0: result["on"] = on
+  var cols, labels, blinks: seq[(string, JsonNode)]
+  for (p, x) in low:
+    cols.add (p, x{"color"}); labels.add (p, x{"label"}); blinks.add (p, x{"blink"})
+  let col = by_page(cols, %"000000")
+  if col != nil: result["color"] = col
+  let lab = by_page(labels, %"")
+  if lab != nil: result["label"] = lab
+  let bl = by_page(blinks, %false)
+  if bl != nil: result["blink"] = bl
+  if result["kind"].get_str == "expression":
+    result["exp_mode"] = %(if "change" in events: "continuous" else: "toggle")
+  for (_, x) in low:          # one set of knobs to edit: the first page's that has any
+    if x{"params"} != nil:
+      result["params"] = x["params"]
+      break
 
 # --- the document ---------------------------------------------------------------
 
@@ -456,8 +574,35 @@ proc lower*(doc: JsonNode): JsonNode =
     if d{"id"}.get_str in l.gear or d{"id"}.get_str in l.groups:
       fail("state '" & d["id"].get_str & "' has a gear or group's id")
     l.states.add d
+  for p in doc{"pages"}.get_elems:
+    let pid = p["id"].get_str
+    if pid in l.pages: fail("page '" & pid & "' twice")
+    l.pages.add pid
+  if l.pages.len > 1:
+    # the pedal starts on the first page
+    l.states.add %*{"id": PageState, "type": "enum", "values": l.pages, "default": l.pages[0]}
+  # controls by slot (kind and index), in order; a slot is one control, or one per page
+  var slots: seq[(string, seq[JsonNode])]
+  for c in doc{"controls"}.get_elems:
+    let k = slot_key(c)
+    var found = false
+    for s in slots.mitems:
+      if s[0] == k:
+        s[1].add c
+        found = true
+    if not found: slots.add (k, @[c])
   var controls = new_jarray()
-  for c in doc{"controls"}.get_elems: controls.add l.lower_control(c)
+  for (k, cs) in slots:
+    let paged = cs.filter_it(it{"page"} != nil)
+    if l.pages.len < 2:
+      if cs.len > 1: fail(k & ": more than one control for it, and the pedal has one page")
+      controls.add l.lower_control(cs[0])
+    elif paged.len == 0:
+      if cs.len > 1: fail(k & ": more than one control for it")
+      controls.add l.lower_control(cs[0])
+    else:
+      if paged.len != cs.len: fail(k & ": the same on every page, and also on some pages")
+      controls.add l.lower_slot(cs)
   var on_midi = new_jarray()
   for h in doc{"on_midi"}.get_elems:
     var x = h.copy
@@ -468,7 +613,7 @@ proc lower*(doc: JsonNode): JsonNode =
       cases.add y
     x["cases"] = cases
     on_midi.add x
-  if doc{"start"} != nil and doc["start"].len > 0:
+  if doc{"start"} != nil and doc["start"].kind == JArray and doc["start"].len > 0:
     fail("start actions aren't supported yet (FIRMWARE-CHANGES.md)")
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n"), "default_channel": 1}}
   if l.bindings.len > 0: result["bindings"] = l.bindings

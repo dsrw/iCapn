@@ -27,7 +27,7 @@ OUT = HERE / "schema.gbnf"
 PATCHED_OUT = HERE / "schema.patched.gbnf"
 
 ROUNDTRIP_FILES = (
-    "examples/demo-pedal.json",
+    "engine/trees/demo-pedal.json",
     "evals/eval-solo-boost.json",
     "evals/eval-radio-channels.json",
     "evals/eval-looper.json",

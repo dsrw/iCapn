@@ -56,3 +56,36 @@ does. "Verify" means check what the firmware already does before building.
 10. **"When the pedal starts" steps** replace the raw boot message: run a list of
    steps (apply a group, send an action) at power-on. Needs a start hook in the
    rules program.
+11. **An expression pedal's output range.** A knob moved over `[min, max]`
+   rather than 0..127 needs a multiply/divide the runtime lacks (`range` other
+   than `[0, 127]` is refused by the lowering today). Either a scale op in the
+   program or a min/max on the standard expression record.
+12. **Encoder use "page".** The System setting's encoder use gains "page"
+   (step through the document's pages). Today an encoder set to page is
+   advanced and the program does it.
+13. **An encoder push release.** v0.2 has `click` for the push but no
+   release; a push that `trigger`s an action with a `release` can't send it.
+
+## Pages and the status display
+
+Pages run in the program today (an enum memory `pedal.page`; each paged
+control matches on it), so the pedal shows the right switch colours and
+labels but knows nothing else about pages. The editor's first build needs
+nothing below; it's the next firmware round.
+
+14. **The program says which memory is the page, and the page names.** So the
+   pedal can show the page, and the encoder's "page" use (12) has something
+   to step.
+15. **Show state.** One System setting: always on, or only while something
+   changes. With the MIDI log on, a band under the switch row (about the row's
+   height) shows the state; with the log off, a large status fills the log's
+   place, readable standing up. Off: only the log, but transient events (a
+   page change, a knob being edited) still show over it until they finish.
+16. **What the status shows**, most important first: a knob being edited
+   (name and value, until editing ends); a knob moving on an expression pedal
+   or the encoder (about 1.5 s; needs the knob's name in the program); a page
+   change (the page name, about 2 s); at rest, the page (with several pages) or
+   the group the rig matches.
+17. **Per-page settings for standard controls.** A paged control is always
+   advanced today. If the pedal learns pages (14), a standard record per page
+   would let paged plain toggles stay standard.

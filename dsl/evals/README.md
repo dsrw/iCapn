@@ -17,7 +17,7 @@ Legend: ★ = hand-encoded golden tree in this folder. ⚠ = surfaces a known ga
 
 ## The prompts
 
-**E0 — the demo (★ `../examples/demo-pedal.json`).** The §4i north-star: 10 switches incl. a 4-state
+**E0 — the demo (★ `../engine/trees/demo-pedal.json`).** The §4i north-star: 10 switches incl. a 4-state
 selector (sw5) driving sw10's scene, exactly-one amp (sw3/4), 6 effect stomps, param-edit on hold,
 Exp1 wah on/off + Exp2 wah position.
 

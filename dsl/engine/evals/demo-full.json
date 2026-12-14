@@ -1,6 +1,6 @@
 {
   "name": "E0 demo (north-star): selector-drives-10, radio amp, scenes, param-edit, exp wah",
-  "tree": "../../examples/demo-pedal.json",
+  "tree": "../trees/demo-pedal.json",
   "steps": [
     { "comment": "initial: sel=clear, amp=champ, nothing on",
       "check_state": { "sel": "clear", "amp": "champ", "b10_on": "false", "ts_on": "false" },

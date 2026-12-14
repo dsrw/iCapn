@@ -70,7 +70,7 @@ the host-side implementation of that normalization step.
 
 | tree | round-trip under `schema.patched.gbnf` |
 |---|---|
-| `examples/demo-pedal.json` (E0, the north-star demo) | ACCEPT |
+| `engine/trees/demo-pedal.json` (E0, the north-star demo) | ACCEPT |
 | `evals/eval-solo-boost.json` (E1) | ACCEPT |
 | `evals/eval-radio-channels.json` (E2) | ACCEPT |
 | `evals/eval-looper.json` (E3) | ACCEPT |
