@@ -10,7 +10,7 @@
 ##   nim c -r --hints:off tests/test_rules.nim
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables]
-import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
 import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
 
@@ -359,21 +359,18 @@ suite "the bridge":
     check p.ctl_reaches(3) == 0b11'u32
     check p.ctl_reaches(0) == 0'u32
 
-  test "the default channel is the pedal's, looked up when sending":
+  test "a message without a channel takes the tree's, settled when compiling":
     let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 3},
       "controls": [{"id": "a", "kind": "switch", "index": 1, "on": {"press": [
         {"op": "send", "midi": {"type": "cc", "cc": 7, "value": 127}},
         {"op": "send", "midi": {"type": "cc", "channel": 9, "cc": 8, "value": 127}}]}}]}
     let (bytes, _) = compile(tree)
-    var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+    let prog = load(bytes)
+    check prog.hdr(H_CHANNEL) == 1                                  # unused: the pedal has no default
+    var pl = Player.init(prog, switches = 10, pedals = 2)
     pl.switch_edge(0, true, 0)
-    var m = pl.take_midi()
-    check m.len == 2 and m[0].channel == 3 and m[1].channel == 9   # the tree's until told
-    pl.rt.default_channel = 12                                      # changed on the pedal
-    pl.switch_edge(0, false, 10)
-    pl.switch_edge(0, true, 20)
-    m = pl.take_midi()
-    check m.len == 2 and m[0].channel == 12 and m[1].channel == 9
+    let m = pl.take_midi()
+    check m.len == 2 and m[0].channel == 3 and m[1].channel == 9
 
 suite "groups and scenes":
   test "a scene picks in several groups; empty and plain groups don't compile":
@@ -542,7 +539,7 @@ suite "documents":
     let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
     ctl["switches"][2]["short"] = %"SCN"                    # relabelled on the pedal
-    let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig", "default_channel": 1})
+    let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
     check back["gear"].len == 4                             # drive, boost, wah, and switch 2's CC 2
     var by_index: Table[string, JsonNode]
@@ -560,6 +557,26 @@ suite "documents":
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
     check sp2.advanced == sp.advanced
+
+  test "controls set up on the pedal come back on their own channels, and go again unchanged":
+    let ctl = %*{"switches": [
+        {"name": "1", "send_mode": "toggle", "channel": 5, "cc": 20, "on_color": 9, "off_color": 1},
+        {"name": "2", "send_mode": "momentary", "channel": 12, "cc": 21},
+        {"name": "3", "send_mode": "toggle", "channel": "default", "cc": 22}],   # an old record: channel 1
+      "encoder": {"name": "Enc", "mode": "absolute", "channel": 7, "cc": 43, "min": 0, "max": 127},
+      "expression": [{"name": "Exp 1", "mode": "continuous", "channel": 14, "cc": 25}]}
+    let doc = merge($ctl, nil, %*{"name": "Rig"}).doc
+    var channels: seq[int]
+    for _, g in doc["gear"].pairs: channels.add g["channel"].get_int
+    check 5 in channels and 12 in channels and 1 in channels and 7 in channels and 14 in channels
+    let back = parse_json(split(doc, ctl).controls)
+    check back["switches"][0]["channel"].get_int == 5 and back["switches"][0]["cc"].get_int == 20
+    check back["switches"][1]["channel"].get_int == 12
+    check back["switches"][2]["channel"].get_int == 1
+    check back["encoder"]["channel"].get_int == 7
+    check back["expression"][0]["channel"].get_int == 14
+    let again = parse_json(split(merge($back, nil, %*{"name": "Rig"}).doc, back).controls)
+    check again == back
 
   test "a jack's calibration stays on the pedal, standard or advanced":
     let ctl = %*{"switches": [], "expression": [{"name": "Exp 1", "mode": "continuous", "channel": 1, "cc": 25,

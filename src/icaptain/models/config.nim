@@ -21,9 +21,9 @@ type
     LM_IN, LM_OUT, LM_BOTH, LM_NONE
 
   SystemConfig* = object
-    ## `system.json` (SPEC §6). `default_channel` lives under MIDI.
+    ## `system.json` (SPEC §6). There's no pedal-wide channel: each control
+    ## has its own.
     name*: string
-    default_channel*: MidiChannel ## 1..16
     show_state*: bool          ## MAX-style switch bars on main (def on)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
@@ -54,7 +54,6 @@ type
 proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
-    default_channel: 1,
     show_state: true,
     show_battery: true,
     log_midi: LM_BOTH,
@@ -72,7 +71,7 @@ proc default_switch*(name: string, cc: uint8): Switch =
   Switch(
     name: name,
     send_mode: SEND_MOMENTARY,
-    channel: default_channel(),
+    channel: 1,
     cc: cc,
     cc_enabled: true,
     feedback_mode: FB_MIDI,
@@ -82,16 +81,16 @@ proc default_switch*(name: string, cc: uint8): Switch =
 
 proc default_encoder*(): Encoder =
   Encoder(
-    name: "Enc", mode: ENC_ABSOLUTE, channel: default_channel(),
+    name: "Enc", mode: ENC_ABSOLUTE, channel: 1,
     cc: 43, min: 0, max: 127, init: 64, feedback_mode: FB_DISABLED)
 
 proc default_push*(): Push =
   Push(name: "Enc Push", send_mode: PUSH_MOMENTARY,
-    channel: default_channel(), cc: 40, feedback_mode: FB_DISABLED)
+    channel: 1, cc: 40, feedback_mode: FB_DISABLED)
 
 proc default_expression*(name: string, cc: uint8, mode: ExpressionMode): Expression =
   Expression(
-    name: name, mode: mode, channel: default_channel(), cc: cc,
+    name: name, mode: mode, channel: 1, cc: cc,
     cal_min: 0, cal_max: 127, feedback_mode: FB_DISABLED)
 
 proc default_palette*(): Palette =

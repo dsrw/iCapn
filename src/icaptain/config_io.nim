@@ -12,16 +12,11 @@ import ./models/[config, controls, palette, midi, board]
 
 # --- small helpers ---------------------------------------------------------
 
-proc chan_to_j(c: ChannelSel): JVal =
-  if c.is_default: jstr("default") else: jint(int(c.channel))
+proc chan_to_j(c: MidiChannel): JVal = jint(int(c))
 
-proc chan_from_j(v: JVal, fallback = default_channel()): ChannelSel =
-  if v == nil: return fallback
-  case v.kind
-  of JString: (if v.sval == "default": default_channel() else: fallback)
-  of JInt:
-    if v.ival in 1 .. 16: explicit_channel(v.ival) else: fallback
-  else: fallback
+proc chan_from_j(v: JVal, fallback: MidiChannel = 1): MidiChannel =
+  ## A record's channel, 1..16. (Anything else, the old "default" included, is 1.)
+  if v != nil and v.kind == JInt and v.ival in 1 .. 16: MidiChannel(v.ival) else: fallback
 
 proc midi_to_j(m: MidiMsg): JVal =
   result = jobj()
@@ -99,7 +94,6 @@ proc encoder_use_key(u: EncoderUse): string =
 proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
-  o["default_channel"] = jint(int(s.default_channel))
   o["show_state"] = jbool(s.show_state)
   o["show_battery"] = jbool(s.show_battery)
   o["log_midi"] = jstr(log_midi_key(s.log_midi))
@@ -124,8 +118,6 @@ proc load_system*(text: string): SystemConfig =
   if parsed.is_err: return
   let o = parsed.value
   result.name = o.get_str("name", result.name)
-  result.default_channel = o.get_int("default_channel",
-      result.default_channel).clamp(1, 16)
   result.show_state = o.get_bool("show_state", result.show_state)
   result.show_battery = o.get_bool("show_battery", result.show_battery)
   # Older configs stored a show/hide bool.

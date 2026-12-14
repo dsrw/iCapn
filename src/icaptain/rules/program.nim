@@ -11,7 +11,7 @@
 ##   header      HeaderWords words, see `H_*`
 ##   states      StateWords each:   type, min, max, default, persist,
 ##                                  first enum name (string index), mirror binding
-##   bindings    BindingWords each: msg kind, channel (0: default), number, bank msb, bank lsb,
+##   bindings    BindingWords each: msg kind, channel (1..16), number, bank msb, bank lsb,
 ##                                  on value, off value, mirrored state
 ##   groups      GroupWords each:   state, members offset (-1: none),
 ##                                  scenes offset (-1: none; a scene per value)
@@ -29,7 +29,7 @@
 ##                                  it reaches (bit per switch)
 ##   inbound     InboundWords each: event, channel (0 = any), number, code offset,
 ##                                  owning control (-1: global)
-##   params      ParamWords each:   channel (0: default), cc, min, max, default, step, label
+##   params      ParamWords each:   channel (1..16), cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
 ##   strings     count, then per string: length in bytes, bytes packed 2/word
@@ -58,8 +58,8 @@ const
   H_MAGIC* = 0
   H_VERSION* = 1
   H_WORDS* = 2             ## total length in words
-  H_CHANNEL* = 3           ## the tree's default channel, 1..16: what channel 0
-                           ## means until the pedal says otherwise
+  H_CHANNEL* = 3           ## unused (was a default channel; every message now has
+                           ## its own): written as 1, never read
   H_STATES* = 4
   H_STATES_OFF* = 5
   H_BINDINGS* = 6
@@ -125,9 +125,9 @@ type
     OP_TOGGLE        ## s
     OP_CYCLE         ## s
     OP_SELECT        ## g: pop an enum value into group g's state; members follow
-    OP_SEND_CC       ## channel (0: default), cc: pop the value
-    OP_SEND_PC       ## channel (0: default), program, bank msb (-1: none), bank lsb
-    OP_SEND_NOTE     ## channel (0: default), note: pop the velocity
+    OP_SEND_CC       ## channel (1..16), cc: pop the value
+    OP_SEND_PC       ## channel (1..16), program, bank msb (-1: none), bank lsb
+    OP_SEND_NOTE     ## channel (1..16), note: pop the velocity
     OP_EFFECT        ## b: pop on/off, send binding b's bypass
     OP_APPLY_SCENE   ## touch_amp: pop a scene index (-1: none)
     OP_CLEAR_SCENE   ## pop a scene index

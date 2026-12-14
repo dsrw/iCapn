@@ -23,12 +23,14 @@ does. "Verify" means check what the firmware already does before building.
 
 ## Gear
 
-3. **Explicit channels only; no default channel.** The editor always writes a
-   channel on every message, and the pedal drops its pedal-wide default
-   channel (the MIDI menu's "Default channel", a record's `"default"`, the
-   rules runtime's channel 0). A control set up on the pedal gets a channel of
-   its own, starting from the last one used there. See "Editing on the pedal"
-   below.
+3. **Explicit channels only; no default channel.** Done. The editor writes a
+   channel on every message, and the pedal has no pedal-wide default channel:
+   the MIDI menu's "Default channel", a record's `"default"` (an old one reads
+   as 1) and the rules runtime's channel 0 are gone; a program's channels are
+   settled when compiling (its header's channel slot is written as 1 and never
+   read). A control made standard on the pedal starts on the channel last set
+   in a menu (kept in RAM), else 1; a switch whose CC is turned back on keeps
+   the channel it had.
 4. **On/off values.** An on/off CC with editable on and off values (not just
    127/0). Verify what standard switches send; advanced steps can already send
    any value.
@@ -134,7 +136,7 @@ whatever the document can't say into a control's `pedal` field, which the
 editor carries along but can't show or change. Each of these should become
 something the editor models (or leave the pedal), until `pedal` is gone:
 
-25. **Default channel:** dropped (3).
+25. **Default channel:** dropped (3, done).
 26. **A switch's feedback** (auto, MIDI, off). Auto is the light following the
    gear it turns on and off (the editor's light); off is no light; MIDI is the
    gear's state following what it sends back, which belongs to the gear, not

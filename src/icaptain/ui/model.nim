@@ -41,7 +41,7 @@ type
     # setup top level
     AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM
     # midi
-    AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
+    AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID
     # display
     AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_BRIGHT
@@ -112,6 +112,8 @@ type
     msg_target*: MsgTarget     ## what SC_CUSTOM is currently editing
     color_detail_index*: int   ## 1-based palette index being edited
     color_pick_for*: ItemAct   ## which field a color pick writes back to
+    last_channel*: int         ## the channel last set in a menu (RAM only; 0 = none
+                               ## yet): what a control set up here starts on
     confirm*: Confirm
     confirm_sel*: int          ## 0 = Yes, 1 = No
     kbd*: Keyboard
@@ -180,8 +182,7 @@ proc action_item(act: ItemAct, label: string): MenuItem =
 proc note_item(label: string, value = ""): MenuItem =
   MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
 
-proc chan_str(c: ChannelSel, sys: int): string =
-  if c.is_default: "default (" & $sys & ")" else: $int(c.channel)
+proc chan_str(c: MidiChannel): string = $int(c)
 
 proc log_midi_str*(l: LogMidi): string =
   case l
@@ -235,7 +236,7 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     return
   if s.send_mode != SEND_DISABLED:
     result.add value_item(AC_SW_CHANNEL, "CC Channel",
-      (if s.cc_enabled: chan_str(s.channel, int(cfg.system.default_channel))
+      (if s.cc_enabled: chan_str(s.channel)
        else: "disabled"))
     if s.cc_enabled:
       result.add value_item(AC_SW_CC, "CC", $int(s.cc))
@@ -291,7 +292,7 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_EN_MODE, "Mode",
     if e.mode == ENC_RELATIVE: "relative" else: "absolute")
   result.add value_item(AC_EN_CHANNEL, "Channel",
-    chan_str(e.channel, int(cfg.system.default_channel)))
+    chan_str(e.channel))
   result.add value_item(AC_EN_CC, "CC", $int(e.cc))
   if e.mode == ENC_ABSOLUTE:
     result.add value_item(AC_EN_MIN, "Min", $e.min)
@@ -328,7 +329,7 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
     of EXP_TOGGLE: "toggle"
     else: "continuous"))
   result.add value_item(AC_EX_CHANNEL, "Channel",
-    chan_str(e.channel, int(cfg.system.default_channel)))
+    chan_str(e.channel))
   result.add value_item(AC_EX_CC, "CC", $int(e.cc))
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
@@ -364,7 +365,6 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     for (a, l) in SETUP_ITEMS: result.add nav_item(a, l)
   of SC_MIDI:
     let s = cfg.system
-    result.add value_item(AC_MIDI_DEFAULT_CHAN, "Default channel", $int(s.default_channel))
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
     result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)

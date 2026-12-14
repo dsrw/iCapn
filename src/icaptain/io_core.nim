@@ -118,7 +118,6 @@ proc check_rules(self: var IoApp) =
   self.rules_on = false
   self.links = default(array[LinkCount, uint32])
   if not self.rules_loaded: return
-  self.rules.rt.default_channel = int(cfg.system.default_channel)
   var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.advanced_src)
   for i, s in cfg.switches:
     if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
@@ -402,8 +401,6 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
-    if self.rules_loaded:                       # "default" follows the pedal's setting
-      self.rules.rt.default_channel = int(sys.default_channel)
   var cmd: Command
   while take_command(cmd):
     case cmd

@@ -57,8 +57,8 @@ The rest of the DSL (`bindings`, `state`, `groups`, `scenes`, `snapshots`,
 name `bindings` too, so the source is stored whenever there are any, even
 with no advanced controls.
 
-The document's `device` block isn't stored. The advanced editor fills it from
-the system settings, so `default_channel` has one home.
+The document's `device` block isn't stored. The pedal has no default
+channel: every message and every control record says its own.
 
 The new standard modes from `TODO.md` (cycle, program change, step,
 exclusive groups, …) are added to the standard shape as the pedal editor
@@ -157,9 +157,9 @@ New DSL nodes, referring to a standard switch by its number:
   set requests through the engine, then hands every standard switch's state
   back to the program, which runs its `switch` handlers on a change. Four
   opcodes read and set the mirrored state.
-- **Default channel:** a message with no channel is stored as channel 0,
-  "the default", and the pedal looks up its current default channel when it
-  sends. Changing it on the pedal needs no new program.
+- **Channels:** every message in a program has its own channel, settled
+  when compiling (a v0.2 tree's `device.default_channel` fills in the ones it
+  leaves out). The pedal has no default channel to look up.
 - **Anything else set on the pedal** must also work without a new program.
   Where it can't (a program that doesn't fit the config, or no program at
   all), the advanced controls go inert and the hint line at the bottom of

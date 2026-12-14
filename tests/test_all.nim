@@ -176,7 +176,7 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let back = load_system(s)
     check back.name == "Clovis"
     check back.thru_usb
-    check back.default_channel == 1
+    check "default_channel" notin s                 # every control has its own channel
 
   test "controls round-trip preserves a switch":
     let c = clovis_comet()
@@ -426,7 +426,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[0].on_messages.len == 0
 
   test "CC Channel disabled hides the CC row and relabels the message":
-    cfg.switches[0].channel = explicit_channel(16)
+    cfg.switches[0].channel = 16
     cfg.switches[0].cc_enabled = true
     ui.open_switch_editor(0)
     # items: Name, Short name, Mode, CC Channel(3), CC(4), Extra message(5), ...
@@ -443,7 +443,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     # re-enable with a down-tick: disabled -> ch16
     ui.sel = 3; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[0].cc_enabled
-    check int(cfg.switches[0].channel.channel) == 16
+    check int(cfg.switches[0].channel) == 16
     check ui.items(cfg)[5].label == "Extra message"
 
   test "short name: up to 4 characters, empty falls back to the name":

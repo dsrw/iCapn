@@ -105,7 +105,6 @@ proc clovis_comet*(): Config =
   ## user's REAL page-0 palette, with each switch's on/off colors pointing at it.
   result = default_config(10)
   result.system.name = "Clovis"
-  result.system.default_channel = 1
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
   # name, cc, on_color index, off_color index  (into clovis_palette above)
@@ -132,13 +131,12 @@ proc apply_preset*(c: var Config, id: PresetId) =
   of PRESET_PAD_MPK: apply_pad_mpk(c)
   of PRESET_LOOPY_GENERIC, PRESET_CLOVIS_COMET:
     # A gear preset is the rig: switches, palette, encoder, push, pedals, plus
-    # its name, default channel and boot message. The player's own Display and
+    # its name and boot message. The player's own Display and
     # System preferences (brightness, log, encoder use, charging, thru, ...)
     # carry over.
     let keep = c.system
     c = (if id == PRESET_LOOPY_GENERIC: loopy_generic(c.switches.len) else: clovis_comet())
     var sys = keep
     sys.name = c.system.name
-    sys.default_channel = c.system.default_channel
     sys.boot_message = c.system.boot_message
     c.system = sys

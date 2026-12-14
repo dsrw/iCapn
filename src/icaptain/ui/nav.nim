@@ -32,11 +32,14 @@ proc cycle_fb_noled(f: var FeedbackMode, dir: int) =
   ## no-LED controls allow only midi|disabled (SPEC §4a).
   f = if f == FB_MIDI: FB_DISABLED else: FB_MIDI
 
-proc bump_channel(c: var ChannelSel, dir: int) =
-  if c.is_default:
-    c = explicit_channel(if dir > 0: 1 else: 16)
-  else:
-    c.channel = clamp(c.channel + (if dir == 0: 1 else: dir), 1, 16)
+proc fresh_channel*(self: Ui): MidiChannel =
+  ## The channel a control set up on the pedal starts on: the last one set in
+  ## a menu, else 1. (There's no pedal-wide default channel.)
+  if self.last_channel in 1 .. 16: self.last_channel else: 1
+
+proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
+  c = clamp(c + (if dir == 0: 1 else: dir), 1, 16)
+  self.last_channel = c
 
 # --- confirm ---------------------------------------------------------------
 
@@ -88,13 +91,16 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
       let old = cfg.switches[i]
       cfg.switches[i] = default_switch(old.name, uint8(i + 1))
       cfg.switches[i].short_name = old.short_name
+      cfg.switches[i].channel = self.fresh_channel
     of EK_ENCODER, EK_PUSH:
       let name = cfg.encoder.name
       cfg.encoder = default_encoder()
       cfg.encoder.name = name
+      cfg.encoder.channel = self.fresh_channel
     of EK_EXP:
       let name = cfg.expression[i].name
       cfg.expression[i] = default_expression(name, uint8(25 + i), EXP_CONTINUOUS)
+      cfg.expression[i].channel = self.fresh_channel
   else: discard
 
 proc confirm_choose(self: var Ui, cfg: var Config) =
@@ -169,7 +175,7 @@ proc cu_ensure(self: Ui, cfg: var Config) =
   if cfg.msg_on_seq(self).len == 0:
     let seed =
       case self.msg_target
-      of MT_SWITCH: cc(max(1, int(cfg.system.default_channel)),
+      of MT_SWITCH: cc(cfg.switches[self.edit_index].channel,
                        cfg.switches[self.edit_index].cc, 127)
       of MT_BOOT: cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)
     cfg.msg_on_seq(self) = @[seed]
@@ -180,8 +186,6 @@ proc cu_ensure(self: Ui, cfg: var Config) =
 proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   template clampcc(v: untyped) = v = uint8(clamp(int(v) + dir, 0, 127))
   case act
-  of AC_MIDI_DEFAULT_CHAN:
-    cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
   of AC_MIDI_RADIO_ID:
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
@@ -194,26 +198,21 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
   of AC_SW_CHANNEL:
-    # CC Channel cycle: default(0), 1..16, disabled(17). Wraps.
+    # CC Channel cycle: 1..16, disabled. Wraps; leaving disabled goes back to
+    # the channel the switch had.
     let sw = addr cfg.switches[self.edit_index]
-    let cur =
-      (if not sw.cc_enabled: 17
-       elif sw.channel.is_default: 0
-       else: int(sw.channel.channel))
-    let nxt = (cur + dir + 18) mod 18
-    case nxt
-    of 17: sw.cc_enabled = false
-    of 0:
+    if not sw.cc_enabled:
       sw.cc_enabled = true
-      sw.channel = default_channel()
     else:
-      sw.cc_enabled = true
-      sw.channel = explicit_channel(nxt)
+      let nxt = (int(sw.channel) - 1 + dir + 17) mod 17     # 16: disabled
+      if nxt == 16: sw.cc_enabled = false
+      else: sw.channel = nxt + 1
+    if sw.cc_enabled: self.last_channel = sw.channel
   of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
   of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
   of AC_EN_MODE:
     cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
-  of AC_EN_CHANNEL: bump_channel(cfg.encoder.channel, dir)
+  of AC_EN_CHANNEL: self.bump_channel(cfg.encoder.channel, dir)
   of AC_EN_CC: clampcc(cfg.encoder.cc)
   of AC_EN_MIN: cfg.encoder.min = clamp(cfg.encoder.min + dir, 0, cfg.encoder.max)
   of AC_EN_MAX: cfg.encoder.max = clamp(cfg.encoder.max + dir, cfg.encoder.min, 127)
@@ -226,7 +225,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_EX_MODE:
     cfg.expression[self.edit_index].mode =
       ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 3) mod 3)
-  of AC_EX_CHANNEL: bump_channel(cfg.expression[self.edit_index].channel, dir)
+  of AC_EX_CHANNEL: self.bump_channel(cfg.expression[self.edit_index].channel, dir)
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
   of AC_CU_TYPE:
@@ -250,6 +249,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_CU_CHANNEL:
     self.cu_ensure(cfg)
     cfg.msg_on_seq(self)[0].channel = clamp(cfg.msg_on_seq(self)[0].channel + dir, 1, 16)
+    self.last_channel = cfg.msg_on_seq(self)[0].channel
     self.cu_derive_off(cfg)
   of AC_CU_NUM:
     self.cu_ensure(cfg)
@@ -358,7 +358,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_DEFAULT_CHAN, AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
+     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
      AC_DISP_LOG:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode

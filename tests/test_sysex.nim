@@ -298,13 +298,16 @@ suite "sysex uploads on core0 (host HAL)":
       for _ in 0 .. 3: discard app.tick()
       app.hal.midi_out
     check @[0xB0'u8, 20, 127] in app.press(0) # Drive on: the engine's and MIR's CC20, channel 1
-    var edited = app.engine.config            # the default channel changed on the pedal
-    edited.system.default_channel = 5
+    var edited = app.engine.config            # the switch's channel changed on the pedal
+    edited.switches[0].channel = 5
     xcore.send_config(edited)
     discard app.tick()
-    let out5 = app.press(0)                   # Drive off: both now on channel 5
-    check out5.len > 0
-    for m in out5: check m[0] == 0xB4'u8
+    let out5 = app.press(0)                   # Drive off: the switch's own CC moves to channel 5;
+    var on5 = false                           # the program's messages keep the channel they were given
+    for m in out5:
+      check m[0] in [0xB0'u8, 0xB4'u8]
+      if m[0] == 0xB4'u8: on5 = true
+    check on5
     var prog2 = sp.program                    # a program for some other source
     stamp(prog2, "\0{}")
     app.send_all(host_frames(TARGET_RULES, prog2))

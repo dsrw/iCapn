@@ -40,11 +40,6 @@ type
     FB_MIDI      ## LED + state (/value) from incoming MIDI on the control's CC
     FB_DISABLED  ## nothing
 
-  ChannelSel* = object
-    ## `default` resolves to system.default_channel; otherwise an explicit 1..16.
-    is_default*: bool
-    channel*: MidiChannel ## 1..16
-
   PadAddr* = object
     ## Which MPK pad a pad-switch maps to (SPEC §4a). bank A/B + pad 1..8.
     bank_b*: bool ## false = bank A, true = bank B
@@ -56,7 +51,7 @@ type
     short_name*: string           ## up to 4 characters for the main screen ("" = from `name`)
     advanced*: bool               ## run by the rules program; the rest is unused
     send_mode*: SendMode
-    channel*: ChannelSel
+    channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     cc_enabled*: bool             ## false = suppress the standard CC ("CC: disabled")
     on_messages*: seq[MidiMsg]    ## optional extra message(s) sent alongside the CC
@@ -71,7 +66,7 @@ type
     name*: string
     advanced*: bool               ## turns and clicks go to the rules program
     mode*: EncoderMode
-    channel*: ChannelSel
+    channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     min*: int
     max*: int
@@ -82,7 +77,7 @@ type
     ## Encoder push-switch (SPEC §4c).
     name*: string
     send_mode*: PushMode
-    channel*: ChannelSel
+    channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
 
@@ -91,21 +86,11 @@ type
     name*: string
     advanced*: bool               ## the rules program reads this pedal
     mode*: ExpressionMode
-    channel*: ChannelSel
+    channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     cal_min*: int                 ## raw ADC calibration (SPEC §4d, default full)
     cal_max*: int
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
-
-# --- channel helpers -------------------------------------------------------
-
-proc default_channel*(): ChannelSel = ChannelSel(is_default: true, channel: 1)
-
-proc explicit_channel*(ch: int): ChannelSel =
-  ChannelSel(is_default: false, channel: clamp(ch, 1, 16))
-
-proc resolve*(self: ChannelSel, system_default: MidiChannel): MidiChannel =
-  if self.is_default: system_default else: self.channel
 
 # --- pad helpers -----------------------------------------------------------
 

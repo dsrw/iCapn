@@ -418,9 +418,10 @@ proc knob_for(doc: JsonNode, ch, cc: int): tuple[gear, knob: string] =
   g["knobs"].add %*{"id": "cc" & $cc, "name": "CC " & $cc, "cc": cc}
   (gid, "cc" & $cc)
 
-proc record_channel(rec: JsonNode, default_channel: int): int =
+proc record_channel(rec: JsonNode): int =
+  ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
   let c = rec{"channel"}
-  if c != nil and c.kind == JInt: c.get_int else: default_channel
+  if c != nil and c.kind == JInt and c.get_int in 1 .. 16: c.get_int else: 1
 
 proc merge*(controls_json: string, source: JsonNode,
             system: JsonNode = nil, palette: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]] =
@@ -429,7 +430,6 @@ proc merge*(controls_json: string, source: JsonNode,
   ## standard since is left out and listed in `dropped`. Standard records
   ## become controls naming gear. `system` is the pedal's system.json.
   let ctl = parse_json(controls_json)
-  let default_channel = system{"default_channel"}.get_int(1)
   var doc = %*{"icapn": 1, "name": system{"name"}.get_str("My rig"), "gear": {}}
   if source != nil:
     for k, v in source.pairs:
@@ -461,7 +461,7 @@ proc merge*(controls_json: string, source: JsonNode,
     if rec{"short"}.get_str != "": c["label"] = rec["short"]
     let mode = rec{"send_mode"}.get_str("toggle")
     if mode in ["toggle", "momentary"] and rec{"cc_enabled"}.get_bool(true) and rec{"cc"} != nil:
-      let g = gear_for_switch(doc, record_channel(rec, default_channel), rec["cc"].get_int, rec{"name"}.get_str(""))
+      let g = gear_for_switch(doc, record_channel(rec), rec["cc"].get_int, rec{"name"}.get_str(""))
       c["on"] = if mode == "toggle": %*{"press": [{"op": "toggle", "gear": g}]}
                 else: %*{"press": [{"op": "turn", "gear": g, "on": true}], "release": [{"op": "turn", "gear": g, "on": false}]}
       if rec{"on_color"} != nil and rec{"off_color"} != nil:
@@ -482,7 +482,7 @@ proc merge*(controls_json: string, source: JsonNode,
     of "brightness": c["turn"] = %"brightness"
     else:
       if rec{"mode"}.get_str("absolute") == "absolute" and rec{"cc"} != nil:
-        let (g, k) = knob_for(doc, record_channel(rec, default_channel), rec["cc"].get_int)
+        let (g, k) = knob_for(doc, record_channel(rec), rec["cc"].get_int)
         c["turn"] = %"midi"
         c["knob"] = %*{"gear": g, "knob": k}
         c["range"] = %*[rec{"min"}.get_int(0), rec{"max"}.get_int(127)]
@@ -490,7 +490,7 @@ proc merge*(controls_json: string, source: JsonNode,
     let push = ctl{"push"}
     if push != nil:
       if push{"send_mode"}.get_str == "toggle" and push{"cc"} != nil:
-        let g = gear_for_switch(doc, record_channel(push, default_channel), push["cc"].get_int, push{"name"}.get_str(""))
+        let g = gear_for_switch(doc, record_channel(push), push["cc"].get_int, push{"name"}.get_str(""))
         c["on"] = %*{"press": [{"op": "toggle", "gear": g}]}
       elif push{"send_mode"}.get_str != "disabled":
         if c{"pedal"} == nil: c["pedal"] = new_j_object()
@@ -502,7 +502,7 @@ proc merge*(controls_json: string, source: JsonNode,
       for a in advanced_for("expression", index): controls.add a.copy
       continue
     var c = %*{"kind": "expression", "index": index}
-    let ch = record_channel(rec, default_channel)
+    let ch = record_channel(rec)
     if rec{"cc"} != nil:
       case rec{"mode"}.get_str("continuous")
       of "continuous":

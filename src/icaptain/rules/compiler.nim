@@ -374,10 +374,11 @@ proc value_expr(c: var Compiler, n: JsonNode, where: string) =
   else: discard c.cexpr(n, ty(T_INT), where)
 
 proc channel_of(c: Compiler, m: JsonNode): int =
+  ## A message's channel; without one, the tree's `device.default_channel`,
+  ## settled here: the program always says the channel (the pedal has no
+  ## default of its own).
   let ch = m{"channel"}
-  ## 0: the pedal's default channel, looked up when the message is sent, so
-  ## changing it on the pedal needs no new program.
-  if ch == nil or ch.kind == JNull: 0 else: ch.get_int
+  if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
 
 proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
   ## A scene: a name, or an enum whose values are scene names.
@@ -942,7 +943,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_MAGIC] = Magic
   words[H_VERSION] = FormatVersion
   words[H_WORDS] = words.len
-  words[H_CHANNEL] = c.channel
+  words[H_CHANNEL] = 1                     # unused: channels are settled when compiling
   words[H_STATES] = c.state_decl.len; words[H_STATES_OFF] = states_off
   words[H_BINDINGS] = c.syms.bindings.len; words[H_BINDINGS_OFF] = bindings_off
   words[H_GROUPS] = c.group_decl.len; words[H_GROUPS_OFF] = groups_off

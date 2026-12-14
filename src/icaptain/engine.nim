@@ -74,8 +74,7 @@ proc reconfigure*(self: var Engine, config: Config) =
 
 # --- helpers ---------------------------------------------------------------
 
-proc channel_of(self: Engine, c: ChannelSel): MidiChannel =
-  c.resolve(self.config.system.default_channel)
+proc channel_of(self: Engine, c: MidiChannel): MidiChannel = c.clamp(1, 16)
 
 proc log_out(self: var Engine, m: MidiMsg) =
   ## Log outgoing MIDI if "Log MIDI" includes it; either way it counts as

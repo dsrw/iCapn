@@ -614,7 +614,7 @@ proc lower*(doc: JsonNode): JsonNode =
     on_midi.add x
   if doc{"start"} != nil and doc["start"].kind == JArray and doc["start"].len > 0:
     fail("start actions aren't supported yet (FIRMWARE-CHANGES.md)")
-  result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n"), "default_channel": 1}}
+  result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
   if l.radio.len > 0: result["groups"] = %l.radio
