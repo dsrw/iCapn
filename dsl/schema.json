@@ -155,6 +155,7 @@
         "on_messages": { "type": "array" },
         "off_messages": { "type": "array" },
         "feedback_mode": { "enum": ["auto", "midi", "disabled"] },
+        "output": { "enum": ["usb", "din"] },
         "on_color": { "type": "integer" },
         "off_color": { "type": "integer" },
         "pad": { "type": "object" },
@@ -282,6 +283,7 @@
           "properties": {
             "type": { "const": "cc" },
             "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "output": { "enum": ["usb", "din"], "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both." },
             "cc": { "type": "integer", "minimum": 0, "maximum": 127 },
             "value": { "$ref": "#/$defs/valueExpr" }
           },
@@ -292,6 +294,7 @@
           "properties": {
             "type": { "const": "pc" },
             "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "output": { "enum": ["usb", "din"], "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both." },
             "program": { "type": "integer", "minimum": 0, "maximum": 127 },
             "bank": {
               "type": "object",
@@ -309,6 +312,7 @@
           "properties": {
             "type": { "const": "note" },
             "channel": { "type": ["integer", "null"], "minimum": 1, "maximum": 16 },
+            "output": { "enum": ["usb", "din"], "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both." },
             "note": { "type": "integer", "minimum": 0, "maximum": 127 },
             "velocity": { "$ref": "#/$defs/valueExpr" }
           },

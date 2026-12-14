@@ -209,6 +209,9 @@ encoder rotate adjusts value (sends `midi`); encoder click → next param; press
 { "type":"note", "channel":1, "note":60, "velocity":<valueExpr> }
 ```
 `value`/`velocity` accept an int (0–127), the strings `"on"`/`"off"` (→127/0), or an expr node.
+Any of them may say where it goes: `"output": "usb"` (the pedal's USB only) or `"din"` (5-pin MIDI
+only: the DIN jack, and the Mate over the radio); without, both. v1 gear's `output` puts it on
+every message the gear sends.
 
 ### 2.8 `snapshots[]` — user scenes (capture live state)
 ```jsonc

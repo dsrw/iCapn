@@ -37,6 +37,11 @@ proc fresh_channel*(self: Ui): MidiChannel =
   ## a menu, else 1. (There's no pedal-wide default channel.)
   if self.last_channel in 1 .. 16: self.last_channel else: 1
 
+proc cycle_output(o: var MidiOutput, dir: int) =
+  ## USB + MIDI, USB, MIDI; wraps.
+  let n = ord(high(MidiOutput)) + 1
+  o = MidiOutput((ord(o) + (if dir == 0: 1 else: dir) + n) mod n)
+
 proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
   c = clamp(c + (if dir == 0: 1 else: dir), 1, 16)
   self.last_channel = c
@@ -211,6 +216,10 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_SW_ON_VALUE: clampcc(cfg.switches[self.edit_index].on_value)
   of AC_SW_OFF_VALUE: clampcc(cfg.switches[self.edit_index].off_value)
   of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
+  of AC_SW_OUTPUT: cycle_output(cfg.switches[self.edit_index].output, dir)
+  of AC_EN_OUTPUT: cycle_output(cfg.encoder.output, dir)
+  of AC_PU_OUTPUT: cycle_output(cfg.push.output, dir)
+  of AC_EX_OUTPUT: cycle_output(cfg.expression[self.edit_index].output, dir)
   of AC_EN_MODE:
     cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
   of AC_EN_CHANNEL: self.bump_channel(cfg.encoder.channel, dir)
@@ -354,6 +363,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
+     AC_SW_OUTPUT, AC_EN_OUTPUT, AC_PU_OUTPUT, AC_EX_OUTPUT,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
      AC_DISP_LOG, AC_DISP_STATUS:

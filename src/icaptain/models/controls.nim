@@ -42,6 +42,13 @@ type
                  ## a switch, another value 1..126 shows that palette colour
     FB_DISABLED  ## nothing
 
+  MidiOutput* = enum
+    ## Where a control's messages go (its gear's `output` in the document).
+    ## Ordinals match the program's OutBoth / OutUsb / OutDin.
+    OUT_BOTH     ## everywhere: USB and DIN
+    OUT_USB      ## the pedal's USB only (a computer, an iPad)
+    OUT_DIN      ## 5-pin MIDI only: the board's DIN jack, and the Mate over the radio
+
   PadAddr* = object
     ## Which MPK pad a pad-switch maps to (SPEC §4a). bank A/B + pad 1..8.
     bank_b*: bool ## false = bank A, true = bank B
@@ -64,6 +71,7 @@ type
     on_color*: int                ## palette index (CC value 127 maps here)
     off_color*: int               ## palette index (CC value 0 maps here)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
+    output*: MidiOutput           ## where its CC and messages go
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
@@ -75,6 +83,7 @@ type
     max*: int
     init*: int
     feedback_mode*: FeedbackMode  ## midi|disabled, absolute only
+    output*: MidiOutput
 
   Push* = object
     ## Encoder push-switch (SPEC §4c).
@@ -82,6 +91,7 @@ type
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
+    output*: MidiOutput
 
   Expression* = object
     ## Expression-jack input (SPEC §4d).
@@ -94,6 +104,7 @@ type
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
+    output*: MidiOutput
 
 # --- pad helpers -----------------------------------------------------------
 

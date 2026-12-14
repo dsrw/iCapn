@@ -54,6 +54,9 @@ reactive `color` / `label` / `blink` expressions.
   "color": { … }, "label": { … } }
 ```
 
+Every record also has an `output` (`"usb"` or `"din"`; none: both): where
+its messages go, its gear's `output`.
+
 The rest of the DSL (`bindings`, `state`, `groups`, `scenes`, `snapshots`,
 `on_midi`, `param_edit`) is stored with the advanced source. Standard switches
 name `bindings` too, so the source is stored whenever there are any, even
@@ -247,11 +250,11 @@ range's middle, rounding up, without one), or relative (`"relative": true`).
 - A rules program stored by today's branch (format 1, no hash) is treated as
   out of date and ignored. Only test pedals have one.
 
-## Pages (not designed here)
+## Pages
 
-Pages aren't designed yet. This design leaves room for them: a control can
-later gain a `page` alongside its `index`, and the bridge refers to a switch by
-number, which can become page + number.
+Pages are the program's (`FIRMWARE-CHANGES.md` 16), and a control on a page
+is always advanced. Standard records per page were weighed and left out
+(`FIRMWARE-CHANGES.md` 19).
 
 ## Work, roughly in order
 

@@ -157,6 +157,19 @@ proc load_system*(text: string): SystemConfig =
 
 # --- controls --------------------------------------------------------------
 
+proc put_output(o: var JVal, output: MidiOutput) =
+  ## "output": "usb" or "din"; nothing when it goes everywhere.
+  case output
+  of OUT_USB: o["output"] = jstr("usb")
+  of OUT_DIN: o["output"] = jstr("din")
+  of OUT_BOTH: discard
+
+proc parse_output(v: JVal): MidiOutput =
+  case v.get_str("output", "")
+  of "usb": OUT_USB
+  of "din": OUT_DIN
+  else: OUT_BOTH
+
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
   if s.label.len > 0: result["label"] = jstr(s.label)
@@ -183,6 +196,7 @@ proc switch_to_j(s: Switch): JVal =
       result["on_messages"] = on
       result["off_messages"] = off
     result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].to_lower_ascii)
+    result.put_output(s.output)
     result["on_color"] = jint(s.on_color)
     result["off_color"] = jint(s.off_color)
 
@@ -224,6 +238,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     if off != nil and off.kind == JArray:
       for m in off.items: result.off_messages.add midi_from_j(m)
     result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "midi"))
+    result.output = parse_output(v)
     result.on_color = v.get_int("on_color", result.on_color)
     result.off_color = v.get_int("off_color", result.off_color)
 
@@ -239,6 +254,7 @@ proc encoder_to_j(e: Encoder): JVal =
   result["max"] = jint(e.max)
   result["init"] = jint(e.init)
   result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
+  result.put_output(e.output)
 
 proc encoder_from_j(v: JVal): Encoder =
   result = default_encoder()
@@ -253,6 +269,7 @@ proc encoder_from_j(v: JVal): Encoder =
   result.max = v.get_int("max", result.max).clamp(0, 127)
   result.init = v.get_int("init", result.init).clamp(0, 127)
   result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+  result.output = parse_output(v)
 
 proc push_to_j(p: Push): JVal =
   result = jobj()
@@ -263,6 +280,7 @@ proc push_to_j(p: Push): JVal =
   result["channel"] = chan_to_j(p.channel)
   result["cc"] = jint(int(p.cc))
   result["feedback_mode"] = jstr(($p.feedback_mode)[3 .. ^1].to_lower_ascii)
+  result.put_output(p.output)
 
 proc push_from_j(v: JVal): Push =
   result = default_push()
@@ -274,6 +292,7 @@ proc push_from_j(v: JVal): Push =
   result.channel = chan_from_j(v.get("channel"))
   result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
   result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+  result.output = parse_output(v)
 
 proc exp_to_j(e: Expression): JVal =
   result = jobj()
@@ -291,6 +310,7 @@ proc exp_to_j(e: Expression): JVal =
   result["min"] = jint(e.min)
   result["max"] = jint(e.max)
   result["feedback_mode"] = jstr(($e.feedback_mode)[3 .. ^1].to_lower_ascii)
+  result.put_output(e.output)
 
 proc exp_from_j(v: JVal, idx: int): Expression =
   result = default_expression(uint8(25 + idx), EXP_CONTINUOUS)
@@ -308,6 +328,7 @@ proc exp_from_j(v: JVal, idx: int): Expression =
   result.min = v.get_int("min", 0).clamp(0, 127)
   result.max = v.get_int("max", 127).clamp(0, 127)
   result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "disabled"))
+  result.output = parse_output(v)
 
 proc controls_to_json*(c: Config): string =
   let root = jobj()

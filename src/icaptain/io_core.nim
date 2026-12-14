@@ -564,7 +564,7 @@ proc tick*(self: var IoApp): bool =
       if not sc.advanced:
         let st = self.engine.bridge_state(i)
         self.rules.bridge_update(i, st.on, st.value)
-    for m in self.rules.take_midi(): self.engine.send(m)
+    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.set_len(0)

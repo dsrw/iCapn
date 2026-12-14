@@ -58,6 +58,21 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.switch_edge(0, false)
     check eng.pending[^1].msg == cc(1, 1, 0)
 
+  test "a control sends where its output says: USB, 5-pin MIDI, or both":
+    eng.config.switches[0].send_mode = SEND_MOMENTARY
+    eng.config.switches[0].on_messages = @[program_change(2, 10)]
+    eng.switch_edge(0, true)
+    check eng.pending[^1].ports == {PORT_USB, PORT_AIR}           # both, as before
+    eng.config.switches[0].output = OUT_USB
+    eng.switch_edge(0, true)
+    check eng.pending[^2].ports == {PORT_USB} and eng.pending[^1].ports == {PORT_USB}
+    eng.config.expression[0].output = OUT_DIN
+    eng.config.expression[0].mode = EXP_MOMENTARY
+    eng.expression_input(0, 4095)
+    check eng.pending[^1].ports == {PORT_AIR, PORT_DIN}
+    eng.send(cc(1, 2, 3), OUT_USB)                               # a program's, for its gear
+    check eng.pending[^1].ports == {PORT_USB}
+
   test "extra message sends alongside the CC; disabled CC sends only the extra":
     eng.config.switches[0].send_mode = SEND_MOMENTARY
     eng.config.switches[0].cc = 5'u8
@@ -1105,6 +1120,32 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     check round_trips(cfg)
     ui.set_row(cfg, AC_EX_HEEL, 107)                   # either way round
     check cfg.expression[0].min == 127
+    check round_trips(cfg)
+
+  test "Sends to: USB, MIDI or both, on every control":
+    cfg.system.encoder_use = EU_MIDI
+    ui.open_switch_editor(0)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_SW_OUTPUT, 1)
+      check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_OUTPUT, 1)
+    check cfg.switches[0].output == OUT_USB
+    ui.open_switch_editor(1)
+    ui.set_row(cfg, AC_SW_OUTPUT, 2)                  # another switch on the same channel, elsewhere
+    check cfg.switches[1].output == OUT_DIN
+    check round_trips(cfg)
+    ui.open_encoder_editor()
+    ui.set_row(cfg, AC_EN_OUTPUT, 1)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EN_MODE, 1)                    # relative
+    check round_trips(cfg)
+    ui.open_push_editor()
+    ui.set_row(cfg, AC_PU_OUTPUT, 2)
+    check round_trips(cfg)
+    ui.open_exp_editor(0)
+    ui.set_row(cfg, AC_EX_OUTPUT, 1)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_MODE, 1)
     check round_trips(cfg)
 
   test "the encoder's start, and relative mode, leave nothing in `pedal`":

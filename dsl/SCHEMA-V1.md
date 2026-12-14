@@ -91,7 +91,7 @@ it; there are no gear kinds. Everything is optional except `channel`.
 "delay": {
   "name": "Delay",
   "channel": 1,                      // 1..16; messages below use it unless they say otherwise
-  "output": "both",                  // usb | din | both (default; see FIRMWARE-CHANGES.md 5)
+  "output": "usb",                   // usb | din | both (the default): where its messages go
   "on_off": { "cc": 23, "on": 127, "off": 0 },
   "follows": false,                  // true: what the gear sends back updates the pedal's memory of it
   "options": {
@@ -115,6 +115,11 @@ it; there are no gear kinds. Everything is optional except `channel`.
   (a memory that only lights a switch). However it's turned (a step, a
   group, an option that `turns_on` it, a snapshot recalled) it sends the
   same.
+- **`output`**: where everything the gear sends goes: `"usb"` the pedal's
+  USB only (a computer, an iPad), `"din"` 5-pin MIDI only (the board's DIN
+  jack, and the Mate over the radio). Left out, or `"both"`: both. Start
+  steps on gear with an `output` stay the program's (the pedal's boot
+  message goes everywhere).
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
   believes it. Its `on_off` CC with the `on` or `off` value (any other value
   is ignored), an option's PC or CC value, and a knob's CC, on the gear's
@@ -263,6 +268,7 @@ What the pedal's menus set, in the document's terms:
 | the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range`, and its knob's gear `start.knobs` (left out at the range's middle) |
+| any control's "Sends to" (USB + DIN, USB, DIN) | its gear's `output` (none, `usb`, `din`); setting it on the pedal finds or makes gear sending there |
 | an expression pedal's heel and toe | its `range` (left out at `[0, 127]`) |
 | the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 

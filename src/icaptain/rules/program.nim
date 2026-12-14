@@ -13,7 +13,8 @@
 ##                                  first enum name (string index), mirror binding,
 ##                                  id (string index: what a new program's memory
 ##                                  is matched by when it replaces this one live)
-##   bindings    BindingWords each: msg kind, channel (1..16), number, bank msb, bank lsb,
+##   bindings    BindingWords each: msg kind, channel (1..16, plus the output:
+##                                  `channel_word`), number, bank msb, bank lsb,
 ##                                  on value, off value, mirrored state,
 ##                                  code run after turning on, after off (-1: none;
 ##                                  the gear's own messages, `send_on` / `send_off`)
@@ -33,7 +34,7 @@
 ##                                  it reaches (bit per switch)
 ##   inbound     InboundWords each: event, channel (0 = any), number, code offset,
 ##                                  owning control (-1: global)
-##   params      ParamWords each:   channel (1..16), cc, min, max, default, step, label
+##   params      ParamWords each:   channel (a `channel_word`), cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
 ##   status      what the pedal's status says (`H_STATUS_OFF`; 0: none):
 ##                 page state (-1: none), page count n, n page names (string
@@ -135,9 +136,9 @@ type
     OP_TOGGLE        ## s
     OP_CYCLE         ## s
     OP_SELECT        ## g: pop an enum value into group g's state; members follow
-    OP_SEND_CC       ## channel (1..16), cc: pop the value
-    OP_SEND_PC       ## channel (1..16), program, bank msb (-1: none), bank lsb
-    OP_SEND_NOTE     ## channel (1..16), note: pop the velocity
+    OP_SEND_CC       ## channel word, cc: pop the value
+    OP_SEND_PC       ## channel word, program, bank msb (-1: none), bank lsb
+    OP_SEND_NOTE     ## channel word, note: pop the velocity
     OP_EFFECT        ## b: pop on/off, send binding b's bypass
     OP_APPLY_SCENE   ## touch_amp: pop a scene index (-1: none)
     OP_CLEAR_SCENE   ## pop a scene index
@@ -219,8 +220,23 @@ proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 
 proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 6)
 proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 7)
 
+# A message's channel word: the channel (1..16) in the low bits, and where it
+# goes (its gear's `output`) above them: OutBoth (0) everywhere, OutUsb the
+# pedal's USB only, OutDin 5-pin MIDI only (the DIN jack, the Mate over the
+# radio). A program from before outputs has none: everywhere.
+const
+  OutBoth* = 0
+  OutUsb* = 1
+  OutDin* = 2
+  OutputShift = 8
+
+proc channel_word*(channel, output: int): int = channel or (output shl OutputShift)
+proc word_channel*(w: int): int = w and 0x1F
+proc word_output*(w: int): int = (w shr OutputShift) and 3
+
 proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BindingWords, b, 0))
-proc bind_channel*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 1)
+proc bind_word*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 1)
+proc bind_channel*(p: Program, b: int): int = word_channel(p.bind_word(b))
 proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 2)
 proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 3)
 proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 4)
@@ -269,7 +285,8 @@ proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i,
 proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 3)
 proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 4)
 
-proc param_channel*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 0)
+proc param_word*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 0)
+proc param_channel*(p: Program, i: int): int = word_channel(p.param_word(i))
 proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 1)
 proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 2)
 proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 3)

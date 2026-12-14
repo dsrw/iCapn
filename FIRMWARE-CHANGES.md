@@ -47,9 +47,17 @@ does. "Verify" means check what the firmware already does before building.
    value" under the CC, and they are its gear's `on_off` `on` and `off`.
    Incoming MIDI feedback compares against them too. An expression pedal's
    switch and the push still send 127 / 0 (other values make them advanced).
-5. **Per-gear output: USB, DIN or both.** Verify whether the firmware can send a
-   message to one output only. If not, it needs a per-message (or per-gear)
-   destination. Doesn't block: everything can go to both until then.
+5. **Per-gear output: USB, DIN or both.** Done. The engine already sent each
+   message to a set of ports, but records and the program always used both.
+   Now gear has `"output": "usb" | "din"` (left out, or `"both"`: both). "DIN"
+   is 5-pin MIDI: the board's DIN jack and the Mate over the radio. Every
+   control record has `output` too, set by a "Sends to" row (USB + DIN, USB,
+   DIN) at the end of each control's menu; split and merge map it to and from
+   its gear's. In a program the output rides in a message's channel word, above
+   the channel, so the format is unchanged (an older program sends to both).
+   Start steps on gear with an output stay the program's: the boot message
+   goes everywhere. Still to do on hardware: the HAL's DIN output is a stub,
+   and no board has a DIN jack yet.
 6. **Actions while held.** Done. Switches and an expression jack's switch had
    release events; the encoder's push had none, so it gets one (13).
 7. **Gear state follows incoming MIDI.** Done, as a gear property:
@@ -153,9 +161,14 @@ what the pages are called, so it can show and step them.
    for standard and program-run controls alike; a standard pedal or encoder
    sending a CC no gear names shows "CC n value". A jack used as a switch
    doesn't show.
-19. **Per-page settings for standard controls.** A paged control is always
-   advanced today. If the pedal learns pages (16), a standard record per page
-   would let paged plain toggles stay standard.
+19. **Per-page settings for standard controls.** Not built: it costs more than
+   it gains. Pages and their memory are the program's (16), so a paged rig
+   always has a program, and the program already runs paged controls well.
+   Records per page would need a per-page config format, per-page switch
+   state in the engine, a bridge indexed by page, page-aware menus (the
+   Controls list, home) kept in step with the program's page, and split and
+   merge per page. All of that buys only editing paged plain toggles on the
+   pedal itself. A paged control stays advanced.
 
 ## Connecting to the editor
 

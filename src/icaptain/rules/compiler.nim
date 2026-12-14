@@ -380,11 +380,16 @@ proc value_expr(c: var Compiler, n: JsonNode, where: string) =
   else: discard c.cexpr(n, ty(T_INT), where)
 
 proc channel_of(c: Compiler, m: JsonNode): int =
-  ## A message's channel; without one, the tree's `device.default_channel`,
-  ## settled here: the program always says the channel (the pedal has no
-  ## default of its own).
+  ## A message's channel word: its channel (without one, the tree's
+  ## `device.default_channel`, settled here: the program always says the
+  ## channel; the pedal has no default of its own) and its `output`.
   let ch = m{"channel"}
-  if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
+  let channel = if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
+  let output = case m{"output"}.get_str("")
+    of "usb": OutUsb
+    of "din": OutDin
+    else: OutBoth
+  channel_word(channel, output)
 
 proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
   ## A scene: a name, or an enum whose values are scene names.

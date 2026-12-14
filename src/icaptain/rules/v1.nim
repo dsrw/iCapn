@@ -60,8 +60,19 @@ proc has_radio(g: JsonNode): bool =
 
 # --- messages -------------------------------------------------------------------
 
+proc message_node(g: JsonNode, m: JsonNode): JsonNode
+
+proc routed(g: JsonNode, n: JsonNode): JsonNode =
+  ## A v0.2 MIDI node going where its gear goes (`output`: "usb" or "din";
+  ## none, or "both": everywhere).
+  result = n
+  if g{"output"}.get_str("both") != "both": result["output"] = g["output"]
+
 proc message(g: JsonNode, m: JsonNode): JsonNode =
   ## A gear message ({"cc": n, "value": v} …) as a v0.2 MIDI node.
+  routed(g, message_node(g, m))
+
+proc message_node(g: JsonNode, m: JsonNode): JsonNode =
   let ch = m{"channel"}.get_int(g{"channel"}.get_int(1))
   if m{"cc"} != nil:
     %*{"type": "cc", "channel": ch, "cc": m["cc"].get_int, "value": m{"value"}.get_int(127)}
@@ -84,10 +95,10 @@ proc option_sends(g: JsonNode, o: JsonNode): seq[JsonNode] =
   if o{"value"} != nil and how != nil:
     let ch = g{"channel"}.get_int(1)
     if how.kind == JString and how.get_str == "pc":
-      result.add %*{"op": "send", "midi": {"type": "pc", "channel": ch, "program": o["value"].get_int}}
+      result.add %*{"op": "send", "midi": routed(g, %*{"type": "pc", "channel": ch, "program": o["value"].get_int})}
     elif how.kind == JObject and how{"cc"} != nil:
-      result.add %*{"op": "send", "midi": {"type": "cc", "channel": ch, "cc": how["cc"].get_int,
-                                          "value": o["value"].get_int}}
+      result.add %*{"op": "send", "midi": routed(g, %*{"type": "cc", "channel": ch, "cc": how["cc"].get_int,
+                                                      "value": o["value"].get_int})}
   result.add sends(g, o{"send"})
 
 proc find_option(g: JsonNode, id: string): JsonNode =
@@ -494,7 +505,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       let kn = find_knob(g, e["knob"].get_str)
       if kn == nil: fail(id & "/edit_knobs: gear '" & gid & "' has no knob '" & e["knob"].get_str & "'")
       ps.add %*{"id": kn["id"], "label": kn{"name"}.get_str(kn["id"].get_str),
-                "midi": {"type": "cc", "channel": g{"channel"}.get_int(1), "cc": kn["cc"].get_int},
+                "midi": routed(g, %*{"type": "cc", "channel": g{"channel"}.get_int(1), "cc": kn["cc"].get_int}),
                 "min": 0, "max": 127, "default": 64}
     result["params"] = ps
   l.ctl = ""
@@ -563,6 +574,8 @@ proc lower_gear(l: var Lowering) =
   for gid, g in l.gear.pairs:
     if '.' in gid: fail("gear id '" & gid & "' can't contain '.'")
     if g{"channel"} == nil: fail("gear '" & gid & "' needs a channel")
+    if g{"output"} != nil and g["output"].get_str notin ["usb", "din", "both"]:
+      fail("gear '" & gid & "': output is \"usb\", \"din\" or \"both\"")
     let start = g{"start"}
     if g{"on_off"} != nil:
       # A binding for all on/off gear: turning it, however it's turned (a
@@ -572,7 +585,7 @@ proc lower_gear(l: var Lowering) =
       var b = %*{"on_value": oo{"on"}.get_int(127), "off_value": oo{"off"}.get_int(0),
                  "state": on_state(gid)}
       if oo.has_cc:
-        b["bypass"] = %*{"type": "cc", "channel": g["channel"].get_int, "cc": oo["cc"].get_int}
+        b["bypass"] = routed(g, %*{"type": "cc", "channel": g["channel"].get_int, "cc": oo["cc"].get_int})
       let son = sends(g, oo{"send_on"})
       let soff = sends(g, oo{"send_off"})
       if son.len > 0: b["send_on"] = %son

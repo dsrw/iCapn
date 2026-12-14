@@ -51,18 +51,18 @@ type
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR, AC_SW_OUTPUT
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL
     # encoder editor
     AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
-    AC_EN_INIT, AC_EN_FEEDBACK
+    AC_EN_INIT, AC_EN_FEEDBACK, AC_EN_OUTPUT
     # push editor
-    AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
+    AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE, AC_PU_OUTPUT
     # expression editor
-    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
+    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK, AC_EX_OUTPUT
     # first-run / presets
     AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
     # gear-preset submenu
@@ -210,6 +210,13 @@ proc enc_use_str*(u: EncoderUse): string =
   of EU_MIDI: "send MIDI"
   of EU_PAGE: "page"
 
+proc output_str*(o: MidiOutput): string =
+  ## Where a control's messages go ("Sends to").
+  case o
+  of OUT_BOTH: "USB + DIN"
+  of OUT_USB: "USB"
+  of OUT_DIN: "DIN"
+
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
 proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
 
@@ -264,6 +271,8 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
     result.add color_item(AC_SW_OFF_COLOR, "Off color", s.off_color)
+  if s.send_mode != SEND_DISABLED:
+    result.add value_item(AC_SW_OUTPUT, "Sends to", output_str(s.output))
 
 proc cu_type_str(k: MidiKind): string =
   case k
@@ -313,6 +322,7 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_EN_MAX, "Max", $e.max)
     result.add value_item(AC_EN_INIT, "Init", $e.init)
     result.add value_item(AC_EN_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+  result.add value_item(AC_EN_OUTPUT, "Sends to", output_str(e.output))
 
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
@@ -329,6 +339,8 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_PU_CC, "CC", $int(p.cc))
   if p.send_mode == PUSH_TOGGLE:
     result.add value_item(AC_PU_FEEDBACK, "Feedback", fb_str(p.feedback_mode))
+  if p.send_mode != PUSH_DISABLED:
+    result.add value_item(AC_PU_OUTPUT, "Sends to", output_str(p.output))
   result.add note_item("holding always enters setup")
 
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
@@ -348,6 +360,7 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_EX_TOE, "Toe", $e.max)
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+  result.add value_item(AC_EX_OUTPUT, "Sends to", output_str(e.output))
 
 # --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
 

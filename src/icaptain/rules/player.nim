@@ -145,23 +145,28 @@ proc midi_in*(self: var Player, m: MidiMsg) =
   of MIDI_NOTE_ON: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), int(m.data2))
   of MIDI_NOTE_OFF: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), 0)
 
-proc take_midi*(self: var Player): seq[MidiMsg] =
+proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
   ## What the program sent since the last call, as wire messages (a PC with
-  ## a bank goes out as CC0, CC32, PC).
+  ## a bank goes out as CC0, CC32, PC), each with where it goes (`OutBoth`,
+  ## `OutUsb`, `OutDin`: its gear's `output`).
   for o in self.rt.sent:
     let ch = o.channel.clamp(1, 16)
     case o.kind
-    of MK_CC: result.add cc(ch, uint8(o.number), uint8(o.value))
+    of MK_CC: result.add (cc(ch, uint8(o.number), uint8(o.value)), o.output)
     of MK_NOTE:
-      if o.value > 0: result.add note_on(ch, uint8(o.number), uint8(o.value))
-      else: result.add note_off(ch, uint8(o.number))
+      if o.value > 0: result.add (note_on(ch, uint8(o.number), uint8(o.value)), o.output)
+      else: result.add (note_off(ch, uint8(o.number)), o.output)
     of MK_PC:
       if o.msb >= 0:
-        result.add cc(ch, 0, uint8(o.msb and 0x7F))
-        result.add cc(ch, 32, uint8(o.lsb and 0x7F))
-      result.add program_change(ch, uint8(o.number))
+        result.add (cc(ch, 0, uint8(o.msb and 0x7F)), o.output)
+        result.add (cc(ch, 32, uint8(o.lsb and 0x7F)), o.output)
+      result.add (program_change(ch, uint8(o.number)), o.output)
     of MK_NONE: discard
   self.rt.sent.set_len(0)
+
+proc take_midi*(self: var Player): seq[MidiMsg] =
+  ## The same, without where each goes.
+  for (m, _) in self.take_routed(): result.add m
 
 proc next_due*(self: Player): int64 =
   ## When `tick` next has work, or -1 (lets the caller sleep).

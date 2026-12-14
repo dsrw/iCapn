@@ -24,6 +24,7 @@ type
     ## the bank (sent first as CC0/CC32 by the caller); -1 otherwise.
     kind*: MsgKind
     channel*: int    ## 1..16
+    output*: int     ## OutBoth, OutUsb or OutDin (its gear's `output`)
     number*: int     ## cc / program / note
     value*: int      ## cc value / velocity (unused for PC)
     msb*, lsb*: int
@@ -203,10 +204,11 @@ proc pop(self: var Runtime): int {.inline.} =
 
 # --- outputs -------------------------------------------------------------------
 
-proc emit(self: var Runtime, kind: MsgKind, channel, number, value: int,
+proc emit(self: var Runtime, kind: MsgKind, word, number, value: int,
           msb = -1, lsb = -1) =
-  self.sent.add OutMsg(kind: kind, channel: channel, number: number and 0x7F,
-                      value: value.clamp(0, 127), msb: msb, lsb: lsb)
+  ## `word`: a channel word (the channel and where it goes).
+  self.sent.add OutMsg(kind: kind, channel: word_channel(word), output: word_output(word),
+                      number: number and 0x7F, value: value.clamp(0, 127), msb: msb, lsb: lsb)
 
 proc set_value(self: var Runtime, s, v: int) =
   ## Assign state s, kept in range: bools 0/1, ints clamped, enums only to
@@ -231,9 +233,9 @@ proc send_effect(self: var Runtime, b: int, on: bool) =
   let p = self.prog
   let v = if on: p.bind_on(b) else: p.bind_off(b)
   case p.bind_kind(b)
-  of MK_CC: self.emit(MK_CC, p.bind_channel(b), p.bind_number(b), v)
-  of MK_PC: self.emit(MK_PC, p.bind_channel(b), p.bind_number(b), 0, p.bind_msb(b), p.bind_lsb(b))
-  of MK_NOTE: self.emit(MK_NOTE, p.bind_channel(b), p.bind_number(b), v)
+  of MK_CC: self.emit(MK_CC, p.bind_word(b), p.bind_number(b), v)
+  of MK_PC: self.emit(MK_PC, p.bind_word(b), p.bind_number(b), 0, p.bind_msb(b), p.bind_lsb(b))
+  of MK_NOTE: self.emit(MK_NOTE, p.bind_word(b), p.bind_number(b), v)
   of MK_NONE: discard
   let s = p.bind_state(b)
   if s >= 0: self.set_value(s, ord(on))
@@ -496,7 +498,7 @@ proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
       let v = (int(self.params[i]) + delta * p.param_step(i)).clamp(
         p.param_min(i), p.param_max(i))
       self.params[i] = int16(v)
-      self.emit(MK_CC, p.param_channel(i), p.param_cc(i), v)
+      self.emit(MK_CC, p.param_word(i), p.param_cc(i), v)
       self.dirty = true
     of EV_CLICK:
       self.edit_param = (self.edit_param + 1) mod n

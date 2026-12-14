@@ -307,6 +307,34 @@ suite "gear on and off":
     var bytes = compile(tree).bytes
     check Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).verify == ""
 
+  test "gear's output goes with every message it sends, its knobs' too":
+    var doc = %*{"icapn": 1,
+      "gear": {"daw": {"channel": 1, "output": "usb", "on_off": {"cc": 20}},
+               "amp": {"channel": 2, "output": "din", "on_off": {"cc": 21, "send_on": [{"pc": 5}]},
+                       "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
+               "fx": {"channel": 3, "on_off": {"cc": 22}}},
+      "controls": [
+        {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "daw"},
+                                                        {"op": "toggle", "gear": "amp"},
+                                                        {"op": "toggle", "gear": "fx"}]}},
+        {"kind": "expression", "index": 1,
+         "on": {"change": [{"op": "knob", "gear": "amp", "knob": "vol", "value": {"input": "position"}}]}}]}
+    var bytes = compile(lower(doc)).bytes
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    check prog.verify == ""
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    pl.switch_edge(0, false, 30)
+    pl.tick(2000)
+    var got: seq[(int, int)]
+    for (m, o) in pl.take_routed(): got.add (int(m.channel), o)
+    check got == @[(1, OutUsb), (2, OutDin), (2, OutDin), (3, OutBoth)]
+    pl.expression_input(0, 100)
+    let r = pl.take_routed()
+    check r.len == 1 and r[0].output == OutDin
+    doc["gear"]["fx"]["output"] = %"midi"
+    expect LowerError: discard lower(doc)
+
   test "gear that follows answers only on its own channel and numbers":
     let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
     var events: seq[string]
@@ -840,6 +868,41 @@ suite "documents":
         let g = c["on"]["press"][0]["gear"].get_str
         check back["gear"][g]["on_off"] == doc["gear"][g]["on_off"]         # found, not made
     check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
+
+  test "gear's output goes to the pedal's records, and back onto gear sending there":
+    var doc = rig()
+    doc["gear"]["drive"]["output"] = %"usb"
+    doc["gear"]["wah"]["output"] = %"din"
+    doc["controls"][1]["on"]["press"].elems.set_len(1)     # switch 3 toggles the boost alone
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let ctl = parse_json(sp.controls)
+    check ctl["switches"][0]["output"].get_str == "usb"
+    check ctl["switches"][2]{"output"} == nil                 # the boost: everywhere
+    check ctl["expression"][0]["output"].get_str == "din"
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    for c in back["controls"]: check c{"pedal"} == nil
+    check back["gear"]["drive"]["output"].get_str == "usb"   # found, not made
+    check back["gear"]["boost"]{"output"} == nil
+    let ctl2 = parse_json(split(back, parse_json(sp.controls)).controls)
+    check ctl2["switches"][0] == ctl["switches"][0] and ctl2["switches"][2] == ctl["switches"][2]
+    check ctl2["expression"] == ctl["expression"]
+    var moved = ctl.copy                                      # the boost sent to USB on the pedal
+    moved["switches"][2]["output"] = %"usb"
+    let b2 = merge($moved, nil).doc
+    var outs: seq[string]
+    for id, g in b2["gear"]: outs.add g{"output"}.get_str("both")
+    check outs.count("usb") == 2 and outs.count("din") == 1
+    let again = parse_json(split(b2, moved).controls)
+    check again["switches"][0]["output"].get_str == "usb" and again["switches"][2]["output"].get_str == "usb"
+    check again["expression"][0]["output"].get_str == "din" and again["push"]{"output"} == nil
+
+  test "start steps on gear sending one way stay the program's":
+    let doc = %*{"icapn": 1,
+      "gear": {"daw": {"channel": 1, "output": "usb", "actions": [{"id": "go", "send": [{"cc": 9, "value": 1}]}]}},
+      "start": [{"op": "trigger", "gear": "daw", "action": "go"}]}
+    let sp = split(doc, base_controls())
+    check sp.boot_message == "" and sp.program.len > 0
 
   test "gear that follows with no light is the program's; a pedal switching followed gear is MIDI feedback":
     var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
