@@ -46,6 +46,10 @@ proc hex_of*(index: int): string =
 
 # --- small helpers --------------------------------------------------------------------
 
+proc to_j(xs: seq[JsonNode]): JsonNode =
+  result = new_j_array()
+  for x in xs: result.add x
+
 proc obj(n: JsonNode, k: string): JsonNode =
   ## n[k], made an object if missing.
   if n{k} == nil or n[k].kind != JObject: n[k] = new_j_object()
@@ -55,7 +59,7 @@ proc arr(n: JsonNode, k: string): JsonNode =
   if n{k} == nil or n[k].kind != JArray: n[k] = new_j_array()
   n[k]
 
-proc drop(n: JsonNode, k: string) =
+proc drop*(n: JsonNode, k: string) =
   if n != nil and n.kind == JObject and n.has_key(k): n.delete k
 
 proc slug(name: string): string =
@@ -291,7 +295,18 @@ proc set_action_message*(a: JsonNode, kind: string, number, value: int, held: bo
 
 # --- controls ------------------------------------------------------------------------------
 
-proc pages*(d: JsonNode): seq[JsonNode] = d{"pages"}.get_elems
+const FirstPage = """{"id": "main", "name": "Main"}"""
+
+proc pages*(d: JsonNode): seq[JsonNode] =
+  ## The pedal's pages. Without any it has one, "Main" (not written down
+  ## until it's renamed or a second is added).
+  result = d{"pages"}.get_elems
+  if result.len == 0: result = @[parse_json(FirstPage)]
+
+proc ensure_pages*(d: JsonNode): JsonNode =
+  ## The pages, written down.
+  if d{"pages"}.get_elems.len == 0: d["pages"] = %*[parse_json(FirstPage)]
+  d["pages"]
 
 proc paged*(d: JsonNode): bool = d.pages.len >= 2
 
@@ -432,6 +447,40 @@ proc step_missing*(d: JsonNode, a: JsonNode): string =
 proc steps*(c: JsonNode, ev = "press"): JsonNode =
   ## The control's actions for an event (made if missing).
   c.obj("on").arr(ev)
+
+# A switch (or an expression jack's switch) is toggle or momentary. Toggle:
+# its steps run on each press. Momentary: they run on press and are undone
+# when it's let go, so only steps that can be undone fit: turning gear on or
+# off, and triggering an action (whose let-go message the pedal sends anyway).
+# Momentary is written as a `release` list, which the editor keeps as the
+# undoing of the press steps.
+
+const MomentaryKinds* = ["toggle", "on", "off", "trigger"]
+
+proc momentary*(c: JsonNode): bool = c{"on"}{"release"} != nil
+
+proc undo_steps*(press: JsonNode): JsonNode =
+  ## What letting go of a momentary switch does: the press steps undone, last first.
+  result = new_j_array()
+  for k in countdown(press.len - 1, 0):
+    let a = press[k]
+    if a{"gear"} == nil: continue
+    case a.step_kind
+    of "toggle": result.add %*{"op": "toggle", "gear": a["gear"]}
+    of "on": result.add %*{"op": "turn", "gear": a["gear"], "on": false}
+    of "off": result.add %*{"op": "turn", "gear": a["gear"], "on": true}
+    else: discard
+
+proc release_follows*(c: JsonNode): bool =
+  ## A momentary switch's release is the undoing of its press (or it's toggle).
+  not c.momentary or c["on"]["release"] == undo_steps(c{"on"}{"press"}.get_elems.to_j)
+
+proc set_momentary*(c: JsonNode, on: bool) =
+  if on: c.obj("on")["release"] = undo_steps(c.steps("press"))
+  elif c{"on"} != nil: c["on"].drop "release"
+
+proc sync_release*(c: JsonNode) =
+  if c.momentary: c["on"]["release"] = undo_steps(c.steps("press"))
 
 # --- lights --------------------------------------------------------------------------------
 
@@ -643,11 +692,14 @@ proc prune*(d: JsonNode) =
   ## no longer fits is dropped or moved to what's there. A light following
   ## its switch's first step keeps following; one reading something that's
   ## gone starts to.
-  var was: seq[bool]
-  for c in d.all_controls: was.add d.follows(c)
+  var was, was_release: seq[bool]
+  for c in d.all_controls:
+    was.add d.follows(c)
+    was_release.add c.release_follows
   for k, c in d.all_controls:
     for ev in ["press", "release"]:
       for a in c{"on"}{ev}.get_elems: d.fix_step(a)
+    if was_release[k]: c.sync_release
     for a in c{"on"}{"change"}.get_elems:
       if a{"op"}.get_str == "knob" and a{"gear"} != nil:
         let g = d.gear(a["gear"].get_str)
@@ -702,9 +754,9 @@ proc add_page*(d: JsonNode): string =
   ## Another page, of empty switches. The first time, the switches the
   ## pedal has become the first page's.
   if not d.paged:
-    d["pages"] = %*[{"id": "main", "name": "Main"}]
+    let first = d.ensure_pages[0]{"id"}.get_str
     for c in d{"controls"}.get_elems:
-      if c{"kind"}.get_str == "switch": c["page"] = %"main"
+      if c{"kind"}.get_str == "switch": c["page"] = %first
   var names, ids: seq[string]
   for p in d.pages:
     names.add p{"name"}.get_str
@@ -743,7 +795,6 @@ proc delete_page*(d: JsonNode, id: string) =
       if c{"page"}.get_str != id: kept.add c
     d["editor"]["kept"] = kept
   if d.pages.len < 2:
-    d.drop "pages"
     if d{"editor"} != nil:
       d["editor"].drop "kept"
       if d["editor"].len == 0: d.drop "editor"
@@ -824,6 +875,11 @@ proc playable*(doc: JsonNode): JsonNode =
   d.drop "editor"
   var hold = false
   for c in d{"controls"}.get_elems:
+    if c.momentary:
+      var keep = new_j_array()
+      for a in c{"on"}{"press"}.get_elems:
+        if a.step_kind in MomentaryKinds: keep.add a
+      c["on"]["press"] = keep
     if c{"on"} != nil:
       for ev in ["press", "release"]:
         if c["on"]{ev} != nil:
@@ -843,7 +899,7 @@ proc playable*(doc: JsonNode): JsonNode =
       if c["on"].len == 0: c.drop "on"
     if c{"kind"}.get_str == "encoder" and c{"turn"}.get_str == "midi" and c{"knob"} == nil: c.drop "turn"
     if c{"kind"}.get_str == "switch":
-      let ek = doc.edit_knobs(c)
+      let ek = if c.momentary: new_j_array() else: doc.edit_knobs(c)
       if ek.len > 0:
         c["edit_knobs"] = ek
         hold = true
@@ -868,7 +924,9 @@ proc problems*(d: JsonNode): seq[Problem] =
     for ev in ["press", "release"]:
       for k, a in c{"on"}{ev}.get_elems:
         let m = d.step_missing(a)
-        if m != "": result.add Problem(what: what, text: "Step " & $(k + 1) & " " & m & ".")
+        if m != "" and ev == "press": result.add Problem(what: what, text: "Step " & $(k + 1) & " " & m & ".")
+        elif ev == "press" and c.momentary and a.step_kind notin MomentaryKinds:
+          result.add Problem(what: what, text: "Step " & $(k + 1) & " can't be undone when it's let go, so a momentary switch leaves it out.")
     for a in c{"on"}{"change"}.get_elems:
       if a{"op"}.get_str == "knob" and d.gear(a{"gear"}.get_str).knob(a{"knob"}.get_str) == nil:
         result.add Problem(what: what, text: "Moving it has no knob to turn.")

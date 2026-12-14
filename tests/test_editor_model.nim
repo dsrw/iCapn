@@ -3,7 +3,7 @@
 ## and every example still uploads. Native:
 ##   nim c -r --hints:off tests/test_editor_model.nim
 
-import std/[json, os, unittest, tables, strutils]
+import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
 
 const Root = current_source_path.parent_dir.parent_dir
@@ -187,14 +187,14 @@ suite "pages":
     check d.control(sw(1), "fx")["name"].get_str == "Delay"
     check d{"editor"} == nil
 
-  test "deleting pages: steps to it go to the next; down to one, no pages":
+  test "deleting pages: steps to it go to the next; down to one, it's the only page":
     var d = example("band-rig")
     d.control(sw(3), "main").steps.add %*{"op": "page", "to": "keys"}
     d.delete_page("keys")
     check d.page_ids == @["main", "fx"]
     check d.control(sw(3), "main")["on"]["press"][1]["to"].get_str == "next"
     d.delete_page("fx")
-    check not d.paged and d{"pages"} == nil
+    check not d.paged and d.page_ids == @["main"]               # its name stays
     check d.control(sw(1))["name"].get_str == "Drive" and d.control(sw(1)){"page"} == nil
     check d.control(sw(10))["name"].get_str == "Next page"
     uploads(d)
@@ -205,6 +205,58 @@ suite "pages":
     check d.page_ids == @["main", "keys", "fx"]
     d.move_page("main", -1)
     check d.page_ids == @["main", "keys", "fx"]
+
+  test "one page shows as Main until it's renamed, and stays first":
+    var d = example("snapshot-groups")
+    check d.page_ids == @["main"] and d.pages[0]["name"].get_str == "Main" and d{"pages"} == nil
+    d.ensure_pages[0]["name"] = %"Songs"
+    uploads(d)
+    let id = d.add_page()
+    check d.page_ids == @["main", id] and d.pages[0]["name"].get_str == "Songs"
+    check d.control(sw(1), "main") != nil and d.control(sw(1), id) == nil
+
+suite "toggle and momentary":
+  test "momentary undoes its steps when let go, and the pedal can run it itself":
+    var d = example("snapshot-groups")
+    d["gear"]["boost"] = %*{"name": "Boost", "channel": 1, "on_off": {"cc": 60, "on": 127, "off": 0}}
+    let c = d.ensure_control(sw(5))
+    c.steps.add %*{"op": "turn", "gear": "boost", "on": true}
+    c.set_momentary(true)
+    check c["on"]["release"] == %*[{"op": "turn", "gear": "boost", "on": false}]
+    c.steps.add %*{"op": "toggle", "gear": "delay"}
+    c.sync_release
+    check c["on"]["release"] == %*[{"op": "toggle", "gear": "delay"}, {"op": "turn", "gear": "boost", "on": false}]
+    check c.release_follows
+    uploads(d)
+    c["on"]["press"].elems.set_len(1)
+    c.sync_release
+    let up = pedal_upload(d)
+    check up.error == "" and "switch 5" notin up.advanced.join(" ")
+    c.set_momentary(false)
+    check not c.momentary and c["on"]{"release"} == nil
+
+  test "momentary leaves out steps it can't undo, and has no hold to edit":
+    var d = example("band-rig")
+    let c = d.control(sw(1), "main")          # Drive, with knobs to edit
+    check d.edit_knobs(c).len > 0
+    c.steps.add %*{"op": "pick", "gear": "amp", "option": "lead"}
+    c.set_momentary(true)
+    check problems(d).any_it("let go" in it.text)
+    let p = playable(d)
+    let pc = p.control(sw(1), "main")
+    check pc["on"]["press"].len == 1 and pc{"edit_knobs"} == nil
+    uploads(d)
+
+  test "an expression jack: several knobs, or a momentary switch":
+    var d = example("band-rig")
+    let e = d.control(Slot(kind: "expression", index: 1))
+    e.steps("change").add %*{"op": "knob", "gear": "delay", "knob": "mix", "value": {"input": "position"}}
+    check e["on"]["change"].len == 2
+    uploads(d)
+    e.drop "on"
+    e.steps.add %*{"op": "turn", "gear": "boost", "on": true}
+    e.set_momentary(true)
+    uploads(d)
 
 suite "the pedal's own settings":
   test "display goes to system.json":
