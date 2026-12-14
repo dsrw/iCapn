@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCap'n layout prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* A UI-only prototype of the editor's layout: fake data, no sim. The left is
+   inventory and picker; the right panel is how everything works. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#121417);--panel:light-dark(#ffffff,#1b1e23);--raise:light-dark(#eceef2,#22262c);
+  --line:light-dark(#d5d9e0,#2e333a);--ink:light-dark(#15181d,#ece8e1);--dim:light-dark(#566070,#a3a9b1);
+  --accent:#ff8a1f;--accent-soft:light-dark(#ffe3c8,#4a2c10);--blue:light-dark(#1f6fd1,#5aa9ff);
+  --bad:light-dark(#c42a1a,#ff6b5b);--good:light-dark(#1e7a3a,#6bd38a);
+  --metal:#1d2024;--metal-line:#33383f;--metal-ink:#d9d4cc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Archivo,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+.mono{font-family:"JetBrains Mono",monospace}
+
+#app{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,32vw,420px);height:100vh}
+@media(max-width:700px){#app{grid-template-columns:1fr;height:auto}}
+
+/* ---- left: inventory + picker ---- */
+.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px}
+.bar{display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:17px;font-stretch:112%}
+.docname{color:var(--dim)}
+.grow{flex:1}
+.btn{min-height:32px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:3px 11px}
+.btn:hover{border-color:var(--dim)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0f04;font-weight:600}
+.btn.danger{color:var(--bad);background:none}
+.btn.link{background:none;border:0;color:var(--accent);padding:3px 4px}
+.sec h6{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.pills,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px 5px 10px;min-height:32px}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.pill .dot.lit{background:var(--good);box-shadow:0 0 6px var(--good)}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-width:104px;max-width:200px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px}
+.chip .ct{display:flex;align-items:center;gap:7px;max-width:100%}
+.chip .led{width:9px;height:9px;border-radius:50%;background:#55302a;flex:none}
+.chip .led.on{background:#ff4d3a;box-shadow:0 0 6px #ff4d3a}
+.chip b{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{font-size:11px;color:var(--dim)}
+.chip.unset{border-style:dashed;background:none}
+.lcd{font:600 10.5px "JetBrains Mono",monospace;background:#11160f;color:#a6e86f;border-radius:3px;padding:1px 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px #2a3324}
+.kns{display:flex;align-items:center;gap:5px}
+.kns em{font:normal 10.5px Archivo,sans-serif;color:var(--dim)}
+.kn{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--dim);position:relative;transform:rotate(var(--a));flex:none}
+.kn::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:5px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.kn.unk{border-style:dashed;opacity:.7}.kn.unk::after{display:none}
+.target.current .lcd{box-shadow:none}
+.empty{color:var(--dim);font-size:13px}
+
+/* states of things on the left */
+.sel{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)}
+.rel{border-color:var(--accent)!important}
+.dimmed{opacity:.28}
+.target{border-color:var(--accent)!important;border-style:dashed!important;background:var(--accent-soft)!important}
+.target:hover{box-shadow:0 0 0 2px var(--accent)}
+.member{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)!important}
+.target.current{border-style:solid!important;background:var(--accent)!important;color:#1a0f04;position:relative}
+.target.current small,.target.current .ic{color:#1a0f04}
+.target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Archivo,sans-serif;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
+.sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent)!important}
+.out{opacity:.5}
+.out:hover{opacity:.85}
+
+/* the pedal, without its screen */
+.pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
+.pedal.playing{box-shadow:0 0 0 2px var(--good)}
+/* pages: editor tabs above the pedal (not hardware) */
+.pages{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;max-width:480px}
+.plabel{font-size:11px;color:var(--dim);margin-right:4px}
+.ptab{background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:3px 10px;font-size:12.5px;color:var(--dim)}
+.ptab.on{background:var(--panel);color:var(--ink);border-color:var(--ink);font-weight:600}
+.ptab.sel{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)}
+.ptab.rel{border-color:var(--accent)}
+.ptab .warn{color:var(--bad);margin-left:4px}
+.ptab.add{background:none;border-style:dashed}
+#app.play .ptab.add{display:none}
+/* the pedal's own screen, small: what its status line says */
+.statusctl{display:flex;align-items:center;gap:8px;background:#000;border:1px solid #3a3f46;border-radius:6px;padding:4px 9px;color:#ff8a1f;text-align:left;width:100%}
+.statusctl b{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusctl small{margin-left:auto;font-size:10px;color:#777;white-space:nowrap}
+.statusctl.sel{box-shadow:0 0 0 2px var(--accent)}
+.statusctl.dimmed{opacity:.28}
+.sw .all{font:600 8px Archivo,sans-serif;letter-spacing:.04em;color:#8b9098;margin-top:-3px}
+.sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 2px;color:inherit}
+.sw .ring{width:clamp(24px,8cqw,36px);height:clamp(24px,8cqw,36px);border-radius:50%;border:4px solid var(--c);background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);box-shadow:0 0 calc(var(--g) * 10px) var(--c)}
+.sw.down .ring{transform:scale(.92)}
+.sw span{font:600 clamp(9px,2.3cqw,10.5px) "JetBrains Mono",monospace;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw.sel,.sw.rel{background:#2b2f35}
+.ctlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.exps{display:flex;flex-direction:column;gap:4px}
+.encctl{display:flex;align-items:center;gap:7px;max-width:44cqw;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;color:inherit;text-align:left}
+.encctl.sel,.encctl.rel{background:#2b2f35}
+.encknob{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);border:2px solid #4a4f57;position:relative;transform:rotate(var(--a));flex:none}
+.encknob::after{content:"";position:absolute;left:50%;top:2px;width:2px;height:8px;margin-left:-1px;background:var(--metal-ink);border-radius:1px}
+.enct{display:flex;flex-direction:column;gap:1px;font-size:10.5px;line-height:1.2}
+.enct b{font:600 10.5px "JetBrains Mono",monospace}
+.enct small{opacity:.7;max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enct em.midi{font:600 9.5px Archivo,sans-serif;font-style:normal;background:var(--accent);color:#1a0f04;border-radius:4px;padding:0 4px;align-self:flex-start}
+.encctl.dimmed,.encctl.target{opacity:.28}
+.exp{display:grid;grid-template-columns:minmax(64px,112px) minmax(40px,1fr) 24px;align-items:center;gap:8px;border:1px solid transparent;border-radius:7px;padding:2px 6px;font-size:11.5px}
+.exp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp input{width:100%;accent-color:var(--accent)}
+.exp output{font:10.5px "JetBrains Mono",monospace;text-align:right;opacity:.7}
+.toe{justify-self:start;background:#2a2d31;border:1px solid #4a4f57;border-radius:6px;color:var(--metal-ink);font:600 10px "JetBrains Mono",monospace;padding:2px 12px}
+.toe.down{background:var(--accent);color:#1a0f04}
+#app.edit .toe{pointer-events:none}
+#app.edit .exp input{pointer-events:none}
+.exp.sel,.exp.rel{background:#2b2f35}
+
+svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+svg.lines path{fill:none;stroke:var(--accent);stroke-width:2;opacity:.75}
+svg.lines circle{fill:var(--accent)}
+
+/* ---- right: how everything works ---- */
+.right{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.rhead{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.crumbs{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--dim);overflow:hidden;white-space:nowrap}
+.crumbs a{color:var(--dim)}
+.crumbs b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;padding:4px 12px;min-height:30px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#1a0f04;font-weight:600}
+.seg.play button.on[data-v=play]{background:var(--good);color:#04140a}
+.banner{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:13px}
+.banner p{margin:0;flex:1}
+.banner.nudge{animation:nudge .35s}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.sim{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--raise)}
+.sim{position:relative}
+.simclose{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--dim);font-size:12px;padding:4px 6px;border-radius:6px}
+.simclose:hover{background:var(--panel);color:var(--ink)}
+.simbar{position:relative;display:flex;align-items:center;gap:10px;padding:6px 70px 6px 14px;border-bottom:1px solid var(--line);background:var(--raise);min-height:36px}
+.simbar h6{margin:0;font:600 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);flex:none}
+.simbar .mono{color:var(--dim);font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.simnote{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+.sim canvas{width:170px;height:170px;border-radius:8px;background:#000;display:block}
+.enc{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.enc button{width:40px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.log{font:11px/1.5 "JetBrains Mono",monospace;color:var(--dim);overflow:auto;max-height:212px;display:flex;flex-direction:column;gap:1px}
+.log h6{margin:0 0 3px;font:600 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.log div:first-of-type{color:var(--ink)}
+
+.rbody{flex:1;overflow:auto;padding:16px 18px 28px}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.kind{font-size:12px;color:var(--dim);margin-bottom:-6px}
+.in{min-height:32px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 8px}
+.in.name{font-size:20px;font-weight:700;font-stretch:108%;border-color:transparent;background:none;padding-left:0;width:100%}
+.in.name:hover,.in.name:focus{border-color:var(--line);padding-left:8px}
+.in.num{width:4.6em}
+.in.short{width:6em;text-transform:uppercase}
+fieldset:disabled .in.name{color:var(--ink)}
+h4{margin:8px 0 -4px;font-size:13px}
+.hint{margin:0;color:var(--dim);font-size:12.5px}
+.field{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;flex-wrap:wrap}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.step select.in{max-width:13em}
+.pickbtn{min-height:32px;border:1px solid var(--accent);background:none;color:var(--ink);border-radius:6px;padding:3px 10px;font-weight:600}
+.pickbtn.empty{border-style:dashed;color:var(--accent);font-weight:400}
+.pickbtn.active{background:var(--accent);color:#1a0f04}
+.x{border:0;background:none;color:var(--dim);width:28px;height:28px;border-radius:6px;margin-left:auto}
+.x:hover{background:var(--raise);color:var(--bad)}
+.tchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:1px 2px 1px 10px;font-size:13px;background:var(--panel)}
+.tchip .x{width:22px;height:22px;margin:0}
+.go{font-size:12px}
+.swatches{display:flex;gap:4px;flex-wrap:wrap}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);padding:0}
+.swatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+.light{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-size:13px;color:var(--dim)}
+table.t{border-collapse:collapse;width:100%}
+table.t th{font-size:11.5px;color:var(--dim);font-weight:500;text-align:left;padding:0 4px 3px}
+table.t td{padding:2px 4px 2px 0}
+table.t .in{width:100%}
+table.t td.n{width:4.6em}
+.members{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mrow{display:flex;flex-direction:column;gap:6px;padding:6px 10px;min-height:42px;justify-content:center}
+.mtop{display:flex;align-items:center;gap:8px}
+.mtop>a{flex:1;font-weight:600}
+.mknobs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.mknob{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim)}
+.mknob .in{width:4.4em;min-height:28px}
+.mknob.set{color:var(--ink)}
+.mknob.set .in{border-color:var(--accent)}
+.mrow+.mrow{border-top:1px solid var(--line)}
+.used{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.used li{color:var(--dim)}
+.danger-zone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.warn-box{background:light-dark(#fde8e5,#3a1a16);border:1px solid var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+.intro{color:var(--dim)}
+.intro b{color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.modes button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 8px;text-align:left;display:flex;flex-direction:column;gap:1px}
+.modes button small{color:var(--dim);font-size:11.5px;line-height:1.25}
+.modes button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+fieldset:disabled .x,fieldset:disabled .btn,fieldset:disabled .pickbtn.empty{display:none}
+fieldset:disabled .pickbtn{border-color:transparent;background:none;padding-left:2px}
+fieldset:disabled .in{border-color:transparent;background:none;appearance:none}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tpls button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.tpls button:hover{border-color:var(--accent)}
+.tpls small{color:var(--dim);font-size:12px;line-height:1.3}
+h4.sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:-8px}
+h4.sech .x{margin:0}
+.adds{display:flex;flex-wrap:wrap;gap:6px}
+.mctl{display:flex;gap:6px;align-items:center}
+table.t td.c{text-align:center;width:3em}
+.ro{font-size:12px;color:var(--dim);margin:0 0 -4px}
+button:disabled,select:disabled,input:disabled{cursor:default}
+#app.play .rbody{background:var(--raise)}
+#app.play fieldset>*:not(.ro){opacity:.55;filter:grayscale(1)}
+#app.play fieldset *{cursor:default}
+#app.play fieldset a[data-act=go]{cursor:pointer}
+#app.play fieldset .seg button.on,#app.play fieldset .modes button.on{background:var(--line);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app" class="edit">
+  <section class="left" id="left"></section>
+  <aside class="right" id="right"></aside>
+</div>
+<script>
+'use strict';
+// A UI-only prototype of the editor's layout: fake data, no sim. The left is
+// inventory and picker; the right panel is how everything works. Gear has no
+// modes: it's drawn from what it can do (on/off, options, knobs, actions), and
+// a template only fills in a new gear's starting setup.
+
+// ---------------------------------------------------------------- data
+const PAL = ['#000000', '#3a3a3a', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#0a84ff', '#5e5ce6', '#bf5af2', '#ff2d55', '#ffffff'];
+let uid_n = 0;
+const uid = () => 'u' + (++uid_n);
+
+function blank() { return { name: '', short: '', on: 5, off: 1, steps: [] }; }
+function mk_gear(o) {
+  return { ch: 1, configured: true, onoff: null, on: false, options: null, pick: 0, knobs: [], actions: [], ...o };
+}
+const S = {
+  gear: [
+    mk_gear({ id: 'amp', name: 'Amp', options: { send: 'pc', cc: 0, list: [{ name: 'Clean', n: 0 }, { name: 'Crunch', n: 1 }, { name: 'Lead', n: 2 }] },
+      knobs: [{ id: 'amp_vol', name: 'Volume', cc: 7, v: 100 }] }),
+    mk_gear({ id: 'drive', name: 'Drive', onoff: { cc: 20, on: 127, off: 0 }, knobs: [{ id: 'drv_gain', name: 'Gain', cc: 40, v: null }, { id: 'drv_lvl', name: 'Level', cc: 41, v: null }] }),
+    mk_gear({ id: 'boost', name: 'Boost', onoff: { cc: 21, on: 127, off: 0 } }),
+    mk_gear({ id: 'chorus', name: 'Chorus', onoff: { cc: 22, on: 127, off: 0 }, knobs: [{ id: 'cho_rate', name: 'Rate', cc: 42, v: null }] }),
+    mk_gear({ id: 'delay', name: 'Delay', onoff: { cc: 23, on: 127, off: 0 },
+      options: { send: 'cc', cc: 50, list: [{ name: 'Digital', n: 0 }, { name: 'Tape', n: 1 }, { name: 'Analog', n: 2 }] },
+      knobs: [{ id: 'dly_mix', name: 'Mix', cc: 30, v: 40 }, { id: 'dly_time', name: 'Time', cc: 31, v: 64 }],
+      actions: [{ id: 'tap', name: 'Tap tempo', type: 'cc', n: 64, v: 127, held: false }] }),
+    mk_gear({ id: 'reverb', name: 'Reverb', onoff: { cc: 24, on: 127, off: 0 }, on: true, knobs: [{ id: 'rev_mix', name: 'Mix', cc: 32, v: null }] }),
+    mk_gear({ id: 'keys', name: 'Keys', ch: 3, options: { send: 'pc', cc: 0, list: [{ name: 'Piano', n: 0 }, { name: 'Pad', n: 4 }, { name: 'Strings', n: 9 }] } }),
+    mk_gear({ id: 'daw', name: 'DAW', ch: 16, actions: [
+      { id: 'play', name: 'Play', type: 'cc', n: 115, v: 127, held: false }, { id: 'stop', name: 'Stop', type: 'cc', n: 116, v: 127, held: false },
+      { id: 'rec', name: 'Record', type: 'cc', n: 117, v: 127, held: false }, { id: 'marker', name: 'Next marker', type: 'cc', n: 118, v: 127, held: false }] }),
+  ],
+  groups: [
+    { id: 'verse', name: 'Verse', members: { amp: { pick: 0 }, drive: { on: false }, boost: { on: false }, chorus: { on: true }, delay: { on: false }, reverb: { on: true }, keys: { pick: 1 } } },
+    { id: 'bridge', name: 'Bridge', members: { amp: { pick: 1 }, drive: { on: true }, chorus: { on: false }, delay: { on: true, pick: 1 }, keys: { pick: 2 } } },
+    { id: 'solo', name: 'Solo', members: { amp: { pick: 2 }, drive: { on: true }, boost: { on: true }, chorus: { on: false }, delay: { on: true, pick: 0 } } },
+  ],
+  pages: [
+    { id: 'main', name: 'Main', switches: [
+    { name: 'Drive', short: 'DRV', on: 3, off: 1, steps: [{ kind: 'toggle', target: 'drive' }] },
+    { name: 'Boost', short: 'BST', on: 2, off: 1, steps: [{ kind: 'toggle', target: 'boost' }] },
+    { name: 'Chorus', short: 'CHO', on: 7, off: 1, steps: [{ kind: 'toggle', target: 'chorus' }] },
+    { name: 'Delay', short: 'DLY', on: 6, off: 1, steps: [{ kind: 'toggle', target: 'delay' }] },
+    { name: 'Reverb', short: 'VRB', on: 8, off: 1, steps: [{ kind: 'toggle', target: 'reverb' }] },
+    { name: 'Verse', short: 'VRS', on: 5, off: 1, steps: [{ kind: 'apply', target: 'verse' }] },
+    { name: 'Bridge', short: 'BRG', on: 5, off: 1, steps: [{ kind: 'apply', target: 'bridge' }] },
+    { name: 'Solo', short: 'SOLO', on: 10, off: 1, steps: [{ kind: 'apply', target: 'solo' }] },
+    { name: 'Next part', short: 'NEXT', on: 4, off: 1, steps: [{ kind: 'cycle', targets: ['verse', 'bridge', 'solo'], at: -1 }] },
+    blank(),
+    ] },
+    { id: 'fx', name: 'Effects', switches: [
+      { name: 'Delay', short: 'DLY', on: 6, off: 1, steps: [{ kind: 'toggle', target: 'delay' }] },
+      { name: 'Delay type', short: 'TYPE', on: 7, off: 1, steps: [{ kind: 'next', target: 'delay' }] },
+      { name: 'Tap', short: 'TAP', on: 4, off: 1, steps: [{ kind: 'action', target: 'delay', action: 'tap' }] },
+      { name: 'Chorus', short: 'CHO', on: 7, off: 1, steps: [{ kind: 'toggle', target: 'chorus' }] },
+      { name: 'Reverb', short: 'VRB', on: 8, off: 1, steps: [{ kind: 'toggle', target: 'reverb' }] },
+      { name: 'Mix half', short: 'MIX', on: 4, off: 1, steps: [{ kind: 'set', target: 'delay', knob: 'dly_mix', value: 64 }] },
+      blank(), blank(), blank(), blank(),
+    ] },
+    { id: 'keys', name: 'Keys + DAW', switches: [
+      { name: 'Piano', short: 'PNO', on: 9, off: 1, steps: [{ kind: 'pick', target: 'keys', opt: 0 }] },
+      { name: 'Pad', short: 'PAD', on: 9, off: 1, steps: [{ kind: 'pick', target: 'keys', opt: 1 }] },
+      { name: 'Strings', short: 'STR', on: 9, off: 1, steps: [{ kind: 'pick', target: 'keys', opt: 2 }] },
+      blank(), blank(),
+      { name: 'Play', short: 'PLAY', on: 5, off: 1, steps: [{ kind: 'action', target: 'daw', action: 'play' }] },
+      { name: 'Stop', short: 'STOP', on: 2, off: 1, steps: [{ kind: 'action', target: 'daw', action: 'stop' }] },
+      { name: 'Record', short: 'REC', on: 2, off: 1, steps: [{ kind: 'action', target: 'daw', action: 'rec' }] },
+      { name: 'Marker', short: 'MRK', on: 4, off: 1, steps: [{ kind: 'action', target: 'daw', action: 'marker' }] },
+      blank(),
+    ] },
+  ],
+  page: 0,          // the page the pedal is on: what Edit shows and Play starts from
+  // switches that are the same on every page, by index; a page's own one is kept underneath
+  shared: { 9: { name: 'Next page', short: 'PAGE', on: 11, off: 1, steps: [{ kind: 'page', to: 'next' }] } },
+  display: { state: true, log: true },   // the pedal's Display settings: show state, log MIDI
+  live: null,       // a passing status: a knob moving, a page change; gone at `until`
+  pedit: null,      // editing a switch's knobs with the encoder (hold the switch): { sw, gear, k }
+  exp: [
+    { name: 'Volume', gear: 'amp', knob: 'amp_vol', min: 0, max: 127, v: 100 },
+    { name: 'Delay mix', gear: 'delay', knob: 'dly_mix', min: 0, max: 90, v: 57 },
+  ],
+  enc: { name: 'Encoder', use: 'midi', gear: 'delay', knob: 'dly_time', min: 0, max: 127, v: 64,
+    push: [{ kind: 'action', target: 'delay', action: 'tap' }] },
+  sel: { t: 'switch', id: 9 },
+  hist: [],
+  mode: 'edit',
+  pick: null,       // { key, want, prompt, done(t, id), current } while the right panel asks for something
+  groupEdit: null,  // a group id while choosing what it controls
+  log: [],
+  screen: { big: '', small: 'Ready' },
+  flash: -1,
+  reserve: new Set(),
+};
+
+// The switches you see: the current page's, with the every-page ones on top.
+Object.defineProperty(S, 'switches', { get: () => S.pages[S.page].switches.map((s, i) => S.shared[i] ?? s) });
+const all_switches = () => [...Object.values(S.shared), ...S.pages.flatMap((p) => p.switches)];
+const page_switches = (p) => S.pages[p].switches.map((s, i) => S.shared[i] ?? s);
+const page_ix = (id) => S.pages.findIndex((p) => p.id === id);
+const goes_elsewhere = (p) => S.pages.length < 2 || page_switches(p).some((s) => s.steps.some((st) => st.kind === 'page'));
+// What the status shows, most pressing first: knobs being edited, then a passing change,
+// then (only while "show state" is on) where the pedal is: its page, or the group the rig matches.
+function status_now(resting = true) {
+  if (S.pedit) {
+    const g = gear(S.pedit.gear), k = g?.knobs[S.pedit.k];
+    if (k) return { title: `${g.name} ${k.name}`, value: k.v, sub: `Editing ${S.pedit.k + 1} of ${Math.min(3, g.knobs.length)} · push: next · any switch: done`, edit: true };
+  }
+  if (S.live && performance.now() < S.live.until) return S.live;
+  if (!resting) return null;
+  if (S.pages.length > 1) return { title: S.pages[S.page].name, sub: `Page ${S.page + 1} of ${S.pages.length}` };
+  const gr = S.groups.find((g) => matches(g.id));
+  return gr ? { title: gr.name, sub: 'The rig matches this group' } : null;
+}
+function show_live(st, ms) {
+  S.live = { ...st, until: performance.now() + ms };
+  clearTimeout(show_live.t); show_live.t = setTimeout(render, ms + 30);
+}
+const KINDS = [
+  ['toggle', 'Turn on and off'], ['on', 'Turn on'], ['off', 'Turn off'],
+  ['pick', 'Pick'], ['next', 'Next option'], ['prev', 'Previous option'],
+  ['set', 'Set a knob'], ['apply', 'Apply group'], ['cycle', 'Cycle through groups'], ['action', 'Trigger'], ['page', 'Go to page'],
+];
+const WANT = { toggle: 'onoff', on: 'onoff', off: 'onoff', pick: 'options', next: 'options', prev: 'options', action: 'action', set: 'knob', apply: 'group', cycle: 'group' };
+const WANT_TEXT = { onoff: 'gear that turns on and off', options: 'gear with options', action: 'gear with actions', knob: 'gear with a knob', group: 'a group' };
+const USES = [
+  ['midi', 'Sends MIDI', 'Turns a knob on your gear'],
+  ['scroll', 'Scrolls the log', 'Turning scrolls the MIDI log'],
+  ['brightness', 'Brightness', 'Turning sets the screen'],
+  ['page', 'Changes the page', 'Turning goes to the next or previous page'],
+];
+const knob = (name) => ({ id: uid(), name, cc: free_cc(), v: null });
+const act = (name, n) => ({ id: uid(), name, type: 'cc', n: n ?? free_cc(), v: 127, held: false });
+const TEMPLATES = [
+  ['effect', 'Effect pedal', 'On and off, a level knob', () => ({ onoff: { cc: free_cc(), on: 127, off: 0 }, knobs: [knob('Level')] })],
+  ['amp', 'Amp or modeler', 'Channels by program change, a volume knob', () => ({ options: { send: 'pc', cc: 0, list: [{ name: 'Clean', n: 0 }, { name: 'Crunch', n: 1 }, { name: 'Lead', n: 2 }] }, knobs: [knob('Volume')] })],
+  ['keys', 'Keyboard or synth', 'Sounds by program change', () => ({ options: { send: 'pc', cc: 0, list: [{ name: 'Piano', n: 0 }, { name: 'Pad', n: 1 }, { name: 'Strings', n: 2 }] } })],
+  ['daw', 'DAW', 'Play, stop and record', () => ({ actions: [act('Play'), act('Stop'), act('Record')] })],
+  ['looper', 'Looper', 'Record while held, play, undo, clear', () => ({ actions: [{ ...act('Record'), held: true }, act('Play'), act('Undo'), act('Clear')] })],
+  ['blank', 'Something else', 'Start empty and add what it can do', () => ({})],
+];
+
+// ---------------------------------------------------------------- helpers
+const $ = (q) => document.querySelector(q);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const gear = (id) => S.gear.find((g) => g.id === id);
+const group = (id) => S.groups.find((g) => g.id === id);
+const same = (a, b) => a && b && a.t === b.t && a.id === b.id;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const is_control = (t) => t === 'switch' || t === 'exp' || t === 'enc';
+const knob_of = (gid, kid) => gear(gid)?.knobs.find((k) => k.id === kid);
+function thing(t, id) {
+  if (t === 'page') return S.pages[page_ix(id)];
+  if (t === 'status') return S.display;
+  if (t === 'gear') return gear(id);
+  if (t === 'group') return group(id);
+  if (t === 'switch') return S.switches[id];
+  if (t === 'exp') return S.exp[id];
+  if (t === 'enc') return S.enc;
+}
+function label(t, id) {
+  const x = thing(t, id);
+  if (!x) return '?';
+  if (t === 'switch') return `Switch ${id + 1}` + (x.name ? `: ${x.name}` : '');
+  if (t === 'exp') return `Exp ${id + 1}` + (x.name ? `: ${x.name}` : '');
+  if (t === 'enc') return 'Encoder';
+  if (t === 'page') return `Page: ${x.name}`;
+  if (t === 'status') return 'Pedal screen';
+  return x.name;
+}
+function new_id(base) {
+  const id = base.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  let out = id, n = 2;
+  while (gear(out) || group(out)) out = id + '_' + n++;
+  return out;
+}
+function unique_name(base, list) {
+  let out = base, n = 2;
+  while (list.some((x) => x.name === out)) out = `${base} ${n++}`;
+  return out;
+}
+function free_cc() {
+  const used = new Set(S.reserve);
+  for (const g of S.gear) {
+    if (g.onoff) used.add(g.onoff.cc);
+    if (g.options?.send === 'cc') used.add(g.options.cc);
+    for (const k of g.knobs) used.add(k.cc);
+    for (const a of g.actions) if (a.type === 'cc') used.add(a.n);
+  }
+  let c = 20; while (used.has(c)) c++;
+  S.reserve.add(c);
+  return c;
+}
+function can(g, want) {
+  if (!g || !g.configured) return false;
+  if (want === 'onoff') return !!g.onoff;
+  if (want === 'options') return !!g.options;
+  if (want === 'action') return g.actions.length > 0;
+  if (want === 'knob') return g.knobs.length > 0;
+  return true;
+}
+function member_default(g) {
+  const m = {};
+  if (g.onoff) m.on = g.on;
+  if (g.options) m.pick = g.pick;
+  return m;
+}
+// A group is "on" when the rig is as it says: its light needs no memory of its own.
+function matches(gid) {
+  const gr = group(gid);
+  if (!gr) return false;
+  let checked = 0;
+  for (const [id, m] of Object.entries(gr.members)) {
+    const g = gear(id);
+    if (!g) continue;
+    if (g.onoff && m.on !== undefined) { checked++; if (g.on !== m.on) return false; }
+    if (g.options && m.pick !== undefined) { checked++; if (g.pick !== m.pick) return false; }
+    for (const [kid, v] of Object.entries(m.knobs ?? {})) { checked++; if (knob_of(id, kid)?.v !== v) return false; }
+  }
+  return checked > 0;
+}
+function steps_of(sel) {
+  if (sel?.t === 'switch') return S.switches[sel.id].steps;
+  if (sel?.t === 'exp' && S.exp[sel.id].mode === 'switch') return S.exp[sel.id].steps;
+  if (sel?.t === 'enc') return S.enc.push;
+  return [];
+}
+function step_targets(st) {
+  if (st.kind === 'cycle') return st.targets.map((id) => ['group', id]);
+  if (!st.target) return [];
+  return [[WANT[st.kind] === 'group' ? 'group' : 'gear', st.target]];
+}
+function control_links(t, id) {
+  const out = [];
+  if (t === 'switch' || t === 'enc') for (const st of steps_of({ t, id })) out.push(...step_targets(st));
+  if (t === 'exp' && S.exp[id].mode === 'switch') for (const st of S.exp[id].steps) out.push(...step_targets(st));
+  else if (t === 'exp' && S.exp[id].gear) out.push(['gear', S.exp[id].gear]);
+  if (t === 'enc' && S.enc.use === 'midi' && S.enc.gear) out.push(['gear', S.enc.gear]);
+  return out;
+}
+const CONTROLS = () => [...S.switches.map((_, i) => ['switch', i]), ['enc', 0], ...S.exp.map((_, j) => ['exp', j])];
+// Everything one thing is connected to: what lights up on the left.
+function links(sel) {
+  if (!sel) return [];
+  if (is_control(sel.t)) return control_links(sel.t, sel.id);
+  const out = [];
+  if (sel.t === 'group') for (const id of Object.keys(group(sel.id).members)) out.push(['gear', id]);
+  for (const [t, id] of CONTROLS()) if (control_links(t, id).some(([a, b]) => a === sel.t && b === sel.id)) out.push([t, id]);
+  if (sel.t === 'gear') for (const gr of S.groups) if (gr.members[sel.id]) out.push(['group', gr.id]);
+  return out;
+}
+function used_by(t, id) { return links({ t, id }).filter(([tt]) => !(t === 'group' && tt === 'gear')); }
+function switch_lit(i) {
+  const st = S.switches[i].steps[0];
+  if (!st) return false;
+  const g = gear(st.target);
+  switch (st.kind) {
+    case 'toggle': case 'on': case 'off': return !!g?.on;
+    case 'pick': return !!g && g.pick === st.opt;
+    case 'apply': return matches(st.target);
+    case 'cycle': return st.targets.some(matches);
+    case 'set': return !!g && knob_of(g.id, st.knob)?.v === (st.value ?? 64);
+    case 'page': return st.to === 'next' || st.to === 'prev' ? S.flash === i : S.pages[S.page].id === st.to;
+    default: return S.flash === i;
+  }
+}
+function lit_text(i) {
+  const st = S.switches[i].steps[0];
+  if (!st) return 'never';
+  const g = gear(st.target);
+  switch (st.kind) {
+    case 'toggle': case 'on': case 'off': return `while ${esc(g?.name ?? '?')} is on`;
+    case 'pick': return `while ${esc(g?.name ?? '?')} is on ${esc(g?.options?.list[st.opt ?? 0]?.name ?? '')}`;
+    case 'apply': return `while the rig matches ${esc(group(st.target)?.name ?? '?')}`;
+    case 'cycle': return 'while the rig matches any of its groups';
+    case 'set': return `while ${esc(g?.name ?? '?')} ${esc(knob_of(g?.id, st.knob)?.name ?? '')} is at ${st.value ?? 64}`;
+    case 'page': return st.to === 'next' || st.to === 'prev' ? 'briefly, when pressed' : `while the pedal is on ${esc(S.pages[page_ix(st.to)]?.name ?? '?')}`;
+    default: return 'briefly, when pressed';
+  }
+}
+// Steps whose gear lost what they need (an on/off, its options, an action) lose their target.
+function prune() {
+  const fix = (steps) => {
+    for (const st of steps) {
+      if (WANT[st.kind] === 'group' || !st.target) continue;
+      const g = gear(st.target);
+      if (!can(g, WANT[st.kind])) st.target = null;
+      else if (st.kind === 'action' && !g.actions.some((a) => a.id === st.action)) st.action = g.actions[0].id;
+      else if (st.kind === 'pick' && (st.opt ?? 0) >= g.options.list.length) st.opt = 0;
+      else if (st.kind === 'set' && !g.knobs.some((kn) => kn.id === st.knob)) st.knob = g.knobs[0].id;
+    }
+  };
+  for (const s of all_switches()) fix(s.steps);
+  fix(S.enc.push);
+  for (const gr of S.groups) for (const [id, m] of Object.entries(gr.members)) {
+    const g = gear(id);
+    if (!g) { delete gr.members[id]; continue; }
+    if (!g.onoff) delete m.on; else if (m.on === undefined) m.on = g.on;
+    if (!g.options) delete m.pick; else if (m.pick === undefined || m.pick >= g.options.list.length) m.pick = 0;
+    if (m.action && !g.actions.some((a) => a.id === m.action)) delete m.action;
+    for (const kid of Object.keys(m.knobs ?? {})) if (!knob_of(id, kid)) delete m.knobs[kid];
+  }
+  for (const c of [...S.exp, S.enc]) if (c.gear && !knob_of(c.gear, c.knob)) { const g = gear(c.gear); c.knob = g?.knobs[0]?.id ?? null; if (!c.knob) c.gear = null; }
+  for (const g of S.gear) if (g.options) g.pick = clamp(g.pick, 0, Math.max(0, g.options.list.length - 1));
+}
+
+// ---------------------------------------------------------------- left
+function pick_current(t, id) { return S.pick.current.some(([a, b]) => a === t && b === id); }
+function pick_ok(t, id) {
+  const w = S.pick.want;
+  if (w === 'group') return t === 'group';
+  return t === 'gear' && can(gear(id), w);
+}
+function item_cls(t, id, rel) {
+  if (S.pick) return pick_ok(t, id) ? (pick_current(t, id) ? 'target current' : 'target') : 'dimmed';
+  if (S.groupEdit) {
+    if (t !== 'gear') return 'dimmed';
+    if (!gear(id).configured) return 'dimmed';
+    return group(S.groupEdit).members[id] ? 'member' : 'out';
+  }
+  if (same(S.sel, { t, id })) return 'sel';
+  if (rel.has(t + ':' + id)) return 'rel';
+  return '';
+}
+function chip_html(g, rel) {
+  const cls = item_cls('gear', g.id, rel);
+  const at = `data-t="gear" data-id="${g.id}"`;
+  if (!g.configured) return `<button class="chip unset ${cls}" ${at}><span class="ct"><b>${esc(g.name)}</b></span><small>Not set up yet</small></button>`;
+  const head = `<span class="ct">${g.onoff ? `<i class="led ${g.on ? 'on' : ''}" title="${g.on ? 'On' : 'Off'}"></i>` : ''}<b>${esc(g.name)}</b></span>`;
+  const lcd = g.options ? `<span class="lcd" title="${esc(g.options.list.map((o) => o.name).join(', '))}">${esc(g.options.list[g.pick]?.name ?? '—')}</span>` : '';
+  const kn = g.knobs.length ? `<span class="kns">${g.knobs.slice(0, 4).map((k) => `<i class="kn ${k.v == null ? 'unk' : ''}" style="--a:${k.v == null ? 0 : Math.round(-135 + 270 * k.v / 127)}deg" title="${esc(k.name)}${k.v == null ? ': not sent yet' : ': ' + k.v}"></i>`).join('')}${g.knobs.length > 4 ? `<em>+${g.knobs.length - 4}</em>` : ''}</span>` : '';
+  const quiet = !g.onoff && !g.options && !g.knobs.length;
+  const acts = quiet && g.actions.length ? `<small>${g.actions.length} action${g.actions.length === 1 ? '' : 's'}</small>` : '';
+  const none = quiet && !g.actions.length ? '<small>Does nothing yet</small>' : '';
+  return `<button class="chip ${cls}" ${at}>${head}${lcd}${kn}${acts}${none}</button>`;
+}
+function left_html() {
+  const rel = new Set(links(S.sel).map(([t, id]) => t + ':' + id));
+  const pill = (gr) => `<button class="pill ${item_cls('group', gr.id, rel)}" data-t="group" data-id="${gr.id}"><i class="dot ${matches(gr.id) ? 'lit' : ''}"></i>${esc(gr.name)}</button>`;
+  const sw = (s, i) => {
+    const lit = switch_lit(i);
+    const c = lit ? PAL[s.on] : (PAL[s.off] === '#000000' ? '#111' : PAL[s.off]);
+    const all = S.pages.length > 1 && S.shared[i] ? '<small class="all">ALL PAGES</small>' : '';
+    return `<button class="sw ${item_cls('switch', i, rel)} ${S.flash === i ? 'down' : ''}" data-t="switch" data-id="${i}" title="Footswitch ${i + 1}${all ? ', the same on every page' : ''}${S.mode === 'play' ? ' (key ' + ((i + 1) % 10) + ')' : ''}"><i class="ring" style="--c:${c};--g:${lit ? 1 : 0}"></i><span>${esc(s.short || '—')}</span>${all}</button>`;
+  };
+  const ex = (e, j) => e.mode === 'switch'
+    ? `<div class="exp ${item_cls('exp', j, rel)}" data-t="exp" data-id="${j}"><span>EXP ${j + 1} · ${esc(e.name || 'unused')}</span><button class="toe ${S.flash === 'e' + j ? 'down' : ''}" title="${S.mode === 'play' ? 'Press the toe switch' : 'A toe switch'}">TOE</button><output></output></div>`
+    : `<label class="exp ${item_cls('exp', j, rel)}" data-t="exp" data-id="${j}"><span>EXP ${j + 1} · ${esc(e.name || 'unused')}</span><input type="range" min="0" max="127" value="${e.v}" data-act="exp-move" data-id="${j}"><output>${e.v}</output></label>`;
+  const e = S.enc, k = knob_of(e.gear, e.knob);
+  const tag = e.use === 'midi'
+    ? `<em class="midi">MIDI</em><small>${k ? esc(gear(e.gear).name + ' ' + k.name) : 'nothing yet'}</small>`
+    : `<small>${e.use === 'scroll' ? 'scrolls log' : e.use === 'page' ? 'changes page' : 'brightness'}</small>`;
+  const enc = `<button class="encctl ${item_cls('enc', 0, rel)}" data-t="enc" data-id="0" title="The encoder${S.mode === 'play' ? ': scroll over it to turn it' : ''}"><i class="encknob" style="--a:${Math.round(-135 + 270 * e.v / 127)}deg"></i><span class="enct"><b>ENC</b>${tag}</span></button>`;
+  return `
+  <div class="bar"><span class="brand">iCap'n</span><span class="docname">My rig</span><span class="grow"></span>
+    <button class="btn" data-act="add-group">+ Group</button><button class="btn" data-act="add-gear">+ Gear</button></div>
+  <div class="sec"><h6>Groups</h6><div class="pills">${S.groups.map(pill).join('') || '<span class="empty">No groups yet</span>'}</div></div>
+  <div class="sec"><h6>Gear</h6><div class="chips">${S.gear.map((g) => chip_html(g, rel)).join('') || '<span class="empty">No gear yet</span>'}</div></div>
+  <div class="sec"><h6>Pedal</h6><div class="pedal ${S.mode === 'play' ? 'playing' : ''}">
+    <button class="statusctl ${item_cls('status', 0, rel)}" data-t="status" data-id="0" title="The pedal's screen"><b>${esc(strip_text())}</b><small>screen</small></button><div class="sws">${S.switches.map(sw).join('')}</div>
+    <div class="ctlrow"><div class="exps">${S.exp.map(ex).join('')}</div>${enc}</div></div>${tabs_html(rel)}</div>
+  <svg class="lines" id="lines"></svg>`;
+}
+function strip_text() {
+  const st = status_now(S.display.state);
+  return st ? st.title + (st.value != null ? '  ' + st.value : '') : (S.display.log ? 'MIDI log' : ' ');
+}
+function tabs_html(rel) {
+  const sel = S.sel;
+  const uses = (p) => sel && (sel.t === 'gear' || sel.t === 'group') &&
+    page_switches(p).some((s) => s.steps.some((st) => step_targets(st).some(([t, id]) => t === sel.t && id === sel.id)));
+  const tab = (pg, p) => {
+    const cls = [p === S.page ? 'on' : '', same(sel, { t: 'page', id: pg.id }) ? 'sel' : '', p !== S.page && uses(p) ? 'rel' : ''].join(' ');
+    const warn = goes_elsewhere(p) ? '' : '<span class="warn" title="No switch on this page goes to another page">!</span>';
+    return `<button class="ptab ${cls}" data-act="page-tab" data-n="${p}">${esc(pg.name)}${warn}</button>`;
+  };
+  if (S.pages.length < 2) return `<div class="pages"><button class="ptab add" data-act="page-add" title="Another set of switch assignments, switched with a “Go to page” step">+ Page</button></div>`;
+  return `<div class="pages"><span class="plabel">Pages</span>${S.pages.map(tab).join('')}<button class="ptab add" data-act="page-add" title="Add a page">+</button></div>`;
+}
+function el_for(t, id) { return document.querySelector(`#left [data-t="${t}"][data-id="${id}"]`); }
+function draw_lines() {
+  const svg = $('#lines'), left = $('#left');
+  svg.setAttribute('width', left.scrollWidth); svg.setAttribute('height', left.scrollHeight);
+  if (!S.sel || S.pick || S.groupEdit) { svg.innerHTML = ''; return; }
+  const r0 = left.getBoundingClientRect();
+  const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - r0.left + left.scrollLeft, y: r.top - r0.top + left.scrollTop, w: r.width, h: r.height }; };
+  // Lines run from a pedal control to what it controls; a group's members only light up.
+  const pairs = [];
+  const src = S.sel;
+  if (is_control(src.t)) for (const l of links(src)) pairs.push([[src.t, src.id], l]);
+  else for (const l of links(src)) if (is_control(l[0])) pairs.push([l, [src.t, src.id]]);
+  let out = '';
+  for (const [a, b] of pairs) {
+    const ea = el_for(a[0], a[1]), eb = el_for(b[0], b[1]);
+    if (!ea || !eb) continue;
+    const A = box(ea), B = box(eb);
+    const x1 = A.x + A.w / 2, y1 = A.y + (a[0] === 'switch' ? 4 : A.h / 2);
+    const x2 = B.x + B.w / 2, y2 = B.y + B.h;
+    const dy = Math.max(40, (y1 - y2) / 2);
+    out += `<path d="M${x1},${y1} C${x1},${y1 - dy} ${x2},${y2 + dy} ${x2},${y2}"/><circle cx="${x2}" cy="${y2}" r="3"/>`;
+  }
+  svg.innerHTML = out;
+}
+
+// ---------------------------------------------------------------- the sim strip
+function crumbs_html() {
+  if (!S.sel) return '<div class="crumbs"><b>Nothing selected</b></div>';
+  const back = S.hist.length ? `<button class="btn link" data-act="back" title="Back">‹</button>` : '';
+  const trail = S.hist.slice(-2).map((h, k, arr) => `<a data-act="crumb" data-k="${S.hist.length - arr.length + k}">${esc(label(h.t, h.id))}</a> ›`).join(' ');
+  return `${back}<div class="crumbs">${trail} <b>${esc(label(S.sel.t, S.sel.id))}</b></div>`;
+}
+function banner_html() {
+  if (S.pick) {
+    const many = S.pick.want === 'group' && S.pick.cycle;
+    const now = S.pick.current.length ? (many ? 'The ones marked “now” are already in it. ' : 'The one marked “now” is what it has. ') : '';
+    return `<div class="banner" id="banner"><p>${S.pick.prompt}<br><small>${now}Click one on the left, or + ${S.pick.want === 'group' ? 'Group' : 'Gear'} to make a new one. Esc cancels.</small></p><button class="btn" data-act="pick-cancel">Cancel</button></div>`;
+  }
+  if (S.groupEdit) return `<div class="banner" id="banner"><p>Choosing what <b>${esc(group(S.groupEdit).name)}</b> controls: click gear on the left to add or take it out.</p><button class="btn primary" data-act="group-done">Done</button></div>`;
+  return '';
+}
+function log_html() { return '<h6>MIDI out</h6>' + (S.log.slice(-60).reverse().map((l) => `<div>${esc(l)}</div>`).join('') || '<div>Nothing sent yet</div>'); }
+function sim_html() {
+  if (S.simClosed) return `<div class="simbar"><h6>Pedal screen</h6><span class="mono">${esc(S.log.at(-1) ?? '')}</span><button class="simclose" data-act="sim-toggle" title="Show the pedal's screen">▸ Show</button></div>`;
+  return `<div class="sim"><div><canvas id="screen" width="240" height="240"></canvas>
+    <div class="enc"><button data-act="enc" data-v="-1" title="Turn left">↺</button><button data-act="enc" data-v="0" title="Push">●</button><button data-act="enc" data-v="1" title="Turn right">↻</button></div>
+    <div class="simnote">${S.mode === 'edit' ? 'Follows the editor · scroll to look' : 'The pedal · menus off'}</div></div>
+    <div class="log" id="log">${log_html()}</div><button class="simclose" data-act="sim-toggle" title="Hide the pedal's screen">▾ Hide</button></div>`;
+}
+// What the pedal's own screen shows. In Edit it follows the editor with two
+// commands only: go to a screen when the selection changes (the settings
+// screen of the control being edited, the Controls list for gear, home for a
+// group), and reload the config and redraw after every change.
+function std_switch(s) {
+  if (!s.steps.length) return 'disabled';
+  if (S.pages.length > 1 && !Object.values(S.shared).includes(s)) return 'advanced';
+  const st = s.steps[0], g = gear(st.target);
+  if (s.steps.length === 1 && st.kind === 'toggle' && g?.onoff) return 'standard';
+  return 'advanced';
+}
+const ADV_ROWS = [{ label: 'Set up in the editor' }, { label: '(web or app)' }, { label: 'Make standard...' }];
+function sim_view() {
+  const sel = S.sel;
+  if (S.mode === 'play' || !sel || sel.t === 'group' || sel.t === 'page' || sel.t === 'status') return { kind: 'home', title: 'home' };
+  if (sel.t === 'switch') {
+    const s = S.switches[sel.id], k = std_switch(s);
+    const rows = [{ label: 'Name', value: s.name || `Switch ${sel.id + 1}` }, { label: 'Short name', value: s.short || 'none' }];
+    if (k === 'advanced') rows.push(...ADV_ROWS);
+    else {
+      rows.push({ label: 'Mode', value: k === 'standard' ? 'toggle' : 'disabled' });
+      if (k === 'standard') {
+        const g = gear(s.steps[0].target);
+        rows.push({ label: 'CC Channel', value: String(g.ch) }, { label: 'CC', value: String(g.onoff.cc) }, { label: 'Extra message', value: 'disabled' });
+      }
+      rows.push({ label: 'Feedback', value: 'auto' }, { label: 'On color', value: '#' + (s.on + 1), color: PAL[s.on] }, { label: 'Off color', value: '#' + (s.off + 1), color: PAL[s.off] });
+    }
+    return { kind: 'list', title: `Footswitch ${sel.id + 1}`, rows };
+  }
+  if (sel.t === 'exp' || sel.t === 'enc') {
+    const c = sel.t === 'exp' ? S.exp[sel.id] : S.enc, k = knob_of(c.gear, c.knob), g = gear(c.gear);
+    const rows = [{ label: 'Name', value: c.name || `Exp ${sel.id + 1}` }];
+    if (sel.t === 'exp' && c.mode === 'switch') rows.push({ label: 'Mode', value: 'toe switch' }, ...ADV_ROWS);
+    else if (sel.t === 'enc' && c.use !== 'midi') rows.push({ label: 'Turning', value: c.use === 'scroll' ? 'scroll log' : c.use === 'page' ? 'page' : 'brightness' });
+    else if (!k) rows.push({ label: 'Mode', value: 'disabled' });
+    else rows.push({ label: 'Mode', value: sel.t === 'enc' ? 'absolute' : 'continuous' }, { label: 'Channel', value: String(g.ch) }, { label: 'CC', value: String(k.cc) }, { label: 'Min', value: String(c.min) }, { label: 'Max', value: String(c.max) });
+    return { kind: 'list', title: sel.t === 'enc' ? 'Encoder' : `Expression ${sel.id + 1}`, rows };
+  }
+  // gear: the Controls list, with the controls that use it marked
+  const uses = new Set(links(sel).map(([t, id]) => t + ':' + id));
+  const rows = S.switches.map((s, i) => {
+    const k = std_switch(s);
+    return { label: `${i + 1}  ${s.short || s.name || '—'}`, value: k === 'standard' ? `CC ${gear(s.steps[0].target).onoff.cc}` : k === 'advanced' ? 'adv' : 'off', mark: uses.has('switch:' + i) };
+  });
+  const ek = knob_of(S.enc.gear, S.enc.knob);
+  rows.push({ label: 'Encoder', value: S.enc.use === 'midi' ? (ek ? `CC ${ek.cc}` : 'off') : S.enc.use === 'scroll' ? 'log' : 'bright', mark: uses.has('enc:0') && S.enc.use === 'midi' && S.enc.gear === sel.id });
+  rows.push({ label: 'Encoder push', value: S.enc.push.length ? 'adv' : 'off', mark: S.enc.push.some((st) => step_targets(st).some(([, id]) => id === sel.id)) });
+  S.exp.forEach((e, j) => { const k = knob_of(e.gear, e.knob); rows.push({ label: `Exp ${j + 1}  ${e.name}`, value: k ? `CC ${k.cc}` : 'off', mark: uses.has('exp:' + j) }); });
+  return { kind: 'list', title: 'Controls', rows };
+}
+const VIS = 7;
+function draw_screen() {
+  const c = $('#screen');
+  if (!c) return;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 240, 240);
+  const v = sim_view();
+  const view_key = v.title + S.sel?.t + S.sel?.id;
+  if (view_key !== S.simView) { S.simView = view_key; S.simCursor = Math.max(0, (v.rows ?? []).findIndex((r) => r.mark)); }
+  if (v.kind === 'home') draw_home(x);
+  else {
+    S.simCursor = clamp(S.simCursor, 0, v.rows.length - 1);
+    x.fillStyle = '#15171b'; x.fillRect(0, 0, 240, 34);
+    x.fillStyle = '#fff'; x.font = '700 16px Archivo, sans-serif'; x.textAlign = 'left'; x.fillText(v.title, 12, 23, 216);
+    const first = clamp(S.simCursor - 3, 0, Math.max(0, v.rows.length - VIS));
+    v.rows.slice(first, first + VIS).forEach((r, k) => {
+      const y = 40 + k * 28, i = first + k;
+      let ink = r.value === undefined ? '#8b8f96' : '#ddd';
+      if (i === S.simCursor) { x.fillStyle = '#ff8a1f'; x.beginPath(); x.roundRect(5, y, 226, 25, 5); x.fill(); ink = '#1a0f04'; }
+      else if (r.mark) { x.fillStyle = '#3d2710'; x.beginPath(); x.roundRect(5, y, 226, 25, 5); x.fill(); ink = '#fff'; }
+      x.fillStyle = ink; x.font = '15px Archivo, sans-serif'; x.textAlign = 'left'; x.fillText(r.label, 13, y + 18, 140);
+      if (r.color) { x.fillStyle = r.color; x.beginPath(); x.arc(220, y + 12.5, 7, 0, 7); x.fill(); x.strokeStyle = '#666'; x.stroke(); }
+      x.fillStyle = ink; x.textAlign = 'right'; x.fillText(r.value ?? '', r.color ? 206 : 224, y + 18, 90);
+    });
+    if (v.rows.length > VIS) {
+      const h = 196 * VIS / v.rows.length, top = 40 + 196 * first / v.rows.length;
+      x.fillStyle = '#444'; x.fillRect(235, top, 3, h);
+    }
+  }
+  if (S.simToast) {
+    x.fillStyle = 'rgba(20,20,20,.92)'; x.beginPath(); x.roundRect(30, 96, 180, 48, 10); x.fill();
+    x.fillStyle = '#fff'; x.font = '600 15px Archivo, sans-serif'; x.textAlign = 'center'; x.fillText(S.simToast, 120, 126, 170);
+  }
+}
+function draw_status(x, st, y, h, big) {
+  // one status: a title, a knob's value as a bar, a line under it
+  x.textAlign = 'center';
+  x.fillStyle = st.edit ? '#ff8a1f' : '#fff';
+  const f = big ? 34 : 20;
+  x.font = `800 ${f}px Archivo, sans-serif`;
+  x.fillText(st.title.toUpperCase(), 120, y + (big ? h * .38 : 24), 228);
+  if (st.value != null) {
+    const by = y + (big ? h * .5 : 32), bh = big ? 12 : 6;
+    x.fillStyle = '#2a2a2a'; x.fillRect(20, by, 200, bh);
+    x.fillStyle = '#ff8a1f'; x.fillRect(20, by, 200 * st.value / 127, bh);
+    x.fillStyle = '#fff'; x.font = `700 ${big ? 30 : 13}px "JetBrains Mono", monospace`;
+    if (big) x.fillText(String(st.value), 120, by + bh + 36);
+    else { x.textAlign = 'right'; x.fillText(String(st.value), 232, y + 24); x.textAlign = 'center'; }
+  }
+  if (st.sub) { x.fillStyle = '#9a9a9a'; x.font = `${big ? 14 : 11}px Archivo, sans-serif`; x.fillText(st.sub, 120, y + h - (big ? 14 : 6), 228); }
+}
+function draw_log(x, y0, y1) {
+  x.font = '11px "JetBrains Mono", monospace'; x.textAlign = 'left';
+  const n = Math.floor((y1 - y0) / 15), lines = S.log.slice(-n);
+  lines.forEach((l, k) => { x.fillStyle = k === lines.length - 1 ? '#ddd' : '#8b8f96'; x.fillText('› ' + l.replace(/ {2,}.*/, ''), 6, y0 + 12 + k * 15, 228); });
+  if (!lines.length) { x.fillStyle = '#555'; x.fillText('No MIDI yet', 6, y0 + 12); }
+}
+function draw_home(x) {
+  const d = S.display;
+  if (d.state) {
+    // the switches: two rows of five cells, as the pedal's "show state"
+    S.switches.forEach((sw, i) => {
+      const cx = 3 + (i % 5) * 47, cy = 3 + Math.floor(i / 5) * 29, lit = switch_lit(i);
+      x.fillStyle = lit ? PAL[sw.on] : '#1c1c1c'; x.beginPath(); x.roundRect(cx, cy, 44, 26, 4); x.fill();
+      x.fillStyle = lit && [4, 11].includes(sw.on) ? '#111' : '#eee'; x.font = '600 11px "JetBrains Mono", monospace'; x.textAlign = 'center';
+      x.fillText(sw.short || '', cx + 22, cy + 17, 40);
+    });
+    const st = status_now(true);
+    if (d.log) {
+      x.fillStyle = '#111'; x.fillRect(0, 62, 240, 56);
+      if (st) draw_status(x, st, 62, 56, false);
+      draw_log(x, 122, 240);
+    } else if (st) draw_status(x, st, 62, 178, true);
+    return;
+  }
+  // show state off: the log, or nothing; a passing status still shows until it's done
+  if (d.log) draw_log(x, 0, 240);
+  const st = status_now(false);
+  if (st) {
+    x.fillStyle = 'rgba(12,12,12,.96)'; x.fillRect(0, d.log ? 0 : 40, 240, d.log ? 60 : 160);
+    draw_status(x, st, d.log ? 2 : 40, d.log ? 58 : 160, !d.log);
+  }
+}
+function sim_toast(t) {
+  S.simToast = t; draw_screen();
+  clearTimeout(sim_toast.t); sim_toast.t = setTimeout(() => { S.simToast = null; draw_screen(); }, 900);
+}
+
+// ---------------------------------------------------------------- right: details
+function sel_select(k, opts, cur, act_name, extra = '') {
+  return `<select class="in" data-act="${act_name}" data-k="${k}" ${extra}>${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+}
+function go_link(t, id, text) { return `<a data-act="go" data-t="${t}" data-id="${id}">${esc(text ?? label(t, id))}</a>`; }
+function picking(k) { return S.pick && S.pick.key === k; }
+
+function steps_html(steps) {
+  const step = (st, k) => {
+    let body = sel_select(k, KINDS, st.kind, 'step-kind');
+    if (st.kind === 'page') {
+      body += sel_select(k, [['next', 'Next page'], ['prev', 'Previous page'], ...S.pages.map((p) => [p.id, p.name])], st.to, 'step-to');
+    } else if (st.kind === 'cycle') {
+      body += st.targets.map((g, n) => `<span class="tchip">${go_link('group', g)}<button class="x" data-act="cyc-rm" data-k="${k}" data-n="${n}" title="Take out">×</button></span>`).join('');
+      body += `<button class="pickbtn empty ${picking('s' + k) ? 'active' : ''}" data-act="pick" data-k="${k}">+ group</button>`;
+    } else {
+      const t = WANT[st.kind] === 'group' ? 'group' : 'gear';
+      const x = st.target && thing(t, st.target);
+      body += `<button class="pickbtn ${x ? '' : 'empty'} ${picking('s' + k) ? 'active' : ''}" data-act="pick" data-k="${k}" title="Click, then pick on the left">${x ? esc(x.name) : `Pick ${t === 'group' ? 'a group' : 'gear'}…`}</button>`;
+      if (x && st.kind === 'pick') body += sel_select(k, x.options.list.map((o, n) => [n, o.name]), st.opt ?? 0, 'step-opt');
+      if (x && st.kind === 'action') body += sel_select(k, x.actions.map((a) => [a.id, a.name]), st.action, 'step-action');
+      if (x && st.kind === 'set') body += sel_select(k, x.knobs.map((kn) => [kn.id, kn.name]), st.knob, 'step-knob') + `to <input class="in num" type="number" min="0" max="127" data-act="step-val" data-k="${k}" value="${st.value ?? 64}">`;
+    }
+    body += `<button class="x" data-act="step-rm" data-k="${k}" title="Remove this step">✕</button>`;
+    return `<div class="step">${body}</div>`;
+  };
+  return `<div class="steps">${steps.map(step).join('') || '<p class="hint">Does nothing yet.</p>'}</div>
+    <div><button class="btn" data-act="step-add">+ Add a step</button></div>`;
+}
+
+function switch_html(i) {
+  const s = S.switches[i];
+  const sw = (which) => `<div class="swatches">${PAL.map((c, n) => `<button class="swatch ${s[which] === n ? 'on' : ''}" style="background:${c}" data-act="color" data-w="${which}" data-n="${n}" title="Colour ${n + 1}"></button>`).join('')}</div>`;
+  return `
+    <div class="kind">Footswitch ${i + 1}${S.pages.length > 1 ? (S.shared[i] ? ' · every page' : ' · ' + esc(S.pages[S.page].name)) : ''}</div>
+    <input class="in name" data-act="sw-name" value="${esc(s.name)}" placeholder="Switch ${i + 1}">
+    <label class="field">On the pedal <input class="in short" maxlength="5" data-act="sw-short" value="${esc(s.short)}"></label>
+    ${S.pages.length > 1 ? `<label class="field"><input type="checkbox" data-act="sw-shared" ${S.shared[i] ? 'checked' : ''}> The same on every page</label>
+      ${S.shared[i] ? `<p class="hint">Each page’s own switch ${i + 1} is kept, and comes back if you turn this off.</p>` : ''}` : ''}
+    <h4>When pressed</h4>
+    ${steps_html(s.steps)}
+    <h4>Light</h4>
+    <p class="hint">Lit ${lit_text(i)}.</p>
+    <div class="light"><span>Lit</span>${sw('on')}<span>Unlit</span>${sw('off')}</div>
+    <div class="danger-zone"><button class="btn danger" data-act="sw-clear">Clear this switch</button></div>`;
+}
+
+function used_html(t, id) {
+  const u = used_by(t, id);
+  // switches on other pages (not the every-page ones, which are already listed)
+  const other = [];
+  S.pages.forEach((pg, p) => {
+    if (p === S.page) return;
+    pg.switches.forEach((s, i) => {
+      if (!S.shared[i] && s.steps.some((st) => step_targets(st).some(([a, b]) => a === t && b === id))) other.push([p, i, s]);
+    });
+  });
+  if (!u.length && !other.length) return '<p class="hint">Nothing uses it yet.</p>';
+  return `<ul class="used">${u.map(([tt, ii]) => `<li>${go_link(tt, ii)}${tt === 'group' ? ' (in it)' : ''}</li>`).join('')}
+    ${other.map(([p, i, s]) => `<li><a data-act="go-sw" data-p="${p}" data-i="${i}">Switch ${i + 1}${s.name ? ': ' + esc(s.name) : ''}</a> <span class="hint">on ${esc(S.pages[p].name)}</span></li>`).join('')}</ul>`;
+}
+function page_html(id) {
+  const p = page_ix(id), pg = S.pages[p];
+  const sws = page_switches(p).map((s, i) => [s, i]).filter(([s]) => s.steps.length || s.name);
+  const stuck = goes_elsewhere(p) ? '' : `<p class="warn-box">No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” step, or make one the same on every page.</p>`;
+  return `
+    <div class="kind">Page ${p + 1} of ${S.pages.length}</div>
+    <input class="in name" data-act="pg-name" value="${esc(pg.name)}" placeholder="Page ${p + 1}">
+    ${stuck}
+    <h4>Switches</h4>
+    <ul class="used">${sws.map(([s, i]) => `<li>${go_link('switch', i, `${i + 1}  ${s.name || s.short || '—'}`)}${S.shared[i] ? ' <span class="hint">every page</span>' : ''}</li>`).join('') || '<li class="hint">None set up yet.</li>'}</ul>
+    <p class="hint">The expression pedals and the encoder are the same on every page.</p>
+    <h4>Order</h4>
+    <div><button class="btn" data-act="pg-move" data-v="-1" ${p === 0 ? 'disabled' : ''}>‹ Earlier</button> <button class="btn" data-act="pg-move" data-v="1" ${p === S.pages.length - 1 ? 'disabled' : ''}>Later ›</button></div>
+    <p class="hint">“Next page” and “Previous page” go in this order, and wrap around.</p>
+    ${S.pages.length > 1 ? '<div class="danger-zone"><button class="btn danger" data-act="pg-del">Delete this page</button></div>' : ''}`;
+}
+function status_html() {
+  const d = S.display;
+  const tick = (k, t, h) => `<label class="field"><input type="checkbox" data-act="disp" data-k="${k}" ${d[k] ? 'checked' : ''}> ${t}</label><p class="hint">${h}</p>`;
+  const layout = d.state && d.log ? 'the switches, then a status line, then the MIDI log'
+    : d.state ? 'the switches, then the status in big letters you can read standing up'
+    : d.log ? 'the MIDI log' : 'nothing until something happens';
+  return `
+    <div class="kind">Pedal screen</div>
+    <h4>Home screen</h4>
+    ${tick('state', 'Show state', 'The switches’ names and colours, and a status: the page it’s on, or the group the rig matches.')}
+    ${tick('log', 'Log MIDI', 'What the pedal sends and hears.')}
+    <p class="hint">Now: ${layout}.</p>
+    <h4>Always shown</h4>
+    <p class="hint">Whatever these say, the screen shows a knob while you move it or edit it (hold a switch), and the page when it changes, then goes back.</p>
+    <p class="hint">These are the pedal’s own Display settings, also on the pedal under Setup.</p>`;
+}
+
+const ch_select = (cur) => sel_select('', Array.from({ length: 16 }, (_, n) => [n + 1, String(n + 1)]), cur, 'g-ch');
+const sec_head = (title, cap) => `<h4 class="sech">${title}${cap ? `<button class="x" data-act="cap-rm" data-v="${cap}" title="It can't do this">✕</button>` : ''}</h4>`;
+
+function gear_html(id) {
+  const g = gear(id);
+  const head = `<div class="kind">Gear</div><input class="in name" data-act="g-name" value="${esc(g.name)}">`;
+  const del = `<div class="danger-zone"><button class="btn danger" data-act="g-del">Delete ${esc(g.name)}</button></div>`;
+  if (!g.configured) {
+    return `${head}<h4>What is it?</h4><p class="hint">Picks a starting point. You can change everything afterwards.</p>
+      <div class="tpls">${TEMPLATES.map(([k, t, d]) => `<button data-act="tpl" data-v="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${del}`;
+  }
+  let out = `${head}<label class="field">MIDI channel ${ch_select(g.ch)}</label>`;
+  if (g.onoff) out += `${sec_head('On and off', 'onoff')}
+    <div class="field"><span class="mono">CC</span><input class="in num" type="number" data-act="oo-cc" value="${g.onoff.cc}">
+      on <input class="in num" type="number" data-act="oo-on" value="${g.onoff.on}"> off <input class="in num" type="number" data-act="oo-off" value="${g.onoff.off}"></div>`;
+  if (g.options) out += `${sec_head('Options', 'options')}
+    <label class="field">Picks with ${sel_select('', [['pc', 'Program change'], ['cc', 'CC']], g.options.send, 'op-send')}${g.options.send === 'cc' ? `<input class="in num" type="number" data-act="op-cc" value="${g.options.cc}">` : ''}</label>
+    <table class="t"><tr><th>Option</th><th>${g.options.send === 'pc' ? 'Program' : 'Value'}</th><th></th></tr>
+    ${g.options.list.map((o, n) => `<tr><td><input class="in" data-act="opt-name" data-n="${n}" value="${esc(o.name)}"></td><td class="n"><input class="in num" type="number" data-act="opt-n" data-n="${n}" value="${o.n}"></td><td><button class="x" data-act="opt-rm" data-n="${n}">✕</button></td></tr>`).join('')}</table>
+    <div><button class="btn" data-act="opt-add">+ Option</button></div>`;
+  if (g.knobs.length) out += `${sec_head('Knobs')}
+    <table class="t"><tr><th>Knob</th><th>CC</th><th></th></tr>
+    ${g.knobs.map((k, n) => `<tr><td><input class="in" data-act="kn-name" data-n="${n}" value="${esc(k.name)}"></td><td class="n"><input class="in num" type="number" data-act="kn-cc" data-n="${n}" value="${k.cc}"></td><td><button class="x" data-act="kn-rm" data-n="${n}">✕</button></td></tr>`).join('')}</table>`;
+  if (g.actions.length) out += `${sec_head('Actions')}
+    <table class="t"><tr><th>Action</th><th>Sends</th><th>#</th><th>Value</th><th title="Sends again with 0 when you let go">Held</th><th></th></tr>
+    ${g.actions.map((a, n) => `<tr><td><input class="in" data-act="act-name" data-n="${n}" value="${esc(a.name)}"></td>
+      <td>${sel_select(n, [['cc', 'CC'], ['pc', 'PC'], ['note', 'Note']], a.type, 'act-type')}</td>
+      <td class="n"><input class="in num" type="number" data-act="act-n" data-n="${n}" value="${a.n}"></td>
+      <td class="n"><input class="in num" type="number" data-act="act-v" data-n="${n}" value="${a.v}"></td>
+      <td class="c"><input type="checkbox" data-act="act-held" data-n="${n}" ${a.held ? 'checked' : ''}></td>
+      <td><button class="x" data-act="act-rm" data-n="${n}">✕</button></td></tr>`).join('')}</table>`;
+  const adds = [
+    g.onoff ? '' : '<button class="btn" data-act="cap-add" data-v="onoff">+ On and off</button>',
+    g.options ? '' : '<button class="btn" data-act="cap-add" data-v="options">+ Options</button>',
+    '<button class="btn" data-act="cap-add" data-v="knob">+ Knob</button>',
+    '<button class="btn" data-act="cap-add" data-v="action">+ Action</button>',
+  ].join('');
+  out += `<h4>It can also</h4><div class="adds">${adds}</div>`;
+  out += `<h4>Used by</h4>${used_html('gear', id)}${del}`;
+  return out;
+}
+
+function group_html(id) {
+  const gr = group(id);
+  const ids = Object.keys(gr.members).filter(gear);
+  const row = (gid) => {
+    const g = gear(gid), m = gr.members[gid];
+    let ctl = '';
+    if (g.onoff) ctl += `<div class="seg"><button class="${m.on ? 'on' : ''}" data-act="m-on" data-id="${gid}" data-v="1">On</button><button class="${m.on ? '' : 'on'}" data-act="m-on" data-id="${gid}" data-v="0">Off</button></div>`;
+    if (g.options) ctl += sel_select(gid, g.options.list.map((o, n) => [n, o.name]), m.pick, 'm-pick');
+    if (g.actions.length) ctl += sel_select(gid, [['', g.onoff || g.options ? 'No action' : 'Do nothing'], ...g.actions.map((a) => [a.id, 'Trigger ' + a.name])], m.action ?? '', 'm-action');
+    const knobs = g.knobs.map((kn) => `<label class="mknob ${m.knobs?.[kn.id] !== undefined ? 'set' : ''}">${esc(kn.name)}<input class="in num" type="number" min="0" max="127" placeholder="leave" data-act="m-knob" data-k="${gid}" data-n="${kn.id}" value="${m.knobs?.[kn.id] ?? ''}"></label>`).join('');
+    if (!ctl && !knobs) ctl = '<span class="hint">Nothing to set</span>';
+    return `<div class="mrow"><div class="mtop">${go_link('gear', gid)}<span class="mctl">${ctl}</span></div>${knobs ? `<div class="mknobs">${knobs}</div>` : ''}</div>`;
+  };
+  const editing = S.groupEdit === id;
+  return `
+    <div class="kind">Group</div>
+    <input class="in name" data-act="gr-name" value="${esc(gr.name)}">
+    <h4>What it does</h4>
+    <p class="hint">Applying ${esc(gr.name)} sets each of these. Gear that isn't listed is left alone, and so is a knob with no value.</p>
+    ${ids.length ? `<div class="members">${ids.map(row).join('')}</div>` : '<p class="hint">It doesn\'t control anything yet.</p>'}
+    <div>${editing ? '<button class="btn primary" data-act="group-done">Done choosing</button>' : '<button class="btn" data-act="group-choose">Choose gear…</button>'}</div>
+    <h4>Used by</h4>${used_html('group', id)}
+    <div class="danger-zone"><button class="btn danger" data-act="gr-del">Delete ${esc(gr.name)}</button></div>`;
+}
+
+// What a pedal (or the encoder) moves: a knob on some gear, over a range.
+function knob_target_html(c, key) {
+  const g = gear(c.gear);
+  return `<div class="field">Turns <button class="pickbtn ${g ? '' : 'empty'} ${picking(key) ? 'active' : ''}" data-act="pick-knob" data-v="${key}">${g ? esc(g.name) : 'Pick gear…'}</button>
+      ${g ? sel_select('', g.knobs.map((k) => [k.id, k.name]), c.knob, 'c-knob') : ''}</div>
+    <div class="field">From <input class="in num" type="number" data-act="c-min" value="${c.min}"> to <input class="in num" type="number" data-act="c-max" value="${c.max}"></div>`;
+}
+const EXP_MODES = [['knob', 'Moves a knob', 'Rocking it turns a knob on your gear'], ['switch', 'Toe switch', 'Pressing the toe does steps, like a footswitch']];
+function exp_html(j) {
+  const e = S.exp[j];
+  const modes = EXP_MODES.map(([m, t, d]) => `<button class="${(e.mode ?? 'knob') === m ? 'on' : ''}" data-act="exp-mode" data-v="${m}"><b>${t}</b><small>${d}</small></button>`).join('');
+  return `
+    <div class="kind">Expression pedal ${j + 1}</div>
+    <input class="in name" data-act="c-name" value="${esc(e.name)}" placeholder="Exp ${j + 1}">
+    <div class="modes">${modes}</div>
+    ${e.mode === 'switch' ? `<h4>When the toe is pressed</h4>${steps_html(e.steps)}` : `<h4>Moving it</h4>${knob_target_html(e, 'e')}`}`;
+}
+function enc_html() {
+  const e = S.enc;
+  const uses = USES.map(([u, t, d]) => `<button class="${e.use === u ? 'on' : ''}" data-act="enc-use" data-v="${u}"><b>${t}</b><small>${d}</small></button>`).join('');
+  return `
+    <div class="kind">The encoder</div>
+    <input class="in name" data-act="c-name" value="${esc(e.name)}">
+    <h4>Turning it</h4>
+    <div class="modes">${uses}</div>
+    ${e.use === 'midi' ? knob_target_html(e, 'n') : ''}
+    <h4>Pushing it</h4>
+    ${steps_html(e.push)}
+    <p class="hint">Holding it always opens the pedal's settings.</p>`;
+}
+
+function details_html() {
+  if (!S.sel) return `<div class="intro"><p><b>Pick something on the left</b> to see how it works and change it.</p>
+    <p>The left is what you have: groups, gear and the pedal. Everything about what they do lives here.</p></div>`;
+  const { t, id } = S.sel;
+  const ro = S.mode === 'play' ? '<p class="ro">Read-only while playing. Switch to Edit to change it.</p>' : '';
+  if (t === 'switch') return ro + switch_html(id);
+  if (t === 'gear') return ro + gear_html(id);
+  if (t === 'group') return ro + group_html(id);
+  if (t === 'exp') return ro + exp_html(id);
+  if (t === 'enc') return ro + enc_html();
+  if (t === 'page') return ro + page_html(id);
+  if (t === 'status') return ro + status_html();
+}
+function right_html() {
+  return `
+    <div class="rhead">${crumbs_html()}<span class="grow"></span>
+      <div class="seg ${S.mode}"><button class="${S.mode === 'edit' ? 'on' : ''}" data-act="mode" data-v="edit">Edit</button><button class="${S.mode === 'play' ? 'on' : ''}" data-act="mode" data-v="play">Play</button></div></div>
+    ${banner_html()}
+    ${sim_html()}
+    <div class="rbody"><fieldset ${S.mode === 'play' ? 'disabled' : ''}>${details_html()}</fieldset></div>`;
+}
+
+function render() {
+  const rb = $('.rbody'), keep = rb ? rb.scrollTop : 0;
+  $('#app').className = S.mode;
+  $('#left').innerHTML = left_html();
+  $('#right').innerHTML = right_html();
+  if ($('.rbody')) $('.rbody').scrollTop = keep;
+  draw_lines();
+  draw_screen();
+}
+
+// ---------------------------------------------------------------- doing things
+function select(t, id, push) {
+  if (same(S.sel, { t, id })) return;
+  if (push && S.sel) S.hist.push(S.sel); else if (!push) S.hist = [];
+  S.hist = S.hist.slice(-20);
+  S.sel = { t, id };
+}
+function nudge() {
+  const b = $('#banner');
+  if (!b) return;
+  b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+}
+function start_pick(key, want, prompt, done, current = [], cycle = false) { S.pick = { key, want, prompt, done, current, cycle }; }
+function add_gear(caps) {
+  const g = mk_gear({ id: new_id('gear'), name: unique_name('Gear', S.gear), ch: S.gear.at(-1)?.ch ?? 1, configured: !!caps });
+  if (caps === 'onoff') g.onoff = { cc: free_cc(), on: 127, off: 0 };
+  if (caps === 'options') g.options = { send: 'pc', cc: 0, list: [{ name: 'A', n: 0 }, { name: 'B', n: 1 }] };
+  if (caps === 'action') g.actions = [act('Go')];
+  if (caps === 'knob') g.knobs = [knob('Knob 1')];
+  S.gear.push(g);
+  return g;
+}
+function add_group() {
+  const g = { id: new_id('group'), name: unique_name('Group', S.groups), members: {} };
+  S.groups.push(g);
+  return g;
+}
+function send_log(ch, what) { S.log.push(`ch${ch} ${what}`); }
+function action_msg(a, release) {
+  if (a.type === 'pc') return `PC ${a.n}`;
+  if (a.type === 'note') return release ? `note off ${a.n}` : `note ${a.n} vel ${a.v}`;
+  return `CC ${a.n} = ${release ? 0 : a.v}`;
+}
+function do_action(g, a) {
+  send_log(g.ch, `${action_msg(a)}   ${g.name}: ${a.name}`);
+  if (a.held) send_log(g.ch, `${action_msg(a, true)}   ${g.name}: ${a.name} (let go)`);
+}
+function set_knob(g, kn, v) { kn.v = v; send_log(g.ch, `CC ${kn.cc} = ${v}   ${g.name} ${kn.name}`); }
+function set_on(g, on) { g.on = on; send_log(g.ch, `CC ${g.onoff.cc} = ${on ? g.onoff.on : g.onoff.off}   ${g.name} ${on ? 'on' : 'off'}`); }
+function set_pick(g, n) {
+  g.pick = n; const o = g.options.list[n];
+  send_log(g.ch, (g.options.send === 'pc' ? `PC ${o?.n}` : `CC ${g.options.cc} = ${o?.n}`) + `   ${g.name}: ${o?.name}`);
+}
+function apply_group(gid) {
+  const gr = group(gid);
+  if (!gr) return;
+  for (const [id, m] of Object.entries(gr.members)) {
+    const g = gear(id);
+    if (!g) continue;
+    if (g.onoff && m.on !== undefined && g.on !== m.on) set_on(g, m.on);
+    if (g.options && m.pick !== undefined && g.pick !== m.pick) set_pick(g, m.pick);
+    for (const [kid, v] of Object.entries(m.knobs ?? {})) { const kn = knob_of(id, kid); if (kn && kn.v !== v) set_knob(g, kn, v); }
+    if (m.action) { const a = g.actions.find((x) => x.id === m.action); if (a) do_action(g, a); }
+  }
+}
+function run_steps(steps) {
+  let small = '';
+  for (const st of steps) {
+    const g = gear(st.target);
+    if (st.kind === 'toggle' && g?.onoff) { set_on(g, !g.on); small = `${g.name} ${g.on ? 'on' : 'off'}`; }
+    if (st.kind === 'on' && g?.onoff) set_on(g, true);
+    if (st.kind === 'off' && g?.onoff) set_on(g, false);
+    if (st.kind === 'pick' && g?.options) { set_pick(g, st.opt ?? 0); small = `${g.name}: ${g.options.list[st.opt ?? 0]?.name}`; }
+    if ((st.kind === 'next' || st.kind === 'prev') && g?.options) {
+      const n = g.options.list.length;
+      set_pick(g, (g.pick + (st.kind === 'next' ? 1 : -1) + n) % n); small = `${g.name}: ${g.options.list[g.pick]?.name}`;
+    }
+    if (st.kind === 'apply') { apply_group(st.target); small = group(st.target)?.name ?? ''; }
+    if (st.kind === 'cycle' && st.targets.length) {
+      st.at = (st.at + 1) % st.targets.length;
+      apply_group(st.targets[st.at]); small = group(st.targets[st.at])?.name ?? '';
+    }
+    if (st.kind === 'action' && g) { const a = g.actions.find((x) => x.id === st.action); if (a) { do_action(g, a); small = small || `${g.name}: ${a.name}`; } }
+    if (st.kind === 'page') {
+      const n = S.pages.length;
+      S.page = st.to === 'next' ? (S.page + 1) % n : st.to === 'prev' ? (S.page - 1 + n) % n : Math.max(0, page_ix(st.to));
+      small = `Page: ${S.pages[S.page].name}`;
+      show_live({ title: S.pages[S.page].name, sub: `Page ${S.page + 1} of ${S.pages.length}` }, 2000);
+    }
+    if (st.kind === 'set' && g) { const kn = g.knobs.find((x) => x.id === st.knob); if (kn) { set_knob(g, kn, st.value ?? 64); small = small || `${g.name} ${kn.name} ${kn.v}`; } }
+  }
+  return small;
+}
+function press(i) {
+  if (S.pedit) { end_edit(); S.flash = i; render(); setTimeout(() => { S.flash = -1; render(); }, 180); return; }
+  const s = S.switches[i];   // the switch as it is on the page it was pressed on
+  S.screen = { big: s.name || `Switch ${i + 1}`, small: run_steps(s.steps) };
+  S.flash = i;
+  S.sel = { t: 'switch', id: i }; S.hist = [];
+  render();
+  setTimeout(() => { if (S.flash === i) { S.flash = -1; render(); } }, 180);
+}
+// A pedal or the encoder moving a knob: the knob on the gear's card follows.
+function move_knob(c, v, name) {
+  const k = knob_of(c.gear, c.knob), g = gear(c.gear);
+  if (!k) return;
+  const out = Math.round(c.min + (c.max - c.min) * v / 127);
+  k.v = out;
+  send_log(g.ch, `CC ${k.cc} = ${out}   ${g.name} ${k.name}`);
+  show_live({ title: `${g.name} ${k.name}`, value: out, sub: name }, 1500);
+}
+function turn(dir) {
+  const e = S.enc;
+  if (S.pedit) {   // a held switch's knobs: the encoder edits them, whatever it's set to
+    const g = gear(S.pedit.gear), k = g.knobs[S.pedit.k];
+    k.v = clamp((k.v ?? 64) + 2 * dir, 0, 127);
+    send_log(g.ch, `CC ${k.cc} = ${k.v}   ${g.name} ${k.name}`);
+    edit_idle();
+    return;
+  }
+  if (e.use === 'page') {
+    if (S.pages.length < 2) return sim_toast('Only one page');
+    const p = clamp(S.page + dir, 0, S.pages.length - 1);
+    if (p !== S.page) { S.page = p; show_live({ title: S.pages[p].name, sub: `Page ${p + 1} of ${S.pages.length}` }, 2000); }
+    return;
+  }
+  if (e.use === 'midi') { e.v = clamp(e.v + 4 * dir, 0, 127); move_knob(e, e.v, e.name); }
+  else if (e.use === 'brightness') { S.bright = clamp((S.bright ?? 8) + dir, 1, 10); sim_toast(`Brightness ${S.bright}`); }
+  else { const l = $('#log'); if (l) l.scrollTop += 18 * dir; sim_toast('Scroll log'); }
+}
+// Hold a switch: the encoder edits the knobs of the gear it controls (up to three) until any
+// switch is pressed, or nothing happens for a while.
+function start_edit(i) {
+  const st = S.switches[i].steps.find((x) => gear(x.target)?.knobs.length);
+  if (!st) { sim_toast('Nothing to edit'); return; }
+  S.pedit = { sw: i, gear: st.target, k: 0 };
+  edit_idle(); render();
+}
+function edit_idle() {
+  clearTimeout(edit_idle.t);
+  edit_idle.t = setTimeout(() => { S.pedit = null; render(); }, 6000);
+}
+function end_edit() { clearTimeout(edit_idle.t); S.pedit = null; }
+function delete_gear(id) {
+  S.gear = S.gear.filter((g) => g.id !== id);
+  for (const c of [...S.exp, S.enc]) if (c.gear === id) { c.gear = null; c.knob = null; }
+  prune();
+  forget('gear', id);
+}
+function delete_group(id) {
+  S.groups = S.groups.filter((g) => g.id !== id);
+  const fix = (steps) => {
+    for (const st of steps) {
+      if (st.kind === 'apply' && st.target === id) st.target = null;
+      if (st.kind === 'cycle') st.targets = st.targets.filter((g) => g !== id);
+    }
+  };
+  for (const s of all_switches()) fix(s.steps);
+  fix(S.enc.push);
+  forget('group', id);
+}
+function forget(t, id) {
+  S.hist = S.hist.filter((h) => !(h.t === t && h.id === id));
+  if (S.sel && S.sel.t === t && S.sel.id === id) S.sel = S.hist.pop() ?? null;
+}
+
+function click_item(t, id) {
+  if (S.pick) {
+    if (pick_ok(t, id)) { const p = S.pick; S.pick = null; p.done(t, id); render(); } else nudge();
+    return;
+  }
+  if (S.groupEdit) {
+    if (t !== 'gear' || !gear(id).configured) { nudge(); return; }
+    const m = group(S.groupEdit).members;
+    if (m[id]) delete m[id]; else m[id] = member_default(gear(id));
+    render();
+    return;
+  }
+  if (S.mode === 'play' && t === 'switch') { if (hold.fired) { hold.fired = false; return; } press(id); return; }
+  if (S.mode === 'play' && t === 'exp' && S.exp[id].mode === 'switch') { run_steps(S.exp[id].steps); S.flash = 'e' + id; render(); setTimeout(() => { S.flash = -1; render(); }, 180); return; }
+  if (S.mode === 'play' && t === 'enc') { S.screen = { big: S.enc.name, small: run_steps(S.enc.push) }; }
+  select(t, id, false);
+  render();
+}
+const cur = () => thing(S.sel.t, S.sel.id);
+const ACT = {
+  'add-gear'() {
+    if (S.groupEdit) return nudge();
+    if (S.pick) {
+      if (S.pick.want === 'group') return nudge();
+      const g = add_gear(S.pick.want);
+      const p = S.pick; S.pick = null; p.done('gear', g.id); return;
+    }
+    if (S.mode === 'play') S.mode = 'edit';
+    const g = add_gear(null); select('gear', g.id, false);
+  },
+  'add-group'() {
+    if (S.groupEdit) return nudge();
+    if (S.pick) {
+      if (S.pick.want !== 'group') return nudge();
+      const g = add_group(); const p = S.pick; S.pick = null; p.done('group', g.id); return;
+    }
+    if (S.mode === 'play') S.mode = 'edit';
+    const g = add_group(); select('group', g.id, false); S.groupEdit = g.id;
+  },
+  mode(d) { S.mode = d.v; S.pick = null; S.groupEdit = null; },
+  back() { S.sel = S.hist.pop() ?? null; },
+  crumb(d) { S.sel = S.hist[+d.k]; S.hist = S.hist.slice(0, +d.k); },
+  go(d) {
+    if (S.pick || S.groupEdit) return nudge();
+    select(d.t, d.t === 'switch' || d.t === 'exp' || d.t === 'enc' ? +d.id : d.id, true);
+  },
+  'pick-cancel'() { S.pick = null; },
+  'page-tab'(d) {
+    // Edit: go to the page and open its settings. Play: the pedal just goes there.
+    S.page = +d.n;
+    if (S.mode === 'play') return show_live({ title: S.pages[S.page].name, sub: `Page ${S.page + 1} of ${S.pages.length}` }, 2000);
+    select('page', S.pages[S.page].id, false);
+  },
+  'page-add'() {
+    if (S.mode === 'play') return;
+    const pg = { id: 'p' + uid(), name: unique_name('Page', S.pages), switches: Array.from({ length: 10 }, blank) };
+    S.pages.push(pg); S.page = S.pages.length - 1; select('page', pg.id, false);
+  },
+  'pg-move'(d) {
+    const p = S.page, q = p + +d.v;
+    if (q < 0 || q >= S.pages.length) return;
+    [S.pages[p], S.pages[q]] = [S.pages[q], S.pages[p]]; S.page = q;
+  },
+  'pg-del'() {
+    if (S.pages.length < 2) return;
+    const gone = S.pages[S.page].id;
+    S.pages.splice(S.page, 1); S.page = Math.min(S.page, S.pages.length - 1);
+    for (const s of all_switches()) for (const st of s.steps) if (st.kind === 'page' && st.to === gone) st.to = 'next';
+    if (S.pages.length === 1) S.shared = {};   // one page: nothing to share; its own switches are what it has
+    forget('page', gone); S.sel = { t: 'page', id: S.pages[S.page].id };
+  },
+  'go-sw'(d) { if (S.pick || S.groupEdit) return nudge(); S.page = +d.p; select('switch', +d.i, true); },
+
+  'sim-toggle'() { S.simClosed = !S.simClosed; },
+  'group-choose'() { S.groupEdit = S.sel.id; S.pick = null; },
+  'group-done'() { S.groupEdit = null; },
+  pick(d) {
+    if (S.groupEdit) return nudge();
+    const k = +d.k, st = steps_of(S.sel)[k];
+    if (picking('s' + k)) { S.pick = null; return; }
+    const w = WANT[st.kind];
+    start_pick('s' + k, w, `Step ${k + 1} of <b>${esc(label(S.sel.t, S.sel.id))}</b>: pick ${WANT_TEXT[w]}.`, (t, id) => {
+      if (st.kind === 'cycle') { if (!st.targets.includes(id)) st.targets.push(id); return; }
+      st.target = id;
+      if (st.kind === 'action') st.action = gear(id).actions[0]?.id;
+      if (st.kind === 'pick') st.opt = 0;
+      if (st.kind === 'set') { st.knob = gear(id).knobs[0].id; st.value = st.value ?? 64; }
+    }, step_targets(st), st.kind === 'cycle');
+  },
+  'pick-knob'(d) {
+    if (S.groupEdit) return nudge();
+    if (picking(d.v)) { S.pick = null; return; }
+    const c = cur();
+    start_pick(d.v, 'knob', `Pick the gear <b>${esc(label(S.sel.t, S.sel.id))}</b> turns a knob on.`, (t, id) => { c.gear = id; c.knob = gear(id).knobs[0].id; }, c.gear ? [['gear', c.gear]] : []);
+  },
+  'step-add'() { steps_of(S.sel).push({ kind: 'toggle', target: null }); },
+  'step-rm'(d) { steps_of(S.sel).splice(+d.k, 1); S.pick = null; },
+  'cyc-rm'(d) { steps_of(S.sel)[+d.k].targets.splice(+d.n, 1); },
+  'sw-clear'() { const s = cur(); s.steps = []; s.name = ''; s.short = ''; },
+  color(d) { cur()[d.w] = +d.n; },
+  tpl(d) {
+    const g = cur(), t = TEMPLATES.find(([k]) => k === d.v);
+    Object.assign(g, t[3](), { configured: true });
+    if (/^Gear( \d+)?$/.test(g.name) && d.v !== 'blank') g.name = unique_name(t[1].split(' ')[0], S.gear.filter((x) => x !== g));
+  },
+  'cap-add'(d) {
+    const g = cur();
+    if (d.v === 'onoff') g.onoff = { cc: free_cc(), on: 127, off: 0 };
+    if (d.v === 'options') g.options = { send: 'pc', cc: 0, list: [{ name: 'A', n: 0 }, { name: 'B', n: 1 }] };
+    if (d.v === 'knob') g.knobs.push(knob(`Knob ${g.knobs.length + 1}`));
+    if (d.v === 'action') g.actions.push(act(`Action ${g.actions.length + 1}`));
+    prune();
+  },
+  'cap-rm'(d) { const g = cur(); if (d.v === 'onoff') { g.onoff = null; g.on = false; } if (d.v === 'options') g.options = null; prune(); },
+  'g-del'() { delete_gear(S.sel.id); },
+  'gr-del'() { delete_group(S.sel.id); S.groupEdit = null; },
+  'opt-add'() { const g = cur(); g.options.list.push({ name: `Option ${g.options.list.length + 1}`, n: g.options.list.length }); },
+  'opt-rm'(d) { const g = cur(); g.options.list.splice(+d.n, 1); if (!g.options.list.length) g.options = null; prune(); },
+  'kn-rm'(d) { cur().knobs.splice(+d.n, 1); prune(); },
+  'act-rm'(d) { cur().actions.splice(+d.n, 1); prune(); },
+  'm-on'(d) { group(S.sel.id).members[d.id].on = d.v === '1'; },
+  'enc-use'(d) { S.enc.use = d.v; },
+  'exp-mode'(d) { const e = cur(); e.mode = d.v; e.steps = e.steps ?? []; S.pick = null; },
+  enc(d) {
+    if (S.mode === 'edit') {
+      if (d.v === '0') return sim_toast('View only');
+      S.simCursor += +d.v; return;
+    }
+    if (d.v === '0') {
+      if (S.pedit) { const g = gear(S.pedit.gear); S.pedit.k = (S.pedit.k + 1) % Math.min(3, g.knobs.length); edit_idle(); return; }
+      run_steps(S.enc.push); return;
+    }
+    turn(+d.v);
+  },
+};
+const CHANGE = {
+  'sw-name'(v) { cur().name = v; },
+  'sw-shared'(v) {
+    const i = S.sel.id;
+    if (v) S.shared[i] = S.pages[S.page].switches[i];
+    else { S.pages[S.page].switches[i] = S.shared[i]; delete S.shared[i]; }
+  },
+  'step-to'(v, d) { steps_of(S.sel)[+d.k].to = v; },
+  'pg-name'(v) { cur().name = v; },
+  disp(v, d) { S.display[d.k] = v; },
+  'sw-short'(v) { cur().short = v.toUpperCase(); },
+  'step-kind'(v, d) {
+    const st = steps_of(S.sel)[+d.k];
+    const before = WANT[st.kind]; st.kind = v;
+    if (v === 'cycle') { st.targets = st.targets ?? []; st.at = -1; }
+    else if (v === 'page') { st.to = st.to ?? 'next'; st.target = null; }
+    else if (WANT[v] !== before) st.target = null;
+    S.pick = null;
+  },
+  'step-opt'(v, d) { steps_of(S.sel)[+d.k].opt = +v; },
+  'step-action'(v, d) { steps_of(S.sel)[+d.k].action = v; },
+  'step-knob'(v, d) { steps_of(S.sel)[+d.k].knob = v; },
+  'step-val'(v, d) { steps_of(S.sel)[+d.k].value = clamp(+v, 0, 127); },
+  'g-name'(v) { cur().name = v; },
+  'g-ch'(v) { cur().ch = +v; },
+  'oo-cc'(v) { cur().onoff.cc = +v; },
+  'oo-on'(v) { cur().onoff.on = +v; },
+  'oo-off'(v) { cur().onoff.off = +v; },
+  'op-send'(v) { cur().options.send = v; },
+  'op-cc'(v) { cur().options.cc = +v; },
+  'opt-name'(v, d) { cur().options.list[+d.n].name = v; },
+  'opt-n'(v, d) { cur().options.list[+d.n].n = +v; },
+  'kn-name'(v, d) { cur().knobs[+d.n].name = v; },
+  'kn-cc'(v, d) { cur().knobs[+d.n].cc = +v; },
+  'act-name'(v, d) { cur().actions[+d.n].name = v; },
+  'act-type'(v, d) { cur().actions[+d.k].type = v; },
+  'act-n'(v, d) { cur().actions[+d.n].n = +v; },
+  'act-v'(v, d) { cur().actions[+d.n].v = +v; },
+  'act-held'(v, d) { cur().actions[+d.n].held = v; },
+  'gr-name'(v) { cur().name = v; },
+  'm-pick'(v, d) { group(S.sel.id).members[d.k].pick = +v; },
+  'm-knob'(v, d) {
+    const m = group(S.sel.id).members[d.k];
+    m.knobs = m.knobs ?? {};
+    if (v === '') delete m.knobs[d.n]; else m.knobs[d.n] = clamp(+v, 0, 127);
+  },
+  'm-action'(v, d) { const m = group(S.sel.id).members[d.k]; if (v) m.action = v; else delete m.action; },
+  'c-name'(v) { cur().name = v; },
+  'c-knob'(v) { cur().knob = v; },
+  'c-min'(v) { cur().min = +v; },
+  'c-max'(v) { cur().max = +v; },
+};
+
+document.addEventListener('click', (ev) => {
+  S.reserve.clear();
+  const a = ev.target.closest('[data-act]');
+  if (a && a.tagName !== 'INPUT' && a.tagName !== 'SELECT' && ACT[a.dataset.act]) {
+    ev.preventDefault();
+    ACT[a.dataset.act](a.dataset);
+    render();
+    return;
+  }
+  const it = ev.target.closest('#left [data-t]');
+  if (it && !(ev.target.tagName === 'INPUT' && S.mode === 'play')) {
+    ev.preventDefault();
+    const t = it.dataset.t;
+    click_item(t, t === 'gear' || t === 'group' ? it.dataset.id : +it.dataset.id);
+  }
+});
+document.addEventListener('change', (ev) => {
+  const d = ev.target.dataset;
+  if (CHANGE[d.act]) { CHANGE[d.act](ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value, d); render(); }
+});
+let last_exp = 0;
+document.addEventListener('input', (ev) => {
+  if (ev.target.dataset.act !== 'exp-move') return;
+  const j = +ev.target.dataset.id, e = S.exp[j], v = +ev.target.value;
+  e.v = v;
+  ev.target.nextElementSibling.value = v;
+  const now = performance.now();
+  if (now - last_exp > 60) {
+    last_exp = now;
+    move_knob(e, v, e.name || `Exp ${j + 1}`);
+    const log = $('#log');
+    if (log) log.innerHTML = log_html();
+    // the gear's card shows its knob turning
+    const chip = el_for('gear', e.gear);
+    if (chip) chip.outerHTML = chip_html(gear(e.gear), new Set(links(S.sel).map(([t, id]) => t + ':' + id)));
+    draw_screen();
+  }
+});
+// Holding a switch for a second edits its knobs (the pedal's hold time, shortened here).
+const hold = { t: 0, fired: false };
+function hold_start(i) { clearTimeout(hold.t); hold.fired = false; hold.t = setTimeout(() => { hold.fired = true; start_edit(i); }, 1000); }
+document.addEventListener('pointerdown', (ev) => {
+  const sw = ev.target.closest('#left .sw');
+  if (S.mode === 'play' && sw && !S.pedit) hold_start(+sw.dataset.id);
+});
+document.addEventListener('pointerup', () => clearTimeout(hold.t));
+document.addEventListener('keyup', (ev) => {
+  if (!/^[0-9]$/.test(ev.key) || S.mode !== 'play') return;
+  clearTimeout(hold.t);
+  if (hold.fired) { hold.fired = false; return; }
+  if (hold.key === ev.key) { hold.key = null; press((+ev.key + 9) % 10); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    if (S.pick) S.pick = null; else if (S.groupEdit) S.groupEdit = null; else return;
+    render(); return;
+  }
+  if (S.mode === 'play' && /^[0-9]$/.test(ev.key) && !ev.repeat && !/INPUT|SELECT/.test(document.activeElement.tagName)) {
+    const i = (+ev.key + 9) % 10;
+    if (S.pedit) { press(i); return; }   // any switch ends an edit
+    hold.key = ev.key; hold_start(i);     // pressed on release, unless held into an edit
+  }
+});
+document.addEventListener('wheel', (ev) => {
+  if (ev.target.id === 'screen' && sim_view().kind !== 'home') {
+    ev.preventDefault(); S.simCursor += Math.sign(ev.deltaY); draw_screen(); return;
+  }
+  if (S.mode === 'play' && ev.target.closest('.encctl')) {
+    ev.preventDefault(); turn(-Math.sign(ev.deltaY)); render();
+  }
+}, { passive: false });
+window.addEventListener('resize', draw_lines);
+render();
+</script>
+</body>
+</html>

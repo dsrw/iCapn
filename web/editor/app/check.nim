@@ -1,26 +1,37 @@
-## Compiling a whole-pedal document the way the pedal gets it: standard
-## controls aside, the rest through the rules compiler, verified.
+## The document as an upload to a pedal with the default config (what the
+## simulator boots with), or why it can't be one. The program is verified,
+## as the pedal would.
 
 import std/json
-import ../../../src/icaptain/rules/[document, compiler, program]
+import ../../../src/icaptain/rules/[document, program]
+import ../../../src/icaptain/config_io
+import ../../../src/icaptain/models/config
+import ./model
 
-proc advanced_tree*(doc: JsonNode): JsonNode =
-  ## The document without its standard controls: what's compiled.
-  result = doc.copy
-  var ctls = new_j_array()
-  for c in doc{"controls"}.get_elems:
-    if not c.is_standard: ctls.add c
-  result["controls"] = ctls
+type Upload* = object
+  error*: string           ## "" when it went through
+  program*: seq[uint8]
+  config*: string
+  advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
 
-proc check_doc*(doc: JsonNode): string =
-  ## "" when the document compiles and the program verifies, else why not.
+proc pedal_upload*(doc: JsonNode): Upload =
   try:
-    check_standard(doc)
-    var (bytes, _) = compile(advanced_tree(doc))
-    let prog =
-      when defined(js): Program.init(bytes)
-      else: Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
-    let bad = prog.verify
-    if bad != "": return "internal: program failed verification: " & bad
+    let d = playable(doc)
+    let base = default_config()                 # as rules/upload's default_upload
+    let sp = split(d, parse_json(controls_to_json(base)))
+    var system = system_for(parse_json(system_to_json(base.system)), d, sp)
+    if d{"name"} != nil: system["name"] = d["name"]
+    result.program = sp.program
+    result.config = build_blob($system, sp.controls, palette_to_json(base.palette), sp.source)
+    result.advanced = sp.advanced
+    if result.program.len > 0:
+      var bytes = result.program
+      let prog =
+        when defined(js): Program.init(bytes)
+        else: Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+      let bad = prog.verify
+      if bad != "": result.error = "internal: the program failed verification: " & bad
   except CatchableError as e:
-    return e.msg
+    result.error = e.msg
+
+proc check_doc*(doc: JsonNode): string = pedal_upload(doc).error

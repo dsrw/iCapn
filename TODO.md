@@ -21,9 +21,10 @@ for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
 The design is settled in `ADVANCED-EDITOR.md`: forms for the rig (effects,
 groups, scenes), the pedal drawn as it is with lines for who uses what, and a
-side panel of sentence-like steps with patterns that unfold in place. Built
-with Preact. It replaces the Blocks tab (Blockly, in `web/editor/visual.js`),
-which stays until then as a stopgap.
+side panel of sentence-like steps with patterns that unfold in place. Built in
+Nim with Karax (`web/editor/app/`), on schema v1; the Blocks tab is gone. Still
+to come: conditions in steps, and the firmware's pages and status band
+(`FIRMWARE-CHANGES.md`).
 
 ## Rules per switch, not global
 

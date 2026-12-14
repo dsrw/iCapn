@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iCap'n editor</title>
-<meta name="claude:search" content="The iCap'n footswitch pedal editor: set up the effects your rig has, group them (one at a time like amps, any combination, or snapshots that set everything in the group at once). Dark, pedalboard-like: stompboxes along the top, forms in a side panel.">
+<meta name="claude:search" content="The iCap'n footswitch pedal editor: the left is what you have (groups, gear, the pedal and its pages) and where you pick things; the right is how the selected thing works, under the pedal's own screen, which runs the real firmware.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../pedal/pedal.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app"><p style="padding:24px">Loading the editor…</p></div>
-<!-- main.nim (Karax), built by ../build.sh -->
-<!-- The simulator (the real firmware in rp2040js), for Play; built by sim/web/build.sh. -->
+<div id="root"><p style="padding:24px">Loading the editor…</p></div>
+<!-- The simulator (the real firmware in an emulated RP2040), built by sim/web/build.sh. -->
 <script src="../../../sim/web/sim.bundle.js"></script>
+<!-- main.nim (Karax), built by ../build.sh -->
 <script src="app.js"></script>
 </body>
 </html>

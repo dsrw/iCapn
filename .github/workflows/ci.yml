@@ -79,10 +79,8 @@ jobs:
       - name: Editor model tests
         run: nim c -r --hints:off tests/test_editor_model.nim
 
-      - name: Editor build and Blocks test
-        run: |
-          web/editor/build.sh
-          node web/editor/test-visual.mjs
+      - name: Editor build
+        run: web/editor/build.sh
 
       - name: Build firmware
         env:

@@ -39,13 +39,13 @@ Two layers (see memory `icaptain-binding-layers`):
   (from `tools/icapn-upload.swift`) `send`s the result over SysEx (`SYSEX.md`);
   `web/editor/build.sh` rebuilds the browser editor (`python3 tools/serve.py` serves the repo
   with caching off: the editor at `/web/editor/app/`, the sim at `/sim/web/`; over HTTPS
-  when opened from another machine, since Safari drops its JIT on plain HTTP there); its Blocks tab
-(`web/editor/visual.js`, Blockly vendored) is tested by
-`node web/editor/test-visual.mjs`; the new editor (`web/editor/app/`,
-  Nim with Karax (vendored in `web/vendor/karax`), design in `ADVANCED-EDITOR.md`) by
-  `nim c -r --hints:off tests/test_editor_model.nim` (its document model runs natively). The
-  pedal drawing (`web/pedal/`) is shared by the editor and the simulator page (`sim/web/`);
-  the editor's Play boots the simulator with the document (`rules/upload`, `rulesc upload`),
+  when opened from another machine, since Safari drops its JIT on plain HTTP there). The
+  editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
+  `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
+  document model runs natively); `web/editor/index.html` is an internal text editor for the
+  document (`?dev` on the editor links to it; never point users at it). The pedal drawing
+  (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
+  document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). The sim
   runs on its own emulator (`sim/nemu/`, rp2040js ported to Nim, built to wasm by
   `sim/nemu/build.sh`, which `sim/web/build.sh` runs; it needs the wasm toolchain:

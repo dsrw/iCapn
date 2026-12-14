@@ -14,8 +14,8 @@ shallow: across all the examples no step list goes deeper than two levels, and
 most of what's written is a handful of patterns (flip an effect, lit while
 something is on, different per mode). Everything else in the document (effects,
 groups, scenes, snapshots) has a fixed shape. So the editor is forms for the
-fixed parts and sentence-like step lists for behaviour. The Blocks tab (Blockly)
-goes once this replaces it.
+fixed parts and sentence-like step lists for behaviour. (It replaced the Blocks
+tab, Blockly, which is gone.)
 
 ## Words
 
