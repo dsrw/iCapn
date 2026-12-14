@@ -19,7 +19,7 @@
 ##   nim c -r --hints:off tools/rulesc.nim dsl/examples/demo-pedal.json /tmp/demo.bin
 
 import std/[json, os, strformat, strutils]
-import ../src/icaptain/rules/[document, upload]
+import ../src/icaptain/rules/[document, upload, v1]
 
 proc report(bytes: seq[uint8], syms: Symbols) =
   var buf = bytes
@@ -65,7 +65,7 @@ proc merge_cmd(cfg_path: string) =
 
 when is_main_module:
   if param_count() < 1:
-    quit "usage: rulesc tree.json [out.bin] | split doc.json pedal.cfg out | merge pedal.cfg | upload doc.json out"
+    quit "usage: rulesc tree.json [out.bin] | lower doc.json... | split doc.json pedal.cfg out | merge pedal.cfg | upload doc.json out"
   try:
     case param_str(1)
     of "split":
@@ -77,12 +77,24 @@ when is_main_module:
     of "upload":
       if param_count() < 3: quit "usage: rulesc upload doc.json out"
       upload_cmd(param_str(2), param_str(3))
+    of "lower":
+      # v1 documents (dsl/SCHEMA-V1.md) as the v0.2 tree; several files: one line each
+      if param_count() < 2: quit "usage: rulesc lower doc.json [more.json ...]"
+      if param_count() == 2: echo lower(parse_file(param_str(2))).pretty
+      else:
+        for i in 2 .. param_count():
+          try: echo $lower(parse_file(param_str(i)))
+          except LowerError as e: echo $(%*{"error": e.msg})
     else:
-      let (bytes, syms) = compile(parse_file(param_str(1)))
+      var tree = parse_file(param_str(1))
+      if tree{"icapn"} != nil: tree = lower(tree)
+      let (bytes, syms) = compile(tree)
       report(bytes, syms)
       if param_count() >= 2:
         write_file(param_str(2), cast[string](bytes))
   except CompileError as e:
     quit "compile error: " & e.msg
   except DocumentError as e:
+    quit "document error: " & e.msg
+  except LowerError as e:
     quit "document error: " & e.msg

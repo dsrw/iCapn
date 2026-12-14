@@ -10,11 +10,12 @@
 ##   nim c -r --hints:off tests/test_rules.nim
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables]
-import ../src/icaptain/rules/[compiler, runtime, gestures, player, document]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1]
 import ../src/icaptain/models/[midi, palette]
 import ../dsl/engine/icapn_engine
 
 const EvalDir = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
+const V1EvalDir = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
 
 proc midi_str(m: OutMsg): string =
   case m.kind
@@ -97,9 +98,10 @@ proc fire_ref(e: Engine, step: JsonNode) =
 proc run_spec(path: string): seq[string] =
   ## Problems found (empty = pass).
   let spec = parse_file(path)
-  let tree =
+  var tree =
     if spec["tree"].kind == JString: parse_file(path.parent_dir / spec["tree"].get_str)
     else: spec["tree"]
+  if tree{"icapn"} != nil: tree = lower(tree)   # a v1 document (dsl/SCHEMA-V1.md)
   let (bytes, syms) = compile(tree)
   var buf = bytes
   let prog = Program.init(cast[ptr UncheckedArray[uint8]](buf[0].addr), buf.len)
@@ -156,6 +158,14 @@ proc run_spec(path: string): seq[string] =
 
 suite "rules runtime vs the DSL evals":
   for path in walk_files(EvalDir / "*.json"):
+    test path.extract_filename:
+      let problems = run_spec(path)
+      for p in problems: echo "    ", p
+      check problems.len == 0
+
+suite "v1 documents, lowered, vs the reference engine":
+  for path in walk_files(V1EvalDir / "*.json"):
+    if path.ends_with(".doc.json"): continue
     test path.extract_filename:
       let problems = run_spec(path)
       for p in problems: echo "    ", p
