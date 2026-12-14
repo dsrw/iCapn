@@ -22,7 +22,7 @@ proc pedal_upload*(doc: JsonNode): Upload =
     var system = system_for(parse_json(system_to_json(base.system)), d, sp)
     if d{"name"} != nil: system["name"] = d["name"]
     result.program = sp.program
-    result.config = build_blob($system, sp.controls, palette_to_json(base.palette), sp.source)
+    result.config = build_blob($system, sp.controls, palette_for(d), sp.source)
     result.advanced = sp.advanced
     if result.program.len > 0:
       var bytes = result.program
@@ -38,5 +38,9 @@ proc label_chars*(): int =
   ## How much of a switch's label the pedal shows: its board's (the STD10's
   ## until the editor reads a connected pedal's).
   DEFAULT_BOARD.display.label_chars
+
+proc has_screen*(): bool =
+  ## The board has a screen (a home-built pedal may have only LEDs).
+  DEFAULT_BOARD.display.present
 
 proc check_doc*(doc: JsonNode): string = pedal_upload(doc).error

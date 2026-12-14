@@ -100,5 +100,5 @@ nothing below; it's the next firmware round.
    change (the page name, about 2 s); at rest, the page (with several pages) or
    the group the rig matches.
 19. **Per-page settings for standard controls.** A paged control is always
-   advanced today. If the pedal learns pages (14), a standard record per page
+   advanced today. If the pedal learns pages (16), a standard record per page
    would let paged plain toggles stay standard.

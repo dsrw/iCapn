@@ -113,7 +113,7 @@ proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 
 type
   Sel = object
-    t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "page" | "status"
+    t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "page" | "settings"
 
   Pick = ref object
     ## The right panel asking for something on the left.
@@ -497,7 +497,7 @@ proc sel_label(s: Sel): string =
   of "page":
     let k = doc.page_index(s.id)
     "Page: " & (if k >= 0: doc.pages[k].name_of(s.id) else: "?")
-  of "status": "Pedal screen"
+  of "settings": "Pedal settings"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
   else: ""
@@ -659,7 +659,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let shared = doc.shared(sw_slot(i))
   var colour = leds[i - 1]
   if colour == "" and c != nil and c{"light"} != nil:
-    colour = hex_of(light_colours(c)[1])
+    colour = doc.hex_of(light_colours(c)[1])
   let short = label_text(c)
   result = buildHtml(button(class = "sw " & item_class("switch", $i, rel) & (if sw_down[i - 1]: " down" else: ""),
                             `data-t` = "switch", `data-id` = $i,
@@ -726,14 +726,6 @@ proc enc_button(rel: seq[(string, string)]): VNode =
       if playing: select("enc", "0")
       else: click_item("enc", "0")
   discard result[0].styled("--a:" & knob_angle(v))
-
-proc strip_text(): string =
-  if doc.paged:
-    let k = doc.page_index(cur_page())
-    return doc.pages[k].name_of("Page " & $(k + 1))
-  for gid in doc.group_ids:
-    if doc.matches(gid, g_on, g_opt, g_knob): return doc.group(gid).name_of(gid)
-  if doc{"display"}{"log_midi"}.get_bool(true): "MIDI log" else: " "
 
 # (A closure made in a loop shares the loop's variables in Nim, so each row
 # with its own handlers is built by a proc of its own.)
@@ -896,13 +888,14 @@ proc left(): VNode =
         if doc.gear_ids.len == 0: span(class = "empty"): text "No gear yet"
         for id in doc.gear_ids: gear_chip(id, rel)
     tdiv(class = "sec"):
-      h6: text "Pedal"
+      tdiv(class = "sechead"):
+        h6: text "Pedal"
+        button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
+               title = "The pedal's own settings: palette, screen, wireless, MIDI"):
+          text "⚙ Settings"
+          proc onclick(ev: Event, n: VNode) =
+            if picking == nil and group_edit == "": select("settings", "0")
       tdiv(class = if playing: "pedal playing" else: "pedal"):
-        button(class = "statusctl " & item_class("status", "0", rel), `data-t` = "status", `data-id` = "0",
-               title = "The pedal's screen"):
-          bold: text strip_text()
-          small: text "screen"
-          proc onclick(ev: Event, n: VNode) = click_item("status", "0")
         tdiv(class = "sws"):
           for i in 1 .. Switches: switch_cell(i, rel)
         tdiv(class = "ctlrow"):
@@ -1109,13 +1102,13 @@ proc swatch(n, cur: int, s: Slot, lit: bool): VNode =
     proc onclick(ev: Event, v: VNode) =
       edit_ctl(s, proc (d, c: JsonNode) =
         if lit: d.auto_light(c, lit = n) else: d.auto_light(c, unlit = n))
-  discard result.styled("background:" & hex_of(n))
+  discard result.styled("background:" & doc.hex_of(n))
 
 proc swatches(c: JsonNode, s: Slot, lit: bool): VNode =
   let (l, u) = light_colours(c)
   let cur = if lit: l else: u
   buildHtml(tdiv(class = "swatches")):
-    for n in 1 .. PaletteHex.len: swatch(n, cur, s, lit)
+    for n in 1 .. doc.colours: swatch(n, cur, s, lit)
 
 proc edit_knob_box(s: Slot, gid, kid, words: string, on, full: bool): VNode =
   buildHtml(label(class = "field")):
@@ -1680,32 +1673,82 @@ proc page_panel(id: string): VNode =
           sel = Sel(t: "page", id: page)
           say("Deleted the page " & name & ".", true), "btn danger")
 
-proc status_panel(): VNode =
+proc level_choices(): seq[(string, string)] =
+  result.add ("0", "Off")
+  for n in 1 .. 9: result.add ($n, $(n * 10) & "%")
+  result.add ("10", "Full")
+
+proc colour_row(n: int): VNode =
+  ## One palette colour: its hue and how bright the LED shows it.
+  let used = doc.colour_used(n)
+  let sw = buildHtml(italic(class = "pswatch"))
+  discard sw.styled("background:" & doc.hex_of(n))
+  buildHtml(tdiv(class = "prow")):
+    span(class = "pnum"): text $n
+    sw
+    input(`type` = "color", value = doc.base_hex(n), `aria-label` = "Colour " & $n):
+      proc onchange(ev: Event, v: VNode) =
+        let hex = $ev.value_of
+        edit(proc (d: JsonNode) = d.set_colour(n, hex, d.level_of(n)))
+    choice($doc.level_of(n), level_choices(), "Brightness of colour " & $n, proc (v: string) =
+      edit(proc (d: JsonNode) = d.set_colour(n, d.base_hex(n), parse_int(v))))
+    if used: span(class = "hint"): text "in use"
+
+proc tick_display(key, words: string, on: bool): VNode =
+  buildHtml(label(class = "field")):
+    input(`type` = "checkbox", checked = on):
+      proc onchange(ev: Event, v: VNode) =
+        let x = ev.checked_of
+        edit(proc (d: JsonNode) =
+          if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": true}
+          d["display"][key] = %x)
+    text words
+
+proc device_row(words: string, checkbox = false): VNode =
+  ## A setting only a connected pedal has.
+  buildHtml(label(class = "field")):
+    if checkbox: input(`type` = "checkbox", disabled = true)
+    text words
+    if not checkbox: input(class = "in num", disabled = true, placeholder = "—")
+
+proc settings_panel(): VNode =
   let d = doc{"display"}
   let state = d{"show_state"}.get_bool(true)
   let log = d{"log_midi"}.get_bool(true)
-  proc tick(key, words: string, on: bool): VNode =
-    buildHtml(label(class = "field")):
-      input(`type` = "checkbox", checked = on):
-        proc onchange(ev: Event, v: VNode) =
-          let x = ev.checked_of
-          edit(proc (d: JsonNode) =
-            if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": true}
-            d["display"][key] = %x)
-      text words
   let layout = if state and log: "the switches, then the MIDI log"
                elif state: "the switches"
                elif log: "the MIDI log"
                else: "nothing until something happens"
   buildHtml(tdiv(class = "form")):
-    tdiv(class = "kind"): text "Pedal screen"
-    h4: text "Home screen"
-    tick("show_state", "Show state", state)
-    hint("The switches’ names and colours. (The page it’s on, or the group the rig matches, comes with the next firmware.)")
-    tick("log_midi", "Log MIDI", log)
-    hint("What the pedal sends and hears.")
-    hint("Now: " & layout & ".")
-    hint("These are the pedal’s own Display settings, also on the pedal under Setup.")
+    tdiv(class = "title"): text "Pedal settings"
+    hint("The palette and the screen go with this rig. The rest belongs to the pedal itself.")
+    h4: text "Palette"
+    hint("The colours the lights use, by number. LEDs show dim colours as a faint glow.")
+    tdiv(class = "palette"):
+      for n in 1 .. doc.colours: colour_row(n)
+    tdiv(class = "adds"):
+      button_to("+ Colour", proc () =
+        edit(proc (d: JsonNode) = discard d.add_colour()))
+      button(class = "btn", disabled = doc.colours <= 1 or doc.colour_used(doc.colours)):
+        text "Remove colour " & $doc.colours
+        proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = discard d.remove_last_colour())
+      if doc{"palette"} != nil:
+        button_to("Back to the default", proc () =
+          edit(proc (d: JsonNode) = d.reset_palette))
+    if has_screen():
+      h4: text "Screen"
+      tick_display("show_state", "Show state", state)
+      hint("The switches’ labels and colours.")
+      tick_display("log_midi", "Log MIDI", log)
+      hint("What the pedal sends and hears. Now: " & layout & ".")
+    h4: text "On the pedal"
+    hint("Connect a pedal to see and change these.")
+    fieldset(class = "device", disabled = true):
+      device_row("Brightness")
+      device_row("Wireless ID")
+      device_row("Radio on", true)
+      device_row("MIDI thru USB to USB", true)
+      device_row("MIDI thru DIN and USB", true)
 
 proc detail_panel(): VNode =
   if sel.t == "":
@@ -1721,7 +1764,7 @@ proc detail_panel(): VNode =
   of "exp": exp_panel(parse_int(sel.id))
   of "enc": enc_panel()
   of "page": page_panel(sel.id)
-  else: status_panel()
+  else: settings_panel()
 
 proc right(): VNode =
   buildHtml(aside(class = "right")):
@@ -1745,6 +1788,9 @@ proc right(): VNode =
               group_edit = ""
               open_menu = ""
               restart_sim()
+      button(class = "btn connect", disabled = true,
+             title = "Connecting to a real pedal is coming: it will play and edit like the simulator"):
+        text "Connect"
     banner()
     if sim_closed: sim_bar()
     sim_strip()

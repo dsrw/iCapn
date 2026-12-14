@@ -78,11 +78,6 @@ a:hover{text-decoration:underline}
 .ptab.add{background:none;border-style:dashed}
 .app.play .ptab.add{display:none}
 /* the pedal's own screen, small: what its status line says */
-.statusctl{display:flex;align-items:center;gap:8px;background:#000;border:1px solid #3a3f46;border-radius:6px;padding:4px 9px;color:#ff8a1f;text-align:left;width:100%}
-.statusctl b{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.statusctl small{margin-left:auto;font-size:10px;color:#777;white-space:nowrap}
-.statusctl.sel{box-shadow:0 0 0 2px var(--accent)}
-.statusctl.dimmed{opacity:.28}
 .sw .all{font:600 8px Archivo,sans-serif;letter-spacing:.04em;color:#8b9098;margin-top:-3px}
 .sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
 .sw{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 2px;color:inherit}
@@ -245,3 +240,14 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 .modes.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .warn-chip{color:var(--bad);font-weight:700;padding:0 2px}
 .step .grow{flex:1}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sechead h6{margin:0}
+.btn.small{font-size:12px;padding:2px 8px;min-height:24px}
+.btn.small.on{border-color:var(--accent);color:var(--accent)}
+.palette{display:flex;flex-direction:column;gap:4px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .pnum{width:2.2em;text-align:right;font:12px "JetBrains Mono",monospace;color:var(--dim)}
+.prow .pswatch{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.prow input[type=color]{width:44px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;opacity:.6}
+.btn.connect{margin-left:8px}

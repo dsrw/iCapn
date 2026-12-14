@@ -10,12 +10,10 @@
 ## its first step (`auto_light`), in the two colours the switch keeps.
 
 import std/[json, strutils, sets, tables, sequtils]
+import ../../../src/icaptain/models/palette
+from ../../../src/icaptain/models/config import default_palette
 
 const
-  PaletteHex* = ["000000", "360000", "361C00", "303000", "00330C", "002E29",
-                 "001838", "20002F", "FF2B2B", "FF7A00", "FFD400", "1FE04A",
-                 "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]
-    ## The default palette (models/config.nim): index i + 1 is PaletteHex[i].
   DefaultLit* = 12
   DefaultUnlit* = 5
   Switches* = 10
@@ -40,9 +38,71 @@ type
     what*: string      ## "switch 3", "exp 1@fx", "page fx" …
     text*: string
 
-proc hex_of*(index: int): string =
-  ## A palette index as "#rrggbb" (black outside the default palette).
-  if index in 1 .. PaletteHex.len: "#" & PaletteHex[index - 1] else: "#000000"
+# --- the palette: the rig's (`palette`, as palette.json's "colors"), or the default --------
+
+proc palette_of*(d: JsonNode): Palette =
+  let xs = d{"palette"}
+  if xs == nil or xs.kind != JArray: return default_palette()
+  for x in xs:
+    result.entries.add entry(parse_hex(x{"hex"}.get_str("000000")), x{"level"}.get_int(MAX_LEVEL))
+
+proc palette_json(p: Palette): JsonNode =
+  result = new_j_array()
+  for e in p.entries: result.add %*{"hex": e.base.to_hex, "level": int(e.level)}
+
+proc hex_of*(d: JsonNode, index: int): string =
+  ## A palette colour as the pedal's screen shows it, "#rrggbb".
+  "#" & d.palette_of.swatch_color(index).to_hex
+
+proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.base_of(index).to_hex
+proc level_of*(d: JsonNode, index: int): int = d.palette_of.level_of(index)
+proc colours*(d: JsonNode): int = d.palette_of.count
+
+proc set_colour*(d: JsonNode, index: int, hex: string, level: int) =
+  ## Change a palette colour (the rig gets a palette of its own).
+  var p = d.palette_of
+  if not p.valid_index(index): return
+  p.set_base(index, parse_hex(hex))
+  p.set_level(index, level)
+  d["palette"] = palette_json(p)
+
+proc add_colour*(d: JsonNode): int =
+  ## Another colour at the end (a copy of the last); its number.
+  var p = d.palette_of
+  let last = if p.count > 0: p.entries[^1] else: entry(parse_hex("FFFFFF"))
+  if not p.append(last): return 0
+  d["palette"] = palette_json(p)
+  p.count
+
+proc light_numbers(n: JsonNode, acc: var seq[int]) =
+  ## Every palette number a light uses.
+  if n == nil: return
+  case n.kind
+  of JInt: acc.add n.get_int
+  of JObject:
+    for k, v in n.pairs:
+      if k in ["lit", "unlit", "else"] and v.kind == JInt: acc.add v.get_int
+      elif k == "colours": light_numbers(v, acc)
+  of JArray:
+    for v in n: light_numbers(v, acc)
+  else: discard
+
+proc colour_used*(d: JsonNode, index: int): bool =
+  for c in d{"controls"}.get_elems:
+    var xs: seq[int]
+    light_numbers(c{"light"}, xs)
+    if index in xs: return true
+
+proc remove_last_colour*(d: JsonNode): bool =
+  ## The last colour goes, unless a light uses it.
+  var p = d.palette_of
+  if p.count <= 1 or d.colour_used(p.count): return false
+  p.entries.set_len(p.count - 1)
+  d["palette"] = palette_json(p)
+  true
+
+proc reset_palette*(d: JsonNode) =
+  if d{"palette"} != nil: d.delete "palette"
 
 # --- small helpers --------------------------------------------------------------------
 
@@ -935,6 +995,14 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
         result.add Problem(what: what, text: "Moving it has no knob to turn.")
     if c{"turn"}.get_str == "midi" and c{"knob"} == nil:
       result.add Problem(what: what, text: "Turning it has no knob to turn.")
+  let n = d.colours
+  for c in d{"controls"}.get_elems:
+    var xs: seq[int]
+    light_numbers(c{"light"}, xs)
+    for x in xs:
+      if x > n:
+        result.add Problem(what: d.describe(c), text: "Its light uses colour " & $x & ", which the palette doesn't have.")
+        break
   for p in d.pages:
     if not d.goes_elsewhere(p{"id"}.get_str):
       result.add Problem(what: "page " & p{"id"}.get_str,

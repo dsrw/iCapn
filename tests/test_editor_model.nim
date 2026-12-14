@@ -5,6 +5,7 @@
 
 import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
+from ../src/icaptain/rules/document import palette_for
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -266,6 +267,20 @@ suite "labels":
     d.control(sw(1), "main")["label"] = %"DRIVE"
     check problems(d, label_chars()).any_it("longer" in it.text)
     check d{"controls"}.get_elems.all_it(it{"name"} == nil)
+
+suite "the palette goes with the rig":
+  test "a rig's palette is what the pedal gets; a light needs its colour":
+    var d = example("snapshot-groups")
+    check d.colours == 16 and d{"palette"} == nil
+    d.set_colour(12, "#00FF00", 10)
+    check d["palette"].len == 16 and d["palette"][11] == %*{"hex": "00FF00", "level": 10}
+    check "\"00FF00\"" in palette_for(d) and "\"00FF00\"" notin palette_for(example("snapshot-groups"))
+    uploads(d)
+    check d.add_colour() == 17 and d.remove_last_colour() and d.colours == 16
+    d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "lit": 40, "unlit": 1}
+    check problems(d).any_it("colour 40" in it.text)
+    d.reset_palette
+    check d{"palette"} == nil
 
 suite "the pedal's own settings":
   test "display goes to system.json":

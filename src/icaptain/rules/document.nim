@@ -21,6 +21,8 @@
 
 import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1]
+from ../config_io import palette_to_json
+from ../models/config import default_palette
 
 export compiler, v1
 
@@ -355,6 +357,17 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   result.source = SourceJson & $src
   result.program = compile(lower(src), fnv1a(result.source)).bytes
 
+proc default_palette_colors*(): JsonNode =
+  ## The pedal's default palette, as a document's `palette` would hold it.
+  parse_json(palette_to_json(default_palette()))["colors"]
+
+proc palette_for*(doc: JsonNode): string =
+  ## The palette.json a document puts on the pedal: its own, or the default.
+  ## Never the pedal's current one: the rig's lights are palette numbers.
+  let colors = if doc{"palette"} != nil and doc["palette"].kind == JArray: doc["palette"]
+               else: default_palette_colors()
+  $(%*{"colors": colors})
+
 proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   ## The pedal's system.json with what the document says about the pedal
   ## itself: the encoder's use and the home screen (`display`).
@@ -402,7 +415,7 @@ proc record_channel(rec: JsonNode, default_channel: int): int =
   if c != nil and c.kind == JInt: c.get_int else: default_channel
 
 proc merge*(controls_json: string, source: JsonNode,
-            system: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]] =
+            system: JsonNode = nil, palette: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]] =
   ## A pedal's stored config as one document. Advanced controls come from the
   ## source, with the names the pedal holds now; one the pedal has made
   ## standard since is left out and listed in `dropped`. Standard records
@@ -414,6 +427,10 @@ proc merge*(controls_json: string, source: JsonNode,
     for k, v in source.pairs:
       if k != "controls": doc[k] = v.copy
   if doc{"gear"} == nil: doc["gear"] = new_j_object()
+  # the pedal's palette is the rig's (the default needs no writing down)
+  if palette != nil and palette{"colors"} != nil:
+    if palette["colors"] == default_palette_colors(): doc.drop "palette"
+    else: doc["palette"] = palette["colors"]
   var controls = new_j_array()
   proc advanced_for(kind: string, index: int): seq[JsonNode] =
     for ct in source{"controls"}.get_elems:

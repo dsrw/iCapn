@@ -561,6 +561,16 @@ suite "documents":
     check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
     check sp2.advanced == sp.advanced
 
+  test "a pedal's palette comes back with the rig, unless it's the default":
+    let sp = split(rig(), base_controls())
+    let src = source_json(sp.source)
+    check merge(sp.controls, src, nil, %*{"colors": default_palette_colors()}).doc{"palette"} == nil
+    var mine = default_palette_colors()
+    mine.elems[0] = %*{"hex": "123456", "level": 10}
+    let back = merge(sp.controls, src, nil, %*{"colors": mine}).doc
+    check back["palette"][0]["hex"].get_str == "123456"
+    check "123456" in palette_for(back) and "123456" notin palette_for(rig())
+
   test "a standard switch comes back naming gear that has its CC":
     var doc = rig()
     doc["controls"].elems.delete 1

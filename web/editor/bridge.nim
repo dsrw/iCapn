@@ -179,7 +179,7 @@ proc js_split(text: cstring, blob: JsObject): JsObject =
     let doc = parse_json($text)
     let sp = split(doc, parse_json(parts[1]))
     let system = system_for(parse_json(parts[0]), doc, sp)
-    result.config = to_js(bytes_of(build_blob($system, sp.controls, parts[2], sp.source)))
+    result.config = to_js(bytes_of(build_blob($system, sp.controls, palette_for(doc), sp.source)))
     var prog: seq[int]
     for b in sp.program: prog.add int(b)
     result.program = to_js(prog)
@@ -198,7 +198,7 @@ proc js_merge(blob: JsObject): JsObject =
     let parts = blob_parts(string_of(blob))
     if parts.len < 3: raise new_exception(DocumentError, "the pedal's config is incomplete")
     let src = if parts.len > 3: source_json(parts[3]) else: nil
-    let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]))
+    let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]), parse_json(parts[2]))
     result.text = cstring(doc.pretty)
     var d: seq[cstring]
     for x in dropped: d.add cstring(x)

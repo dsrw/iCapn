@@ -13,4 +13,4 @@ proc default_upload*(doc: JsonNode): tuple[program: seq[uint8], config: string] 
   let sp = split(doc, parse_json(controls_to_json(base)))
   var system = system_for(parse_json(system_to_json(base.system)), doc, sp)
   if doc{"name"} != nil: system["name"] = doc["name"]
-  (sp.program, build_blob($system, sp.controls, palette_to_json(base.palette), sp.source))
+  (sp.program, build_blob($system, sp.controls, palette_for(doc), sp.source))

@@ -49,6 +49,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
   "display":  { "show_state": true, "log_midi": true },   /* the home screen */
+  "palette":  [ { "hex": "FF2B2B", "level": 10 }, ... ],  /* colour n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a) */ }
 }
 ```
@@ -58,6 +59,13 @@ rig brings its screen with it: `show_state` shows the switches' names and
 colours, `log_midi` the MIDI log (both, by default). An upload writes them to
 `system.json` (`show_state`, and `log_midi` as `"both"` or `"none"`), and
 `merge` reads them back.
+
+`palette` is the rig's: the lights are palette numbers, and pedals don't share
+a palette, so a rig brings its own (palette.json's `colors`: a full-brightness
+`hex` and a `level`, 0 off to 10 full). Without one, the rig uses the default
+palette, never whatever the pedal had. `merge` writes the pedal's palette into
+the document unless it's the default. The pedal's own settings (brightness,
+wireless, MIDI thru) aren't in the document.
 
 Gone: `device` (the name moves to `name`; there's no default channel, every
 gear has its own), `bindings` (now `gear`), the old `groups` and `scenes` (now

@@ -36,7 +36,7 @@ proc split_cmd(doc_path, cfg_path, out_base: string) =
   let doc = parse_file(doc_path)
   let sp = split(doc, parse_json(parts[1]))
   let system = system_for(parse_json(parts[0]), doc, sp)
-  write_file(out_base & ".cfg", build_blob($system, sp.controls, parts[2], sp.source))
+  write_file(out_base & ".cfg", build_blob($system, sp.controls, palette_for(doc), sp.source))
   if sp.program.len > 0:
     write_file(out_base & ".rules", cast[string](sp.program))
     echo &"advanced: {sp.advanced.join(\", \")}"
@@ -57,7 +57,7 @@ proc merge_cmd(cfg_path: string) =
   let parts = blob_parts(read_file(cfg_path))
   if parts.len < 3: quit "not a config: " & cfg_path
   let src = if parts.len > 3: source_json(parts[3]) else: nil
-  let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]))
+  let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]), parse_json(parts[2]))
   for d in dropped: stderr.write_line "made standard on the pedal: " & d
   echo doc.pretty
 
