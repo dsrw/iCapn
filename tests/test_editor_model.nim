@@ -285,7 +285,9 @@ suite "the palette goes with the rig":
 suite "the pedal's own settings":
   test "display goes to system.json":
     var d = example("snapshot-groups")
-    d["display"] = %*{"show_state": false, "log_midi": false}
+    d["display"] = %*{"show_state": false, "log_midi": "none"}
     let up = pedal_upload(d)
     check up.error == ""
     check "\"show_state\":false" in up.config and "\"log_midi\":\"none\"" in up.config
+    d["display"]["log_midi"] = %"in"
+    check "\"log_midi\":\"in\"" in pedal_upload(d).config

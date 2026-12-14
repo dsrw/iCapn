@@ -554,12 +554,28 @@ suite "documents":
     let g = two["on"]["press"][0]["gear"].get_str
     check back["gear"][g]["on_off"]["cc"].get_int == 2 and back["gear"][g]["channel"].get_int == 1
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
-    check by_index["expression1"]["pedal"] == %*{"cal_min": 12, "cal_max": 3900}
+    check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
     check by_index["encoder0"]["pedal"]["push"]["cc"].get_int == 4
     # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
     check sp2.advanced == sp.advanced
+
+  test "a jack's calibration stays on the pedal, standard or advanced":
+    let ctl = %*{"switches": [], "expression": [{"name": "Exp 1", "mode": "continuous", "channel": 1, "cc": 25,
+                                               "cal_min": 120, "cal_max": 3900}]}
+    let back = merge($ctl, nil, %*{"log_midi": "in"}).doc
+    check back["display"]["log_midi"].get_str == "in"
+    for c in back["controls"]:
+      check c{"pedal"}{"cal_min"} == nil and c{"pedal"}{"cal_max"} == nil
+    var other_ctl = ctl.copy
+    other_ctl["expression"][0]["cal_min"] = %300
+    check parse_json(split(back, other_ctl).controls)["expression"][0]["cal_min"].get_int == 300
+    for c in back["controls"]:
+      if c["kind"].get_str == "expression" and c["index"].get_int == 1:
+        c["on"]["change"].add c["on"]["change"][0].copy     # two knobs: the program runs it
+    let adv = parse_json(split(back, other_ctl).controls)["expression"][0]
+    check adv["advanced"].get_bool and adv["cal_min"].get_int == 300
 
   test "a pedal's palette comes back with the rig, unless it's the default":
     let sp = split(rig(), base_controls())

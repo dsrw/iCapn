@@ -1700,7 +1700,7 @@ proc tick_display(key, words: string, on: bool): VNode =
       proc onchange(ev: Event, v: VNode) =
         let x = ev.checked_of
         edit(proc (d: JsonNode) =
-          if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": true}
+          if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": "both"}
           d["display"][key] = %x)
     text words
 
@@ -1714,7 +1714,8 @@ proc device_row(words: string, checkbox = false): VNode =
 proc settings_panel(): VNode =
   let d = doc{"display"}
   let state = d{"show_state"}.get_bool(true)
-  let log = d{"log_midi"}.get_bool(true)
+  let log_what = d{"log_midi"}.get_str("both")
+  let log = log_what != "none"
   let layout = if state and log: "the switches, then the MIDI log"
                elif state: "the switches"
                elif log: "the MIDI log"
@@ -1739,8 +1740,14 @@ proc settings_panel(): VNode =
       h4: text "Screen"
       tick_display("show_state", "Show state", state)
       hint("The switches’ labels and colours.")
-      tick_display("log_midi", "Log MIDI", log)
-      hint("What the pedal sends and hears. Now: " & layout & ".")
+      label(class = "field"):
+        text "Log MIDI"
+        choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
+               "Log MIDI", proc (v: string) =
+          edit(proc (d: JsonNode) =
+            if d{"display"} == nil: d["display"] = %*{"show_state": true, "log_midi": "both"}
+            d["display"]["log_midi"] = %v))
+      hint("The MIDI the pedal sends and hears. Now the screen shows " & layout & ".")
     h4: text "On the pedal"
     hint("Connect a pedal to see and change these.")
     fieldset(class = "device", disabled = true):

@@ -124,9 +124,14 @@ proc light_colours(light: JsonNode, g: string, momentary: bool): tuple[ok: bool,
     return (true, light["lit"], light["unlit"])
   (false, nil, nil)
 
+const Calibration = ["cal_min", "cal_max"]
+  ## A jack's calibration is the pedal's own (it fits the expression pedal
+  ## plugged in), never the rig's: an upload keeps whatever the pedal has.
+
 proc pedal_fields(ct: JsonNode, rec: JsonNode) =
-  ## Settings only the pedal has (feedback, a pad, calibration …) go back as they came.
-  for k, v in ct{"pedal"}.get_fields: rec[k] = v
+  ## Record fields the document doesn't model (feedback, a pad …) go back as they came.
+  for k, v in ct{"pedal"}.get_fields:
+    if k notin Calibration: rec[k] = v
 
 proc record_name(ct: JsonNode): string =
   ## Controls have no names of their own: the pedal's records get its defaults.
@@ -189,7 +194,7 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
   if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal"]): return nil
   if ct{"range"} != nil and ct["range"] != %*[0, 127]: return nil
   result = %*{"name": record_name(ct)}
-  for k in ["cal_min", "cal_max"]:
+  for k in Calibration:
     if base{k} != nil: result[k] = base[k]
   let on = ct{"on"}
   if on == nil or on.len == 0: return nil       # nothing to do: the pedal's own record stays
@@ -326,6 +331,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       if std != nil: ctl[list].elems[index - 1] = std
       else:
         ctl[list].elems[index - 1] = placeholder(ct)
+        for k in Calibration:
+          if base{k} != nil: ctl[list][index - 1][k] = base[k]
         result.advanced.add describe(ct)
         for c in cts: adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
@@ -375,7 +382,8 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
   let d = doc{"display"}
   if d{"show_state"} != nil: result["show_state"] = %d["show_state"].get_bool
-  if d{"log_midi"} != nil: result["log_midi"] = %(if d["log_midi"].get_bool: "both" else: "none")
+  let lm = d{"log_midi"}.get_str("")
+  if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
 
 proc gear_for_switch(doc: JsonNode, ch, cc: int, name: string): string =
   ## The gear turned on and off by this CC, made (named after the switch) if there's none.
@@ -506,7 +514,7 @@ proc merge*(controls_json: string, source: JsonNode,
       else:
         let g = gear_for_switch(doc, ch, rec["cc"].get_int, rec{"name"}.get_str(""))
         c["on"] = %*{"press": [{"op": "turn", "gear": g, "on": true}], "release": [{"op": "turn", "gear": g, "on": false}]}
-    keep_pedal(rec, c, ["name", "mode", "channel", "cc"])
+    keep_pedal(rec, c, ["name", "mode", "channel", "cc", "cal_min", "cal_max"])
     controls.add c
   for ct in source{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
@@ -518,8 +526,8 @@ proc merge*(controls_json: string, source: JsonNode,
     if (rec == nil or not rec{"advanced"}.get_bool(false)) and describe(ct) notin result.dropped:
       result.dropped.add describe(ct)
   if system != nil:
-    let lm = system{"log_midi"}.get_str("both")
-    doc["display"] = %*{"show_state": system{"show_state"}.get_bool(true), "log_midi": lm != "none"}
+    doc["display"] = %*{"show_state": system{"show_state"}.get_bool(true),
+                        "log_midi": system{"log_midi"}.get_str("both")}
   doc["controls"] = controls
   result.doc = doc
 

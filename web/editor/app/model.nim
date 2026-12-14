@@ -131,7 +131,7 @@ proc slug(name: string): string =
 
 proc new_doc*(name = "My rig"): JsonNode =
   %*{"icapn": 1, "name": name, "gear": {}, "groups": {}, "controls": [],
-     "display": {"show_state": true, "log_midi": true}}
+     "display": {"show_state": true, "log_midi": "both"}}
 
 proc gear*(d: JsonNode, id: string): JsonNode = d{"gear"}{id}
 proc group*(d: JsonNode, id: string): JsonNode = d{"groups"}{id}
