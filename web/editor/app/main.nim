@@ -1443,6 +1443,59 @@ proc remove_button(f: proc ()): VNode =
     text "✕"
     proc onclick(ev: Event, v: VNode) = f()
 
+# --- messages gear sends of its own ({"cc": n, "value": v}, {"pc": n}, {"note": n, "velocity": v}, {"note_off": n})
+
+proc msg_kind(m: JsonNode): string =
+  for k in ["cc", "pc", "note", "note_off"]:
+    if m{k} != nil: return k
+  "cc"
+
+proc msg_of(kind: string, number, value: int): JsonNode =
+  case kind
+  of "pc": %*{"pc": number}
+  of "note": %*{"note": number, "velocity": value}
+  of "note_off": %*{"note_off": number}
+  else: %*{"cc": number, "value": value}
+
+proc msg_row(id, list: string, n: int): VNode =
+  ## One message in the gear's send_on or send_off.
+  let m = doc.gear(id)["on_off"][list][n]
+  let kind = m.msg_kind
+  let number = m{kind}.get_int
+  let value = if kind == "note": m{"velocity"}.get_int(100) else: m{"value"}.get_int(127)
+  proc put(k: string, num, val: int) =
+    edit(proc (d: JsonNode) =
+      var x = msg_of(k, num, val)
+      if m{"channel"} != nil: x["channel"] = m["channel"]
+      d.gear(id)["on_off"][list].elems[n] = x)
+  buildHtml(tdiv(class = "step")):
+    choice(kind, @[("cc", "CC"), ("pc", "Program change"), ("note", "Note on"), ("note_off", "Note off")], "Message", proc (v: string) =
+      put(v, number, if v == "note": 100 else: 127))
+    num_in(number, (if kind == "pc": "Program" elif kind in ["note", "note_off"]: "Note" else: "CC"), proc (v: int) =
+      put(kind, v, value))
+    if kind in ["cc", "note"]:
+      text(if kind == "note": "velocity" else: "value")
+      num_in(value, "Value", proc (v: int) = put(kind, number, v))
+    span(class = "grow")
+    button(class = "x", title = "Remove"):
+      text "✕"
+      proc onclick(ev: Event, v: VNode) =
+        edit(proc (d: JsonNode) =
+          let oo = d.gear(id)["on_off"]
+          oo[list].elems.delete n
+          if oo[list].len == 0: oo.delete list)
+
+proc msg_list(id, list, words: string): VNode =
+  let oo = doc.gear(id)["on_off"]
+  buildHtml(tdiv(class = "msgs")):
+    span(class = "hint"): text words
+    for n in 0 ..< oo{list}.get_elems.len: msg_row(id, list, n)
+    button_to("+ Message", proc () =
+      edit(proc (d: JsonNode) =
+        let oo = d.gear(id)["on_off"]
+        if oo{list} == nil: oo[list] = new_j_array()
+        oo[list].add %*{"cc": 0, "value": 127}), "btn small")
+
 proc option_row(id: string, n: int): VNode =
   let o = doc.gear(id).options[n]
   proc upd(f: proc (o: JsonNode)) = upd_gear(id, proc (g: JsonNode) = f(g["options"]["list"][n]))
@@ -1575,15 +1628,40 @@ proc gear_panel(id: string): VNode =
       text "MIDI channel"
       choice($g{"channel"}.get_int(1), channels, "MIDI channel", proc (v: string) =
         upd(proc (g: JsonNode) = g["channel"] = %parse_int(v)))
+    if not g.does_nothing:
+      label(class = "field"):
+        input(`type` = "checkbox", checked = g{"follows"}.get_bool(false)):
+          proc onchange(ev: Event, v: VNode) =
+            let on = ev.checked_of
+            upd(proc (g: JsonNode) =
+              if on: g["follows"] = %true
+              elif g{"follows"} != nil: g.delete "follows")
+        text "Follows what it sends back"
+      hint("When the gear changes itself (its own switch, a preset), the pedal's lights and groups follow. Without it, the pedal remembers only what it sent.")
     if g.has_onoff:
       sec_head("On and off", w_onoff)
+      let has_cc = g["on_off"]{"cc"} != nil
       tdiv(class = "field"):
-        span(class = "mono"): text "CC"
-        num_in(g["on_off"]{"cc"}.get_int, "CC", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["cc"] = %v))
-        text "on"
-        num_in(g["on_off"]{"on"}.get_int(127), "On value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["on"] = %v))
-        text "off"
-        num_in(g["on_off"]{"off"}.get_int(0), "Off value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["off"] = %v))
+        input(`type` = "checkbox", checked = has_cc, `aria-label` = "Sends a CC"):
+          proc onchange(ev: Event, v: VNode) =
+            let on = ev.checked_of
+            upd(proc (g: JsonNode) =
+              if on: g["on_off"]["cc"] = %doc.free_cc(g{"channel"}.get_int(1))
+              else:
+                for k in ["cc", "on", "off"]:
+                  if g["on_off"]{k} != nil: g["on_off"].delete k)
+        if has_cc:
+          span(class = "mono"): text "CC"
+          num_in(g["on_off"]["cc"].get_int, "CC", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["cc"] = %v))
+          text "on"
+          num_in(g["on_off"]{"on"}.get_int(127), "On value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["on"] = %v))
+          text "off"
+          num_in(g["on_off"]{"off"}.get_int(0), "Off value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["off"] = %v))
+        else: text "Sends a CC"
+      msg_list(id, "send_on", "Also sends, when it turns on")
+      msg_list(id, "send_off", "Also sends, when it turns off")
+      if not has_cc and g["on_off"]{"send_on"} == nil and g["on_off"]{"send_off"} == nil:
+        hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups.")
       label(class = "field"):
         input(`type` = "checkbox", checked = g{"start"}{"on"}.get_bool(false)):
           proc onchange(ev: Event, v: VNode) =
