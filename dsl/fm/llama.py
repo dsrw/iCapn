@@ -33,6 +33,9 @@ LAMQ_MODELS = {
 STUDENT_BASE = "mlx-community/gemma-4-e2b-it-4bit"
 STUDENT_MODELS = {"student-e2b": (STUDENT_BASE, "train/adapters/e2b-b1"),
                   "base-e2b": (STUDENT_BASE, None)}  # the untuned base, same server, for comparison
+# Every other adapter folder is a target too: train/adapters/e2b-b2-1500 -> llama-student-e2b-b2-1500.
+for _d in sorted((pathlib.Path(__file__).resolve().parent / "train" / "adapters").glob("e2b-*")):
+    STUDENT_MODELS.setdefault(f"student-{_d.name}", (STUDENT_BASE, f"train/adapters/{_d.name}"))
 PORT = 8089
 LAMQ_PORT = 8090
 STUDENT_PORT = 8091
