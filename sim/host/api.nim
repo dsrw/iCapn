@@ -96,6 +96,11 @@ proc icap_store_set*(kind, n: int32) {.api.} =
     for i in 0 ..< int(n): s[i] = char(buf[i])
     host_io.config = s
 
+proc icap_set_unique_id*() {.api.} =
+  ## The pedal's unique ID (INFO): the scratch buffer's first 8 bytes.
+  icap_init()
+  for i in 0 ..< 8: host_io.unique_id[i] = (if i < buf.len: buf[i] else: 0)
+
 proc icap_store_ptr*(kind: int32): pointer {.api.} =
   ## What's stored now (after uploads and saves): read it back to restart with it.
   if kind == 0: (if host_io.rules.len > 0: pointer(addr host_io.rules[0]) else: nil)

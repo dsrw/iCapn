@@ -73,6 +73,9 @@ proc sysex_poll*(self: var Hal): seq[HalSysex] =
 
 proc reboot*(self: var Hal) = self.rebooted = true
 
+proc unique_id*(self: Hal): array[8, uint8] =
+  for i, c in "ICAPTEST": result[i] = uint8(ord(c))
+
 proc serial_write*(self: var Hal, text: string) =
   self.serial.add text
 

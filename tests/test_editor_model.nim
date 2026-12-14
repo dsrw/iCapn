@@ -6,6 +6,9 @@
 import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
 from ../src/icaptain/rules/document import palette_for
+from ../src/icaptain/config_io import load_config_blob
+from ../src/icaptain/models/config import default_config
+from ../src/icaptain/rig import rig_fingerprint
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -330,3 +333,24 @@ suite "the pedal's own settings":
           "\"log_midi\":\"none\"" in up.config
     d["display"]["log_midi"] = %"in"
     check "\"log_midi\":\"in\"" in pedal_upload(d).config
+
+suite "which rig the pedal holds":
+  test "the rig's id goes to the config, not the program; its fingerprint is the pedal's":
+    var d = example("snapshot-groups")
+    d.set_rig_id("rig-q7")
+    d["editor"]["history"] = %*["aaaa"]
+    let up = pedal_upload(d)
+    check up.error == ""
+    check "\"rig_id\":\"rig-q7\"" in up.config and "history" notin up.config
+    var prog = ""
+    for b in up.program: prog.add char(b)
+    check "rig-q7" notin prog
+    # the pedal's own code, with the config it became: the same fingerprint
+    var c = default_config()
+    load_config_blob(up.config, c)
+    check rig_fingerprint(c) == up.fingerprint
+    c.system.brightness = 12                     # the pedal's own settings don't count
+    c.expression[0].cal_min = 9
+    check rig_fingerprint(c) == up.fingerprint
+    d["name"] = %"Renamed"
+    check pedal_upload(d).fingerprint != up.fingerprint

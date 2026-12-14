@@ -1,0 +1,446 @@
+## Connecting the editor (PEDAL-CONNECT.md, SYSEX.md): who's there, which
+## rig, the stream, driving, the mode, SHOW and the pedal's own settings.
+## Included from test_all (after test_sysex, whose imports it shares).
+
+import std/[times, monotimes, strutils]
+
+proc sj(text: string): JsonNode = std_json.parse_json(text)
+proc key_len(j: JsonNode, k: string): int = std_json.len(std_json.`[]`(j, k))
+proc path_str(j: JsonNode, a, b: string): string =
+  let x = std_json.`{}`(j, a)
+  if x == nil: "" else: std_json.get_str(std_json.`{}`(x, b))
+proc path_int(j: JsonNode, a, b: string): int =
+  std_json.get_int(std_json.`{}`(std_json.`{}`(j, a), b))
+import ../src/icaptain/sysex/stream as event_stream
+import ../src/icaptain/[rig, ui_core]
+import ../src/icaptain/rules/upload
+
+proc out_frames(app: var IoApp): seq[Frame] =
+  ## Our frames the pedal sent (taken; other MIDI stays for `midi_of`).
+  var rest: seq[seq[uint8]]
+  for m in app.hal.midi_out:
+    var f: Frame
+    if decode(m, f): result.add f else: rest.add m
+  app.hal.midi_out = rest
+
+proc send(app: var IoApp, frame: seq[uint8]): seq[Frame] =
+  ## One command, one pass; what came back (replies and events).
+  app.hal.sysex_in_queue.add HalSysex(bytes: frame, port: PORT_USB)
+  discard app.tick()
+  app.out_frames()
+
+proc later(app: var IoApp, ms: int) =
+  ## Move the pedal's clock on (the host HAL's is the real one).
+  app.hal.start = app.hal.start - init_duration(milliseconds = ms)
+
+proc events(frames: seq[Frame]): seq[StreamEvent] =
+  for f in frames:
+    if f.cmd == CMD_EVENT: result.add decode_events(f.body)
+
+proc pass(app: var IoApp, ms = 25): seq[StreamEvent] =
+  ## Time passes, a pass runs: the events it sent.
+  app.later(ms)
+  discard app.tick()
+  app.out_frames().events
+
+proc input(kind: uint8, index, value: int): seq[uint8] =
+  result = @[kind, uint8(index)]
+  result.put_num(uint32(value), 2)
+
+proc reply_of(fs: seq[Frame]): Frame =
+  for f in fs:
+    if f.cmd != CMD_EVENT: return f
+
+proc midi_of(app: var IoApp): seq[seq[uint8]] =
+  ## MIDI out that isn't ours (each message once: the host HAL records it
+  ## for every port it went to).
+  for m in app.hal.midi_out:
+    var f: Frame
+    if not decode(m, f) and (result.len == 0 or result[^1] != m): result.add m
+  app.hal.midi_out = @[]
+
+suite "the editor's stream (sysex/stream)":
+  test "subscribing sends the state first, then what changes":
+    var s: EventStream
+    check s.take(0).len == 0                     # not subscribed: nothing
+    s.start(leds = 2, jacks = 1)
+    s.set_led(0, 0x112233); s.set_led(1, 0)
+    s.set_jack(0, 40)
+    s.set_page(1)
+    var f: Frame
+    check decode(s.take(0), f) and f.cmd == CMD_EVENT and f.seq == 0
+    var ev = decode_events(f.body)
+    check ev.len == 4
+    check ev[0].kind == EV_LED and ev[0].index == 0 and ev[0].value == 0x112233
+    check ev[2].kind == EV_JACK and ev[2].value == 40
+    check ev[3].kind == EV_PAGE and ev[3].value == 1
+    s.add_switch(3, true, false)
+    check s.take(5).len == 0                     # too soon: it waits
+    s.add_switch(3, false, true)
+    s.add_turn(2, false); s.add_turn(1, false)  # coalesced
+    s.add_push(true, false)
+    s.add_midi(true, RouteUsb or RouteRadio, [0xB1'u8, 20, 127])
+    s.add_midi(false, RouteUsb, [0xC2'u8, 5])
+    s.add_config(true, false, 0xCAFEF00D'u32)
+    s.set_jack(0, 41)                            # inside the deadband: not sent
+    s.set_led(1, 0)                              # unchanged: not sent
+    check decode(s.take(25), f) and f.seq == 1
+    ev = decode_events(f.body)
+    check ev[0].kind == EV_SWITCH and ev[0].index == 3 and ev[0].down and not ev[0].driven
+    check ev[1].kind == EV_SWITCH and not ev[1].down and ev[1].driven
+    check ev[2].kind == EV_PUSH and ev[2].down
+    check ev[3].kind == EV_MIDI and ev[3].route == (RouteOut or RouteUsb or RouteRadio) and
+          ev[3].bytes == @[0xB1'u8, 20, 127]
+    check ev[4].kind == EV_MIDI and ev[4].route == RouteUsb and ev[4].bytes == @[0xC2'u8, 5]
+    check ev[5].kind == EV_CONFIG and ev[5].rig and not ev[5].settings and
+          uint32(ev[5].value) == 0xCAFEF00D'u32
+    check ev[6].kind == EV_TURN and ev[6].value == 3
+    check ev.len == 7
+    s.set_jack(0, 127)
+    check decode(s.take(50), f)
+    check decode_events(f.body) == @[StreamEvent(kind: EV_JACK, index: 0, value: 127)]
+
+  test "it's bounded: too much in one frame is dropped and counted":
+    var s: EventStream
+    s.start(leds = 10, jacks = 2)
+    discard s.take(0)
+    for i in 0 ..< 200: s.add_midi(true, RouteUsb, [0xB0'u8, 1, uint8(i and 0x7F)])
+    let fr = s.take(100)
+    check fr.len <= MaxFrame
+    var f: Frame
+    check decode(fr, f)
+    let ev = decode_events(f.body)
+    check ev[^1].kind == EV_DROPPED and ev[^1].value == 200 - EventBodyMax div 5
+    s.stop()
+    s.add_switch(0, true, false)
+    check s.take(200).len == 0
+
+suite "connecting the editor (core0)":
+  setup:
+    discard app_rules_reset()
+    var h = Hal.init(STD10)
+    h.flash_clear()
+    var app = IoApp.init(STD10, default_config())
+
+  test "who's there: INFO and the board":
+    let f = app.send(encode(Frame(cmd: CMD_HELLO, seq: 3))).reply_of
+    check f.cmd == CMD_INFO and f.seq == 3
+    let i = decode_info(f.body)
+    check i.protocol == ProtocolVersion
+    check cast[string](i.unique_id) == "ICAPTEST"
+    check i.version == [int(FirmwareVersion[0]), int(FirmwareVersion[1]), int(FirmwareVersion[2])]
+    check i.program_format == 7 and i.mode == MODE_PLAYING and not i.subscribed
+    check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
+    check i.firmware == FirmwareName
+    var board: seq[uint8]
+    while true:
+      let d = app.send(read_frame(TARGET_BOARD, board.len)).reply_of
+      check d.cmd == CMD_DATA_OUT
+      let chunk = unpack7(d.body.to_open_array(6, d.body.len - 1))
+      if chunk.len == 0: break
+      board.add chunk
+    let j = sj(cast[string](board))
+    check j.key_len("switches") == 10 and j.path_int("display", "label_chars") == STD10.display.label_chars
+    check j.key_len("expression") == 2 and std_json.has_key(j, "radio")
+    check app.send(connect_frame(CMD_CLEAR, @[TARGET_BOARD])).reply_of.cmd == CMD_NAK
+
+  test "subscribed, the pedal streams its inputs, LEDs, MIDI both ways and the page":
+    app.engine.config.switches[0].feedback_mode = FB_AUTO   # its light follows it
+    let r = app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    check r.reply_of.cmd == CMD_ACK
+    check r.events.len == 10 + 2 + 1               # the LEDs, the jacks and the page as they are
+    var ev = app.pass()
+    check ev.len == 0                              # then only what changes
+    app.hal.sw_down[0] = true
+    ev = app.pass()
+    check StreamEvent(kind: EV_SWITCH, index: 0, down: true) in ev
+    var sent = false
+    for e in ev:
+      if e.kind == EV_MIDI and (e.route and RouteOut) != 0 and e.bytes == @[0xB0'u8, 1, 127]: sent = true
+    check sent
+    var lit = false
+    for e in ev:
+      if e.kind == EV_LED and e.index == 0: lit = true
+    check lit                                      # its light changed
+    app.hal.sw_down[0] = false
+    app.hal.midi_in_queue.add HalMidiIn(msg: cc(3, 7, 64), port: PORT_USB)
+    app.hal.adc[0] = 90
+    ev = app.pass()
+    check StreamEvent(kind: EV_SWITCH, index: 0) in ev
+    check StreamEvent(kind: EV_MIDI, route: RouteUsb, bytes: @[0xB2'u8, 7, 64]) in ev
+    check StreamEvent(kind: EV_JACK, index: 0, value: 90) in ev
+    discard app.midi_of()
+    check app.send(connect_frame(CMD_SUBSCRIBE, @[0'u8, 0, 0])).reply_of.cmd == CMD_ACK
+    app.hal.sw_down[1] = true
+    check app.pass().len == 0                      # unsubscribed: quiet
+
+  test "driven: the editor presses, turns and moves, as if on the pedal":
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    discard app.pass()
+    check app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 1))).reply_of.cmd == CMD_ACK
+    var ev = app.pass()
+    check StreamEvent(kind: EV_SWITCH, index: 2, down: true, driven: true) in ev
+    check app.midi_of() == @[@[0xB0'u8, 3, 127]]
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 0)))
+    ev = app.pass()
+    check StreamEvent(kind: EV_SWITCH, index: 2, down: false, driven: true) in ev
+    # a press and its release in one pass both count
+    app.hal.midi_out = @[]
+    app.hal.sysex_in_queue.add HalSysex(bytes: connect_frame(CMD_INPUT, input(INPUT_SWITCH, 0, 1)), port: PORT_USB)
+    app.hal.sysex_in_queue.add HalSysex(bytes: connect_frame(CMD_INPUT, input(INPUT_SWITCH, 0, 0)), port: PORT_USB)
+    for _ in 0 .. 3: discard app.tick()
+    check app.midi_of() == @[@[0xB0'u8, 1, 127], @[0xB0'u8, 1, 0]]
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TurnBias - 2)))
+    ev = app.pass()
+    check StreamEvent(kind: EV_TURN, value: -2, driven: true) in ev
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_JACK, 0, 100)))
+    ev = app.pass()
+    check StreamEvent(kind: EV_JACK, index: 0, value: 100) in ev
+    app.hal.adc[0] = 30                            # the real pedal moves: it's the pedal's again
+    ev = app.pass()
+    check StreamEvent(kind: EV_JACK, index: 0, value: 30) in ev
+    check app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 40, 1))).reply_of.cmd == CMD_NAK
+    check app.send(connect_frame(CMD_INPUT, input(9, 0, 1))).reply_of.cmd == CMD_NAK
+
+  test "editing: inputs are reported, not acted on":
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    discard app.pass()
+    # a press while playing, released while editing: the release still goes
+    app.hal.sw_down[0] = true
+    discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 1, 127]]
+    check app.send(connect_frame(CMD_MODE, @[MODE_EDITING])).reply_of.cmd == CMD_ACK
+    app.hal.sw_down[0] = false
+    discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 1, 0]]
+    let led_before = app.engine.sw[3].led
+    app.hal.sw_down[3] = true
+    var ev = app.pass()
+    check StreamEvent(kind: EV_SWITCH, index: 3, down: true) in ev
+    app.hal.sw_down[3] = false
+    ev = app.pass()
+    for e in ev: check e.kind != EV_MIDI and e.kind != EV_LED
+    check app.midi_of().len == 0 and not app.engine.sw[3].is_on and app.engine.sw[3].led == led_before
+    app.hal.adc[0] = 120
+    ev = app.pass()
+    check StreamEvent(kind: EV_JACK, index: 0, value: 120) in ev
+    check app.midi_of().len == 0                   # the jack's reported, not sent
+    let info = decode_info(app.send(encode(Frame(cmd: CMD_HELLO))).reply_of.body)
+    check info.mode == MODE_EDITING and info.subscribed
+    check app.send(connect_frame(CMD_MODE, @[MODE_PLAYING])).reply_of.cmd == CMD_ACK
+    app.hal.sw_down[3] = true
+    discard app.pass()
+    # playing again: the jack where it is now, and the press
+    check app.midi_of() == @[@[0xB0'u8, 4, 127], @[0xB0'u8, 25, 120]]
+    check app.send(connect_frame(CMD_MODE, @[7'u8])).reply_of.cmd == CMD_NAK
+
+  test "the subscription's lease: a quiet editor is dropped, and the pedal plays again":
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 2, 0]))      # 2 s
+    discard app.send(connect_frame(CMD_MODE, @[MODE_EDITING]))
+    discard app.send(connect_frame(CMD_SHOW, @[SHOW_HOME, 0, 0]))
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 5, 1)))
+    discard app.pass(1500)
+    discard app.send(encode(Frame(cmd: CMD_HELLO)))                    # still there
+    discard app.pass(1500)
+    check app.stream.on and app.remote.editing
+    discard app.pass(1000)
+    check not app.stream.on and not app.remote.editing and app.remote.show == SHOW_RELEASE
+    check app.pass().len == 0                      # no more events
+    app.hal.sw_down[1] = true                      # playing again
+    discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 2, 127]]
+
+  test "the pedal's own settings, on their own":
+    let f = app.send(connect_frame(CMD_SETTINGS_READ)).reply_of
+    check f.cmd == CMD_SETTINGS and f.body.len == 9 * 3
+    check f.body[0] == uint8(ord(PS_BRIGHTNESS)) and get_num(f.body, 1, 2) == 70
+    let fp = app.rig_fp
+    var b: seq[uint8]
+    b.add uint8(ord(PS_BRIGHTNESS)); b.put_num(30, 2)
+    b.add uint8(ord(PS_RADIO_ID)); b.put_num(200, 2)
+    b.add uint8(ord(PS_THRU_USB)); b.put_num(1, 2)
+    let a = app.send(connect_frame(CMD_SETTINGS_WRITE, b)).reply_of
+    check a.cmd == CMD_ACK and get_num(a.body, 1, 5) == 3
+    check app.engine.config.system.brightness == 30 and app.engine.config.system.radio_id == 200
+    check app.engine.config.system.thru_usb
+    check app.rig_fp == fp and not app.engine.config.system.rig_edited
+    var c: Config
+    check take_uploaded_config(c) and c.system.brightness == 30   # core1 shows it
+    var bad: seq[uint8]
+    bad.add uint8(ord(PS_BRIGHTNESS)); bad.put_num(10, 2)
+    bad.add uint8(ord(PS_RADIO_ID)); bad.put_num(300, 2)
+    let n = app.send(connect_frame(CMD_SETTINGS_WRITE, bad)).reply_of
+    check n.cmd == CMD_NAK and n.body[0] == uint8(ord(SE_INVALID)) and get_num(n.body, 1, 5) == uint32(ord(PS_RADIO_ID))
+    check app.engine.config.system.brightness == 30            # all or none
+    app.later(3000)
+    discard app.tick()
+    var back = default_config()
+    load_config_blob(app.hal.flash_load(), back)
+    check back.system.brightness == 30                         # saved
+
+  test "the rig: an upload is its synced version; the pedal's menus mark it edited, its own settings don't":
+    var cfg = default_config()
+    cfg.system.name = "Gig"
+    cfg.system.rig_id = "rig-1"
+    cfg.system.brightness = 5                    # the pedal's own: kept
+    cfg.expression[0].cal_max = 90               # calibration: kept
+    app.engine.config.expression[0].cal_max = 100
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    discard app.pass()
+    for fr in host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes): discard app.send(fr)
+    let sys = app.engine.config.system
+    check sys.name == "Gig" and sys.rig_id == "rig-1" and sys.brightness == 70
+    check app.engine.config.expression[0].cal_max == 100
+    check sys.rig_version == blob_fingerprint(config_blob(cfg)) and not sys.rig_edited
+    check app.rig_fp == sys.rig_version
+    var i = decode_info(app.send(encode(Frame(cmd: CMD_HELLO))).reply_of.body)
+    check i.rig_id == "rig-1" and i.rig_version == i.rig_fingerprint and not i.rig_edited
+    # core1 sends the config after a brightness change: not the rig
+    var c = app.engine.config
+    c.system.brightness = 40
+    c.system.rig_version = 0                     # core1's copy of the bookkeeping doesn't count
+    send_config(c)
+    var ev = app.pass()
+    check StreamEvent(kind: EV_CONFIG, settings: true, value: int(app.rig_fp)) in ev
+    check not app.engine.config.system.rig_edited and app.engine.config.system.rig_version == sys.rig_version
+    # ...and after a change to a switch: the rig's edited
+    c = app.engine.config
+    c.switches[0].cc = 77
+    send_config(c)
+    ev = app.pass()
+    check app.engine.config.system.rig_edited
+    check app.rig_fp != sys.rig_version and app.rig_fp == rig_fingerprint(app.engine.config)
+    check StreamEvent(kind: EV_CONFIG, rig: true, value: int(app.rig_fp)) in ev
+    i = decode_info(app.send(encode(Frame(cmd: CMD_HELLO))).reply_of.body)
+    check i.rig_edited and i.rig_version == sys.rig_version
+    # it's kept in flash
+    app.later(3000)
+    discard app.tick()
+    var app2 = IoApp.init(STD10, default_config())
+    check app2.engine.config.system.rig_edited and app2.engine.config.system.rig_id == "rig-1"
+    check app2.rig_fp == app.rig_fp
+
+suite "the rig's fingerprint: the editor's and the pedal's agree":
+  test "a document's upload, on the pedal and back from its flash":
+    var doc = sj(DemoTree)
+    doc["editor"] = %*{"id": "rig-demo", "history": ["x"]}
+    let up = default_upload(doc)
+    check up.program.len > 0
+    let blob = cast[string](up.config)
+    check not cast[string](up.program).contains("rig-demo")    # not in the program
+    let editor_fp = blob_fingerprint(blob)
+    discard app_rules_reset()
+    var h = Hal.init(STD10)
+    h.flash_clear()
+    var app = IoApp.init(STD10, default_config())
+    var r: seq[Frame]
+    for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+      r.add app.send(fr)
+    for f in r: check f.cmd == CMD_ACK
+    check app.rules_on
+    check app.rig_fp == editor_fp and app.engine.config.system.rig_id == "rig-demo"
+    var app2 = IoApp.init(STD10, default_config())             # after a restart
+    check rig_fingerprint(app2.engine.config) == editor_fp
+    # read back into a document, it's the same rig
+    let parts = blob_parts(config_blob(app2.engine.config))
+    let back = merge(parts[1], source_json(parts[3]), sj(parts[0]), sj(parts[2])).doc
+    check back.path_str("editor", "id") == "rig-demo"
+
+  test "only the rig counts":
+    var c = default_config()
+    let fp = rig_fingerprint(c)
+    var d = c
+    d.system.brightness = 3; d.system.radio_id = 99; d.system.thru_din = true
+    d.system.show_battery = false; d.system.battery_charging = true
+    d.expression[1].cal_min = 20
+    d.system.rig_id = "x"; d.system.rig_version = 5; d.system.rig_edited = true
+    d.switches.add default_switch(11)                          # a board's padding
+    check rig_fingerprint(d) == fp and same_rig(c, d)
+    for change in 0 .. 4:
+      var e = c
+      case change
+      of 0: e.system.name = "Other"
+      of 1: e.system.encoder_use = EU_MIDI
+      of 2: e.switches[4].on_color = 3
+      of 3: e.palette.entries.set_len(5)
+      else: e.advanced_src = "\0{}"
+      check rig_fingerprint(e) != fp and not same_rig(c, e)
+
+suite "an editor's screen on the pedal (core1)":
+  setup:
+    discard app_rules_reset()
+    var h = Hal.init(STD10)
+    h.flash_clear()
+    var app = IoApp.init(STD10, default_config())
+    var ui = UiApp.init(STD10, app.engine.config)
+    block:                       # what earlier tests left between the cores
+      var ev: InputEvent
+      while take_input(ev): discard
+      var e: LogEntry
+      while take_log(e): discard
+      var c: Config
+      discard take_uploaded_config(c)
+
+  proc both(app: var IoApp, ui: var UiApp, ms = 25) =
+    app.later(ms)
+    discard app.tick()
+    discard ui.tick(app.hal.ticks_ms)
+    discard app.tick()
+
+  test "SHOW goes to a control's settings and locks it; editing, only the highlight moves":
+    discard app.send(connect_frame(CMD_MODE, @[MODE_EDITING]))
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_SWITCH, 2])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and ui.ui.edit_kind == EK_SWITCH and ui.ui.edit_index == 2
+    let cfg_before = ui.view.config
+    let sel = ui.ui.sel
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TurnBias + 1)))
+    app.both(ui)
+    check ui.ui.sel != sel and not ui.ui.editing
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))   # push: nothing
+    app.both(ui)
+    app.both(ui, 1500)                                                    # held: no way out
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and not ui.ui.editing and ui.view.config == cfg_before
+    app.hal.sw_down[5] = true                                             # a switch: nothing
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and app.midi_of().len == 0
+    app.hal.sw_down[5] = false
+    app.both(ui)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROLS, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_CONTROL_LIST
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_EXPRESSION, 1])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and ui.ui.edit_kind == EK_EXP and ui.ui.edit_index == 1
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_SWITCH, 10])).reply_of.cmd == CMD_NAK
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_MAIN
+
+  test "locked while playing: the switches play, the encoder does its job, setup stays shut":
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_HOME, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    discard app.midi_of()
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))
+    app.both(ui)
+    app.both(ui, 1500)                                                    # a long hold
+    app.both(ui)
+    check ui.ui.screen == SC_MAIN                                         # not into setup
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    app.both(ui)
+    app.both(ui)
+    check ui.ui.screen == SC_MAIN
+    app.hal.sw_down[1] = true
+    app.both(ui)
+    check @[0xB0'u8, 2, 127] in app.midi_of()
+    app.hal.sw_down[1] = false
+    app.both(ui)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_SYSTEM, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_SYSTEM
+    discard app.midi_of()
+    app.hal.sw_down[1] = true                                             # still plays
+    app.both(ui)
+    check app.midi_of() == @[@[0xB0'u8, 2, 127]]

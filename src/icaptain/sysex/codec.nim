@@ -10,7 +10,7 @@
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 2
+  ProtocolVersion* = 3
   MaxFrame* = 600              ## longest frame the device accepts, F0..F7
   ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
 
@@ -23,14 +23,49 @@ const
   CMD_CLEAR* = 0x14'u8         ## target -> ACK: remove the stored item
   CMD_REBOOT* = 0x15'u8        ## -> ACK, then restart
   CMD_READ* = 0x16'u8          ## target, offset(3) -> DATA_OUT / NAK
+  # host -> device: connecting the editor (PEDAL-CONNECT.md)
+  CMD_SUBSCRIBE* = 0x20'u8     ## on, lease seconds(2) -> ACK; EVENT frames follow
+  CMD_INPUT* = 0x21'u8         ## kind, index, value(2) -> ACK / NAK: drive an input
+  CMD_MODE* = 0x22'u8          ## mode (0 playing, 1 editing) -> ACK / NAK
+  CMD_SHOW* = 0x23'u8          ## screen, kind, index -> ACK / NAK: show a screen, locked
+  CMD_SETTINGS_READ* = 0x24'u8 ## -> SETTINGS
+  CMD_SETTINGS_WRITE* = 0x25'u8 ## (setting, value(2))... -> ACK count / NAK
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
   CMD_NAK* = 0x42'u8           ## error code, value(5): the offset expected
   CMD_DATA_OUT* = 0x43'u8      ## offset(3), total(3), packed bytes (none: the end)
+  CMD_EVENT* = 0x44'u8         ## the stream: events (sysex/stream)
+  CMD_SETTINGS* = 0x45'u8      ## (setting, value(2))...: the pedal's own settings
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once
+  TARGET_BOARD* = 3'u8         ## the board descriptor (board.json); read only
+
+  # CMD_INPUT's kinds
+  INPUT_SWITCH* = 1'u8         ## index, value 1 down / 0 up
+  INPUT_TURN* = 2'u8           ## value: detents + 8192 (signed)
+  INPUT_PUSH* = 3'u8           ## value 1 down / 0 up
+  INPUT_JACK* = 4'u8           ## index, value 0..127 (as the pedal reads it, before calibration)
+  TurnBias* = 8192
+
+  # CMD_MODE's modes
+  MODE_PLAYING* = 0'u8         ## as ever
+  MODE_EDITING* = 1'u8         ## inputs reported, not acted on
+
+  # CMD_SHOW's screens (kind and index: SHOW_CONTROL's)
+  SHOW_RELEASE* = 0'u8         ## unlock, and go home
+  SHOW_HOME* = 1'u8
+  SHOW_SETUP* = 2'u8
+  SHOW_CONTROLS* = 3'u8        ## the list of every control
+  SHOW_CONTROL* = 4'u8         ## one control's settings: kind, index (0-based)
+  SHOW_DISPLAY* = 5'u8
+  SHOW_SYSTEM* = 6'u8
+  SHOW_PALETTE* = 7'u8
+  KIND_SWITCH* = 1'u8
+  KIND_ENCODER* = 2'u8
+  KIND_EXPRESSION* = 3'u8
+  KIND_PUSH* = 4'u8
 
 type
   SysexError* = enum

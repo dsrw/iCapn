@@ -334,8 +334,9 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
 proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
-  v.hint.text(if ui.rules_broken: BrokenHint else: "Hold to go back")
-  v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
+  v.hint.text(if ui.locked: "Shown by the editor"
+               elif ui.rules_broken: BrokenHint else: "Hold to go back")
+  v.hint.text_color(if ui.rules_broken and not ui.locked: WarnC else: DimC)
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)
     let se = eng.config.palette.swatch_edge(ui.color_detail_index)

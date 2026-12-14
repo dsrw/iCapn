@@ -46,6 +46,11 @@ type
                                ## hear each other (def 8, the Mate's default)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
+    # Which rig this is, for the editor's sync (PEDAL-CONNECT.md): neither the
+    # rig's content nor a pedal setting, and kept by core0 (`io_core`).
+    rig_id*: string            ## the document's `editor.id` ("" = none)
+    rig_version*: uint32       ## the rig's fingerprint (`rig.nim`) when it was last synced
+    rig_edited*: bool          ## the pedal's menus changed the rig since
 
   Config* = object
     system*: SystemConfig

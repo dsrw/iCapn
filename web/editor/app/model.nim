@@ -960,9 +960,11 @@ proc edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
 
 proc playable*(doc: JsonNode): JsonNode =
   ## The document as the pedal gets it: unfinished steps left out, every
-  ## switch's knobs to edit filled in, nothing only the editor keeps.
+  ## switch's knobs to edit filled in, nothing only the editor keeps but the
+  ## rig's id (the pedal's config carries it, PEDAL-CONNECT.md).
   let d = doc.copy
   d.drop "editor"
+  if doc.rig_id != "": d["editor"] = %*{"id": doc.rig_id}
   if d{"start"} != nil:                       # start steps, the same as a control's
     var keep = new_j_array()
     for a in d["start"]:

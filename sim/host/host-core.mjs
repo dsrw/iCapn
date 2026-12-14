@@ -18,7 +18,7 @@
 // flush drew, as the emulator feeds it SPI bytes; or `lcdDirect` and
 // lcdFrame() for the RGBA frame.
 
-import { PedalCore } from '../pedal-core.mjs';
+import { PedalCore, PedalLink } from '../pedal-core.mjs';
 
 const MIN_PRESS_NS = 30_000_000;   // a click is held at least this long (as the emulator's)
 const STEP_NS = 4_000_000;         // with a stop() to check: one pass at a time
@@ -62,7 +62,8 @@ const text = (x, ptr, len) => new TextDecoder().decode(new Uint8Array(x.memory.b
 const bytesOf = (v) => (v == null ? null : v instanceof Uint8Array ? v : new Uint8Array(v));
 
 export class HostCore {
-  constructor({ host, lcd = null, lcdDirect = false, onLeds, store, board = '' } = {}) {
+  // `uniqueId`: the pedal's unique ID (8 bytes; default "ICAPHOST").
+  constructor({ host, lcd = null, lcdDirect = false, onLeds, store, board = '', uniqueId = null } = {}) {
     if (!(host instanceof WebAssembly.Module)) throw new Error('HostCore: pass host: a compiled host.wasm module');
     this.module = host;
     this.lcd = lcd;
@@ -74,7 +75,8 @@ export class HostCore {
     this._baseNs = 0;        // the clock before the last restart
     this._sx = null;         // a SysEx message coming out, while it's incomplete
     this._midiOut = [];      // MIDI out not yet taken
-    this._uploads = [];      // uploads waiting for their replies (PedalCore.upload)
+    this._link = null;       // the protocol's client (`link`)
+    this.uniqueId = uniqueId ? Uint8Array.from(uniqueId) : null;
     this._pending = [];      // {at: ns, fn} actions scheduled in simulated time
     this._downNs = {};
     this.lastInputNs = 0;
@@ -95,6 +97,7 @@ export class HostCore {
     const program = bytesOf(store?.program), config = bytesOf(store?.config);
     if (program?.length) { this._put(program); x.icap_store_set(0, program.length); }
     if (config?.length) { this._put(config); x.icap_store_set(1, config.length); }
+    if (this.uniqueId) { this._put(this.uniqueId); x.icap_set_unique_id(); }
     const name = new TextEncoder().encode(this.boardName);
     this._put(name);
     const switches = x.icap_boot(name.length);
@@ -274,7 +277,11 @@ export class HostCore {
     for (const b of bytes) this._midiByte(b);
   }
   _midiByte(b) { PedalCore.prototype._midiByte.call(this, b); }
-  _reply(m) { PedalCore.prototype._reply.call(this, m); }
+  _reply(m) { this.link.receive(m); }
+  // The protocol's client, as PedalCore's (pedal-link.mjs).
+  get link() {
+    return this._link ??= new PedalLink((bytes) => this.sendMidi(bytes), { timeoutMs: 0 });
+  }
 
   // MIDI in, as if over USB: raw bytes, read on the firmware's next pass.
   sendMidi(bytes = []) {

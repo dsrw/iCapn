@@ -1,0 +1,160 @@
+## The rig and the pedal (PEDAL-CONNECT.md): which of the config is whose,
+## the rig's fingerprint, and the pedal's own settings by number (SYSEX.md).
+##
+## Pure, and shared: the firmware fingerprints the config it holds, and the
+## editor (JS) and the host tools the config a document becomes (`blob_fingerprint`),
+## with the same code, so a rig and the config it became agree.
+##
+## **The rig** is everything in the config but the pedal's own settings:
+## the controls (less each jack's calibration), the palette, the advanced
+## source, and the rig's part of `system.json` (name, home screen, encoder
+## use, boot message). **The pedal's own** are brightness, show battery,
+## battery charging, the radio, its wireless ID, MIDI thru and calibration.
+## The sync bookkeeping (`rig_id`, `rig_version`, `rig_edited`) is neither.
+
+import ./config_io
+import ./models/[config, controls]
+from ./rules/program import fnv1a
+
+type
+  PedalSetting* = enum
+    ## The pedal's own settings, by the number SETTINGS frames use.
+    PS_NONE = 0
+    PS_BRIGHTNESS = 1          ## 0..100
+    PS_MIN_BRIGHTNESS = 2      ## 0..100
+    PS_MAX_BRIGHTNESS = 3      ## 0..100
+    PS_SHOW_BATTERY = 4        ## 0/1
+    PS_BATTERY_CHARGING = 5    ## 0/1
+    PS_RADIO_ON = 6            ## 0/1
+    PS_RADIO_ID = 7            ## 0..255
+    PS_THRU_USB = 8            ## 0/1
+    PS_THRU_DIN = 9            ## 0/1
+
+const PedalSettings* = {PS_BRIGHTNESS .. PS_THRU_DIN}
+
+proc setting_key*(k: PedalSetting): string =
+  ## The setting's `system.json` key.
+  case k
+  of PS_NONE: ""
+  of PS_BRIGHTNESS: "brightness"
+  of PS_MIN_BRIGHTNESS: "min_brightness"
+  of PS_MAX_BRIGHTNESS: "max_brightness"
+  of PS_SHOW_BATTERY: "show_battery"
+  of PS_BATTERY_CHARGING: "battery_charging"
+  of PS_RADIO_ON: "radio_on"
+  of PS_RADIO_ID: "radio_id"
+  of PS_THRU_USB: "thru_usb"
+  of PS_THRU_DIN: "thru_din"
+
+proc setting*(s: SystemConfig, k: PedalSetting): int =
+  case k
+  of PS_NONE: 0
+  of PS_BRIGHTNESS: s.brightness
+  of PS_MIN_BRIGHTNESS: s.min_brightness
+  of PS_MAX_BRIGHTNESS: s.max_brightness
+  of PS_SHOW_BATTERY: ord(s.show_battery)
+  of PS_BATTERY_CHARGING: ord(s.battery_charging)
+  of PS_RADIO_ON: ord(s.radio_on)
+  of PS_RADIO_ID: s.radio_id
+  of PS_THRU_USB: ord(s.thru_usb)
+  of PS_THRU_DIN: ord(s.thru_din)
+
+proc set_setting*(s: var SystemConfig, k: PedalSetting, v: int): bool =
+  ## Set one; false (and nothing changed) if `v` is out of its range.
+  case k
+  of PS_NONE: return false
+  of PS_BRIGHTNESS, PS_MIN_BRIGHTNESS, PS_MAX_BRIGHTNESS:
+    if v notin 0 .. 100: return false
+    case k
+    of PS_BRIGHTNESS: s.brightness = v
+    of PS_MIN_BRIGHTNESS: s.min_brightness = v
+    else: s.max_brightness = v
+  of PS_RADIO_ID:
+    if v notin 0 .. 255: return false
+    s.radio_id = v
+  of PS_SHOW_BATTERY, PS_BATTERY_CHARGING, PS_RADIO_ON, PS_THRU_USB, PS_THRU_DIN:
+    if v notin 0 .. 1: return false
+    let b = v == 1
+    case k
+    of PS_SHOW_BATTERY: s.show_battery = b
+    of PS_BATTERY_CHARGING: s.battery_charging = b
+    of PS_RADIO_ON: s.radio_on = b
+    of PS_THRU_USB: s.thru_usb = b
+    else: s.thru_din = b
+  true
+
+proc same_pedal_settings*(a, b: SystemConfig): bool =
+  for k in PedalSettings:
+    if a.setting(k) != b.setting(k): return false
+  true
+
+proc keep_sync_fields*(into: var SystemConfig, src: SystemConfig) =
+  ## Copy the sync bookkeeping (core0 keeps it, whatever core1 sends).
+  into.rig_id = src.rig_id
+  into.rig_version = src.rig_version
+  into.rig_edited = src.rig_edited
+
+proc keep_pedal_own*(into: var Config, src: Config) =
+  ## An uploaded config keeps the pedal's own settings and each jack's
+  ## calibration (`src`'s): a rig never resets them.
+  for k in PedalSettings: discard into.system.set_setting(k, src.system.setting(k))
+  for j in 0 ..< min(into.expression.len, src.expression.len):
+    into.expression[j].cal_min = src.expression[j].cal_min
+    into.expression[j].cal_max = src.expression[j].cal_max
+
+proc same_rig_system(a, b: SystemConfig): bool =
+  a.name == b.name and a.switches == b.switches and a.status == b.status and
+    a.log_midi == b.log_midi and a.encoder_use == b.encoder_use and
+    a.boot_message == b.boot_message
+
+proc same_rig*(a, b: Config): bool =
+  ## The same rig, whatever the pedal's own settings (cheap: no copies).
+  if not same_rig_system(a.system, b.system): return false
+  for i in 0 ..< max(a.switches.len, b.switches.len):    # (a board's padding doesn't count)
+    let d = default_switch(uint8(i + 1))
+    if (if i < a.switches.len: a.switches[i] else: d) != (if i < b.switches.len: b.switches[i] else: d):
+      return false
+  if a.encoder != b.encoder or a.push != b.push or
+     a.palette != b.palette or a.advanced_src != b.advanced_src or
+     a.expression.len != b.expression.len: return false
+  for j in 0 ..< a.expression.len:
+    var x = a.expression[j]
+    x.cal_min = b.expression[j].cal_min
+    x.cal_max = b.expression[j].cal_max
+    if x != b.expression[j]: return false
+  true
+
+proc rig_part*(c: Config): Config =
+  ## Only the rig: the pedal's own settings, calibration and the sync
+  ## bookkeeping at their defaults, and no trailing default switches (a
+  ## pedal pads the list to its board's count).
+  result = c
+  var sys = default_system()
+  sys.name = c.system.name
+  sys.switches = c.system.switches
+  sys.status = c.system.status
+  sys.log_midi = c.system.log_midi
+  sys.encoder_use = c.system.encoder_use
+  sys.boot_message = c.system.boot_message
+  result.system = sys
+  for e in result.expression.mitems:
+    e.cal_min = 0
+    e.cal_max = 127
+  while result.switches.len > 0 and
+        result.switches[^1] == default_switch(uint8(result.switches.len)):
+    result.switches.set_len(result.switches.len - 1)
+
+proc rig_fingerprint*(c: Config): uint32 =
+  ## The rig's version: FNV-1a over the rig's part of the config in the
+  ## pedal's own serialization (system, controls and palette JSON, then the
+  ## advanced source, each followed by a newline).
+  let r = rig_part(c)
+  fnv1a(system_to_json(r.system) & "\n" & controls_to_json(r) & "\n" &
+        palette_to_json(r.palette) & "\n" & r.advanced_src & "\n")
+
+proc blob_fingerprint*(blob: string, base = default_config()): uint32 =
+  ## The fingerprint of the rig a config blob holds, as a pedal starting
+  ## from `base` (its board's default config) would compute it.
+  var c = base
+  load_config_blob(blob, c)
+  rig_fingerprint(c)

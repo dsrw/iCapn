@@ -278,7 +278,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
 
 # --- activate (click) ------------------------------------------------------
 
-proc skip_leading_notes(self: var Ui, cfg: Config) =
+proc skip_leading_notes*(self: var Ui, cfg: Config) =
   ## After entering a list, move the selection off any leading disabled note rows
   ## (e.g. the About header at the top of System) onto the first real item.
   let its = self.items(cfg)

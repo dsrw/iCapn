@@ -15,6 +15,10 @@
 // The display decoder is injected (`lcd`: anything with push(dc, byte)), so the
 // headless side can render PNGs and the browser side an ImageData.
 
+// The SysEx protocol's host side (SYSEX.md) is pedal-link.mjs: `link`.
+import { PedalLink, isOurs, uploadFrames, TARGET_RULES, TARGET_CONFIG } from './pedal-link.mjs';
+export { PedalLink, uploadFrames, TARGET_RULES, TARGET_CONFIG };
+
 // STD10 wiring (src/icaptain/boards.nim, csource/icap_*.c)
 export const SWITCH_PINS = [1, 25, 24, 23, 20, 9, 10, 11, 18, 19]; // SW1..SW10, active-low
 export const ENC_A = 2, ENC_B = 3, ENC_PUSH = 0, DC = 12;
@@ -71,54 +75,6 @@ export function storeToFlash(flash, offset, magic, bytes) {
   flash.set(bytes, offset + 12);
 }
 
-// ---- the SysEx protocol's host side (SYSEX.md, src/icaptain/sysex/) ---------
-const SYSEX_ID = [0x7d, 0x49, 0x43];
-const CMD_BEGIN = 0x10, CMD_DATA = 0x11, CMD_COMMIT = 0x12, CMD_ACK = 0x40;
-export const TARGET_RULES = 1, TARGET_CONFIG = 2;
-const CHUNK = 256;
-
-let crcTable = null;
-function crc32(bytes) {
-  if (!crcTable) {
-    crcTable = new Uint32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c >>> 0;
-    }
-  }
-  let c = 0xffffffff;
-  for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-const num = (v, groups) => Array.from({ length: groups }, (_, k) => Math.floor(v / 2 ** (7 * k)) & 0x7f);
-function pack7(bytes) {
-  const out = [];
-  for (let i = 0; i < bytes.length; i += 7) {
-    const n = Math.min(7, bytes.length - i);
-    let hi = 0;
-    for (let k = 0; k < n; k++) if (bytes[i + k] & 0x80) hi |= 1 << k;
-    out.push(hi);
-    for (let k = 0; k < n; k++) out.push(bytes[i + k] & 0x7f);
-  }
-  return out;
-}
-const frame = (cmd, seq, body = []) => [0xf0, ...SYSEX_ID, cmd, seq & 0x7f, ...body, 0xf7];
-
-// The frames that upload `item` (bytes) to `target`: BEGIN, DATA..., COMMIT.
-export function uploadFrames(target, item) {
-  const out = [frame(CMD_BEGIN, 0, [target, ...num(item.length, 5), ...num(crc32(item), 5)])];
-  let seq = 0;
-  for (let off = 0; off < item.length; off += CHUNK) {
-    const chunk = item.subarray ? item.subarray(off, off + CHUNK) : item.slice(off, off + CHUNK);
-    out.push(frame(CMD_DATA, ++seq, [...num(off, 3), ...pack7(chunk)]));
-  }
-  out.push(frame(CMD_COMMIT, ++seq));
-  return out;
-}
-
-const isOurs = (m) => m.length >= 7 && m[1] === SYSEX_ID[0] && m[2] === SYSEX_ID[1] && m[3] === SYSEX_ID[2];
-
 export class PedalCore {
   // `store`: {program, config} (Uint8Arrays) to boot with, as if uploaded:
   // the rules program and the config blob (UNIFIED-CONFIG.md, SYSEX.md).
@@ -129,7 +85,7 @@ export class PedalCore {
     this._midiInPending = [];
     this._midiOut = [];      // MIDI out read from the ring, not yet taken
     this._sx = null;         // a SysEx message coming out, while it's incomplete
-    this._uploads = [];      // uploads waiting for their replies: {left, replies, resolve}
+    this._link = null;       // the protocol's client (`link`), once asked for
     this.lcd = lcd;
     this.lastSpiNs = 0;
     // WS2812: 10 switches x 3 px, collected from the PIO's TX FIFO.
@@ -208,7 +164,7 @@ export class PedalCore {
       } catch (e) { this.faulted = e.message; return; }
       this._firePending();
       if (this._midiInPending.length) this.sendMidi();   // (an upload fills the ring as it drains)
-      if (this._uploads.length) this._readMidi();
+      if (this._link?.busy) this._readMidi();
       if (stop && stop()) return;
     }
   }
@@ -290,8 +246,7 @@ export class PedalCore {
   // so it copies MIDI out into a tagged ring in RAM ("ICAPMIDI", then the count
   // written, then 512 bytes: src/icaptain/hal/pico/usb.nim). Older images have
   // no ring: always [].
-  // The pedal's replies to an upload (iCap'n SysEx) are kept out of it: an
-  // upload's promise gets them.
+  // The pedal's own SysEx (replies, the stream) is kept out of it: `link` gets it.
   takeMidi() {
     this._readMidi();
     const out = this._midiOut;
@@ -334,14 +289,13 @@ export class PedalCore {
     else this._midiOut.push(b);
   }
 
-  _reply(m) {
-    const up = this._uploads[0];
-    if (!up) return;
-    up.replies.push({ cmd: m[4], seq: m[5], body: m.slice(6, -1) });
-    if (--up.left === 0) {
-      this._uploads.shift();
-      up.resolve({ ok: up.replies.every((r) => r.cmd === CMD_ACK), replies: up.replies });
-    }
+  _reply(m) { this.link.receive(m); }
+
+  // The protocol's client (pedal-link.mjs), as an editor talks to a real
+  // pedal: info, the board, the stream, driving, the mode, SHOW, settings,
+  // uploads. Its requests resolve as the pedal runs (runFor).
+  get link() {
+    return this._link ??= new PedalLink((bytes) => this.sendMidi(bytes), { timeoutMs: 0 });
   }
 
   // Change the running pedal without a restart: the program, then the config
@@ -350,16 +304,7 @@ export class PedalCore {
   // it still has: switch states, memories, knob values (FIRMWARE-CHANGES 2).
   // Resolves to {ok, replies} once the pedal has answered every frame; ok is
   // false if anything was refused (a NAK: replies say why).
-  upload({ program, config } = {}) {
-    const frames = [];
-    if (program?.length) frames.push(...uploadFrames(TARGET_RULES, program));
-    if (config?.length) frames.push(...uploadFrames(TARGET_CONFIG, config));
-    if (!frames.length) return Promise.resolve({ ok: true, replies: [] });
-    return new Promise((resolve) => {
-      this._uploads.push({ left: frames.length, replies: [], resolve });
-      this.sendMidi(frames.flat());
-    });
-  }
+  upload(items = {}) { return this.link.upload(items); }
 
   // Send MIDI to the pedal, as if it came in over USB: raw bytes (status and
   // data, SysEx too). They go into a second ring in RAM ("ICAPMIIN", then the

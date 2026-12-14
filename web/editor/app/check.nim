@@ -4,7 +4,7 @@
 
 import std/json
 import ../../../src/icaptain/rules/[document, program]
-import ../../../src/icaptain/[config_io, boards]
+import ../../../src/icaptain/[config_io, boards, rig]
 import ../../../src/icaptain/models/config
 import ./model
 
@@ -13,6 +13,7 @@ type Upload* = object
   program*: seq[uint8]
   config*: string
   advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
+  fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
 
 proc pedal_upload*(doc: JsonNode): Upload =
   try:
@@ -24,6 +25,7 @@ proc pedal_upload*(doc: JsonNode): Upload =
     result.program = sp.program
     result.config = build_blob($system, sp.controls, palette_for(d), sp.source)
     result.advanced = sp.advanced
+    result.fingerprint = blob_fingerprint(result.config)
     if result.program.len > 0:
       var bytes = result.program
       let prog =

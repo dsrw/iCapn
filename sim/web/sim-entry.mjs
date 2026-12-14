@@ -135,8 +135,8 @@ const simClass = (Engine, engineOptions) => class extends Engine {
 const IcapSimNemu = simClass(NemuCore, ({ onLeds, uf2, store, nemu, dual, quantum }) => ({
   uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true,
   dual: dual ?? dualFromUrl() ?? DUAL_DEFAULT, quantum }));
-const IcapSimHost = simClass(HostCore, ({ onLeds, store, host, board }) => ({
-  host, lcdDirect: true, onLeds, store, board: board ?? urlParam('board') ?? '' }));
+const IcapSimHost = simClass(HostCore, ({ onLeds, store, host, board, uniqueId }) => ({
+  host, lcdDirect: true, onLeds, store, board: board ?? urlParam('board') ?? '', uniqueId }));
 let nemuModule = null, hostModule = null;
 
 // `new IcapSim(options)`: a sim on the Nim emulator, or with `engine: 'host'`

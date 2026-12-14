@@ -1,9 +1,10 @@
 # Connecting the editor to a pedal
 
 The plan for driving a real pedal from the editor the way it drives the
-simulator. Not built yet: the editor has a Connect button, disabled. The
-firmware's side is in `FIRMWARE-CHANGES.md` (items 20–24); the wire protocol
-grows out of `SYSEX.md`.
+simulator. The pedal's side is built (`FIRMWARE-CHANGES.md` 1, 20–24; the
+protocol is `SYSEX.md`), and so is a client for it, `sim/pedal-link.mjs`,
+which the simulators have as `core.link`. The editor doesn't use it yet: its
+Connect button is disabled.
 
 ## What it should do
 
@@ -39,9 +40,9 @@ only needs bytes in and bytes out.
 - **The rig** is the document: gear, groups, pages, controls, the palette and
   the screen settings. It syncs when the editor connects (below).
 - **The pedal's own settings** aren't synced: the editor and the pedal can
-  each keep their own. A change made while connected goes to both. An upload
-  builds its `system.json` from the pedal's current one (as `rulesc split`
-  does), so a rig never resets them.
+  each keep their own. A change made while connected goes to both (SETTINGS
+  frames). The pedal keeps its own when a config is uploaded, whatever the
+  config says, so a rig never resets them.
 
 Every setting the pedal keeps outside its controls, and whose it is:
 
@@ -92,17 +93,21 @@ When the editor connects and the two rigs differ, it shows a dialog:
   advanced source and the rig's part of `system.json`, never brightness or
   wireless. The editor computes it in the pedal's own form (split, then a
   round trip through `config_io`, the pedal's own code), so a rig and the
-  config it became compare equal.
+  config it became compare equal. It's `src/icaptain/rig.nim`
+  (`rig_fingerprint`; the editor's upload carries it as `fingerprint`), and
+  `SYSEX.md` says exactly what it covers.
 - **The rig's id and history travel in the document** (`editor`), so a rig
   saved on the computer and opened in the iOS app still knows where it stands
   with a pedal.
 
 ## The protocol, in outline
 
-On top of `SYSEX.md`'s commands (details when it's built):
+On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
 
 - **Which rig.** The pedal stores the rig's id and the version it was synced
-  to with its config, and a mark when the rig is edited on the pedal.
+  to with its config (`system.json`'s `rig_id`, `rig_version`), and a mark
+  when the rig is edited on the pedal (`rig_edited`). An upload is a sync:
+  the pedal takes its fingerprint as the version. INFO has all of it.
 - **Who's there.** INFO adds the pedal's unique ID (the RP2040's flash ID),
   and the board descriptor becomes readable (another READ target): switch
   count, jacks, encoder, screen, label length. The editor draws the pedal it
@@ -110,9 +115,12 @@ On top of `SYSEX.md`'s commands (details when it's built):
 - **Watching.** The editor subscribes; the pedal then streams input events,
   its LED colours when they change, every MIDI message it sends and hears
   (with where it came from: USB, DIN, radio), page changes, and a note when
-  its config changes.
+  its config changes. A subscription has a lease: an editor that goes quiet
+  is dropped, and the pedal goes back to playing with its screen unlocked.
 - **Driving.** Commands to press, release, turn, move and push, and to switch
   the pedal between playing and editing (editing: report inputs, don't act).
+  SHOW puts a screen up (a control's settings, the list, home, setup) and
+  holds it there.
 - **Settings.** The pedal's own settings read and written on their own,
   without a whole config upload.
 

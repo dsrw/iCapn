@@ -117,6 +117,9 @@ proc system_to_json*(s: SystemConfig): string =
     let bm = jarr()
     for m in s.boot_message: bm.add midi_to_j(m)
     o["boot_message"] = bm
+  if s.rig_id.len > 0: o["rig_id"] = jstr(s.rig_id)
+  if s.rig_version != 0: o["rig_version"] = jstr(to_hex(s.rig_version))
+  if s.rig_edited: o["rig_edited"] = jbool(true)
   o.to_json_string
 
 proc load_system*(text: string): SystemConfig =
@@ -154,6 +157,13 @@ proc load_system*(text: string): SystemConfig =
   if bm != nil and bm.kind == JArray:
     result.boot_message = @[]
     for m in bm.items: result.boot_message.add midi_from_j(m)
+  result.rig_id = o.get_str("rig_id", "")
+  for c in o.get_str("rig_version", ""):    # 8 hex digits (a JSON int can't hold it on the pedal)
+    let d = (if c in '0'..'9': ord(c) - ord('0') elif c in 'a'..'f': ord(c) - ord('a') + 10
+             elif c in 'A'..'F': ord(c) - ord('A') + 10 else: -1)
+    if d < 0: result.rig_version = 0; break
+    result.rig_version = (result.rig_version shl 4) or uint32(d)
+  result.rig_edited = o.get_bool("rig_edited", false)
 
 # --- controls --------------------------------------------------------------
 
@@ -479,6 +489,9 @@ proc board_to_json*(b: Board): string =
   disp["backlight"] = jint(b.display.backlight)
   o["display"] = disp
   o["battery_adc"] = jint(b.battery_adc)
+  # What the editor draws and offers, beyond the pins (load_board_override ignores these).
+  o["din"] = jbool(b.din.present)
+  o["radio"] = jbool(b.radio.present)
   o.to_json_string
 
 proc probe_report*(b: Board): string =

@@ -15,6 +15,10 @@ does. "Verify" means check what the firmware already does before building.
      log, brightness), but the way into the setup menus is blocked.
    - Blocks: the "sim always on" part of the layout. Without it, the sim can
      still run, it just won't follow the selection.
+
+   Done: SHOW (`SYSEX.md`), so it works on a pedal and both simulators.
+   Released, the pedal goes home. A held screen's hint says "Shown by the
+   editor".
 2. **Reload config and program, then redraw the current screen**, without a
    reboot and without resetting state. Done. Both already applied without a
    reboot, but reset everything; now an upload keeps what still fits:
@@ -177,19 +181,26 @@ The plan is `PEDAL-CONNECT.md`; these are the pedal's side of it.
 20. **Who's there.** INFO adds the pedal's unique ID (the RP2040's flash
    unique ID) and firmware version; the board descriptor becomes readable
    (another READ target), so the editor draws the pedal it finds (switches,
-   jacks, encoder, screen, label length).
+   jacks, encoder, screen, label length). Done: INFO has the unique ID (the
+   simulators give "ICAPSIM1" and "ICAPHOST"), the version, the program
+   format and the rig; READ target 3 is the board.
 21. **Which rig.** The config carries the rig's id and the version it was
    synced to, and the pedal marks the rig as edited when its own menus change
-   it, so the editor can tell which side is newer on connect.
+   it, so the editor can tell which side is newer on connect. Done:
+   `system.json`'s `rig_id`, `rig_version`, `rig_edited`. The fingerprint is
+   `rig.nim`'s, shared with the editor (its upload has it). An uploaded config
+   keeps the pedal's own settings and calibration.
 22. **A stream for the editor.** Once subscribed: input events (switch,
    encoder, push, jack), LED colours when they change, every MIDI message the
    pedal sends and hears with its source (USB, DIN, radio), page changes, and
-   a note when its config changes.
+   a note when its config changes. Done: SUBSCRIBE and EVENT frames, at most
+   one every 20 ms, with a lease so a vanished editor lets go.
 23. **Driven by the editor.** Commands to press, release, turn, move and
    push, and a mode: playing (as now) or editing (inputs are reported, not
-   acted on: no MIDI, no state change).
+   acted on: no MIDI, no state change). Done: INPUT and MODE.
 24. **The pedal's own settings on their own.** Read and write brightness,
    wireless, radio, MIDI thru and charging without a whole config upload.
+   Done: SETTINGS_READ and SETTINGS_WRITE, which never mark the rig edited.
 
 ## Editing on the pedal
 

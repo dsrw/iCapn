@@ -16,6 +16,7 @@ import ../src/icaptain/io_core
 
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
+include ./test_connect # connecting the editor
 
 suite "palette + value->color rule (SPEC §7, §4a)":
   test "indices are 1-based and 0/127 are sentinels":

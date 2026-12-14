@@ -36,6 +36,7 @@ type
     # --- flash: the config and the rules program ----------------------------
     config*: string             ## the config blob (`config_io.config_blob`), "" = none
     rules*: seq[uint8]          ## the rules program, empty = none
+    unique_id*: array[8, uint8] ## the pedal's unique ID ("ICAPHOST" unless the host sets one)
 
 var host_io*: HostIo
 
@@ -43,7 +44,10 @@ proc host_io_reset*(switches, pedals, pixels, lcd_w, lcd_h: int) =
   ## Size everything for a board; keeps the flash (config, rules).
   let config = host_io.config
   let rules = host_io.rules
-  host_io = HostIo(config: config, rules: rules)
+  var id = host_io.unique_id
+  if id == default(array[8, uint8]):
+    for i, c in "ICAPHOST": id[i] = uint8(ord(c))
+  host_io = HostIo(config: config, rules: rules, unique_id: id)
   host_io.switches = new_seq[bool](switches)
   host_io.exp_raw = new_seq[int](pedals)
   host_io.pixels = new_seq[uint32](max(1, pixels))

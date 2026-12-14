@@ -145,6 +145,8 @@ proc sysex_poll*(self: var Hal): seq[HalSysex] =
 
 proc reboot*(self: var Hal) = host_io.rebooted = true
 
+proc unique_id*(self: Hal): array[8, uint8] = host_io.unique_id
+
 proc serial_write*(self: var Hal, text: string) =
   if host_io.serial.len < 65536: host_io.serial.add text
 

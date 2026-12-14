@@ -80,6 +80,15 @@ type
     LB_OFF      ## all dark (setup screens)
     LB_ALL      ## all one colour (palette preview)
 
+  Remote* = object
+    ## core0 -> core1: what a connected editor asked of the UI (SYSEX.md: MODE,
+    ## SHOW). `show` is a codec SHOW_* screen; SHOW_RELEASE: nothing locked.
+    editing*: bool        ## inputs are reported, not acted on
+    show*: uint8          ## the screen shown, locked (SHOW_RELEASE: none)
+    show_kind*: uint8     ## SHOW_CONTROL: KIND_*
+    show_index*: uint8    ## ...and which one, 0-based
+    show_seq*: uint32     ## bumped by every SHOW: core1 goes there once per bump
+
   UiState* = object
     ## core1 -> core0: what core0 needs to know about the UI.
     screen*: Screen       ## routes switch presses (MIDI only on SC_MAIN)
@@ -154,7 +163,8 @@ var
   commands: Ring[Command, 16]       ## core1 -> core0
   status: Seqlocked[Status]         ## core0 -> core1
   ui_state: Seqlocked[UiState]      ## core1 -> core0
-  status_seen, ui_state_seen: uint32
+  remote: Seqlocked[Remote]         ## core0 -> core1
+  status_seen, ui_state_seen, remote_seen: uint32
 
 # --- the config mailbox (core1 -> core0) ----------------------------------------
 
@@ -223,10 +233,10 @@ proc take_uploaded_config*(cfg: var Config): bool =
 
 # --- the API ---------------------------------------------------------------------
 #
-# core0: send_input, send_log, send_status, take_ui_state, take_config,
-#        take_command, io_link_tick
-# core1: take_input, take_log, take_status, send_ui_state, send_config,
-#        send_command, ui_link_tick
+# core0: send_input, send_log, send_status, send_remote, take_ui_state,
+#        take_config, take_command, io_link_tick
+# core1: take_input, take_log, take_status, take_remote, send_ui_state,
+#        send_config, send_command, ui_link_tick
 # Each `take_*` returns false when there's nothing new. The `*_link_tick`
 # procs are where a transport that needs pumping would do it; this one doesn't.
 
@@ -235,6 +245,7 @@ proc take_uploaded_config*(cfg: var Config): bool =
 proc send_input*(ev: InputEvent) = inputs.push ev
 proc send_log*(e: LogEntry) = log_entries.push e
 proc send_status*(s: Status) = status.write s
+proc send_remote*(r: Remote) = remote.write r
 
 proc take_ui_state*(u: var UiState): bool =
   if ui_state.version == ui_state_seen: return false
@@ -254,6 +265,12 @@ proc take_status*(s: var Status): bool =
   if status.version == status_seen: return false
   status_seen = status.version
   s = status.read
+  true
+
+proc take_remote*(r: var Remote): bool =
+  if remote.version == remote_seen: return false
+  remote_seen = remote.version
+  r = remote.read
   true
 
 proc send_ui_state*(u: UiState) = ui_state.write u

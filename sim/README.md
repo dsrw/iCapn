@@ -246,6 +246,14 @@ as if it came in over USB. It returns false while there's no ring (before boot,
 or an image from before it); bytes wait for the next call or `runFor`. The
 MCP server's `sim_midi` and the editor's Play panel ("Send it MIDI") use it.
 
+The pedal's own SysEx (`SYSEX.md`) is kept out of `takeMidi`: `core.link`
+gets it. That's `pedal-link.mjs`'s `PedalLink`, the client an editor uses for a
+real pedal too: `readInfo`, `readBoard`, `subscribe(onEvent)`, `press`,
+`release`, `turn`, `push`, `move`, `setMode`, `showScreen`, `releaseScreen`,
+`readSettings`, `writeSettings`, `upload` (`core.upload` is its). Its
+requests resolve as the pedal runs. The host engine's unique ID is its
+`uniqueId` option ("ICAPHOST" unless given); the emulator's is "ICAPSIM1".
+
 ```sh
 node play_selftest.mjs   # boots dsl/examples/snapshot-groups.json, presses switches, checks the MIDI; then MIDI in
 ```

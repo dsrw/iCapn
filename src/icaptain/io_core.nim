@@ -4,13 +4,14 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, xcore]
+import ./[core, engine, config_io, xcore, rig]
 import std/strutils
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
 import ./rules/player
-import ./sysex/receiver
+from ./rules/program import FormatVersion
+import ./sysex/[receiver, stream]
 import ./dfu/crc32
 
 when defined(rules_demo):
@@ -83,6 +84,22 @@ type IoApp* = object
   knob_until: uint32       ## a knob moving shows until then
   knob_text: string
   read_cache: seq[uint8]   ## the config blob being read back over SysEx
+  # The editor's connection (SYSEX.md: the stream, driving, the mode, SHOW).
+  stream*: EventStream     ## what a subscribed editor is sent
+  sub_port: MidiPort       ## ...where it's sent
+  sub_lease_ms: uint32     ## the subscription lapses this long after the editor's last frame (0: never)
+  sub_heard: uint32        ## the editor's last frame
+  remote*: Remote          ## its mode and locked screen (core1 has a copy)
+  drive_queue: seq[array[3, int]]  ## inputs it sent (kind, index, value): one a pass
+  drive_sw: seq[bool]      ## switches it holds down
+  drive_turn: int          ## detents it turned, not yet read
+  drive_push: bool
+  drive_jack: seq[int]     ## a jack position it set (-1: the hardware's)
+  drive_jack_hw: seq[int]  ## ...and where the hardware was then
+  prev_hw: seq[bool]       ## the hardware's own switch levels last pass
+  prev_hw_push: bool
+  acted_sw: seq[bool]      ## the engine took this switch's press, so it gets the release
+  rig_fp*: uint32          ## the rig's fingerprint (`rig.nim`) as it is now
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -234,13 +251,19 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     var text = new_string(data.len)
     for i, b in data: text[i] = char(b)
     if not config_blob_valid(text): return SE_INVALID
-    self.hal.flash_save(text)
     self.cfg_save_at = 0     # don't let a pending save overwrite it
-    # It applies at once: here, on core1, and to the rules program.
+    # It applies at once: here, on core1, and to the rules program. It's a
+    # rig: the pedal keeps its own settings and calibration, and it's the
+    # version the rig was synced to.
     var cfg = self.engine.config
     load_config_blob(text, cfg)
+    cfg.keep_pedal_own(self.engine.config)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
       cfg.switches.add default_switch(uint8(i + 1))
+    self.rig_fp = rig_fingerprint(cfg)
+    cfg.system.rig_version = self.rig_fp
+    cfg.system.rig_edited = false
+    self.hal.flash_save(config_blob(cfg))
     self.engine.reconfigure(cfg)
     self.saved_cfg = cfg
     send_uploaded_config(cfg)
@@ -266,29 +289,157 @@ proc config_bytes(c: Config): seq[uint8] =
   result = new_seq[uint8](blob.len)
   for i, ch in blob: result[i] = uint8(ord(ch))
 
+proc route_of(port: MidiPort): uint8 =
+  case port
+  of PORT_USB: RouteUsb
+  of PORT_AIR: RouteRadio
+  of PORT_DIN: RouteDin
+
+proc set_remote(self: var IoApp) = send_remote(self.remote)
+
+proc unsubscribe(self: var IoApp) =
+  ## The editor's gone (it said so, or its lease ran out): stop the stream,
+  ## let go of whatever it held, back to playing with nothing locked.
+  self.stream.stop()
+  self.drive_queue.set_len(0)
+  for d in self.drive_sw.mitems: d = false
+  self.drive_push = false
+  for j in self.drive_jack.mitems: j = -1
+  if self.remote.editing or self.remote.show != SHOW_RELEASE:
+    self.remote.editing = false
+    if self.remote.show != SHOW_RELEASE:
+      self.remote.show = SHOW_RELEASE
+      inc self.remote.show_seq
+    self.set_remote()
+
+proc settings_body(s: SystemConfig): seq[uint8] =
+  for k in PedalSettings:
+    result.add uint8(ord(k))
+    result.put_num(uint32(s.setting(k)), 2)
+
+proc write_settings(self: var IoApp, sq: uint8, b: seq[uint8], now: uint32): seq[uint8] =
+  ## SETTINGS_WRITE: all of them or none.
+  if b.len mod 3 != 0: return nak(sq, SE_FRAME)
+  var sys = self.engine.config.system
+  var i = 0
+  while i < b.len:
+    let k = int(b[i])
+    if k notin ord(PS_BRIGHTNESS) .. ord(PS_THRU_DIN) or
+       not sys.set_setting(PedalSetting(k), int(get_num(b, i + 1, 2))):
+      return nak(sq, SE_INVALID, k)
+    i += 3
+  if sys != self.engine.config.system:
+    if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
+      self.radio_at = now + RADIO_APPLY_MS      # after the reply has gone
+    self.engine.config.system = sys
+    self.cfg_save_at = now + CONFIG_SAVE_MS
+    send_uploaded_config(self.engine.config)    # core1 shows them (no rig change)
+  ack(sq, b.len div 3)
+
+proc show_valid(self: IoApp, b: seq[uint8]): bool =
+  if b[0] > SHOW_PALETTE: return false
+  if b[0] != SHOW_CONTROL: return true
+  let i = int(b[2])
+  case b[1]
+  of KIND_SWITCH: i < self.engine.config.switches.len
+  of KIND_EXPRESSION: i < self.engine.config.expression.len
+  of KIND_ENCODER, KIND_PUSH: i == 0 and self.hal.board.encoder.present
+  else: false
+
+proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiPort,
+                     now: uint32): seq[uint8] =
+  ## The editor's connection: SUBSCRIBE, INPUT, MODE, SHOW, SETTINGS.
+  case cmd
+  of CMD_SUBSCRIBE:
+    if b.len < 3: return nak(sq, SE_FRAME)
+    if b[0] == 0:
+      self.unsubscribe()
+    else:
+      if not self.stream.on:
+        self.stream.start(self.engine.config.switches.len, self.engine.config.expression.len)
+      self.sub_port = port
+      self.sub_lease_ms = get_num(b, 1, 2) * 1000
+      self.sub_heard = now
+    ack(sq, 0)
+  of CMD_INPUT:
+    if b.len < 4 or b[0] notin INPUT_SWITCH .. INPUT_JACK: return nak(sq, SE_FRAME)
+    let index = int(b[1])
+    case b[0]
+    of INPUT_SWITCH:
+      if index >= self.drive_sw.len: return nak(sq, SE_TARGET)
+    of INPUT_JACK:
+      if index >= min(self.drive_jack.len, self.engine.config.expression.len):
+        return nak(sq, SE_TARGET)
+    else: discard
+    self.drive_queue.add [int(b[0]), index, int(get_num(b, 2, 2))]
+    ack(sq, 0)
+  of CMD_MODE:
+    if b.len < 1 or b[0] > MODE_EDITING: return nak(sq, SE_FRAME)
+    if self.remote.editing != (b[0] == MODE_EDITING):
+      self.remote.editing = b[0] == MODE_EDITING
+      self.set_remote()
+    ack(sq, 0)
+  of CMD_SHOW:
+    if b.len < 3: return nak(sq, SE_FRAME)
+    if not self.show_valid(b): return nak(sq, SE_TARGET)
+    self.remote.show = b[0]
+    self.remote.show_kind = b[1]
+    self.remote.show_index = b[2]
+    inc self.remote.show_seq
+    self.set_remote()
+    ack(sq, 0)
+  of CMD_SETTINGS_READ:
+    reply(CMD_SETTINGS, sq, settings_body(self.engine.config.system))
+  of CMD_SETTINGS_WRITE:
+    self.write_settings(sq, b, now)
+  else: @[]
+
+proc info_extra(self: var IoApp): InfoExtra =
+  template sys: untyped = self.engine.config.system
+  self.read_cache = config_bytes(self.engine.config)
+  InfoExtra(config_len: self.read_cache.len, config_crc: crc32(self.read_cache),
+            unique_id: self.hal.unique_id, version: FirmwareVersion,
+            program_format: FormatVersion,
+            mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
+            subscribed: self.stream.on, locked: self.remote.show != SHOW_RELEASE,
+            rig_edited: sys.rig_edited, rig_fingerprint: self.rig_fp,
+            rig_version: sys.rig_version, rig_id: sys.rig_id)
+
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
   for sx in self.hal.sysex_poll():
+    var f: Frame
+    if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
+      self.sub_heard = now                     # the editor's still there
     let o = self.sysex.handle(sx.bytes, int64(now))
     var reply = o.reply
     case o.action
     of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
     of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
     of RA_INFO:
-      self.read_cache = config_bytes(self.engine.config)
-      reply = self.sysex.info(o.seq, self.read_cache.len, crc32(self.read_cache))
+      reply = self.sysex.info(o.seq, self.info_extra())
     of RA_READ:
-      if o.target == TARGET_CONFIG:
+      case o.target
+      of TARGET_CONFIG:
         if o.offset == 0 or self.read_cache.len == 0:
           self.read_cache = config_bytes(self.engine.config)   # the live config
         reply = read_reply(o.seq, self.read_cache, o.offset)
+      of TARGET_BOARD:
+        let text = board_to_json(self.hal.board)
+        var bytes = new_seq[uint8](text.len)
+        for i, c in text: bytes[i] = uint8(ord(c))
+        reply = read_reply(o.seq, bytes, o.offset)
       else:
         let (data, n) = self.hal.rules_load()
         if n == 0: reply = read_reply(o.seq, [], o.offset)
         else: reply = read_reply(o.seq, data.to_open_array(0, n - 1), o.offset)
+    of RA_CONNECT:
+      reply = self.connect_command(o.cmd, o.seq, o.body, sx.port, now)
     else: discard
     if reply.len > 0: self.hal.midi_send(reply, sx.port)
     if o.action == RA_REBOOT: self.hal.reboot()
+  if self.stream.on and self.sub_lease_ms > 0 and now - self.sub_heard > self.sub_lease_ms:
+    self.unsubscribe()
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## Bring up the hardware and the engine. The config is what's persisted in
@@ -317,7 +468,15 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.apply_radio()
   result.sysex.max_len[TARGET_RULES] = RulesMax
   result.sysex.max_len[TARGET_CONFIG] = ConfigMax
-  result.sysex.firmware = "iCap'n v1"
+  result.sysex.firmware = FirmwareName
+  result.rig_fp = rig_fingerprint(cfg)
+  result.prev_hw = new_seq[bool](board.switch_count)
+  result.acted_sw = new_seq[bool](board.switch_count)
+  result.drive_sw = new_seq[bool](board.switch_count)
+  result.drive_jack = new_seq[int](MaxPedals)
+  result.drive_jack_hw = new_seq[int](MaxPedals)
+  for j in result.drive_jack.mitems: j = -1
+  send_remote(result.remote)   # nothing asked yet
   result.load_rules()
   if result.rules_on: result.rules.power_on()   # the rig's start steps (the boot message's sent above)
 
@@ -345,14 +504,19 @@ proc push_pixels(self: var IoApp) =
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
     if i == self.ui.led_one: col = self.ui.led_one_color
+    self.stream.set_led(i, (int32(col.r) shl 16) or (int32(col.g) shl 8) or int32(col.b))
     for p in 0 ..< per:
       self.hal.set_pixel(i * per + p, col)
   self.hal.show_pixels()
 
 proc flush_midi(self: var IoApp) =
   for outm in self.engine.pending:
+    let bytes = outm.msg.to_bytes
+    var route = 0'u8
     for port in outm.ports:
-      self.hal.midi_send(outm.msg.to_bytes, port)
+      self.hal.midi_send(bytes, port)
+      route = route or route_of(port)
+    self.stream.add_midi(true, route, bytes)
   self.engine.pending.set_len(0)
 
 proc forward_log(self: var IoApp) =
@@ -466,6 +630,35 @@ proc publish_status(self: var IoApp): bool =
     self.last_status = s
     return true
 
+proc plays_home(self: IoApp): bool =
+  ## Inputs act as on the home screen: it's up, or an editor has locked a
+  ## screen while playing (SHOW in play mode: the encoder does what it's set
+  ## to, the switches play). Editing, they're only reported.
+  not self.remote.editing and (self.ui.screen == SC_MAIN or self.remote.show != SHOW_RELEASE)
+
+proc take_drive(self: var IoApp) =
+  ## The next input the editor sent (one a pass, so a press and its release
+  ## never meet in one pass).
+  if self.drive_queue.len == 0: return
+  let d = self.drive_queue[0]
+  self.drive_queue.delete(0)
+  case uint8(d[0])
+  of INPUT_SWITCH: self.drive_sw[d[1]] = d[2] != 0
+  of INPUT_TURN: self.drive_turn += d[2] - TurnBias
+  of INPUT_PUSH: self.drive_push = d[2] != 0
+  else:
+    self.drive_jack[d[1]] = clamp(d[2], 0, 127)
+    self.drive_jack_hw[d[1]] = self.hal.read_adc(d[1])
+
+proc jack_position(self: var IoApp, j: int): int =
+  ## Jack j as the pedal reads it, or as the editor set it until the real
+  ## pedal moves.
+  let hw = self.hal.read_adc(j)
+  if j < self.drive_jack.len and self.drive_jack[j] >= 0:
+    if abs(hw - self.drive_jack_hw[j]) < 3: return self.drive_jack[j]
+    self.drive_jack[j] = -1
+  hw
+
 proc tick*(self: var IoApp): bool =
   ## One core0 pass. True if it sent core1 anything (so it should wake).
   self.hal.usb_task()
@@ -476,7 +669,19 @@ proc tick*(self: var IoApp): bool =
   # Core1's side: the UI state, and a new config if one was sent.
   io_link_tick()
   discard take_ui_state(self.ui)
-  if take_config(self.engine.config):
+  var from_ui: Config
+  if take_config(from_ui):
+    # The menus changed it. The sync bookkeeping is core0's; a change to the
+    # rig marks it edited (the pedal's own settings don't).
+    from_ui.system.keep_sync_fields(self.engine.config.system)
+    let rig_changed = not same_rig(from_ui, self.engine.config)
+    let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system)
+    if rig_changed:
+      from_ui.system.rig_edited = true
+      self.rig_fp = rig_fingerprint(from_ui)
+    self.engine.config = move from_ui
+    if rig_changed or settings_changed:
+      self.stream.add_config(rig_changed, settings_changed, self.rig_fp)
     let sys = self.engine.config.system
     if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
       self.radio_at = now + RADIO_APPLY_MS
@@ -490,7 +695,8 @@ proc tick*(self: var IoApp): bool =
   while take_command(cmd):
     case cmd
     of CMD_ENCODER_PUSH:
-      if self.rules_owns_encoder and self.ui.screen == SC_MAIN: self.rules.encoder_click()
+      if self.remote.editing: discard            # (core1 sent it before it knew)
+      elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
       else: self.engine.encoder_push(true)
   if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
@@ -501,20 +707,28 @@ proc tick*(self: var IoApp): bool =
     self.hal.serial_write(probe_report(self.hal.board))
   self.probe_sent = probing
 
-  # Switches: MIDI on the main screen; every edge also goes to core1.
-  let switches = self.hal.read_switches()
-  for i in 0 ..< switches.len:
-    if i < self.prev_switches.len and switches[i] != self.prev_switches[i]:
-      if self.ui.screen == SC_MAIN:
+  # Switches, the hardware's and the editor's: MIDI on the main screen when
+  # playing (a release goes wherever its press went); every edge also goes to
+  # core1 and the stream.
+  self.take_drive()
+  let hw = self.hal.read_switches()
+  for i in 0 ..< min(hw.len, self.prev_switches.len):
+    let down = hw[i] or self.drive_sw[i]
+    if down != self.prev_switches[i]:
+      let act = if down: self.plays_home else: self.acted_sw[i]
+      self.acted_sw[i] = down and act
+      if act:
         if self.sw_advanced(i):
-          if self.rules_on: self.rules.switch_edge(i, switches[i], int64(now))
-        else: self.engine.switch_edge(i, switches[i])
+          if self.rules_on: self.rules.switch_edge(i, down, int64(now))
+        else: self.engine.switch_edge(i, down)
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
-          (if switches[i]: " DOWN\n" else: " up\n"))
-      self.forward(now, IN_SWITCH, index = i, down = switches[i])
+          (if down: " DOWN\n" else: " up\n"))
+      self.forward(now, IN_SWITCH, index = i, down = down)
+      self.stream.add_switch(i, down, driven = hw[i] == self.prev_hw[i])
       sent = true
-      self.prev_switches[i] = switches[i]
+      self.prev_switches[i] = down
+    self.prev_hw[i] = hw[i]
 
   # Encoder: on the main screen with "Encoder: MIDI" a turn is a control; core1
   # gets every turn and button edge regardless (its push control fires on a
@@ -522,34 +736,45 @@ proc tick*(self: var IoApp): bool =
   let eng_sent = self.engine.pending.len       # what the knobs send from here is a knob moving
   let rules_sent = if self.rules_on: self.rules.rt.sent.len else: 0
   let enc = self.hal.read_encoder()
-  if enc.delta != 0:
+  let turned = enc.delta + self.drive_turn
+  self.drive_turn = 0
+  if turned != 0:
     let editing = self.rules_on and self.rules.rt.editing >= 0
     let use = self.engine.config.system.encoder_use
-    if self.ui.screen == SC_MAIN and (editing or use == EU_MIDI):
-      if self.rules_owns_encoder: self.rules.encoder_rotate(enc.delta)
-      elif not self.engine.config.encoder.advanced: self.engine.encoder_rotate(enc.delta)
-    elif self.ui.screen == SC_MAIN and use == EU_PAGE and self.rules_on and
+    let home = self.plays_home
+    if home and (editing or use == EU_MIDI):
+      if self.rules_owns_encoder: self.rules.encoder_rotate(turned)
+      elif not self.engine.config.encoder.advanced: self.engine.encoder_rotate(turned)
+    elif home and use == EU_PAGE and self.rules_on and
          not self.engine.config.encoder.advanced:
-      for _ in 1 .. abs(enc.delta): discard self.rules.rt.step_page(enc.delta)
+      for _ in 1 .. abs(turned): discard self.rules.rt.step_page(turned)
     elif probing:
       self.hal.serial_write("probe ENC " &
-        (if enc.delta > 0: "+" else: "") & $enc.delta & "\n")
-    self.forward(now, IN_ENC_TURN, delta = enc.delta)
+        (if turned > 0: "+" else: "") & $turned & "\n")
+    self.forward(now, IN_ENC_TURN, delta = turned)
+    self.stream.add_turn(turned, driven = enc.delta == 0)
     sent = true
-  if enc.pushed != self.enc_prev_pushed:
-    self.forward(now, if enc.pushed: IN_ENC_DOWN else: IN_ENC_UP)
+  let pushed = enc.pushed or self.drive_push
+  if pushed != self.enc_prev_pushed:
+    self.forward(now, if pushed: IN_ENC_DOWN else: IN_ENC_UP)
+    self.stream.add_push(pushed, driven = enc.pushed == self.prev_hw_push)
     sent = true
-    self.enc_prev_pushed = enc.pushed
+    self.enc_prev_pushed = pushed
+  self.prev_hw_push = enc.pushed
 
-  # Expression pedals -> engine.
+  # Expression pedals -> engine (editing: only reported).
   for j in 0 ..< self.engine.config.expression.len:
+    let pos = self.jack_position(j)
+    self.stream.set_jack(j, pos)
+    if self.remote.editing: continue
     if self.engine.config.expression[j].advanced:
-      if self.rules_on: self.rules.expression_input(j, self.hal.read_adc(j))
-    else: self.engine.expression_input(j, self.hal.read_adc(j))
+      if self.rules_on: self.rules.expression_input(j, pos)
+    else: self.engine.expression_input(j, pos)
   self.knobs_moved(eng_sent, rules_sent, now)
 
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
+    self.stream.add_midi(false, route_of(m.port), m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg)
   self.handle_sysex(now)
@@ -612,6 +837,10 @@ proc tick*(self: var IoApp): bool =
   self.hal.usb_task()
 
   self.track_page(now)
+  if self.stream.on:
+    self.stream.set_page(if self.rules_on: self.rules.rt.page else: -1)
+    let ev = self.stream.take(now)
+    if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   let before = self.sent_writes
   self.forward_log()
   if self.sent_writes != before: sent = true

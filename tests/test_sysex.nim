@@ -78,12 +78,24 @@ suite "sysex receiver":
     var rx = rx_for_test()
     let o = rx.handle(encode(Frame(cmd: CMD_HELLO, seq: 9)), 0)
     check o.action == RA_INFO
-    let f = reply_frame(rx.info(o.seq, 1234, 0xDEADBEEF'u32))
+    let x = InfoExtra(config_len: 1234, config_crc: 0xDEADBEEF'u32,
+                      unique_id: [0xE6'u8, 0x61, 0x38, 0x50, 0x83, 0x2F, 0x1A, 0xFF],
+                      version: [1'u8, 2, 3], program_format: 7, mode: MODE_EDITING,
+                      subscribed: true, rig_edited: true, rig_fingerprint: 0x89ABCDEF'u32,
+                      rig_version: 0x01234567'u32, rig_id: "rig-k3x9")
+    let f = reply_frame(rx.info(o.seq, x))
     check f.cmd == CMD_INFO and f.seq == 9
     check f.body[0] == ProtocolVersion
     check get_num(f.body, 1, 2) == ChunkBytes
     check get_num(f.body, 17, 3) == 1234
     check get_num(f.body, 20, 5) == 0xDEADBEEF'u32
+    let i = decode_info(f.body)
+    check i.config_len == 1234 and i.config_crc == 0xDEADBEEF'u32
+    check i.unique_id == @(x.unique_id)
+    check i.version == [1, 2, 3] and i.program_format == 7
+    check i.mode == MODE_EDITING and i.subscribed and not i.locked and i.rig_edited
+    check i.rig_fingerprint == 0x89ABCDEF'u32 and i.rig_version == 0x01234567'u32
+    check i.rig_id == "rig-k3x9" and i.firmware == "iCap'n test"
 
   test "READ asks for a target from an offset; DATA_OUT carries it":
     var rx = rx_for_test()
@@ -337,13 +349,15 @@ suite "sysex uploads on core0 (host HAL)":
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
     var cfg = default_config()
-    cfg.system.brightness = 42
+    cfg.system.name = "Uploaded"
+    cfg.system.brightness = 42              # the pedal's own: it keeps its own
     app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
     var back = default_config()
     load_config_blob(app.hal.flash_load(), back)
-    check back.system.brightness == 42
-    check app.engine.config.system.brightness == 42
+    check back.system.name == "Uploaded" and back.system.brightness == 70
+    check app.engine.config.system.name == "Uploaded"
+    check app.engine.config.system.brightness == 70
     app.send_all(host_frames(TARGET_CONFIG, @[0x30'u8, 0x30, 0x30, 0x31, 0x7B]))
     check app.replies()[^1].body[0] == uint8(ord(SE_INVALID))
     app.send_all(@[encode(Frame(cmd: CMD_REBOOT))])
@@ -369,10 +383,10 @@ suite "sysex uploads on core0 (host HAL)":
     next.switches[0].on_color = 9           # its colours changed: still the same switch
     next.switches[1].cc = 99                # sends something else now: starts off
     next.switches[2].send_mode = SEND_MOMENTARY
-    next.system.brightness = 33
+    next.system.name = "Next"
     app.send_all(host_frames(TARGET_CONFIG, config_blob(next).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
-    check app.engine.config.system.brightness == 33
+    check app.engine.config.system.name == "Next"
     check app.engine.sw[0].is_on and app.engine.sw[0].led == 9
     check not app.engine.sw[1].is_on and app.engine.sw[1].led == next.switches[1].off_color
     check not app.engine.sw[2].is_on

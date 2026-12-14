@@ -35,6 +35,10 @@ const
 
   EVENT_LOG_CAP* = 1000    ## ring-buffer size of the on-screen MIDI log
 
+  # --- Who's there (SysEx INFO) ---------------------------------------------
+  FirmwareName* = "iCap'n"
+  FirmwareVersion* = [0'u8, 1, 0]   ## major, minor, patch
+
 type
   EventKind* = enum
     ## What a log line is: drawn with an in/out arrow for MIDI.

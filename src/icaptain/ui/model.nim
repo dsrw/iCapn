@@ -142,6 +142,7 @@ type
       ## advanced controls that use it; for an advanced control, the ones that
       ## depend on it. Bits in the same layout.
     rules_broken*: bool        ## advanced controls with no program to run them
+    locked*: bool              ## a connected editor showed this screen and holds it (SHOW)
     status_text*: string       ## the home screen's status (core0's, FIRMWARE-CHANGES 18)
     status_transient*: bool    ## ...a knob or page changing, not the rig at rest
     mode_before*: SendMode     ## a switch's mode when its Mode edit began

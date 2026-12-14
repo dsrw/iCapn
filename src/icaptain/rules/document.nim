@@ -487,8 +487,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
 
   if adv.len == 0 and (doc{"gear"} == nil or doc["gear"].len == 0): return
   var src = new_j_object()
-  for k, v in doc.pairs:
-    if k != "controls" and not (k == "start" and boot): src[k] = v
+  for k, v in doc.pairs:      # (the editor's own part goes to the config: `system_for`)
+    if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v
   src["controls"] = adv
   result.source = SourceJson & $src
   result.program = compile(lower(src), fnv1a(result.source)).bytes
@@ -506,8 +506,12 @@ proc palette_for*(doc: JsonNode): string =
 
 proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   ## The pedal's system.json with what the document says about the pedal
-  ## itself: the encoder's use and the home screen (`display`).
+  ## itself: the encoder's use and the home screen (`display`), and which
+  ## rig it is (the editor's id for it, PEDAL-CONNECT.md).
   result = if system != nil: system.copy else: new_j_object()
+  result.drop "rig_id"
+  let id = doc{"editor"}{"id"}.get_str("")
+  if id != "": result["rig_id"] = %id
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
   let d = doc{"display"}
   if d{"switches"} != nil: result["switches"] = %d["switches"].get_bool
@@ -636,6 +640,8 @@ proc merge*(controls_json: string, source: JsonNode,
     for k, v in source.pairs:
       if k != "controls": doc[k] = v.copy
   if doc{"gear"} == nil: doc["gear"] = new_j_object()
+  doc.drop "editor"                       # which rig it is: the pedal's own record of it
+  if system{"rig_id"}.get_str("") != "": doc["editor"] = %*{"id": system["rig_id"]}
   # the pedal's palette is the rig's (the default needs no writing down)
   if palette != nil and palette{"colors"} != nil:
     if palette["colors"] == default_palette_colors(): doc.drop "palette"

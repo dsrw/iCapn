@@ -363,6 +363,16 @@ proc sysex_poll*(self: var Hal): seq[HalSysex] =
   result = self.sysex_in_queue
   self.sysex_in_queue = @[]
 
+proc unique_id*(self: Hal): array[8, uint8] =
+  ## The flash chip's unique ID (the SDK reads it at boot); in the simulator,
+  ## a fixed one ("ICAPSIM1").
+  if in_simulator():
+    for i, c in "ICAPSIM1": result[i] = uint8(ord(c))
+  else:
+    var id: PicoUniqueBoardId
+    pico_get_unique_board_id(addr id)
+    result = id.id
+
 proc reboot*(self: var Hal) =
   ## Restart the firmware (after the reply has had time to leave).
   for _ in 0 ..< 20:

@@ -208,6 +208,13 @@ proc flash_range_erase*(flash_offs: uint32, count: csize_t) {.importc.}
 proc flash_range_program*(flash_offs: uint32, data: ptr uint8, count: csize_t) {.importc.}
 {.pop.}
 
+# --- the flash chip's unique ID (read once at boot by the SDK) ---------------------
+
+type PicoUniqueBoardId* {.importc: "pico_unique_board_id_t", header: "pico/unique_id.h".} = object
+  id*: array[8, uint8]
+
+proc pico_get_unique_board_id*(id: ptr PicoUniqueBoardId) {.importc, header: "pico/unique_id.h".}
+
 # --- TinyUSB (device: MIDI + CDC) -------------------------------------------------
 
 {.push header: "tusb.h".}

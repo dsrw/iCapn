@@ -1,14 +1,17 @@
-# iCap'n SysEx protocol (v2)
+# iCap'n SysEx protocol (v3)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
-compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back.
+compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
+and, for an editor connected to the pedal (`PEDAL-CONNECT.md`), find out who's
+there, watch what happens on it, drive it, and set the pedal's own settings.
 The two belong together: the advanced editor splits a whole-pedal document
 into a config and a program (`UNIFIED-CONFIG.md`, `rules/document`) and sends
 the program first, then the config.
 It works over USB-MIDI and over the radio (through a Mate). The device side is
-`src/icaptain/sysex/` plus `io_core.handle_sysex`. The web editor (`web/`) has
-the host side in JS, and `tests/test_sysex.nim` holds both sides to this
-document.
+`src/icaptain/sysex/` plus `io_core.handle_sysex`. The host side in JS is
+`sim/pedal-link.mjs` (`PedalLink`: the simulators' `core.link`, and a real
+pedal's over any byte transport), and `tests/test_sysex.nim` and
+`tests/test_connect.nim` hold both sides to this document.
 
 Firmware updates are a separate, later protocol (`SYSEX-DFU.md`). This
 protocol leaves room for one as another target.
@@ -52,6 +55,12 @@ Host → device:
 | 14 | CLEAR | target | ACK / NAK |
 | 15 | REBOOT | — | ACK, then the pedal restarts |
 | 16 | READ | target, offset `num3` | DATA_OUT / NAK |
+| 20 | SUBSCRIBE | on (1) or off (0), lease seconds `num2` | ACK; EVENT frames follow |
+| 21 | INPUT | kind, index, value `num2` | ACK / NAK |
+| 22 | MODE | 0 playing, 1 editing | ACK / NAK |
+| 23 | SHOW | screen, kind, index | ACK / NAK |
+| 24 | SETTINGS_READ | — | SETTINGS |
+| 25 | SETTINGS_WRITE | (setting, value `num2`)… | ACK count / NAK |
 
 Device → host:
 
@@ -61,10 +70,27 @@ Device → host:
 | 41 | INFO | protocol version, chunk size `num2`, rules max `num3`, config max `num3`, stored rules length `num3`, stored rules crc `num5`, config length `num3`, config crc `num5`, firmware name (ASCII) |
 | 42 | NAK | error, value `num5` |
 | 43 | DATA_OUT | offset `num3`, total length `num3`, packed bytes (≤ 256 before packing; none at the end) |
+| 44 | EVENT | events (below); seq counts frames, so a gap shows |
+| 45 | SETTINGS | (setting, value `num2`)… |
 
-INFO's byte offsets in the body: version 0, chunk 1, rules max 3, config max
-6, rules length 9, rules crc 12, config length 17, config crc 20, firmware
-from 25.
+### INFO: who's there
+
+| offset | what |
+|---|---|
+| 0 | protocol version (3) |
+| 1 | chunk size `num2` |
+| 3, 6 | rules max, config max `num3` |
+| 9, 12 | stored rules length `num3`, crc `num5` |
+| 17, 20 | live config length `num3`, crc `num5` |
+| 25 | the pedal's unique ID: 8 bytes packed (10). The flash chip's ID; the emulator says "ICAPSIM1", the host engine "ICAPHOST" (its `uniqueId` option) |
+| 35 | firmware version: major, minor, patch |
+| 38 | the rules program format it runs (7) |
+| 39 | mode: 0 playing, 1 editing |
+| 40 | flags: bit 0 subscribed, 1 a screen locked, 2 the rig edited on the pedal |
+| 41 | the rig's fingerprint now `num5` |
+| 46 | the fingerprint it was last synced to `num5` |
+| 51 | the rig's id: length (≤ 63), then its characters |
+| after | the firmware's name (ASCII, to the end) |
 
 ### Targets
 
@@ -72,6 +98,7 @@ from 25.
 |---|---|---|---|
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
+| 3 | the board descriptor (`board.json`, read only): pins, display size and label length, plus `din` and `radio` | firmware | — |
 
 - **Applied live, keeping state.** No restart: a program keeps the memories,
   knob values and snapshots it still has (matched by memory id and type), a
@@ -83,6 +110,9 @@ from 25.
   controls are inert; standard ones are never affected.
 - **CLEAR** on target 1 removes the program. Target 2 can't be cleared, only
   replaced.
+- **A config is a rig.** An uploaded config keeps the pedal's own settings
+  (below) and each jack's calibration, whatever it says; and the pedal takes
+  its fingerprint as the version the rig was synced to, not edited.
 
 ## Reading
 
@@ -104,10 +134,99 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 3 | DATA at the wrong offset | the offset expected: resend from there |
 | 4 | too large for the target (or a READ past the end) | the maximum (the length) |
 | 5 | no upload in progress | |
-| 6 | the item failed validation (program `verify`, config JSON) | |
+| 6 | the item failed validation (program `verify`, config JSON), or a setting's value | the setting |
 | 7 | couldn't store it | |
-| 8 | unknown target | |
+| 8 | unknown target (or a screen, control, switch or jack that isn't there) | |
 | 9 | COMMIT before all the bytes arrived | bytes received |
+
+## The rig
+
+The config carries which rig it is, in `system.json`: `rig_id` (the
+document's `editor.id`), `rig_version` (8 hex digits) and `rig_edited`. The
+pedal keeps them: an upload sets the version to the fingerprint of what came,
+and a change the pedal's menus make to the rig (not to its own settings) marks
+it edited. INFO has all three and the fingerprint now.
+
+The **fingerprint** is `rig.rig_fingerprint`: FNV-1a (32-bit) over the rig's
+part of the config in the pedal's own serialization: `system.json` with only
+the rig's fields (name, switches, status, log_midi, encoder_use,
+boot_message; the rest at their defaults), `controls.json` with each jack's
+calibration at its default and no trailing default switches, `palette.json`,
+then the advanced source, each followed by a newline. The editor computes it
+on the config a document becomes (`rig.blob_fingerprint`, the same code), so
+the two agree.
+
+## Connecting an editor
+
+### The stream
+
+SUBSCRIBE (on) starts EVENT frames to the port it came in on. The first holds
+every LED, jack and the page as they are; after that, what changes. At most
+one frame every 20 ms; the LEDs, jacks, page and encoder go as they are at
+the frame (a jack when it has moved 2 or reached an end); switches, the push,
+MIDI and config changes queue, and past 400 bytes in a frame they're dropped
+and counted. The lease: with seconds > 0, the subscription ends that long
+after the last frame of ours from that port (an editor sends HELLO to keep
+it); ending, the pedal lets go of what the editor held, goes back to playing
+and unlocks its screen. SUBSCRIBE off does the same at once.
+
+Each event is a type byte and a fixed length:
+
+| type | event | bytes after the type |
+|---|---|---|
+| 1 | a switch | index, flags (bit 0 down, bit 1 driven by the editor) |
+| 2 | the encoder turned | detents + 64, flags |
+| 3 | the encoder's push | flags |
+| 4 | a jack | index, position 0..127 (as read, before calibration) |
+| 5 | an LED | index, colour 0xRRGGBB `num4` (as shown) |
+| 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN), status & 0x7F, data1, data2 (0 if none) |
+| 7 | the page | `num2` (0x3FFF none) |
+| 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |
+| 9 | events dropped | count `num2` |
+
+### Driving
+
+INPUT presses as if on the pedal, one input a main-loop pass:
+
+| kind | input | index | value |
+|---|---|---|---|
+| 1 | a switch | 0-based | 1 down, 0 up |
+| 2 | the encoder turns | 0 | detents + 8192 |
+| 3 | the push | 0 | 1 down, 0 up |
+| 4 | a jack | 0-based | position 0..127, until the real pedal moves |
+
+**MODE editing:** inputs are reported, not acted on: no MIDI, no state
+change, no LED change, and the menus ignore them (but see SHOW). A press made
+while playing still gets its release. Back to playing, a jack moved meanwhile
+sends where it is.
+
+**SHOW** puts a screen up and holds it there. Screens: 0 release (unlock, and
+home), 1 home, 2 setup, 3 the list of controls, 4 a control's settings (kind
+1 switch, 2 encoder, 3 expression, 4 push; index 0-based), 5 display, 6
+system, 7 palette. While it's held: editing, the encoder only moves the
+highlight (or scrolls the log at home) and the push and the switches do
+nothing; playing, the switches play, the encoder does what it's set to, the
+push fires its control, and a hold never leads anywhere. NAK 8 for a screen
+or control that isn't there.
+
+### The pedal's own settings
+
+SETTINGS_READ and SETTINGS_WRITE take them without a config upload, and they
+never make the rig edited. A write is all or none (NAK 6, value: the first bad
+setting), is saved as a menu change is, and changing the radio applies a
+second later (after the reply).
+
+| setting | | values |
+|---|---|---|
+| 1 | brightness | 0..100 |
+| 2 | min brightness | 0..100 |
+| 3 | max brightness | 0..100 |
+| 4 | show battery | 0/1 |
+| 5 | battery charging | 0/1 |
+| 6 | radio on | 0/1 |
+| 7 | wireless ID | 0..255 |
+| 8 | MIDI thru USB | 0/1 |
+| 9 | MIDI thru DIN | 0/1 |
 
 ## An upload
 
